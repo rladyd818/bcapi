@@ -3,6 +3,7 @@ package utility
 // reference https://github.com/tae2089/goAws/blob/main/s3/s3.go
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bytes"
 	"context"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
+	"golang.org/x/text/unicode/norm"
 	"io"
 	"log"
 	"net/url"
@@ -21,6 +23,12 @@ import (
 	"path/filepath"
 	"strings"
 )
+
+// parameter 범례
+// domain = https:// + bucketname + s3 + region + aws domain (no tail slash)
+// url = domain + dir + filename + extension
+// path = (no domain) dir + filename + extension (no tail slash)
+// dir = (no domain) dir (no filename, extension, tail slash) - only dir
 
 type S3Info struct {
 	AwsS3Region    string
@@ -33,7 +41,47 @@ type S3Info struct {
 
 func (s *S3Info) GetBucketDomainUri() string {
 	return "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com"
-	//return "https://s3." + s.AwsS3Region + ".amazonaws.com/"
+}
+
+func (s *S3Info) GetFullUrlOfPath(path string) string {
+	return s.GetBucketDomainUri() + "/" + path
+}
+
+func NewS3InfoByDefault(bucketName string) *S3Info {
+	s := &S3Info{
+		AwsS3Region: useConfig.AwsBucketInfoAwsRegion,
+		BucketName:  bucketName,
+	}
+
+	s.SetConfigByDefault()
+	return s
+}
+
+func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
+	s := &S3Info{
+		AwsS3Region:    useConfig.AwsBucketInfoAwsRegion,
+		AwsProfileName: awsProfileName,
+		BucketName:     bucketName,
+	}
+
+	s.SetConfigByProfile()
+	return s
+}
+
+func NewS3InfoByKey(bucketName string) *S3Info {
+	s := &S3Info{
+		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
+		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		BucketName:   bucketName,
+	}
+
+	s.SetConfigByKey()
+	return s
+}
+
+func (s *S3Info) SetBucketName(bucketName string) {
+	s.BucketName = bucketName
 }
 
 func (s *S3Info) SetConfigByDefault() error {
@@ -73,7 +121,6 @@ func (s *S3Info) SetConfigByKey() error {
 		return errors.New(err.Error())
 	}
 	s.S3Client = s3.NewFromConfig(cfg)
-
 	return nil
 }
 
@@ -132,8 +179,8 @@ func AwsS3CopyDeleteFile(pBckNm string, pOrgUrl string, pTgtUrl string) (rslt bo
 }
 
 // UploadFileByFileName 파일이름을 통해 파일을 불러와 서버에 업로드
-func (s *S3Info) UploadFileByFileName(originalFilename, fileName, preFix string) (*manager.UploadOutput, error) {
-	file, err := os.ReadFile(originalFilename)
+func (s *S3Info) UploadFileByFileName(targetFilename, destFileName, destDir string) (*manager.UploadOutput, error) {
+	file, err := os.ReadFile(targetFilename)
 	if err != nil {
 		return nil, err
 		//panic(err)
@@ -141,16 +188,16 @@ func (s *S3Info) UploadFileByFileName(originalFilename, fileName, preFix string)
 	uploader := manager.NewUploader(s.S3Client)
 	return uploader.Upload(context.TODO(), &s3.PutObjectInput{
 		Bucket: aws.String(s.BucketName),
-		Key:    aws.String(preFix + "/" + fileName),
+		Key:    aws.String(destDir + "/" + destFileName),
 		Body:   bytes.NewReader(file),
 	})
 }
 
-// DownloadFile 원하는 파일을 다운로드 받을 때 사용
-func (s *S3Info) DownloadFile(targetDirectory, key string) error {
+// DownloadFileWithMakeDir 원하는 파일을 다운로드 받을 때 사용
+func (s *S3Info) DownloadFileWithMakeDir(targetDir, key string) error {
 	// Create the directories in the path
 	splitKeyArr := strings.Split(key, "/")
-	file := filepath.Join(targetDirectory, splitKeyArr[len(splitKeyArr)-1])
+	file := filepath.Join(targetDir, splitKeyArr[len(splitKeyArr)-1])
 
 	if err := os.MkdirAll(filepath.Dir(file), 0775); err != nil {
 		return err
@@ -174,10 +221,10 @@ func (s *S3Info) DownloadFile(targetDirectory, key string) error {
 }
 
 // DownloadFile2 원하는 파일을 다운로드 받을 때 사용
-func (s *S3Info) DownloadFile2(targetDirectory, key string) error {
+func (s *S3Info) DownloadFile2(targetDir, key string) error {
 	// Create the directories in the path
 	splitKeyArr := strings.Split(key, "/")
-	file := filepath.Join(targetDirectory, splitKeyArr[len(splitKeyArr)-1])
+	file := filepath.Join(targetDir, splitKeyArr[len(splitKeyArr)-1])
 
 	// Set up the local file
 	fd, err := os.Create(file)
@@ -196,11 +243,11 @@ func (s *S3Info) DownloadFile2(targetDirectory, key string) error {
 	return err
 }
 
-// GetItems File List 불러오기. 버킷안에 있는 Objects 확인할때 사용
-func (s *S3Info) GetItems(prefix string) (files []string, err error) {
+// GetItems File List 불러오기. 버킷안에 있는 Objects 확인할때 사용. path = 경로 + 파일명 (도메인 제외)
+func (s *S3Info) GetItems(path string) (files []string, err error) {
 	paginator := s3.NewListObjectsV2Paginator(s.S3Client, &s3.ListObjectsV2Input{
 		Bucket: &s.BucketName,
-		Prefix: aws.String(prefix),
+		Prefix: aws.String(path),
 	})
 	for paginator.HasMorePages() {
 		page, err := paginator.NextPage(context.TODO())
@@ -208,7 +255,7 @@ func (s *S3Info) GetItems(prefix string) (files []string, err error) {
 			return files, err
 		}
 		for _, obj := range page.Contents {
-			if strings.Compare(prefix, aws.ToString(obj.Key)) != 0 {
+			if strings.Compare(path, aws.ToString(obj.Key)) != 0 {
 				files = append(files, aws.ToString(obj.Key))
 			}
 		}
@@ -223,7 +270,7 @@ func (s *S3Info) GetBucketList() (buckets []types.Bucket, err error) {
 		return buckets, err
 	}
 	//for _, bucket := range output.Buckets {
-	//	fmt.Println(*bucket.Name)
+	// fmt.Println(*bucket.Name)
 	//}
 	return output.Buckets, err
 }
@@ -245,12 +292,43 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 }
 
 // CopyObject copies an object in a bucket to a subfolder in the same bucket.
-func (s *S3Info) CopyObject(pTargetUrl string, pDestUrl string) (*s3.CopyObjectOutput, error) {
+func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, pTargetUrl))),
-		Key:        aws.String(pDestUrl),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
+		Key:        aws.String(destPath),
 	})
+}
+
+// CopyAllFilesDir 디렉토리 내 모든 파일 이동
+func (s *S3Info) CopyAllFilesDir(targetPath string, destPath string) (err error) {
+	var (
+		filesInTarget []string
+	)
+
+	// pTargetPath 내의 파일목록 가져오기
+	filesInTarget, err = s.GetItems(targetPath + "/")
+	if err != nil {
+		return
+	}
+	if len(filesInTarget) < 1 {
+		err = errors.New("해당 디렉토리 내에 이동할 대상 파일이 없습니다.")
+		return
+	}
+
+	for _, v := range filesInTarget {
+		_, err = s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+			Bucket:     aws.String(s.BucketName),
+			CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, targetPath))),
+			Key:        aws.String(v),
+		})
+
+		if err != nil {
+			return
+		}
+	}
+
+	return
 }
 
 // DeleteObject delete a list of object from a bucket.
@@ -262,9 +340,9 @@ func (s *S3Info) DeleteObject(targetUrl string) (*s3.DeleteObjectOutput, error) 
 }
 
 // DeleteObjects deletes a list of objects from a bucket.
-func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, error) {
+func (s *S3Info) DeleteObjects(objectDirs []string) (*s3.DeleteObjectsOutput, error) {
 	var objectIds []types.ObjectIdentifier
-	for _, key := range objectKeys {
+	for _, key := range objectDirs {
 		objectIds = append(objectIds, types.ObjectIdentifier{Key: aws.String(key)})
 	}
 	return s.S3Client.DeleteObjects(context.TODO(), &s3.DeleteObjectsInput{
@@ -273,124 +351,70 @@ func (s *S3Info) DeleteObjects(objectKeys []string) (*s3.DeleteObjectsOutput, er
 	})
 }
 
-// MoveObject : pTargetObjectUrl 을  pDestDirs 디렉토리로 이동 후 pTargetObjectUrl 파일을 삭제, pTargetObjectUrl 디렉토리를 삭제
-// @Summary : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
-// @Description
-// 첨부파일 저장 프로세스
-//  1. 프론트 -> 백엔드 : 'COM-05-004	첨부 파일 등록 (multipart/form-data)' 으로 프론트에서 파일을 업로드
-//     백엔드 : 해당 임시디렉토리에 파일을 저장 후 해당 파일경로 반환
-//  2. 프론트 : 각 파일을 저장하는 API 들을 호출
-//     백엔드 : 각 API 별로 명명규칙에 해당하는 디렉토리로 임시디렉토리에 올린 파일을 복제, 임시디렉토리의 파일은 삭제
-//
-// @Param pTargetObjectUrl string, pDestDirs ...string
+// MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestNameWithoutExt로 사용자화할 수 있음.
+// @Summary : MoveObject 와 달리 단발성으로 복사 후 원본삭제. 복사 + 삭제 = 이동
+// @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류. 한 트랜잭션에서 한 디렉토리에 대하여 다수 파일의 이동은 MoveAllObjectsInDirectory() 이용
+// @Param pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string
 // 예시)
-//	pTargetObjectUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
-//	pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
-//			댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
-//
-// sample)
-// s3 정보
-// s3Info = utility.S3Info{
-// AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-// AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-// AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-// BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-// }
-//
-// // s3 설정
-// err = s3Info.SetConfigByKey()
-// if err != nil {
-// enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> s3Info.SetConfigByKey", bcncommon.E000100007, bcncommon.E000100007Caus, bcncommon.E000100007Msg, err)
-// return reply, false, enc.Code(), enc.Msg()
-// }
-// postFile.FileLogicPath, err = s3Info.MoveObject(v.PostFileUrl, "CM00700003", cartPost.BltnNo)
-//
-// @Return targetUrl string, err error
-func (s *S3Info) MoveObject(pTargetObjectUrl string, pDestDirs ...string) (destFileUrl string, err error) {
+// pTargetUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
+// pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
+// 		댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
+// @Return destFileUrl string, err error
+func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		delObjs                                     []string
-		targetPath, targetUrlPath, targetObjectName string
-		exists                                      bool
+		delObjs                                           []string
+		targetPath, targetDir, targetObjectName, destPath string
+		exists                                            bool
 	)
 
 	// 해당 파일 존재 유무 확인
-	targetPath, targetUrlPath, targetObjectName, exists, err = s.ExistsObject(pTargetObjectUrl)
+	targetPath, targetDir, targetObjectName, exists, err = s.ExistsObject(pTargetUrl)
 	if err != nil {
-		destFileUrl = ""
 		return
 	}
 	if !exists {
-		destFileUrl = ""
-		errors.New("not exists file")
+		err = errors.New("not exists file")
 		return
 	}
 
-	// 파일 복제 최종 위치
-	destFileUrl = strings.Join(pDestDirs, "/") + "/" + targetObjectName
+	if len(pDestNameWithoutExt) > 0 {
+		// pDestNameWithoutExt 가 빈문자열이 아닌 경우 파일명은 pDestNameWithoutExt, pTargetUrl과 동일한 확장자 사용
+		// targetPath의 확장자만 추출
+		targetPathSlice := strings.Split(pTargetUrl, ".")
+		// 파일 복제 최종 위치
+		destPath = strings.Join(pDestDirs, "/") + "/" + pDestNameWithoutExt + "." + targetPathSlice[len(targetPathSlice)-1]
+	} else {
+		// pDestNameWithoutExt 가 "" 빈문자열인 경우 pTargetUrl과 동일한 파일명 사용
+		destPath = strings.Join(pDestDirs, "/") + "/" + targetObjectName
+	}
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyObject(targetPath, destFileUrl)
+	_, err = s.CopyObject(targetPath, destPath)
 	if err != nil {
-		destFileUrl = ""
 		return
 	}
 
 	// 임시파일 및 디렉토리 삭제
-	delObjs = []string{targetPath, targetUrlPath + "/"}
+	delObjs = []string{targetPath, targetDir + "/"}
 	_, err = s.DeleteObjects(delObjs)
 	if err != nil {
-		destFileUrl = ""
-		return
+		PrintLog(nil, bcncommon.SystemLogDebug, "MoveObjectName", "임시 디렉토리 삭제 오류", err)
+		err = nil
 	}
 
-	return url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
+	//destFileUrl = url.PathUnescape(path.Join(s.GetBucketDomainUri(), destPath))
+	destFileUrl = path.Join(s.GetBucketDomainUri(), destPath)
+	destFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(destFileUrl).Bytes())).String()
+
+	return
 }
 
-// MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestName로 사용자화할 수 있음
-func (s *S3Info) MoveObjectName(pTargetObjectUrl string, pDestName string, pDestDirs ...string) (destFileUrl string, err error) {
-	var (
-		delObjs                   []string
-		targetPath, targetUrlPath string
-		exists                    bool
-	)
-
-	// 해당 파일 존재 유무 확인
-	targetPath, targetUrlPath, _, exists, err = s.ExistsObject(pTargetObjectUrl)
-	if err != nil {
-		destFileUrl = ""
-		return
-	}
-	if !exists {
-		destFileUrl = ""
-		errors.New("not exists file")
-		return
-	}
-
-	// targetPath의 확장자만 추출
-	targetPathSlice := strings.Split(pTargetObjectUrl, ".")
-	// 파일 복제 최종 위치
-	destFileUrl = strings.Join(pDestDirs, "/") + "/" + pDestName + "." + targetPathSlice[len(targetPathSlice)-1]
-
-	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyObject(targetPath, destFileUrl)
-	if err != nil {
-		destFileUrl = ""
-		return
-	}
-
-	// 임시파일 및 디렉토리 삭제
-	delObjs = []string{targetPath, targetUrlPath + "/"}
-	_, err = s.DeleteObjects(delObjs)
-	if err != nil {
-		destFileUrl = ""
-		return
-	}
-
-	return url.PathUnescape(path.Join(s.GetBucketDomainUri(), destFileUrl))
-}
-
-// MoveObjects copies objects in a bucket to a subfolder in the same bucket.
-func (s *S3Info) MoveObjects(pTargetPath string, pDestPath string) (err error) {
+// MoveAllObjectsInDirectory copies objects in a bucket to a sub-folder in the same bucket.
+// @Summary : 해당 디렉토리 내의 모든 오브젝트를 이동
+// @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류
+// @Param pTargetUrl string, pDestPath string
+// @Return err error
+func (s *S3Info) MoveAllObjectsInDirectory(pTargetPath string, pDestPath string) (success bool, err error) {
 	var (
 		targetUrl     string
 		filesInTarget []string
@@ -399,14 +423,23 @@ func (s *S3Info) MoveObjects(pTargetPath string, pDestPath string) (err error) {
 
 	// pTargetPath 내의 파일목록 가져오기
 	filesInTarget, err = s.GetItems(pTargetPath + "/")
+	if err != nil {
+		return
+	}
+	if len(filesInTarget) < 1 {
+		err = errors.New("해당 디렉토리 내에 이동할 대상 파일이 없습니다.")
+		return
+	}
 
-	// 모두 복제
+	// 목적지디렉토리 파일을 모두 백업디렉토리로 백업
+
+	// 모든 파일들을 목적지디렉토리로 복제
 	for _, v := range filesInTarget {
 		// pTmpFileUrl의 도메인만을 제거한 경로
 		targetUrl = strings.ReplaceAll(v, s.GetBucketDomainUri()+"/", "")
 		_, err = s.CopyObject(targetUrl, pDestPath)
 		if err != nil {
-			return err
+			return
 		}
 		delObjs = append(delObjs, targetUrl)
 	}
@@ -414,24 +447,23 @@ func (s *S3Info) MoveObjects(pTargetPath string, pDestPath string) (err error) {
 	// 복제된 파일 모두 삭제
 	if len(delObjs) > 0 {
 		_, err = s.DeleteObjects(delObjs)
-		if err != nil {
-			return err
-		}
+		PrintLog(nil, bcncommon.SystemLogDebug, "MoveObjectName", "임시 디렉토리 삭제 오류", err)
+		err = nil
 	}
-	return err
+
+	success = true
+	return
 }
 
 // ExistsObject :
 // @Summary : 해당 경로에 오브젝트 존재여부 확인
 // @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류
-// @Param
-// targetUrlPath string - 도메인을 제외한 순수 path
-// targetObjectName string - 확인하고자 하는 오브젝트의 path + name
-// @Return targetPath, targetUrlPath, targetObjectName string, err error
+// @Param pTargetUrl string
+// @Return targetPath, targetDir, targetObjectName string, err error
 // targetPath - 요청파라미터의 도메인을 제외한 경로(오브젝트명 포함)
-// targetUrlPath - 요청파라미터의 도메인, 오브젝트명을 제외한 순수 경로
+// targetDir - 요청파라미터의 도메인, 오브젝트명을 제외한 순수 경로
 // targetObjectName - 파라미터의 도메인, 경로를 제외한 순수 오브젝트명
-func (s *S3Info) ExistsObject(pTargetObjectUrl string) (targetPath, targetUrlPath, targetObjectName string, exists bool, err error) {
+func (s *S3Info) ExistsObject(pTargetUrl string) (targetPath, targetDir, targetObjectName string, exists bool, err error) {
 	var (
 		targetPathSlice    []string
 		lenTargetPathSlice int
@@ -439,28 +471,61 @@ func (s *S3Info) ExistsObject(pTargetObjectUrl string) (targetPath, targetUrlPat
 	)
 
 	// pTmpFileUrl의 도메인만을 제거한 경로
-	targetPath = strings.ReplaceAll(pTargetObjectUrl, s.GetBucketDomainUri()+"/", "")
+	targetPath = strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", "")
 	targetPathSlice = strings.Split(targetPath, "/")
 	lenTargetPathSlice = len(targetPathSlice)
 	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
-	targetUrlPath = strings.Join(targetPathSlice[:(lenTargetPathSlice-1)], "/")
+	targetDir = strings.Join(targetPathSlice[:(lenTargetPathSlice-1)], "/")
 
 	// pTmpFileUrl의 파일명만 추출
 	targetObjectName = targetPathSlice[lenTargetPathSlice-1]
 
-	filesInTarget, err = s.GetItems(targetUrlPath + "/")
+	filesInTarget, err = s.GetItems(targetDir + "/")
 	if err != nil {
 		return
 	}
+
+	//fmt.Println("targetPath : ", targetPath)
+	//fmt.Println("targetPathSlice : ", targetPathSlice)
+	//fmt.Println("filesInTarget : ", filesInTarget)
+	//
+	//target := targetDir + "/" + targetObjectName
+	//fmt.Println("target org : ", target)
+	//
+	////target = base64.StdEncoding.EncodeToString(bytes.NewBufferString(target).Bytes())
+	////fiResultVal, err := base64.StdEncoding.DecodeString(string(target))
+	////if err != nil {
+	////	fmt.Println(err)
+	////	return
+	////}
+	//target = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(target).Bytes())).String()
+	//fmt.Println("target : ", string(target))
+
 	// 해당 파일명 존재 유무 확인
-	if !ContainsStringInSlice(filesInTarget, path.Join(targetUrlPath, targetObjectName)) {
+	if !ContainsStringInSlice(filesInTarget, targetDir+"/"+targetObjectName) {
 		// 파일이 존재하지 않음
 		err = errors.New("not exists object")
 		return
 	}
 
 	exists = true
+
 	return
+}
+
+// HeadObject
+// @Summary 오브젝트의 헤더정보 가져오기
+// @Description
+// @Param pTargetUrl string (도메인을 제외한 경로 + 파일명)
+// @Return *s3.HeadObjectOutput, error
+// example
+// tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
+// ho1, err = s3Info.HeadObject(tmp)
+func (s *S3Info) HeadObject(pTargetUrl string) (*s3.HeadObjectOutput, error) {
+	return s.S3Client.HeadObject(context.TODO(), &s3.HeadObjectInput{
+		Bucket: aws.String(s.BucketName),
+		Key:    aws.String(pTargetUrl),
+	})
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
@@ -476,17 +541,17 @@ func NftCardMove(pNftCrdDvCd string, pOrgFldr string, pTgtFldr string) (result b
 
 	//uploader := manager.NewUploader(s3Client)
 	//uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-	//	Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-	//	Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
-	//	Body:   upldFile,
+	// Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+	// Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
+	// Body:   upldFile,
 	//})
 	//if err != nil {
-	//	// 오류 회신
-	//	c.JSON(http.StatusOK, gin.H{
-	//		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-	//		bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
-	//	})
-	//	return
+	// // 오류 회신
+	// c.JSON(http.StatusOK, gin.H{
+	// 	bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+	// 	bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+	// })
+	// return
 	//}
 	//
 	//utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
