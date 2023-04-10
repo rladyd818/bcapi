@@ -1007,9 +1007,10 @@ func (CartSmctrtInfo) TableName() string {
 // CartOpenReq : 카르텔개설요청
 type CartOpenReq struct {
 	CartOpenReqRegId string       `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	CartOpenReqNo    string       `json:"cartl_open_request_number" gorm:"column:cart_open_req_no"`                  //카르텔개설요청번호
 	CartNm           string       `json:"cartl_name" gorm:"column:cart_nm"`                                          //카르텔명
 	CartOpenReqStCd  string       `json:"cartl_open_request_state_code" gorm:"column:cart_open_req_st_cd"`           //카르텔개설요청상태코드
-	CartOpenReqdt    string       `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
+	CartOpenReqdt    time.Time    `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
 	CartDestn        string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
 	CncrnSphrCd      string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
 	NtryApvYn        string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부

@@ -199,6 +199,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// 게시물 신고 관리
 		rgMngApiCart.POST("/postdeclarationlistinquiry", PostDclListInqReq)          // W-MNG-CART-04-001 게시물 신고 목록 조회
 		rgMngApiCart.POST("/postdeclarationdetilinfoinquiry", PostDclDtlsInfoInqReq) // W-MNG-CART-04-002 게시물 신고 상세 정보 조회
+
+		// 카르텔 개설 관리
+		rgMngApiCart.POST("/cartlopenrequestlistinquiry", CartOpenReqListInqReq)          // W-MNG-CART-05-001 카르텔 개설 요청 목록 조회
+		rgMngApiCart.POST("/cartlopenrequestdetilinfoinquiry", CartOpenReqDtlsInfoInqReq) // W-MNG-CART-05-002 카르텔 개설 요청 상세정보 조회
+		rgMngApiCart.POST("/cartlopenrequestsave", CartOpenReqSaveReq)                    // W-MNG-CART-05-003 카르텔 개설 요청 저장
+		rgMngApiCart.POST("/cartlopenrequestprocess", CartOpenReqProcReq)                 // W-MNG-CART-05-004  카르텔 개설 요청 처리
+		rgMngApiCart.POST("/cartlopenrequestnewreg", CartOpenReqNewRegReq)                // W-MNG-CART-05-005  카르텔 개설 요청 신규 등록
 	}
 
 	// 공지사항

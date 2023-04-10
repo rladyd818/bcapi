@@ -1217,3 +1217,265 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 
 	return true, "", "", resp
 }
+
+// CartOpenReqListInq : W-MNG-CART-05-001 카르텔 개설 요청 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func CartOpenReqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqListReqInfo) (bool, string, string, bmlmafiamngcart.CartOpenReqListReply) {
+	var (
+		resp            bmlmafiamngcart.CartOpenReqListReply
+		cartOpenReqList []bmlmafiamngcart.CartOpenReqList
+		sp              *page.SimplyPageInfo
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	d1 := db.Select(`
+		cor.cart_open_req_no AS req_no,
+		cor.cart_open_reqdt AS open_reqdt,
+		mi.nick AS rqsr_nick,
+		cor.cart_nm AS cart_nm,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_nm,
+		cor.ntry_apv_yn AS ntry_apv_yn`)
+	d1 = d1.Table(`cart_open_req cor`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON cor.mmb_reg_id = mi.mmb_reg_id`)
+
+	if len(pRequest.Nick) > 0 {
+		d1.Where(`mi.nick LIKE ?`, "%"+strings.TrimSpace(pRequest.Nick)+"%")
+	}
+
+	if len(pRequest.MmbNo) > 0 {
+		d1.Where(`mi.mmb_no LIKE ?`, "%"+strings.TrimSpace(pRequest.MmbNo)+"%")
+	}
+
+	if len(pRequest.CphoneNo) > 0 {
+		d1.Where(`mi.cphone_no LIKE ?`, "%"+strings.TrimSpace(pRequest.CphoneNo)+"%")
+	}
+
+	if len(pRequest.Eml) > 0 {
+		d1.Where(`mi.eml LIKE ?`, "%"+strings.TrimSpace(pRequest.Eml)+"%")
+	}
+
+	// 기간 검색
+	if len(pRequest.OpenReqStrdt) > 0 && len(pRequest.OpenReqEnddt) > 0 {
+		d1 = d1.Where(`cor.cart_open_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.OpenReqStrdt, pRequest.OpenReqEnddt)
+	} else if len(pRequest.OpenReqStrdt) == 0 || len(pRequest.OpenReqEnddt) == 0 {
+		d1 = d1.Where(`cor.cart_open_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+	}
+
+	err, sp := sp.SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &cartOpenReqList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500001, err.Error())
+		return false, bcnmafiamngcommon.ME001500001, bcnmafiamngcommon.ME001500001Msg, resp
+	}
+
+	resp.CartOpenReqList = cartOpenReqList
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartOpenReqList == nil {
+		resp.CartOpenReqList = make([]bmlmafiamngcart.CartOpenReqList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// CartOpenReqDtlsInfoInq : W-MNG-CART-05-002 카르텔 개설 요청 상세정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqDtlsInfoReq) (bool, string, string, bmlmafiamngcart.CartOpenReqDtlsInfoReply) {
+	var (
+		resp bmlmafiamngcart.CartOpenReqDtlsInfoReply
+	)
+
+	d1 := db.Select(`
+		cor.cart_open_req_no AS req_no,
+		cor.cart_nm AS cart_nm,
+		mi.nick AS rqsr_nick,
+		cor.cart_open_reqdt AS open_reqdt,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_nm,
+		cor.ntry_apv_yn AS ntry_apv_yn,
+		cor.cart_destn AS cart_destn,
+		cor.open_req_reply AS open_req_reply
+		`)
+	d1 = d1.Table(`cart_open_req cor`)
+	d1 = d1.Joins(`INNER JOIN mmb_info mi ON cor.mmb_reg_id = mi.mmb_reg_id`)
+	d1 = d1.Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
+	err := d1.Find(&resp).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500002, err.Error())
+		return false, bcnmafiamngcommon.ME001500002, bcnmafiamngcommon.ME001500002Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// CartOpenReqSave : W-MNG-CART-05-003 카르텔 개설 요청 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqSaveReqInfo) (bool, string, string) {
+	var (
+		cartOpenReqSt string // 카르텔개설요청상태
+	)
+
+	// 개설요청한 카르텔의 요청 상태
+	d1 := db.Select(`cart_open_req_st_cd`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.ReqNo)
+	err := d1.Find(&cartOpenReqSt).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->cartOpenReqSt-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500006, err.Error())
+		return false, bcnmafiamngcommon.ME001500006, bcnmafiamngcommon.ME001500006Msg
+	}
+
+	// 개설요청한 카르텔의 상태가 불가나 완료일 경우 저장 불가
+	if strings.Compare(cartOpenReqSt, "CA02700004") == 0 || strings.Compare(cartOpenReqSt, "CA02700005") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->cartOpenReqSt cartOpenReqSt: ", cartOpenReqSt)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500005, err.Error())
+		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg
+	}
+
+	// 요청정보 확인인
+	if len(pRequest.CartNm) > 0 && len(pRequest.ReqStCd) > 0 && len(pRequest.CncrnSphrCd) > 0 && len(pRequest.NtryApvYn) > 0 {
+		// 요청상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.ReqNo)
+		err = d2.Updates(map[string]interface{}{
+			"cart_open_req_no":    pRequest.ReqNo,
+			"cart_nm":             pRequest.CartNm,
+			"cart_open_req_st_cd": pRequest.ReqStCd,
+			"cncrn_sphr_cd":       pRequest.CncrnSphrCd,
+			"ntry_apv_yn":         pRequest.NtryApvYn,
+			"cart_destn":          pRequest.CartDestn,
+			"moddt":               srvrTime,
+			"modifr":              pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+	}
+	return true, "", ""
+}
+
+// CartOpenReqProc : W-MNG-CART-05-004  카르텔 개설 요청 처리
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqProcReqInfo) (bool, string, string) {
+	var (
+		cartOpenReqSt string // 카르텔개설요청상태
+	)
+
+	//// 개설요청한 카르텔의 요청 상태
+	//d1 := db.Select(`cart_open_req_st_cd`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`)
+	//err := d1.Find(&cartOpenReqSt).Error
+	//if err != nil {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqSt-->Find", err.Error())
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500006, err.Error())
+	//	return false, bcnmafiamngcommon.ME001500006, bcnmafiamngcommon.ME001500006Msg
+	//}
+
+	// 개설요청한 카르텔의 요청상태가 개설완료, 개설불가(개설요청회신 필수) 경우에만 처리 가능
+	if strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 || (strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 && len(pRequest.OpenReqReply) > 0) {
+		// 요청정보 확인
+		if len(pRequest.CartNm) > 0 && len(pRequest.ReqStCd) > 0 && len(pRequest.CncrnSphrCd) > 0 && len(pRequest.NtryApvYn) > 0 {
+			// 요청상태 업데이트
+			srvrTime, _ := utility.GetSrvrTime(db)
+			d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.ReqNo)
+			err := d2.Updates(map[string]interface{}{
+				"cart_open_req_no":    pRequest.ReqNo,
+				"cart_nm":             pRequest.CartNm,
+				"cart_open_req_st_cd": pRequest.ReqStCd,
+				"cncrn_sphr_cd":       pRequest.CncrnSphrCd,
+				"ntry_apv_yn":         pRequest.NtryApvYn,
+				"cart_destn":          pRequest.CartDestn,
+				"open_req_reply":      pRequest.OpenReqReply,
+				"moddt":               srvrTime,
+				"modifr":              pAdmnInfo.AdmnRegId,
+			}).Error
+			if err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
+				return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
+			}
+
+			//if strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 {
+			//	resultFlag, errCd, errMsg, resp := CartReg(db, pAdmnInfo, *bmlmafiamngcart.CartRegReq{pAdmnInfo.AdmnNo, pRequest.ReqNo, pRequest.CartNm, pRequest.CartDestn, pRequest.NtryApvYn, pRequest.CncrnSphrCd})
+			//}
+
+		} else {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+			return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		}
+
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqSt : ", cartOpenReqSt)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500009)
+		return false, bcnmafiamngcommon.ME001500009, bcnmafiamngcommon.ME001500009Msg
+	}
+	return true, "", ""
+}
+
+// CartOpenReqNewReg : W-MNG-CART-05-005  카르텔 개설 요청 신규 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
+// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
+func CartOpenReqNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenNewRegReq) (bool, string, string) {
+	var ()
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 개설검토중 상태로만 신규등록 가능
+	if strings.Compare(pRequest.ReqStCd, "CA02700004") == 0 {
+		// 요청정보 확인
+		if len(pRequest.CartNm) > 0 && len(pRequest.ReqStCd) > 0 && len(pRequest.CncrnSphrCd) > 0 && len(pRequest.NtryApvYn) > 0 {
+
+			CartOpenNewReq := dbmlmafiacart.CartOpenReq{
+				CartOpenReqRegId: utility.MakeBizID("COR", 3),
+				CartOpenReqNo:    utility.MakeBizNumber("CR", 18),
+				CartNm:           pRequest.CartNm,
+				CartOpenReqStCd:  pRequest.ReqStCd,
+				CartOpenReqdt:    srvrTime,
+				CartDestn:        pRequest.CartDestn,
+				CncrnSphrCd:      pRequest.CncrnSphrCd,
+				NtryApvYn:        pRequest.NtryApvYn,
+				OpenReqReply:     pRequest.OpenReqReply,
+				MmbRegId:         "",
+				Regdt:            srvrTime,
+				Regr:             "",
+			}
+			if err := db.Create(&CartOpenNewReq).Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Create", err.Error())
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500010, err.Error())
+				return false, bcnmafiamngcommon.ME001500010, bcnmafiamngcommon.ME001500010Msg
+			}
+
+		} else {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Request Info null")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+			return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->ReqStCd : ", pRequest.ReqStCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500011)
+		return false, bcnmafiamngcommon.ME001500011, bcnmafiamngcommon.ME001500011Msg
+	}
+	return true, "", ""
+}
