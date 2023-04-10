@@ -19,7 +19,6 @@ import (
 	"log"
 	"net/url"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 )
@@ -402,8 +401,8 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 		err = nil
 	}
 
-	//destFileUrl = url.PathUnescape(path.Join(s.GetBucketDomainUri(), destPath))
-	destFileUrl = path.Join(s.GetBucketDomainUri(), destPath)
+	// path.Join() 은 uri의 https:// --> https:/ 로 저장되므로 사용해서는 안됨
+	destFileUrl = s.GetBucketDomainUri() + "/" + destPath
 	destFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(destFileUrl).Bytes())).String()
 
 	return
