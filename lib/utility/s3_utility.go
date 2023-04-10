@@ -295,7 +295,7 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
+		CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, targetPath))),
 		Key:        aws.String(destPath),
 	})
 }
@@ -362,9 +362,9 @@ func (s *S3Info) DeleteObjects(objectDirs []string) (*s3.DeleteObjectsOutput, er
 // @Return destFileUrl string, err error
 func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		delObjs                                           []string
-		targetPath, targetDir, targetObjectName, destPath string
-		exists                                            bool
+		delObjs                                                    []string
+		targetPath, targetDir, targetObjectName, destPath, destUrl string
+		exists                                                     bool
 	)
 
 	// 해당 파일 존재 유무 확인
@@ -387,9 +387,10 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 		// pDestNameWithoutExt 가 "" 빈문자열인 경우 pTargetUrl과 동일한 파일명 사용
 		destPath = strings.Join(pDestDirs, "/") + "/" + targetObjectName
 	}
+	destUrl = s.GetBucketDomainUri() + "/" + destPath
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	_, err = s.CopyObject(targetPath, destPath)
+	_, err = s.CopyObject(targetPath, destUrl)
 	if err != nil {
 		return
 	}
