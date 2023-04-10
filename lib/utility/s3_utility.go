@@ -49,7 +49,7 @@ func (s *S3Info) GetFullUrlOfPath(path string) string {
 
 func NewS3InfoByDefault(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region: useConfig.AwsBucketInfoAwsRegion,
+		AwsS3Region: GetConfig().AwsBucketInfoAwsRegion,
 		BucketName:  bucketName,
 	}
 
@@ -59,7 +59,7 @@ func NewS3InfoByDefault(bucketName string) *S3Info {
 
 func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:    useConfig.AwsBucketInfoAwsRegion,
+		AwsS3Region:    GetConfig().AwsBucketInfoAwsRegion,
 		AwsProfileName: awsProfileName,
 		BucketName:     bucketName,
 	}
@@ -70,9 +70,9 @@ func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 
 func NewS3InfoByKey(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
+		AwsS3Region:  GetConfig().AwsBucketInfoAwsRegion,
+		AwsAccessKey: GetConfig().AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: GetConfig().AwsBucketInfoAwsSecretKey,
 		BucketName:   bucketName,
 	}
 
