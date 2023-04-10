@@ -2143,6 +2143,50 @@ func CartNftGftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCa
 	return true, "", "", ret
 }
 
+// CartSalePrdListInqReqJob : 카르텔 판매 상품 목록 조회 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSalePrdListInq *bmlmafiamngnft.CartSalePrdListInq
+// @Return bool, string, string, bmlmafiamngnft.CartSalePrdListInqReply
+func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSalePrdListInq *bmlmafiamngnft.CartSalePrdListInq) (bool, string, string, bmlmafiamngnft.CartSalePrdListInqReply) {
+	var ret bmlmafiamngnft.CartSalePrdListInqReply
+
+	dbSaleNftInfo := db.Select(`
+		snc.nft_sale_no,
+		c.cart_nm,
+		snc.sale_nm,
+		DATE_FORMAT(snc.sale_strdt, '%Y-%m-%d %H:%i') as sale_strdt,
+		DATE_FORMAT(snc.sale_enddt, '%Y-%m-%d %H:%i') as sale_enddt,
+		snc.mmb_sale_rsv_yn as sale_rsv_yn,
+		snc.sale_qnt,
+		snc.sale_cplt_qnt,
+		snc.caov_qnt,
+		snc.bef_caov_qnt,
+		snc.bef_caov_cplt_qnt,
+		snc.tot_sale_qnt
+	`)
+	dbSaleNftInfo = dbSaleNftInfo.Table("sale_nft_crd snc")
+	dbSaleNftInfo = dbSaleNftInfo.Joins("JOIN cart_nft cn ON cn.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
+	dbSaleNftInfo = dbSaleNftInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbSaleNftInfo = dbSaleNftInfo.Where("c.cart_nm LIKE ?", "%"+pCartSalePrdListInq.CartNm+"%")
+	dbSaleNftInfo = dbSaleNftInfo.Order("snc.regdt DESC")
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftInfo, pCartSalePrdListInq.PageNo, pCartSalePrdListInq.Pagerecnum, &ret.CartSalePrdList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSalePrdListInqReqJob-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004001002, err.Error())
+		return false, bcnmafiamngcommon.ME004001002, bcnmafiamngcommon.ME004001002Msg, bmlmafiamngnft.CartSalePrdListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartSalePrdList == nil {
+		ret.CartSalePrdList = make([]bmlmafiamngnft.CartSalePrd, 0)
+	}
+
+	return true, "", "", ret
+}
+
 // CartSmctrtListInq
 // @Summary : 카르텔 스마트컨트랙트 목록 조회
 // @Description : 검색조건에 부합하는 카르텔 스마트컨트랙트 목록에 대해 최근에 변경 및 생성된 순으로 반환함.
