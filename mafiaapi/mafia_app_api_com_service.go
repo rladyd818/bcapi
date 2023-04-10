@@ -4,8 +4,8 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
-	"encoding/base64"
 	"net/http"
+	"net/url"
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -603,8 +603,6 @@ func ApndFileReg(c *gin.Context) {
 		if err == nil {
 			PhyFileName := filepath.Base(upldFileHeadr.Filename)
 			FileExtension := filepath.Ext(upldFileHeadr.Filename)
-			encodeFileName := base64.URLEncoding.EncodeToString([]byte(PhyFileName))
-			apndFileRegUrlReqInfo.ApndFileNm = encodeFileName
 
 			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + apndFileRegUrlReqInfo.MmbNo + "/" + apndFileRegUrlReqInfo.RandChrNum // + "/" + upldFileHeadr.Filename
@@ -618,18 +616,10 @@ func ApndFileReg(c *gin.Context) {
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
-			//s3Info := utility.S3Info{
-			//	AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-			//	AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-			//	AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-			//	BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-			//}
-
-			//uploadOutput, err := s3Info.UploadFile(upldFile, bucketFileUrl, "")
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl + "/" + encodeFileName + FileExtension),
+				Key:    aws.String(bucketUrl + "/" + PhyFileName),
 				Body:   upldFile,
 			})
 			if err != nil {
@@ -643,7 +633,8 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
-			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+			urlStr, err := url.PathUnescape(uploadOutput.Location)
+			apndFileRegUrlReplyInfo.FileUrl = urlStr
 
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
