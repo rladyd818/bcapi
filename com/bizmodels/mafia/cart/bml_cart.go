@@ -1218,6 +1218,13 @@ type PostChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
+// DBPostFileForPostChg s3 파일 처리를 위한 객체
+type DBPostFileForPostChg struct {
+	Action             string                 // 파일처리 액션 (file.FilAction)
+	PostFileForPostChg PostFileForPostChg     // 파일의 요청정보 - 동일한 첨부파일이 있다면 PostFile과 동일 정보임
+	PostFile           dbmlmafiacart.PostFile // 기존 첨부파일 - 요청정보의 첨부파일과 동일한 파일이라면 PostFileForPostChg과 동일 정보임
+}
+
 // PostFileForPostChg //게시물파일목록
 type PostFileForPostChg struct {
 	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
