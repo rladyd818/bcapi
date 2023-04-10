@@ -375,6 +375,7 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 	defer res.Body.Close()
 
 	var billKeycommonRes BillKeycommonRes
+	// fmt.Println(string(resData))
 	if err := json.Unmarshal(resData, &billKeycommonRes); err != nil {
 		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Unmarshal")
 		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
@@ -407,6 +408,7 @@ func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
 	defer res.Body.Close()
 
 	var payCancelRes PayCancelRes
+	// fmt.Println(string(resData))
 	if err := json.Unmarshal(resData, &payCancelRes); err != nil {
 		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Unmarshal")
 		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())

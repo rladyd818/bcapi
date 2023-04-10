@@ -749,34 +749,37 @@ func (CartNftKindImgFile) TableName() string {
 
 // CartNftTrscInfo : 카르텔 NFT 거래 정보
 type CartNftTrscInfo struct {
-	CartNftTrscRegId string          `json:"cartl_nft_transaction_reg_id" gorm:"primary_key; column:cart_nft_trsc_reg_id"` // 카르텔nft거래등록id
-	CartNftRegId     string          `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`                               // 카르텔nft등록id
-	InoutDvCd        string          `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                                   // 내외부구분코드
-	TrscDvCd         string          `json:"transaction_div_code" gorm:"column:trsc_dv_cd"`                                // 거래구분코드
-	TnsfMmbRegId     string          `json:"transfer_member_reg_id" gorm:"column:tnsf_mmb_reg_id"`                         // 양도회원등록id
-	TnsfWltAddr      string          `json:"transfer_wallet_address" gorm:"column:tnsf_wlt_addr"`                          // 양도지갑주소
-	UdtkMmbRegId     string          `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`                        // 양수회원등록id
-	UdtkWltAddr      string          `json:"undertake_wallet_address" gorm:"column:udtk_wlt_addr"`                         // 양수지갑주소
-	Trddy            time.Time       `json:"trdigday" gorm:"column:trddy"`                                                 // 거래일
-	TrscCpldt        sql.NullTime    `json:"transaction_compdt" gorm:"column:trsc_cpldt"`                                  // 거래완료일
-	NftTrscStCd      string          `json:"nft_transaction_state_code" gorm:"column:nft_trsc_st_cd"`                      // nft거래상태코드
-	TrscBlkchnDvCd   string          `json:"transaction_blockchain_div_code" gorm:"column:trsc_blkchn_dv_cd"`              // 거래블록체인구분코드
-	TrscCoinTknCd    string          `json:"transaction_coin_token_code" gorm:"column:trsc_coin_tkn_cd"`                   // 거래코인토큰코드
-	TrscCoinQnt      decimal.Decimal `json:"transaction_coin_quantity" gorm:"column:trsc_coin_qnt"`                        // 거래코인수량
-	TrscCommCoinQnt  decimal.Decimal `json:"transaction_commis_coin_quantity" gorm:"column:trsc_comm_coin_qnt"`            // 거래수수료코인수량
-	TrscAmt          int64           `json:"transaction_amount" gorm:"column:trsc_amt"`                                    // 거래금액
-	NftTknId         int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                        // nft토큰id
-	PchTrsnId        string          `json:"purchase_transaction_id" gorm:"column:pch_trsn_id"`                            // 구매트랜잭션id
-	NftPmtTypCd      string          `json:"nft_payment_type_code" gorm:"column:nft_pmt_typ_cd"`                           // NFT결제유형코드
-	PmtMetdRegId     string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                            // 결제수단등록ID
-	NftTrscNo        string          `json:"nft_transaction_number" gorm:"column:nft_trsc_no"`                             // NFT거래번호
-	LegtPmtApvNo     string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`                // 법정화폐결제승인번호
-	ItlmMmsCnt       int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                          // 할부개월수
-	CartNftSaleRegId string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                       // 카르텔NFT판매등록ID
-	LegtTrsnNo       string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                        // 법정화폐트랜잭션번호
-	PgTrscNo         string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                               // PG거래번호
-	PgOrdrNo         string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                     // PG주문번호
-	PlfrmTrmsComm    decimal.Decimal `json:"platform_tranmsn_commis" gorm:"column:plfrm_trms_comm"`                        // 플랫폼전송수수료
+	CartNftTrscRegId     string          `json:"cartl_nft_transaction_reg_id" gorm:"primary_key; column:cart_nft_trsc_reg_id"` // 카르텔nft거래등록id
+	CartNftRegId         string          `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`                               // 카르텔nft등록id
+	InoutDvCd            string          `json:"insouts_div_code" gorm:"column:inout_dv_cd"`                                   // 내외부구분코드
+	TrscDvCd             string          `json:"transaction_div_code" gorm:"column:trsc_dv_cd"`                                // 거래구분코드
+	TnsfMmbRegId         string          `json:"transfer_member_reg_id" gorm:"column:tnsf_mmb_reg_id"`                         // 양도회원등록id
+	TnsfWltAddr          string          `json:"transfer_wallet_address" gorm:"column:tnsf_wlt_addr"`                          // 양도지갑주소
+	UdtkMmbRegId         string          `json:"undertake_member_reg_id" gorm:"column:udtk_mmb_reg_id"`                        // 양수회원등록id
+	UdtkWltAddr          string          `json:"undertake_wallet_address" gorm:"column:udtk_wlt_addr"`                         // 양수지갑주소
+	Trddy                time.Time       `json:"trdigday" gorm:"column:trddy"`                                                 // 거래일
+	TrscCpldt            sql.NullTime    `json:"transaction_compdt" gorm:"column:trsc_cpldt"`                                  // 거래완료일
+	NftTrscStCd          string          `json:"nft_transaction_state_code" gorm:"column:nft_trsc_st_cd"`                      // nft거래상태코드
+	TrscBlkchnDvCd       string          `json:"transaction_blockchain_div_code" gorm:"column:trsc_blkchn_dv_cd"`              // 거래블록체인구분코드
+	TrscCoinTknCd        string          `json:"transaction_coin_token_code" gorm:"column:trsc_coin_tkn_cd"`                   // 거래코인토큰코드
+	TrscCoinQnt          decimal.Decimal `json:"transaction_coin_quantity" gorm:"column:trsc_coin_qnt"`                        // 거래코인수량
+	TrscCommCoinQnt      decimal.Decimal `json:"transaction_commis_coin_quantity" gorm:"column:trsc_comm_coin_qnt"`            // 거래수수료코인수량
+	TrscAmt              int64           `json:"transaction_amount" gorm:"column:trsc_amt"`                                    // 거래금액
+	NftTknId             int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                                        // nft토큰id
+	PchTrsnId            string          `json:"purchase_transaction_id" gorm:"column:pch_trsn_id"`                            // 구매트랜잭션id
+	NftPmtTypCd          string          `json:"nft_payment_type_code" gorm:"column:nft_pmt_typ_cd"`                           // NFT결제유형코드
+	PmtMetdRegId         string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                            // 결제수단등록ID
+	NftTrscNo            string          `json:"nft_transaction_number" gorm:"column:nft_trsc_no"`                             // NFT거래번호
+	LegtPmtApvNo         string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`                // 법정화폐결제승인번호
+	ItlmMmsCnt           int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                          // 할부개월수
+	CartNftSaleRegId     string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                       // 카르텔NFT판매등록ID
+	LegtTrsnNo           string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                        // 법정화폐트랜잭션번호
+	PgTrscNo             string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                               // PG거래번호
+	PgOrdrNo             string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                     // PG주문번호
+	PlfrmTrmsComm        decimal.Decimal `json:"platform_tranmsn_commis" gorm:"column:plfrm_trms_comm"`                        // 플랫폼전송수수료
+	Cancldt              sql.NullTime    `json:"canceldate" gorm:"column:cancldt"`                                             //취소일
+	LegtCanTrsnNo        string          `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`                //법정화폐취소트랜잭션번호
+	PrtsCartNftTrscRegId string          `json:"parents_cartl_nft_transaction_reg_id" gorm:"column:prts_cart_nft_trsc_reg_id"` //부모카르텔NFT거래등록ID
 }
 
 // TableName : cart_nft_trsc_info
@@ -997,4 +1000,26 @@ type CartSmctrtInfo struct {
 // TableName : cart_smctrt_info
 func (CartSmctrtInfo) TableName() string {
 	return "cart_smctrt_info"
+}
+
+// CartOpenReq : 카르텔개설요청
+type CartOpenReq struct {
+	CartOpenReqRegId string       `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	CartNm           string       `json:"cartl_name" gorm:"column:cart_nm"`                                          //카르텔명
+	CartOpenReqStCd  string       `json:"cartl_open_request_state_code" gorm:"column:cart_open_req_st_cd"`           //카르텔개설요청상태코드
+	CartOpenReqdt    string       `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
+	CartDestn        string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
+	CncrnSphrCd      string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
+	NtryApvYn        string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
+	OpenReqReply     string       `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
+	MmbRegId         string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                                            // 등록일
+	Regr             string       `json:"regusr" gorm:"column:regr"`                                                 // 등록자
+	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                               // 수정일
+	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                               // 수정자
+}
+
+// TableName : cart_open_req
+func (CartOpenReq) TableName() string {
+	return "cart_open_req"
 }

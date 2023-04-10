@@ -353,6 +353,76 @@ type CartNftInfoSave struct {
 	CartNftDestn string `json:"cartl_nft_desctn" binding:"omitempty"`     // 카르텔NFT설명
 }
 
+// 카르텔NFT거래목록조회 요청
+type CartNftTrscListInq struct {
+	AdmnNo          string `json:"admin_number" binding:"required"`                 //관리자번호
+	CartNftNo       string `json:"cartl_nft_number" binding:"required"`             //카르텔NFT번호
+	TrscDvCd        string `json:"transaction_div_code" binding:"omitempty"`        //거래구분코드
+	NftTrscStCd     string `json:"nft_transaction_state_code" binding:"omitempty"`  //NFT거래상태코드
+	NftTrscNo       string `json:"nft_transaction_number" binding:"omitempty"`      //NFT거래번호
+	NftTrscTrmStrdt string `json:"nft_transaction_term_startdt" binding:"required"` //NFT거래기간시작일
+	NftTrscTrmEnddt string `json:"nft_transaction_term_enddate" binding:"required"` //NFT거래기간종료일
+	MmbNm           string `json:"member_name" binding:"omitempty"`                 //회원명
+	WltAddr         string `json:"wallet_address" binding:"omitempty"`              //지갑주소
+	PageNo          int64  `json:"page_number" binding:"required"`                  //페이지번호
+	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
+}
+
+type CartNftTrsc struct {
+	Trddy       string `json:"trdigday"`                   //거래일
+	TrscDvNm    string `json:"transaction_div_name"`       //거래구분명
+	NftTrscStCd string `json:"nft_transaction_state_code"` //NFT거래상태코드
+	NftTrscStNm string `json:"nft_transaction_state_name"` //NFT거래상태명
+	NftTrscNo   string `json:"nft_transaction_number"`     //NFT거래번호
+	TnsfMmbNick string `json:"transfer_member_nickname"`   //양도회원닉네임
+	UdtkMmbNick string `json:"undertake_member_nickname"`  //양수회원닉네임
+	TrscCoinQnt string `json:"transaction_coin_quantity"`  //거래코인수량
+	LegtTrscAmt string `json:"leglter_transaction_amount"` //법정화폐거래금액
+}
+
+// 카르텔NFT거래목록조회 회신
+type CartNftTrscListInqReply struct {
+	CartNftTrscList []CartNftTrsc        `json:"cartl_nft_transaction_list"` //카르텔NFT거래목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                  // 페이지정보
+}
+
+// 카르텔NFT상세정보조회 요청
+type CartNftTrscDtlsInfoInq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`               //관리자번호
+	NftTrscNo   string `json:"nft_transaction_number" binding:"required"`     //NFT거래번호
+	NftTrscStCd string `json:"nft_transaction_state_code" binding:"required"` //NFT거래상태코드
+}
+
+// 카르텔NFT상세정보조회 회신
+type CartNftTrscDtlsInfoInqReply struct {
+	Trddy           string `json:"trdigday"`                         //거래일
+	TrscDvNm        string `json:"transaction_div_name"`             //거래구분명
+	NftTrscNo       string `json:"nft_transaction_number"`           //NFT거래번호
+	TnsfMmbNick     string `json:"transfer_member_nickname"`         //양도회원닉네임
+	UdtkMmbNick     string `json:"undertake_member_nickname"`        //양수회원닉네임
+	NftPmtTypNm     string `json:"nft_payment_type_name"`            //NFT결제유형명
+	TrscBlkchnDvNm  string `json:"transaction_blockchain_div_name"`  //거래블록체인구분명
+	TrscCoinTknQnt  string `json:"transaction_coin_token_quantity"`  //거래코인토큰수량
+	TrscCommCoinQnt string `json:"transaction_commis_coin_quantity"` //거래수수료코인수량
+	PchTrsnId       string `json:"purchase_transaction_id"`          //구매트랜잭션ID
+	LegtPmtMetdDvNm string `json:"leglter_payment_mthd_div_name"`    //법정화폐결제수단구분명
+	LegtPmtMetdNm   string `json:"leglter_payment_mthd_name"`        //법정화폐결제수단명
+	LegtTrscAmt     string `json:"leglter_transaction_amount"`       //법정화폐거래금액
+	LegtPmtApvNo    string `json:"leglter_payment_approval_number"`  //법정화폐결제승인번호
+	PgTrscNo        string `json:"pg_transaction_number"`            //PG거래번호
+	TrscCpldt       string `json:"transaction_compdt"`               //거래완료일
+	NftTrscStNm     string `json:"nft_transaction_state_name"`       //NFT거래상태명
+	InoutDvNm       string `json:"insouts_div_name"`                 //내외부구분명
+	TnsfWltAddr     string `json:"transfer_wallet_address"`          //양도지갑주소
+	UdtkWltAddr     string `json:"undertake_wallet_address"`         //양수지갑주소
+	TrscCoinTknNm   string `json:"transaction_coin_token_name"`      //거래코인토큰명
+	PlfrmTrmsComm   string `json:"platform_tranmsn_commis"`          //플랫폼전송수수료
+	PmtMetdRegNo    string `json:"payment_mthd_reg_number"`          //결제수단등록번호
+	LegtItlmMmsCnt  string `json:"leglter_installment_months_count"` //법정화폐할부개월수
+	LegtTrsnNo      string `json:"leglter_transaction_number"`       //법정화폐트랜잭션번호
+	PgOrdrNo        string `json:"pg_order_number"`                  //PG주문번호
+}
+
 // 카르텔NFT선물목록조회 요청
 type CartNftGftListInq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                  // 관리자번호
