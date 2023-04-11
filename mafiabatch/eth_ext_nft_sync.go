@@ -23,7 +23,6 @@ const ethExtNftSyncPeriod = 24 * time.Second
 const ethExtNftSyncPeriodFast = 2 * time.Second
 const ethExtNftSyncPeriodError = 3 * time.Second
 const ethExtNftSyncBlockNum2Process = 8
-const ethExtNftSyncDelay = 10 // 120 secs
 const ethExtNftSyncRtnMax = 8
 
 var ethTopics2Search [][]common.Hash
@@ -64,7 +63,7 @@ func setWork4EthExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg 
 		}
 
 		// make some delay to prevent a timing issue between batch server and api server
-		lastBlockNum -= ethExtNftSyncDelay
+		lastBlockNum -= ethSafeBlkBufNum
 	}
 
 	w, err = b.NewTimerWork(time.Second, ethExtNftSyncTimerFunc, workName)
@@ -103,7 +102,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 	}
 
 	// make some buffer to prevent a timing issue between batch server and api server
-	latestBlockNum -= ethExtNftSyncDelay
+	latestBlockNum -= ethSafeBlkBufNum
 
 	if latestBlockNum < workCtx.lastBlockNum {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.lastBlockNum)
