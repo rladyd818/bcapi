@@ -508,6 +508,17 @@ type SaleRsvUpldMmbListInqReply struct {
 	PageInfo       *page.SimplyPageInfo `json:"page_info"`              // 페이지정보
 }
 
+type SaleRsvUpldRegMmb struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 판매예약업로드등록회원목록삭제 요청
+type SaleRsvUpldRegMmbListDel struct {
+	AdmnNo                string              `json:"admin_number" binding:"required"`                       //관리자번호
+	NftSaleNo             string              `json:"nft_sl_number" binding:"required"`                      //NFT판매번호
+	SaleRsvUpldRegMmbList []SaleRsvUpldRegMmb `json:"sl_reserve_upload_reg_member_list" binding:"omitempty"` //판매예약업로드등록회원목록
+}
+
 // 카르텔스마트컨트랙트목록조회 요청
 type CartSmctrtListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
