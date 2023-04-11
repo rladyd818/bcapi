@@ -2431,8 +2431,9 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 			if strings.Compare(mmbInfo.MmbRegID, "") == 0 {
 				mmbFileRegStCd = "NF02200002"
 			} else {
-				// 탈퇴상태인 회원일 때
-				if strings.Compare(mmbInfo.MmbStCd, "MB00500007") == 0 {
+				// 탈퇴, 정지, 휴면상태인 회원일 때
+				switch mmbInfo.MmbStCd {
+				case "MB00500006", "MB00500007", "MB00500008":
 					mmbFileRegStCd = "NF02200003"
 				}
 
