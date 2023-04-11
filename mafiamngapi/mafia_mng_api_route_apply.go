@@ -271,6 +271,15 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
 		rgMngApiStk.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq)               // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
 	}
+
+	// 관리자 등록 관리
+	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)            // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
+		rgMngApiSys.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)   // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
+		rgMngApiSys.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq) // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+	}
+
 }
 
 // GetMngMemInfo : 관리자 정보 조회
