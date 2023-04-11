@@ -13,6 +13,7 @@ import (
 	"context"
 	"database/sql"
 	"math/big"
+	"net/http"
 	"net/url"
 	"path"
 	"path/filepath"
@@ -29,6 +30,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
+	"github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -2173,8 +2175,8 @@ func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftInfo, pCartSalePrdListInq.PageNo, pCartSalePrdListInq.Pagerecnum, &ret.CartSalePrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSalePrdListInqReqJob-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004001002, err.Error())
-		return false, bcnmafiamngcommon.ME004001002, bcnmafiamngcommon.ME004001002Msg, bmlmafiamngnft.CartSalePrdListInqReply{}
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002001, err.Error())
+		return false, bcnmafiamngcommon.ME004002001, bcnmafiamngcommon.ME004002001Msg, bmlmafiamngnft.CartSalePrdListInqReply{}
 	}
 
 	ret.PageInfo = sp
@@ -2185,6 +2187,144 @@ func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	}
 
 	return true, "", "", ret
+}
+
+// SaleRsvMmbExlRegReqJob : 판매 예약 회원 엑셀 등록 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg
+// @Return bool, string, string
+func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg) (bool, string, string) {
+	type mmbCheck struct {
+		MmbRegID string
+		MmbStCd  string
+		RegYN    string
+	}
+
+	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], "temp/salereservation.xlsx")
+	if !ok {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->utility.AwsS3PresingnDownLoadFile")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002)
+		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+	}
+
+	resp, err := http.Get(downURL)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->http.Get")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002, err.Error())
+		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+	}
+	defer resp.Body.Close()
+
+	f, err := excelize.OpenReader(resp.Body)
+	defer func() {
+		if err := f.Close(); err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->defer func")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002006, err.Error())
+		}
+	}()
+
+	rows, err := f.Rows("data")
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->f.Rows")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002, err.Error())
+		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+	}
+	defer func() {
+		if err := rows.Close(); err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->defer func")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002006, err.Error())
+		}
+	}()
+
+	var saleNftCrdRegId string
+	dbSaleNftInfo := db.Select("sale_nft_crd_reg_id")
+	dbSaleNftInfo = dbSaleNftInfo.Table("sale_nft_crd")
+	dbSaleNftInfo = dbSaleNftInfo.Where("nft_sale_no = ?", pSaleRsvMmbExlReg.NftSaleNo)
+	dbSaleNftInfo = dbSaleNftInfo.Take(&saleNftCrdRegId)
+	if err := dbSaleNftInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbSaleNftInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002003, err.Error())
+		return false, bcnmafiamngcommon.ME004002003, bcnmafiamngcommon.ME004002003Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	var saleRsvs []dbmlmafianft.SaleRsvMmbFileUpld
+	for i := 0; rows.Next(); i++ {
+		row, err := rows.Columns()
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->rows.Columns")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002004, err.Error())
+			return false, bcnmafiamngcommon.ME004002004, bcnmafiamngcommon.ME004002004Msg
+		}
+
+		// 행 데이터 없을 때, 첫 행일 때 skip
+		if len(row) == 0 || i == 0 {
+			continue
+		}
+
+		for _, mmbNo := range row {
+			// coloumn(회원번호) 데이터 없을 때 skip
+			if len(mmbNo) == 0 {
+				continue
+			}
+
+			var mmbInfo mmbCheck
+			dbMmbInfo := db.Select(`
+				srm.mmb_reg_id,
+				mi.mmb_st_cd,
+				CASE
+					WHEN srm.mmb_reg_id IS NOT NULL
+					THEN "Y"
+					ELSE "N"
+				END as reg_yn
+			`)
+			dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
+			dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", mmbNo)
+			dbMmbInfo = dbMmbInfo.Take(&mmbInfo)
+			if err := dbMmbInfo.Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbMmbInfo.Take")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002004, err.Error())
+				return false, bcnmafiamngcommon.ME004002004, bcnmafiamngcommon.ME004002004Msg
+			}
+
+			var mmbFileRegStCd string
+
+			// 회원정보를 찾을 수 없을 때
+			if strings.Compare(mmbInfo.MmbRegID, "") == 0 {
+				mmbFileRegStCd = "NF02200002"
+			} else {
+				// 탈퇴상태인 회원일 때
+				if strings.Compare(mmbInfo.MmbStCd, "MB00500007") == 0 {
+					mmbFileRegStCd = "NF02200003"
+				}
+
+				// 중복일 때
+				if strings.Compare(mmbInfo.RegYN, "Y") == 0 {
+					mmbFileRegStCd = "NF02200001"
+				}
+			}
+
+			saleRsvs = append(saleRsvs, dbmlmafianft.SaleRsvMmbFileUpld{
+				AdmnRegId:             pAdmnInfo.AdmnRegId,
+				RegSeq:                int64(i),
+				SaleNftCrdRegId:       saleNftCrdRegId,
+				MmbRegId:              mmbInfo.MmbRegID,
+				SaleRsvMmbFileRegStCd: mmbFileRegStCd,
+				Regdt:                 srvrTime,
+			})
+		}
+	}
+
+	if err := db.Create(saleRsvs).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002005, err.Error())
+		return false, bcnmafiamngcommon.ME004002005, bcnmafiamngcommon.ME004002005Msg
+	}
+
+	return true, "", ""
 }
 
 // CartSmctrtListInq

@@ -476,6 +476,13 @@ type CartSalePrdListInqReply struct {
 	PageInfo        *page.SimplyPageInfo `json:"page_info"`          // 페이지정보
 }
 
+// 판매예약회원엑셀등록 요청
+type SaleRsvMmbExlReg struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`        //관리자번호
+	NftSaleNo      string `json:"nft_sl_number" binding:"required"`       //NFT판매번호
+	ExlFileUrlPath string `json:"excel_file_url_path" binding:"required"` //엑셀파일URL경로
+}
+
 // 카르텔스마트컨트랙트목록조회 요청
 type CartSmctrtListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
