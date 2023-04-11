@@ -483,6 +483,31 @@ type SaleRsvMmbExlReg struct {
 	ExlFileUrlPath string `json:"excel_file_url_path" binding:"required"` //엑셀파일URL경로
 }
 
+// 판매예약업로드회원목록조회 요청
+type SaleRsvUpldMmbListInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`   //관리자번호
+	NftSaleNo  string `json:"nft_sl_number" binding:"required"`  //NFT판매번호
+	MmbNo      string `json:"member_number" binding:"omitempty"` //회원번호
+	Nick       string `json:"nickname" binding:"omitempty"`      //닉네임
+	CphoneNo   string `json:"mphone_number" binding:"omitempty"` //휴대폰번호
+	Eml        string `json:"email" binding:"omitempty"`         //이메일
+	PageNo     int64  `json:"page_number" binding:"required"`    //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`     //페이지당출력레코드수
+}
+
+type SaleRsvMmb struct {
+	MmbNo    string `json:"member_number"` //회원번호
+	MmbNm    string `json:"member_name"`   //회원명
+	CphoneNo string `json:"mphone_number"` //휴대폰번호
+	Eml      string `json:"email"`         //이메일
+}
+
+// 판매예약업로드회원목록조회 회신
+type SaleRsvUpldMmbListInqReply struct {
+	SaleRsvMmbList []SaleRsvMmb         `json:"sl_reserve_member_list"` //판매예약회원목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`              // 페이지정보
+}
+
 // 카르텔스마트컨트랙트목록조회 요청
 type CartSmctrtListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
