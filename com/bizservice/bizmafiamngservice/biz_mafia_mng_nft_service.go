@@ -2175,8 +2175,8 @@ func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftInfo, pCartSalePrdListInq.PageNo, pCartSalePrdListInq.Pagerecnum, &ret.CartSalePrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSalePrdListInqReqJob-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002001, err.Error())
-		return false, bcnmafiamngcommon.ME004002001, bcnmafiamngcommon.ME004002001Msg, bmlmafiamngnft.CartSalePrdListInqReply{}
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600006, err.Error())
+		return false, bcnmafiamngcommon.ME001600006, bcnmafiamngcommon.ME001600006Msg, bmlmafiamngnft.CartSalePrdListInqReply{}
 	}
 
 	ret.PageInfo = sp
@@ -2339,15 +2339,15 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], "temp/salereservation.xlsx")
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->utility.AwsS3PresingnDownLoadFile")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002)
-		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007)
+		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 	}
 
 	resp, err := http.Get(downURL)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->http.Get")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002, err.Error())
-		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 	}
 	defer resp.Body.Close()
 
@@ -2355,20 +2355,20 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	defer func() {
 		if err := f.Close(); err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->defer func")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002006, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600011, err.Error())
 		}
 	}()
 
 	rows, err := f.Rows("data")
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->f.Rows")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002002, err.Error())
-		return false, bcnmafiamngcommon.ME004002002, bcnmafiamngcommon.ME004002002Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 	}
 	defer func() {
 		if err := rows.Close(); err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->defer func")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002006, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600011, err.Error())
 		}
 	}()
 
@@ -2379,8 +2379,8 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	dbSaleNftInfo = dbSaleNftInfo.Take(&saleNftCrdRegId)
 	if err := dbSaleNftInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002003, err.Error())
-		return false, bcnmafiamngcommon.ME004002003, bcnmafiamngcommon.ME004002003Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600008, err.Error())
+		return false, bcnmafiamngcommon.ME001600008, bcnmafiamngcommon.ME001600008Msg
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -2390,8 +2390,8 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		row, err := rows.Columns()
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->rows.Columns")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002004, err.Error())
-			return false, bcnmafiamngcommon.ME004002004, bcnmafiamngcommon.ME004002004Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600009, err.Error())
+			return false, bcnmafiamngcommon.ME001600009, bcnmafiamngcommon.ME001600009Msg
 		}
 
 		// 행 데이터 없을 때, 첫 행일 때 skip
@@ -2421,8 +2421,8 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 			dbMmbInfo = dbMmbInfo.Take(&mmbInfo)
 			if err := dbMmbInfo.Error; err != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbMmbInfo.Take")
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002004, err.Error())
-				return false, bcnmafiamngcommon.ME004002004, bcnmafiamngcommon.ME004002004Msg
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+				return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 			}
 
 			var mmbFileRegStCd string
@@ -2455,8 +2455,8 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 
 	if err := db.Create(saleRsvs).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->db.Create")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002005, err.Error())
-		return false, bcnmafiamngcommon.ME004002005, bcnmafiamngcommon.ME004002005Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600010, err.Error())
+		return false, bcnmafiamngcommon.ME001600010, bcnmafiamngcommon.ME001600010Msg
 	}
 
 	return true, "", ""
@@ -2477,8 +2477,8 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbSaleNftInfo = dbSaleNftInfo.Take(&saleNftCrdRegId)
 	if err := dbSaleNftInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListInqReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002003, err.Error())
-		return false, bcnmafiamngcommon.ME004002003, bcnmafiamngcommon.ME004002003Msg, bmlmafiamngnft.SaleRsvUpldMmbListInqReply{}
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600008, err.Error())
+		return false, bcnmafiamngcommon.ME001600008, bcnmafiamngcommon.ME001600008Msg, bmlmafiamngnft.SaleRsvUpldMmbListInqReply{}
 	}
 
 	dbSaleRsvUpFileInfo := db.Select(`
@@ -2511,8 +2511,8 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleRsvUpFileInfo, pSaleRsvUpldMmbListInq.PageNo, pSaleRsvUpldMmbListInq.Pagerecnum, &ret.SaleRsvMmbList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListInqReqJob-->SimplyPagination")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002007, err.Error())
-		return false, bcnmafiamngcommon.ME004002007, bcnmafiamngcommon.ME004002007Msg, bmlmafiamngnft.SaleRsvUpldMmbListInqReply{}
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600012, err.Error())
+		return false, bcnmafiamngcommon.ME001600012, bcnmafiamngcommon.ME001600012Msg, bmlmafiamngnft.SaleRsvUpldMmbListInqReply{}
 	}
 
 	ret.PageInfo = sp
@@ -2543,8 +2543,8 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	dbSaleNftInfo = dbSaleNftInfo.Take(&saleNftCrdRegId)
 	if err := dbSaleNftInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002003, err.Error())
-		return false, bcnmafiamngcommon.ME004002003, bcnmafiamngcommon.ME004002003Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600008, err.Error())
+		return false, bcnmafiamngcommon.ME001600008, bcnmafiamngcommon.ME001600008Msg
 	}
 
 	var mmbNos []string
@@ -2559,14 +2559,14 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	dbMmbInfo = dbMmbInfo.Find(&mmbRegIds)
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002008, err.Error())
-		return false, bcnmafiamngcommon.ME004002008, bcnmafiamngcommon.ME004002008Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600013, err.Error())
+		return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
 	}
 
 	if err := db.Where("sale_nft_crd_reg_id = ? AND mmb_reg_id IN ?", saleNftCrdRegId, mmbRegIds).Delete(dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME004002008, err.Error())
-		return false, bcnmafiamngcommon.ME004002008, bcnmafiamngcommon.ME004002008Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600013, err.Error())
+		return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
 	}
 
 	return true, "", ""
