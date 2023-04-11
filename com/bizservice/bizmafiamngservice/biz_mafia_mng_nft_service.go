@@ -2454,10 +2454,34 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		}
 	}
 
-	if err := db.Create(saleRsvs).Error; err != nil {
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			db.Rollback()
+		}
+	}()
+
+	// 기존 업로드 등록 되어있던 데이터 모두 삭제
+	if err := tx.Session(&gorm.Session{AllowGlobalUpdate: true}).Delete(&dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->db.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600014)
+		return false, bcnmafiamngcommon.ME001600014, bcnmafiamngcommon.ME001600014Msg
+	}
+
+	// 새로운 업로드 데이터 생성
+	if err := tx.Create(saleRsvs).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->db.Create")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600010, err.Error())
 		return false, bcnmafiamngcommon.ME001600010, bcnmafiamngcommon.ME001600010Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600011, err.Error())
+		return false, bcnmafiamngcommon.ME001600011, bcnmafiamngcommon.ME001600011Msg
 	}
 
 	return true, "", ""
