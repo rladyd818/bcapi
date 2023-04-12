@@ -6098,7 +6098,6 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	var (
 		reply            bmlmafiacart.PostChgReply_v2
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
-		dBPostFiles      []bmlmafiacart.DBPostFileForPostChg
 		cartPost         dbmlmafiacart.CartPost
 		postFile         dbmlmafiacart.PostFile
 		postFiles        []dbmlmafiacart.PostFile
@@ -6293,15 +6292,14 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				})
 			}
 		}
-		postFiles = []dbmlmafiacart.PostFile{}
 
 		// 요청정보의 첨부파일이 db의 첨부파일에 포함되지 않은 것들은 모두 신규 추가임 - 수정일 수도 있겠지만, 수정여부를 요청정보에서 받지 않기 때문에 무조건 신규추가임
 		for _, x := range pRequest.PostFileList {
 			added = false
-			for _, y := range dBPostFiles {
+			for _, y := range postFiles {
 				// 3. 동일 경로가 있다면 ActionTypeKeep - 위에서 actionPostFiles 추가하였기에 여기서는 중복 추가하지 않음
-				if strings.Compare(x.PostFileUrl, y.PostFile.FileLogicPath) == 0 &&
-					strings.Compare(x.PostApndFileDvCd, y.PostFile.ApndFileDvCd) == 0 {
+				if strings.Compare(x.PostFileUrl, y.FileLogicPath) == 0 &&
+					strings.Compare(x.PostApndFileDvCd, y.ApndFileDvCd) == 0 {
 					added = true
 				}
 			}
@@ -6313,6 +6311,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				})
 			}
 		}
+		postFiles = []dbmlmafiacart.PostFile{}
 
 		// 기존의 첨부파일 목록 삭제
 		postFile.InitPostFile()
