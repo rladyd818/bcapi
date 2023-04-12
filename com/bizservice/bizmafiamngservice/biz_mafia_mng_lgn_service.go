@@ -19,7 +19,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
+func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
 
 	var (
 		admnInfo     bmlmafiamnglgn.AdmnInfo
@@ -52,13 +52,13 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 		FROM admn_info
 		WHERE lgn_id = ?
 		AND lgn_pwd = ?
-		AND admn_st_cd in ('MG00100002', 'MG00100003')) ai`, pCartRegReq.AdmnId, utility.MakeHash(pCartRegReq.AdmnPwd))
+		AND admn_st_cd in ('MG00100002', 'MG00100003')) ai`, pRequest.AdmnId, utility.MakeHash(pRequest.AdmnPwd))
 	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
-	dAdmnInfo = dAdmnInfo.Where("ai.lgn_pwd = ?", utility.MakeHash(pCartRegReq.AdmnPwd))
+	dAdmnInfo = dAdmnInfo.Where("ai.lgn_pwd = ?", utility.MakeHash(pRequest.AdmnPwd))
 
 	// 관리자 정보 검색
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAdmnInfo-->AdmnInfo", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -68,7 +68,7 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(admnInfo.AdmnNo, admnInfo.AdmnRegId, pCartRegReq.CntnIp, admnInfo.AuthGrpCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(admnInfo.AdmnNo, admnInfo.AdmnRegId, pRequest.CntnIp, admnInfo.AuthGrpCd)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -92,6 +92,15 @@ func AdmnLgn(db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglg
 
 	lgnReplyInfo.AdmnNo = admnInfo.AdmnNo
 	lgnReplyInfo.SessTkn = encToken
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	nrstCondtUpdate := db.Table("admn_info").Where("lgn_id = ?", pRequest.AdmnId)
+	err = nrstCondtUpdate.Update("nrst_condt = ?", srvrTime).Error
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
 	if strings.Compare(admnInfo.AdmnStCd, "MG00100002") == 0 {
 		lgnReplyInfo.FstLgnYn = "Y"
