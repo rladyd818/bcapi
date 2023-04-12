@@ -2597,6 +2597,67 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	return true, "", ""
 }
 
+// SaleRsvUpldMmbListRegReqJob : 판매 예약 업로드 회원 목록 등록 요청 작업
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListReg *bmlmafiamngnft.SaleRsvUpldMmbListReg
+// @Return bool, string, string
+func SaleRsvUpldMmbListRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListReg *bmlmafiamngnft.SaleRsvUpldMmbListReg) (bool, string, string) {
+
+	var saleNftCrdRegId string
+	dbSaleNftInfo := db.Select("sale_nft_crd_reg_id")
+	dbSaleNftInfo = dbSaleNftInfo.Table("sale_nft_crd")
+	dbSaleNftInfo = dbSaleNftInfo.Where("nft_sale_no = ?", pSaleRsvUpldMmbListReg.NftSaleNo)
+	dbSaleNftInfo = dbSaleNftInfo.Take(&saleNftCrdRegId)
+	if err := dbSaleNftInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->dbSaleNftInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600008, err.Error())
+		return false, bcnmafiamngcommon.ME001600008, bcnmafiamngcommon.ME001600008Msg
+	}
+
+	var saleRsvMmbs []dbmlmafianft.SaleRsvMmb
+	dbSaleRsvUpFileInfo := db.Select("sale_nft_crd_reg_id, mmb_reg_id, now() as regdt")
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Table("sale_rsv_mmb_file_upld")
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Where("sale_nft_crd_reg_id = ?", saleNftCrdRegId)
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Scan(&saleRsvMmbs)
+	if err := dbSaleRsvUpFileInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->dbSaleRsvUpFileInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600012, err.Error())
+		return false, bcnmafiamngcommon.ME001600012, bcnmafiamngcommon.ME001600012Msg
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Save(saleRsvMmbs).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600003, err.Error())
+		return false, bcnmafiamngcommon.ME001600003, bcnmafiamngcommon.ME001600003Msg
+	}
+
+	// 기존 업로드 등록 되어있던 데이터 모두 삭제
+	if err := tx.Session(&gorm.Session{AllowGlobalUpdate: true}).Delete(&dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->db.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600014)
+		return false, bcnmafiamngcommon.ME001600014, bcnmafiamngcommon.ME001600014Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600011, err.Error())
+		return false, bcnmafiamngcommon.ME001600011, bcnmafiamngcommon.ME001600011Msg
+	}
+
+	return true, "", ""
+}
+
 // CartSmctrtListInq
 // @Summary : 카르텔 스마트컨트랙트 목록 조회
 // @Description : 검색조건에 부합하는 카르텔 스마트컨트랙트 목록에 대해 최근에 변경 및 생성된 순으로 반환함.
