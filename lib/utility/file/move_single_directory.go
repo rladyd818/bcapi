@@ -3,6 +3,7 @@ package file
 import (
 	"bcapi/lib/utility"
 	"errors"
+	"fmt"
 	"net/url"
 	"strings"
 )
@@ -34,6 +35,7 @@ func NewS3InfoForUpdateSingleDir(bucketName string) (s *S3InfoForUpdateSingleDir
 
 type S3InfoForUpdateSingleDir struct {
 	S3Info         *utility.S3Info
+	IsBackup       bool           // 백업디렉토리에 백업되었는지 여부 - 즉, 파일 이동이 시작되었다는 의미로써 오류시 백업 필요하다는 그리고 복구할 수 있다는 의미임
 	DestDir        string         // 목적지디렉토리 경로 (도메인, 파일 제외)
 	DestBackupDir  string         // 목적지디렉토리의 백업디렉토리 경로 (도메인 제외)
 	DestWorkingDir string         // 목적지디렉토리의 작업디렉토리 경로 (도메인 제외)
@@ -75,15 +77,17 @@ type MoveHistory struct {
 // pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
 // 		댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
 // @Return destFileUrl string, err error
-func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType string, pTargetUrl string, pDestFileNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
+func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilAction, pTargetUrl string, pDestFileNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
 		tempPath, tempUrlPath, tempFileName, destDir string
 		exists                                       bool
 		moveHistory                                  *MoveHistory
 	)
 
+	moveHistory = &MoveHistory{}
+
 	switch actionType {
-	case string(ActionTypeMove):
+	case ActionTypeMove:
 
 		// 해당 파일 존재 유무 확인
 		tempPath, tempUrlPath, tempFileName, exists, err = s.S3Info.ExistsObject(pTargetUrl)
@@ -115,10 +119,10 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType string, 
 		moveHistory.TargetDir = tempUrlPath + "/"
 		moveHistory.DestUrl = s.S3Info.GetBucketDomainUri() + "/" + destFileUrl
 		moveHistory.DestPath = destFileUrl
-	case string(ActionTypeDel):
+	case ActionTypeDel:
 		// 삭제의 경우 대상의 path 만으로 처리
 		moveHistory.TargetPath = strings.ReplaceAll(pTargetUrl, s.S3Info.GetBucketDomainUri()+"/", "")
-	case string(ActionTypeKeep):
+	case ActionTypeKeep:
 		// 유지의 경우 대상 파일을 백업할 수 있도록 설정
 		moveHistory.DestUrl = pTargetUrl
 		moveHistory.DestPath = strings.ReplaceAll(pTargetUrl, s.S3Info.GetBucketDomainUri()+"/", "")
@@ -126,7 +130,7 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType string, 
 	}
 
 	// 액션
-	moveHistory.Action = FilAction(actionType)
+	moveHistory.Action = actionType
 	// 타겟
 	moveHistory.TargetUrl = pTargetUrl
 
@@ -149,6 +153,9 @@ func (s *S3InfoForUpdateSingleDir) MoveFiles() (success bool, err error) {
 		if err != nil {
 			return
 		}
+
+		// 백업하였기 때문에 이제 복구 가능
+		s.IsBackup = true
 
 		switch v.Action {
 		case ActionTypeDel:
@@ -202,6 +209,10 @@ func (s *S3InfoForUpdateSingleDir) MoveFileRollback() (err error) {
 	var (
 		filesInTarget []string
 	)
+
+	if len(s.DestDir) < 1 || len(s.DestBackupDir) < 1 {
+		return errors.New(fmt.Sprint("복원에 필요한 정보 불충분", s.DestDir, s.DestBackupDir))
+	}
 
 	// pTargetPath 내의 파일목록 가져오기
 	filesInTarget, err = s.S3Info.GetItems(s.DestDir + "/")

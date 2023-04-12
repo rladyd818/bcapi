@@ -20,6 +20,12 @@ type LgnSocCertFakeReq struct {
 	SocialPrvd      string `json:"social_prvd"`
 }
 
+// JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
+type JoinForceToTheMafiaOfficialReq struct{}
+type JoinForceToTheMafiaOfficialReply struct {
+	MmbInfoForDel
+}
+
 // DelMbrInfoReq 회원 hard 삭제
 type DelMbrInfoReq struct {
 	MmbRegID        string `json:"mmb_reg_id"`      // 회원등록아이디

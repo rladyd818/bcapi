@@ -1294,7 +1294,7 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		// 현재 운영자 조회
 		d1 := db.Select(`
 		mi.mmb_no as admin_mmb_no,
-		mpi.img_logic_path as admin_prof_nft_crd_img_url,
+		mpi.file_logic_path as admin_prof_nft_crd_img_url,
 		mi.nick as admin_nick
 	`)
 		d1 = d1.Table("mmb_info mi")
@@ -1313,7 +1313,7 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		// 현재 카르텔에 가입된 회원 중 개설자, 운영자를 제외한 회원
 		d2 := db.Select(`
 		mi.mmb_no,
-		mpi.img_logic_path as prof_nft_crd_img_url,
+		mpi.file_logic_path as prof_nft_crd_img_url,
 		mi.nick,
 		cmg.cart_mmb_grd_nm
 	`)

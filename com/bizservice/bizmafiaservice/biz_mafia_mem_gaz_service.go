@@ -1674,25 +1674,6 @@ func ProfInfoSaveV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
 		}
 
-		//ext := path.Ext(pProfInfoSaveReq.ImgUrl)
-		//pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+ext)
-		//rslt, _, errMsg := utility.AwsS3CopyDeleteFileV2(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
-		//if !rslt {
-		//	tx.Rollback()
-		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
-		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
-		//	return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
-		//}
-
-		//u, err := url.Parse(pProfInfoSaveReq.ImgUrl)
-		//if err != nil {
-		//	tx.Rollback()
-		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->Parse")
-		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008)
-		//	return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
-		//}
-		//profImgURL = strings.Replace(pProfInfoSaveReq.ImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
 		dbProfImgUpdt := tx.Table("mmb_prof_img").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 		err = dbProfImgUpdt.Updates(map[string]interface{}{
 			"file_logic_path": profImgURL,

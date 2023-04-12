@@ -20,7 +20,8 @@ import (
 )
 
 const ethMoniPeriod = 1 * time.Second
-const ethMoniCyc4Redis = 5
+const ethMoniCyc4Redis = uint(5 * time.Second / ethMoniPeriod) // 5 seconds
+const ethSafeBlkBufTm = ethSafeBlkBufNum * 12 * time.Second    // ethSafeBlkBufNum * 12 sec
 const ethMoniMaxRoutineNum = 64
 
 const ethMoniRedisKeyPrefix = "E0x"
@@ -70,7 +71,7 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 		if len(trackingKeys) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "setWork4EthTrsnMoni", "Found", len(trackingKeys), "redis key(s) to recover")
 
-			firstTm := time.Now().Add(5 * time.Second) // 재시작 경우 초기 병목현상을 줄이기 위하여 5초 시간 지연
+			firstTm := time.Now().Add(3 * time.Second) // 재시작 경우 초기 병목현상을 줄이기 위하여 3초 시간 지연
 			for _, trackingKey := range trackingKeys {
 				newTrsn := trsnMoniItem{
 					key:    trackingKey[bachTrackingRedisKeyPrefixLen:],
@@ -141,7 +142,10 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 	if workCtx.cycCnt == ethMoniCyc4Redis {
 		workCtx.cycCnt = 0
 
-		if len(argList) < availNum { // if there is room to add new ethTrsnItem from redis
+		workCtx.mu.Lock()
+		defer workCtx.mu.Unlock()
+
+		if len(workCtx.trsnList) < ethMoniMaxRoutineNum { // if there is room to add new ethTrsnItem from redis
 			rClient := utility.RedisInit()
 			if rClient == nil {
 				if len(argList) > 0 {
@@ -153,12 +157,12 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 			defer rClient.Close()
 
 			keys, rErr := rClient.Keys(ethMoniRedisKeyPrefix + "*") // adding * as wildcard
-			if rErr == nil {
+			if rErr == nil && len(keys) > 0 {
 				if len(keys) > 2*ethMoniMaxRoutineNum {
 					utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethTrsnMoniListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 
-				firstTm := now.Add(2 * time.Minute) // 이더 블록 re-org 상황을 대비한 초기 지연 추가
+				firstTm := now.Add(ethSafeBlkBufTm) // 이더리움 "block re-org" 상황을 대비한 초기 지연 추가
 
 				for _, key := range keys {
 					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: firstTm}
@@ -167,8 +171,8 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 							newTrsn.key = key
 							newTrsn.trsnId = key[ethMoniRedisKeyPrefixLen:]
 
-							argList = append(argList, &newTrsn)
-							if len(argList) >= availNum {
+							workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
+							if len(workCtx.trsnList) >= ethMoniMaxRoutineNum {
 								break
 							}
 						}
@@ -281,6 +285,14 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 		to := tx.To()
 		receipt, err = client.TransactionReceipt(ctx, txHash)
 		if err == nil {
+			var latestBlkNum uint64
+			latestBlkNum, err = client.BlockNumber(ctx)
+			if err != nil {
+				return statusError, nil, err
+			} else if latestBlkNum < (receipt.BlockNumber.Uint64() + ethSafeBlkBufNum) {
+				return statusPending, nil, nil
+			}
+
 			rslt = &trsnInfo{blkchnDvCd: blkchnDvCdEth}
 
 			from, errTx := types.Sender(signer, tx)
