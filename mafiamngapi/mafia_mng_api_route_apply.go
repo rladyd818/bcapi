@@ -142,13 +142,21 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
 		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
 
-		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
-		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)         // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
-		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)               // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
-		rgAppApiNft.POST("/cartnfttrsclistinq", CartNftTrscListInqReq)         // W-MNG-NFT-02-004	카르텔 NFT 거래 목록 조회
-		rgAppApiNft.POST("/cartnfttrscdtlsinfoinq", CartNftTrscDtlsInfoInqReq) // W-MNG-NFT-02-005	카르텔 NFT 거래 상세 정보 조회
-		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)           // W-MNG-NFT-02-006	카르텔 NFT 선물 목록 조회
-		rgAppApiNft.POST("/cartsaleprdlistinq", CartSalePrdListInqReq)         // W-MNG-NFT-02-007	카르텔 판매 상품 목록 조회
+		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)                     // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
+		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
+		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)                   // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
+		rgAppApiNft.POST("/cartnfttrsclistinq", CartNftTrscListInqReq)             // W-MNG-NFT-02-004	카르텔 NFT 거래 목록 조회
+		rgAppApiNft.POST("/cartnfttrscdtlsinfoinq", CartNftTrscDtlsInfoInqReq)     // W-MNG-NFT-02-005	카르텔 NFT 거래 상세 정보 조회
+		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)               // W-MNG-NFT-02-006	카르텔 NFT 선물 목록 조회
+		rgAppApiNft.POST("/cartsaleprdlistinq", CartSalePrdListInqReq)             // W-MNG-NFT-02-007	카르텔 판매 상품 목록 조회
+		rgAppApiNft.POST("/salersvmmblistinq", SaleRsvMmbListInqReq)               // W-MNG-NFT-02-008	판매 예약 회원 목록 조회
+		rgAppApiNft.POST("/salersvmmblistreg", SaleRsvMmbListRegReq)               // W-MNG-NFT-02-009	판매 예약 회원 목록 등록
+		rgAppApiNft.POST("/salersvregmmblistinq", SaleRsvRegMmbListInqReq)         // W-MNG-NFT-02-010	판매 예약 등록 회원 목록 조회
+		rgAppApiNft.POST("/salersvregmmblistdel", SaleRsvRegMmbListDelReq)         // W-MNG-NFT-02-011	판매 예약 등록 회원 목록 삭제
+		rgAppApiNft.POST("/salersvmmbexlreg", SaleRsvMmbExlRegReq)                 // W-MNG-NFT-02-012	판매 예약 회원 엑셀 등록
+		rgAppApiNft.POST("/salersvupldmmblistinq", SaleRsvUpldMmbListInqReq)       // W-MNG-NFT-02-013	판매 예약 업로드 회원 목록 조회
+		rgAppApiNft.POST("/salersvupldregmmblistdel", SaleRsvUpldRegMmbListDelReq) // W-MNG-NFT-02-014	판매 예약 업로드 등록 회원 목록 삭제
+		rgAppApiNft.POST("/salersvupldmmblistreg", SaleRsvUpldMmbListRegReq)       // W-MNG-NFT-02-015	판매 예약 업로드 회원 목록 등록
 
 		rgAppApiNft.POST("/cartlsmartcontractlistinquiry", CartSmctrtListInqReq)          // W-MNG-NFT-07-001 카르텔 스마트컨트랙트 목록 조회
 		rgAppApiNft.POST("/cartlsmartcontractdetilinfoinquiry", CartSmctrtDtlsInfoInqReq) // W-MNG-NFT-07-002 카르텔 스마트컨트랙트 상세 정보 조회
@@ -264,6 +272,15 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
 		rgMngApiStk.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq)               // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
 	}
+
+	// 관리자 등록 관리
+	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)            // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
+		rgMngApiSys.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)   // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
+		rgMngApiSys.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq) // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+	}
+
 }
 
 // GetMngMemInfo : 관리자 정보 조회
@@ -391,44 +408,45 @@ func FileValidator() gin.HandlerFunc {
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
-		// db := c.MustGet("db").(*gorm.DB)
+		db := c.MustGet("db").(*gorm.DB)
 
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
-		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
-
-			if !tokenCheck {
-				utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
-
-			c.Set("tokenInfo", tokenInfo)
-
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
-			c.AbortWithStatus(400)
-			return
-		} else {
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
 
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		formAdmnNo := c.PostForm("admin_number")
+
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, formAdmnNo)
+		if !resultFlag {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			c.AbortWithStatus(400)
+			return
+		}
+
 		admnInfo.ReqId = requestid.Get(c)
+
+		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
+
 		c.Next()
 	}
-
 }

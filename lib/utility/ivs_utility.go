@@ -62,6 +62,7 @@ func (i *IvsInfo) CreateIvsChannel(channelName string, info string) (*IvsChannel
 	cci := &ivs.CreateChannelInput{
 		LatencyMode: types.ChannelLatencyModeLowLatency,
 		Name:        aws.String(channelName),
+		Authorized:  true,
 		Tags: map[string]string{
 			"Environment": useConfig.SystemRunMode,
 			"Project":     useConfig.SystemMode,
@@ -130,7 +131,7 @@ func (i *IvsInfo) GetIvsChannelArn(channelName string) (string, error) {
 
 	output, err := i.IvsClient.ListChannels(context.Background(), input)
 	if err != nil || output == nil {
-		log.Println("GetChannelArn -> ListChannels -> len(output):", len(output.Channels))
+		log.Println("GetIvsChannelArn -> ListChannels -> len(output):", len(output.Channels))
 		return "", errors.New(channelName + " find error..")
 	}
 
@@ -139,14 +140,19 @@ func (i *IvsInfo) GetIvsChannelArn(channelName string) (string, error) {
 
 func (i *IvsInfo) NewStreamKey(channelArn string) (string, error) {
 
-	deleteStreamKeyInput := &ivs.DeleteStreamKeyInput{
-		Arn: aws.String(channelArn),
+	listStreamKeysInput := &ivs.ListStreamKeysInput{
+		ChannelArn: aws.String(channelArn),
 	}
 
-	deleteStreamKeyOutput, err := i.IvsClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
-	if err != nil || deleteStreamKeyOutput == nil {
-		log.Println("NewStreamKey -> DeleteStreamKey", "err: ", err)
-		return "", errors.New("fail to delete stream key")
+	listStreamKeysOutput, err := i.IvsClient.ListStreamKeys(context.Background(), listStreamKeysInput)
+	if err != nil {
+		log.Println("NewStreamKey -> ListStreamKeys", "err: ", err)
+		return "", errors.New("fail to create new stream key")
+	}
+
+	if len(listStreamKeysOutput.StreamKeys) != 0 {
+		log.Println("NewStreamKey -> ListStreamKeys ", "stream key already exists. delete first")
+		return "", errors.New("fail to create new stream key")
 	}
 
 	createStreamKeyInput := &ivs.CreateStreamKeyInput{
@@ -161,4 +167,44 @@ func (i *IvsInfo) NewStreamKey(channelArn string) (string, error) {
 
 	return *createStreamKeyOutput.StreamKey.Value, nil
 
+}
+
+func (i *IvsInfo) StopStream(channelArn string) error {
+
+	listStreamKeysInput := &ivs.ListStreamKeysInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	listStreamKeysOutput, err := i.IvsClient.ListStreamKeys(context.Background(), listStreamKeysInput)
+	if err != nil {
+		log.Println("StopStream -> ListStreamKeys", "err: ", err)
+		return errors.New("fail to stop stream key")
+	}
+
+	if len(listStreamKeysOutput.StreamKeys) == 0 {
+		log.Println("StopStream", "this channel doesn't have stream key, ", channelArn)
+		return errors.New("fail to stop stream key")
+	}
+
+	deleteStreamKeyInput := &ivs.DeleteStreamKeyInput{
+		Arn: listStreamKeysOutput.StreamKeys[0].Arn,
+	}
+
+	deleteStreamKeyOutput, err := i.IvsClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
+	if err != nil || deleteStreamKeyOutput == nil {
+		log.Println("StopStream -> DeleteStreamKey", "err: ", err)
+		return errors.New("fail to stop stream key")
+	}
+
+	stopStreamInput := &ivs.StopStreamInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	_, err = i.IvsClient.StopStream(context.Background(), stopStreamInput)
+	if err != nil {
+		log.Println("StopStream -> StopStream", "err: ", err)
+		return errors.New("fail to stop video stream")
+	}
+
+	return nil
 }

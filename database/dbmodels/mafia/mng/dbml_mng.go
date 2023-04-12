@@ -26,3 +26,15 @@ type AdmnInfo struct {
 func (AdmnInfo) TableName() string {
 	return "admn_info"
 }
+
+// AdmnCntnLog : 관리자접속로그
+type AdmnCntnLog struct {
+	AdmnRegId string    `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
+	CntnHr    time.Time `json:"conn_hour" gorm:"primary_key; column:cntn_hr"`        //접속시간
+	AdmnLogCd string    `json:"admin_log_code" gorm:"column:admn_log_cd"`            //관리자로그코드
+}
+
+// TableName : admn_cntn_log
+func (AdmnCntnLog) TableName() string {
+	return "admn_cntn_log"
+}

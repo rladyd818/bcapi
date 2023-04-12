@@ -1237,8 +1237,8 @@ func CartOpenReqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		cor.cart_open_reqdt AS open_reqdt,
 		mi.nick AS rqsr_nick,
 		cor.cart_nm AS cart_nm,
-		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st,
-		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_nm,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and com_cd_grp_id = 'CA027' and cci.use_yn = "Y") AS req_st,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and com_cd_grp_id = 'CM004' and cci.use_yn = "Y") AS cncrn_sphr_nm,
 		cor.ntry_apv_yn AS ntry_apv_yn`)
 	d1 = d1.Table(`cart_open_req cor`)
 	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON cor.mmb_reg_id = mi.mmb_reg_id`)

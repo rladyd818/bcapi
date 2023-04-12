@@ -115,6 +115,35 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Modifr = sql.NullString{}
 }
 
+// MmbProfImg 회원 프로필 이미지
+type MmbProfImg struct {
+	ImgResolCd    string         `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"` //이미지해상도코드
+	MmbRegId      string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
+	FilePhycPath  string         `json:"file_physl_path" gorm:"column:file_phyc_path"`            //파일물리경로
+	FileLogicPath string         `json:"file_logic_path" gorm:"column:file_logic_path"`           //파일논리경로
+	Regdt         time.Time      `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Regr          string         `json:"regusr" gorm:"column:regr"`                               //등록자
+	Moddt         sql.NullTime   `json:"moddate" gorm:"column:moddt"`                             //수정일
+	Modifr        sql.NullString `json:"modusr" gorm:"column:modifr"`                             //수정자
+}
+
+// TableName : mmb_prof_img
+func (MmbProfImg) TableName() string {
+	return "mmb_prof_img"
+}
+
+// InitMmbProfImg :
+func (m *MmbProfImg) InitMmbProfImg() {
+	m.ImgResolCd = ""
+	m.MmbRegId = ""
+	m.FilePhycPath = ""
+	m.FileLogicPath = ""
+	m.Regdt = time.Time{}
+	m.Regr = ""
+	m.Moddt = sql.NullTime{}
+	m.Modifr = sql.NullString{}
+}
+
 // MmbStplAgrm 회원 약관 동의
 type MmbStplAgrm struct {
 	MmbRegId  string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
