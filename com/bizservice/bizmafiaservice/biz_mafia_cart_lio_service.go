@@ -37,8 +37,8 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 카르텔 개설자와 운영자만 채팅 방 개설 가능
 	loginMmbAuth, _ := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvAdmin {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen -> loginMmbAuth.CartMmbDvCd -->", loginMmbAuth.CartMmbDvCd)
+	if !(loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen -> cartAdminAuthInfo", "loginMmbAuth.CartMmbDvCd: ", loginMmbAuth.CartMmbDvCd)
 		return reply, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
@@ -189,7 +189,6 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomInfoInqReq) (bmlmafiacart.CartChatRoomInfoReply, bool, string, string) {
 
 	var (
-		cartCart          dbmlmafiacart.CartChat
 		redisCartChatInfo bmlmafiacart.RedisCartChatInfo
 
 		reply bmlmafiacart.CartChatRoomInfoReply
@@ -221,11 +220,14 @@ func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, bcnmafiacommon.E001203002, bcnmafiacommon.E001203002Msg
 	}
 
+	cartChatRoomRcgnId := bcnmafiacart.PrefixNoChatRoom + pRequest.CartNo + pRequest.CartChatRoomNo
+
 	// 참여인원 조회를 위해 레디스 접근
 	rClient := utility.RedisInit()
 	defer rClient.Close()
-	if err := rClient.GetKey(cartCart.CartChatRoomRcgnId, &redisCartChatInfo); err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq -> GetKey --> CartChatRoomRcgnId :", cartCart.CartChatRoomRcgnId)
+	if err := rClient.GetKey(cartChatRoomRcgnId, &redisCartChatInfo); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq -> GetKey --> CartChatRoomRcgnId :", cartChatRoomRcgnId)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq -> GetKey --> err :", err)
 		return reply, false, bcnmafiacommon.E001203002, bcnmafiacommon.E001203002Msg
 	}
 
@@ -250,16 +252,21 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 카르텔 개설자와 운영자만 채팅방 정보 수정 가능
 	loginMmbAuth, _ := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvAdmin {
+	if !(loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg -> loginMmbAuth.CartMmbDvCd -->", loginMmbAuth.CartMmbDvCd)
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
-	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = "CA02600002")`, pMmbInfo.MmbRegId, pRequest.CartChatRoomNo)
+	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = 'CA02600002'`, pRequest.CartChatRoomNo, pMmbInfo.MmbRegId)
 	if err := d1.Take(&cartChat).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg -> Take --> CartChatRoomNo :", pRequest.CartChatRoomNo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg -> Take --> err :", err.Error())
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	}
+
+	if cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg ", "cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId")
+		return false, bcnmafiacommon.E001203011, bcnmafiacommon.E001203011Msg
 	}
 
 	orgRtimeStrmYn = cartChat.RtimeStrmYn
@@ -482,16 +489,21 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 카르텔 개설자와 운영자만 실시간스트리밍 시작 가능
 	loginMmbAuth, _ := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvAdmin {
+	if !(loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> loginMmbAuth.CartMmbDvCd -->", loginMmbAuth.CartMmbDvCd)
 		return reply, false, bcnmafiacommon.E001203008, bcnmafiacommon.E001203008Msg
 	}
 
 	var cartChat dbmlmafiacart.CartChat
-	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = "CA02600002")`, pMmbInfo.MmbRegId, pRequest.CartChatRoomNo)
+	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = 'CA02600002'`, pRequest.CartChatRoomNo, pMmbInfo.MmbRegId)
 	if err := d1.Take(&cartChat).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> Take(&cartChat) --> pRequest.CartChatRoomNo : ", pRequest.CartChatRoomNo)
 		return reply, false, bcnmafiacommon.E001203010, bcnmafiacommon.E001203010Msg
+	}
+
+	if cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr ", "cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId")
+		return reply, false, bcnmafiacommon.E001203011, bcnmafiacommon.E001203011Msg
 	}
 
 	if cartChat.RtimeStrmYn != "Y" {
@@ -537,7 +549,7 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 새로운 Stream Key 생성
 		newStreamKey, err := ivsClient.NewStreamKey(channelArn)
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName", channelName)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName: ", channelName)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "err: ", err)
 			return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 		}
@@ -559,6 +571,7 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// redisCartChatInfo.RtimeStrmRecvUrl의 값이 존재하면 현재 라이브 스트리밍 중
 	redisCartChatInfo.RtimeStrmRecvUrl = ivsChannelInfo.PlaybackEndpoint
+	redisCartChatInfo.CartLiveStrmTkn = ivsChannelInfo.StreamKey
 
 	if err := rClient.SetKey(cartChat.CartChatRoomRcgnId, &redisCartChatInfo, 0); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> SetKey --> cartChat.CartChatRoomRcgnId : ", cartChat.CartChatRoomRcgnId)
@@ -590,16 +603,21 @@ func CartRtimeStrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 카르텔 개설자와 운영자만 실시간스트리밍 종료 가능
 	loginMmbAuth, _ := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvAdmin {
+	if !(loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> loginMmbAuth.CartMmbDvCd -->", loginMmbAuth.CartMmbDvCd)
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
 	var cartChat dbmlmafiacart.CartChat
-	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = "CA02600002")`, pMmbInfo.MmbRegId, pRequest.CartChatRoomNo)
+	d1 := db.Table(`cart_chat`).Where(`cart_chat_room_no = ? AND chat_room_prgr_mmb_reg_id = ? AND cart_chat_room_st_cd = 'CA02600002'`, pRequest.CartChatRoomNo, pMmbInfo.MmbRegId)
 	if err := d1.Take(&cartChat).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> Take(&cartChat) --> pRequest.CartChatRoomNo : ", pRequest.CartChatRoomNo)
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	}
+
+	if cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd ", "cartChat.ChatRoomPrgrMmbRegId != pMmbInfo.MmbRegId")
+		return false, bcnmafiacommon.E001203011, bcnmafiacommon.E001203011Msg
 	}
 
 	var redisCartChatInfo bmlmafiacart.RedisCartChatInfo
@@ -628,6 +646,22 @@ func CartRtimeStrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
+	ivsClient := utility.IvsInit()
+	channelName := bcnmafiacart.PrefixIvsChannelName + cartChat.CartChatRoomNo
+
+	channelArn, err := ivsClient.GetIvsChannelArn(channelName)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "channelName", channelName)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "err: ", err)
+		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	}
+
+	if err := ivsClient.StopStream(channelArn); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "channelName", channelName)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "err: ", err)
+		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	}
+
 	return true, "", ""
 
 }
@@ -641,7 +675,7 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	// 카르텔 개설자와 운영자만 채팅방 종료 가능
 	loginMmbAuth, _ := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
-	if loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd != bcnmafiacart.CartMmbDvAdmin {
+	if !(loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || loginMmbAuth.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> loginMmbAuth.CartMmbDvCd -->", loginMmbAuth.CartMmbDvCd)
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}

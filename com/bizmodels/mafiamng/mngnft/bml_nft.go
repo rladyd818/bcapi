@@ -569,6 +569,12 @@ type SaleRsvUpldRegMmbListDel struct {
 	SaleRsvUpldRegMmbList []SaleRsvUpldRegMmb `json:"sl_reserve_upload_reg_member_list" binding:"omitempty"` //판매예약업로드등록회원목록
 }
 
+// 판매예약업로드회원목록등록 요청
+type SaleRsvUpldMmbListReg struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`  //관리자번호
+	NftSaleNo string `json:"nft_sl_number" binding:"required"` //NFT판매번호
+}
+
 // 카르텔스마트컨트랙트목록조회 요청
 type CartSmctrtListInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
