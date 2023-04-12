@@ -41,7 +41,7 @@ func RedisInit() *RedisClient {
 		})
 
 		if err := c.Ping().Err(); err != nil {
-			//panic("Unable to connect to redis " + err.Error())
+			// panic("Unable to connect to redis " + err.Error())
 			return nil
 		}
 		RClient.c = c
@@ -52,14 +52,14 @@ func RedisInit() *RedisClient {
 		opt, err := redis.ParseURL("redis://mafia-prd:reappay@mafia!@#$1234@elasticache-mafia-bnd-prd-0001-001.elasticache-mafia-bnd-prd.ctxb30.apn2.cache.amazonaws.com:6379/<db>")
 		if err != nil {
 			return nil
-			//panic("Unable to connect to redis ParseURL" + err.Error())
+			// panic("Unable to connect to redis ParseURL" + err.Error())
 		}
 
 		c := redis.NewClient(opt)
 
 		if err := c.Ping().Err(); err != nil {
 			return nil
-			//panic("Unable to connect to redis " + err.Error())
+			// panic("Unable to connect to redis " + err.Error())
 		}
 		RClient.c = c
 	}
@@ -80,7 +80,7 @@ func RedisInit() *RedisClient {
 	return RClient
 }
 
-//GetKey get key
+// GetKey get key
 func (pClient *RedisClient) GetKey(key string, src interface{}) error {
 	val, err := pClient.c.Get(key).Result()
 	if err == redis.Nil || err != nil {
@@ -93,7 +93,7 @@ func (pClient *RedisClient) GetKey(key string, src interface{}) error {
 	return nil
 }
 
-//SetKey set key
+// SetKey set key
 func (pClient *RedisClient) SetKey(key string, value interface{}, expiration time.Duration) error {
 	cacheEntry, err := json.Marshal(value)
 	if err != nil {
@@ -106,7 +106,15 @@ func (pClient *RedisClient) SetKey(key string, value interface{}, expiration tim
 	return nil
 }
 
-//DelKey delete key
+func (pClient *RedisClient) HMSet(key string, hm map[string]interface{}) error {
+	err := pClient.c.HMSet(key, hm).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// DelKey delete key
 func (pClient *RedisClient) DelKey(key string) error {
 	err := pClient.c.Del(key).Err()
 	if err != nil {
@@ -115,17 +123,17 @@ func (pClient *RedisClient) DelKey(key string) error {
 	return nil
 }
 
-//Keys search keys with the given pattern
+// Keys search keys with the given pattern
 func (pClient *RedisClient) Keys(pattern string) ([]string, error) {
 	return pClient.c.Keys(pattern).Result()
 }
 
-//Rename rename key
+// Rename rename key
 func (pClient *RedisClient) Rename(key string, newKey string) error {
 	return pClient.c.Rename(key, newKey).Err()
 }
 
-//Close :
+// Close :
 func (pClient *RedisClient) Close() {
 	pClient.c.Close()
 }
@@ -142,7 +150,7 @@ func RedisClusterClientInit() *RedisClusterClient {
 		})
 		if err := c.Ping().Err(); err != nil {
 			return nil
-			//panic("Unable to connect to redis " + err.Error())
+			// panic("Unable to connect to redis " + err.Error())
 		}
 		RClusterClient.c = c
 	}
@@ -150,7 +158,7 @@ func RedisClusterClientInit() *RedisClusterClient {
 	return RClusterClient
 }
 
-//GetKey get key
+// GetKey get key
 func (pClient *RedisClusterClient) GetKey(key string, src interface{}) error {
 	val, err := pClient.c.Get(key).Result()
 	if err == redis.Nil || err != nil {
@@ -163,7 +171,7 @@ func (pClient *RedisClusterClient) GetKey(key string, src interface{}) error {
 	return nil
 }
 
-//SetKey set key
+// SetKey set key
 func (pClient *RedisClusterClient) SetKey(key string, value interface{}, expiration time.Duration) error {
 	cacheEntry, err := json.Marshal(value)
 	if err != nil {
@@ -176,7 +184,7 @@ func (pClient *RedisClusterClient) SetKey(key string, value interface{}, expirat
 	return nil
 }
 
-//DelKey delete key
+// DelKey delete key
 func (pClient *RedisClusterClient) DelKey(key string) error {
 	err := pClient.c.Del(key).Err()
 	if err != nil {
@@ -185,17 +193,17 @@ func (pClient *RedisClusterClient) DelKey(key string) error {
 	return nil
 }
 
-//Keys search keys with the given pattern
+// Keys search keys with the given pattern
 func (pClient *RedisClusterClient) Keys(pattern string) ([]string, error) {
 	return pClient.c.Keys(pattern).Result()
 }
 
-//Rename rename key
+// Rename rename key
 func (pClient *RedisClusterClient) Rename(key string, newKey string) error {
 	return pClient.c.Rename(key, newKey).Err()
 }
 
-//Close :
+// Close :
 func (pClient *RedisClusterClient) Close() {
 	pClient.c.Close()
 }

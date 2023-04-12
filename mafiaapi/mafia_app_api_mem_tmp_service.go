@@ -205,6 +205,51 @@ func lgnSocCertFakeReq(c *gin.Context) {
 	}
 }
 
+func joinForceToTheMafiaOfficial(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.JoinForceToTheMafiaOfficialReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		httpReqNRes := bmlmafiamem.HttpReqNRes{
+			Req: c.Request,
+			Res: c.Writer,
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.JoinForceToTheMafiaOfficialReq(db, tokenKey, httpReqNRes, reqInfo.D.(*bmlmafiamem.JoinForceToTheMafiaOfficialReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   mmbInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 func delMbrReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

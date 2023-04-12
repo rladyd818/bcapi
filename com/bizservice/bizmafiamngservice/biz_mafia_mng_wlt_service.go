@@ -482,6 +482,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		// 종료 수량만 있는 경우
 		dbWltTrscInfo = dbWltTrscInfo.Where("trms_coin <= ?", pMmbWltDptwdlListInq.TrscCoinSrchEndQnt)
 	}
+	dbWltTrscInfo = dbWltTrscInfo.Order("mwti.trms_reqdt DESC")
 
 	// 트랜잭션 ID 확인
 	if strings.Compare(pMmbWltDptwdlListInq.TrsnId, "") != 0 {
