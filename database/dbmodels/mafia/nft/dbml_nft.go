@@ -226,6 +226,7 @@ type SaleNftCrd struct {
 	Regr                string         `json:"regusr" gorm:"column:regr"`                                                     //등록자
 	Moddt               sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                   //수정일
 	Modifr              sql.NullString `json:"modusr" gorm:"column:modifr"`                                                   //수정자
+	CartRegId           string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                        //카르텔등록ID
 }
 
 // TableName : sale_nft_crd
