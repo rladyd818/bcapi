@@ -496,10 +496,11 @@ type SaleRsvUpldMmbListInq struct {
 }
 
 type SaleRsvMmb struct {
-	MmbNo    string `json:"member_number"` // 회원번호
-	MmbNm    string `json:"member_name"`   // 회원명
-	CphoneNo string `json:"mphone_number"` // 휴대폰번호
-	Eml      string `json:"email"`         // 이메일
+	MmbNo    string `json:"member_number"`  // 회원번호
+	RegStNm  string `json:"reg_state_name"` //등록상태명
+	MmbNm    string `json:"member_name"`    // 회원명
+	CphoneNo string `json:"mphone_number"`  // 휴대폰번호
+	Eml      string `json:"email"`          // 이메일
 }
 
 // 판매예약업로드회원목록조회 회신

@@ -2507,6 +2507,7 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 
 	dbSaleRsvUpFileInfo := db.Select(`
 		mi.mmb_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = srmfu.sale_rsv_mmb_file_reg_st_cd) as reg_st_nm,
 		mi.korn_nm as mmb_nm,
 		mi.cphone_no,
 		mi.eml
