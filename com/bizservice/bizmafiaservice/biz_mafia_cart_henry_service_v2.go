@@ -6154,6 +6154,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 자신의 글인지 확인
 	if strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) != 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "PostChg", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
@@ -6334,15 +6335,13 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		crdValid = nil
 
 		// 병합된 첨부파일 각 액션에 해당하는 처리
-		var seq int8
-		seq = 1
-		for _, z := range actionPostFiles {
+		for i, z := range actionPostFiles {
 			switch z.Action {
 			case string(file.ActionTypeMove):
 				// 첨부파일 신규
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
-				postFile.RegSeq = int64(seq)
+				postFile.RegSeq = int64(i)
 				// 첨부파일구분코드 검사
 				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
 				if !b {
@@ -6373,7 +6372,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				// 첨부파일 유지
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
-				postFile.RegSeq = int64(seq)
+				postFile.RegSeq = int64(i)
 				postFile.ApndFileDvCd = z.PostFile.ApndFileDvCd
 
 				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
@@ -6388,6 +6387,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 
 				postFiles = append(postFiles, postFile)
 			}
+			postFile.InitPostFile()
 		}
 
 		// 게시물 첨부파일 등록
@@ -6471,10 +6471,14 @@ func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
@@ -8385,15 +8389,13 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		crdValid = nil
 
 		// 병합된 첨부파일 각 액션에 해당하는 처리
-		var seq int8
-		seq = 1
-		for _, z := range actionPostFiles {
+		for i, z := range actionPostFiles {
 			switch z.Action {
 			case string(file.ActionTypeMove):
 				// 첨부파일 신규
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
-				postFile.RegSeq = int64(seq)
+				postFile.RegSeq = int64(i)
 				// 첨부파일구분코드 검사
 				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
 				if !b {
@@ -8424,7 +8426,7 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				// 첨부파일 유지
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
-				postFile.RegSeq = int64(seq)
+				postFile.RegSeq = int64(i)
 				postFile.ApndFileDvCd = z.PostFile.ApndFileDvCd
 
 				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
@@ -8439,6 +8441,7 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 				postFiles = append(postFiles, postFile)
 			}
+			postFile.InitPostFile()
 		}
 
 		// 게시물 첨부파일 등록
@@ -8538,10 +8541,14 @@ func CartNotiMttrDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
@@ -9262,10 +9269,14 @@ func OnlneCherDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
