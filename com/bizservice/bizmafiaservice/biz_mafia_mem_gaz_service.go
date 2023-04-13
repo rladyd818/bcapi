@@ -1664,7 +1664,7 @@ func ProfInfoSaveV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 	if len(pProfInfoSaveReq.ImgUrl) > 0 {
 		// 업로드한 프로필이미지 S3 Copy and Delete
 
-		// upload file가
+		// upload file
 		profImgURL, err := utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
 			MoveObjectName(pProfInfoSaveReq.ImgUrl, pMmbInfo.MmbNo, "CM00700014", pMmbInfo.MmbNo)
 		if err != nil {

@@ -6374,13 +6374,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
 				postFile.RegSeq = int64(seq)
-				// 첨부파일구분코드 검사
-				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
-				if !b {
-					enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
+				postFile.ApndFileDvCd = z.PostFile.ApndFileDvCd
 
 				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
 				postFile.FileLogicPath, err = s3.MakeDestUrlMoveFileBefore(file.FilAction(z.Action), z.PostFile.FileLogicPath, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
@@ -6397,7 +6391,9 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		}
 
 		// 게시물 첨부파일 등록
-		crdValid = tx.Create(&postFiles)
+		crdValid = tx.Clauses(clause.OnConflict{
+			UpdateAll: true,
+		}).Create(&postFiles)
 		err = crdValid.Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Create(&postFile)", postFile)
@@ -8429,13 +8425,7 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				postFile.InitPostFile()
 				postFile.CartPostRegId = cartPost.CartPostRegId
 				postFile.RegSeq = int64(seq)
-				// 첨부파일구분코드 검사
-				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
-				if !b {
-					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
-					return reply, false, enc.Code(), enc.Msg()
-				}
-				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
+				postFile.ApndFileDvCd = z.PostFile.ApndFileDvCd
 
 				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
 				postFile.FileLogicPath, err = s3.MakeDestUrlMoveFileBefore(file.FilAction(z.Action), z.PostFile.FileLogicPath, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
@@ -8452,7 +8442,9 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		}
 
 		// 게시물 첨부파일 등록
-		crdValid = tx.Create(&postFiles)
+		crdValid = tx.Clauses(clause.OnConflict{
+			UpdateAll: true,
+		}).Create(&postFiles)
 		err = crdValid.Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
