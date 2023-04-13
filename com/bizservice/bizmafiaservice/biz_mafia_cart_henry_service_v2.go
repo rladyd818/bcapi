@@ -6154,6 +6154,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 자신의 글인지 확인
 	if strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) != 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "PostChg", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
@@ -6470,10 +6471,14 @@ func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
@@ -8536,10 +8541,14 @@ func CartNotiMttrDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
@@ -9260,10 +9269,14 @@ func OnlneCherDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 자신의 글인지 확인
-	if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시판 권한 확인
+	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+	if enc != nil {
+		// 자신의 글인지 확인
+		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
+			enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
