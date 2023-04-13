@@ -848,8 +848,6 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
 		}
 
-		// S3업로드경로-->조회경로 복사 및 삭제
-
 		// 카르텔 이미지 정보 생성
 		if len(pRequest.CartImgUrl) > 0 {
 			ext := path.Ext(pRequest.CartImgUrl)

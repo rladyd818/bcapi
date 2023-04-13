@@ -276,9 +276,12 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 관리자 등록 관리
 	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)            // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
-		rgMngApiSys.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)   // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
-		rgMngApiSys.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq) // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)          // W-MNG-SYS-01-001 관리자 목록 조회
+		rgMngApiSys.POST("/admindetilinfoinquiry", AdmnDtlsInfoInqReq) // W-MNG-SYS-01-002 관리자 상세 정보 조회
+		rgMngApiSys.POST("/adminpaswdinitzt", AdmnPwdInitReq)          // W-MNG-SYS-01-003 관리자 비밀번호 초기화
+		rgMngApiSys.POST("/adminnewreg", AdmnNewRegReq)                // W-MNG-SYS-01-004 관리자 신규 등록
+		rgMngApiSys.POST("/admininfosave", AdmnInfoSaveReq)            // W-MNG-SYS-01-005 관리자 정보 저장
+		rgMngApiSys.POST("/admininfodelete", AdmnInfoDelReq)           // W-MNG-SYS-01-006 관리자 정보 삭제
 	}
 
 }
