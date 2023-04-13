@@ -2168,8 +2168,7 @@ func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 		snc.tot_sale_qnt
 	`)
 	dbSaleNftInfo = dbSaleNftInfo.Table("sale_nft_crd snc")
-	dbSaleNftInfo = dbSaleNftInfo.Joins("JOIN cart_nft cn ON cn.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbSaleNftInfo = dbSaleNftInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbSaleNftInfo = dbSaleNftInfo.Joins("JOIN cart c ON c.cart_reg_id = snc.cart_reg_id")
 	dbSaleNftInfo = dbSaleNftInfo.Where("c.cart_nm LIKE ?", "%"+pCartSalePrdListInq.CartNm+"%")
 	dbSaleNftInfo = dbSaleNftInfo.Order("snc.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftInfo, pCartSalePrdListInq.PageNo, pCartSalePrdListInq.Pagerecnum, &ret.CartSalePrdList)
