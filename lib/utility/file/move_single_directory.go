@@ -125,6 +125,7 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 		// 유지의 경우 대상 파일을 백업할 수 있도록 설정
 		moveHistory.DestUrl = pTargetUrl
 		moveHistory.DestPath = strings.ReplaceAll(pTargetUrl, s.S3Info.GetBucketDomainUri()+"/", "")
+		destFileUrl = moveHistory.DestPath
 	default:
 	}
 

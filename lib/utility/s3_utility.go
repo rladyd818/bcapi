@@ -17,6 +17,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 )
@@ -325,14 +326,18 @@ func (s *S3Info) CopyAllFilesDir(targetDir string, destDir string) (err error) {
 
 	for _, v := range filesInTarget {
 		targetSlice = strings.Split(v, "/")
-		_, err = s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
-			Bucket:     aws.String(s.BucketName),
-			CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, v)),
-			Key:        aws.String(destDir + "/" + targetSlice[len(targetSlice)-1]),
-		})
+		// 하위 디렉토리는 제외하도록 필터링
+		if strings.Compare(targetDir, path.Join(targetSlice[:len(targetSlice)-1]...)) == 0 {
+			v = PathEscape(v)
+			_, err = s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
+				Bucket:     aws.String(s.BucketName),
+				CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, v)),
+				Key:        aws.String(destDir + "/" + targetSlice[len(targetSlice)-1]),
+			})
 
-		if err != nil {
-			return
+			if err != nil {
+				return
+			}
 		}
 	}
 
