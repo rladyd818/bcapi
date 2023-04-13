@@ -4,7 +4,6 @@ import (
 	"bcapi/lib/utility"
 	"errors"
 	"fmt"
-	"net/url"
 	"strings"
 )
 
@@ -137,9 +136,9 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 	// 히스토리에 적재 후 MoveFiles 에서 액션에 따라 일괄 처리됨
 	s.MoveHistories = append(s.MoveHistories, moveHistory)
 
-	return url.PathUnescape(s.S3Info.GetBucketDomainUri() + "/" + destFileUrl)
-	//destFileUrl = s.S3Info.GetBucketDomainUri() + "/" + destFileUrl
-	//return
+	//return url.PathUnescape(s.S3Info.GetBucketDomainUri() + "/" + destFileUrl)
+	destFileUrl = s.S3Info.GetBucketDomainUri() + "/" + destFileUrl
+	return
 }
 
 // MoveFiles :

@@ -262,8 +262,6 @@ func (s *S3Info) GetItems(path string) (files []string, err error) {
 		for _, obj := range page.Contents {
 			// key는 utf-8 이므로 DB에 유니코드로 된 경로와 비교하려면 escape 해야 함.
 			if strings.Compare(path, aws.ToString(obj.Key)) != 0 {
-				//// 첨부파일 등록시 url.PathUnescape(uploadOutput.Location) 하지 않았다면 여기서 escape 해줘야 프론트에서 받은 unicode 로 된 url 과 비교하여 같은 것을 찾을 수가 있음
-				//files = append(files, PathToUnicode(aws.ToString(obj.Key)))
 				files = append(files, aws.ToString(obj.Key))
 			}
 		}
@@ -301,6 +299,8 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 
 // CopyObject copies an object in a bucket to a subfolder in the same bucket.
 func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
+	// 중요!! CopySource escape 해야 함.
+	targetPath = PathEscape(targetPath)
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
 		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
@@ -397,8 +397,6 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 	}
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
-	targetPath = PathEscape(targetPath)
-	destPath = PathEscape(destPath)
 	_, err = s.CopyObject(targetPath, destPath)
 	if err != nil {
 		return
@@ -412,11 +410,7 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 		err = nil
 	}
 
-	// path.Join() 은 uri의 https:// --> https:/ 로 저장되므로 사용해서는 안됨
-	// ExistsObject()에서 unescape를 했기 때문에 DB에 저장할 경로는 다시 escape 로 반환해주어야 함.
-	destFileUrl = s.GetBucketDomainUri() + "/" + PathEscape(destPath)
-	//destFileUrl = s.GetBucketDomainUri() + "/" + destPath
-	//destFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(destFileUrl).Bytes())).String()
+	destFileUrl = s.GetBucketDomainUri() + "/" + destPath
 
 	return
 }
@@ -483,11 +477,7 @@ func (s *S3Info) ExistsObject(pTargetUrl string) (targetPath, targetDir, targetO
 	)
 
 	// pTmpFileUrl의 도메인만을 제거한 경로
-	//targetPath = strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", "")
-	targetPath, err = PathUnescape(strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", ""))
-	if err != nil {
-		return
-	}
+	targetPath = strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", "")
 	targetPathSlice = strings.Split(targetPath, "/")
 	lenTargetPathSlice = len(targetPathSlice)
 	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
@@ -500,22 +490,6 @@ func (s *S3Info) ExistsObject(pTargetUrl string) (targetPath, targetDir, targetO
 	if err != nil {
 		return
 	}
-
-	//fmt.Println("targetPath : ", targetPath)
-	//fmt.Println("targetPathSlice : ", targetPathSlice)
-	//fmt.Println("filesInTarget : ", filesInTarget)
-	//
-	//target := targetDir + "/" + targetObjectName
-	//fmt.Println("target org : ", target)
-	//
-	////target = base64.StdEncoding.EncodeToString(bytes.NewBufferString(target).Bytes())
-	////fiResultVal, err := base64.StdEncoding.DecodeString(string(target))
-	////if err != nil {
-	////	fmt.Println(err)
-	////	return
-	////}
-	//target = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(target).Bytes())).String()
-	//fmt.Println("target : ", string(target))
 
 	// 해당 파일명 존재 유무 확인
 	if !ContainsStringInSlice(filesInTarget, targetDir+"/"+targetObjectName) {
