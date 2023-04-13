@@ -509,6 +509,11 @@ func getCartNBrdNEntryAfterCheckPostAuth_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.M
 		return cartNBrdNEnty_v2, enc
 	}
 
+	// 개설자이면 모든 권한을 가졌기 때문에 더 이상 권한 체크하지 않음.
+	if strings.Compare(cartNBrdNEnty_v2.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
+		return
+	}
+
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
 	switch pAction {
 	case bcnmafiacart.AuthTyAdm:
@@ -6442,7 +6447,7 @@ func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	)
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEnty_v2, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryAfterCheckPostAuth_v2(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
+	cartNBrdNEnty_v2, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostDel --> getCartNBrdNEntryAfterCheckPostAuth_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
