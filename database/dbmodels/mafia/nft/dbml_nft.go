@@ -195,6 +195,7 @@ func (UninCrdMingJobInfo) TableName() string {
 // SaleNftCrd : 판매NFT카드
 type SaleNftCrd struct {
 	SaleNftCrdRegId     string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"`             //판매NFT카드등록ID
+	CartRegId           string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                        //카르텔등록ID
 	NftSaleNo           string         `json:"nft_sl_number" gorm:"primary_key; column:nft_sale_no"`                          //NFT판매번호
 	NftCrdDvCd          string         `json:"nft_card_div_code" gorm:"primary_key; column:nft_crd_dv_cd"`                    //NFT카드구분코드
 	NftCrdGrdCd         string         `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"`                 //NFT카드등급코드
