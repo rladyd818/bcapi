@@ -5,7 +5,6 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"net/http"
-	"net/url"
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -633,8 +632,13 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
-			urlStr, err := url.PathUnescape(uploadOutput.Location)
-			apndFileRegUrlReplyInfo.FileUrl = urlStr
+			//// url 유니코드를 unescape
+			//urlStr, err := url.PathUnescape(uploadOutput.Location)
+			//// 한글 자모음 normalize
+			//apndFileRegUrlReplyInfo.FileUrl = norm.NFC.String(urlStr)
+
+			// aws sdk 에서 반환해주는 url을 가공하지 않고 그대로 사용하기로 함. 반환해주는 url을 다른 api에서 사용시 aws sdk에 태울경우 unescape 해야하는 번거로움 때문.
+			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{

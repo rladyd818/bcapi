@@ -14,14 +14,19 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
-	"golang.org/x/text/unicode/norm"
 	"io"
 	"log"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 )
+
+// 첨부파일 등록할 때, uploader 는 한글을 유니코드로 변경하여 업로드 되는 듯함. 반환되는 Location 의 경로(key)를 확인해보면 unicode 로 반환해줌.
+// aws sdk 로 디렉토리내 파일목록을 조회하거나, copyobject 시에는
+
+// uploader로 업로드하면 utf8로 저장이 되는듯함. - copyobject나 NewListObjectsV2Paginator로 파일 목록을 불러올 때 반환되는 파일명이 utf8 로 반환됨
+// 주의 : AWS SDK 사용시 파일 목록 조회, 파일 복제 등 한글로 된 경로인 경우 유니코드로만 처리되므로 한글이 정상적으로 보여지려면 url.Escape, url.Unescape를 이용하고, 한글 자모음이 나누어져 나오는 경우는 normalize (norm.NFC) 하여야 함
+// 위 문제로 인하여 첨부파일 등록시 unescape 하지 않고 AWS SDK 가 반환해주는 그대로의 URL 을 사용하기로 함. 결국. url은 가공하지 않고 sdk 가 반환해주는 그대로를 사용.
 
 // parameter 범례
 // domain = https:// + bucketname + s3 + region + aws domain (no tail slash)
@@ -248,13 +253,17 @@ func (s *S3Info) GetItems(path string) (files []string, err error) {
 		Bucket: &s.BucketName,
 		Prefix: aws.String(path),
 	})
+
 	for paginator.HasMorePages() {
 		page, err := paginator.NextPage(context.TODO())
 		if err != nil {
 			return files, err
 		}
 		for _, obj := range page.Contents {
+			// key는 utf-8 이므로 DB에 유니코드로 된 경로와 비교하려면 escape 해야 함.
 			if strings.Compare(path, aws.ToString(obj.Key)) != 0 {
+				//// 첨부파일 등록시 url.PathUnescape(uploadOutput.Location) 하지 않았다면 여기서 escape 해줘야 프론트에서 받은 unicode 로 된 url 과 비교하여 같은 것을 찾을 수가 있음
+				//files = append(files, PathToUnicode(aws.ToString(obj.Key)))
 				files = append(files, aws.ToString(obj.Key))
 			}
 		}
@@ -294,32 +303,32 @@ func (s *S3Info) DeleteBucket() (*s3.DeleteBucketOutput, error) {
 func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
 	return s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 		Bucket:     aws.String(s.BucketName),
-		CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, targetPath))),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
 		Key:        aws.String(destPath),
 	})
 }
 
 // CopyAllFilesDir 디렉토리 내 모든 파일 이동
-func (s *S3Info) CopyAllFilesDir(targetPath string, destPath string) (err error) {
+func (s *S3Info) CopyAllFilesDir(targetDir string, destDir string) (err error) {
 	var (
 		filesInTarget []string
+		targetSlice   []string
 	)
 
 	// pTargetPath 내의 파일목록 가져오기
-	filesInTarget, err = s.GetItems(targetPath + "/")
+	filesInTarget, err = s.GetItems(targetDir + "/")
 	if err != nil {
 		return
 	}
-	if len(filesInTarget) < 1 {
-		err = errors.New("해당 디렉토리 내에 이동할 대상 파일이 없습니다.")
-		return
-	}
+	PrintLog(nil, bcncommon.SystemLogDebug, "CopyAllFilesDir --> len(filesInTarget)", len(filesInTarget))
+	PrintLog(nil, bcncommon.SystemLogDebug, "CopyAllFilesDir --> filesInTarget", filesInTarget)
 
 	for _, v := range filesInTarget {
+		targetSlice = strings.Split(v, "/")
 		_, err = s.S3Client.CopyObject(context.TODO(), &s3.CopyObjectInput{
 			Bucket:     aws.String(s.BucketName),
-			CopySource: aws.String(url.PathEscape(fmt.Sprintf("%v/%v", s.BucketName, targetPath))),
-			Key:        aws.String(v),
+			CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, v)),
+			Key:        aws.String(destDir + "/" + targetSlice[len(targetSlice)-1]),
 		})
 
 		if err != nil {
@@ -388,6 +397,8 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 	}
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
+	targetPath = PathEscape(targetPath)
+	destPath = PathEscape(destPath)
 	_, err = s.CopyObject(targetPath, destPath)
 	if err != nil {
 		return
@@ -402,8 +413,10 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 	}
 
 	// path.Join() 은 uri의 https:// --> https:/ 로 저장되므로 사용해서는 안됨
-	destFileUrl = s.GetBucketDomainUri() + "/" + destPath
-	destFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(destFileUrl).Bytes())).String()
+	// ExistsObject()에서 unescape를 했기 때문에 DB에 저장할 경로는 다시 escape 로 반환해주어야 함.
+	destFileUrl = s.GetBucketDomainUri() + "/" + PathEscape(destPath)
+	//destFileUrl = s.GetBucketDomainUri() + "/" + destPath
+	//destFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(destFileUrl).Bytes())).String()
 
 	return
 }
@@ -415,7 +428,7 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 // @Return err error
 func (s *S3Info) MoveAllObjectsInDirectory(pTargetPath string, pDestPath string) (success bool, err error) {
 	var (
-		targetUrl     string
+		targetPath    string
 		filesInTarget []string
 		delObjs       []string
 	)
@@ -435,12 +448,12 @@ func (s *S3Info) MoveAllObjectsInDirectory(pTargetPath string, pDestPath string)
 	// 모든 파일들을 목적지디렉토리로 복제
 	for _, v := range filesInTarget {
 		// pTmpFileUrl의 도메인만을 제거한 경로
-		targetUrl = strings.ReplaceAll(v, s.GetBucketDomainUri()+"/", "")
-		_, err = s.CopyObject(targetUrl, pDestPath)
+		targetPath = strings.ReplaceAll(v, s.GetBucketDomainUri()+"/", "")
+		_, err = s.CopyObject(targetPath, pDestPath)
 		if err != nil {
 			return
 		}
-		delObjs = append(delObjs, targetUrl)
+		delObjs = append(delObjs, targetPath)
 	}
 
 	// 복제된 파일 모두 삭제
@@ -470,13 +483,17 @@ func (s *S3Info) ExistsObject(pTargetUrl string) (targetPath, targetDir, targetO
 	)
 
 	// pTmpFileUrl의 도메인만을 제거한 경로
-	targetPath = strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", "")
+	//targetPath = strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", "")
+	targetPath, err = PathUnescape(strings.ReplaceAll(pTargetUrl, s.GetBucketDomainUri()+"/", ""))
+	if err != nil {
+		return
+	}
 	targetPathSlice = strings.Split(targetPath, "/")
 	lenTargetPathSlice = len(targetPathSlice)
 	// pTmpFileUrl의 도메인 및 파일명을 제외한 경로만 추출
 	targetDir = strings.Join(targetPathSlice[:(lenTargetPathSlice-1)], "/")
 
-	// pTmpFileUrl의 파일명만 추출
+	// pTmpFileUrl의 파일명만 추출하고 한글을 유니코드로 변경
 	targetObjectName = targetPathSlice[lenTargetPathSlice-1]
 
 	filesInTarget, err = s.GetItems(targetDir + "/")

@@ -69,7 +69,7 @@ type MoveHistory struct {
 // 	백엔드 : 오류시 롤백 - 목적지디렉토리의 파일을 임시디렉토리로 이동하여 롤백 MoveFileRollback()
 
 // MakeDestUrlMoveFileBefore
-// @Summary : 오브젝트 이동시 DB에 저장할 목적지 url 생성
+// @Summary : 오브젝트 이동시 DB에 저장할 목적지 url 생성. 여기서의 모든 반환되는 문자열들은 한글을 고려하여 unescape 되어야 함.
 // @Description : 대상 파일이 s3에 존재하는지 먼저 확인 후 오브젝트 이동 로직에 사용될 경로들 미리 설정
 // @Param pTargetFileUrl string, pDestNameWithoutExt string, pDestDirs ...string
 // pTargetFileUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
@@ -79,9 +79,9 @@ type MoveHistory struct {
 // @Return destFileUrl string, err error
 func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilAction, pTargetUrl string, pDestFileNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
-		tempPath, tempUrlPath, tempFileName, destDir string
-		exists                                       bool
-		moveHistory                                  *MoveHistory
+		tempPath, tempDir, tempFileName, destDir string
+		exists                                   bool
+		moveHistory                              *MoveHistory
 	)
 
 	moveHistory = &MoveHistory{}
@@ -90,7 +90,7 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 	case ActionTypeMove:
 
 		// 해당 파일 존재 유무 확인
-		tempPath, tempUrlPath, tempFileName, exists, err = s.S3Info.ExistsObject(pTargetUrl)
+		tempPath, tempDir, tempFileName, exists, err = s.S3Info.ExistsObject(pTargetUrl)
 		if err != nil {
 			return
 		}
@@ -116,7 +116,7 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 		}
 
 		moveHistory.TargetPath = tempPath
-		moveHistory.TargetDir = tempUrlPath + "/"
+		moveHistory.TargetDir = tempDir + "/"
 		moveHistory.DestUrl = s.S3Info.GetBucketDomainUri() + "/" + destFileUrl
 		moveHistory.DestPath = destFileUrl
 	case ActionTypeDel:
@@ -138,6 +138,8 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 	s.MoveHistories = append(s.MoveHistories, moveHistory)
 
 	return url.PathUnescape(s.S3Info.GetBucketDomainUri() + "/" + destFileUrl)
+	//destFileUrl = s.S3Info.GetBucketDomainUri() + "/" + destFileUrl
+	//return
 }
 
 // MoveFiles :
@@ -146,16 +148,20 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 // @Param
 // @Return success string, err error
 func (s *S3InfoForUpdateSingleDir) MoveFiles() (success bool, err error) {
-	var delObjs []string
-	for _, v := range s.MoveHistories {
-		// 목적지 파일을 백업
-		_, err = s.S3Info.CopyObject(v.DestUrl, s.DestBackupDir)
-		if err != nil {
-			return
-		}
+	var (
+		delObjs []string
+	)
 
-		// 백업하였기 때문에 이제 복구 가능
-		s.IsBackup = true
+	// 목적지 디렉토리의 모든 파일을 백업
+	err = s.S3Info.CopyAllFilesDir(s.DestDir, s.DestBackupDir)
+	if err != nil {
+		return
+	}
+
+	// 백업하였기 때문에 이제 복구 가능
+	s.IsBackup = true
+
+	for _, v := range s.MoveHistories {
 
 		switch v.Action {
 		case ActionTypeDel:
@@ -163,7 +169,7 @@ func (s *S3InfoForUpdateSingleDir) MoveFiles() (success bool, err error) {
 			delObjs = append(delObjs, v.TargetPath)
 		case ActionTypeMove:
 			// 대상 파일들을 목적지 디렉토리로 복제
-			_, err = s.S3Info.CopyObject(v.TargetPath, v.DestUrl)
+			_, err = s.S3Info.CopyObject(v.TargetPath, v.DestPath)
 			if err != nil {
 				return
 			}

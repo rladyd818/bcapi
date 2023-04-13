@@ -408,44 +408,45 @@ func FileValidator() gin.HandlerFunc {
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
-		// db := c.MustGet("db").(*gorm.DB)
+		db := c.MustGet("db").(*gorm.DB)
 
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
-		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
-
-			if !tokenCheck {
-				utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
-
-			c.Set("tokenInfo", tokenInfo)
-
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
-			c.AbortWithStatus(400)
-			return
-		} else {
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
 
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		formAdmnNo := c.PostForm("admin_number")
+
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, formAdmnNo)
+		if !resultFlag {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			c.AbortWithStatus(400)
+			return
+		}
+
 		admnInfo.ReqId = requestid.Get(c)
+
+		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
+
 		c.Next()
 	}
-
 }

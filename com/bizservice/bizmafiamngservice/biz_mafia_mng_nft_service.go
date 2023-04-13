@@ -2752,6 +2752,16 @@ func CartSmctrtNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return false, bcnmafiamngcommon.ME001400004, bcnmafiamngcommon.ME001400004Msg
 	}
 
+	// TrsnId가 0x로 시작하면 0x 제거
+	if strings.HasPrefix(pRequest.TrsnId, "0x") {
+		pRequest.TrsnId = pRequest.TrsnId[2:]
+	}
+
+	// SmctrtAddr 0x로 시작하지 않으면 0x 추가
+	if !strings.HasPrefix(pRequest.SmctrtAddr, "0x") {
+		pRequest.SmctrtAddr = "0x" + pRequest.SmctrtAddr
+	}
+
 	if pRequest.AbiFilePath != "" {
 		_, fileName := path.Split(pRequest.AbiFilePath)
 		pTgtUrl := path.Join(pRequest.BlkchnDvCd, pRequest.CartNo, pRequest.SmctrtAddr, fileName)
