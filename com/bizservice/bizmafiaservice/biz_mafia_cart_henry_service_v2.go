@@ -5868,14 +5868,12 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 
 			// upload file
-			//v.PostFileUrl = bytes.NewBuffer(norm.NFC.Bytes(bytes.NewBufferString(v.PostFileUrl).Bytes())).String()
 			postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
 			if err != nil {
 				enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
-			//postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
@@ -5997,7 +5995,14 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
 				postVotItemFile.RegSeq = int64(i)
 				postVotItemFile.FileNm = v.VotItemNm
-				postVotItemFile.FileLogicPath = v.VotImgUrl
+
+				// upload file
+				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, cartNBrdNEnty_v2.CartNo, cartPost.BltnNo, string(i))
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> s3.S3Info.MoveObjectName", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록

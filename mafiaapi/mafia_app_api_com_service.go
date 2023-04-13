@@ -4,7 +4,9 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
+	"encoding/base64"
 	"net/http"
+	"path"
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -600,16 +602,18 @@ func ApndFileReg(c *gin.Context) {
 		apndFileRegUrlReqInfo.RandChrNum = utility.RandomString(2, 10)
 		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
 		if err == nil {
-			PhyFileName := filepath.Base(upldFileHeadr.Filename)
-			FileExtension := filepath.Ext(upldFileHeadr.Filename)
+			// 중요!! 파일명을 인코딩하여 s3 파일저장시의 파일명과 DB 상의 url 모두 동일하게 적용
+			phyFileName := base64.URLEncoding.EncodeToString([]byte(filepath.Base(upldFileHeadr.Filename)))
+			fileExtension := filepath.Ext(upldFileHeadr.Filename)
+			upldFileHeadr.Filename = phyFileName + fileExtension
 
-			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + apndFileRegUrlReqInfo.MmbNo + "/" + apndFileRegUrlReqInfo.RandChrNum // + "/" + upldFileHeadr.Filename
+			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
+			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", phyFileName)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", fileExtension)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
@@ -618,7 +622,7 @@ func ApndFileReg(c *gin.Context) {
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl + "/" + PhyFileName),
+				Key:    aws.String(bucketUrl),
 				Body:   upldFile,
 			})
 			if err != nil {
@@ -632,13 +636,16 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
-			//// url 유니코드를 unescape
-			//urlStr, err := url.PathUnescape(uploadOutput.Location)
-			//// 한글 자모음 normalize
-			//apndFileRegUrlReplyInfo.FileUrl = norm.NFC.String(urlStr)
-
-			// aws sdk 에서 반환해주는 url을 가공하지 않고 그대로 사용하기로 함. 반환해주는 url을 다른 api에서 사용시 aws sdk에 태울경우 unescape 해야하는 번거로움 때문.
-			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+			// 반환하는 경로는 이미 escape 되어 올라간 경로를 반환하게됨. 그러므로 unescape 해서 반환해줘야 함.
+			bucketUrl, err = utility.PathUnescape(uploadOutput.Location)
+			if err != nil {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+					bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+				})
+			}
+			apndFileRegUrlReplyInfo.FileUrl = bucketUrl
 
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
