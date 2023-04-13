@@ -1617,6 +1617,13 @@ type CartNotiMttrChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
+// DBPostFileForCartNotiMttrChg 게시물파일목록
+type DBPostFileForCartNotiMttrChg struct {
+	Action             string                     // 파일처리 액션 (file.FilAction)
+	PostFileForPostChg PostFileForCartNotiMttrChg // 파일의 요청정보 - 동일한 첨부파일이 있다면 PostFile과 동일 정보임
+	PostFile           dbmlmafiacart.PostFile     // 기존 첨부파일 - 요청정보의 첨부파일과 동일한 파일이라면 PostFileForPostChg과 동일 정보임
+}
+
 // PostFileForCartNotiMttrChg 게시물파일목록
 type PostFileForCartNotiMttrChg struct {
 	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드

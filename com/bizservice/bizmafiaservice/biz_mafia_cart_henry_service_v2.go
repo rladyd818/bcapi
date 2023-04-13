@@ -5862,7 +5862,7 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
-				enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
@@ -5870,7 +5870,7 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 			// upload file
 			postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
 			if err != nil {
-				enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+				enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
@@ -5997,7 +5997,7 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				postVotItemFile.FileNm = v.VotItemNm
 
 				// upload file
-				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, cartNBrdNEnty_v2.CartNo, cartPost.BltnNo, string(i))
+				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, cartNBrdNEnty_v2.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
 				if err != nil {
 					enc = enc.NewTxSuccess(pMmbInfo, "PostReg --> s3.S3Info.MoveObjectName", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
 					return reply, false, enc.Code(), enc.Msg()
@@ -6346,7 +6346,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				// 첨부파일구분코드 검사
 				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
 				if !b {
-					enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+					enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
@@ -6377,7 +6377,7 @@ func PostChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				// 첨부파일구분코드 검사
 				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
 				if !b {
-					enc = enc.NewTxSuccess(pMmbInfo, "PostComentReg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+					enc = enc.NewTxSuccess(pMmbInfo, "PostChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
 					return reply, false, enc.Code(), enc.Msg()
 				}
 				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
@@ -7792,6 +7792,7 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 		err, txErr error
 		enc        *utility.ErrNCode
+		s3         *file.S3InfoForUpdateSingleDir
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100006
 		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
@@ -7898,6 +7899,9 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
+
+		s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
 		var postFile dbmlmafiacart.PostFile
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
@@ -7911,6 +7915,14 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				return reply, false, enc.Code(), enc.Msg()
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
+
+			// upload file
+			postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
+			if err != nil {
+				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+				return reply, false, enc.Code(), enc.Msg()
+			}
+
 			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -8036,7 +8048,14 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
 				postVotItemFile.RegSeq = int64(i)
 				postVotItemFile.FileNm = v.VotItemNm
-				postVotItemFile.FileLogicPath = v.VotImgUrl
+
+				// upload file
+				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, cartNBrdNEnty_v2.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrReg --> s3.S3Info.MoveObjectName", bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
@@ -8143,6 +8162,8 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		cartPost         dbmlmafiacart.CartPost
 		postFile         dbmlmafiacart.PostFile
+		postFiles        []dbmlmafiacart.PostFile
+		actionPostFiles  []bmlmafiacart.DBPostFileForCartNotiMttrChg
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -8150,6 +8171,7 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 		err, txErr error
 		enc        *utility.ErrNCode
+		s3         *file.S3InfoForUpdateSingleDir
 	)
 
 	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
@@ -8202,12 +8224,18 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 실제 파일 처리를 위한 s3 설정
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
+			if s3.IsBackup {
+				s3.MoveFileRollback()
+			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -8215,6 +8243,9 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
 			if !enc.TxSucess() {
 				tx.Rollback()
+				if s3.IsBackup {
+					s3.MoveFileRollback()
+				}
 				return
 			}
 		}
@@ -8222,6 +8253,9 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
+			if s3.IsBackup {
+				s3.MoveFileRollback()
+			}
 			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
 			return
 		}
@@ -8230,22 +8264,6 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if err = tx.Error; err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	if strings.Compare(cartPost.FileApndYn, bcnmafiacart.FlagY) == 0 {
-		// 첨부파일 목록 삭제
-		postFile.InitPostFile()
-		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 목록 삭제 실패"))
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
 	}
 
 	// DB 시간 조회
@@ -8290,35 +8308,170 @@ func CartNotiMttrChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
-		for i, v := range pRequest.PostFileList {
-			// 게시물 첨부파일 정보
-			postFile.InitPostFile()
-			postFile.CartPostRegId = cartPost.CartPostRegId
-			postFile.RegSeq = int64(i)
-			// 첨부파일구분코드 검사
-			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
-			if !b {
-				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
-				return reply, false, enc.Code(), enc.Msg()
+		// 게시물의 첨부파일 조회
+		postFile.InitPostFile()
+		postFile.CartPostRegId = cartPost.CartPostRegId
+		crdValid = tx.Find(&postFiles, &postFile)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 첨부파일 수정규칙
+		// 1. DB첨부파일이 요청정보의 첨부파일 중 하나와 일치한다면 유지 (ActionTypeKeep)
+		// 2. DB첨부파일이 요청정보의 첨부파일 중 하나라도 일치하는 것이 없다면 삭제 (ActionTypeDel) - 수정일 수도 있지만, 요청정보에 수정한다는 정보가 없기 때문에 삭제하고 신규등록
+		// 3. 요청정보의 첨부파일이 DB첨부파일과 일치하는 항목이 있다면 유지 (1번과 같은항목임 - ActionTypeKeep)
+		// 4. 요청정보의 첨부파일이 DB첨부파일과 일치하는 것이 없다면 신규 추가 (ActionTypeMove - s3 에서는 임시파일로 파일 저장되어 있기 때문임)
+
+		var added bool
+		// 기존 게시물 첨부파일을 요청의 첨부파일과 일치하는 항목들과 일치하지 않는 항목 분류
+		for _, v := range postFiles {
+			added = false
+			for _, w := range pRequest.PostFileList {
+				// 1. 동일 경로가 있다면 ActionTypeKeep
+				if strings.Compare(v.FileLogicPath, w.PostFileUrl) == 0 &&
+					strings.Compare(v.ApndFileDvCd, w.PostApndFileDvCd) == 0 {
+					actionPostFiles = append(actionPostFiles, bmlmafiacart.DBPostFileForCartNotiMttrChg{
+						Action:   string(file.ActionTypeKeep),
+						PostFile: v,
+					})
+					added = true
+				}
 			}
-			postFile.ApndFileDvCd = v.PostApndFileDvCd
-			postFile.FileLogicPath = v.PostFileUrl
-			postFile.Regdt = srvrTime
-			postFile.Regr = pMmbInfo.MmbRegId
-			// 게시물 첨부파일 등록
-			crdValid = tx.Create(&postFile)
-			err = crdValid.Error
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
-				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
-				return reply, false, enc.Code(), enc.Msg()
+			// 2. 일치하는 경로가 없다면 ActionTypeDel
+			if !added {
+				actionPostFiles = append(actionPostFiles, bmlmafiacart.DBPostFileForCartNotiMttrChg{
+					Action:   string(file.ActionTypeDel),
+					PostFile: v,
+				})
 			}
-			if crdValid.RowsAffected < 1 {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
-				enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
-				return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 요청정보의 첨부파일이 db의 첨부파일에 포함되지 않은 것들은 모두 신규 추가임 - 수정일 수도 있겠지만, 수정여부를 요청정보에서 받지 않기 때문에 무조건 신규추가임
+		for _, x := range pRequest.PostFileList {
+			added = false
+			for _, y := range postFiles {
+				// 3. 동일 경로가 있다면 ActionTypeKeep - 위에서 actionPostFiles 추가하였기에 여기서는 중복 추가하지 않음
+				if strings.Compare(x.PostFileUrl, y.FileLogicPath) == 0 &&
+					strings.Compare(x.PostApndFileDvCd, y.ApndFileDvCd) == 0 {
+					added = true
+				}
 			}
-			crdValid = nil
+			// 4. 일치하는 것이 없다면 ActionTypeMove
+			if !added {
+				actionPostFiles = append(actionPostFiles, bmlmafiacart.DBPostFileForCartNotiMttrChg{
+					Action:             string(file.ActionTypeMove),
+					PostFileForPostChg: x,
+				})
+			}
+		}
+		postFiles = []dbmlmafiacart.PostFile{}
+
+		// 기존의 첨부파일 목록 삭제
+		postFile.InitPostFile()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Delete(&postFile)", postFile)
+		crdValid = tx.Where(`cart_post_reg_id = ?`, cartPost.CartPostRegId).Delete(&postFile)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201084, bcnmafiacommon.E001201084Caus, bcnmafiacommon.E001201084Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Delete(&postFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("게시물 수정시 첨부파일 목록 삭제 실패"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// 병합된 첨부파일 각 액션에 해당하는 처리
+		var seq int8
+		seq = 1
+		for _, z := range actionPostFiles {
+			switch z.Action {
+			case string(file.ActionTypeMove):
+				// 첨부파일 신규
+				postFile.InitPostFile()
+				postFile.CartPostRegId = cartPost.CartPostRegId
+				postFile.RegSeq = int64(seq)
+				// 첨부파일구분코드 검사
+				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
+				if !b {
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
+
+				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
+				postFile.FileLogicPath, err = s3.MakeDestUrlMoveFileBefore(file.FilAction(z.Action), z.PostFileForPostChg.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
+				postFile.Regdt = srvrTime
+				postFile.Regr = pMmbInfo.MmbRegId
+
+				postFiles = append(postFiles, postFile)
+			case string(file.ActionTypeDel):
+				// 첨부파일 삭제
+				_, err = s3.MakeDestUrlMoveFileBefore(file.FilAction(z.Action), z.PostFile.FileLogicPath, "")
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+			case string(file.ActionTypeKeep):
+				// 첨부파일 유지
+				postFile.InitPostFile()
+				postFile.CartPostRegId = cartPost.CartPostRegId
+				postFile.RegSeq = int64(seq)
+				// 첨부파일구분코드 검사
+				b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, z.PostFileForPostChg.PostApndFileDvCd)
+				if !b {
+					enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> v.PostApndFileDvCd", bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg, e)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				postFile.ApndFileDvCd = z.PostFileForPostChg.PostApndFileDvCd
+
+				// s3 파일의 목적지 경로만 받음 - 파일 처리는 없음
+				postFile.FileLogicPath, err = s3.MakeDestUrlMoveFileBefore(file.FilAction(z.Action), z.PostFile.FileLogicPath, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+
+				postFile.Regdt = cartPost.Regdt
+				postFile.Regr = cartPost.Regr
+
+				postFiles = append(postFiles, postFile)
+			}
+		}
+
+		// 게시물 첨부파일 등록
+		crdValid = tx.Create(&postFiles)
+		err = crdValid.Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201098, bcnmafiacommon.E001201098Caus, bcnmafiacommon.E001201098Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected < int64(len(postFiles)) {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Find(&postFile)", postFile)
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrChg --> Find(&postFile)", bcnmafiacommon.E001201099, bcnmafiacommon.E001201099Caus, bcnmafiacommon.E001201099Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+
+		// s3 파일 처리
+		var successS3 bool
+		successS3, err = s3.MoveFiles()
+		if err != nil || !successS3 {
+			enc = enc.NewTxSuccess(pMmbInfo, "AwsS3UploadLocalFile --> os.Open", bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
 
