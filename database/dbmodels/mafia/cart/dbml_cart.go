@@ -214,21 +214,22 @@ func (MmbPostComentDcl) TableName() string {
 
 // Cart : 카르텔
 type Cart struct {
-	CartRegId   string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` // 카르텔등록ID
-	CartNo      string         `json:"cartl_number" gorm:"column:cart_no"`                  // 카르텔번호
-	CartNm      string         `json:"cartl_name" gorm:"column:cart_nm"`                    // 카르텔명
-	CartStCd    string         `json:"cartl_state_code" gorm:"column:cart_st_cd"`           // 카르텔상태코드
-	CartCredt   time.Time      `json:"cartl_creatdate" gorm:"column:cart_credt"`            // 카르텔생성일
-	CurMmbCnt   int64          `json:"current_member_count" gorm:"column:cur_mmb_cnt"`      // 현재회원수
-	CartDestn   string         `json:"cartl_desctn" gorm:"column:cart_destn"`               // 카르텔설명
-	CncrnSphrCd string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`     // 관심분야코드
-	CartLvlCd   string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`          // 카르텔레벨코드
-	NtryApvYn   string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`         // 가입승인여부
-	NftCrdRegId string         `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`        // NFT카드등록ID
-	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
-	Regr        string         `json:"regusr" gorm:"column:regr"`                           // 등록자
-	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
-	Modifr      sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
+	CartRegId        string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          // 카르텔등록ID
+	CartNo           string         `json:"cartl_number" gorm:"column:cart_no"`                           // 카르텔번호
+	CartNm           string         `json:"cartl_name" gorm:"column:cart_nm"`                             // 카르텔명
+	CartStCd         string         `json:"cartl_state_code" gorm:"column:cart_st_cd"`                    // 카르텔상태코드
+	CartCredt        time.Time      `json:"cartl_creatdate" gorm:"column:cart_credt"`                     // 카르텔생성일
+	CurMmbCnt        int64          `json:"current_member_count" gorm:"column:cur_mmb_cnt"`               // 현재회원수
+	CartDestn        string         `json:"cartl_desctn" gorm:"column:cart_destn"`                        // 카르텔설명
+	CncrnSphrCd      string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`              // 관심분야코드
+	CartLvlCd        string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                   // 카르텔레벨코드
+	NtryApvYn        string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                  // 가입승인여부
+	NftCrdRegId      string         `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                 // NFT카드등록ID
+	CartOpenReqRegId string         `json:"cartl_open_request_reg_id" gorm:"column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                               // 등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                    // 등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                  // 수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                  // 수정자
 }
 
 // TableName : cart
