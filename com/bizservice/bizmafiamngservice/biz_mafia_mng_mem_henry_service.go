@@ -167,9 +167,9 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd).
-			Where(`if(? = '' or ? is null, 1=1, mmb_no = ?)`, pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo)
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
 	}
+	crdValid = crdValid.Where(`if(? = '' or ? is null, 1=1, mmb_no = ?)`, pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo)
 	order := fmt.Sprintf("case '%s' when '%s' then ntrydt when '%s' then wtddt when '%s' then inactdt end desc",
 		pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvNtrydt, bcnmafiamngmem.MmbDtSrchDvWtddt, bcnmafiamngmem.MmbDtSrchDvInactdt,
 	)
@@ -290,9 +290,9 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
-		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd).
-			Where(`if(? = '' or ? is null, 1=1, mmb_no = ?)`, pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo)
+		crdValid = crdValid.Where(`mmb_st_cd = ?`, pRequest.MmbStCd)
 	}
+	crdValid = crdValid.Where(`if(? = '' or ? is null, 1=1, mmb_no = ?)`, pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo)
 	order := fmt.Sprintf("case '%s' when '%s' then ntrydt when '%s' then wtddt when '%s' then inactdt end desc",
 		pRequest.MmbDtSrchDvCd, bcnmafiamngmem.MmbDtSrchDvNtrydt, bcnmafiamngmem.MmbDtSrchDvWtddt, bcnmafiamngmem.MmbDtSrchDvInactdt,
 	)
@@ -1980,7 +1980,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							, cmg.moddt				Moddt
 							, modmi.nick			ModifrNm
 							`).
-		Table(`from (select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		Joins(`inner join cart_mmb_grd cmg on cmg.cart_reg_id = c.cart_reg_id`).
 		Joins(`inner join com_cd_info ccidv on cmg.cart_mmb_dv_cd = ccidv.com_cd`).
 		Joins(`inner join mmb_ntry_cart_info mnci
@@ -2041,7 +2041,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							, cbai.moddt 			Moddt
 							, modmi.nick 			ModifrNm
 							`).
-		Table(`from (select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		Joins(`inner join cart_brd cb on cb.cart_reg_id = c.cart_reg_id and cb.brd_st_cd = ?`, bcnmafiamngcommon.CartBrdUsing).
 		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		Joins(`inner join cart_mmb_grd cmg on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
