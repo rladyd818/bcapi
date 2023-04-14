@@ -6,8 +6,10 @@ import (
 
 // MmbMgntListInqReq : W-MNG-MEM-01-001	회원 관리 목록 조회
 type MmbMgntListInqReq struct {
-	AdmnNo        string `json:"admin_number" binding:"required"`                 //관리자번호
-	Nick          string `json:"nickname" binding:"omitempty"`                    //닉네임
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+	Nick   string `json:"nickname" binding:"omitempty"`    //닉네임
+	// TODO
+	MmbNo         string `json:"member_number" binding:"omitempty"`               //회원번호
 	MmbStCd       string `json:"member_state_code" binding:"omitempty"`           //회원상태코드
 	MmbDtSrchDvCd string `json:"member_date_search_div_code" binding:"omitempty"` //회원일자검색구분코드
 	MmbNtryStrdt  string `json:"member_entry_startdt" binding:"omitempty"`        //회원가입시작일
@@ -33,11 +35,19 @@ type MmbListForMmbMgntListInq struct {
 
 // MmbMgntListExlDnldReq : W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
 type MmbMgntListExlDnldReq struct {
-	AdmnNo       string `json:"admin_number" binding:"required"`          //관리자번호
-	Nick         string `json:"nickname" binding:"omitempty"`             //닉네임
-	MmbStCd      string `json:"member_state_code" binding:"omitempty"`    //회원상태코드
-	MmbNtryStrdt string `json:"member_entry_startdt" binding:"omitempty"` //회원가입시작일
-	MmbNtryEnddt string `json:"member_entry_enddate" binding:"omitempty"` //회원가입종료일
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+	Nick   string `json:"nickname" binding:"omitempty"`    //닉네임
+	// TODO
+	MmbNo   string `json:"member_number" binding:"omitempty"`     //회원번호
+	MmbStCd string `json:"member_state_code" binding:"omitempty"` //회원상태코드
+	// TODO
+	MmbDtSrchDvCd string `json:"member_date_search_div_code" binding:"omitempty"` //회원일자검색구분코드
+	MmbNtryStrdt  string `json:"member_entry_startdt" binding:"omitempty"`        //회원가입시작일
+	MmbNtryEnddt  string `json:"member_entry_enddate" binding:"omitempty"`        //회원가입종료일
+	// TODO
+	Eml string `json:"email" binding:"omitempty"` //이메일
+	// TODO
+	CphoneNo string `json:"mphone_number" binding:"omitempty"` //휴대폰번호
 }
 type MmbMgntListExlDnldReply struct {
 	DnldUrl string `json:"download_url"` //다운로드URL
@@ -116,15 +126,22 @@ type MmbMgntUninCrdListInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
 }
 type MmbMgntUninMafCrdListInqReply struct {
-	MmbUninCrdList []MmbUninCrdListForMmbMgntUninMafCrdListInq `json:"member_union_card_list"` //회원마피아카드목록
+	// TODO
+	MmbUninCrdList []MmbUninCrdListForMmbMgntUninMafCrdListInq `json:"member_union_card_list"` //회원유니온카드목록
 }
 type MmbUninCrdListForMmbMgntUninMafCrdListInq struct {
-	NftCrdNo         string `json:"nft_card_number"`           //NFT카드번호
-	NftCrdDvNm       string `json:"nft_card_div_name"`         //NFT카드구분명
-	NftCrdGrdNm      string `json:"nft_card_grade_name"`       //NFT카드등급명
-	NftCrdAfltNm     string `json:"nft_card_affiliate_name"`   //NFT카드계열명
-	NftCrdNm         string `json:"nft_card_name"`             //NFT카드명
-	NftCrdStNm       string `json:"nft_card_state_name"`       //NFT카드상태명
+	// TODO
+	UninCrdNo string `json:"union_card_number"` //유니온카드번호
+	// TODO
+	UninCrdDvNm string `json:"union_card_div_name"` //유니온카드구분명
+	// TODO
+	UninCrdGrdNm string `json:"union_card_grade_name"` //유니온카드등급명
+	// TODO
+	UninCrdAfltNm string `json:"union_card_affiliate_name"` //유니온카드계열명
+	// TODO
+	UninCrdNm string `json:"union_card_name"` //유니온카드명
+	// TODO
+	UninCrdStNm      string `json:"union_card_state_name"`     //유니온카드상태명
 	UtltyCrdMontYnNm string `json:"utilty_card_mount_fg_name"` //유틸리티카드장착여부명
 	BlkchnNm         string `json:"blockchain_name"`           //블록체인명
 	BlkchnInfoLnkUrl string `json:"blockchain_info_lnk_url"`   //블록체인정보링크URL
@@ -141,8 +158,9 @@ type MmbMgntUninCrdTrscListInqReq struct {
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbMgntUninMafCrdTrscListInqReply struct {
-	MmbMafCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_mafi_card_transaction_list"` //회원마피아카드거래목록
-	PageInfo          *page.SimplyPageInfo                               `json:"page_info"`                         //페이지정보
+	// TODO
+	MmbUninCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_union_card_transaction_list"` //회원유니온카드거래목록
+	PageInfo           *page.SimplyPageInfo                               `json:"page_info"`                          //페이지정보
 }
 type MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq struct {
 	Trddy           string `json:"trdigday"`                         //거래일
@@ -168,8 +186,9 @@ type MmbUninCrdGftTrscListInqReq struct {
 	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbUninCrdGftTrscListInqReply struct {
-	MmbMafCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_mafi_card_gift_transaction_list"` //회원마피아카드선물거래목록
-	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                              //페이지정보
+	// TODO
+	MmbUninCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_union_card_gift_transaction_list"` //회원유니온카드선물거래목록
+	PageInfo              *page.SimplyPageInfo                              `json:"page_info"`                               //페이지정보
 }
 type MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq struct {
 	GftTrddy    string `json:"gift_trdigday"`               //선물거래일
@@ -181,24 +200,28 @@ type MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq struct {
 
 // MmbUninCrdStkHistListInqReq : W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
 type MmbUninCrdStkHistListInqReq struct {
-	AdmnNo             string `json:"admin_number" binding:"required"`                        //관리자번호
-	MmbNo              string `json:"member_number" binding:"required"`                       //회원번호
-	NftCrdNo           string `json:"nft_card_number" binding:"required"`                     //NFT카드번호
-	NftCrdStkStCd      string `json:"nft_card_stakg_state_code" binding:"omitempty"`          //NFT카드스테이킹상태코드
-	StkHistTrmSrchDvCd string `json:"stakg_history_term_search_div_code" binding:"omitempty"` //스테이킹이력기간검색구분코드
-	StkTrmStrdt        string `json:"stakg_term_startdt" binding:"omitempty"`                 //스테이킹기간시작일
-	StkTrmEnddt        string `json:"stakg_term_enddate" binding:"omitempty"`                 //스테이킹기간종료일
-	PageNo             int64  `json:"page_number" binding:"required"`                         //페이지번호
-	Pagerecnum         int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수
+	AdmnNo        string `json:"admin_number" binding:"required"`               //관리자번호
+	MmbNo         string `json:"member_number" binding:"required"`              //회원번호
+	NftCrdNo      string `json:"nft_card_number" binding:"required"`            //NFT카드번호
+	NftCrdStkStCd string `json:"nft_card_stakg_state_code" binding:"omitempty"` //NFT카드스테이킹상태코드
+	// TODO
+	StkTrmSrchDvCd string `json:"stakg_term_search_div_code" binding:"omitempty"` //스테이킹기간검색구분코드
+	StkTrmStrdt    string `json:"stakg_term_startdt" binding:"omitempty"`         //스테이킹기간시작일
+	StkTrmEnddt    string `json:"stakg_term_enddate" binding:"omitempty"`         //스테이킹기간종료일
+	PageNo         int64  `json:"page_number" binding:"required"`                 //페이지번호
+	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                  //페이지당출력레코드수
 }
 type MmbUninCrdStkHistListInqReply struct {
-	MmbMafCrdStkHistList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_mafi_card_stakg_history_list"` //회원마피아카드스테이킹이력목록
-	PageInfo             *page.SimplyPageInfo                              `json:"page_info"`                           //페이지정보
+	// TODO
+	MmbUninCrdStkPtclList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_union_card_stakg_particulars_list"` //회원유니온카드스테이킹내역목록
+	PageInfo              *page.SimplyPageInfo                              `json:"page_info"`                                //페이지정보
 }
 type MmbMafCrdStkHistListForMmbUninCrdStkHistListInq struct {
-	Regdt   string `json:"registdate"`       //등록일
-	Reledt  string `json:"relesdate"`        //해제일
-	StkStNm string `json:"stakg_state_name"` //스테이킹상태명
+	// TODO
+	StkRegdt string `json:"stakg_registdate"` //스테이킹등록일
+	// TODO
+	StkReledt string `json:"stakg_relesdate"`  //스테이킹해제일
+	StkStNm   string `json:"stakg_state_name"` //스테이킹상태명
 }
 
 // MmbUninCrdStkRwrdListInqReq : W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
@@ -212,8 +235,9 @@ type MmbUninCrdStkRwrdListInqReq struct {
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                 //페이지당출력레코드수
 }
 type MmbUninCrdStkRwrdListInqReply struct {
-	StkRwrdHistList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_history_list"` //스테이킹보상이력목록
-	PageInfo        *page.SimplyPageInfo                         `json:"page_info"`                 //페이지정보
+	// TODO
+	StkRwrdPtclList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_particulars_list"` //스테이킹보상내역목록
+	PageInfo        *page.SimplyPageInfo                         `json:"page_info"`                     //페이지정보
 }
 type StkRwrdHistListForMmbUninCrdStkRwrdListInq struct {
 	StkRwrddt string `json:"stakg_rewarddate"` //스테이킹보상일
@@ -430,8 +454,9 @@ type MmbMgntBltnatclComentListInqReply struct {
 
 // ComentForMmbMgntBltnatclComentListInq 댓글목록
 type ComentForMmbMgntBltnatclComentListInq struct {
-	ComentNo     string `json:"comment_number"`   //댓글번호
-	Wrtr         string `json:"writer"`           //작성자
+	ComentNo string `json:"comment_number"` //댓글번호
+	// TODO
+	WrtrNm       string `json:"writer_name"`      //작성자명
 	ComentCtt    string `json:"comment_contents"` //댓글내용
 	ComentImgUrl string `json:"comment_img_url"`  //댓글이미지URL
 	DelYn        string `json:"delete_fg"`        //삭제여부
@@ -494,9 +519,10 @@ type MmbMgntCartBltnatclScorHistReq struct {
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
 }
 type MmbMgntCartBltnatclScorHistReply struct {
-	TotAcqsScor      string                                       `json:"tot_acquisition_score"`          //총취득점수
-	ScorAcqsHistList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_history_list"` //점수취득이력목록
-	PageInfo         *page.SimplyPageInfo                         `json:"page_info"`                      //페이지정보
+	TotAcqsScor string `json:"tot_acquisition_score"` //총취득점수
+	// TODO
+	ScorAcqsPtclList []ScorAcqsHistForMmbMgntCartBltnatclScorHist `json:"score_acquisition_particulars_list"` //점수취득내역목록
+	PageInfo         *page.SimplyPageInfo                         `json:"page_info"`                          //페이지정보
 }
 
 // ScorAcqsHistForMmbMgntCartBltnatclScorHist 점수취득이력목록
@@ -504,6 +530,69 @@ type ScorAcqsHistForMmbMgntCartBltnatclScorHist struct {
 	Acqtdt string `json:"acqstdate"` //취득일
 	DvNm   string `json:"div_name"`  //구분명
 	Scor   int64  `json:"score"`     //점수
+}
+
+// TODO
+// CartMmbAuthInqReq : W-MNG-MEM-05-002	카르텔 회원 권한 조회
+type CartMmbAuthInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+}
+
+// TODO
+type CartMmbAuthInqReply struct {
+	CartMmbGrdPlcyList []CartMmbGrdPlcyListForCartMmbAuthInqReq `json:"cartl_member_grade_policy_list"` //카르텔회원등급정책목록
+	CartAdmnAuthInfoForCartMmbAuthInqReq
+	CartBrdAuthList []CartBrdAuthListForCartMmbAuthInqReq `json:"cartl_board_authority_list"` //카르텔게시판권한목록
+}
+
+// TODO
+type CartMmbGrdPlcyListForCartMmbAuthInqReq struct {
+	CrpdYn       string `json:"correspond_fg"`           //해당여부
+	CartMmbDvCd  string `json:"cartl_member_div_code"`   //카르텔회원구분코드
+	CartMmbDvNm  string `json:"cartl_member_div_name"`   //카르텔회원구분명
+	CartMmbGrdNm string `json:"cartl_member_grade_name"` //카르텔회원등급명
+	UseYn        string `json:"use_fg"`                  //사용여부
+	BaseAuthYn   string `json:"base_authority_fg"`       //기본권한여부
+	AuthSeq      string `json:"authority_seqen"`         //권한순서
+	NftHoldQnt   string `json:"nft_holding_quantity"`    //NFT보유수량
+	Scor         string `json:"score"`                   //점수
+	Regdt        string `json:"registdate"`              //등록일
+	RegrNm       string `json:"regusr_name"`             //등록자명
+	Moddt        string `json:"moddate"`                 //수정일
+	ModifrNm     string `json:"modusr_name"`             //수정자명
+}
+
+// TODO
+type CartAdmnAuthInfoForCartMmbAuthInqReq struct {
+	AdminAppottStNm   string `json:"admin_appoitm_state_name"`        //운영자임명상태명
+	CartAuthRegdt     string `json:"cartl_authority_registdate"`      //카르텔권한등록일
+	CartAllAuthYn     string `json:"cartl_all_authority_fg"`          //카르텔전체권한여부
+	CartAdminMgntYn   string `json:"cartl_admin_mangement_fg"`        //카르텔운영자관리여부
+	CartMmbMgntYn     string `json:"cartl_member_mangement_fg"`       //카르텔회원관리여부
+	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg"`       //카르텔공지사항등록여부
+	CartBrdCreYn      string `json:"cartl_board_creation_fg"`         //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg"` //카르텔회원등급관리여부
+	Regdt             string `json:"registdate"`                      //등록일
+	Moddt             string `json:"moddate"`                         //수정일
+}
+
+// TODO
+type CartBrdAuthListForCartMmbAuthInqReq struct {
+	CrpdYn     string `json:"correspond_fg"`      //해당여부
+	MmbGrdNm   string `json:"member_grade_name"`  //회원등급명
+	BrdNm      string `json:"board_name"`         //게시판명
+	Reg        string `json:"reg"`                //등록
+	Inq        string `json:"inquiry"`            //조회
+	Chg        string `json:"change"`             //수정
+	Del        string `json:"delete"`             //삭제
+	Mvg        string `json:"moving"`             //이동
+	AdmnAuthYn string `json:"admin_authority_fg"` //관리자권한여부
+	Regdt      string `json:"registdate"`         //등록일
+	RegrNm     string `json:"regusr_name"`        //등록자명
+	Moddt      string `json:"moddate"`            //수정일
+	ModifrNm   string `json:"modusr_name"`        //수정자명
 }
 
 // MmbMgntWltListInqReq : W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
