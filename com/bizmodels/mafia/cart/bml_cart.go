@@ -1601,15 +1601,15 @@ type VotForCartNotiMttrReg struct {
 
 // CartNotiMttrChgReq "CART-19-004	 공지사항 수정 요청"
 type CartNotiMttrChgReq struct {
-	MmbNo        string                       `json:"member_number" binding:"required"`      // 회원번호
-	CartNo       string                       `json:"cartl_number" binding:"required"`       // 카르텔번호
-	BrdNo        string                       `json:"board_number" binding:"required"`       // 게시판번호
-	BltnNo       string                       `json:"bulletin_number" binding:"required"`    // 게시번호
-	PostTitle    string                       `json:"post_title" binding:"required"`         // 게시물제목
-	PostCtt      string                       `json:"post_contents" binding:"required"`      // 게시물내용
-	FileApndYn   string                       `json:"file_appendix_fg" binding:"required"`   // 파일첨부여부
-	ComentWrtgYn string                       `json:"comment_writing_fg" binding:"required"` // 댓글작성여부
-	PostFileList []PostFileForCartNotiMttrChg `json:"post_file_list" binding:"omitempty"`    // 게시물파일목록
+	MmbNo        string               `json:"member_number" binding:"required"`      // 회원번호
+	CartNo       string               `json:"cartl_number" binding:"required"`       // 카르텔번호
+	BrdNo        string               `json:"board_number" binding:"required"`       // 게시판번호
+	BltnNo       string               `json:"bulletin_number" binding:"required"`    // 게시번호
+	PostTitle    string               `json:"post_title" binding:"required"`         // 게시물제목
+	PostCtt      string               `json:"post_contents" binding:"required"`      // 게시물내용
+	FileApndYn   string               `json:"file_appendix_fg" binding:"required"`   // 파일첨부여부
+	ComentWrtgYn string               `json:"comment_writing_fg" binding:"required"` // 댓글작성여부
+	PostFileList []PostFileForPostChg `json:"post_file_list" binding:"omitempty"`    // 게시물파일목록
 }
 type CartNotiMttrChgReply struct {
 	BrdNo    string `json:"board_number"`    // 게시판번호
@@ -1617,18 +1617,18 @@ type CartNotiMttrChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// DBPostFileForCartNotiMttrChg 게시물파일목록
-type DBPostFileForCartNotiMttrChg struct {
-	Action             string                     // 파일처리 액션 (file.FilAction)
-	PostFileForPostChg PostFileForCartNotiMttrChg // 파일의 요청정보 - 동일한 첨부파일이 있다면 PostFile과 동일 정보임
-	PostFile           dbmlmafiacart.PostFile     // 기존 첨부파일 - 요청정보의 첨부파일과 동일한 파일이라면 PostFileForPostChg과 동일 정보임
-}
+//// DBPostFileForCartNotiMttrChg 게시물파일목록
+//type DBPostFileForCartNotiMttrChg struct {
+//	Action             string                     // 파일처리 액션 (file.FilAction)
+//	PostFileForPostChg PostFileForCartNotiMttrChg // 파일의 요청정보 - 동일한 첨부파일이 있다면 PostFile과 동일 정보임
+//	PostFile           dbmlmafiacart.PostFile     // 기존 첨부파일 - 요청정보의 첨부파일과 동일한 파일이라면 PostFileForPostChg과 동일 정보임
+//}
 
-// PostFileForCartNotiMttrChg 게시물파일목록
-type PostFileForCartNotiMttrChg struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
-	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
-}
+//// PostFileForCartNotiMttrChg 게시물파일목록
+//type PostFileForCartNotiMttrChg struct {
+//	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
+//	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
+//}
 
 // VotInfoForCartNotiMttrChg 투표정보
 type VotInfoForCartNotiMttrChg struct {
