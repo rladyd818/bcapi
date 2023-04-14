@@ -344,7 +344,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 		DATE_FORMAT(trmsdt, '%Y.%m.%d %T') as trmsdt,
 		trsn_id,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = trms_st_cd) as trms_st_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL002' AND com_cd = trms_dv_cd) as trms_dv_nm,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL007' AND com_cd = wlt_trsc_dv_cd) as trms_dv_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_info.mmb_reg_id = wdrw_mmb_reg_id), "") as wdrw_mmb_nick,
 		wdrw_wlt_addr,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_info.mmb_reg_id = rcv_mmb_reg_id), "") as rcv_mmb_nick,
