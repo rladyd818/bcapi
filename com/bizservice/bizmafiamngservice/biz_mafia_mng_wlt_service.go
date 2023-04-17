@@ -226,12 +226,18 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 
 	// 코인토큰코드에 따른 분기처리
 	switch pMmbWltDtlsInfoInq.CoinTknCd {
-	case bcnmafiacommon.CoinTknEth, bcnmafiacommon.CoinTknKlay:
-		// ETH or KLAY
-		ret.BizWltHoldCoinTknQnt = bizWlt.HoldCoinQnt.String()
+	case bcnmafiacommon.CoinTknEth:
+		// ETH
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "ETH"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{bizWlt.HoldCoinQnt.String(), "ETH"}, " ")
 
-	case bcnmafiacommon.CoinTknKlayMafi, bcnmafiacommon.CoinTknEthReap:
-		// MAF or REAP
+	case bcnmafiacommon.CoinTknKlay:
+		// KLAY
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "KLAY"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{bizWlt.HoldCoinQnt.String(), "KLAY"}, " ")
+
+	case bcnmafiacommon.CoinTknKlayMafi:
+		// MAF
 		dbBizTknWltInfo := db.Select("hold_tkn_qnt as biz_wlt_hold_coin_tkn_qnt")
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
@@ -241,6 +247,22 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
 		}
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "MAF"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{ret.BizWltHoldCoinTknQnt, "MAF"}, " ")
+
+	case bcnmafiacommon.CoinTknEthReap:
+		// REAP
+		dbBizTknWltInfo := db.Select("hold_tkn_qnt as biz_wlt_hold_coin_tkn_qnt")
+		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
+		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
+		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
+		if err := dbBizWltInfo.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbBizTknWltInfo.Take", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
+		}
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "REAP"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{ret.BizWltHoldCoinTknQnt, "REAP"}, " ")
 	}
 
 	return true, "", "", ret
@@ -315,8 +337,18 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
-		mwti.trms_coin as trms_coin_qnt,
-		mwti.trms_coin_comm as trsc_comm_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
+		END as trsc_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
+		END as trsc_comm_coin_qnt,
 		mwti.trsn_id,
 		CASE
 			WHEN mwti.trsn_id != "" THEN CONCAT("https://scope.klaytn.com/tx/", mwti.trsn_id)
@@ -361,7 +393,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	}
 
 	// 전송 시작일과 종료일
-	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) OR trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.blkchn_dv_cd = ? AND mwti.coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
 	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
@@ -400,8 +432,18 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
-		mwti.trms_coin as trsc_coin_qnt,
-		mwti.trms_coin_comm as trsc_comm_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
+		END as trsc_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
+		END as trsc_comm_coin_qnt,
 		mwti.trsn_id,
 		IFNULL((SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mw.mmb_reg_id), "") as mmb_no,
 		mwti.wlt_trsc_no,
@@ -417,8 +459,8 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	}
 
 	// 닉네임 확인
-	if strings.Compare(pMmbWltDptwdlListInq.Nick, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltDptwdlListInq.Nick+"%")
+	if strings.Compare(pMmbWltDptwdlListInq.MmbNm, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltDptwdlListInq.MmbNm+"%")
 	}
 
 	// 회원번호 확인
@@ -520,9 +562,24 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
-		mwti.trms_coin as trsc_coin_qnt,
-		mwti.trms_coin_comm as trsc_comm_coin_qnt,
-		mw.hold_coin_qnt as hold_coin_tkn_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
+		END as trsc_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
+		END as trsc_comm_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mw.hold_coin_qnt, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mw.hold_coin_qnt, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mw.hold_coin_qnt, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mw.hold_coin_qnt, ' ', 'REAP')
+		END as hold_coin_tkn_qnt,
 		mwti.wdrw_wlt_addr,
 		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as wdrw_wlt_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_mmb_nm,
