@@ -1099,12 +1099,12 @@ func CartMainUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	// 핀번호설정완료된 회원만 조회
 	err = db.Select(`mmb_info.mmb_no				MmbNo
 						, mmb_info.nick					Nick
-						, nft_crd_img.img_logic_path	ProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path	ProfNftCrdImgUrl
 						`).
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mmb_info`,
 			bcnmafiamem.StepAllCompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-                	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                	on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mmb_info.nick asc`).
 		Find(&users).Error
 	if err != nil {
@@ -1188,14 +1188,14 @@ func AllMmbListSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.nick asc`)).
 		Select(`mmb_info.mmb_no				MmbNo
 					, mmb_info.nick					Nick
-					, nft_crd_img.img_logic_path	ProfNftCrdImgUrl
+					, mmb_prof_img.file_logic_path	ProfNftCrdImgUrl
 					`).
 		// 핀번호설정까지 완료된 정상가입회원 조건
 		// TODO: 정지, 휴면인 회원도 조회되어야 하는지?
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mmb_info`,
 			bcnmafiamem.StepAllCompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-                	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                	on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 차단한 회원
 		//Joins(`left join mmb_blk mb on mb.mmb_reg_id = mmb_info.mmb_reg_id`).
 		Find(&mmbs).Error
@@ -1318,7 +1318,7 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 카르텔 회원 검색. 회원의 상태 : 회원등록완료, 카르텔 가입상태 : 참여중, 카르텔 상태 : 운영중
 	err = db.Select(`mi.mmb_no			MmbNo
 					, mi.nick				Nick
-					, nci.img_logic_path	ProfNftCrdImgUrl
+					, nci.file_logic_path	ProfNftCrdImgUrl
 					`).
 		// 카르텔 운영중
 		Table(`(select * from cart where cart_st_cd = ? and cart.cart_no = ?) c`, bcnmafiacart.CartUsing, pRequest.CartNo).
@@ -1329,8 +1329,8 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mi
 					on mnci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.StepAllCompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 회원 프로필 이미지
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+					on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mi.nick asc`).
 		Find(&users).Error
 	if err != nil {
@@ -1351,7 +1351,7 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 공지사항은 차단 필터링하지 않음
 	subQ = db.
 		Select(`cart_post.cart_post_reg_id														CartPostRegId
-					, nft_crd_img.img_logic_path															ProfNftCrdImgUrl
+					, mmb_prof_img.file_logic_path															ProfNftCrdImgUrl
 					, mmb_info.nick																			Nick
 					, cart_brd.brd_no																		BrdNo
 					, cart_brd.brd_typ_cd																	BrdTypCd
@@ -1417,8 +1417,8 @@ func CartUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
 					on mps.cart_post_reg_id = cart_post.cart_post_reg_id`, pMmbInfo.MmbRegId).
 		// 게시자의 프로필 이미지
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 게시물의 게시자가 요청자의 차단된 사용자인지 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId)
@@ -1577,7 +1577,7 @@ func CartMmbSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `mmb_info.nick asc`)).
 		Select(`mmb_info.mmb_no 					MmbNo
 					, mmb_info.nick 					Nick
-					, nft_crd_img.img_logic_path 		ProfNftCrdImgUrl
+					, mmb_prof_img.file_logic_path 		ProfNftCrdImgUrl
 					, cmg.cart_mmb_grd_no 				CartMmbGrdNo
 					, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 					`).
@@ -1592,8 +1592,8 @@ func CartMmbSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					on cmg.cart_mmb_grd_reg_id = mmb_ntry_cart_info.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mmb_ntry_cart_info.cart_reg_id
 					and cmg.use_yn = ?`, bcnmafiacart.FlagY).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-                	on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                	on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Where(`mmb_info.nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Scan(&cartMmbs).Error
 	if err != nil {
@@ -1656,7 +1656,7 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 				, cart_post.bltn_no                                                                    BltnNo
 				, mmb_info.mmb_no                                                                      MmbNo
 				, mmb_info.mmb_st_cd                                                                   MmbStCd
-				, nft_crd_img.img_logic_path                                                           ProfNftCrdImgUrl
+				, mmb_prof_img.file_logic_path                                                           ProfNftCrdImgUrl
 				, mmb_blk.blk_mmb_reg_id
 				, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                             	   BlkMmbYn
 				, mmb_info.nick                                                                        Nick
@@ -1713,8 +1713,8 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
 					on mps.cart_post_reg_id = cart_post.cart_post_reg_id`, pMmbInfo.MmbRegId).
 		// 게시자의 프로필 이미지
-		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = ?) nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select mmb_reg_id, img_resol_cd, file_logic_path from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 게시물의 게시자가 요청자의 차단된 사용자인지 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId)
@@ -1978,7 +1978,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
            , micp.mmb_st_cd                                                             MmbStCd
 			, mb.blk_mmb_reg_id
            , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                        	BlkMmbYn
-           , nci.img_logic_path                                                         ProfNftCrdImgUrl
+           , nci.file_logic_path                                                         ProfNftCrdImgUrl
            , micp.nick                                                                  Nick
            , if(cb.brd_typ_cd = ?
                 , cp.ctt
@@ -2045,8 +2045,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
                          on mps.cart_post_reg_id = cp.cart_post_reg_id`, pMmbInfo.MmbRegId).
 		// 게시자 프로필 이미지
-		Joins(`left join (select nft_crd_reg_id, img_resol_cd, img_logic_path from nft_crd_img where img_resol_cd = ?) nci
-                         on nci.nft_crd_reg_id = micp.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select mmb_reg_id, img_resol_cd, file_logic_path from mmb_prof_img where img_resol_cd = ?) nci
+                         on nci.mmb_reg_id = micp.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 차단회원확인
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
                          on mb.blk_mmb_reg_id = micp.mmb_reg_id`, pMmbInfo.MmbRegId).
@@ -2604,7 +2604,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cp.cart_post_reg_id
 						, cb.brd_no                                                                        BrdNo
 						, cp.bltn_no                                                                       BltnNo
-						, nci.img_logic_path                                                               ProfNftCrdImgUrl
+						, nci.file_logic_path                                                               ProfNftCrdImgUrl
 						, mi.mmb_no                                                                        PostMmbNo
 						, mi.mmb_st_cd                                                                     PostMmbStCd
 						, mi.nick                                                                          PostMmbNick
@@ -2663,8 +2663,8 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 이미지 사이즈
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+					on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 게시판 권한 : 시민 - 가입하지 않은 사용자도 조회할 수 있기 때문
 		//Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cba
 		//			on cba.cart_brd_reg_id = cb.cart_brd_reg_id
@@ -3087,7 +3087,7 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> cartNEnty_v2", cartNEnty_v2)
 
 	err = db.Select(`mmb_ntry_cart_info.cart_ntry_st_cd 	CartNtryStCd
-						, nft_crd_img.img_logic_path 		ProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 		ProfNftCrdImgUrl
 						, mmb_info.nick 					Nick
 						, mmb_ntry_cart_info.cart_mmb_grd_reg_id	CartMmbGrdRegId
 						, cmg.cart_mmb_grd_no 				CartMmbGrdNo
@@ -3104,8 +3104,8 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`left join nft_crd
 					on nft_crd.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
 					and nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nft_crd_img
-    				on nft_crd_img.nft_crd_reg_id = nft_crd.nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+    				on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mmb_info.nick asc`).
 		Limit(1).Scan(&profile).Error
 	if err != nil {
@@ -3331,7 +3331,7 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 
 	// 카르텔 비회원 조회
 	nonMmbsQ = db.Select(`mi.mmb_no 							MmbNo
-								, nci.img_logic_path 				ProfNftCrdImgUrl
+								, nci.file_logic_path 				ProfNftCrdImgUrl
 								, mi.nick 							Nick
 								, if(mf.regdt is not null, ?, ?) 	FrndYn
 								, if((mcfi.nrst_invdt is null or (mcfi.nrst_invdt is not null and ? > date_add(mcfi.nrst_invdt, interval 7 day))), ?, ?) IvtnPosbYn`,
@@ -3339,8 +3339,8 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		// 회원상태 정상, 정지, 휴면인 회원
 		Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
 			bcnmafiamem.StepAllCompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-                		on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+                		on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ?) mnci
 						on mnci.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId).
 		Joins(`left join (select * from mmb_frnd where mmb_reg_id = ?) mf
@@ -3354,7 +3354,7 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 
 	// 카르텔 탈퇴 및 강제탈퇴회원 조회 - 탈퇴 7일 체크는 가입초대시 하게됨.
 	wtdBansQ = db.Select(`mi.mmb_no 							MmbNo
-								, nci.img_logic_path 				ProfNftCrdImgUrl
+								, nci.file_logic_path 				ProfNftCrdImgUrl
 								, mi.nick 							Nick
 								, if(mf.regdt is not null, ?, ?) 	FrndYn
 								, if((mcfi.nrst_invdt is null or (mcfi.nrst_invdt is not null and ? > date_add(mcfi.nrst_invdt, interval 7 day))), ?, ?) IvtnPosbYn`,
@@ -3362,8 +3362,8 @@ func CartIvtnMmbListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		// 회원상태 정상, 정지, 휴면인 회원
 		Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
 			bcnmafiamem.StepAllCompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-                		on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+                		on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 카르텔 탈퇴, 강제탉퇴
 		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and (cart_ntry_st_cd = ? or cart_ntry_st_cd = ?)) mnci
 						on mnci.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
@@ -4433,7 +4433,7 @@ func PostComentListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 							, mmb_info.mmb_st_cd					ComentMmbStCd
 							, mmb_info.nick              			ComentMmbNick
 							, post_coment.coment_lvl     			ComentLvl
-							, nft_crd_img.img_logic_path 			ComentMmbProfNftCrdImgUrl
+							, mmb_prof_img.file_logic_path 			ComentMmbProfNftCrdImgUrl
 							, if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment)         Coment
 							, if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment_img_url) ComentImgUrl
 							, post_coment.del_yn 		  			ComentDelYn
@@ -4453,8 +4453,8 @@ func PostComentListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 					on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 
 	subQParent = db.Select(`a.ComentNo
                , a.coment_reg_id
@@ -5120,6 +5120,7 @@ func PostComentDcl_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq) (bmlmafiacart.PostComentInfoInqReply_v2, bool, string, string) {
 	var (
 		reply            bmlmafiacart.PostComentInfoInqReply_v2
+		postComentInfo   bmlmafiacart.PostComentInfoForPostComentInfoInq
 		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
 		post             dbmlmafiacart.CartPost
 		err              error
@@ -5162,7 +5163,7 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, mmb_info.nick 											ComentMmbNick
 						, post_coment.coment_lvl 									ComentLvl
 						, post_coment.coment 										Coment
-						, nft_crd_img.img_logic_path 								ComentMmbProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 								ComentMmbProfNftCrdImgUrl
 						, post_coment.coment_img_url 								ComentImgUrl
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 	BlkMmbYn
 						, post_coment.regdt 										Regdt
@@ -5183,9 +5184,9 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 					on mmb_info.mmb_reg_id = mmb_ntry_cart_info.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
-		Limit(1).Find(&reply).Error
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
+		Limit(1).Find(&postComentInfo).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&reply)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -5195,6 +5196,8 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Compare()", bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	reply.PostComentInfoForPostComentInfoInq = postComentInfo
 
 	return reply, true, "", ""
 }
@@ -5396,7 +5399,7 @@ func PostSymptyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyInq --> cartNBrdNEnty_v2", cartNBrdNEnty_v2)
 
 	err = db.Select(`mi.mmb_no                MmbNo
-						 , nci.img_logic_path     MmbProfNftCrdImgUrl
+						 , nci.file_logic_path     MmbProfNftCrdImgUrl
 						 , mi.nick                  Nick
 						 , mps.sympty_icon_cd SymptyIconCd
 						`).
@@ -5411,8 +5414,8 @@ func PostSymptyInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
                     on cp.cart_post_reg_id = mps.cart_post_reg_id`).
 		Joins(`inner join mmb_info mi
                     on mps.mmb_reg_id = mi.mmb_reg_id`).
-		Joins(`left join nft_crd_img nci
-					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+                		on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mps.regdt desc`).
 		Scan(&symptyList).Error
 	if err != nil {
@@ -5558,7 +5561,7 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
 						, mmb_info.mmb_no 													PostMmbNo
 						, mmb_info.mmb_st_cd 												PostMmbStCd
-						, nft_crd_img.img_logic_path 										PostMmbProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 										PostMmbProfNftCrdImgUrl
 						, mmb_info.nick 													PostMmbNick
 						, cart_post.regdt													PostRegdt
 						, cart_post.file_apnd_yn 											FileApndYn
@@ -5606,8 +5609,8 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`left join post_vot
 					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
@@ -5776,14 +5779,14 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 					SymptyMmbNo
-						, nft_crd_img.img_logic_path 		SymptyMmbProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 		SymptyMmbProfNftCrdImgUrl
 						, mmb_post_sympty.sympty_icon_cd 	SymptyIconCd
 						`).
 		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, post.CartPostRegId). // 게시물등록아이디
 		Joins(`inner join mmb_info
 					on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mmb_post_sympty.regdt desc`).
 		Scan(&symptyList).Error
 	if err != nil {
@@ -5807,7 +5810,7 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
                      , mmb_info.mmb_st_cd          				ComentMmbStCd
                      , mmb_info.nick              				ComentMmbNick
                      , post_coment.coment_lvl     				ComentLvl
-                     , nft_crd_img.img_logic_path 				ComentMmbProfNftCrdImgUrl
+                     , mmb_prof_img.file_logic_path 				ComentMmbProfNftCrdImgUrl
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment)         Coment
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment_img_url) ComentImgUrl
 					 , post_coment.del_yn 		  				ComentDelYn
@@ -5827,8 +5830,8 @@ func PostInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`left join nft_crd_img
-						on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+			Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 
 		subQParent = db.Select(`a.ComentNo
                , a.coment_reg_id
@@ -6875,7 +6878,7 @@ func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 					, mi.nick 														PostMmbNick
 					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
 					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '') 	Ctt
-					, nci.img_logic_path 											ProfNftCrdImgUrl
+					, nci.file_logic_path 											ProfNftCrdImgUrl
 					, mps.sympty_icon_cd 											SymptyIconCd
 					, mps_post.cnt													SymptyCnt
 					, cp.coment_tot_cnt 											ComentCnt
@@ -6928,8 +6931,8 @@ func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 게시자의 프로필 이미지
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-					on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1)
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+					on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
@@ -7473,7 +7476,7 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 								, cart_post.title 				PostTitle
 								, cart_post.ctt 				PostCtt
 								, mmb_info.mmb_no 				PostMmbNo
-								, nft_crd_img.img_logic_path 	PostMmbProfNftCrdImgUrl
+								, mmb_prof_img.file_logic_path 	PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 				PostMmbNick
 								, cart_post.regdt				PostRegdt
 								, cart_post.file_apnd_yn 		FileApndYn
@@ -7515,8 +7518,8 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
           			on pv.vot_st_cd = ccivsc.com_cd`).
 		Joins(`left join mmb_info
 					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Joins(`left join post_vot
 					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
@@ -7670,14 +7673,14 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 					SymptyMmbNo
-						, nft_crd_img.img_logic_path 		SymptyMmbProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 		SymptyMmbProfNftCrdImgUrl
 						, mmb_post_sympty.sympty_icon_cd 	SymptyIconCd
 						`).
 		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, noticemttr.CartPostRegId).
 		Joins(`inner join mmb_info
 					on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Scan(&symptyList).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
@@ -7701,7 +7704,7 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
                      , mmb_info.mmb_st_cd           			ComentMmbStCd
                      , mmb_info.nick              				ComentMmbNick
                      , post_coment.coment_lvl     				ComentLvl
-                     , nft_crd_img.img_logic_path ComentMmbProfNftCrdImgUrl
+                     , mmb_prof_img.file_logic_path ComentMmbProfNftCrdImgUrl
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment)         Coment
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment_img_url) ComentImgUrl
 					 , post_coment.del_yn 		  				ComentDelYn
@@ -7719,8 +7722,8 @@ func CartNotiMttrInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 			Joins(`inner join mmb_info on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`left join nft_crd_img
-						on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+			Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 
 		subQParent = db.Select(`a.ComentNo
                , a.coment_reg_id
@@ -8493,7 +8496,7 @@ func OnlneCherListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 			BlkMmbYn
 					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
 					, cart_post.coment_tot_cnt 											ComentCnt
-					, nci.img_logic_path 												PostMmbProfNftCrdImgUrl
+					, nci.file_logic_path 												PostMmbProfNftCrdImgUrl
 					, mps.sympty_icon_cd 												SymptyIconCd
 					, mps_post.cnt														SymptyCnt
 					, cart_post.regdt													Regdt
@@ -8520,8 +8523,8 @@ func OnlneCherListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 게시자의 프로필 이미지
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci
-					on nci.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1)
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+					on nci.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
@@ -8618,7 +8621,7 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
 								, mmb_info.mmb_no 													PostMmbNo
 								, mmb_info.mmb_st_cd 												PostMmbStCd
-								, nft_crd_img.img_logic_path 										PostMmbProfNftCrdImgUrl
+								, mmb_prof_img.file_logic_path 										PostMmbProfNftCrdImgUrl
 								, mmb_info.nick 													PostMmbNick
 								, cart_post.regdt													PostRegdt
 								, cart_post.coment_tot_cnt 											ComentTotCnt
@@ -8637,8 +8640,8 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
@@ -8678,14 +8681,14 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 					SymptyMmbNo
-						, nft_crd_img.img_logic_path 		SymptyMmbProfNftCrdImgUrl
+						, mmb_prof_img.file_logic_path 		SymptyMmbProfNftCrdImgUrl
 						, mmb_post_sympty.sympty_icon_cd 	SymptyIconCd
 						`).
 		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, onlneCherInfo.CartPostRegId). // 게시물등록아이디
 		Joins(`inner join mmb_info
 					on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
-		Joins(`left join nft_crd_img
-					on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Scan(&symptyList).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "OnlneCherInfoInq --> Scan(&symptyList)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
@@ -8709,7 +8712,7 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
                      , mmb_info.mmb_st_cd            			ComentMmbStCd
                      , mmb_info.nick              				ComentMmbNick
                      , post_coment.coment_lvl     				ComentLvl
-                     , nft_crd_img.img_logic_path 				ComentMmbProfNftCrdImgUrl
+                     , mmb_prof_img.file_logic_path 				ComentMmbProfNftCrdImgUrl
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment)         Coment
                      , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment_img_url) ComentImgUrl
 					 , post_coment.del_yn 		  				ComentDelYn
@@ -8728,8 +8731,8 @@ func OnlneCherInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Joins(`left join nft_crd_img
-						on nft_crd_img.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id`)
+			Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+					on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1)
 
 		subQParent = db.Select(`a.ComentNo
                , a.coment_reg_id
