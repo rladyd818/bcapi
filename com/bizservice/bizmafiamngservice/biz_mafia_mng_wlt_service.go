@@ -562,9 +562,24 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
-		mwti.trms_coin as trsc_coin_qnt,
-		mwti.trms_coin_comm as trsc_comm_coin_qnt,
-		mw.hold_coin_qnt as hold_coin_tkn_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
+		END as trsc_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
+		END as trsc_comm_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mw.hold_coin_qnt, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mw.hold_coin_qnt, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mw.hold_coin_qnt, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mw.hold_coin_qnt, ' ', 'REAP')
+		END as hold_coin_tkn_qnt,
 		mwti.wdrw_wlt_addr,
 		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as wdrw_wlt_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_mmb_nm,
