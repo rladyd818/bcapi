@@ -101,8 +101,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 	}
 
 	// 회원 확인
-	if strings.Compare(pMmbWltListInq.Nick, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.Nick+"%")
+	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
 	// 지갑 상태 코드 확인
@@ -531,7 +531,6 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_mmb_nm,
 		trsn_id
 	`)
-
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mwti.mmb_reg_id")
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbWltDptwdlDtlsInfoInq.MmbNo)
