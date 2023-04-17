@@ -226,12 +226,18 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 
 	// 코인토큰코드에 따른 분기처리
 	switch pMmbWltDtlsInfoInq.CoinTknCd {
-	case bcnmafiacommon.CoinTknEth, bcnmafiacommon.CoinTknKlay:
-		// ETH or KLAY
-		ret.BizWltHoldCoinTknQnt = bizWlt.HoldCoinQnt.String()
+	case bcnmafiacommon.CoinTknEth:
+		// ETH
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "ETH"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{bizWlt.HoldCoinQnt.String(), "ETH"}, " ")
 
-	case bcnmafiacommon.CoinTknKlayMafi, bcnmafiacommon.CoinTknEthReap:
-		// MAF or REAP
+	case bcnmafiacommon.CoinTknKlay:
+		// KLAY
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "KLAY"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{bizWlt.HoldCoinQnt.String(), "KLAY"}, " ")
+
+	case bcnmafiacommon.CoinTknKlayMafi:
+		// MAF
 		dbBizTknWltInfo := db.Select("hold_tkn_qnt as biz_wlt_hold_coin_tkn_qnt")
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
@@ -241,6 +247,22 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
 		}
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "MAF"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{ret.BizWltHoldCoinTknQnt, "MAF"}, " ")
+
+	case bcnmafiacommon.CoinTknEthReap:
+		// REAP
+		dbBizTknWltInfo := db.Select("hold_tkn_qnt as biz_wlt_hold_coin_tkn_qnt")
+		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
+		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
+		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
+		if err := dbBizWltInfo.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbBizTknWltInfo.Take", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
+		}
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "REAP"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{ret.BizWltHoldCoinTknQnt, "REAP"}, " ")
 	}
 
 	return true, "", "", ret
