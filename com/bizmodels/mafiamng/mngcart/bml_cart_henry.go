@@ -37,9 +37,9 @@ type CartInqReply struct {
 type CartListForCartInqReq struct {
 	CartNm          string `json:"cartl_name"`                //카르텔명
 	CartOpenMmbNm   string `json:"cartl_open_member_name"`    //카르텔개설회원명
-	CartStCd        string `json:"cartl_state_code"`          //카르텔상태코드
+	CartStNm        string `json:"cartl_state_name"`          //카르텔상태명
 	MmbCnt          string `json:"member_count"`              //회원수
-	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
+	CartCncrnSphrNm string `json:"cartl_concern_sphere_name"` //카르텔관심분야명
 	CartLvl         string `json:"cartl_level"`               //카르텔레벨
 	NtryApvYn       string `json:"entry_approval_fg"`         //가입승인여부
 	Regdt           string `json:"registdate"`                //등록일
