@@ -459,8 +459,8 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	}
 
 	// 닉네임 확인
-	if strings.Compare(pMmbWltDptwdlListInq.Nick, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltDptwdlListInq.Nick+"%")
+	if strings.Compare(pMmbWltDptwdlListInq.MmbNm, "") != 0 {
+		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltDptwdlListInq.MmbNm+"%")
 	}
 
 	// 회원번호 확인
