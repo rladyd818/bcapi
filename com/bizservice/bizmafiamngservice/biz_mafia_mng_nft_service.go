@@ -2451,7 +2451,7 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 					mmbFileRegStCd = "NF02200005" // 휴면
 
 				default:
-					// mmbFileRegStCd = "NF02200002" // 회원가입 진행중인 회원
+					mmbFileRegStCd = "NF02200002" // 회원가입 진행중인 회원
 				}
 			} else {
 				// 중복
