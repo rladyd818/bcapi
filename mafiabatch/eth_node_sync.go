@@ -25,7 +25,7 @@ const ethSyncPeriodRecon = time.Minute
 
 const ethBlockNum2Process = 10
 const ethBlockNum2ProcessFast = 8
-const ethBufferBlockNum = 3 // 36 secs
+const ethSafeBlkBufNum = 12 // 12 blocks = 144 seconds
 const ethNodeSyncRtnNum = 64
 const ethRetryThr = 3
 const ethReconThr = uint8(30)
@@ -58,7 +58,7 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		}
 
 		// make some buffer to prevent a timing issue between batch server and api server
-		blkNum -= ethBufferBlockNum
+		blkNum -= ethSafeBlkBufNum
 	} else {
 		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
@@ -143,7 +143,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	}
 
 	// make some buffer to prevent a timing issue between batch server and api server
-	latestBlockNum -= ethBufferBlockNum
+	latestBlockNum -= ethSafeBlkBufNum
 
 	if latestBlockNum < workCtx.blockNum {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)

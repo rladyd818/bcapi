@@ -47,15 +47,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 					return
 				}
 
-				//srvrTime, timeErr := utility.GetSrvrTime(db)
-				//if len(timeErr) > 0 {
+				// srvrTime, timeErr := utility.GetSrvrTime(db)
+				// if len(timeErr) > 0 {
 				//	utility.PrintLog(bcncommon.SystemLogError, "alive check-->timeErr", timeErr)
 				//	ResetDb(c)
 				//	c.AbortWithStatus(400)
 				//	return
-				//}
+				// }
 
-				//utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
+				// utility.PrintLog(bcncommon.SystemLogDebug, "alive check-->srvrTime", srvrTime)
 
 				c.AbortWithStatus(200)
 				return
@@ -285,7 +285,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlinvitationrequest", cartIvtnReqReq)                  // CART-05-002	카르텔  초대  요청
 
 		// 카르텔 설정
-		//rgAppApiCart.POST("/commentnotesettup", CartComentNotcSettpReq) // CART-06-001	카르텔 댓글  알림 설정/해제 요청 // 다른곳에서 사용할듯
+		// rgAppApiCart.POST("/commentnotesettup", CartComentNotcSettpReq) // CART-06-001	카르텔 댓글  알림 설정/해제 요청 // 다른곳에서 사용할듯
 		rgAppApiCart.POST("/cartlwithddt", CartWtddtReq) // CART-07-001	카르텔  탈퇴  요청
 		rgAppApiCart.POST("/cartlclose", CartClseReq)    // CART-08-001	카르텔  폐쇄  요청
 
@@ -316,7 +316,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", brdAuthPlcyInqReq)      // CART-10-005	게시판  권한  정책  조회
 		rgAppApiCart.POST("/boardlistindexnumberchangerequest", brdListIdxChgReq) // CART-10-006 게시판	목록	순번	수정	요청
 
-		//회원관리
+		// 회원관리
 		// 회원 승인
 		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // CART-11-001 승인 대기 회원 목록 조회 요청
 		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // CART-11-002 카르텔 회원 목록 조회 요청
@@ -376,11 +376,21 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)           // CART-25-001	카르텔 전체 회원 검색 요청
 		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
+
+		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)     // CART-28-001	카르텔 채팅 방 개설 요청
+		rgAppApiCart.POST("/cartlchttgroominfoinquiry", CartChatRoomInfoInqReq)  // CART-28-002	카르텔 채팅 방 정보 조회
+		rgAppApiCart.POST("/cartlchttgroominfochange", CartChatRoomInfoChgReq)   // CART-28-003  카르텔 채팅 방 정보 수정
+		rgAppApiCart.POST("/cartlchttgroomlistinquiry", CartChatRoomListInqReq)  // CART-28-004  카르텔 채팅 방 목록 조회
+		rgAppApiCart.POST("/cartlchttgparticipationrequest", CartChatPtcnReq)    // CART-28-005  카르텔 채팅 참여 요청
+		rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmStrReq) // CART-28-006  카르텔 실시간 스트리밍 시작 요청
+		rgAppApiCart.POST("/cartlretimestremgendrequest", CartRtimeStrmEndReq)   // CART-28-007  카르텔 실시간 스트리밍 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)       // CART-28-009  카르텔 채팅 방 종료 요청
+		// rgAppApiCart.POST("/cartlretimestremgresttrequest", CartRtimeStrmRstrtReq) // CART-28-008  카르텔 실시간 스트리밍 재시작 요청
 	}
 
-	//// 테스트용
-	//rgAppApiTest := r.Group("/test")
-	//{
+	// // 테스트용
+	// rgAppApiTest := r.Group("/test")
+	// {
 	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
@@ -388,7 +398,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
 	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	//}
+	// }
 }
 
 // GetMmbInfo : 회원 정보 조회

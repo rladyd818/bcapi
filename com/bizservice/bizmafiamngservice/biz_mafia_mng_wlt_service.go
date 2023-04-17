@@ -363,7 +363,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	// 전송 시작일과 종료일
 	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
-	dbWltTrscInfo = dbWltTrscInfo.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.blkchn_dv_cd = ? AND mwti.coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
 	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
 	if err != nil {

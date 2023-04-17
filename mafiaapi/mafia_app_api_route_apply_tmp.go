@@ -29,9 +29,10 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
 	//	rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
 	//	rgAthctnAPIs.GET("/test", reqAuth)
-	//	rgAthctnAPIs.POST("/delmbr", delMbrReq)        // 회원 hard 삭제 - 테스트
-	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)   // 삭제 회원의 카르텔 흔적 청소
-	//	rgAthctnAPIs.POST("/revokeApple", revokeApple) // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
+	//	rgAthctnAPIs.POST("/delmbr", delMbrReq)                                        // 회원 hard 삭제 - 테스트
+	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)                                   // 삭제 회원의 카르텔 흔적 청소
+	//	rgAthctnAPIs.POST("/revokeApple", revokeApple)                                 // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
+	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
 	//}
 	//
 	//rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())

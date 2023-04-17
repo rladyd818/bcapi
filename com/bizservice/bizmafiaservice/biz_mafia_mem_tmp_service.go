@@ -896,6 +896,97 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	return reply, true, "", ""
 }
 
+// JoinForceToTheMafiaOfficialReq : 마피아 카르텔 미가입자 강제가입
+// @Summary : 회원삭제시 DB delete
+// @Description :
+// @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
+// @Return gin.H
+// TODO: 개발 완료 후 서비스 오픈시 삭제 예정
+func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRequest *bmlmafiamem.JoinForceToTheMafiaOfficialReq) (
+	[]bmlmafiamem.JoinForceToTheMafiaOfficialReply, bool, string, string) {
+	var (
+		reply            []bmlmafiamem.JoinForceToTheMafiaOfficialReply
+		mmbInfo          dbmlmafiamem.MmbInfo
+		mmbInfos         []dbmlmafiamem.MmbInfo
+		mmbNtryCartInfo  dbmlmafiacart.MmbNtryCartInfo
+		mmbNtryCartInfos []dbmlmafiacart.MmbNtryCartInfo
+		cartMmbGrd       dbmlmafiacart.CartMmbGrd
+
+		enc            *utility.ErrNCode
+		crdValid, subQ *gorm.DB
+		err            error
+		srvrTime       time.Time
+	)
+
+	// 마피아 카르텔 등록아이디
+	const MafiaOfficialRegId = "C20221213052329MZW5m"
+
+	// 카르텔 가입 기본 등급 조회
+	cartMmbGrd.CartRegId = MafiaOfficialRegId
+	// 일반회원
+	cartMmbGrd.CartMmbDvCd = bcnmafiacart.CartMmbDvCommon
+	// 기본등급 여부
+	cartMmbGrd.BaseAuthYn = bcnmafiacart.FlagY
+	cartMmbGrd.UseYn = bcnmafiacart.FlagY
+	crdValid = db.Find(&cartMmbGrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected > 1 {
+		// 1개 이상이면 오류
+		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	mmbNtryCartInfo.CartRegId = MafiaOfficialRegId
+	// 카르텔 참여중 상태
+	mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
+	subQ = db.Find(&mmbNtryCartInfo, &mmbNtryCartInfos)
+
+	// 가입 완료된 회원
+	mmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
+	// 마피아 카르텔에 등록되지 않은 회원 조회
+	crdValid = db.Find(&mmbInfo, &mmbInfos).Where(`mmb_reg_id not in (?)`, subQ)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	mmbNtryCartInfos = []dbmlmafiacart.MmbNtryCartInfo{}
+
+	// 마피아 카르텔 가입
+	for _, v := range mmbInfos {
+		mmbNtryCartInfo.InitMmbNtryCartInfo()
+		// 마피아 오피셜 카르텔 등록아이디
+		mmbNtryCartInfo.CartRegId = MafiaOfficialRegId
+		mmbNtryCartInfo.MmbRegId = v.MmbRegId
+		// 일반회원 기본등급
+		mmbNtryCartInfo.CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
+		// 참여중
+		mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
+		mmbNtryCartInfo.NtryReqdt = srvrTime
+		mmbNtryCartInfo.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
+
+		mmbNtryCartInfos = append(mmbNtryCartInfos, mmbNtryCartInfo)
+	}
+
+	crdValid = db.Create(&mmbNtryCartInfos)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	return reply, true, "", ""
+}
+
 // DelMbrReq : member hard delete
 // @Summary : 회원삭제시 DB delete
 // @Description :

@@ -168,3 +168,90 @@ type MmbMgntStplAgrmListReply struct {
 	MmbStplAgrmList []MmbStplAgrmList    `json:"member_stip_agree_list"` //회원약관동의목록
 	PageInfo        *page.SimplyPageInfo `json:"page_info"`              //페이지정보
 }
+
+// 법정화폐결제수단목록조회 요청
+type LegtPmtMetdListInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+type LegtPmtMetd struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdDvNm  string `json:"payment_mthd_div_name"`          //결제수단구분명
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdStCd  string `json:"payment_mthd_state_code"`        //결제수단상태코드
+	PmtMetdStNm  string `json:"payment_mthd_state_name"`        //결제수단상태명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+	Regdt        string `json:"registdate"`                     //등록일
+	Moddt        string `json:"moddate"`                        //수정일
+}
+
+// 법정화폐결제수단목록조회 회신
+type LegtPmtMetdListInqReply struct {
+	LegtPmtMetdList []LegtPmtMetd        `json:"leglter_payment_mthd_list"` //법정화폐결제수단목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
+}
+
+// 법정화폐결제수단상세정보조회 요청
+type LegtPmtMetdDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	PmtMetdNo string `json:"payment_mthd_number" binding:"required"` //결제수단번호
+}
+
+// 법정화폐결제수단상세정보조회 회신
+type LegtPmtMetdDtlsInfoInqReply struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdDvNm  string `json:"payment_mthd_div_name"`          //결제수단구분명
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdStCd  string `json:"payment_mthd_state_code"`        //결제수단상태코드
+	PmtMetdStNm  string `json:"payment_mthd_state_name"`        //결제수단상태명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+	SrtSeq       int64  `json:"sort_seqen"`                     //정렬순서
+	Regdt        string `json:"registdate"`                     //등록일
+	Moddt        string `json:"moddate"`                        //수정일
+}
+
+// 법정화폐결제내역목록조회 요청
+type LegtPmtPtclListInq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`                //관리자번호
+	PmtMetdNo    string `json:"payment_mthd_number" binding:"required"`         //결제수단번호
+	CartNm       string `json:"cartl_name" binding:"omitempty"`                 //카르텔명
+	CartNftNo    string `json:"cartl_nft_number" binding:"omitempty"`           //카르텔NFT번호
+	CartNftNm    string `json:"cartl_nft_name" binding:"omitempty"`             //카르텔NFT명
+	PmtTrmStrDay string `json:"payment_term_start_day" binding:"required"`      //결제기간시작일
+	PmtTrmEndDay string `json:"payment_term_end_day" binding:"required"`        //결제기간종료일
+	NftTknId     string `json:"nft_token_id" binding:"omitempty"`               //NFT토큰ID
+	NftTrscNo    string `json:"nft_transaction_number" binding:"omitempty"`     //NFT거래번호
+	PgOrdrNo     string `json:"pg_order_number" binding:"omitempty"`            //PG주문번호
+	LegtTrsnNo   string `json:"leglter_transaction_number" binding:"omitempty"` //법정화폐트랜잭션번호
+	NftTrscStCd  string `json:"nft_transaction_state_code" binding:"omitempty"` //NFT거래상태코드
+	PageNo       int64  `json:"page_number" binding:"required"`                 //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                  //페이지당출력레코드수
+}
+
+type LegtPmtPtcl struct {
+	Pmtdt        string `json:"pmtdate"`                         //결제일
+	CartNm       string `json:"cartl_name"`                      //카르텔명
+	CartNftNo    string `json:"cartl_nft_number"`                //카르텔NFT번호
+	CartNftNm    string `json:"cartl_nft_name"`                  //카르텔NFT명
+	NftTknId     string `json:"nft_token_id"`                    //NFT토큰ID
+	NftTrscNo    string `json:"nft_transaction_number"`          //NFT거래번호
+	TrscAmt      string `json:"transaction_amount"`              //거래금액
+	NftTrscStNm  string `json:"nft_transaction_state_name"`      //NFT거래상태명
+	PchCancldt   string `json:"purchase_canceldate"`             //구매취소일
+	LegtPmtApvNo string `json:"leglter_payment_approval_number"` //법정화폐결제승인번호
+	ItlmMmsCnt   string `json:"installment_months_count"`        //할부개월수
+	LegtTrsnNo   string `json:"leglter_transaction_number"`      //법정화폐트랜잭션번호
+	PgTrscNo     string `json:"pg_transaction_number"`           //PG거래번호
+	PgOrdrNo     string `json:"pg_order_number"`                 //PG주문번호
+}
+
+// 법정화폐결제내역목록조회 회신
+type LegtPmtPtclListInqReply struct {
+	LegtPmtPtclList []LegtPmtPtcl        `json:"leglter_payment_particulars_list"` //법정화폐결제내역목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                        //페이지정보
+}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"math/rand"
+	"net/url"
 	"os"
 	"reflect"
 	"regexp"
@@ -814,7 +815,7 @@ func ContainsString(s string, str rune) bool {
 // ContainsStringInSlice checks if a string is present in a slice
 func ContainsStringInSlice(s []string, str string) bool {
 	for _, v := range s {
-		if v == str {
+		if strings.Compare(v, str) == 0 {
 			return true
 		}
 	}
@@ -927,4 +928,31 @@ func UcFirst(str string) string {
 		return string(unicode.ToUpper(v)) + str[i+1:]
 	}
 	return ""
+}
+
+// PathEscape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathEscape
+func PathEscape(pathStr string) string {
+	var escapeKeySlice []string
+	keySlice := strings.Split(pathStr, "/")
+	for _, v := range keySlice {
+		escapeKeySlice = append(escapeKeySlice, url.PathEscape(v))
+	}
+	return strings.Join(escapeKeySlice, "/")
+}
+
+// PathUnescape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathUnescape
+func PathUnescape(pathStr string) (escapeKey string, err error) {
+	var (
+		escapeKeySlice []string
+	)
+	keySlice := strings.Split(pathStr, "/")
+	for _, v := range keySlice {
+		escapeKey, err = url.PathUnescape(v)
+		if err != nil {
+			return
+		}
+		escapeKeySlice = append(escapeKeySlice, escapeKey)
+	}
+	escapeKey = strings.Join(escapeKeySlice, "/")
+	return
 }

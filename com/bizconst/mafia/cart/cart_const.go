@@ -10,23 +10,31 @@ const (
 	FlagN = "N"
 
 	// rules : RegId
-	PrefixRegIdNoticemttrs = "BD" //공지사항등록ID
-	PrefixRegIdCarBrd      = "CB" //카르텔게시판등록ID
-	PrefixRegIdPost        = "CC" //카르텔게시물등록ID
-	PrefixRegIdComment     = "CM" //댓글등록ID
-	PrefixRegIdVot         = "V"  //게시물투표등록ID
-	PrefixRegIdVotItem     = "VC" //투포항목등록ID
+	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
+	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID
+	PrefixRegIdPost        = "CC" // 카르텔게시물등록ID
+	PrefixRegIdComment     = "CM" // 댓글등록ID
+	PrefixRegIdVot         = "V"  // 게시물투표등록ID
+	PrefixRegIdVotItem     = "VC" // 투포항목등록ID
+	PrefixRegIdCartChat    = "CI" // 카르텔채팅방등록ID
 
-	SuffixRegIdNoticemttrs = 4 //공지사항등록ID
-	SuffixRegIdCarBrd      = 4 //카르텔게시판등록ID
-	SuffixRegIdPost        = 4 //카르텔게시물등록ID
-	SuffixRegIdComment     = 4 //댓글등록ID
-	SuffixRegIdVot         = 5 //게시물투표등록ID
-	SuffixRegIdVotItem     = 4 //투포항목등록ID
+	SuffixRegIdNoticemttrs = 4 // 공지사항등록ID
+	SuffixRegIdCarBrd      = 4 // 카르텔게시판등록ID
+	SuffixRegIdPost        = 4 // 카르텔게시물등록ID
+	SuffixRegIdComment     = 4 // 댓글등록ID
+	SuffixRegIdVot         = 5 // 게시물투표등록ID
+	SuffixRegIdVotItem     = 4 // 투포항목등록ID
+	SuffixRegIdCartChat    = 3 // 카르텔채팅방등록ID
 
-	// rules : Number
-	PrefixString = ""
-	SuffixNumber = 20
+	// rules : no
+	PrefixString     = ""
+	PrefixNoChatRoom = "CCR" // 카르텔채팅방번호
+
+	SuffixNumber     = 20
+	SuffixNoChatRoom = 17
+
+	// 실시간스트리밍 채널명
+	PrefixIvsChannelName = "ivs-mafia-channel-"
 
 	// 카르텔 상태코드
 	CartReg     = "CA00100001" // 등록
@@ -35,13 +43,13 @@ const (
 	CartLockOut = "CA00100004" // 폐쇄
 
 	// 카르텔 가입상태코드
-	CartNtryStJoinReq    = "CA00300001" //가입신청
-	CartNtryStJoinReview = "CA00300002" //가입심사중
-	CartNtryStJoinReject = "CA00300003" //가입불가
-	CartNtryStJoined     = "CA00300004" //참여중
-	CartNtryStSuspended  = "CA00300005" //정지
-	CartNtryStWithdrawal = "CA00300006" //탈퇴
-	CartNtryStBanned     = "CA00300007" //강제탈퇴
+	CartNtryStJoinReq    = "CA00300001" // 가입신청
+	CartNtryStJoinReview = "CA00300002" // 가입심사중
+	CartNtryStJoinReject = "CA00300003" // 가입불가
+	CartNtryStJoined     = "CA00300004" // 참여중
+	CartNtryStSuspended  = "CA00300005" // 정지
+	CartNtryStWithdrawal = "CA00300006" // 탈퇴
+	CartNtryStBanned     = "CA00300007" // 강제탈퇴
 
 	// 카르텔 회원등급코드
 	CartMmbLvBoss     = "CA00400001" //	보스
@@ -82,6 +90,28 @@ const (
 	CartMmbDvAdmin  = "CA02500002" // 운영자
 	CartMmbDvCommon = "CA02500003" // 회원
 
+	// 첨부파일구분코드
+	PostApndFileImg    = "CA01000001" // 사진
+	PostApndFileVideo  = "CA01000002" // 동영상
+	PostApndFileSondsc = "CA01000003" // 사운드
+	PostApndFile       = "CA01000004" // 파일
+
+	// 카르텔 채팅방 상태 코드
+	CartChatReg       = "CA02600001" // 등록
+	CartChatUsing     = "CA02600002" // 사용중
+	CartChatSuspended = "CA02600003" // 사용중지
+	CartChatDeleted   = "CA02600004" // 삭제
+
+	// 채팅 메시지 구분 코드
+	MsgErr          = "CT00100001" // 오류
+	MsgToSrvr       = "CT00100002" // 메시지전송
+	MsgToClnt       = "CT00100003" // 메시지수신
+	MsgStrmStr      = "CT00100004" // 실시간스트리밍시작
+	MsgStrmEnd      = "CT00100005" // 실시간스트리밍종료
+	MsgAbNormEnd    = "CT00100006" // 비정상채팅종료
+	MsgAdmnEnd      = "CT00100007" // 관리자채팅종료
+	MsgLiveSettpChg = "CT00100008" // 라이브채팅설정변경
+
 	// 이미지 해상도
 	ImgSize1 = "CM00300001" // 100*200
 	ImgSize2 = "CM00300002" // 250*300
@@ -114,13 +144,13 @@ const (
 	PostRegScor = "CA00600002" // 게시글등록점수
 
 	// 시간포맷용
-	AM                     = "am"   //오전
-	PM                     = "pm"   //오후
-	DtSecondDefaultStr     = "00"   //시간의 기본 초
-	DtMiliSecondDefaultStr = ".000" //시간의 기본 초
-	HourZero               = "0"    //시간의 앞자리 0
-	Add12PM                = 12     //오후 12 시간 보정
-	TmFmtDivStr            = ":"    //RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
+	AM                     = "am"   // 오전
+	PM                     = "pm"   // 오후
+	DtSecondDefaultStr     = "00"   // 시간의 기본 초
+	DtMiliSecondDefaultStr = ".000" // 시간의 기본 초
+	HourZero               = "0"    // 시간의 앞자리 0
+	Add12PM                = 12     // 오후 12 시간 보정
+	TmFmtDivStr            = ":"    // RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
 	DtFmtSpaceStr          = " "    // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
 	TmLocation             = "Asia/Seoul"
 
@@ -142,4 +172,5 @@ const (
 	CdGrpIdPostDclRsn     = "CA012" // 	게시물신고사유 그룹코드
 	CdGrpIdComentDclRsn   = "CA013" // 	게시물댓글신고사유 그룹코드
 	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
+	CdGrpCartChat         = "CA026" //  카르텔채팅방 그룹코드
 )

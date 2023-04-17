@@ -91,11 +91,27 @@ type ProfInfoSaveReq struct {
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
 
+// ProfInfoSaveReqV2 : 프로필정보 저장요청V2
+type ProfInfoSaveReqV2 struct {
+	MmbNo           string            `json:"member_number" binding:"required"`  //회원번호
+	ImgUrl          string            `json:"img_url" binding:"omitempty"`       //이미지URL
+	StMsg           string            `json:"state_message" binding:"omitempty"` //상태메시지
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`               //관심분야목록
+}
+
 // 프로필마피아카드설정 요청
 type ProfMafCrdSettp struct {
 	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
 	NftCrdNo string `json:"nft_card_number" binding:"omitempty"` //NFT카드번호
 	SettpYn  string `json:"settup_fg" binding:"required"`        //설정여부
+}
+
+// FrndListReq : 친구목록정보요청
+type FrndListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
 // 친구목록정보회신 - 친구목록
@@ -105,14 +121,6 @@ type FrndList struct {
 	Nick             string `json:"nickname" gorm:"column:nick"`                          //닉네임
 	StMsg            string `json:"state_message" gorm:"column:st_msg"`                   //상태메시지
 	NotcYn           string `json:"note_fg" gorm:"column:notc_yn"`                        //알림여부
-}
-
-// FrndListReq : 친구목록정보요청
-type FrndListReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
 // FrndListReply : 친구목록정보회신

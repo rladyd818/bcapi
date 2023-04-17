@@ -203,6 +203,7 @@ type SaleNftCrd struct {
 	SaleEnddt           sql.NullTime   `json:"sl_enddate" gorm:"primary_key; column:sale_enddt"`                              //판매종료일
 	PatSaleYn           string         `json:"partial_sl_fg" gorm:"column:pat_sale_yn"`                                       //분할판매여부
 	DcSaleYn            string         `json:"dc_sl_fg" gorm:"column:dc_sale_yn"`                                             //할인판매여부
+	MmbSaleRsvYn        string         `json:"member_sl_reserve_fg" gorm:"column:mmb_sale_rsv_yn"`                            //회원판매예약여부
 	SaleQnt             int64          `json:"sl_quantity" gorm:"column:sale_qnt"`                                            //판매수량
 	SaleCpltQnt         int64          `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                                 //판매완료수량
 	CaovQnt             int64          `json:"carovr_quantity" gorm:"column:caov_qnt"`                                        //이월수량
@@ -224,6 +225,7 @@ type SaleNftCrd struct {
 	Regr                string         `json:"regusr" gorm:"column:regr"`                                                     //등록자
 	Moddt               sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                   //수정일
 	Modifr              sql.NullString `json:"modusr" gorm:"column:modifr"`                                                   //수정자
+	CartRegId           string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                        //카르텔등록ID
 }
 
 // TableName : sale_nft_crd
@@ -389,16 +391,16 @@ func (CartCtgrSaleInfo) TableName() string {
 
 // SaleLegtPriceInfo : 판매법정화폐가격정보
 type SaleLegtPriceInfo struct {
-	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
-	RegSeq          int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
-	LegtDvCd        string    `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
-	SaleStrdt       time.Time `json:"sl_startdt" gorm:"column:sale_strdt"`                               //판매시작일
-	SaleEnddt       time.Time `json:"sl_enddate" gorm:"column:sale_enddt"`                               //판매종료일
-	SalePrice       int64     `json:"sl_price" gorm:"column:sale_price"`                                 //판매가격
-	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
-	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
-	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자
+	SaleNftCrdRegId string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	LegtDvCd        string         `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
+	SaleStrdt       time.Time      `json:"sl_startdt" gorm:"column:sale_strdt"`                               //판매시작일
+	SaleEnddt       time.Time      `json:"sl_enddate" gorm:"column:sale_enddt"`                               //판매종료일
+	SalePrice       int64          `json:"sl_price" gorm:"column:sale_price"`                                 //판매가격
+	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
 // TableName : sale_legt_price_info
@@ -408,19 +410,168 @@ func (SaleLegtPriceInfo) TableName() string {
 
 // SaleLegtPriceDcInfo : 판매법정화폐가격할인정보
 type SaleLegtPriceDcInfo struct {
-	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
-	RegSeq          int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
-	LegtDvCd        string    `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
-	DcStrdt         time.Time `json:"dc_startdt" gorm:"column:dc_strdt"`                                 //할인시작일
-	DcEnddt         time.Time `json:"dc_enddate" gorm:"column:dc_enddt"`                                 //할인종료일
-	Dcrt            int64     `json:"dicntrate" gorm:"column:dcrt"`                                      //할인율
-	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                    //등록일
-	Regr            string    `json:"regusr" gorm:"column:regr"`                                         //등록자
-	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                                       //수정일
-	Modifr          string    `json:"modusr" gorm:"column:modifr"`                                       //수정자                                    //수정자
+	SaleNftCrdRegId string         `json:"sl_nft_card_reg_id" gorm:"primary_key; column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	RegSeq          int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                        //등록SEQ
+	LegtDvCd        string         `json:"leglter_div_code" gorm:"primary_key; column:legt_dv_cd"`            //법정화폐구분코드
+	DcStrdt         time.Time      `json:"dc_startdt" gorm:"column:dc_strdt"`                                 //할인시작일
+	DcEnddt         time.Time      `json:"dc_enddate" gorm:"column:dc_enddt"`                                 //할인종료일
+	Dcrt            int64          `json:"dicntrate" gorm:"column:dcrt"`                                      //할인율
+	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
 // TableName : sale_legt_price_dc_info
 func (SaleLegtPriceDcInfo) TableName() string {
 	return "sale_legt_price_dc_info"
+}
+
+// SaleRsvMmb : 판매예약회원
+type SaleRsvMmb struct {
+	SaleNftCrdRegId string    `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"` //판매NFT카드등록ID
+	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`               //회원등록ID
+	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                       //등록일
+}
+
+// TableName : sale_rsv_mmb
+func (SaleRsvMmb) TableName() string {
+	return "sale_rsv_mmb"
+}
+
+// SaleRsvMmbFileUpld : 판매예약회원파일업로드
+type SaleRsvMmbFileUpld struct {
+	AdmnRegId             string    `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"`                             //관리자등록ID
+	RegSeq                int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                                      //등록SEQ
+	SaleNftCrdRegId       string    `json:"sl_nft_card_reg_id" gorm:"column:sale_nft_crd_reg_id"`                            //판매NFT카드등록ID
+	MmbRegId              string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                          //회원등록ID
+	SaleRsvMmbFileRegStCd string    `json:"sl_reserve_member_file_reg_state_code" gorm:"column:sale_rsv_mmb_file_reg_st_cd"` //판매예약회원파일등록상태코드
+	Regdt                 time.Time `json:"registdate" gorm:"column:regdt"`                                                  //등록일
+}
+
+// TableName : sale_rsv_mmb_file_upld
+func (SaleRsvMmbFileUpld) TableName() string {
+	return "sale_rsv_mmb_file_upld"
+}
+
+// StkPlcy : 스테이킹정책
+type StkPlcy struct {
+	BlkchnDvCd     string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`  //블록체인구분코드
+	CoinTknCd      string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`       //코인토큰코드
+	SmctrtRegId    string          `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`             //스마트컨트랙트등록ID
+	RwrdLimtYn     string          `json:"reward_limit_fg" gorm:"column:rwrd_limt_yn"`                   //보상제한여부
+	MaxRwrdCoinQnt decimal.Decimal `json:"maximum_reward_coin_quantity" gorm:"column:max_rwrd_coin_qnt"` //최대보상코인수량
+	CurRwrdCoinQnt decimal.Decimal `json:"current_reward_coin_quantity" gorm:"column:cur_rwrd_coin_qnt"` //현재보상코인수량
+	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                               //등록일
+	Regr           string          `json:"regusr" gorm:"column:regr"`                                    //등록자
+	Moddt          sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                  //수정일
+	Modifr         sql.NullString  `json:"modusr" gorm:"column:modifr"`                                  //수정자
+}
+
+// TableName : stk_plcy
+func (StkPlcy) TableName() string {
+	return "stk_plcy"
+}
+
+// StkRwrdPlcy : 스테이킹보상정책
+type StkRwrdPlcy struct {
+	BlkchnDvCd  string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`   //블록체인구분코드
+	CoinTknCd   string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`        //코인토큰코드
+	NftCrdGrdCd string          `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"` //NFT카드등급코드
+	RegSeq      int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ
+	HallStrdt   time.Time       `json:"halflf_startdt" gorm:"column:hall_strdt"`                       //반감기시작일
+	HallEnddt   time.Time       `json:"halflf_enddate" gorm:"column:hall_enddt"`                       //반감기종료일
+	RwrdCoinQnt decimal.Decimal `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`              //보상코인수량
+	Regdt       time.Time       `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr        string          `json:"regusr" gorm:"column:regr"`                                     //등록자
+	Moddt       sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   //수정일
+	Modifr      sql.NullString  `json:"modusr" gorm:"column:modifr"`                                   //수정자
+}
+
+// TableName : stk_rwrd_plcy
+func (StkRwrdPlcy) TableName() string {
+	return "stk_rwrd_plcy"
+}
+
+// CartStkPlcy : 카르텔스테이킹정책
+type CartStkPlcy struct {
+	CartRegId      string          `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                       //카르텔등록ID
+	BlkchnDvCd     string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`               //블록체인구분코드
+	CoinTknCd      string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                    //코인토큰코드
+	SmctrtRegId    string          `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`             //스마트컨트랙트등록ID
+	RwrdLimtYn     string          `json:"reward_limit_fg" gorm:"column:rwrd_limt_yn"`                   //보상제한여부
+	MaxRwrdCoinQnt decimal.Decimal `json:"maximum_reward_coin_quantity" gorm:"column:max_rwrd_coin_qnt"` //최대보상코인수량
+	CurRwrdCoinQnt decimal.Decimal `json:"current_reward_coin_quantity" gorm:"column:cur_rwrd_coin_qnt"` //현재보상코인수량
+	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                               //등록일
+	Regr           string          `json:"regusr" gorm:"column:regr"`                                    //등록자
+	Moddt          sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                  //수정일
+	Modifr         sql.NullString  `json:"modusr" gorm:"column:modifr"`                                  //수정자
+}
+
+// TableName : cart_stk_plcy
+func (CartStkPlcy) TableName() string {
+	return "cart_stk_plcy"
+}
+
+// CartStkRwrdPlcy : 카르텔스테이킹보상정책
+type CartStkRwrdPlcy struct {
+	CartRegId        string          `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                   //카르텔등록ID
+	BlkchnDvCd       string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`           //블록체인구분코드
+	CoinTknCd        string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                //코인토큰코드
+	CartNftKindRegId string          `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"` //카르텔NFT종류등록ID
+	RegSeq           int64           `json:"reg_seq" gorm:"column:reg_seq"`                            //등록SEQ
+	HallStrdt        time.Time       `json:"halflf_startdt" gorm:"column:hall_strdt"`                  //반감기시작일
+	HallEnddt        time.Time       `json:"halflf_enddate" gorm:"column:hall_enddt"`                  //반감기종료일
+	RwrdCoinQnt      decimal.Decimal `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`         //보상코인수량
+	Regdt            time.Time       `json:"registdate" gorm:"column:regdt"`                           //등록일
+	Regr             string          `json:"regusr" gorm:"column:regr"`                                //등록자
+	Moddt            sql.NullTime    `json:"moddate" gorm:"column:moddt"`                              //수정일
+	Modifr           sql.NullString  `json:"modusr" gorm:"column:modifr"`                              //수정자
+}
+
+// TableName : cart_stk_rwrd_plcy
+func (CartStkRwrdPlcy) TableName() string {
+	return "cart_stk_rwrd_plcy"
+}
+
+// MmbCartNftStkHist : 회원카르텔NFT스테이킹이력
+type MmbCartNftStkHist struct {
+	MmbRegId     string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`           //회원등록ID
+	CartNftRegId string         `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`   //카르텔NFT등록ID
+	RegSeq       int64          `json:"reg_seq" gorm:"column:reg_seq"`                    //등록SEQ
+	NftStkStCd   string         `json:"nft_stakg_state_code" gorm:"column:nft_stk_st_cd"` //NFT스테이킹상태코드
+	StkRegdt     time.Time      `json:"stakg_registdate" gorm:"column:stk_regdt"`         //스테이킹등록일
+	StkReledt    time.Time      `json:"stakg_relesdate" gorm:"column:stk_reledt"`         //스테이킹해제일
+	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                   //등록일
+	Regr         string         `json:"regusr" gorm:"column:regr"`                        //등록자
+	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                      //수정일
+	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                      //수정자
+}
+
+// TableName : mmb_cart_nft_stk_hist
+func (MmbCartNftStkHist) TableName() string {
+	return "mmb_cart_nft_stk_hist"
+}
+
+// MmbNftStkRwrd : 회원NFT스테이킹보상
+type MmbNftStkRwrd struct {
+	MmbRegId       string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                     //회원등록ID
+	NftCrdRegId    string          `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`               //NFT카드등록ID
+	RwrdRegId      string          `json:"reward_reg_id" gorm:"column:rwrd_reg_id"`                    //보상등록ID
+	StkRwrdStCd    string          `json:"stakg_reward_state_code" gorm:"column:stk_rwrd_st_cd"`       //스테이킹보상상태코드
+	NftTknId       int64           `json:"nft_token_id" gorm:"column:nft_tkn_id"`                      //NFT토큰ID
+	RwrdBlkchnDvCd string          `json:"reward_blockchain_div_code" gorm:"column:rwrd_blkchn_dv_cd"` //보상블록체인구분코드
+	RwrdCoinTknCd  string          `json:"reward_coin_token_code" gorm:"column:rwrd_coin_tkn_cd"`      //보상코인토큰코드
+	RwrdCoinQnt    decimal.Decimal `json:"reward_coin_quantity" gorm:"column:rwrd_coin_qnt"`           //보상코인수량
+	RwrdWltAddr    string          `json:"reward_wallet_address" gorm:"column:rwrd_wlt_addr"`          //보상지갑주소
+	Regdt          time.Time       `json:"registdate" gorm:"column:regdt"`                             //등록일
+	Regr           string          `json:"regusr" gorm:"column:regr"`                                  //등록자
+	PaymReqdt      time.Time       `json:"pmt_requestdate" gorm:"column:paym_reqdt"`                   //지급요청일
+	PaymCpldt      sql.NullTime    `json:"pmt_compdt" gorm:"column:paym_cpldt"`                        //지급완료일
+	PaymChgdt      sql.NullTime    `json:"pmt_chgdate" gorm:"column:paym_chgdt"`                       //지급변경일
+}
+
+// TableName : mmb_nft_stk_rwrd
+func (MmbNftStkRwrd) TableName() string {
+	return "mmb_nft_stk_rwrd"
 }

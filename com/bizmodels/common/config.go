@@ -92,6 +92,12 @@ type SysUseConfig struct {
 
 	PgBaseUrl string
 	PgTestYn  string
+
+	KafkaNodes []string
+
+	AwsIvsRegion    string
+	AwsIvsAccessKey string
+	AwsIvsSecretKey string
 }
 
 type Service struct {
@@ -121,6 +127,8 @@ type Service struct {
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
 	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
+	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
+	IvsInfo            IvsInfo            `yaml:"ivs_info"`
 }
 
 type ServiceNetwork struct {
@@ -248,4 +256,14 @@ type SecretManagerInfo struct {
 type PgInfo struct {
 	PgBaseUrl string `yaml:"pg_base_url"`
 	PgTestYn  string
+}
+
+type KafkaInfo struct {
+	KafkaNodes []string `yaml:"kafka_nodes"`
+}
+
+type IvsInfo struct {
+	AwsRegion    string `yaml:"aws_region"`
+	AwsAccessKey string `yaml:"aws_access_key"`
+	AwsSecretKey string `yaml:"aws_secret_key"`
 }
