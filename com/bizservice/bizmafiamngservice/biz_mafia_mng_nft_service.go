@@ -7,6 +7,7 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/utility/page"
@@ -2329,11 +2330,6 @@ func SaleRsvRegMmbListDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg
 // @Return bool, string, string
 func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg) (bool, string, string) {
-	type mmbCheck struct {
-		MmbRegID string
-		MmbStCd  string
-		RegYN    string
-	}
 
 	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], "temp/salereservation.xlsx")
 	if !ok {
@@ -2404,49 +2400,69 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 				continue
 			}
 
-			var mmbInfo mmbCheck
-			dbMmbInfo := db.Select(`
-				mi.mmb_reg_id,
-				mi.mmb_st_cd,
-				CASE
-					WHEN srm.mmb_reg_id IS NOT NULL
-					THEN "Y"
-					ELSE "N"
-				END as reg_yn
-			`)
-			dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
-			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
-			dbMmbInfo = dbMmbInfo.Where("mi.mmb_no = ?", mmbNo)
-			dbMmbInfo = dbMmbInfo.Take(&mmbInfo)
+			var mmbInfo dbmlmafiamem.MmbInfo
+			dbMmbInfo := db.Select("mmb_reg_id, mmb_st_cd")
+			dbMmbInfo = dbMmbInfo.Table("mmb_info")
+			dbMmbInfo = dbMmbInfo.Where("mmb_no = ?", mmbNo)
+			dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbInfo)
 			if err := dbMmbInfo.Error; err != nil {
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbMmbInfo.Take")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbMmbInfo.Find")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+				return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
+			}
+
+			// 미가입 회원
+			if dbMmbInfo.RowsAffected == 0 {
+				saleRsvs = append(saleRsvs, dbmlmafianft.SaleRsvMmbFileUpld{
+					AdmnRegId:             pAdmnInfo.AdmnRegId,
+					RegSeq:                int64(i),
+					SaleNftCrdRegId:       saleNftCrdRegId,
+					MmbRegId:              mmbInfo.MmbRegId,
+					SaleRsvMmbFileRegStCd: "NF02200002",
+					Regdt:                 srvrTime,
+				})
+				continue
+			}
+
+			var saleRsvMmbInfo dbmlmafianft.SaleRsvMmbFileUpld
+			dbSaleRsvMmbInfo := db.Table("sale_rsv_mmb")
+			dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Where("mmb_reg_id = ? AND sale_nft_crd_reg_id = ?", mmbInfo.MmbRegId, saleNftCrdRegId)
+			dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Limit(1).Find(&saleRsvMmbInfo)
+			if err := dbSaleRsvMmbInfo.Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbSaleRsvMmbInfo.Find")
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
 				return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 			}
 
 			var mmbFileRegStCd string
-
-			// 회원정보를 찾을 수 없을 때
-			if strings.Compare(mmbInfo.MmbRegID, "") == 0 {
-				mmbFileRegStCd = "NF02200002"
-			} else {
-				// 탈퇴, 정지, 휴면상태인 회원일 때
+			if dbSaleRsvMmbInfo.RowsAffected == 0 {
+				// 판매 예약 등록된 데이터가 없을 때
 				switch mmbInfo.MmbStCd {
-				case "MB00500006", "MB00500007", "MB00500008":
-					mmbFileRegStCd = "NF02200003"
-				}
+				case "MB00500005":
+					mmbFileRegStCd = "" // 등록 가능
 
-				// 중복일 때
-				if strings.Compare(mmbInfo.RegYN, "Y") == 0 {
-					mmbFileRegStCd = "NF02200001"
+				case "MB00500006":
+					mmbFileRegStCd = "NF02200004" // 정지
+
+				case "MB00500007":
+					mmbFileRegStCd = "NF02200003" // 탈퇴
+
+				case "MB00500008":
+					mmbFileRegStCd = "NF02200005" // 휴면
+
+				default:
+					// mmbFileRegStCd = "NF02200002" // 회원가입 진행중인 회원
 				}
+			} else {
+				// 중복
+				mmbFileRegStCd = "NF02200001"
 			}
 
 			saleRsvs = append(saleRsvs, dbmlmafianft.SaleRsvMmbFileUpld{
 				AdmnRegId:             pAdmnInfo.AdmnRegId,
 				RegSeq:                int64(i),
 				SaleNftCrdRegId:       saleNftCrdRegId,
-				MmbRegId:              mmbInfo.MmbRegID,
+				MmbRegId:              mmbInfo.MmbRegId,
 				SaleRsvMmbFileRegStCd: mmbFileRegStCd,
 				Regdt:                 srvrTime,
 			})
@@ -2618,12 +2634,19 @@ func SaleRsvUpldMmbListRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	var saleRsvMmbs []dbmlmafianft.SaleRsvMmb
 	dbSaleRsvUpFileInfo := db.Select("sale_nft_crd_reg_id, mmb_reg_id, now() as regdt")
 	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Table("sale_rsv_mmb_file_upld")
-	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Where("sale_nft_crd_reg_id = ?", saleNftCrdRegId)
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Where("sale_nft_crd_reg_id = ? AND LENGTH(sale_rsv_mmb_file_reg_st_cd) = 0", saleNftCrdRegId)
 	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Scan(&saleRsvMmbs)
 	if err := dbSaleRsvUpFileInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->dbSaleRsvUpFileInfo.Scan")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600012, err.Error())
 		return false, bcnmafiamngcommon.ME001600012, bcnmafiamngcommon.ME001600012Msg
+	}
+
+	// 판매 예약 회원 테이블로 옮길 수 있는 데이터가 없을 때
+	if dbSaleRsvUpFileInfo.RowsAffected == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldMmbListRegReqJob-->dbSaleRsvUpFileInfo.Scan result")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600015)
+		return false, bcnmafiamngcommon.ME001600015, bcnmafiamngcommon.ME001600015Msg
 	}
 
 	tx := db.Begin()
