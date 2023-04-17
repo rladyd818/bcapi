@@ -337,8 +337,18 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
-		mwti.trms_coin as trsc_coin_qnt,
-		mwti.plfrm_trms_comm as trsc_comm_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
+		END as trsc_coin_qnt,
+		CASE mwti.coin_tkn_cd
+			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
+			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
+			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
+			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
+		END as trsc_comm_coin_qnt,
 		mwti.trsn_id,
 		CASE
 			WHEN mwti.trsn_id != "" THEN CONCAT("https://scope.klaytn.com/tx/", mwti.trsn_id)
