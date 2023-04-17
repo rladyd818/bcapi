@@ -101,8 +101,8 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 	}
 
 	// 회원 확인
-	if strings.Compare(pMmbWltListInq.Nick, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.Nick+"%")
+	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
+		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
 	// 지갑 상태 코드 확인
@@ -363,7 +363,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	// 전송 시작일과 종료일
 	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
-	dbWltTrscInfo = dbWltTrscInfo.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
+	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.blkchn_dv_cd = ? AND mwti.coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
 	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
 	if err != nil {
@@ -531,7 +531,6 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_mmb_nm,
 		trsn_id
 	`)
-
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mwti.mmb_reg_id")
 	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbWltDptwdlDtlsInfoInq.MmbNo)
