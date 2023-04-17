@@ -127,7 +127,7 @@ type MmbWltTrscListInqReply struct {
 // 회원지갑입출금목록조회 요청
 type MmbWltDptwdlListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                            //관리자번호
-	Nick               string `json:"nickname" binding:"omitempty"`                               //닉네임
+	MmbNm              string `json:"member_name" binding:"omitempty"`                            //회원명
 	MmbNo              string `json:"member_number" binding:"omitempty"`                          //회원번호
 	Eml                string `json:"email" binding:"omitempty"`                                  //이메일
 	CphoneNo           string `json:"mphone_number" binding:"omitempty"`                          //휴대폰번호
