@@ -20,18 +20,20 @@ import (
 	"time"
 )
 
-// CartInq : W-MNG-CART-06-001	카르텔 조회
+// CartListInq : W-MNG-CART-06-001	카르텔 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartInqReq
-// @Return bmlmafiamngcart.CartInqReply, bool, string, string
-func CartInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartInqReq) (bmlmafiamngcart.CartInqReply, bool, string, string) {
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartListInqReq
+// @Return bmlmafiamngcart.CartListInqReply, bool, string, string
+func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartListInqReq) (bmlmafiamngcart.CartListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngcart.CartInqReply
-		carts []bmlmafiamngcart.CartListForCartInqReq
+		reply    bmlmafiamngcart.CartListInqReply
+		cartList []bmlmafiamngcart.CartListForCartListInqReq
 
-		cart    dbmlmafiacart.Cart
-		mmbInfo dbmlmafiamem.MmbInfo
+		cart     dbmlmafiacart.Cart
+		carts    []dbmlmafiacart.Cart
+		mmbInfo  dbmlmafiamem.MmbInfo
+		mmbInfos []dbmlmafiamem.MmbInfo
 
 		crdValid, subCartQry, subMiQry *gorm.DB
 		sp                             *page.SimplyPageInfo
@@ -55,7 +57,7 @@ func CartInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 	if len(pRequest.CphoneNo) > 0 {
 		mmbInfo.CphoneNo = pRequest.CphoneNo
 	}
-	subMiQry = db.Find(&mmbInfo)
+	subMiQry = db.Find(&mmbInfos, &mmbInfo)
 
 	if len(pRequest.CartNo) > 0 {
 		cart.CartNo = pRequest.CartNo
@@ -76,7 +78,7 @@ func CartInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 	if len(pRequest.NtryApvYn) > 0 {
 		cart.NtryApvYn = pRequest.NtryApvYn
 	}
-	subCartQry = db.Find(&cart)
+	subCartQry = db.Find(&carts, &cart)
 
 	// 카르텔 회원수 조건
 	if pRequest.MmbCntSrchStr > 0 {
@@ -108,28 +110,39 @@ func CartInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 							, concat(c.ntry_apv_yn, '(', if(c.ntry_apv_yn = 'Y', '필요', '불필요'), ')')	NtryApvYn
 							, date_format(c.regdt, '%Y-%m-%d')	Regdt
 							`).
+		// 카르텔 : 카르텔 번호, 카르텔명, 카르텔상태, 카르텔관심분야, 승인여부, 회원수, 레벨의 조건이 포함된 카르텔
 		Table(`(?) c`, subCartQry).
+		// 카르텔 개설자 카르텔 가입 정보
 		Joins(`inner join mmb_ntry_cart_info mnciadm on mnciadm.cart_reg_id = c.cart_reg_id`).
-		Joins(`inner join cart_mmb_grd cmg on mnciadm.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id and cart_mmb_dv_cd = 'CA02500001'`, bcnmafiamngcart.CartMmbDvMaster).
+		// 카르텔 개설자 등급
+		Joins(`inner join cart_mmb_grd cmg on cmg.cart_reg_id = c.cart_reg_id and mnciadm.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id and cart_mmb_dv_cd = ?`, bcnmafiamngcart.CartMmbDvMaster).
+		// 카르텔 개설자 회원 정보
 		Joins(`inner join mmb_info miadm on miadm.mmb_reg_id = mnciadm.mmb_reg_id`).
+		// 카르텔 상태코드
 		Joins(`inner join com_cd_info ccicsc on ccicsc.com_cd = c.cart_st_cd`).
+		// 카르텔 관심분야
 		Joins(`inner join com_cd_info ccicspc on ccicspc.com_cd = c.cncrn_sphr_cd`).
+		// 카르텔 레벨
 		Joins(`inner join com_cd_info ccilvl on ccilvl.com_cd = c.cart_lvl_cd`).
+		// 카르텔 가입자로 검색시 카르텔가입회원정보
 		Joins(`inner join mmb_ntry_cart_info mnci on mnci.cart_reg_id = c.cart_reg_id`).
+		// 검색회원정보
 		Joins(`inner join (?) mi on mi.mmb_reg_id = mnci.mmb_reg_id`, subMiQry).
+		Group(`c.cart_reg_id`).
+		// 신규 카르텔 순 정렬
 		Order(`c.regdt desc`)
 
-	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &carts)
+	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &cartList)
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartListInq --> Find(&cartList)", bcnmafiamngcommon.ME001700001, bcnmafiamngcommon.ME001700001Caus, bcnmafiamngcommon.ME001700001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	reply.CartList = carts
+	reply.CartList = cartList
 	reply.PageInfo = sp
 
 	if len(reply.CartList) < 1 || reply.CartList == nil {
-		reply.CartList = make([]bmlmafiamngcart.CartListForCartInqReq, 0)
+		reply.CartList = make([]bmlmafiamngcart.CartListForCartListInqReq, 0)
 	}
 
 	return reply, true, "", ""
@@ -142,7 +155,8 @@ func CartInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 // @Return bmlmafiamngcart.CartDtlsInfoInqReply, bool, string, string
 func CartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartDtlsInfoInqReq) (bmlmafiamngcart.CartDtlsInfoInqReply, bool, string, string) {
 	var (
-		reply    bmlmafiamngcart.CartDtlsInfoInqReply
+		reply bmlmafiamngcart.CartDtlsInfoInqReply
+
 		crdValid *gorm.DB
 
 		enc *utility.ErrNCode
@@ -164,21 +178,60 @@ func CartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							, date_format(c.moddt, '%Y-%m-%d')	Moddt
 							, date_format(c.regdt, '%Y-%m-%d')	Regdt
 							`).
+		// 카르텔 : 카르텔 번호
 		Table(`(SELECT * FROM cart WHERE cart_no = ?) c`, pRequest.CartNo).
+		// 카르텔 이미지 : 이미지사이즈
 		Joins(`left join cart_img ci on ci.cart_reg_id = c.cart_reg_id and ci.img_resol_cd = ?`, bcnmafiamngcart.ImgSize1).
+		// 카르텔 개설자 카르텔 가입 정보
 		Joins(`inner join mmb_ntry_cart_info mnciadm on mnciadm.cart_reg_id = c.cart_reg_id`).
+		// 카르텔 개설자 회원 등급
 		Joins(`inner join cart_mmb_grd cmg on mnciadm.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id and cart_mmb_dv_cd = 'CA02500001'`, bcnmafiamngcart.CartMmbDvMaster).
+		// 카르텔 개설자 회원 정보
 		Joins(`inner join mmb_info miadm on miadm.mmb_reg_id = mnciadm.mmb_reg_id`).
+		// 카르텔 상태
 		Joins(`inner join com_cd_info ccicsc on ccicsc.com_cd = c.cart_st_cd`).
+		// 카르텔 관심분야
 		Joins(`inner join com_cd_info ccicspc on ccicspc.com_cd = c.cncrn_sphr_cd`).
+		// 카르텔 레벨
 		Joins(`inner join com_cd_info ccilvl on ccilvl.com_cd = c.cart_lvl_cd`).
-		Order(`mnciadm.ntry_aprdt desc`).
+		// 카르텔 가입일 정렬
+		Order(`mnciadm.ntry_aprdt asc`).
 		// 개발에서 개설자가 2명이상인 경우가 있어 필터링
 		Limit(1)
-	crdValid = crdValid.Find(&reply)
+	crdValid = crdValid.Find(&reply.CartDtlsInfo)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoInq --> Find(&reply.CartDtlsInfo)", bcnmafiamngcommon.ME001700002, bcnmafiamngcommon.ME001700002Caus, bcnmafiamngcommon.ME001700002Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 카르텔 개설 요청정보 조회
+	crdValid = db.Select(`cor.cart_open_req_no ReqNo
+							, cor.cart_open_reqdt Reqdt
+							, cor.mmb_reg_id
+							, mi.nick RqsrNm
+							, c.cart_nm CartNm
+							, cor.cart_open_req_st_cd ReqStNm
+							, c.cncrn_sphr_cd
+							, ccisphr.com_cd_nm CncrnSphrNm
+							, c.ntry_apv_yn NtryApvYn
+							, cor.regdt Regdt
+							`).
+		// 카르텔 : 카르텔 번호
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		// 카르텔 개설 요청
+		Joins(`left join (select * from cart_open_req) cor on cor.cart_open_req_reg_id = c.cart_open_req_reg_id`).
+		// 카르텔 개설자 카르텔 가입 정보
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.cart_reg_id = c.cart_reg_id and cor.mmb_reg_id = mnci.mmb_reg_id`).
+		// 카르텔 개설자 회원정보
+		Joins(`inner join mmb_info mi on mnci.mmb_reg_id = mi.mmb_reg_id`).
+		// 카르텔 관심분야
+		Joins(`inner join com_cd_info ccisphr on c.cncrn_sphr_cd = ccisphr.com_cd`)
+	crdValid = crdValid.Find(&reply.CartOpenReqInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoInq --> Find(&reply.CartOpenReqInfo)", bcnmafiamngcommon.ME001700003, bcnmafiamngcommon.ME001700003Caus, bcnmafiamngcommon.ME001700003Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -209,28 +262,30 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		targetPathSlice      []string
 	)
 
+	// 카르텔 조회
 	cart.CartNo = pRequest.CartNo
 	crdValid = db.Find(&cart, &cart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cart, &cart)", bcnmafiamngcommon.ME001700004, bcnmafiamngcommon.ME001700004Caus, bcnmafiamngcommon.ME001700004Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cart, &cart)", bcnmafiamngcommon.ME001700006, bcnmafiamngcommon.ME001700006Caus, bcnmafiamngcommon.ME001700006Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
+	// 카르텔 이미지 정보 조회
 	cartImg.CartRegId = cart.CartRegId
 	cartImg.ImgResolCd = bcnmafiamngcart.ImgSize1
 	crdValid = db.Find(&cartImg, &cartImg)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700005, bcnmafiamngcommon.ME001700005Caus, bcnmafiamngcommon.ME001700005Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700007, bcnmafiamngcommon.ME001700007Caus, bcnmafiamngcommon.ME001700007Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -291,11 +346,11 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	crdValid = tx.Updates(&cart)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700008, bcnmafiamngcommon.ME001700008Caus, bcnmafiamngcommon.ME001700008Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700009, bcnmafiamngcommon.ME001700009Caus, bcnmafiamngcommon.ME001700009Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -312,14 +367,6 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		targetPath = strings.ReplaceAll(pRequest.CartImgUrl, s3.S3Info.GetBucketDomainUri()+"/", "")
 		targetPathSlice = strings.Split(targetPath, "/")
 		destPath = path.Join(bmlmafiamngmem.FileUploadCartImg, cart.CartNo, targetPathSlice[len(targetPathSlice)-1])
-		// 대상 파일들을 목적지 디렉토리로 복제
-		_, err = s3.S3Info.CopyObject(targetPath, destPath)
-		if err != nil {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cart)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
-		s3.S3Info.DeleteObject(pRequest.CartImgUrl)
 
 		cartImg.ImgLogicPath = s3.S3Info.GetBucketDomainUri() + "/" + destPath
 		cartImg.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -328,13 +375,22 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		crdValid = tx.Updates(&cartImg)
 		err = crdValid.Error
 		if err != nil {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700011, bcnmafiamngcommon.ME001700011Caus, bcnmafiamngcommon.ME001700011Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected != 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700012, bcnmafiamngcommon.ME001700012Caus, bcnmafiamngcommon.ME001700012Msg, err)
 			return reply, false, enc.Code(), enc.Msg()
 		}
+
+		// 대상 파일들을 목적지 디렉토리로 복제
+		_, err = s3.S3Info.CopyObject(targetPath, destPath)
+		if err != nil {
+			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> CopyObject(targetPath, destPath)", bcnmafiamngcommon.ME001700010, bcnmafiamngcommon.ME001700010Caus, bcnmafiamngcommon.ME001700010Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
+		s3.S3Info.DeleteObject(pRequest.CartImgUrl)
 	}
 
 	return reply, true, "", ""
@@ -348,7 +404,50 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 func CartMmbGrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyListInqReq) (bmlmafiamngcart.CartMmbGrdPlcyListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartMmbGrdPlcyListInqReply
+
+		sp *page.SimplyPageInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`cmg.cart_mmb_grd_no 	CartMmbGrdNo
+								, cmg.cart_mmb_dv_cd
+								, ccidv.com_cd_nm    	CartMmbDvNm
+								, cmg.cart_mmb_grd_nm 	GrdNm
+								, cmg.use_yn 			UseYn
+								, cmg.base_auth_yn 		BaseAuthYn
+								, cmg.auth_seq 			AuthSeq
+								, cmg.nft_hold_qnt 		NftHoldQnt
+								, cmg.scor 				Scor
+								, cmg.regdt 			Regdt
+								, cmg.regr
+								, miregr.nick    		Regr
+								, cmg.moddt 			Moddt
+								, cmg.modifr
+								, mimodifr.nick    		Modifr
+								`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join cart_mmb_grd cmg on cmg.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join com_cd_info ccidv on cmg.cart_mmb_dv_cd = ccidv.com_cd`).
+		Joins(`inner join mmb_info miregr on miregr.mmb_reg_id = cmg.regr`).
+		Joins(`left join mmb_info mimodifr on mimodifr.mmb_reg_id = cmg.modifr`).
+		Order(`cmg.auth_seq asc`)
+
+	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &reply.CartMmbGrdPlcyList)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	if len(reply.CartMmbGrdPlcyList) < 1 || reply.CartMmbGrdPlcyList == nil {
+		reply.CartMmbGrdPlcyList = make([]bmlmafiamngcart.CartMmbGrdPlcyListForCartMmbGrdPlcyListInqReq, 0)
+	}
+
+	reply.PageInfo = sp
 
 	return reply, true, "", ""
 }
@@ -361,7 +460,35 @@ func CartMmbGrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 func CartMmbGrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReq) (bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReply
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`cmg.cart_mmb_grd_no 	CartMmbGrdNo
+								, cmg.cart_mmb_grd_nm 	CartMmbGrdNm
+								, cmg.cart_mmb_dv_cd	CartMmbDvCd
+								, ccidv.com_cd_nm    	CartMmbDvNm
+								, cmg.use_yn 			UseYn
+								, cmg.base_auth_yn 		BaseAuthYn
+								, cmg.auth_seq 			AuthSeq
+								, cmg.nft_hold_qnt 		NftHoldQnt
+								, cmg.scor 				Scor
+								, cmg.regdt 			Regdt
+								, cmg.moddt 			Moddt
+								`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_mmb_grd where cart_mmb_grd_no = ?) cmg on cmg.cart_reg_id = c.cart_reg_id`, pRequest.CartMmbGrdNo).
+		Joins(`inner join com_cd_info ccidv on cmg.cart_mmb_dv_cd = ccidv.com_cd`)
+
+	crdValid = crdValid.Find(&reply)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -374,7 +501,48 @@ func CartMmbGrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 func CartMmbGrdDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReq) (bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReply
+
+		cartMmbGrd dbmlmafiacart.CartMmbGrd
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	cartMmbGrd.CartMmbGrdNo = pRequest.CartMmbGrdNo
+	crdValid = db.Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_mmb_grd where cart_mmb_grd_no = ?) cart_mmb_grd on cart_mmb_grd.cart_reg_id = c.cart_reg_id`, pRequest.CartMmbGrdNo)
+	crdValid = crdValid.Find(&cartMmbGrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	cartMmbGrd.CartMmbDvCd = pRequest.CartMmbDvCd
+	cartMmbGrd.CartMmbGrdNo = pRequest.CartMmbGrdNo
+	cartMmbGrd.UseYn = pRequest.UseYn
+	cartMmbGrd.BaseAuthYn = pRequest.BaseAuthYn
+	cartMmbGrd.AuthSeq = pRequest.AuthSeq
+	cartMmbGrd.NftHoldQnt = pRequest.NftHoldQnt
+	cartMmbGrd.Scor = pRequest.Scor
+	cartMmbGrd.Modifr = pAdmnInfo.AdmnRegId
+	srvrTime, _ := utility.GetSrvrTime(db)
+	cartMmbGrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+	crdValid = db.Updates(&cartMmbGrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -387,7 +555,52 @@ func CartMmbGrdDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func CartBrdAuthInfoListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoListInqReq) (bmlmafiamngcart.CartBrdAuthInfoListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartBrdAuthInfoListInqReply
+
+		sp *page.SimplyPageInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`cmg.cart_mmb_grd_no 	MmbGrdNo
+								, cmg.cart_mmb_grd_nm 	MmbGrdNm
+								, cb.brd_no 			BrdNo
+								, cb.brd_nm 			BrdNm
+								, cbai.reg 				RegAuthYn
+								, cbai.inq 				InqAuthYn
+								, cbai.chg 				ChgAuthYn
+								, cbai.del 				DelAuthYn
+								, cbai.mvg 				MvgAuthYn
+								, cbai.admn_auth_yn 	AdmnAuthYn
+								, cbai.regdt 			Regdt
+								, cbai.regr
+								, mireg.nick    		RegrNm
+								, cbai.moddt 			Moddt
+								, cbai.modifr
+								, mimod.nick 			ModifrNm
+								`).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
+		Joins(`inner join cart_mmb_grd cmg on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
+		Joins(`inner join mmb_info mireg on cbai.regr = mireg.mmb_reg_id`).
+		Joins(`inner join mmb_info mimod on cbai.modifr = mimod.mmb_reg_id`).
+		Order(`regdt desc, srt_seq asc, cmg.auth_seq asc`)
+
+	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &reply.CartBrdAuthInfoList)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	if len(reply.CartBrdAuthInfoList) < 1 || reply.CartBrdAuthInfoList == nil {
+		reply.CartBrdAuthInfoList = make([]bmlmafiamngcart.CartBrdAuthInfoListForCartBrdAuthInfoListInqReq, 0)
+	}
+
+	reply.PageInfo = sp
 
 	return reply, true, "", ""
 }
@@ -400,7 +613,44 @@ func CartBrdAuthInfoListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func CartBrdAuthDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthDtlsInfoInqReq) (bmlmafiamngcart.CartBrdAuthDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartBrdAuthDtlsInfoInqReply
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`cmg.cart_mmb_grd_no 	MmbGrdNo
+								, cmg.cart_mmb_grd_nm 	MmbGrdNm
+								, cb.brd_no 			BrdNo
+								, cb.brd_nm 			BrdNm
+								, cbai.reg 				RegAuthYn
+								, cbai.inq 				InqAuthYn
+								, cbai.chg 				ChgAuthYn
+								, cbai.del 				DelAuthYn
+								, cbai.mvg 				MvgAuthYn
+								, cbai.admn_auth_yn 	AdmnAuthYn
+								, cbai.regdt 			Regdt
+								, cbai.regr
+								, mireg.nick    		Regr
+								, cbai.moddt 			Moddt
+								, cbai.modifr
+								, mimod.nick 			Modifr
+								`).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
+		Joins(`inner join (select * from cart_mmb_grd where cart_mmb_grd_no = ?) cmg on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, pRequest.MmbGrdNo).
+		Joins(`inner join mmb_info mireg on cbai.regr = mireg.mmb_reg_id`).
+		Joins(`inner join mmb_info mimod on cbai.modifr = mimod.mmb_reg_id`)
+
+	crdValid = crdValid.Find(&reply)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -413,7 +663,62 @@ func CartBrdAuthDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func CartBrdAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoSaveReq) (bmlmafiamngcart.CartBrdAuthInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartBrdAuthInfoSaveReply
+
+		cartBrdAuthInfo dbmlmafiacart.CartBrdAuthInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`cbai.cart_brd_reg_id
+								, cbai.cart_mmb_grd_reg_id
+								, cbai.reg 				RegAuthYn
+								, cbai.inq 				InqAuthYn
+								, cbai.chg 				ChgAuthYn
+								, cbai.del 				DelAuthYn
+								, cbai.mvg 				MvgAuthYn
+								, cbai.admn_auth_yn 	AdmnAuthYn
+								, cbai.regdt 			Regdt
+								, cbai.regr
+								, cbai.moddt 			Moddt
+								, cbai.modifr
+								`).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
+		Joins(`inner join (select * from cart_mmb_grd where cart_mmb_grd_no = ?) cmg on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, pRequest.MmbGrdNo)
+
+	crdValid = crdValid.Find(&cartBrdAuthInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	cartBrdAuthInfo.Reg = pRequest.RegAuthYn
+	cartBrdAuthInfo.Inq = pRequest.InqAuthYn
+	cartBrdAuthInfo.Chg = pRequest.ChgAuthYn
+	cartBrdAuthInfo.Del = pRequest.DelAuthYn
+	cartBrdAuthInfo.Mvg = pRequest.MvgAuthYn
+	cartBrdAuthInfo.AdmnAuthYn = pRequest.AdmnAuthYn
+	cartBrdAuthInfo.Modifr = pAdmnInfo.AdmnRegId
+	srvrTime, _ := utility.GetSrvrTime(db)
+	cartBrdAuthInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+	crdValid = db.Updates(&cartBrdAuthInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -426,7 +731,46 @@ func CartBrdAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 func CartAdminListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminListInqReq) (bmlmafiamngcart.CartAdminListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartAdminListInqReply
+
+		sp *page.SimplyPageInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`mi.mmb_no 				MmbNo
+								, mi.nick 				Nick
+								, mi.cphone_no 			CphoneNo
+								, mi.eml 				Eml
+								, cmg.cart_mmb_grd_nm 	MmbGrdNm
+								, mnci.cart_ntry_st_cd
+								, ccinsc.com_cd_nm    	NtryStNm
+								, mncai.moddt 			Moddt
+								, mncai.modifr
+								, mimod.nick    		Modifr
+								`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_admin_info mncai on mncai.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join mmb_ntry_cart_info mnci on mncai.mmb_reg_id = mnci.mmb_reg_id and mnci.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join mmb_info mi on mnci.mmb_reg_id = mi.mmb_reg_id`).
+		Joins(`inner join cart_mmb_grd cmg on mncai.cart_reg_id = cmg.cart_reg_id and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
+		Joins(`inner join com_cd_info ccinsc on mnci.cart_ntry_st_cd = ccinsc.com_cd`).
+		Joins(`left join mmb_info mimod on mimod.mmb_reg_id = mncai.modifr`)
+
+	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &reply.CartAdminList)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	if len(reply.CartAdminList) < 1 || reply.CartAdminList == nil {
+		reply.CartAdminList = make([]bmlmafiamngcart.CartAdminListForCartAdminListInqReq, 0)
+	}
+
+	reply.PageInfo = sp
 
 	return reply, true, "", ""
 }
@@ -439,7 +783,74 @@ func CartAdminListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 func CartAdminDtlsNAuthInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReq) (bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReply
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.Select(`mi.mmb_no 					MmbNo
+								, mi.nick 					Nick
+								, mi.cphone_no 				CphoneNo
+								, mi.eml 					Eml
+								, cmg.cart_mmb_grd_no 		CartMmbGrdNo
+								, cmg.cart_mmb_grd_nm 		MmbGrdNm
+								, mnci.cart_ntry_st_cd 		CartNtryStCd
+								, mnci.ntry_reqdt 			NtryReqdt
+								, mnci.ntry_aprdt 			NtryAprdt
+								, mnci.wtddt 				Wtddt
+								, mnci.stop_strdt 			StopStrdt
+								, mnci.stop_enddt 			StopEnddt
+								, mnci.stop_reledt 			StopReledt
+								, mnci.noti_notc_yn 		NotiNotcYn
+								, mnci.coment_notc_yn 		ComentNotcYn
+								, mnci.cart_acqs_scor 		CartAcqsScor
+								, mnci.vist_tcnt 			VistTcnt
+								, mnci.nrst_vistdt 			NrstVistdt
+								, mnci.mmb_grd_ag_calc_yn 	MmbGrdAgCalcYn
+								, mncai.moddt 				Moddt
+								, mncai.modifr
+								, mimod.nick    			Modifr
+								`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi on mnci.mmb_reg_id = mi.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`inner join mmb_ntry_cart_admin_info mncai on mncai.cart_reg_id = c.cart_reg_id and mncai.mmb_reg_id = mi.mmb_reg_id and mncai.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join cart_mmb_grd cmg on mncai.cart_reg_id = cmg.cart_reg_id and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
+		Joins(`left join mmb_info mimod on mimod.mmb_reg_id = mncai.modifr`)
+
+	crdValid = crdValid.Find(&reply.CartAdminDtlsInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	crdValid = db.Select(`mncai.admin_appott_st_cd 		AdminAppottStCd
+								, mncai.admin_auth_regdt 		CartAuthRegdt
+								, mncai.cart_all_auth_yn 		CartAllAuthYn
+								, mncai.cart_admin_mgnt_yn 		CartAdminMgntYn
+								, mncai.cart_mmb_mgnt_yn 		CartMmbMgntYn
+								, mncai.cart_noti_mttr_reg_yn 	CartNotiMttrRegYn
+								, mncai.cart_brd_cre_yn 		CartBrdCreYn
+								, mncai.cart_mmb_grd_mgnt_yn 	CartMmbGrdMgntYn
+								, mncai.regdt					Regdt
+								, mncai.moddt					Moddt
+								`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi on mnci.mmb_reg_id = mi.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`inner join mmb_ntry_cart_admin_info mncai on mncai.cart_reg_id = c.cart_reg_id and mncai.mmb_reg_id = mi.mmb_reg_id and mncai.cart_reg_id = c.cart_reg_id`)
+
+	crdValid = crdValid.Find(&reply.CartAdminAuthInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -451,8 +862,61 @@ func CartAdminDtlsNAuthInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 // @Return bmlmafiamngcart.CartAdminDtlsInfoSaveReply, bool, string, string
 func CartAdminDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsInfoSaveReq) (bmlmafiamngcart.CartAdminDtlsInfoSaveReply, bool, string, string) {
 	var (
-		reply bmlmafiamngcart.CartAdminDtlsInfoSaveReply
+		reply           bmlmafiamngcart.CartAdminDtlsInfoSaveReply
+		mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		cartMmbGrd      dbmlmafiacart.CartMmbGrd
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info mmb_ntry_cart_info on mmb_ntry_cart_info.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi
+				on mmb_ntry_cart_info.mmb_reg_id = mi.mmb_reg_id`, pRequest.MmbNo)
+
+	crdValid = crdValid.Find(&mmbNtryCartInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	crdValid = db.
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_mmb_grd where cart_mmb_grd_no = ?) cart_mmb_grd
+				on c.cart_reg_id = cart_mmb_grd.cart_reg_id`, pRequest.CartMmbGrdNo)
+
+	crdValid = crdValid.Find(&cartMmbGrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	mmbNtryCartInfo.CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
+	mmbNtryCartInfo.CartNtryStCd = pRequest.CartNtryStCd
+	mmbNtryCartInfo.MmbGrdAgCalcYn = pRequest.MmbGrdAgCalcYn
+	mmbNtryCartInfo.Modifr = &sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	srvrTime, _ := utility.GetSrvrTime(db)
+	mmbNtryCartInfo.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+
+	crdValid = db.Updates(&mmbNtryCartInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -464,8 +928,54 @@ func CartAdminDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Return bmlmafiamngcart.CartAdminAuthInfoSaveReply, bool, string, string
 func CartAdminAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminAuthInfoSaveReq) (bmlmafiamngcart.CartAdminAuthInfoSaveReply, bool, string, string) {
 	var (
-		reply bmlmafiamngcart.CartAdminAuthInfoSaveReply
+		reply                bmlmafiamngcart.CartAdminAuthInfoSaveReply
+		mmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	crdValid = db.
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.cart_reg_id = c.cart_reg_id`).
+		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi on mnci.mmb_reg_id = mi.mmb_reg_id`, pRequest.MmbNo).
+		Joins(`inner join mmb_ntry_cart_admin_info mmb_ntry_cart_admin_info
+				on mmb_ntry_cart_admin_info.cart_reg_id = c.cart_reg_id
+				and mmb_ntry_cart_admin_info.mmb_reg_id = mi.mmb_reg_id
+				and mmb_ntry_cart_admin_info.cart_reg_id = c.cart_reg_id`)
+
+	crdValid = crdValid.Find(&mmbNtryCartAdminInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	mmbNtryCartAdminInfo.AdminAppottStCd = pRequest.AdminAppottStCd
+	mmbNtryCartAdminInfo.CartAllAuthYn = pRequest.CartAllAuthYn
+	mmbNtryCartAdminInfo.CartAdminMgntYn = pRequest.CartAdminMgntYn
+	mmbNtryCartAdminInfo.CartMmbMgntYn = pRequest.CartMmbMgntYn
+	mmbNtryCartAdminInfo.CartNotiMttrRegYn = pRequest.CartNotiMttrRegYn
+	mmbNtryCartAdminInfo.CartBrdCreYn = pRequest.CartBrdCreYn
+	mmbNtryCartAdminInfo.CartMmbGrdMgntYn = pRequest.CartMmbGrdMgntYn
+	mmbNtryCartAdminInfo.Modifr = pAdmnInfo.AdmnRegId
+	srvrTime, _ := utility.GetSrvrTime(db)
+	mmbNtryCartAdminInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+
+	crdValid = db.Updates(&mmbNtryCartAdminInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntCartBltnatclScorHist --> Scan(&wltTrsc)", bcnmafiamngcommon.ME000301032, bcnmafiamngcommon.ME000301032Caus, bcnmafiamngcommon.ME000301032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
