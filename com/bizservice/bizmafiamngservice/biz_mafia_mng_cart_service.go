@@ -1342,7 +1342,7 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg
 	}
 
-	// 요청정보 확인인
+	// 요청정보 확인
 	if len(pRequest.CartNm) > 0 && len(pRequest.ReqStCd) > 0 && len(pRequest.CncrnSphrCd) > 0 && len(pRequest.NtryApvYn) > 0 {
 		// 요청상태 업데이트
 		srvrTime, _ := utility.GetSrvrTime(db)
@@ -1380,15 +1380,6 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		cartOpenReqSt string // 카르텔개설요청상태
 	)
 
-	//// 개설요청한 카르텔의 요청 상태
-	//d1 := db.Select(`cart_open_req_st_cd`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`)
-	//err := d1.Find(&cartOpenReqSt).Error
-	//if err != nil {
-	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqSt-->Find", err.Error())
-	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500006, err.Error())
-	//	return false, bcnmafiamngcommon.ME001500006, bcnmafiamngcommon.ME001500006Msg
-	//}
-
 	// 개설요청한 카르텔의 요청상태가 개설완료, 개설불가(개설요청회신 필수) 경우에만 처리 가능
 	if strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 || (strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 && len(pRequest.OpenReqReply) > 0) {
 		// 요청정보 확인
@@ -1412,10 +1403,6 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
 				return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
 			}
-
-			//if strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 {
-			//	resultFlag, errCd, errMsg, resp := CartReg(db, pAdmnInfo, *bmlmafiamngcart.CartRegReq{pAdmnInfo.AdmnNo, pRequest.ReqNo, pRequest.CartNm, pRequest.CartDestn, pRequest.NtryApvYn, pRequest.CncrnSphrCd})
-			//}
 
 		} else {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")

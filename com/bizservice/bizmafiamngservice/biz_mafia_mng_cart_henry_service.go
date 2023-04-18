@@ -339,3 +339,133 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	return reply, true, "", ""
 }
+
+// CartMmbGrdPlcyListInq : W-MNG-CART-06-004	카르텔 회원 등급 정책 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyListInqReq
+// @Return bmlmafiamngcart.CartMmbGrdPlcyListInqReply, bool, string, string
+func CartMmbGrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyListInqReq) (bmlmafiamngcart.CartMmbGrdPlcyListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartMmbGrdPlcyListInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartMmbGrdPlcyDtlsInfoInq : W-MNG-CART-06-005	카르텔 회원 등급 정책 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReq
+// @Return bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReply, bool, string, string
+func CartMmbGrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReq) (bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartMmbGrdPlcyDtlsInfoInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartMmbGrdDtlsInfoSave : W-MNG-CART-06-006	카르텔 회원 등급 정책 상세 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReq
+// @Return bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReply, bool, string, string
+func CartMmbGrdDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReq) (bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartMmbGrdDtlsInfoSaveReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartBrdAuthInfoListInq : W-MNG-CART-06-007	카르텔 게시판 권한 정보 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoListInqReq
+// @Return bmlmafiamngcart.CartBrdAuthInfoListInqReply, bool, string, string
+func CartBrdAuthInfoListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoListInqReq) (bmlmafiamngcart.CartBrdAuthInfoListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartBrdAuthInfoListInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartBrdAuthDtlsInfoInq : W-MNG-CART-06-008	카르텔 게시판 권한 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthDtlsInfoInqReq
+// @Return bmlmafiamngcart.CartBrdAuthDtlsInfoInqReply, bool, string, string
+func CartBrdAuthDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthDtlsInfoInqReq) (bmlmafiamngcart.CartBrdAuthDtlsInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartBrdAuthDtlsInfoInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartBrdAuthInfoSave : W-MNG-CART-06-009	카르텔 게시판 권한 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoSaveReq
+// @Return bmlmafiamngcart.CartBrdAuthInfoSaveReply, bool, string, string
+func CartBrdAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartBrdAuthInfoSaveReq) (bmlmafiamngcart.CartBrdAuthInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartBrdAuthInfoSaveReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartAdminListInq : W-MNG-CART-06-010	카르텔 운영자 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminListInqReq
+// @Return bmlmafiamngcart.CartAdminListInqReply, bool, string, string
+func CartAdminListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminListInqReq) (bmlmafiamngcart.CartAdminListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartAdminListInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartAdminDtlsNAuthInfoInq : W-MNG-CART-06-011	카르텔 운영자 상세 및 권한 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReq
+// @Return bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReply, bool, string, string
+func CartAdminDtlsNAuthInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReq) (bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartAdminDtlsNAuthInfoInqReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartAdminDtlsInfoSave : W-MNG-CART-06-012	카르텔 운영자 상세 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsInfoSaveReq
+// @Return bmlmafiamngcart.CartAdminDtlsInfoSaveReply, bool, string, string
+func CartAdminDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminDtlsInfoSaveReq) (bmlmafiamngcart.CartAdminDtlsInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartAdminDtlsInfoSaveReply
+	)
+
+	return reply, true, "", ""
+}
+
+// CartAdminAuthInfoSave : W-MNG-CART-06-013	카르텔 운영자 권한 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminAuthInfoSaveReq
+// @Return bmlmafiamngcart.CartAdminAuthInfoSaveReply, bool, string, string
+func CartAdminAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartAdminAuthInfoSaveReq) (bmlmafiamngcart.CartAdminAuthInfoSaveReply, bool, string, string) {
+	var (
+		reply bmlmafiamngcart.CartAdminAuthInfoSaveReply
+	)
+
+	return reply, true, "", ""
+}
