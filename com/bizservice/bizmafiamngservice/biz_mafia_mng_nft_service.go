@@ -2205,10 +2205,23 @@ func SaleRsvMmbListInqReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 		mi.eml AS Eml`)
 	dbMmb = dbMmb.Table("mmb_info mi")
 	dbMmb = dbMmb.Where("mi.mmb_st_cd = 'MB00500005'")
-	dbMmb = dbMmb.Where("mi.mmb_no LIKE ?", utility.GetLikeSearchSrchw(pRequest.MmbNo, ""))
-	dbMmb = dbMmb.Where("mi.nick LIKE ?", utility.GetLikeSearchSrchw(pRequest.Nick, ""))
-	dbMmb = dbMmb.Where("mi.cphone_no LIKE ?", utility.GetLikeSearchSrchw(pRequest.CphoneNo, ""))
-	dbMmb = dbMmb.Where("mi.eml LIKE ?", utility.GetLikeSearchSrchw(pRequest.Eml, ""))
+
+	if strings.Compare(pRequest.MmbNo, "") != 0 {
+		dbMmb = dbMmb.Where("mi.mmb_no LIKE ?", "%"+pRequest.MmbNo+"%")
+	}
+
+	if strings.Compare(pRequest.Nick, "") != 0 {
+		dbMmb = dbMmb.Where("mi.nick LIKE ?", "%"+pRequest.Nick+"%")
+	}
+
+	if strings.Compare(pRequest.CphoneNo, "") != 0 {
+		dbMmb = dbMmb.Where("mi.cphone_no LIKE ?", "%"+pRequest.CphoneNo+"%")
+	}
+
+	if strings.Compare(pRequest.Eml, "") != 0 {
+		dbMmb = dbMmb.Where("mi.eml LIKE ?", "%"+pRequest.Eml+"%")
+	}
+
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbMmb, pRequest.PageNo, pRequest.Pagerecnum, &reply.SaleRsvMmbList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbListInqReq-->SimplyPagination", err.Error())
@@ -2285,10 +2298,22 @@ func SaleRsvRegMmbListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Joins("JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
 	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.mmb_st_cd = 'MB00500005'")
 	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("srm.sale_nft_crd_reg_id = (SELECT sale_nft_crd_reg_id FROM sale_nft_crd WHERE nft_sale_no = ?)", pRequest.NftSaleNo)
-	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.mmb_no LIKE ?", utility.GetLikeSearchSrchw(pRequest.MmbNo, ""))
-	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.nick LIKE ?", utility.GetLikeSearchSrchw(pRequest.Nick, ""))
-	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.cphone_no LIKE ?", utility.GetLikeSearchSrchw(pRequest.CphoneNo, ""))
-	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.eml LIKE ?", utility.GetLikeSearchSrchw(pRequest.Eml, ""))
+
+	if strings.Compare(pRequest.MmbNo, "") != 0 {
+		dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.mmb_no LIKE ?", "%"+pRequest.MmbNo+"%")
+	}
+
+	if strings.Compare(pRequest.Nick, "") != 0 {
+		dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.nick LIKE ?", "%"+pRequest.Nick+"%")
+	}
+
+	if strings.Compare(pRequest.CphoneNo, "") != 0 {
+		dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.cphone_no LIKE ?", "%"+pRequest.CphoneNo+"%")
+	}
+
+	if strings.Compare(pRequest.Eml, "") != 0 {
+		dbSaleRsvRegMmb = dbSaleRsvRegMmb.Where("mi.eml LIKE ?", "%"+pRequest.Eml+"%")
+	}
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleRsvRegMmb, pRequest.PageNo, pRequest.Pagerecnum, &reply.SaleRsvMmbList)
 	if err != nil {
