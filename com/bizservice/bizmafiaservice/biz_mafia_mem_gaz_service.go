@@ -1792,7 +1792,7 @@ func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 				return false, bcnmafiacommon.E000700033, bcnmafiacommon.E000700003Msg
 			}
 			// NFT카드 이미지 일때
-		} else if strings.Compare(pProfInfoSaveReq.ProfImgUpldDvCd, "CM01000001") == 0 {
+		} else if strings.Compare(pProfInfoSaveReq.ProfImgUpldDvCd, "CM01000002") == 0 {
 			dbProfImgUpdt := tx.Table("mmb_prof_img").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 			err := dbProfImgUpdt.Updates(map[string]interface{}{
 				"file_logic_path": pProfInfoSaveReq.ImgUrl,
