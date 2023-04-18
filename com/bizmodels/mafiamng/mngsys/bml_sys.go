@@ -68,8 +68,62 @@ type AdmnDtlsInfoReply struct {
 	PageInfo       *page.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
+// AdmnLgnIdList - 관리자로그인ID목록
+type AdmnLgnIdList struct {
+	LgnId string `json:"login_id"` //로그인ID
+}
+
 // AdmnPwdInitReq - 관리자비밀번호초기화요청
 type AdmnPwdInitReq struct {
-	AdmnNo   string `json:"admin_number" binding:"required"`  //관리자번호
-	CphoneNo string `json:"mphone_number" binding:"required"` //휴대폰번호
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	TgtAdmnNo string `json:"target_admin_number" binding:"required"` //대상관리자번호
+	CphoneNo  string `json:"mphone_number" binding:"required"`       //휴대폰번호
+}
+
+// AdmnPwdInitReply - 관리자비밀번호초기화회신
+type AdmnPwdInitReply struct {
+	NewPwd string `json:"new_paswd"` //신규비밀번호
+}
+
+// SmsReq sms api - request form
+type SmsReq struct {
+	From    string `json:"from"`
+	To      string `json:"to"`
+	Message string `json:"message"`
+}
+
+// SmsRes sms api - response
+type SmsRes struct {
+	Success bool   `json:"success"`
+	Code    string `json:"code"`
+}
+type SmsErrMsgs struct {
+	Messages []string `json:"messages"`
+}
+
+// AdmnNewRegReq - 관리자신규등록요청
+type AdmnNewRegReq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`       //관리자번호
+	NewAdmnNm    string `json:"new_admin_name" binding:"required"`     //신규관리자명
+	NewAdmnLgnId string `json:"new_admin_login_id" binding:"required"` //신규관리자로그인ID
+	AdmnStCd     string `json:"admin_state_code" binding:"required"`   //관리자상태코드
+	Eml          string `json:"email" binding:"required"`              //이메일
+	CphoneNo     string `json:"mphone_number" binding:"required"`      //휴대폰번호
+}
+
+// AdmnSaveReqInfo - 관리자저장요청정보
+type AdmnSaveReqInfo struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	SaveAdmnNo    string `json:"save_admin_number" binding:"required"`   //저장관리자번호
+	SaveAdmnNm    string `json:"save_admin_name" binding:"required"`     //저장관리자명
+	SaveAdmnLgnId string `json:"save_admin_login_id" binding:"required"` //저장관리자로그인ID
+	AdmnStCd      string `json:"admin_state_code" binding:"required"`    //관리자상태코드
+	Eml           string `json:"email" binding:"required"`               //이메일
+	CphoneNo      string `json:"mphone_number" binding:"required"`       //휴대폰번호
+}
+
+// AdmnDelReqInfo - 관리자삭제요청정보
+type AdmnDelReqInfo struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	DelAdmnNo string `json:"delete_admin_number" binding:"required"` //삭제관리자번호
 }

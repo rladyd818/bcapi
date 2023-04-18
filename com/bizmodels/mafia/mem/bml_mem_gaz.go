@@ -67,6 +67,13 @@ type NftCrdListReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
+// NftCrdListReqV2 : NFT카드목록요청V2
+type NftCrdListReqV2 struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	//PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	//Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
 // NFT카드목록회신 - NFT카드목록
 type NftCrdList struct {
 	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //nft카드번호
@@ -76,6 +83,27 @@ type NftCrdList struct {
 // NftCrdListReply : NFT카드목록회신
 type NftCrdListReply struct {
 	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
+}
+
+// NFT메인정보조회 - 보유마피아카드목록
+type HoldMafCrdList struct {
+	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //NFT카드번호
+	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"` //NFT카드이미지URL
+	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"` //NFT카드구분코드
+}
+
+// NFT메인정보조회 - 보유카르텔NFT목록
+type HoldCartNftList struct {
+	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"`  //카르텔NFT종류이미지URL
+	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
+}
+
+// NftCrdListReplyV2 : NFT카드목록회신V2
+type NftCrdListReplyV2 struct {
+	HoldMafCrdList  []HoldMafCrdList  `json:"holding_mafi_card_list"` //보유마피아카드목록
+	HoldCartNftList []HoldCartNftList `json:"holding_cartl_nft_list"` //보유카르텔NFT목록
 }
 
 // 프로필정보 저장요청 - 관심분야목록
@@ -97,6 +125,15 @@ type ProfInfoSaveReqV2 struct {
 	ImgUrl          string            `json:"img_url" binding:"omitempty"`       //이미지URL
 	StMsg           string            `json:"state_message" binding:"omitempty"` //상태메시지
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`               //관심분야목록
+}
+
+// ProfInfoSaveReqV3 : 프로필정보 저장요청V3
+type ProfInfoSaveReqV3 struct {
+	MmbNo           string            `json:"member_number" binding:"required"`               //회원번호
+	ProfImgUpldDvCd string            `json:"profle_img_upload_div_code" binding:"omitempty"` //프로필이미지업로드구분코드
+	ImgUrl          string            `json:"img_url" binding:"omitempty"`                    //이미지URL
+	StMsg           string            `json:"state_message" binding:"omitempty"`              //상태메시지
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                            //관심분야목록
 }
 
 // 프로필마피아카드설정 요청
