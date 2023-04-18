@@ -188,4 +188,10 @@ const (
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
+
+	// sms api
+	SmsSendCPhoCountry = "+82"
+	SmsSendCPoNo       = "+8216610447"
+	//SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
+	SmsSendMsg = "초기화된 비밀번호는 "
 )
