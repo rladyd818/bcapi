@@ -129,11 +129,11 @@ type ProfInfoSaveReqV2 struct {
 
 // ProfInfoSaveReqV3 : 프로필정보 저장요청V3
 type ProfInfoSaveReqV3 struct {
-	MmbNo           string            `json:"member_number" binding:"required"`              //회원번호
-	ProfImgUpldDvCd string            `json:"profle_img_upload_div_code" binding:"required"` //프로필이미지업로드구분코드
-	ImgUrl          string            `json:"img_url" binding:"omitempty"`                   //이미지URL
-	StMsg           string            `json:"state_message" binding:"omitempty"`             //상태메시지
-	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                           //관심분야목록
+	MmbNo           string            `json:"member_number" binding:"required"`               //회원번호
+	ProfImgUpldDvCd string            `json:"profle_img_upload_div_code" binding:"omitempty"` //프로필이미지업로드구분코드
+	ImgUrl          string            `json:"img_url" binding:"omitempty"`                    //이미지URL
+	StMsg           string            `json:"state_message" binding:"omitempty"`              //상태메시지
+	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                            //관심분야목록
 }
 
 // 프로필마피아카드설정 요청
