@@ -217,9 +217,19 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/cartlopenrequestnewreg", CartOpenReqNewRegReq)                // W-MNG-CART-05-005  카르텔 개설 요청 신규 등록
 
 		// 카르텔 관리
-		rgMngApiCart.POST("/cartlinquiry", cartInqReq)                  // W-MNG-CART-06-001	카르텔 조회
-		rgMngApiCart.POST("/cartldetilinfoinquiry", cartDtlsInfoInqReq) // W-MNG-CART-06-002	카르텔 상세 정보 조회
-		rgMngApiCart.POST("/cartldetilinfosave", cartDtlsInfoSaveReq)   // W-MNG-CART-06-003	카르텔 상세 정보 저장
+		rgMngApiCart.POST("/cartlinquiry", cartInqReq)                                          // W-MNG-CART-06-001	카르텔 조회
+		rgMngApiCart.POST("/cartldetilinfoinquiry", cartDtlsInfoInqReq)                         // W-MNG-CART-06-002	카르텔 상세 정보 조회
+		rgMngApiCart.POST("/cartldetilinfosave", cartDtlsInfoSaveReq)                           // W-MNG-CART-06-003	카르텔 상세 정보 저장
+		rgMngApiCart.POST("/cartlmembergradepolicylistinquiry", cartMmbGrdPlcyListInq)          // W-MNG-CART-06-004	카르텔 회원 등급 정책 목록 조회
+		rgMngApiCart.POST("/cartlmembergradepolicydetilinfoinquiry", cartMmbGrdPlcyDtlsInfoInq) // W-MNG-CART-06-005	카르텔 회원 등급 정책 상세 정보 조회
+		rgMngApiCart.POST("/cartlmembergradedetilinfosave", cartMmbGrdDtlsInfoSave)             // W-MNG-CART-06-006	카르텔 회원 등급 정책 상세 정보 저장
+		rgMngApiCart.POST("/cartlboardauthorityinfolistinquiry", cartBrdAuthInfoListInq)        // W-MNG-CART-06-007	카르텔 게시판 권한 정보 목록 조회
+		rgMngApiCart.POST("/cartlboardauthoritydetilinfoinquiry", cartBrdAuthDtlsInfoInq)       // W-MNG-CART-06-008	카르텔 게시판 권한 상세 정보 조회
+		rgMngApiCart.POST("/cartlboardauthorityinfosave", cartBrdAuthInfoSave)                  // W-MNG-CART-06-009	카르텔 게시판 권한 정보 저장
+		rgMngApiCart.POST("/cartladminlistinquiry", cartAdminListInq)                           // W-MNG-CART-06-010	카르텔 운영자 목록 조회
+		rgMngApiCart.POST("/cartladmindetilandauthorityinfoinquiry", cartAdminDtlsNAuthInfoInq) // W-MNG-CART-06-011	카르텔 운영자 상세 및 권한 정보 조회
+		rgMngApiCart.POST("/cartladmindetilinfosave", cartAdminDtlsInfoSave)                    // W-MNG-CART-06-012	카르텔 운영자 상세 정보 저장
+		rgMngApiCart.POST("/cartladminauthorityinfosave", cartAdminAuthInfoSave)                // W-MNG-CART-06-013	카르텔 운영자 권한 정보 저장
 	}
 
 	// 공지사항
