@@ -207,6 +207,37 @@ func NftCrdListInqReq(c *gin.Context) {
 			})
 			return
 		}
+	// API 버전 1.1.0 처리
+	case bcncommon.V110:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NftCrdListReqV2)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// NFT카드목록 조회
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.NftCrdListInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.NftCrdListReqV2))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -273,6 +304,37 @@ func ProfInfoSaveReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 프로필정보저장
 		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSaveV2(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ProfInfoSaveReqV2))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+		// API 버전 1.2.0 처리
+	case bcncommon.V120:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ProfInfoSaveReqV3)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 프로필정보저장
+		resultFlag, errCd, errMsg := bizmafiaservice.ProfInfoSaveV3(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ProfInfoSaveReqV3))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
