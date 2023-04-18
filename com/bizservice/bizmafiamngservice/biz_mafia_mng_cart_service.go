@@ -915,12 +915,12 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 					auth_seq,
 					0,
 					0,
-					regdt,
-					regr,
+					?,
+					?,
 					"",
 					""
 				FROM cnft.cart_base_mmb_dv_info
-			`, cartRegId).Error
+			`, cartRegId, srvrTime, cartOpenRegId).Error
 
 		if err != nil {
 			tx.Rollback()
