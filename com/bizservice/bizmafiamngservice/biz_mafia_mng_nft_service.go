@@ -2200,7 +2200,7 @@ func SaleRsvMmbListInqReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	dbMmb := db.Select(`
 		mi.mmb_no AS MmbNo,
-		mi.korn_nm AS MmbNm,
+		mi.nick AS MmbNm,
 		mi.cphone_no AS CphoneNo,
 		mi.eml AS Eml`)
 	dbMmb = dbMmb.Table("mmb_info mi")
@@ -2291,7 +2291,7 @@ func SaleRsvRegMmbListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 
 	dbSaleRsvRegMmb := db.Select(`
 		mi.mmb_no AS MmbNo,
-		mi.korn_nm AS MmbNm,
+		mi.nick AS MmbNm,
 		mi.cphone_no AS CphoneNo,
 		mi.eml AS Eml`)
 	dbSaleRsvRegMmb = dbSaleRsvRegMmb.Table("mmb_info mi")
@@ -2549,12 +2549,12 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbSaleRsvUpFileInfo := db.Select(`
 		mi.mmb_no,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = srmfu.sale_rsv_mmb_file_reg_st_cd) as reg_st_nm,
-		mi.korn_nm as mmb_nm,
+		mi.nick as mmb_nm,
 		mi.cphone_no,
 		mi.eml
 	`)
-	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Table("mmb_info mi")
-	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Joins("JOIN sale_rsv_mmb_file_upld srmfu ON srmfu.mmb_reg_id = mi.mmb_reg_id")
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Table("sale_rsv_mmb_file_upld srmfu")
+	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Joins("LEFT OUTER JOIN mmb_info mi ON srmfu.mmb_reg_id = mi.mmb_reg_id")
 	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Where("srmfu.sale_nft_crd_reg_id = ?", saleNftCrdRegId)
 
 	if strings.Compare(pSaleRsvUpldMmbListInq.MmbNo, "") != 0 {
