@@ -783,21 +783,21 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		return false, bcnmafiacommon.E001100008, bcnmafiacommon.E001100008Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
 	}
 
-	// // 예약 판매 여부 확인
-	// if strings.Compare(saleNftCrdInfo.MmbSaleRsvYn, "Y") == 0 {
-	// 	// 예약 판매 대상인지 확인
-	// 	var mmbRegId string
-	// 	dbSaleRsvMmbInfo := db.Select("srm.mmb_reg_id")
-	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Table("mmb_info mi")
-	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Joins("JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
-	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Where("mi.mmb_no = ? AND sale_nft_crd_reg_id = ?", pMmbInfo.MmbNo, saleNftCrdInfo.SaleNftCrdRegId)
-	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Take(&mmbRegId)
-	// 	if err := dbSaleRsvMmbInfo.Error; err != nil {
-	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbSaleRsvMmbInfo.Take")
-	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100014)
-	// 		return false, bcnmafiacommon.E001100014, bcnmafiacommon.E001100014Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
-	// 	}
-	// }
+	// 예약 판매 여부 확인
+	if strings.Compare(saleNftCrdInfo.MmbSaleRsvYn, "Y") == 0 {
+		// 예약 판매 대상인지 확인
+		var mmbRegId string
+		dbSaleRsvMmbInfo := db.Select("srm.mmb_reg_id")
+		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Table("mmb_info mi")
+		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Joins("JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
+		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Where("mi.mmb_no = ? AND sale_nft_crd_reg_id = ?", pMmbInfo.MmbNo, saleNftCrdInfo.SaleNftCrdRegId)
+		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Take(&mmbRegId)
+		if err := dbSaleRsvMmbInfo.Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbSaleRsvMmbInfo.Take")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100014)
+			return false, bcnmafiacommon.E001100014, bcnmafiacommon.E001100014Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
+		}
+	}
 
 	// 카르텔 이월 정보 처리
 	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
