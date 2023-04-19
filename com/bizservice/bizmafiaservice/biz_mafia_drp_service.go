@@ -104,7 +104,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	dbSaleLegtPriceDcInfo := db.Select("dcrt")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
+	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW()")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Limit(1).Find(&dcrate)
 	if err := dbSaleLegtPriceDcInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceDcInfo.Find")
@@ -116,7 +116,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	dbSaleLegtPriceInfo := db.Select("sale_price")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpi.legt_dv_cd")
+	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW()")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Limit(1).Find(&ret.DcBefPmtMetdSalePrice)
 	if err := dbSaleLegtPriceInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceInfo.Find")
@@ -239,7 +239,7 @@ func MafNftCrdLegtPchInfoInq(db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiad
 	dbSaleLegtPriceDcInfo := db.Select("dcrt")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
+	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW()")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Take(&dcrate)
 	if err := dbSaleLegtPriceDcInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceDcInfo.Take")
@@ -251,7 +251,7 @@ func MafNftCrdLegtPchInfoInq(db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiad
 	dbSaleLegtPriceInfo := db.Select("sale_price")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpi.legt_dv_cd")
+	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW()")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Take(&ret.DcBefPmtMetdSalePrice)
 	if err := dbSaleLegtPriceInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCoinTknSlInfo-->dbSaleLegtPriceInfo.Take")
@@ -783,21 +783,21 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		return false, bcnmafiacommon.E001100008, bcnmafiacommon.E001100008Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
 	}
 
-	// 예약 판매 여부 확인
-	if strings.Compare(saleNftCrdInfo.MmbSaleRsvYn, "Y") == 0 {
-		// 예약 판매 대상인지 확인
-		var mmbRegId string
-		dbSaleRsvMmbInfo := db.Select("srm.mmb_reg_id")
-		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Table("mmb_info mi")
-		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Joins("JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
-		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Where("mi.mmb_no = ? AND sale_nft_crd_reg_id = ?", pMmbInfo.MmbNo, saleNftCrdInfo.SaleNftCrdRegId)
-		dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Take(&mmbRegId)
-		if err := dbSaleRsvMmbInfo.Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbSaleRsvMmbInfo.Take")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100014)
-			return false, bcnmafiacommon.E001100014, bcnmafiacommon.E001100014Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
-		}
-	}
+	// // 예약 판매 여부 확인
+	// if strings.Compare(saleNftCrdInfo.MmbSaleRsvYn, "Y") == 0 {
+	// 	// 예약 판매 대상인지 확인
+	// 	var mmbRegId string
+	// 	dbSaleRsvMmbInfo := db.Select("srm.mmb_reg_id")
+	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Table("mmb_info mi")
+	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Joins("JOIN sale_rsv_mmb srm ON srm.mmb_reg_id = mi.mmb_reg_id")
+	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Where("mi.mmb_no = ? AND sale_nft_crd_reg_id = ?", pMmbInfo.MmbNo, saleNftCrdInfo.SaleNftCrdRegId)
+	// 	dbSaleRsvMmbInfo = dbSaleRsvMmbInfo.Take(&mmbRegId)
+	// 	if err := dbSaleRsvMmbInfo.Error; err != nil {
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbSaleRsvMmbInfo.Take")
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100014)
+	// 		return false, bcnmafiacommon.E001100014, bcnmafiacommon.E001100014Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
+	// 	}
+	// }
 
 	// 카르텔 이월 정보 처리
 	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
@@ -810,7 +810,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 	dbLegtPrice = dbLegtPrice.Table("sale_nft_crd snc")
 	dbLegtPrice = dbLegtPrice.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbLegtPrice = dbLegtPrice.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
-	dbLegtPrice = dbLegtPrice.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpi.legt_dv_cd AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
+	dbLegtPrice = dbLegtPrice.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW()")
 	row := dbLegtPrice.Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbLegtPrice.Row")
