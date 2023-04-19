@@ -9,6 +9,7 @@ import (
 	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+	"strings"
 )
 
 func init() {
@@ -116,6 +117,12 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		AdmnRegId: admnInfo.AdmnRegId,
 		CntnHr:    srvrTime,
 		AdmnLogCd: "MG00400001",
+	}
+
+	if strings.Compare(admnInfo.AdmnStCd, "MG00100002") == 0 {
+		lgnReplyInfo.FstLgnYn = "Y"
+	} else if strings.Compare(admnInfo.AdmnStCd, "MG00100003") == 0 {
+		lgnReplyInfo.FstLgnYn = "N"
 	}
 
 	if err := tx.Create(&cartImg).Error; err != nil {
