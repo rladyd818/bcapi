@@ -1992,7 +1992,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	err = crdVaid.Find(&cartMmbGrdPlcyList).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301044, bcnmafiamngcommon.ME000301044Caus, bcnmafiamngcommon.ME000301044Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdVaid = nil
@@ -2021,7 +2021,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	err = crdVaid.Find(&cartAdmnAuthInfo).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301045, bcnmafiamngcommon.ME000301045Caus, bcnmafiamngcommon.ME000301045Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdVaid = nil
@@ -2053,7 +2053,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 	err = crdVaid.Find(&cartBrdAuthList).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbAuthInq --> Find(&cartMmbGrdPlcyList)", bcnmafiamngcommon.ME000301046, bcnmafiamngcommon.ME000301046Caus, bcnmafiamngcommon.ME000301046Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdVaid = nil

@@ -3,13 +3,24 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngsys "bcapi/com/bizmodels/mafiamng/mngsys"
+	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
+	"database/sql"
+	"fmt"
+	"github.com/goccy/go-json"
 	"gorm.io/gorm"
+	"io"
+	"io/ioutil"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"strings"
 )
 
@@ -20,66 +31,103 @@ var (
 func init() {
 }
 
-//// sendSMSSimpleCert 인증키 생성 후 인증번호를 발송
-//// @Summary : SMS 간편인증시 인증키를 통하여 인증번호를 검증하기 위해 인증키를 생성하고 SMS를 발송하는 함수.
-//// @Description : 인증키의 해시 문자열 반환
-//// @Param pMmbRegId, pCphoneNo string
-//// @Return authNumStr, authKey, authHashKeyStr string, enc *utility.ErrNCode
-//func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo string, pMmbInfo bmlmafiamem.MmbInfo) (authHashKeyStr string, enc *utility.ErrNCode) {
-//	var (
-//		authHash            [64]byte
-//		srvrTime            time.Time
-//		authNumStr, authKey string // 인증번호, 인증키
-//		timeStr             string
-//		rClient             utility.RedisClient
-//		err                 error
-//	)
-//
-//	// 인증번호 검증방법
-//	// 레디스에
-//	// 키(토큰 + 인증키(휴대폰번호 + 회원등록아이디)) : 값(인증만료시간(전송시간 + 3분) + 인증번호)
-//	// 저장 후 검증시 인증번호를 추출하여 비교
-//
-//	// 인증번호
-//	authNumStr = utility.MakeNumRandom(6)
-//	// 인증키 조합
-//	authKey = pCphoneNo + pMmbRegId
-//	// 인증키 해시 - 세션토큰을 조합한 이유는 다중로그인이 가능하기 때문
-//	authHash = sha512.Sum512([]byte(pTokenKey + authKey))
-//	// 인증키 해시 문자열
-//	authHashKeyStr = hexutil.Encode(authHash[:])
-//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "sendSMSSimpleCert --> 휴대폰 인증번호, 인증키, 인증키 해시 문자열 : ", authNumStr, authKey, authHashKeyStr)
-//
-//	// 회원에게 인증번호 전송
-//	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-//	enc = sendSmsForJoin(pMmbInfo, pCphoneNo, authCnfgrn.SmsSimpleInfo.Key.App, authNumStr)
-//	if enc != nil {
-//		enc = sendSmsForJoin(pMmbInfo, pCphoneNo, authCnfgrn.SmsSimpleInfo.Key.Mng, authNumStr)
-//		if enc != nil {
-//			authHashKeyStr = ""
-//			return
-//		}
-//	}
-//
-//	// DB 시간 조회
-//	srvrTime, _ = utility.GetSrvrTime(db)
-//	// 3분 후의 시간
-//	timeStr = srvrTime.Add(time.Minute * 3).Format(bcncommon.TimeFormatHHMMSECNOH)
-//
-//	// redis client
-//	rClient = *utility.RedisInit()
-//	defer rClient.Close()
-//
-//	// Redis 저장 = 인증키 해시 문자열 : 3분 후의 시간 + 인증번호
-//	err = rClient.SetKey(authHashKeyStr, timeStr+authNumStr, 0) //time.Minute*1
-//	if err != nil {
-//		enc = enc.NewTxSuccess(pMmbInfo, "sendSMSSimpleCert --> SetKey(authHashKeyStr, authNumStr, 0)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
-//		authHashKeyStr = ""
-//		return
-//	}
-//
-//	return
-//}
+// sendSmsForInitPwd 관리자비밀번호초기화SMS송신
+// @Param
+// cphoneNo string 수신자 폰번호
+// authKey string SMS 발송서버에서 발급받은 인증키
+// newPwd string 초기화 된 비밀번호
+func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
+	var (
+		smsReq     bmlmafiamngsys.SmsReq
+		smsRes     bmlmafiamngsys.SmsRes
+		smsErrMsgs bmlmafiamngsys.SmsErrMsgs
+		data       url.Values
+		request    *http.Request
+		res        *http.Response
+		dump, body []byte
+
+		err error
+	)
+
+	// SMS 요청정보 구성
+	smsReq = bmlmafiamngsys.SmsReq{
+		From:    bcnmafiamngmem.SmsSendCPoNo,
+		To:      bcnmafiamngmem.SmsSendCPhoCountry + cPhoneNo[1:],
+		Message: bcnmafiamngmem.SmsSendMsg + newPwd,
+	}
+
+	// 요청데이터
+	data = url.Values{}
+	data.Set("from", smsReq.From)
+	data.Set("to", smsReq.To)
+	data.Set("message", smsReq.Message)
+
+	// 요청생성
+	request, err = http.NewRequest(http.MethodPost, useConfig.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("api : ", useConfig.SmsSimpleInfo.Api)
+
+	client := &http.Client{}
+
+	// 요청정보
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> authCnfgrn.SmsSimpleInfo.Key.App", authCnfgrn.SmsSimpleInfo.Key.App)
+	request.Header.Add("Authorization", authKey)
+	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
+
+	// 연동 요청
+	res, err = client.Do(request)
+	if err != nil {
+		return err
+	}
+
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			return
+		}
+	}(res.Body)
+
+	// 응답정보
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
+	// 연동 결과 코드 200이면 정상 처리.
+	if res.StatusCode != 200 {
+		// 연동 에러
+
+	}
+
+	body, err = ioutil.ReadAll(res.Body)
+
+	// !!!!!!!!!! 응답의 메시지가 성공여부의 경우에 따라 데이터 타입이 다르게 들어오는 문제가 있어서 성공했을 경우는 구조체에 매핑이 되지 않아 결과메시지는 알 수 없음
+	// {"success":true,"code":"0000","messages":{"success":true,"message":""}}
+	// {"success":false,"code":"0001","messages":["Authorization Failed!"]}
+	// {"success":false,"code":"0002","messages":["The from field is required.","The to field is required.","The message field is required."]}
+	// {"success":false,"code":"0004","messages":["laravel-sms-kor::sms.unknown_error 0004"]}
+	// 위 사유로 인해 언마샬은 성공일 때 실패하지만 smsRes.Success 는 값이 넣어지므로 smsRes.Success 만 체크하는 방향으로 정상처리 시킴
+	err = json.Unmarshal(body, &smsRes)
+	if err != nil { // Parse []byte to go struct pointer
+		return err
+	}
+
+	// SMS 성공여부 확인
+	if !smsRes.Success {
+		err = json.Unmarshal(body, &smsErrMsgs)
+		if err != nil { // Parse []byte to go struct pointer
+			return err
+		}
+		// 실패 오류
+		return err
+	}
+	return nil
+}
 
 // AdmnListInq : W-MNG-SYS-01-001 관리자 목록 조회
 // @Summary :
@@ -230,16 +278,190 @@ func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // @Description :
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
 // @Return bool, string, string, bmlmafiamngcart.BosListReply
-func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDtlsInfoReq) (bool, string, string, bmlmafiamngsys.AdmnDtlsInfoReply) {
+func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnPwdInitReq) (bool, string, string) {
+
+	newPwd := utility.MakeNumRandom(4)
+
+	// 로그인한 관리자 폰번 요청 폰번 비교
+	if strings.Compare(pAdmnInfo.CphoneNo, pRequest.CphoneNo) != 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001)
+		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg
+	}
+
+	// 관리자에게 신규 비밀번호 전송
+	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
+	err := sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.App, newPwd)
+	if err != nil {
+		err = sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.Mng, newPwd)
+		if err != nil {
+			return false, "", ""
+		}
+	}
+
+	// 관리자정보 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d2 := db.Table("admn_info").Where("admn_no = ?", pRequest.TgtAdmnNo)
+	err = d2.Updates(map[string]interface{}{
+		"lgn_pwd":    utility.MakeHash(newPwd),
+		"admn_st_cd": "MG00100002",
+		"moddt":      srvrTime,
+		"modifr":     pAdmnInfo.AdmnRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
+		return false, "", ""
+	}
+
+	return true, "", ""
+}
+
+// AdmnNewReg : 관리자 신규 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnNewRegReq) (bool, string, string) {
 	var (
-		resp bmlmafiamngsys.AdmnDtlsInfoReply
+		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList
+	)
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 기존 관리자 로그인 ID 조회
+	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005'`).Scan(&admnLgnIdList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+		return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+	}
+
+	// 생성되는 로그인 ID가 기존것과 겹치는지 확인
+	for _, AdminLgnIdList := range admnLgnIdList {
+		if pRequest.NewAdmnLgnId == AdminLgnIdList.LgnId {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003)
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	}
+
+	// 요청정보 확인
+	if len(pRequest.NewAdmnNm) > 0 && len(pRequest.NewAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
+
+		AdminNewReg := dbmlmafiamng.AdmnInfo{
+			AdmnRegId: utility.MakeBizID("AD", 18),
+			AdmnNo:    utility.MakeBizNumber("A", 19),
+			AdmnNm:    pRequest.NewAdmnNm,
+			LgnId:     pRequest.NewAdmnLgnId,
+			LgnPwd:    utility.MakeHash("000000"),
+			AdmnStCd:  pRequest.AdmnStCd,
+			Eml:       pRequest.Eml,
+			CphoneNo:  pRequest.CphoneNo,
+			NrstCondt: "",
+			Regdt:     srvrTime,
+			Regr:      pAdmnInfo.AdmnRegId,
+			Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+			Modifr:    sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
+		}
+		if err := db.Create(&AdminNewReg).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500010, err.Error())
+			return false, bcnmafiamngcommon.ME001500010, bcnmafiamngcommon.ME001500010Msg
+		}
+
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Request Info null")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnInfoSave : 관리자 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnSaveReqInfo) (bool, string, string) {
+
+	var (
+		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList //관리자로그인ID목록
 	)
 
-	//// 인증키 및 인증번호 생성 - 인증번호, 인증키, 인증키의 해시
-	//authHashKeyStr, enc = sendSMSSimpleCert(db, pTokenKey, mmbInfo.MmbRegId, pRequest.CphoneNo, pMmbInfo)
-	//if enc != nil {
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// 기존 관리자 로그인 ID 조회(수정전 ID제외)
+	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND admn_no != ?`, pRequest.SaveAdmnNo).Scan(&admnLgnIdList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+		return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+	}
 
-	return true, "", "", resp
+	// 저장하는 로그인 ID가 기존것과 겹치는지 확인
+	for _, AdminLgnIdList := range admnLgnIdList {
+		if pRequest.SaveAdmnLgnId == AdminLgnIdList.LgnId {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003)
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	}
+
+	// 요청정보 확인
+	if len(pRequest.SaveAdmnNo) > 0 && len(pRequest.SaveAdmnNm) > 0 && len(pRequest.SaveAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
+		// 요청상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.SaveAdmnNo)
+		err := d1.Updates(map[string]interface{}{
+			"admn_nm":    pRequest.SaveAdmnNm,
+			"lgn_id":     pRequest.SaveAdmnLgnId,
+			"admn_st_cd": pRequest.AdmnStCd,
+			"eml":        pRequest.Eml,
+			"cphone_no":  pRequest.CphoneNo,
+			"moddt":      srvrTime,
+			"modifr":     pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnInfoDel : 관리자 정보 삭제 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDelReqInfo) (bool, string, string) {
+	var ()
+
+	// 요청정보 확인
+	if len(pRequest.DelAdmnNo) > 0 {
+		// 요청상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.DelAdmnNo)
+		err := d1.Updates(map[string]interface{}{
+			"admn_st_cd": "MG00100005",
+			"moddt":      srvrTime,
+			"modifr":     pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+	}
+
+	return true, "", ""
 }

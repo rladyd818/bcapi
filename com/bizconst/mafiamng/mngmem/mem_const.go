@@ -155,7 +155,21 @@ const (
 	NftTxStAbrogation          = "NF00700009" //	폐기 : NFT 버닝
 
 	// 파일업로드코드
-	FileUploadOtp = "CM00700007" //	OTP이미지
+	FileUploadNftCrd          = "CM00700001" // NFT카드이미지
+	FileUploadCartImg         = "CM00700002" // 카르텔이미지
+	FileUploadPostFile        = "CM00700003" // 게시물파일
+	FileUploadVotImg          = "CM00700004" // 투표이미지
+	FileUploadFileUpload      = "CM00700005" // 댓글이미지
+	FileUpload                = "CM00700006" // 감동이미지
+	FileUploadOtp             = "CM00700007" //	OTP이미지
+	FileUploadSaleNftCrdImg   = "CM00700008" // 판매NFT카드이미지
+	FileUploadSysImg          = "CM00700009" // 시스템이미지
+	FileUploadEvntImg         = "CM00700010" // 이벤트이미지
+	FileUploadCartNftKindImg  = "CM00700011" // 카르텔NFT종류이미지
+	FileUploadCartNftCtgrImg  = "CM00700012" // 카르텔NFT카테고리이미지
+	FileUploadCartChatRoomImg = "CM00700013" // 카르텔채팅방이미지
+	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
+	FileUploadUpldFile        = "CM00700015" // 임시업로드파일드
 
 	// 기간검색구분코드
 	SrchDvPeriodRegdt = "CM00900001" //등록일
@@ -174,4 +188,10 @@ const (
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
+
+	// sms api
+	SmsSendCPhoCountry = "+82"
+	SmsSendCPoNo       = "+8216610447"
+	//SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
+	SmsSendMsg = "초기화된 비밀번호는 "
 )

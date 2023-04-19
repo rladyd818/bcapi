@@ -952,7 +952,7 @@ type CartChat struct {
 	CartChatRoomDestn    string         `json:"cartl_chttg_room_desctn" gorm:"column:cart_chat_room_destn"`                // 카르텔채팅방설명
 	CartChatRoomRcgnId   string         `json:"cartl_chttg_room_recognition_id" gorm:"column:cart_chat_room_rcgn_id"`      // 카르텔채팅방식별ID
 	ChatRoomPrgrMmbRegId string         `json:"chttg_room_progress_member_reg_id" gorm:"column:chat_room_prgr_mmb_reg_id"` // 채팅방진행회원등록ID
-	RtimeStrmYn          string         `json:"retime_stremg_fg" gorm:"column:rtime_strm_yn"`                              // 실시간스트리밍여부
+	StrmYn               string         `json:"stremg_fg" gorm:"column:strm_yn"`                                           // 스트리밍여부
 	SrtSeq               int64          `json:"sort_seqen" gorm:"column:srt_seq"`                                          // 정렬순서
 	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                            // 등록일
 	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                 // 등록자

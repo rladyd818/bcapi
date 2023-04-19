@@ -131,7 +131,7 @@ func AdmnPwdInitReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnDtlsInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnPwdInitReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -141,14 +141,13 @@ func AdmnPwdInitReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.AdmnPwdInitSmsCertReq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnDtlsInfoReq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnPwdInitSmsCertReq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnPwdInitReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {
@@ -181,7 +180,7 @@ func AdmnNewRegReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnDtlsInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnNewRegReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -191,14 +190,13 @@ func AdmnNewRegReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.AdmnPwdInitSmsCertReq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnDtlsInfoReq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnNewReg(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnNewRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {
@@ -231,7 +229,7 @@ func AdmnInfoSaveReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnDtlsInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnSaveReqInfo)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -241,14 +239,13 @@ func AdmnInfoSaveReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.AdmnPwdInitSmsCertReq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnDtlsInfoReq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnInfoSave(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnSaveReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {
@@ -281,7 +278,7 @@ func AdmnInfoDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnDtlsInfoReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.AdmnDelReqInfo)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -291,14 +288,13 @@ func AdmnInfoDelReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.AdmnPwdInitSmsCertReq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnDtlsInfoReq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.AdmnInfoDel(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.AdmnDelReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {

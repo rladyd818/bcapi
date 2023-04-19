@@ -649,19 +649,23 @@ type PostComentDclReply_v2 struct {
 
 // PostComentInfoInqReply_v2 CART-15-006	댓글 정보 조회
 type PostComentInfoInqReply_v2 struct {
-	ComentNo                  string                 `json:"comment_number"`                         //댓글번호
-	UprComentNo               string                 `json:"upper_comment_number"`                   //상위댓글번호
-	ComentMmbNo               string                 `json:"comment_member_number"`                  //댓글회원번호
-	ComentMmbStCd             string                 `json:"comment_member_state_code"`              //댓글회원상태코드
-	ComentMmbProfNftCrdImgUrl string                 `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
-	ComentMmbNick             string                 `json:"comment_member_nickname"`                //댓글회원닉네임
-	ComentLvl                 int64                  `json:"comment_level"`                          //댓글레벨
-	Coment                    string                 `json:"comment"`                                //댓글
-	ComentImgUrl              string                 `json:"comment_img_url"`                        //댓글이미지URL
-	ComentDelYn               string                 `json:"comment_delete_fg"`                      //댓글삭제여부
-	BlkMmbYn                  string                 `json:"blok_member_fg"`                         //차단회원여부
-	Regdt                     string                 `json:"registdate"`                             //등록일
-	CartMmbGrdChgInfo         CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"`            //카르텔회원등급변경정보
+	PostComentInfoForPostComentInfoInq
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+type PostComentInfoForPostComentInfoInq struct {
+	ComentNo                  string `json:"comment_number"`                         //댓글번호
+	UprComentNo               string `json:"upper_comment_number"`                   //상위댓글번호
+	ComentMmbNo               string `json:"comment_member_number"`                  //댓글회원번호
+	ComentMmbStCd             string `json:"comment_member_state_code"`              //댓글회원상태코드
+	ComentMmbProfNftCrdImgUrl string `json:"comment_member_profle_nft_card_img_url"` //댓글회원프로필NFT카드이미지URL
+	ComentMmbNick             string `json:"comment_member_nickname"`                //댓글회원닉네임
+	ComentLvl                 int64  `json:"comment_level"`                          //댓글레벨
+	Coment                    string `json:"comment"`                                //댓글
+	ComentImgUrl              string `json:"comment_img_url"`                        //댓글이미지URL
+	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
+	BlkMmbYn                  string `json:"blok_member_fg"`                         //차단회원여부
+	Regdt                     string `json:"registdate"`                             //등록일
 }
 
 // PostSymptyRegChgReply_v2 "CART-16-001	공감 등록/수정 요청"

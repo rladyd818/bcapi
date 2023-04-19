@@ -137,7 +137,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		CartChatRoomDestn:    pRequest.CartChatRoomDestn,
 		CartChatRoomRcgnId:   cartChatRoomRcgnId,
 		ChatRoomPrgrMmbRegId: pMmbInfo.MmbRegId,
-		RtimeStrmYn:          pRequest.RtimeStrmYn,
+		StrmYn:               pRequest.RtimeStrmYn,
 		SrtSeq:               0,
 		Regdt:                srvrTime,
 		Regr:                 pMmbInfo.MmbRegId,
@@ -269,7 +269,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, bcnmafiacommon.E001203011, bcnmafiacommon.E001203011Msg
 	}
 
-	orgRtimeStrmYn = cartChat.RtimeStrmYn
+	orgRtimeStrmYn = cartChat.StrmYn
 
 	// CartChat, CartChatImg 두 개의 업데이트를 트랜잭션 처리
 	tx := db.Begin()
@@ -284,7 +284,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	err := tx.Model(&cartChat).Where(`cart_chat_room_reg_id = ?`, cartChat.CartChatRoomRegId).UpdateColumns(dbmlmafiacart.CartChat{
 		CartChatRoomNm:   pRequest.CartChatRoomNm,
 		CartChatRoomStCd: bcnmafiacart.CartChatUsing,
-		RtimeStrmYn:      pRequest.RtimeStrmYn,
+		StrmYn:           pRequest.RtimeStrmYn,
 		Moddt:            sql.NullTime{Time: srvrTime, Valid: true},
 		Modifr:           sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
 	}).Error
@@ -506,7 +506,7 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, bcnmafiacommon.E001203011, bcnmafiacommon.E001203011Msg
 	}
 
-	if cartChat.RtimeStrmYn != "Y" {
+	if cartChat.StrmYn != "Y" {
 		return reply, false, bcnmafiacommon.E001203009, bcnmafiacommon.E001203009Msg
 	}
 
