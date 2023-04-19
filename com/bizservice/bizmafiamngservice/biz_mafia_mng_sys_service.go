@@ -2,7 +2,6 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
@@ -36,7 +35,7 @@ func init() {
 // cphoneNo string 수신자 폰번호
 // authKey string SMS 발송서버에서 발급받은 인증키
 // newPwd string 초기화 된 비밀번호
-func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
+func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) (bool, string, string) {
 	var (
 		smsReq     bmlmafiamngsys.SmsReq
 		smsRes     bmlmafiamngsys.SmsRes
@@ -65,7 +64,7 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
 	// 요청생성
 	request, err = http.NewRequest(http.MethodPost, useConfig.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
-		return err
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
 
 	fmt.Println("api : ", useConfig.SmsSimpleInfo.Api)
@@ -81,7 +80,7 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
 	// 연동 요청
 	res, err = client.Do(request)
 	if err != nil {
-		return err
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
 
 	defer func(Body io.ReadCloser) {
@@ -101,7 +100,7 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
 	// 연동 결과 코드 200이면 정상 처리.
 	if res.StatusCode != 200 {
 		// 연동 에러
-
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
 
 	body, err = ioutil.ReadAll(res.Body)
@@ -114,19 +113,19 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) error {
 	// 위 사유로 인해 언마샬은 성공일 때 실패하지만 smsRes.Success 는 값이 넣어지므로 smsRes.Success 만 체크하는 방향으로 정상처리 시킴
 	err = json.Unmarshal(body, &smsRes)
 	if err != nil { // Parse []byte to go struct pointer
-		return err
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
 
 	// SMS 성공여부 확인
 	if !smsRes.Success {
 		err = json.Unmarshal(body, &smsErrMsgs)
 		if err != nil { // Parse []byte to go struct pointer
-			return err
+			return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 		}
 		// 실패 오류
-		return err
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
-	return nil
+	return true, "", ""
 }
 
 // AdmnListInq : W-MNG-SYS-01-001 관리자 목록 조회
@@ -199,16 +198,16 @@ func AdmnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 			}
 		default:
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->Scan")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205020)
-			return false, bcnmafiacommon.E001205020, bcnmafiacommon.E001205020Msg, resp
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800001)
+			return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME001800001Msg, resp
 		}
 	}
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.AdmnList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
-		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800001, err.Error())
+		return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME001800001Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -245,8 +244,8 @@ func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	err := d1.Find(&resp.AdminBasicInfo).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnDtlsInfoInq-->BasiInfo-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500002, err.Error())
-		return false, bcnmafiamngcommon.ME001500002, bcnmafiamngcommon.ME001500002Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800002, err.Error())
+		return false, bcnmafiamngcommon.ME001800002, bcnmafiamngcommon.ME001800002Msg, resp
 	}
 
 	// 관리자 로그인 내역 조회
@@ -259,8 +258,8 @@ func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.LgnPtcl)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
-		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800003, err.Error())
+		return false, bcnmafiamngcommon.ME001800003, bcnmafiamngcommon.ME001800003Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -284,34 +283,34 @@ func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 로그인한 관리자 폰번 요청 폰번 비교
 	if strings.Compare(pAdmnInfo.CphoneNo, pRequest.CphoneNo) != 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001)
-		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnPwdInitSmsCertReq-->cPhoneNo-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800004)
+		return false, bcnmafiamngcommon.ME001800004, bcnmafiamngcommon.ME001800004Msg
 	}
 
 	// 관리자에게 신규 비밀번호 전송
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-	err := sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.App, newPwd)
-	if err != nil {
-		err = sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.Mng, newPwd)
-		if err != nil {
-			return false, "", ""
+	resultFlag, errCd, errMsg := sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.App, newPwd)
+	if !resultFlag {
+		resultFlag, errCd, errMsg = sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.Mng, newPwd)
+		if !resultFlag {
+			return false, errCd, errMsg
 		}
 	}
 
 	// 관리자정보 업데이트
 	srvrTime, _ := utility.GetSrvrTime(db)
 	d2 := db.Table("admn_info").Where("admn_no = ?", pRequest.TgtAdmnNo)
-	err = d2.Updates(map[string]interface{}{
+	err := d2.Updates(map[string]interface{}{
 		"lgn_pwd":    utility.MakeHash(newPwd),
 		"admn_st_cd": "MG00100002",
 		"moddt":      srvrTime,
 		"modifr":     pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
-		return false, "", ""
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnPwdInitSmsCertReq-->admnInfo-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800006, err.Error())
+		return false, bcnmafiamngcommon.ME001800006, bcnmafiamngcommon.ME001800006Msg
 	}
 
 	return true, "", ""
@@ -331,17 +330,17 @@ func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	// 기존 관리자 로그인 ID 조회
 	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005'`).Scan(&admnLgnIdList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-		return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
 	}
 
 	// 생성되는 로그인 ID가 기존것과 겹치는지 확인
 	for _, AdminLgnIdList := range admnLgnIdList {
 		if pRequest.NewAdmnLgnId == AdminLgnIdList.LgnId {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003)
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Compare")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
 		}
 	}
 
@@ -364,15 +363,15 @@ func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 			Modifr:    sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
 		}
 		if err := db.Create(&AdminNewReg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Create", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500010, err.Error())
-			return false, bcnmafiamngcommon.ME001500010, bcnmafiamngcommon.ME001500010Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
+			return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
 		}
 
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->Request Info null")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
-		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Request Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
 	}
 
 	return true, "", ""
@@ -392,17 +391,17 @@ func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 	// 기존 관리자 로그인 ID 조회(수정전 ID제외)
 	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND admn_no != ?`, pRequest.SaveAdmnNo).Scan(&admnLgnIdList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-		return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
 	}
 
 	// 저장하는 로그인 ID가 기존것과 겹치는지 확인
 	for _, AdminLgnIdList := range admnLgnIdList {
 		if pRequest.SaveAdmnLgnId == AdminLgnIdList.LgnId {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003)
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Compare")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
 		}
 	}
 
@@ -421,14 +420,14 @@ func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 			"modifr":     pAdmnInfo.AdmnRegId,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
 			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
 		}
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
-		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011)
+		return false, bcnmafiamngcommon.ME001800011, bcnmafiamngcommon.ME001800011Msg
 	}
 
 	return true, "", ""
@@ -453,14 +452,14 @@ func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 			"modifr":     pAdmnInfo.AdmnRegId,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800012, err.Error())
+			return false, bcnmafiamngcommon.ME001800012, bcnmafiamngcommon.ME001800012Msg
 		}
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
-		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
 	}
 
 	return true, "", ""
