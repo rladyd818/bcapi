@@ -34,6 +34,34 @@ func (MmbWlt) TableName() string {
 	return "mmb_wlt"
 }
 
+// MmbWltHist : 회원지갑이력
+type MmbWltHist struct {
+	LogCredt             time.Time       `json:"log_creatdate" gorm:"primary_key; column:log_credt"`                               //로그생성일
+	MmbRegId             string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                              //회원등록ID
+	WltRegSeq            int64           `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                                         //지갑등록SEQ
+	BlkchnDvCd           string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                                   //블록체인구분코드
+	CoinTknCd            string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                                        //코인토큰코드
+	WltNm                string          `json:"wallet_name" gorm:"column:wlt_nm"`                                                 //지갑명
+	WltStCd              string          `json:"wallet_state_code" gorm:"column:wlt_st_cd"`                                        //지갑상태코드
+	PrvkeyFilePath       string          `json:"private_key_file_path" gorm:"column:prvkey_file_path"`                             //개인키파일경로
+	WltAddr              string          `json:"wallet_address" gorm:"column:wlt_addr"`                                            //지갑주소
+	WltPsw               string          `json:"wallet_passwd" gorm:"column:wlt_psw"`                                              //지갑암호
+	HoldCoinQnt          decimal.Decimal `json:"holding_coin_quantity" gorm:"column:hold_coin_qnt"`                                //보유코인수량
+	BizWltRegId          string          `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`                                   //업무지갑등록ID
+	ExtnWdrwTcnt         int64           `json:"external_withdrawal_times_count" gorm:"column:extn_wdrw_tcnt"`                     //외부출금횟수
+	ExtnWdrwProcStCd     string          `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"`        //외부출금처리상태코드
+	ExtnWdrwProcStChgday sql.NullTime    `json:"external_withdrawal_process_state_chgdate" gorm:"column:extn_wdrw_proc_st_chgday"` //외부출금처리상태변경일
+	Regdt                time.Time       `json:"registdate" gorm:"column:regdt"`                                                   //등록일
+	Regr                 string          `json:"regusr" gorm:"column:regr"`                                                        //등록자
+	Moddt                sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                                      //수정일
+	Modifr               sql.NullString  `json:"modusr" gorm:"column:modifr"`                                                      //수정자
+}
+
+// TableName : mmb_wlt_hist
+func (MmbWltHist) TableName() string {
+	return "mmb_wlt_hist"
+}
+
 // MmbWltTrscInfo : 회원지갑거래정보
 type MmbWltTrscInfo struct {
 	TrscRegId     string          `json:"transaction_reg_id" gorm:"primary_key; column:trsc_reg_id"` //거래등록ID
@@ -53,6 +81,7 @@ type MmbWltTrscInfo struct {
 	TrsnId        string          `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
 	TrmsReqdt     sql.NullTime    `json:"tranmsn_requestdate" gorm:"column:trms_reqdt"`              //전송요청일
 	Trmsdt        sql.NullTime    `json:"tranmsndt" gorm:"column:trmsdt"`                            //전송일
+	TrmsCancldt   sql.NullTime    `json:"tranmsn_canceldate" gorm:"column:trms_cancldt"`             //전송취소일
 	WltTrscNo     string          `json:"wallet_transaction_number" gorm:"column:wlt_trsc_no"`       //지갑거래번호
 	MmbRegId      string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                    //회원등록ID
 	WltRegSeq     int64           `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                  //지갑등록SEQ
