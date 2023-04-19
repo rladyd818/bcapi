@@ -325,13 +325,13 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			if s3.IsBackup {
 				s3.MoveFileRollback()
 			}
-			enc = enc.NewTxSuccess(pAdmnInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			enc = enc.NewTxSuccess(pAdmnInfo, "Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "tx.Error", bcnmafiamngcommon.ME001109995, bcnmafiamngcommon.ME001109995Caus, bcnmafiamngcommon.ME001109995Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
