@@ -16,7 +16,7 @@ import (
 func init() {
 }
 
-// cartInqReq : W-MNG-CART-06-001	카르텔 조회
+// cartListInqReq : W-MNG-CART-06-001	카르텔 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -24,7 +24,7 @@ func init() {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func cartInqReq(c *gin.Context) {
+func cartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -33,7 +33,7 @@ func cartInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.CartInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.CartListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -41,7 +41,7 @@ func cartInqReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.CartInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngcart.CartListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

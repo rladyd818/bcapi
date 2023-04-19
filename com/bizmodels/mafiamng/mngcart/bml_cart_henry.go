@@ -8,8 +8,8 @@ import "bcapi/lib/utility/page"
 //type Reply struct {
 //}
 
-// CartInqReq : W-MNG-CART-06-001	카르텔 조회
-type CartInqReq struct {
+// CartListInqReq : W-MNG-CART-06-001	카르텔 조회
+type CartListInqReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                 //관리자번호
 	CartNm          string `json:"cartl_name" binding:"omitempty"`                  //카르텔명
 	CartNo          string `json:"cartl_number" binding:"omitempty"`                //카르텔번호
@@ -30,11 +30,11 @@ type CartInqReq struct {
 	PageNo          int64  `json:"page_number" binding:"required"`                  //페이지번호
 	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
 }
-type CartInqReply struct {
-	CartList []CartListForCartInqReq `json:"cartl_list"` //카르텔목록
-	PageInfo *page.SimplyPageInfo    `json:"page_info"`  //페이지정보
+type CartListInqReply struct {
+	CartList []CartListForCartListInqReq `json:"cartl_list"` //카르텔목록
+	PageInfo *page.SimplyPageInfo        `json:"page_info"`  //페이지정보
 }
-type CartListForCartInqReq struct {
+type CartListForCartListInqReq struct {
 	CartNm          string `json:"cartl_name"`                //카르텔명
 	CartOpenMmbNm   string `json:"cartl_open_member_name"`    //카르텔개설회원명
 	CartStNm        string `json:"cartl_state_name"`          //카르텔상태명
@@ -51,17 +51,31 @@ type CartDtlsInfoInqReq struct {
 	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
 }
 type CartDtlsInfoInqReply struct {
+	CartDtlsInfo    CartDtlsInfoForCartDtlsInfoInqReq    `json:"cartl_detil_info"`        //카르텔상세정보
+	CartOpenReqInfo CartOpenReqInfoForCartDtlsInfoInqReq `json:"cartl_open_request_info"` //카르텔개설요청정보
+}
+type CartDtlsInfoForCartDtlsInfoInqReq struct {
 	CartNo          string `json:"cartl_number"`              //카르텔번호
 	CartNm          string `json:"cartl_name"`                //카르텔명
 	CartOpenMmbNm   string `json:"cartl_open_member_name"`    //카르텔개설회원명
 	CartStCd        string `json:"cartl_state_code"`          //카르텔상태코드
-	MmbCnt          string `json:"member_count"`              //회원수
+	MmbCnt          int64  `json:"member_count"`              //회원수
 	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
-	CartLvl         string `json:"cartl_level"`               //카르텔레벨
+	CartLvl         int64  `json:"cartl_level"`               //카르텔레벨
 	NtryApvYn       string `json:"entry_approval_fg"`         //가입승인여부
 	CartImgUrl      string `json:"cartl_img_url"`             //카르텔이미지URL
 	Moddt           string `json:"moddate"`                   //수정일
 	Regdt           string `json:"registdate"`                //등록일
+}
+type CartOpenReqInfoForCartDtlsInfoInqReq struct {
+	ReqNo       string `json:"request_number"`      //요청번호
+	Reqdt       string `json:"requestdate"`         //요청일
+	RqsrNm      string `json:"requester_name"`      //요청자명
+	CartNm      string `json:"cartl_name"`          //카르텔명
+	ReqStNm     string `json:"request_state_name"`  //요청상태명
+	CncrnSphrNm string `json:"concern_sphere_name"` //관심분야명
+	NtryApvYn   string `json:"entry_approval_fg"`   //가입승인여부
+	Regdt       string `json:"registdate"`          //등록일
 }
 
 // CartDtlsInfoSaveReq : W-MNG-CART-06-003	카르텔 상세 정보 저장
@@ -79,8 +93,10 @@ type CartDtlsInfoSaveReply struct {
 
 // CartMmbGrdPlcyListInqReq W-MNG-CART-06-004	카르텔 회원 등급 정책 목록 조회
 type CartMmbGrdPlcyListInqReq struct {
-	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
 }
 type CartMmbGrdPlcyListInqReply struct {
 	CartMmbGrdPlcyList []CartMmbGrdPlcyListForCartMmbGrdPlcyListInqReq `json:"cartl_member_grade_policy_list"` //카르텔회원등급정책목록
@@ -104,43 +120,44 @@ type CartMmbGrdPlcyListForCartMmbGrdPlcyListInqReq struct {
 // CartMmbGrdPlcyDtlsInfoInqReq W-MNG-CART-06-005	카르텔 회원 등급 정책 상세 정보 조회
 type CartMmbGrdPlcyDtlsInfoInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`              //관리자번호
+	CartNo       string `json:"cartl_number" binding:"required"`              //카르텔번호
 	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
 }
 type CartMmbGrdPlcyDtlsInfoInqReply struct {
-	MmbGrdNo   string `json:"member_grade_number"`  //회원등급번호
-	MmbGrdNm   string `json:"member_grade_name"`    //회원등급명
-	BrdNo      string `json:"board_number"`         //게시판번호
-	BrdNm      string `json:"board_name"`           //게시판명
-	RegAuthYn  string `json:"reg_authority_fg"`     //등록권한여부
-	InqAuthYn  string `json:"inquiry_authority_fg"` //조회권한여부
-	ChgAuthYn  string `json:"change_authority_fg"`  //수정권한여부
-	DelAuthYn  string `json:"delete_authority_fg"`  //삭제권한여부
-	MvgAuthYn  string `json:"moving_authority_fg"`  //이동권한여부
-	AdmnAuthYn string `json:"admin_authority_fg"`   //관리자권한여부
-	Regdt      string `json:"registdate"`           //등록일
-	Regr       string `json:"regusr"`               //등록자
-	Moddt      string `json:"moddate"`              //수정일
-	Modifr     string `json:"modusr"`               //수정자
+	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
+	CartMmbDvCd  string `json:"cartl_member_div_code"`     //카르텔회원구분코드
+	CartMmbDvNm  string `json:"cartl_member_div_name"`     //카르텔회원구분명
+	UseYn        string `json:"use_fg"`                    //사용여부
+	BaseAuthYn   string `json:"base_authority_fg"`         //기본권한여부
+	AuthSeq      int64  `json:"authority_seqen"`           //권한순서
+	NftHoldQnt   int64  `json:"nft_holding_quantity"`      //NFT보유수량
+	Scor         int64  `json:"score"`                     //점수
+	Regdt        string `json:"registdate"`                //등록일
+	Moddt        string `json:"moddate"`                   //수정일
 }
 
 // CartMmbGrdDtlsInfoSaveReq W-MNG-CART-06-006	카르텔 회원 등급 정책 상세 정보 저장
 type CartMmbGrdDtlsInfoSaveReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`              //관리자번호
+	CartNo       string `json:"cartl_number" binding:"required"`              //카르텔번호
 	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`     //카르텔회원구분코드
 	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
 	UseYn        string `json:"use_fg" binding:"required"`                    //사용여부
 	BaseAuthYn   string `json:"base_authority_fg" binding:"required"`         //기본권한여부
-	AuthSeq      string `json:"authority_seqen" binding:"required"`           //권한순서
-	NftHoldQnt   string `json:"nft_holding_quantity" binding:"required"`      //NFT보유수량
-	Scor         string `json:"score" binding:"required"`                     //점수
+	AuthSeq      int64  `json:"authority_seqen" binding:"required"`           //권한순서
+	NftHoldQnt   int64  `json:"nft_holding_quantity" binding:"required"`      //NFT보유수량
+	Scor         int64  `json:"score" binding:"required"`                     //점수
 }
 type CartMmbGrdDtlsInfoSaveReply struct {
 }
 
 // CartBrdAuthInfoListInqReq W-MNG-CART-06-007	카르텔 게시판 권한 정보 목록 조회
 type CartBrdAuthInfoListInqReq struct {
-	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
 }
 type CartBrdAuthInfoListInqReply struct {
 	CartBrdAuthInfoList []CartBrdAuthInfoListForCartBrdAuthInfoListInqReq `json:"cartl_board_authority_info_list"` //카르텔게시판권한정보목록
@@ -158,9 +175,9 @@ type CartBrdAuthInfoListForCartBrdAuthInfoListInqReq struct {
 	MvgAuthYn  string `json:"moving_authority_fg"`  //이동권한여부
 	AdmnAuthYn string `json:"admin_authority_fg"`   //관리자권한여부
 	Regdt      string `json:"registdate"`           //등록일
-	Regr       string `json:"regusr"`               //등록자
+	RegrNm     string `json:"regusr_name"`          //등록자명
 	Moddt      string `json:"moddate"`              //수정일
-	Modifr     string `json:"modusr"`               //수정자
+	ModifrNm   string `json:"modusr_name"`          //수정자명
 }
 
 // CartBrdAuthDtlsInfoInqReq W-MNG-CART-06-008	카르텔 게시판 권한 상세 정보 조회
@@ -201,8 +218,10 @@ type CartBrdAuthInfoSaveReply struct {
 
 // CartAdminListInqReq W-MNG-CART-06-010	카르텔 운영자 목록 조회
 type CartAdminListInqReq struct {
-	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
-	CartNo string `json:"cartl_number" binding:"required"` //카르텔번호
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	CartNo     string `json:"cartl_number" binding:"required"` //카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
 }
 type CartAdminListInqReply struct {
 	CartAdminList []CartAdminListForCartAdminListInqReq `json:"cartl_admin_list"` //카르텔운영자목록
@@ -247,7 +266,7 @@ type CartAdminDtlsInfoForCartAdminDtlsNAuthInfoInqReq struct {
 	NotiNotcYn     string `json:"notice_note_fg"`                    //공지글알림여부
 	ComentNotcYn   string `json:"comment_note_fg"`                   //댓글알림여부
 	CartAcqsScor   string `json:"cartl_acquisition_score"`           //카르텔취득점수
-	VistTcnt       string `json:"visit_times_count"`                 //방문횟수
+	VistTcnt       int64  `json:"visit_times_count"`                 //방문횟수
 	NrstVistdt     string `json:"nrt_visitdate"`                     //최근방문일
 	MmbGrdAgCalcYn string `json:"member_grade_again_calculation_fg"` //회원등급재계산여부
 }
@@ -260,6 +279,8 @@ type CartAdminAuthInfoForCartAdminDtlsNAuthInfoInqReq struct {
 	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg"`       //카르텔공지사항등록여부
 	CartBrdCreYn      string `json:"cartl_board_creation_fg"`         //카르텔게시판생성여부
 	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg"` //카르텔회원등급관리여부
+	Regdt             string `json:"registdate"`                      //등록일
+	Moddt             string `json:"moddate"`                         //수정일
 }
 
 // CartAdminDtlsInfoSaveReq W-MNG-CART-06-012	카르텔 운영자 상세 정보 저장
