@@ -671,7 +671,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		WltNm:                mmbWlt.WltNm,
 		WltStCd:              mmbWlt.WltStCd,
 		PrvkeyFilePath:       mmbWlt.PrvkeyFilePath,
-		WltAddr:              mmbWlt.WltAddr[2:],
+		WltAddr:              mmbWlt.WltAddr,
 		WltPsw:               mmbWlt.WltPsw,
 		HoldCoinQnt:          mmbWlt.HoldCoinQnt,
 		BizWltRegId:          mmbWlt.BizWltRegId,
