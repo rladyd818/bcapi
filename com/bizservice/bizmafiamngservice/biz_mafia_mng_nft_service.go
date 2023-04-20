@@ -2355,8 +2355,14 @@ func SaleRsvRegMmbListDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg
 // @Return bool, string, string
 func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg) (bool, string, string) {
+	u, err := url.Parse(pSaleRsvMmbExlReg.ExlFileUrlPath)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->url.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
+	}
 
-	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], "temp/salereservation.xlsx")
+	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], u.Path[1:])
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->utility.AwsS3PresingnDownLoadFile")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007)
