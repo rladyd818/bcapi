@@ -420,6 +420,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		wlt_nm,
 		wlt_st_cd,
 		prvkey_file_path,
+		wlt_psw,
 		hold_coin_qnt,
 		biz_wlt_reg_id,
 		wlt_reg_seq,
