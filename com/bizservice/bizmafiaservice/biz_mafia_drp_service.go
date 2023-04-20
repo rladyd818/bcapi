@@ -412,7 +412,25 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
-	dbMmbWltInfo := db.Select("wlt_addr, hold_coin_qnt, wlt_reg_seq, blkchn_dv_cd").Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pMafNftCrdPchReq.CoinTknCd).Take(&wltInfo)
+	dbMmbWltInfo := db.Select(`
+		mmb_reg_id,
+		wlt_addr,
+		blkchn_dv_cd,
+		coin_tkn_cd,
+		wlt_nm,
+		wlt_st_cd,
+		prvkey_file_path,
+		wlt_psw,
+		hold_coin_qnt,
+		biz_wlt_reg_id,
+		wlt_reg_seq,
+		extn_wdrw_proc_st_cd,
+		extn_wdrw_tcnt,
+		extn_wdrw_proc_st_chgday
+	`)
+	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
+	dbMmbWltInfo = dbMmbWltInfo.Where("mmb_reg_id = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, pMafNftCrdPchReq.CoinTknCd)
+	dbMmbWltInfo = dbMmbWltInfo.Take(&wltInfo)
 	if err := dbMmbWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->dbMmbWltInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100002, err.Error())
@@ -432,6 +450,33 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->GetSrvrTime")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001)
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
+	}
+
+	// 구매자 회원 지갑 이력 생성
+	mmbWltHist := dbmlmafiawlt.MmbWltHist{
+		LogCredt:             srvrTime,
+		MmbRegId:             pMmbInfo.MmbRegId,
+		WltRegSeq:            wltInfo.WltRegSeq,
+		BlkchnDvCd:           wltInfo.BlkchnDvCd,
+		CoinTknCd:            wltInfo.CoinTknCd,
+		WltNm:                wltInfo.WltNm,
+		WltStCd:              wltInfo.WltStCd,
+		PrvkeyFilePath:       wltInfo.PrvkeyFilePath,
+		WltAddr:              wltInfo.WltAddr,
+		WltPsw:               wltInfo.WltPsw,
+		HoldCoinQnt:          wltInfo.HoldCoinQnt,
+		BizWltRegId:          wltInfo.BizWltRegId,
+		ExtnWdrwTcnt:         wltInfo.ExtnWdrwTcnt,
+		ExtnWdrwProcStCd:     wltInfo.ExtnWdrwProcStCd,
+		ExtnWdrwProcStChgday: wltInfo.ExtnWdrwProcStChgday,
+		Regdt:                srvrTime,
+		Regr:                 "",
+	}
+
+	if err := db.Create(&mmbWltHist).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
 	}
 
 	var trmsStCd string

@@ -388,6 +388,12 @@ func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList //관리자로그인ID목록
 	)
 
+	if strings.Compare(pRequest.AdmnStCd, "MG00100005") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->adminStCd-->Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800014)
+		return false, bcnmafiamngcommon.ME001800014, bcnmafiamngcommon.ME001800014Msg
+	}
+
 	// 기존 관리자 로그인 ID 조회(수정전 ID제외)
 	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND admn_no != ?`, pRequest.SaveAdmnNo).Scan(&admnLgnIdList).Error
 	if err != nil {
@@ -439,10 +445,27 @@ func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 // @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
 // @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDelReqInfo) (bool, string, string) {
-	var ()
+	var (
+		adminStCd string // 관리자상태코드
+	)
+
+	// 삭제대상 관리자 상태 조회
+	err := db.Select(`admn_st_cd`).Table(`admn_info`).Where(`admn_no = ?`, pRequest.DelAdmnNo).Find(&adminStCd).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
+	}
 
 	// 요청정보 확인
 	if len(pRequest.DelAdmnNo) > 0 {
+
+		if strings.Compare(adminStCd, "MG00100005") == 0 {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->adminStCd-->Check")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800013)
+			return false, bcnmafiamngcommon.ME001800013, bcnmafiamngcommon.ME001800013Msg
+		}
+
 		// 요청상태 업데이트
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.DelAdmnNo)
@@ -452,12 +475,12 @@ func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 			"modifr":     pAdmnInfo.AdmnRegId,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->Delete", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800012, err.Error())
 			return false, bcnmafiamngcommon.ME001800012, bcnmafiamngcommon.ME001800012Msg
 		}
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->RequstCheck")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
 		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
 	}
