@@ -101,7 +101,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 
 	// 법정화폐 할인 정보
 	var dcrate decimal.Decimal
-	dbSaleLegtPriceDcInfo := db.Select("dcrt")
+	dbSaleLegtPriceDcInfo := db.Select("IFNULL(dcrt, 0)")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
@@ -113,7 +113,7 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 	}
 
 	// 법정화폐 가격 정보
-	dbSaleLegtPriceInfo := db.Select("sale_price")
+	dbSaleLegtPriceInfo := db.Select("IFNULL(sale_price, 0)")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbSaleLegtPriceInfo = dbSaleLegtPriceInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpi.legt_dv_cd")
@@ -236,7 +236,7 @@ func MafNftCrdLegtPchInfoInq(db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiad
 
 	// 법정화폐 할인 정보
 	var dcrate decimal.Decimal
-	dbSaleLegtPriceDcInfo := db.Select("dcrt")
+	dbSaleLegtPriceDcInfo := db.Select("IFNULL(dcrt, 0)")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Table("sale_nft_crd snc")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbSaleLegtPriceDcInfo = dbSaleLegtPriceDcInfo.Where("snc.sale_st_cd = 'NF01500004' AND snc.nft_crd_dv_cd = 'NF00100007' AND snc.sale_strdt <= NOW() AND snc.sale_enddt >= NOW() AND snc.sale_legt_dv_cd = slpdi.legt_dv_cd")
@@ -806,7 +806,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 	}
 
 	// 법정화폐 가격, 할인정보 가져옴
-	dbLegtPrice := db.Select("dcrt, sale_price")
+	dbLegtPrice := db.Select("IFNULL(dcrt, 0), sale_price")
 	dbLegtPrice = dbLegtPrice.Table("sale_nft_crd snc")
 	dbLegtPrice = dbLegtPrice.Joins("LEFT OUTER JOIN sale_legt_price_info slpi ON slpi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
 	dbLegtPrice = dbLegtPrice.Joins("LEFT OUTER JOIN sale_legt_price_dc_info slpdi ON slpdi.sale_nft_crd_reg_id = snc.sale_nft_crd_reg_id")
