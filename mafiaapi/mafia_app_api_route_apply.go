@@ -8,10 +8,11 @@ import (
 	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
-	"github.com/gin-contrib/requestid"
 	"io/ioutil"
 	"net/http"
 	"strings"
+
+	"github.com/gin-contrib/requestid"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -251,6 +252,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiStk.POST("stakgrewardwthdwlinfoinquiry", StkRwrdWitdrInfoInqReq)        // STK-06-001 스테이킹 보상 인출 정보 조회
 		rgAppApiStk.POST("stakgrewardwthdwlrequest", StkRwrdWitdrReq)                   // STK-06-002 스테이킹 보상 인출 요청
 		rgAppApiStk.POST("stakgrewardwthdwlparticularsinquiry", StkRwrdWitdrPtclInqReq) // STK-06-003 스테이킹 보상 인출 내역 조회
+		rgAppApiStk.POST("cartnftstkreq", CartNftStkReq)                                // STK-07-001 카르텔 NFT 스테이킹 요청
+		rgAppApiStk.POST("cartnftstkrls", CartNftStkRlsReq)                             // STK-07-002 카르텔 NFT 스테이킹 해제
+		rgAppApiStk.POST("cartnftstkmaininfoinq", CartNftStkMainInfoInqReq)             // STK-07-003 카르텔 NFT 스테이킹 메인 정보 조회
 	}
 
 	// 카르텔
