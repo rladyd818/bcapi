@@ -357,7 +357,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 					nrst_condt
 		FROM admn_info
 		WHERE admn_reg_id = ?
-		AND admn_st_cd = 'MG00100003') ai`, pTokenAdmnRegID)
+		AND admn_st_cd in('MG00100002', 'MG00100003')) ai`, pTokenAdmnRegID)
 	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
 	dAdmnInfo = dAdmnInfo.Where("ai.admn_no = ?", pAdmnNo)
 
