@@ -8,7 +8,7 @@ import (
 	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strings"
 
@@ -546,8 +546,8 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 			type D struct {
 				MemberNumber string `json:"member_number"`
@@ -635,8 +635,8 @@ func FileValidator() gin.HandlerFunc {
 			}
 
 			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
 

@@ -3,7 +3,7 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"strings"
 
 	"github.com/gin-contrib/requestid"
@@ -404,8 +404,8 @@ func Validator() gin.HandlerFunc {
 		}
 
 		// c.Request.Body 복사
-		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+		ByteBody, _ := io.ReadAll(c.Request.Body)
+		c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 		type D struct {
 			AdmnNo string `json:"admin_number"`

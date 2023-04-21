@@ -4,7 +4,6 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 
@@ -16,7 +15,7 @@ var isLoadedConfig bool
 
 func LoadConfig(config *bmlcommon.APIConfig) {
 	yamlFilePath, _ := filepath.Abs("./config.yml")
-	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+	yamlFile, err := os.ReadFile(yamlFilePath)
 	if err != nil {
 		fmt.Println(err)
 		panic(err)

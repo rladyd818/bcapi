@@ -6,7 +6,7 @@ import (
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"encoding/json"
 	"errors"
-	"io/ioutil"
+	"io"
 	"math/big"
 	"net/http"
 	"strconv"
@@ -89,7 +89,7 @@ func GetPrice(coinType string) (dbmlcommon.CoinInfoData, error) {
 		PrintLog(nil, bcncommon.SystemLogInfo, "GetPrice->Get", err)
 		return dbmlcommon.CoinInfoData{}, err
 	}
-	respBody, err := ioutil.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogInfo, "GetPrice->Create", err)
 		return dbmlcommon.CoinInfoData{}, err

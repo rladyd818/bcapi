@@ -109,7 +109,7 @@ func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) 
 //	//var useConfig bmlcommon.SysUseConfig
 //	var config bmlcommon.APIConfig
 //	yamlFilePath, _ := filepath.Abs("./config.yml")
-//	yamlFile, err := ioutil.ReadFile(yamlFilePath)
+//	yamlFile, err := os.ReadFile(yamlFilePath)
 //	if err != nil {
 //		fmt.Println(err)
 //		panic(err)
