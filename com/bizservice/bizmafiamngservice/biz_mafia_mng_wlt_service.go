@@ -11,7 +11,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"math/big"
 	"math/rand"
 	"net/http"
@@ -1699,7 +1699,7 @@ func transferEthReap(pAdmnInfo bmlmafiamnglgn.AdmnInfo, rcvCoinQnt decimal.Decim
 	defer resp.Body.Close()
 
 	// 결과 출력
-	keyData, err := ioutil.ReadAll(resp.Body)
+	keyData, err := io.ReadAll(resp.Body)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "transferEthReap-->ReadAll KeyData", string(keyData))
 
 	if err != nil {
