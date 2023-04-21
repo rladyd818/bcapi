@@ -1261,6 +1261,7 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 		mw.extn_wdrw_tcnt,
 		mw.extn_wdrw_proc_st_chgday
 	`)
+	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Where("mmb_no = ? AND mi.pin_no = ? AND coin_tkn_cd = ?", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwTknWlt)
@@ -1415,7 +1416,7 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 		// 실제 수수료 예측
 		trsnTrmsCommInq := bmlmafiacommon.TrsnTrmsCommInq{
 			BlkchnDvCd: wdrwTknWlt.BlkchnDvCd,
-			CoinTknCd:  wdrwTknWlt.CoinTknCd,
+			CoinTknCd:  pWltWdrwReq.CoinTknCd,
 			RcvWltAddr: pWltWdrwReq.RcvWltAddr[2:],
 		}
 		ok, errCd, errMsg, trmsCommRet := TrsnTrmsCommInqReq(db, &trsnTrmsCommInq, pMmbInfo, client, nil)
@@ -1892,7 +1893,7 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		// 실제 수수료 예측
 		trsnTrmsCommInq := bmlmafiacommon.TrsnTrmsCommInq{
 			BlkchnDvCd: wdrwTknWlt.BlkchnDvCd,
-			CoinTknCd:  wdrwTknWlt.CoinTknCd,
+			CoinTknCd:  pWltWdrwReq.CoinTknCd,
 			RcvWltAddr: pWltWdrwReq.RcvWltAddr[2:],
 		}
 		ok, errCd, errMsg, trmsCommRet := TrsnTrmsCommInqReq(db, &trsnTrmsCommInq, pMmbInfo, nil, client)
