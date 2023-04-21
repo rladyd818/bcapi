@@ -2144,21 +2144,6 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		err      error
 	)
 
-	// 블록체인구분코드 유효성 검사
-	if strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnKlaytn) != 0 &&
-		strings.Compare(pRequest.BlkchnDvCd, bcnmafiamngmem.BlkchnEthereum) != 0 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntWltDtlsInfoInq --> BlkchnDvCd", bcnmafiamngcommon.ME000301037, bcnmafiamngcommon.ME000301037Caus, bcnmafiamngcommon.ME000301037Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
-	// 코인토큰코드 유효성 검사
-	if strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknEth) != 0 &&
-		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn) != 0 &&
-		strings.Compare(pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi) != 0 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntWltDtlsInfoInq --> CoinTknCd", bcnmafiamngcommon.ME000301038, bcnmafiamngcommon.ME000301038Caus, bcnmafiamngcommon.ME000301038Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	crdValid = db.Select(`mw.blkchn_dv_cd
 								, ccidv.com_cd_nm 						BlkchnDvNm
 								, mw.coin_tkn_cd
