@@ -2557,7 +2557,8 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = srmfu.sale_rsv_mmb_file_reg_st_cd) as reg_st_nm,
 		mi.nick as mmb_nm,
 		mi.cphone_no,
-		mi.eml
+		mi.eml,
+		srmfu.reg_seq
 	`)
 	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Table("sale_rsv_mmb_file_upld srmfu")
 	dbSaleRsvUpFileInfo = dbSaleRsvUpFileInfo.Joins("LEFT OUTER JOIN mmb_info mi ON srmfu.mmb_reg_id = mi.mmb_reg_id")
@@ -2620,8 +2621,14 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	}
 
 	var mmbNos []string
+	var regSeqs []int64
 	for _, saleRsvMmbInfo := range pSaleRsvUpldRegMmbListDel.SaleRsvUpldRegMmbList {
-		mmbNos = append(mmbNos, saleRsvMmbInfo.MmbNo)
+		if strings.Compare(saleRsvMmbInfo.MmbNo, "") != 0 {
+			mmbNos = append(mmbNos, saleRsvMmbInfo.MmbNo)
+			continue
+		}
+
+		regSeqs = append(regSeqs, saleRsvMmbInfo.RegSeq)
 	}
 
 	var mmbRegIds []string
@@ -2635,10 +2642,24 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 		return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
 	}
 
-	if err := db.Where("sale_nft_crd_reg_id = ? AND mmb_reg_id IN ?", saleNftCrdRegId, mmbRegIds).Delete(dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600013, err.Error())
-		return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
+	// 미가입 회원 삭제
+	if len(regSeqs) > 0 {
+		dbRsvMmbFileUpDelete := db.Where("sale_nft_crd_reg_id = ?", saleNftCrdRegId)
+		dbRsvMmbFileUpDelete = dbRsvMmbFileUpDelete.Where("reg_seq IN ?", regSeqs)
+		if err := dbRsvMmbFileUpDelete.Delete(dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600013, err.Error())
+			return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
+		}
+	}
+
+	// 미가입이 아닌 회원 삭제
+	if len(mmbRegIds) > 0 {
+		if err := db.Where("sale_nft_crd_reg_id = ? AND mmb_reg_id IN ?", saleNftCrdRegId, mmbRegIds).Delete(dbmlmafianft.SaleRsvMmbFileUpld{}).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvUpldRegMmbListDelReqJob-->dbSaleNftInfo.Take")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600013, err.Error())
+			return false, bcnmafiamngcommon.ME001600013, bcnmafiamngcommon.ME001600013Msg
+		}
 	}
 
 	return true, "", ""
