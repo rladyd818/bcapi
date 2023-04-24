@@ -318,7 +318,7 @@ loop:
 		select {
 		case <-timer.C:
 			newDelay, err := w.timerLauncher()
-			if err != nil {
+			if err != nil && err != io.EOF {
 				logef("Work(%p,%s) - TimerFunc got failed (%s)", w, w.tag, err)
 			}
 
