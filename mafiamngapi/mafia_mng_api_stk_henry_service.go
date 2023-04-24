@@ -517,6 +517,56 @@ func stkRwrdPlcyDel(c *gin.Context) {
 	}
 }
 
+// smctrtCdListInq : W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func smctrtCdListInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.SmctrtCdListInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// 로그인 처리
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.SmctrtCdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.SmctrtCdListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // cartStkPlcyListInq : W-MNG-STK-03-001	카르텔 스테이킹 정책 목록 조회
 // @Summary
 // @Description
@@ -993,6 +1043,106 @@ func cartStkRwrdPlcyDel(c *gin.Context) {
 
 		// 로그인 처리
 		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartStkRwrdPlcyDel(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.CartStkRwrdPlcyDelReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// cartSmctrtCdListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func cartSmctrtCdListInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.CartSmctrtCdListInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// 로그인 처리
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartSmctrtCdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.CartSmctrtCdListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// cartNftKindListInq : W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func cartNftKindListInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.CartNftKindListInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// 로그인 처리
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartNftKindListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.CartNftKindListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
