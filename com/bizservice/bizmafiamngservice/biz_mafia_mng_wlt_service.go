@@ -330,73 +330,83 @@ func MmbWltInfoSaveReqJob(db *gorm.DB, pMmbWltInfoSave *bmlmafiamngwlt.MmbWltInf
 func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWltTrscListInq *bmlmafiamngwlt.MmbWltTrscListInq) (bool, string, string, bmlmafiamngwlt.MmbWltTrscListInqReply) {
 	var ret bmlmafiamngwlt.MmbWltTrscListInqReply
 
-	dbWltTrscInfo := db.Distinct(`
+	// FROM절 서브쿼리
+	dbWltTrscInfoSubQuery := db.Select(`
 		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.coin_tkn_cd) as coin_tkn_dv_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
-		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_nm,
-		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_nm,
-		CASE mwti.coin_tkn_cd
-			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
-			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
-			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
-			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
-		END as trsc_coin_qnt,
-		CASE mwti.coin_tkn_cd
-			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
-			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
-			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
-			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
-		END as trsc_comm_coin_qnt,
+		cc1.com_cd_nm as coin_tkn_dv_nm,
+		cc2.com_cd_nm as trms_dv_nm,
+		cc3.com_cd_nm as trsc_st_nm,
+		mi2.nick as wdrw_nm,
+		mi3.nick as rcv_nm,
+		CONCAT(mwti.trms_coin, ' ', cc1.com_cd_nm) as trsc_coin_qnt,
+		CONCAT(mwti.plfrm_trms_comm, ' ', cc1.com_cd_nm) as trsc_comm_coin_qnt,
 		mwti.trsn_id,
-		CASE
-			WHEN mwti.trsn_id != "" THEN CONCAT("https://scope.klaytn.com/tx/", mwti.trsn_id)
-			ELSE ""
+		CASE 
+			WHEN length(mwti.trsn_id) > 0 
+			THEN CONCAT(cc1.refn_value_2, mwti.trsn_id) 
+			ELSE '' 
 		END as trsn_lnk_url
 	`)
-
-	// 지갑 거래 검색 구분 코드
-	switch pMmbWltTrscListInq.WltTrscSrchDvCd {
-	case "WL00400001":
-		// 출금자명으로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.wdrw_mmb_reg_id")
-	case "WL00400002":
-		// 입금자명으로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.rcv_mmb_reg_id")
-	default:
-		// 구분 코드가 없거나 유효하지 않은 코드일 때는 입금, 출금 모두로 검색
-		dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mwti.wdrw_mmb_reg_id or mi.mmb_reg_id = mwti.rcv_mmb_reg_id")
-	}
-
-	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.wlt_addr = mwti.wdrw_wlt_addr")
-	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Table("mmb_wlt_trsc_info mwti")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN (SELECT wlt_addr FROM mmb_wlt WHERE blkchn_dv_cd = ? AND coin_tkn_cd = ?) mw1 ON mw1.wlt_addr = mwti.wdrw_wlt_addr", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN (SELECT wlt_addr FROM mmb_wlt WHERE blkchn_dv_cd = ? AND coin_tkn_cd = ?) mw2 ON mw2.wlt_addr = mwti.rcv_wlt_addr", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_2 FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = mwti.coin_tkn_cd")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL002' AND use_yn = 'Y') cc2 ON cc2.com_cd = mwti.trms_dv_cd")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND use_yn = 'Y') cc3 ON cc3.com_cd = mwti.trms_st_cd")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN mmb_info mi2 ON mwti.wdrw_mmb_reg_id = mi2.mmb_reg_id")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN mmb_info mi3 ON mwti.rcv_mmb_reg_id = mi3.mmb_reg_id")
 
 	// 지갑 거래 검색 검색어
 	if strings.Compare(pMmbWltTrscListInq.Srchw, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("mi.nick LIKE ?", "%"+pMmbWltTrscListInq.Srchw+"%")
+		// 지갑 거래 검색 구분 코드
+		switch pMmbWltTrscListInq.WltTrscSrchDvCd {
+		case "WL00400001":
+			// 출금자명으로 검색
+			dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mi2.nick LIKE ?", "%"+pMmbWltTrscListInq.Srchw+"%")
+		case "WL00400002":
+			// 입금자명으로 검색
+			dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mi3.nick LIKE ?", "%"+pMmbWltTrscListInq.Srchw+"%")
+		default:
+			// 구분 코드가 없거나 유효하지 않은 코드일 때는 입금, 출금 모두로 검색
+			dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mi2.nick LIKE ? OR mi3.nick LIKE ?", "%"+pMmbWltTrscListInq.Srchw+"%", "%"+pMmbWltTrscListInq.Srchw+"%")
+		}
 	}
 
 	// 내외부 구분 코드 확인
 	if strings.Compare(pMmbWltTrscListInq.TrmsDvSrchInoutDvCd, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("inout_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchInoutDvCd)
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("inout_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchInoutDvCd)
 	}
 
 	// 전송 구분 코드
 	if strings.Compare(pMmbWltTrscListInq.TrmsDvSrchTrmsDvCd, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("trms_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchTrmsDvCd)
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trms_dv_cd = ?", pMmbWltTrscListInq.TrmsDvSrchTrmsDvCd)
 	}
 
 	// 전송 상태 코드
 	if strings.Compare(pMmbWltTrscListInq.TrmsStCd, "") != 0 {
-		dbWltTrscInfo = dbWltTrscInfo.Where("trms_st_cd = ?", pMmbWltTrscListInq.TrmsStCd)
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trms_st_cd = ?", pMmbWltTrscListInq.TrmsStCd)
 	}
 
 	// 전송 시작일과 종료일
-	dbWltTrscInfo = dbWltTrscInfo.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) OR trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
-	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND wlt_addr = ?", pMmbWltTrscListInq.MmbNo, pMmbWltTrscListInq.WltAddr)
-	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.blkchn_dv_cd = ? AND mwti.coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
-	dbWltTrscInfo = dbWltTrscInfo.Order("trmsdt DESC")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY) OR trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mw1.wlt_addr = ? OR mw2.wlt_addr = ?", pMmbWltTrscListInq.WltAddr, pMmbWltTrscListInq.WltAddr)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbWltTrscListInq.BlkchnDvCd, pMmbWltTrscListInq.CoinTknCd)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Order("trmsdt, trms_reqdt DESC")
+
+	// 메인 쿼리
+	dbWltTrscInfo := db.Select(`
+		trmsdt,
+		coin_tkn_dv_nm,
+		trms_dv_nm,
+		trsc_st_nm,
+		wdrw_nm,
+		rcv_nm,
+		trsc_coin_qnt,
+		trsc_comm_coin_qnt,
+		trsn_id,
+		trsn_lnk_url
+	`)
+	dbWltTrscInfo = dbWltTrscInfo.Table("(?) as s", dbWltTrscInfoSubQuery)
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbWltTrscInfo, pMmbWltTrscListInq.PageNo, pMmbWltTrscListInq.Pagerecnum, &ret.MmbWltTrscList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltTrscListInqReqInfo-->SimplyPagination", err.Error())
