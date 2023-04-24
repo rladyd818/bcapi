@@ -913,7 +913,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
 		}
 
-		mmbWlt := dbmlmafiawlt.MmbWlt{
+		updateMmbWlt := dbmlmafiawlt.MmbWlt{
 			ExtnWdrwTcnt: updateTcnt,
 			Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
 			Modifr:       sql.NullString{String: pAdmnInfo.AdmnNm, Valid: true},
@@ -927,7 +927,7 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 		dbWltUpdates := db.Table("mmb_wlt")
 		dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbWlt.MmbRegId, trscInfo.BlkchnDvCd, trscInfo.CoinTknCd)
-		dbWltUpdates = dbWltUpdates.Updates(mmbWlt)
+		dbWltUpdates = dbWltUpdates.Updates(updateMmbWlt)
 		if err := dbWltUpdates.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->dbWltUpdates.Updates", "mmbWlt: ", mmbWlt)
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
