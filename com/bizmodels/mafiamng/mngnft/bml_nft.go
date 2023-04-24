@@ -501,6 +501,7 @@ type SaleRsvMmb struct {
 	MmbNm    string `json:"member_name"`    // 회원명
 	CphoneNo string `json:"mphone_number"`  // 휴대폰번호
 	Eml      string `json:"email"`          // 이메일
+	RegSeq   int64  `json:"reg_seq"`        // 등록SEQ
 }
 
 // 판매예약업로드회원목록조회 회신
@@ -560,7 +561,8 @@ type SaleRsvRegMmbListDel struct {
 }
 
 type SaleRsvUpldRegMmb struct {
-	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	RegSeq int64  `json:"reg_seq" binding:"omitempty"`      //등록SEQ
 }
 
 // 판매예약업로드등록회원목록삭제 요청

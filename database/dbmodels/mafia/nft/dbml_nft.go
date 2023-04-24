@@ -575,3 +575,57 @@ func (StkRwrdPlcy) TableName() string {
 // func (MmbNftStkRwrd) TableName() string {
 // 	return "mmb_nft_stk_rwrd"
 // }
+
+// UninCrdImgJobStat : 유니온카드이미지작업현황
+type UninCrdImgJobStat struct {
+	NftCrdGrdCd string    `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"` //NFT카드등급코드
+	JobTotQnt   int64     `json:"job_tot_quantity" gorm:"column:job_tot_qnt"`                    //작업총수량
+	JobCurQnt   int64     `json:"job_current_quantity" gorm:"column:job_cur_qnt"`                //작업현재수량
+	Moddt       time.Time `json:"moddate" gorm:"column:moddt"`                                   //수정일
+}
+
+// TableName : unin_crd_img_job_stat
+func (UninCrdImgJobStat) TableName() string {
+	return "unin_crd_img_job_stat"
+}
+
+// UninCrdImgCtgr : 유니온카드이미지카테고리
+type UninCrdImgCtgr struct {
+	NftCrdGrdCd string `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"` //NFT카드등급코드
+	CtgrNm      string `json:"catgy_name" gorm:"primary_key; column:ctgr_nm"`                 //카테고리명
+	LyrNo       int64  `json:"layer_number" gorm:"column:lyr_no"`                             //레이어번호
+}
+
+// TableName : unin_crd_img_ctgr
+func (UninCrdImgCtgr) TableName() string {
+	return "unin_crd_img_ctgr"
+}
+
+// UninCrdImgFile : 유니온카드이미지파일
+type UninCrdImgFile struct {
+	NftCrdGrdCd string `json:"nft_card_grade_code" gorm:"primary_key; column:nft_crd_grd_cd"` //NFT카드등급코드
+	CtgrNm      string `json:"catgy_name" gorm:"primary_key; column:ctgr_nm"`                 //카테고리명
+	FileNm      string `json:"file_name" gorm:"primary_key; column:file_nm"`                  //파일명
+	FilePath    string `json:"file_path" gorm:"column:file_path"`                             //파일경로
+}
+
+// TableName : unin_crd_img_file
+func (UninCrdImgFile) TableName() string {
+	return "unin_crd_img_file"
+}
+
+// UninCrdJobNftInfo : 유니온카드작업NFT정보
+type UninCrdJobNftInfo struct {
+	NftCrdRegId   string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
+	ChgBefImgPath string    `json:"chg_before_img_path" gorm:"column:chg_bef_img_path"`        //변경전이미지경로
+	ChgAfImgPath  string    `json:"chg_after_img_path" gorm:"column:chg_af_img_path"`          //변경후이미지경로
+	ImgHash       string    `json:"img_hsh" gorm:"column:img_hash"`                            //이미지해시
+	RflcYn        string    `json:"reflection_fg" gorm:"column:rflc_yn"`                       //반영여부
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                            //등록일
+	Moddt         time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
+}
+
+// TableName : unin_crd_job_nft_info
+func (UninCrdJobNftInfo) TableName() string {
+	return "unin_crd_job_nft_info"
+}
