@@ -3,7 +3,7 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"strings"
 
 	"github.com/gin-contrib/requestid"
@@ -287,6 +287,30 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/unincrdstkrwrdwitdrlistinq", UninCrdStkRwrdWitdrListInqReq) // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
 		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
 		rgMngApiStk.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq)               // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+
+		// 스테이킹 정책 관리
+		rgMngApiStk.POST("/stakgpolicylistinquiry", stkPlcyListInq)                    // W-MNG-STK-02-001	스테이킹 정책 목록 조회
+		rgMngApiStk.POST("/stakgpolicydetilinfoinquiry", stkPlcyDtlsInfoInq)           // W-MNG-STK-02-002	스테이킹 정책 상세 정보 조회
+		rgMngApiStk.POST("/stakgpolicyreg", stkPlcyReg)                                // W-MNG-STK-02-003	스테이킹 정책 등록
+		rgMngApiStk.POST("/stakgpolicyinfosave", stkPlcyInfoSave)                      // W-MNG-STK-02-004	스테이킹 정책 정보 저장
+		rgMngApiStk.POST("/stakgpolicyinfodelete", stkPlcyInfoDel)                     // W-MNG-STK-02-005	스테이킹 정책 삭제
+		rgMngApiStk.POST("/stakgrewardpolicylistinquiry", stkRwrdPlcyListInq)          // W-MNG-STK-02-006	스테이킹 보상 정책 목록 조회
+		rgMngApiStk.POST("/stakgrewardpolicydetilinfoinquiry", stkRwrdPlcyDtlsInfoInq) // W-MNG-STK-02-007	스테이킹 보상 정책 상세 정보 조회
+		rgMngApiStk.POST("/stakgrewardpolicyreg", stkRwrdPlcyReg)                      // W-MNG-STK-02-008	스테이킹 보상 정책 등록
+		rgMngApiStk.POST("/stakgrewardpolicysave", stkRwrdPlcySave)                    // W-MNG-STK-02-009	스테이킹 보상 정책 저장
+		rgMngApiStk.POST("/stakgrewardpolicydelete", stkRwrdPlcyDel)                   // W-MNG-STK-02-010	스테이킹 보상 정책 삭제
+
+		// 카르텔 스테이킹 정책 관리
+		rgMngApiStk.POST("/cartlstakgpolicylistinquiry", cartStkPlcyListInq)                    // W-MNG-STK-03-001	카르텔 스테이킹 정책 목록 조회
+		rgMngApiStk.POST("/cartlstakgpolicydetilinfoinquiry", cartStkPlcyDtlsInfoInq)           // W-MNG-STK-03-002	카르텔 스테이킹 정책 상세 정보 조회
+		rgMngApiStk.POST("/cartlstakgpolicyreg", cartStkPlcyReg)                                // W-MNG-STK-03-003	카르텔 스테이킹 정책 등록
+		rgMngApiStk.POST("/cartlstakgpolicyinfosave", cartStkPlcyInfoSave)                      // W-MNG-STK-03-004	카르텔 스테이킹 정책 정보 저장
+		rgMngApiStk.POST("/cartlstakgpolicyinfodelete", cartStkPlcyInfoDel)                     // W-MNG-STK-03-005	카르텔 스테이킹 정책 삭제
+		rgMngApiStk.POST("/cartlstakgrewardpolicylistinquiry", cartStkRwrdPlcyListInq)          // W-MNG-STK-03-006	카르텔 스테이킹 보상 정책 목록 조회
+		rgMngApiStk.POST("/cartlstakgrewardpolicydetilinfoinquiry", cartStkRwrdPlcyDtlsInfoInq) // W-MNG-STK-03-007	카르텔 스테이킹 보상 정책 상세 정보 조회
+		rgMngApiStk.POST("/cartlstakgrewardpolicyreg", cartStkRwrdPlcyReg)                      // W-MNG-STK-03-008	카르텔 스테이킹 보상 정책 등록
+		rgMngApiStk.POST("/cartlstakgrewardpolicydelete", cartStkRwrdPlcySave)                  // W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
+		rgMngApiStk.POST("/cartlsmartcontractlistinquiry", cartStkRwrdPlcyDel)                  // W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
 	}
 
 	// 관리자 등록 관리
@@ -333,7 +357,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 					nrst_condt
 		FROM admn_info
 		WHERE admn_reg_id = ?
-		AND admn_st_cd = 'MG00100003') ai`, pTokenAdmnRegID)
+		AND admn_st_cd in('MG00100002', 'MG00100003')) ai`, pTokenAdmnRegID)
 	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
 	dAdmnInfo = dAdmnInfo.Where("ai.admn_no = ?", pAdmnNo)
 
@@ -380,8 +404,8 @@ func Validator() gin.HandlerFunc {
 		}
 
 		// c.Request.Body 복사
-		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+		ByteBody, _ := io.ReadAll(c.Request.Body)
+		c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 		type D struct {
 			AdmnNo string `json:"admin_number"`

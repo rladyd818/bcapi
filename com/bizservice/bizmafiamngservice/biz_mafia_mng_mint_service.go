@@ -27,7 +27,6 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"image/png"
-	"io/ioutil"
 	"math"
 	"math/big"
 	"os"
@@ -168,7 +167,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				nft1155JsonFileNm = strconv.Itoa(int(newNftCrd.NftTknId)) + ".json"
 				nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/unioncardjson/" + nft1155JsonFileNm
 
-				err = ioutil.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+				err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
@@ -331,7 +330,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				mafCrdMingCtgrInfo.ImgPath = "./tempfile/mafiaimages/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + mafCrdMingCtgrInfo.ImgPath
 				mafCrdMingCtgrInfo.JsonPath = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + mafCrdMingCtgrInfo.JsonPath
 
-				curImgFile, fileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.ImgPath)
+				curImgFile, fileErr := os.ReadFile(mafCrdMingCtgrInfo.ImgPath)
 				if fileErr != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->ReadFile", fileErr.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -357,7 +356,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 				cartNftImgHash = imgHash
 
 				// 카드 설명 추출
-				jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.JsonPath)
+				jsonFile, jsonFileErr := os.ReadFile(mafCrdMingCtgrInfo.JsonPath)
 				if jsonFileErr != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -437,7 +436,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->uploadOutput", uploadOutput)
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing->curImgFileUrl", curImgFileUrl)
 
-					jsonFile, jsonFileErr := ioutil.ReadFile(mafCrdMingCtgrInfo.JsonPath)
+					jsonFile, jsonFileErr := os.ReadFile(mafCrdMingCtgrInfo.JsonPath)
 					if jsonFileErr != nil {
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -451,7 +450,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					jsonFileTmp, _ := json.Marshal(jsonFileinfo)
 
 					var uploadJsonURL string = "./tempfile/mafiajsons/" + mafCrdMingCtgrInfo.CartNftCtgrRegId + "/" + curImgJsonFileNm
-					fileWriteErr := ioutil.WriteFile(uploadJsonURL, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
+					fileWriteErr := os.WriteFile(uploadJsonURL, jsonFileTmp, os.FileMode(0644)) // articles.json 파일에 JSON 문서 저장
 					if fileWriteErr != nil {
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->json ReadFile", jsonFileErr.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -688,7 +687,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				err = ioutil.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+				err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
@@ -1178,7 +1177,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	}
 
 	// 병합 이미지 Hash 생성
-	curImgFile, fileErr := ioutil.ReadFile(curImgFileNmCreTmp)
+	curImgFile, fileErr := os.ReadFile(curImgFileNmCreTmp)
 	if fileErr != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->ReadFile", fileErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
@@ -1213,7 +1212,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 func MafCrdMingCheck() {
 	for i := 2791; i <= 5179; i++ {
 		var localJson string = "./tempfile/mafiajsons/CH20230130325971jYuv/" + strconv.Itoa(i) + ".json"
-		curJsonFile, fileErr := ioutil.ReadFile(localJson)
+		curJsonFile, fileErr := os.ReadFile(localJson)
 		if fileErr != nil {
 			utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMingCheck-->localJson:", localJson)
 		}

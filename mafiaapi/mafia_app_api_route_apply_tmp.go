@@ -4,7 +4,7 @@ package mafiaapi
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -64,8 +64,8 @@ func FakeValidator() gin.HandlerFunc {
 			//}
 
 			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 			type D struct {
 				MemberNumber string `json:"member_number"`

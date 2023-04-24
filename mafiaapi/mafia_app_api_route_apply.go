@@ -8,10 +8,11 @@ import (
 	"bcapi/lib/utility"
 	"bytes"
 	"encoding/json"
-	"github.com/gin-contrib/requestid"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"strings"
+
+	"github.com/gin-contrib/requestid"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -251,6 +252,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiStk.POST("stakgrewardwthdwlinfoinquiry", StkRwrdWitdrInfoInqReq)        // STK-06-001 스테이킹 보상 인출 정보 조회
 		rgAppApiStk.POST("stakgrewardwthdwlrequest", StkRwrdWitdrReq)                   // STK-06-002 스테이킹 보상 인출 요청
 		rgAppApiStk.POST("stakgrewardwthdwlparticularsinquiry", StkRwrdWitdrPtclInqReq) // STK-06-003 스테이킹 보상 인출 내역 조회
+		rgAppApiStk.POST("cartnftstkreq", CartNftStkReq)                                // STK-07-001 카르텔 NFT 스테이킹 요청
+		rgAppApiStk.POST("cartnftstkrls", CartNftStkRlsReq)                             // STK-07-002 카르텔 NFT 스테이킹 해제
+		rgAppApiStk.POST("cartnftstkmaininfoinq", CartNftStkMainInfoInqReq)             // STK-07-003 카르텔 NFT 스테이킹 메인 정보 조회
 	}
 
 	// 카르텔
@@ -542,8 +546,8 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 			type D struct {
 				MemberNumber string `json:"member_number"`
@@ -631,8 +635,8 @@ func FileValidator() gin.HandlerFunc {
 			}
 
 			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
 

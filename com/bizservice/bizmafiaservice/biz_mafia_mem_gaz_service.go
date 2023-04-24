@@ -599,10 +599,10 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 
 	subQuery := db.Select("mmb_reg_id, mmb_no, nick, st_msg").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
 	dbNblkMmbList := db.Scopes(utility.MblePaginate(int(pBlkMmbListReq.PageNo), int(pBlkMmbListReq.Pagerecnum), "mb.blkfrddt ASC"))
-	dbNblkMmbList = dbNblkMmbList.Select("cc1.mmb_no, cc1.nick, cc1.st_msg, mpi.file_logic_path as img_logic_path")
-	dbNblkMmbList = dbNblkMmbList.Table("(?) as cc1", subQuery)
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_prof_img mpi ON mbi.mmb_reg_id = cc1.mmb_reg_id AND nci.img_resol_cd = 'CM00300001'")
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = cc1.mmb_reg_id AND mb.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbNblkMmbList = dbNblkMmbList.Select("mi.mmb_no, mi.nick, mi.st_msg, mpi.file_logic_path as img_logic_path")
+	dbNblkMmbList = dbNblkMmbList.Table("(?) as mi", subQuery)
+	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
+	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = mi.mmb_reg_id AND mb.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pBlkMmbListReq.MmbNo)
 	if err := dbNblkMmbList.Scan(&blkMmbListReply.BlkMmbList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BlkMmbListInq-->blkMmbList MmbNo : ", pBlkMmbListReq.MmbNo, err.Error())

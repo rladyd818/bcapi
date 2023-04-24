@@ -19,7 +19,6 @@ import (
 	"github.com/gochain/gochain/v3/common/hexutil"
 	"google.golang.org/appengine"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -291,12 +290,12 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		}
 
 		// read response body
-		responseBytes, err = ioutil.ReadAll(response.Body)
+		responseBytes, err = io.ReadAll(response.Body)
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body) response.Body : ", response.Body)
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body) response.Body : ", response.Body)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", err)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> io.ReadAll(response.Body) response.Body : ", response.Body)
+			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> io.ReadAll(response.Body) response.Body : ", response.Body)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr() --> io.ReadAll(response.Body)", err)
+			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> io.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
 		}
 		utility.SprintfLog(bcncommon.SystemLogDebug, "googleUser responseBytes", responseBytes)
 
@@ -374,9 +373,9 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		}
 
 		// read response body
-		responseBytes, err = ioutil.ReadAll(response.Body)
+		responseBytes, err = io.ReadAll(response.Body)
 		if err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> ioutil.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
+			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> io.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
 		}
 
 		// decode kakao user to response body
@@ -1677,7 +1676,7 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 		return enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> client.Do(request) res.StatusCode", bcnmafiacommon.E000400067, bcnmafiacommon.E000400067Caus, bcnmafiacommon.E000400067Msg, errors.New(strconv.Itoa(res.StatusCode)))
 	}
 
-	body, err = ioutil.ReadAll(res.Body)
+	body, err = io.ReadAll(res.Body)
 
 	// !!!!!!!!!! 응답의 메시지가 성공여부의 경우에 따라 데이터 타입이 다르게 들어오는 문제가 있어서 성공했을 경우는 구조체에 매핑이 되지 않아 결과메시지는 알 수 없음
 	// {"success":true,"code":"0000","messages":{"success":true,"message":""}}

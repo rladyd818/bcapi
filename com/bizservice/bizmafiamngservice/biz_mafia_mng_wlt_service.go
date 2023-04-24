@@ -1146,13 +1146,6 @@ func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt
 		return false, bcnmafiamngcommon.ME000500007, bcnmafiamngcommon.ME000500007Msg
 	}
 
-	// 이미 취소가 한 번 진행된 건
-	if strings.Compare(trscInfo.TrmsStCd, "WL00300005") == 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlWdrwCanReqJob-->trscInfo.TrmsCancldt.Valid", trscInfo.TrmsCancldt.Valid)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500011)
-		return false, bcnmafiamngcommon.ME000500011, bcnmafiamngcommon.ME000500011Msg
-	}
-
 	// 트랜잭션 생성
 	tx := db.Begin()
 	defer func() {
@@ -1182,8 +1175,7 @@ func MmbWltDptwdlWdrwCanReqJob(db *gorm.DB, pMmbWltDptwdlWdrwCan *bmlmafiamngwlt
 	}
 
 	wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
-		TrmsStCd:    "WL00300005",
-		TrmsCancldt: sql.NullTime{Time: srvrTime, Valid: true},
+		TrmsStCd: "WL00300005",
 	}
 
 	// 회원 지갑 거래 정보 업데이트

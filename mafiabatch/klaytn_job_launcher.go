@@ -23,9 +23,9 @@ import (
 	"time"
 )
 
-const klaytnJobLauncherPeriod = 1 * time.Second
-const klaytnJobLauncherCyc4Redis = 5
-const klaytnJobLauncherMaxRoutineNum = 32
+const klaytnJobLauncherPeriod = 2 * time.Second
+const klaytnJobLauncherCyc4Redis = 3
+const klaytnJobLauncherMaxRoutineNum = 8
 const klaytnJobLauncherMaxTxErrNum = 3
 
 const klaytnBachRedisKeyPrefix = "Bach_K0x"
@@ -210,7 +210,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	}()
 
 	if availNum <= 0 {
-		utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
+		//utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
@@ -245,7 +245,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 
 			keys, rErr := rClient.Keys(klaytnBachRedisKeyPrefix + "*") // adding * as wildcard
 			if rErr == nil {
-				if len(keys) > 2*klaytnJobLauncherMaxRoutineNum {
+				if len(keys) > 10*klaytnJobLauncherMaxRoutineNum {
 					utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
 				}
 

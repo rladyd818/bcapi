@@ -35,8 +35,11 @@ const blkchnAddrLen = 20
 type blkchnAddr [blkchnAddrLen]byte
 type smctrtInfo struct {
 	smctrtRegId string
+	smctrtNo    string
 	smctrtCd    string
 	coinTknCd   string
+	cartRegId   string
+	bCartSmctrt bool
 }
 
 type trsnInfo struct {

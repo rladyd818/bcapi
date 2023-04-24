@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/morkid/paginate"
 	"gorm.io/gorm"
-	"io/ioutil"
+	"io"
 	"net/http"
 )
 
@@ -73,7 +73,7 @@ func (sp *SimplyPageInfo) SimplyMustNewPagination(db *gorm.DB, res interface{}) 
 	// pageNo를 1부터 시작하는 숫자로 정했으므로 이 모듈에 맞춰 1을 빼줌
 	query = fmt.Sprintf(data, sp.GetPage(), sp.GetSize(), "", "")
 
-	body := ioutil.NopCloser(bytes.NewReader([]byte(query)))
+	body := io.NopCloser(bytes.NewReader([]byte(query)))
 
 	req = &http.Request{
 		Method: "POST",
