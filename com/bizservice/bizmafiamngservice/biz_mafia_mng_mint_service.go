@@ -1233,9 +1233,8 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 	)
 
 	// 유니온카드이미지작업현황 테이블 조회
-	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
-	d = d.Table("unin_crd_ming_info")
-	d = d.Where("nft_crd_dv_cd = 'NF00100005'")
+	d := db.Select("nft_crd_grd_cd,job_tot_qnt,job_cur_qnt")
+	d = d.Table("unin_crd_img_job_stat")
 	rows, err := d.Scan(&uninCrdImgJobStatList).Rows()
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
@@ -1260,6 +1259,26 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 
 		// 완료된 수량 이어서 이미지 생성
 		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
+
+			// 유니온 카드 이미지 생성 대상 목록 조회
+
+			// 유니온 카드 이미지 카테고리 목록 조회
+
+			// 유니온 카드 이미지 파일 레이어 별 랜덤 정보 수집
+
+			// 유니온 카드 이미지 레이어 병합
+
+			// 병합 이미지 해시 생성
+
+			// 병합 이미지 해시 중복 체크
+
+			// 유니온카드작업NFT정보 조회
+
+			// 유니온카드작업NFT정보 없으면 등록
+
+			// 이미지 교체
+
+			// 유니온카드작업NFT정보 있으면 변경
 
 		}
 

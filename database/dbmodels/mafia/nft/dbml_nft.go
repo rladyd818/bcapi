@@ -616,9 +616,13 @@ func (UninCrdImgFile) TableName() string {
 
 // UninCrdJobNftInfo : 유니온카드작업NFT정보
 type UninCrdJobNftInfo struct {
-	NftCrdRegId   string `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
-	ChgBefImgPath string `json:"chg_before_img_path" gorm:"column:chg_bef_img_path"`        //변경전이미지경로
-	ChgAfImgPath  string `json:"chg_after_img_path" gorm:"column:chg_af_img_path"`          //변경후이미지경로
+	NftCrdRegId   string    `json:"nft_card_reg_id" gorm:"primary_key; column:nft_crd_reg_id"` //NFT카드등록ID
+	ChgBefImgPath string    `json:"chg_before_img_path" gorm:"column:chg_bef_img_path"`        //변경전이미지경로
+	ChgAfImgPath  string    `json:"chg_after_img_path" gorm:"column:chg_af_img_path"`          //변경후이미지경로
+	ImgHash       string    `json:"img_hsh" gorm:"column:img_hash"`                            //이미지해시
+	RflcYn        string    `json:"reflection_fg" gorm:"column:rflc_yn"`                       //반영여부
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                            //등록일
+	Moddt         time.Time `json:"moddate" gorm:"column:moddt"`                               //수정일
 }
 
 // TableName : unin_crd_job_nft_info
