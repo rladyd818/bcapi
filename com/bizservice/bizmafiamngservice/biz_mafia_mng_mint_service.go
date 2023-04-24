@@ -1204,7 +1204,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 	return true, "", "", curImgFileNmCreTmp, imgHash
 }
 
-// MafCrdMing : 마피아 카드 민팅
+// MafCrdMing : 마피아 카드 민팅 json 체크
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
@@ -1219,6 +1219,53 @@ func MafCrdMingCheck() {
 
 		utility.PrintLog("", "", bcncommon.SystemLogDebug, "MafCrdMingCheck-->curJsonFile:", curJsonFile)
 	}
+}
+
+// UninCrdImgChg : 유니온 카드 이미지 변경
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
+// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
+func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, errCd string, errMsg string) {
+
+	var (
+		uninCrdImgJobStatList []dbmlmafianft.UninCrdImgJobStat // 유니온카드이미지작업현황
+	)
+
+	// 유니온카드이미지작업현황 테이블 조회
+	d := db.Select("unin_crd_ming_reg_id, nft_crd_dv_cd, nft_crd_grd_cd, nft_crd_aflt_cd, iss_qnt, iss_cplt_qnt, nft_nm, nft_destn, cert_ky_pfx, iss_no_pfx, img_file_pfx, sale_nft_crd_reg_id")
+	d = d.Table("unin_crd_ming_info")
+	d = d.Where("nft_crd_dv_cd = 'NF00100005'")
+	rows, err := d.Scan(&uninCrdImgJobStatList).Rows()
+	defer func(rows *sql.Rows) {
+		err := rows.Close()
+		if err != nil {
+			return
+		}
+	}(rows)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgJobStatList", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 민팅 현황 테이블 loop
+	for rows.Next() {
+		var uninCrdImgJobStat dbmlmafianft.UninCrdImgJobStat // 유니온카드민팅정보
+
+		err := db.ScanRows(rows, &uninCrdImgJobStat)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgJobStat", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 완료된 수량 이어서 이미지 생성
+		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
+
+		}
+
+	}
+
+	return true, "", ""
 }
 
 //rslt, errCd, errMsg = utility.AwsS3CopyFile("mafia-d-file", "CM00700001/C0001478121353590218/personalinfo.htm", "testmove/11111.html")
