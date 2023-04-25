@@ -471,7 +471,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 				"] | MSG [" + argsStr + "]"
 		})
 	} else {
-		logEvt.Msgf("", argsStr)
+		logEvt.Msg(argsStr)
 	}
 }
 
