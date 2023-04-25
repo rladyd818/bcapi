@@ -285,7 +285,13 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 				}
 
 				srvrTime, _ := utility.GetSrvrTime(db)
-				var mmbNtryCarts []dbmlmafiacart.MmbNtryCart
+				var (
+					mmbNtryCarts    []dbmlmafiacart.MmbNtryCart
+					mmbCartBrdBkmks []dbmlmafiacart.MmbCartBrdBkmk
+					mmbCartBrdBkmk  dbmlmafiacart.MmbCartBrdBkmk
+					cartBrds        []dbmlmafiacart.CartBrd
+					cartBrd         dbmlmafiacart.CartBrd
+				)
 				for _, cartMmbNtryEvntInfo := range cartMmbNtryEvntList {
 					var mmbCartCnt int64 = 0 // 카르텔 가입 여부 체크용
 
@@ -305,6 +311,30 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 						mmbNtryCart.CartMmbGrdCd = mmbGrdCdToCartGrdCd[mmbInfo.MmbGrdCd] // 카르텔 회원 등급 코드 - 회원테이블의 회원등급으로 일치시킴. 가입 이후 카르텔관리자가 조정
 						mmbNtryCarts = append(mmbNtryCarts, mmbNtryCart)
 						cartRegIdList = append(cartRegIdList, cartMmbNtryEvntInfo.CartRegId)
+
+						// 카르텔 자동등록 게시판 조회
+						cartBrd.InitCartBrd()
+						cartBrd.CartRegId = cartMmbNtryEvntInfo.CartRegId
+						// 게시판 사용중
+						cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
+						// 자동등록 게시판 여부
+						cartBrd.AutoRegYn = bcnmafiacart.FlagY
+						if err = db.Find(&cartBrds, &cartBrd).Error; err != nil {
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->Find(&cartBrd, &cartBrd)", err.Error())
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->Find(&cartBrd, &cartBrd):cartBrd", cartBrd)
+							return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+						}
+						if len(cartBrds) > 0 {
+							for _, v := range cartBrds {
+								mmbCartBrdBkmk.InitMmbCartBrdBkmk()
+								mmbCartBrdBkmk.CartBrdRegId = v.CartBrdRegId
+								mmbCartBrdBkmk.MmbRegId = mmbInfo.MmbRegId
+								mmbCartBrdBkmk.Regdt = srvrTime
+								mmbCartBrdBkmk.Regr = mmbInfo.MmbRegId
+								// 카르텔 게시판 즐겨찾기 자동등록 목록
+								mmbCartBrdBkmks = append(mmbCartBrdBkmks, mmbCartBrdBkmk)
+							}
+						}
 					}
 				}
 
@@ -352,6 +382,23 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 						utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected", err.Error())
 						utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected:cartRegIdList", cartRegIdList)
 						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+					}
+
+					// 카르텔 게시판 즐겨찾기 등록
+					if len(mmbCartBrdBkmks) > 0 {
+						cartUpdateValid = tx.Create(&mmbCartBrdBkmks)
+						if err = cartUpdateValid.Error; err != nil {
+							tx.Rollback()
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->Create(&mmbCartBrdBkmks)", err.Error())
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->Create(&mmbCartBrdBkmks):mmbCartBrdBkmks", mmbCartBrdBkmks)
+							return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+						}
+						if cartUpdateValid.RowsAffected < int64(len(mmbCartBrdBkmks)) {
+							tx.Rollback()
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected", cartUpdateValid.RowsAffected)
+							utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->cartUpdateValid.RowsAffected:mmbCartBrdBkmks", mmbCartBrdBkmks)
+							return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+						}
 					}
 
 					// 트랜잭션 COMMIT or 오류시 Rollback

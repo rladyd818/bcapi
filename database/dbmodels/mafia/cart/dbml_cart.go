@@ -284,11 +284,25 @@ type CartBrd struct {
 	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   // 첨부동영상파일수
 	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                              // 정렬순서
 	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                              // 공개여부
+	AutoRegYn        string `json:"auto_reg_yn" gorm:"column:automation_reg_fg"`                   // 자동등록여부
 }
 
 // TableName : cart_brd
 func (CartBrd) TableName() string {
 	return "cart_brd"
+}
+func (cb CartBrd) InitCartBrd() {
+	cb.CartBrdRegId = ""
+	cb.CartRegId = ""
+	cb.BrdTypCd = ""
+	cb.BrdNo = ""
+	cb.BrdNm = ""
+	cb.BrdStCd = ""
+	cb.ApndImgFileCnt = int64(0)
+	cb.ApndVideoFileCnt = int64(0)
+	cb.SrtSeq = int64(0)
+	cb.RlseYn = ""
+	cb.AutoRegYn = ""
 }
 
 // CartAuthInfo : 카르텔권한정보
