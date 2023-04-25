@@ -41,13 +41,17 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 	case "WM-MEM-01-T2-T1-T2":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"CM009"}) //
 	case "WM-MEM-01-T3":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"CM006", "WL002"}) //
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-MEM-01-T5":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"AP004"}) //
+	case "WM-MEM-01-T7":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF007"}) //
 	case "WM-NFT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF001", "NF002", "CM004", "NF009", "BC001"}) //
 	case "WM-NFT-01-T3":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF010"}) //
+	case "WM-NFT-02-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF001", "NF002", "CM004", "NF009", "BC001"}) //
 	case "WM-WLT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL001", "BC001", "WL005", "WL001", "CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-WLT-02":

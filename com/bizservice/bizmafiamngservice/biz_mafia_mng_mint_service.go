@@ -1285,7 +1285,6 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 
 				var cartNftImgCreUrl string
 				var cartNftImgHash string
-				var isUniq bool = false
 
 				for i := 0; i < 100; i++ {
 					var uninCrdImgCtgrList []dbmlmafianft.UninCrdImgCtgr
@@ -1327,21 +1326,24 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->cartNftImgHashTmp", cartNftImgHashTmp)
 
 					if imgCreResultFlag {
-					}
-
-					// 병합 이미지 해시 중복 체크
-					isUniq = true
-
-					if !isUniq {
 						continue
-					}
+					} else {
+						// 병합 이미지 해시 중복 체크
+						var hashCnt int64 = 0
+						db.Table("unin_crd_job_nft_info").Where("img_hash = ?", cartNftImgHashTmp).Count(&hashCnt)
 
-					if isUniq {
-						cartNftImgCreUrl = cartNftImgCreUrlTmp
-						cartNftImgHash = cartNftImgHashTmp
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgHash", cartNftImgHash)
-						break
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->hashCnt", hashCnt)
+
+						// 기 등록된 조합식별값(hash) 체크
+						if hashCnt > 0 {
+							continue
+						} else {
+							cartNftImgCreUrl = cartNftImgCreUrlTmp
+							cartNftImgHash = cartNftImgHashTmp
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgHash", cartNftImgHash)
+							break
+						}
 					}
 				}
 
