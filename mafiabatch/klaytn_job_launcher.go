@@ -66,6 +66,7 @@ type jobItem struct {
 	txErrCnt   uint
 	nextTm     time.Time
 	updateCtx  interface{}
+	isWorking  bool
 }
 
 type klaytnJobLauncherCtx struct {
@@ -144,6 +145,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 						gasUsed:    jobCtx.GasUsed,
 						state:      jobCtx.State,
 						nextTm:     firstTm,
+						isWorking:  false,
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
@@ -174,9 +176,9 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	defer func() {
 		if r := recover(); r != nil {
 			if len(argList) > 0 {
-				workCtx.mu.Lock()
-				workCtx.jobList = append(workCtx.jobList, argList...)
-				workCtx.mu.Unlock()
+				for idx := 0; idx < len(argList); idx++ {
+					argList[idx].(*jobItem).isWorking = false
+				}
 				argList = nil
 			}
 
@@ -196,10 +198,9 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.jobList) && len(argList) < availNum; idx++ {
 		item := workCtx.jobList[idx].(*jobItem)
-		if item.nextTm.Before(now) {
-			// move this jobItem from workCtx.trsnList to argList... NOT COPYING!
+		if item.isWorking == false && item.nextTm.Before(now) {
+			item.isWorking = true
 			argList = append(argList, workCtx.jobList[idx])
-			workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
 		}
 	}
 	workCtx.mu.Unlock()
@@ -228,8 +229,16 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 				var jobCtx jobItemCtx
 				for _, key := range keys {
 					if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
+
+						workCtx.mu.Lock()
+						exist, _ := findMmbWltAddr(jobCtx.MmbWltAddr, workCtx.jobList)
+						workCtx.mu.Unlock()
+						if exist {
+							continue
+						}
+
 						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newTrsn := jobItem{
+							newJob := jobItem{
 								key:        key,
 								trsnId:     key[klaytnBachRedisKeyPrefixLen:],
 								blkchnDvCd: blkchnDvCdKlaytn,
@@ -249,13 +258,18 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 								gasUsed:    jobCtx.GasUsed,
 								state:      jobCtx.State,
 								nextTm:     now,
+								isWorking:  true,
 							}
 
-							if newTrsn.state != jobStateTrack {
-								newTrsn.state = jobStateRun
+							if newJob.state != jobStateTrack {
+								newJob.state = jobStateRun
 							}
 
-							argList = append(argList, &newTrsn)
+							workCtx.mu.Lock()
+							workCtx.jobList = append(workCtx.jobList, &newJob)
+							workCtx.mu.Unlock()
+
+							argList = append(argList, &newJob)
 							if len(argList) >= availNum {
 								break
 							}
@@ -274,11 +288,20 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 	done := false
 
 	defer func() {
-		if !done {
-			workCtx.mu.Lock()
-			workCtx.jobList = append(workCtx.jobList, arg)
-			workCtx.mu.Unlock()
+		workCtx.mu.Lock()
+		if done {
+			exist, idx := findMmbWltAddr(arg.(*jobItem).mmbWltAddr, workCtx.jobList)
+			if exist {
+				workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
+			} else {
+				arg.(*jobItem).isWorking = false
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+				utility.PrintLog(nil, bcncommon.SystemLogFatal, "klaytnJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+			}
+		} else {
+			arg.(*jobItem).isWorking = false
 		}
+		workCtx.mu.Unlock()
 
 		if r := recover(); r != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "PANIC...", r)
@@ -1261,4 +1284,13 @@ func klaytnBachTransferFrom(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTx
 		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnBachTransferFrom->ExecNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
+}
+
+func findMmbWltAddr(addr string, list []interface{}) (exist bool, index int) {
+	for idx := 0; idx < len(list); idx++ {
+		if addr == list[idx].(*jobItem).mmbWltAddr {
+			return true, idx
+		}
+	}
+	return false, 0
 }
