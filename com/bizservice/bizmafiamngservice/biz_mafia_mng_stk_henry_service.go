@@ -3,12 +3,14 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bcnmafiamngstk "bcapi/com/bizconst/mafiamng/mngstk"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngstk "bcapi/com/bizmodels/mafiamng/mngstk"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
+	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
@@ -47,8 +49,8 @@ func StkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							, sp.rwrd_limt_yn      RwrdLimtYn
 							, sp.max_rwrd_coin_qnt MaxRwrdCoinQnt
 							, sp.cur_rwrd_coin_qnt CurRwrdCoinQnt
-							, sp.regdt             Regdt
-							, sp.moddt             Moddt
+							, date_format(sp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(sp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy
@@ -56,15 +58,17 @@ func StkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 									and if(? = '' or ? is null, 1=1, coin_tkn_cd = ?)
 									and if(? <> 'CM00900001' && ? <> 'CM00900002', 1=1,
 											if(? = 'CM00900001',
-											date_format(regdt, '%Y-%m-%d') >= ? and date_format(regdt, '%Y-%m-%d') <= ?,
-											date_format(moddt, '%Y-%m-%d') >= ? and date_format(moddt, '%Y-%m-%d') <= ?))) sp`,
+											date_format(regdt, '%Y-%m-%d %H:%i:%S') >= ? and date_format(regdt, '%Y-%m-%d %H:%i:%S') <= ?,
+											date_format(moddt, '%Y-%m-%d %H:%i:%S') >= ? and date_format(moddt, '%Y-%m-%d %H:%i:%S') <= ?))) sp`,
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd,
 			pRequest.TrmSrchDvCd, pRequest.TrmSrchDvCd,
 			pRequest.TrmSrchDvCd,
 			pRequest.SrchStrdt, pRequest.SrchStrdt,
 			pRequest.SrchEnddt, pRequest.SrchEnddt).
-		Joins(`left join (select * from smctrt_info where smctrt_st_cd = ?) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`, bcnmafiamngstk.SmctrtStReg).
+		Joins(`left join (select * from smctrt_info where smctrt_st_cd = ?) smi
+								on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+									and smi.smctrt_reg_id = sp.smctrt_reg_id`, bcnmafiamngstk.SmctrtStReg).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = sp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = sp.coin_tkn_cd`)
 
@@ -123,8 +127,8 @@ func StkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 							, sp.rwrd_limt_yn      RwrdLimtYn
 							, sp.max_rwrd_coin_qnt MaxRwrdCoinQnt
 							, sp.cur_rwrd_coin_qnt CurRwrdCoinQnt
-							, sp.regdt             Regdt
-							, sp.moddt             Moddt
+							, date_format(sp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(sp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy
@@ -132,7 +136,9 @@ func StkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 									and if(? = '' or ? is null, 1=1, coin_tkn_cd = ?)) sp`,
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd).
-		Joins(`left join (select * from smctrt_info where smctrt_st_cd = ? and smctrt_cd = ?) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`,
+		Joins(`left join (select * from smctrt_info where smctrt_st_cd = ? and smctrt_cd = ?) smi
+							on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+								and smi.smctrt_reg_id = sp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg, pRequest.SmctrtCd).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = sp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = sp.coin_tkn_cd`)
@@ -294,7 +300,9 @@ func StkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) sp`,
 			pRequest.BlkchnDvCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from smctrt_info where smctrt_cd = ?) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`,
+		Joins(`inner join (select * from smctrt_info where smctrt_cd = ?) smi
+								on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+									and smi.smctrt_reg_id = sp.smctrt_reg_id`,
 			pRequest.SmctrtCd)
 
 	subRnQry = db.Select(`row_number() over (partition by BlkchnDvCd, CoinTknCd, SmctrtCd order by SmctrtCd) rn
@@ -395,7 +403,9 @@ func StkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) sp`,
 			pRequest.BlkchnDvCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from smctrt_info where smctrt_cd = ?) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`,
+		Joins(`inner join (select * from smctrt_info where smctrt_cd = ?) smi
+							on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+								and smi.smctrt_reg_id = sp.smctrt_reg_id`,
 			pRequest.SmctrtCd)
 
 	subRnQry = db.Select(`row_number() over (partition by SmctrtCd, MaxRwrdCoinQnt, CurRwrdCoinQnt order by SmctrtCd) rn
@@ -473,13 +483,14 @@ func StkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 							, ccidc.com_cd_nm    BlkchnNm
 							, srp.coin_tkn_cd    CoinTknCd
 							, ccitc.com_cd_nm    CoinTknNm
+							, smi.smctrt_cd    	 SmctrtCd
 							, srp.nft_crd_grd_cd NftCrdGrdCd
 							, ccincg.com_cd_nm   NftCrdGrdNm
-							, srp.hall_strdt     HallStrdt
-							, srp.hall_enddt     HallEnddt
+							, date_format(srp.hall_strdt, '%Y-%m-%d %H:%i:%S')     HallStrdt
+							, date_format(srp.hall_enddt, '%Y-%m-%d %H:%i:%S')     HallEnddt
 							, srp.rwrd_coin_qnt  RwrdCoinQnt
-							, srp.regdt          Regdt
-							, srp.moddt          Moddt
+							, date_format(srp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(srp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy
@@ -490,7 +501,9 @@ func StkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		Joins(`inner join (select * from stk_rwrd_plcy) srp
                                 on srp.blkchn_dv_cd = sp.blkchn_dv_cd and srp.coin_tkn_cd = sp.coin_tkn_cd`).
 		Joins(`inner join (select * from smctrt_info where smctrt_st_cd = ?
-					and if(? = '' or ? is null, 1=1, smctrt_cd = ?)) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`,
+					and if(? = '' or ? is null, 1=1, smctrt_cd = ?)) smi
+								on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+									and smi.smctrt_reg_id = sp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg,
 			pRequest.SmctrtCd, pRequest.SmctrtCd, pRequest.SmctrtCd).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = sp.blkchn_dv_cd`).
@@ -502,6 +515,7 @@ func StkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 							, a.BlkchnNm
 							, a.CoinTknCd
 							, a.CoinTknNm
+							, a.SmctrtCd
 							, a.NftCrdGrdCd
 							, a.NftCrdGrdNm
 							, a.HallStrdt
@@ -549,11 +563,11 @@ func StkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 							, ccitc.com_cd_nm    CoinTknNm
 							, srp.nft_crd_grd_cd NftCrdGrdCd
 							, ccincg.com_cd_nm   NftCrdGrdNm
-							, srp.hall_strdt     HallStrdt
-							, srp.hall_enddt     HallEnddt
+							, date_format(srp.hall_strdt, '%Y-%m-%d %H:%i:%S')     HallStrdt
+							, date_format(srp.hall_enddt, '%Y-%m-%d %H:%i:%S')     HallEnddt
 							, srp.rwrd_coin_qnt  RwrdCoinQnt
-							, srp.regdt          Regdt
-							, srp.moddt          Moddt
+							, date_format(srp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(srp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		// 스테이킹 정책 : 블록체인 구분코드,
 		Table(`(select * from stk_plcy
@@ -565,7 +579,9 @@ func StkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
                                 on srp.blkchn_dv_cd = sp.blkchn_dv_cd and srp.coin_tkn_cd = sp.coin_tkn_cd`,
 			pRequest.NftCrdGrdCd, pRequest.NftCrdGrdCd, pRequest.NftCrdGrdCd).
 		Joins(`inner join (select * from smctrt_info where smctrt_st_cd = ?
-					and if(? = '' or ? is null, 1=1, smctrt_cd = ?)) smi on smi.blkchn_dv_cd = sp.blkchn_dv_cd`,
+					and if(? = '' or ? is null, 1=1, smctrt_cd = ?)) smi
+							on smi.blkchn_dv_cd = sp.blkchn_dv_cd
+								and smi.smctrt_reg_id = sp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg,
 			pRequest.SmctrtCd, pRequest.SmctrtCd, pRequest.SmctrtCd).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = sp.blkchn_dv_cd`).
@@ -865,14 +881,14 @@ func StkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	return reply, true, "", ""
 }
 
-// SmctrtCdListInq : W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
+// SmctrtListInq : W-MNG-STK-02-011	스마트컨트랙트 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngstk.SmctrtCdListInqReq
 // @Return bmlmafiamngstk.SmctrtCdListInqReply, bool, string, string
-func SmctrtCdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.SmctrtCdListInqReq) (bmlmafiamngstk.SmctrtCdListInqReply, bool, string, string) {
+func SmctrtListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.SmctrtListInqReq) (bmlmafiamngstk.SmctrtListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngstk.SmctrtCdListInqReply
+		reply bmlmafiamngstk.SmctrtListInqReply
 
 		smctrtInfo dbmlmafianft.SmctrtInfo
 
@@ -897,7 +913,7 @@ func SmctrtCdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	if len(reply.SmctrtList) < 1 || reply.SmctrtList == nil {
-		reply.SmctrtList = make([]bmlmafiamngstk.SmctrtList4SmctrtCdListInqReq, 0)
+		reply.SmctrtList = make([]bmlmafiamngstk.SmctrtList4SmctrtListInqReq, 0)
 	}
 
 	return reply, true, "", ""
@@ -920,7 +936,7 @@ func CartStkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	)
 
 	subQry = db.Select(`c.cart_nm             CartNm
-							, csrp.blkchn_dv_cd     BlkchnDvCd
+							, csp.blkchn_dv_cd     BlkchnDvCd
 							, ccidc.com_cd_nm       BlkchnNm
 							, csp.coin_tkn_cd       CoinTknCd
 							, ccitc.com_cd_nm       CoinTknNm
@@ -929,8 +945,8 @@ func CartStkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 							, csp.rwrd_limt_yn      RwrdLimtYn
 							, csp.max_rwrd_coin_qnt MaxRwrdCoinQnt
 							, csp.cur_rwrd_coin_qnt CurRwrdCoinQnt
-							, csp.regdt             Regdt
-							, csp.moddt             Moddt
+							, date_format(csp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(csp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 스테이킹 정책 : 블록체인 구분코드,
@@ -939,13 +955,10 @@ func CartStkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 									and if(? = '' or ? is null, 1=1, coin_tkn_cd = ?)) csp on csp.cart_reg_id = c.cart_reg_id`,
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from cart_stk_rwrd_plcy) csrp
-                                on csrp.cart_reg_id = c.cart_reg_id
-                                    and csrp.blkchn_dv_cd = csp.blkchn_dv_cd
-                                    and csrp.coin_tkn_cd = csp.coin_tkn_cd`).
 		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ?) csi
 								on csi.cart_reg_id = c.cart_reg_id
-                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd`,
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = csp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = csp.coin_tkn_cd`)
@@ -998,7 +1011,7 @@ func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	)
 
 	subQry = db.Select(`c.cart_nm             CartNm
-							, csrp.blkchn_dv_cd     BlkchnDvCd
+							, csp.blkchn_dv_cd     BlkchnDvCd
 							, ccidc.com_cd_nm       BlkchnNm
 							, csp.coin_tkn_cd       CoinTknCd
 							, ccitc.com_cd_nm       CoinTknNm
@@ -1007,8 +1020,8 @@ func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 							, csp.rwrd_limt_yn      RwrdLimtYn
 							, csp.max_rwrd_coin_qnt MaxRwrdCoinQnt
 							, csp.cur_rwrd_coin_qnt CurRwrdCoinQnt
-							, csp.regdt             Regdt
-							, csp.moddt             Moddt
+							, date_format(csp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(csp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 스테이킹 정책 : 블록체인 구분코드,
@@ -1017,13 +1030,10 @@ func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 									and if(? = '' or ? is null, 1=1, coin_tkn_cd = ?)) csp on csp.cart_reg_id = c.cart_reg_id`,
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from cart_stk_rwrd_plcy) csrp
-                                on csrp.cart_reg_id = c.cart_reg_id
-                                    and csrp.blkchn_dv_cd = csp.blkchn_dv_cd
-                                    and csrp.coin_tkn_cd = csp.coin_tkn_cd`).
 		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ? and cart_smctrt_cd = ?) csi
 								on csi.cart_reg_id = c.cart_reg_id
-                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd`,
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg, pRequest.SmctrtCd).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = csp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = csp.coin_tkn_cd`)
@@ -1062,7 +1072,93 @@ func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 func CartStkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyRegReq) (bmlmafiamngstk.CartStkPlcyRegReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyRegReply
+
+		cartStkPlcy    dbmlmafiastk.CartStkPlcy
+		cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
+		cart           dbmlmafiacart.Cart
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+
+		srvrTime time.Time
+
+		maxRwrdCoinQnt, curRwrdCoinQnt decimal.Decimal
 	)
+
+	maxRwrdCoinQnt, err = decimal.NewFromString(pRequest.MaxRwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyReg --> NewFromString(pRequest.MaxRwrdCoinQnt)", bcnmafiamngcommon.ME001900003, "", bcnmafiamngcommon.ME001900003Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	curRwrdCoinQnt, err = decimal.NewFromString(pRequest.CurRwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyReg --> NewFromString(pRequest.CurRwrdCoinQnt)", bcnmafiamngcommon.ME001900004, "", bcnmafiamngcommon.ME001900004Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 카르텔 조회
+	cart.CartNo = pRequest.CartNo
+	crdValid = db.Find(&cart, &cart)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&cart, &cart)", bcnmafiamngcommon.ME001900028, "", bcnmafiamngcommon.ME001900028Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&cart, &cart)", bcnmafiamngcommon.ME001900029, "", bcnmafiamngcommon.ME001900029Msg, errors.New("조회 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	cartSmctrtInfo.CartRegId = cart.CartRegId
+	cartSmctrtInfo.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartSmctrtInfo.CartSmctrtCd = pRequest.SmctrtCd
+	crdValid = db.Find(&cartSmctrtInfo, &cartSmctrtInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900005, "", bcnmafiamngcommon.ME001900005Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 조회 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(cartSmctrtInfo.SmctrtRegId) < 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 등록 아이디 가져오기 실패"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 스마트컨트랙트가 등록상태가 아니면, 그 상태를 안내
+	if strings.Compare(cartSmctrtInfo.SmctrtStCd, bcnmafiamngstk.SmctrtStReg) != 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkPlcyReg --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900007, "", bcnmafiamngcommon.ME001900007Msg, errors.New("smctrtInfo.SmctrtStCd : "+cartSmctrtInfo.SmctrtStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	cartStkPlcy.CartRegId = cartSmctrtInfo.CartRegId
+	cartStkPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkPlcy.SmctrtRegId = cartSmctrtInfo.SmctrtRegId
+	cartStkPlcy.RwrdLimtYn = pRequest.RwrdLimtYn
+	cartStkPlcy.MaxRwrdCoinQnt = maxRwrdCoinQnt
+	cartStkPlcy.CurRwrdCoinQnt = curRwrdCoinQnt
+	cartStkPlcy.Regdt = srvrTime
+	cartStkPlcy.Regr = pAdmnInfo.AdmnRegId
+
+	crdValid = db.Create(&cartStkPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyReg --> Create(&cartStkPlcy)", bcnmafiamngcommon.ME001900008, "", bcnmafiamngcommon.ME001900008Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyReg --> Create(&cartStkPlcy)", bcnmafiamngcommon.ME001900009, "", bcnmafiamngcommon.ME001900009Msg, errors.New("등록 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -1075,7 +1171,113 @@ func CartStkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 func CartStkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyInfoSaveReq) (bmlmafiamngstk.CartStkPlcyInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyInfoSaveReply
+
+		cartStkPlcy    dbmlmafiastk.CartStkPlcy
+		cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+
+		srvrTime time.Time
+
+		maxRwrdCoinQnt, curRwrdCoinQnt decimal.Decimal
 	)
+
+	maxRwrdCoinQnt, err = decimal.NewFromString(pRequest.MaxRwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> NewFromString(pRequest.MaxRwrdCoinQnt)", bcnmafiamngcommon.ME001900003, "", bcnmafiamngcommon.ME001900003Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	curRwrdCoinQnt, err = decimal.NewFromString(pRequest.CurRwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> NewFromString(pRequest.CurRwrdCoinQnt)", bcnmafiamngcommon.ME001900004, "", bcnmafiamngcommon.ME001900004Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 카르텔 스마트컨트랙트 정보 조회
+	crdValid = db.Select(`csi.cart_reg_id
+							, csi.smctrt_reg_id
+							, csi.smctrt_no
+							, csi.blkchn_dv_cd
+							, csi.cart_smctrt_cd
+							, csi.smctrt_nm
+							, csi.smctrt_st_cd
+							, csi.trsn_id
+							, csi.smctrt_addr
+							, csi.abi_file_path
+							, csi.regdt
+							, csi.regr
+							, csi.moddt
+							, csi.modifr
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		// 스테이킹 정책 : 블록체인 구분코드,
+		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp
+								on csp.cart_reg_id = c.cart_reg_id`,
+			pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ? and cart_smctrt_cd = ?) csi
+								on csi.cart_reg_id = c.cart_reg_id
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
+			bcnmafiamngstk.SmctrtStReg, pRequest.SmctrtCd)
+	crdValid = crdValid.Find(&cartSmctrtInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900005, "", bcnmafiamngcommon.ME001900005Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 조회 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(cartSmctrtInfo.SmctrtRegId) < 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 등록 아이디 가져오기 실패"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 스마트컨트랙트가 등록상태가 아니면, 그 상태를 안내
+	if strings.Compare(cartSmctrtInfo.SmctrtStCd, bcnmafiamngstk.SmctrtStReg) != 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900007, "", bcnmafiamngcommon.ME001900007Msg, errors.New("smctrtInfo.SmctrtStCd : "+cartSmctrtInfo.SmctrtStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 카르텔스태이킹정책 조회
+	cartStkPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkPlcy.CartRegId = cartSmctrtInfo.CartRegId
+	cartStkPlcy.CoinTknCd = pRequest.CoinTknCd
+	crdValid = db.Find(&cartStkPlcy, &cartStkPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartStkPlcy, &cartStkPlcy)", bcnmafiamngcommon.ME001900005, "", bcnmafiamngcommon.ME001900005Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	cartStkPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkPlcy.CartRegId = cartSmctrtInfo.CartRegId
+	cartStkPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkPlcy.SmctrtRegId = cartSmctrtInfo.SmctrtRegId
+	cartStkPlcy.RwrdLimtYn = pRequest.RwrdLimtYn
+	cartStkPlcy.MaxRwrdCoinQnt = maxRwrdCoinQnt
+	cartStkPlcy.CurRwrdCoinQnt = curRwrdCoinQnt
+	cartStkPlcy.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	cartStkPlcy.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+
+	crdValid = db.Updates(&cartStkPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Updates(&stkPlcy)", bcnmafiamngcommon.ME001900010, "", bcnmafiamngcommon.ME001900010Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Updates(&stkPlcy)", bcnmafiamngcommon.ME001900011, "", bcnmafiamngcommon.ME001900011Msg, errors.New("업데이트 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -1088,7 +1290,79 @@ func CartStkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 func CartStkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyInfoDelReq) (bmlmafiamngstk.CartStkPlcyInfoDelReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyInfoDelReply
+
+		cartStkPlcy    dbmlmafiastk.CartStkPlcy
+		cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	// 카르텔 스마트컨트랙트 정보 조회
+	crdValid = db.Select(`csi.cart_reg_id
+							, csi.smctrt_reg_id
+							, csi.smctrt_no
+							, csi.blkchn_dv_cd
+							, csi.cart_smctrt_cd
+							, csi.smctrt_nm
+							, csi.smctrt_st_cd
+							, csi.trsn_id
+							, csi.smctrt_addr
+							, csi.abi_file_path
+							, csi.regdt
+							, csi.regr
+							, csi.moddt
+							, csi.modifr
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		// 스테이킹 정책 : 블록체인 구분코드,
+		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp
+								on csp.cart_reg_id = c.cart_reg_id`,
+			pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ? and cart_smctrt_cd = ?) csi
+								on csi.cart_reg_id = c.cart_reg_id
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
+			bcnmafiamngstk.SmctrtStReg, pRequest.SmctrtCd)
+	crdValid = crdValid.Find(&cartSmctrtInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900005, "", bcnmafiamngcommon.ME001900005Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 조회 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if len(cartSmctrtInfo.SmctrtRegId) < 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&cartSmctrtInfo)", bcnmafiamngcommon.ME001900006, "", bcnmafiamngcommon.ME001900006Msg, errors.New("스마트컨테륵트 등록 아이디 가져오기 실패"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 스마트컨트랙트가 등록상태가 아니면, 그 상태를 안내
+	if strings.Compare(cartSmctrtInfo.SmctrtStCd, bcnmafiamngstk.SmctrtStReg) != 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Find(&smctrtInfo)", bcnmafiamngcommon.ME001900007, "", bcnmafiamngcommon.ME001900007Msg, errors.New("smctrtInfo.SmctrtStCd : "+cartSmctrtInfo.SmctrtStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 카르텔스태이킹정책 조회
+	cartStkPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkPlcy.CartRegId = cartSmctrtInfo.CartRegId
+	cartStkPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkPlcy.SmctrtRegId = cartSmctrtInfo.SmctrtRegId
+
+	crdValid = db.Delete(&cartStkPlcy, &cartStkPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Delete(&stkPlcy)", bcnmafiamngcommon.ME001900026, "", bcnmafiamngcommon.ME001900026Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkPlcyInfoSave --> Delete(&stkPlcy)", bcnmafiamngcommon.ME001900027, "", bcnmafiamngcommon.ME001900027Msg, errors.New("삭제 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -1114,13 +1388,14 @@ func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 							, ccidc.com_cd_nm    BlkchnNm
 							, csrp.coin_tkn_cd   CoinTknCd
 							, ccitc.com_cd_nm    CoinTknNm
+							, csi.cart_smctrt_cd SmctrtCd
 							, cnk.nft_kind_no    NftKindNo
 							, cnk.nft_kind_nm    NftKindNm
-							, csrp.hall_strdt    HallStrdt
-							, csrp.hall_enddt    HallEnddt
+							, date_format(csrp.hall_strdt, '%Y-%m-%d %H:%i:%S')    HallStrdt
+							, date_format(csrp.hall_enddt, '%Y-%m-%d %H:%i:%S')    HallEnddt
 							, csrp.rwrd_coin_qnt RwrdCoinQnt
-							, csrp.regdt         Regdt
-							, csrp.moddt         Moddt
+							, date_format(csrp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(csrp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 스테이킹 정책 : 블록체인 구분코드,
@@ -1135,7 +1410,8 @@ func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
                                     and csrp.coin_tkn_cd = csp.coin_tkn_cd`).
 		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ?) csi
 								on csi.cart_reg_id = c.cart_reg_id
-                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd`,
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = csp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = csp.coin_tkn_cd`).
@@ -1149,6 +1425,7 @@ func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 							, a.BlkchnNm
 							, a.CoinTknCd
 							, a.CoinTknNm
+							, a.SmctrtCd
 							, a.NftKindNo
 							, a.NftKindNm
 							, a.HallStrdt
@@ -1162,7 +1439,7 @@ func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 
 	err, sp = page.NewSimplyPageBySize(pRequest.PageNo, pRequest.Pagerecnum).SimplyMustNewPagination(crdValid, &reply.StkRwrdPlcyList)
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyListInq --> Find(&StkRwrdPlcyList)", bcnmafiamngcommon.ME001900001, "", bcnmafiamngcommon.ME001900001Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyListInq --> Find(&StkRwrdPlcyList)", bcnmafiamngcommon.ME001900014, "", bcnmafiamngcommon.ME001900014Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1195,13 +1472,14 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 							, ccidc.com_cd_nm    BlkchnNm
 							, csrp.coin_tkn_cd   CoinTknCd
 							, ccitc.com_cd_nm    CoinTknNm
+							, csi.cart_smctrt_cd      SmctrtCd
 							, cnk.nft_kind_no    NftKindNo
 							, cnk.nft_kind_nm    NftKindNm
-							, csrp.hall_strdt    HallStrdt
-							, csrp.hall_enddt    HallEnddt
+							, date_format(csrp.hall_strdt, '%Y-%m-%d %H:%i:%S')    HallStrdt
+							, date_format(csrp.hall_enddt, '%Y-%m-%d %H:%i:%S')    HallEnddt
 							, csrp.rwrd_coin_qnt RwrdCoinQnt
-							, csrp.regdt         Regdt
-							, csrp.moddt         Moddt
+							, date_format(csrp.regdt, '%Y-%m-%d %H:%i:%S')             Regdt
+							, date_format(csrp.moddt, '%Y-%m-%d %H:%i:%S')             Moddt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		// 스테이킹 정책 : 블록체인 구분코드,
@@ -1216,7 +1494,8 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
                                     and csrp.coin_tkn_cd = csp.coin_tkn_cd`).
 		Joins(`inner join (select * from cart_smctrt_info where smctrt_st_cd = ?) csi
 								on csi.cart_reg_id = c.cart_reg_id
-                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd`,
+                                    and csi.blkchn_dv_cd = csp.blkchn_dv_cd
+									and csi.smctrt_reg_id = csp.smctrt_reg_id`,
 			bcnmafiamngstk.SmctrtStReg).
 		Joins(`inner join com_cd_info ccidc on ccidc.com_cd = csp.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitc on ccitc.com_cd = csp.coin_tkn_cd`).
@@ -1230,6 +1509,7 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 							, a.BlkchnNm
 							, a.CoinTknCd
 							, a.CoinTknNm
+							, a.SmctrtCd
 							, a.NftKindNo
 							, a.NftKindNm
 							, a.HallStrdt
@@ -1243,7 +1523,7 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	crdValid = crdValid.Find(&reply)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.ME001900003, "", bcnmafiamngcommon.ME001900003Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDtlsInfoInq --> Find(&reply)", bcnmafiamngcommon.ME001900015, "", bcnmafiamngcommon.ME001900015Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1257,8 +1537,98 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 // @Return bmlmafiamngstk.CartStkRwrdPlcyRegReply, bool, string, string
 func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyRegReq) (bmlmafiamngstk.CartStkRwrdPlcyRegReply, bool, string, string) {
 	var (
-		reply bmlmafiamngstk.CartStkRwrdPlcyRegReply
+		reply        bmlmafiamngstk.CartStkRwrdPlcyRegReply
+		cartNNftKind bmlmafiamngstk.CartNNftKind4CartStkRwrdPlcyRegReq
+
+		cartStkRwrdPlcy dbmlmafiastk.CartStkRwrdPlcy
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+
+		srvrTime, strDt, endDt time.Time
+
+		rwrdCoinQnt decimal.Decimal
 	)
+
+	rwrdCoinQnt, err = decimal.NewFromString(pRequest.RwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> NewFromString(pRequest.RwrdCoinQnt)", bcnmafiamngcommon.ME001900016, "", bcnmafiamngcommon.ME001900016Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 카르텔 및 스태이킹 종류 정책 조회
+	crdValid = db.Select(`c.cart_reg_id
+							, c.cart_no
+							, cnk.cartl_nft_kind_reg_id
+							, cnk.nft_kind_name
+							, cnk.use_fg
+							, cnk.nft_kind_number
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp on csp.cart_reg_id = c.cart_reg_id`, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ? and use_yn = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
+			pRequest.NftKindNo, bcnmafiamngmem.FlagY)
+	crdValid = crdValid.Find(&cartNNftKind)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900030, "", bcnmafiamngcommon.ME001900030Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900031, "", bcnmafiamngcommon.ME001900031Msg, errors.New("조회 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	cartStkRwrdPlcy.CartRegId = cartNNftKind.CartRegId
+	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
+	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900021, "", bcnmafiamngcommon.ME001900021Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		cartStkRwrdPlcy.RegSeq = 1
+	} else {
+		cartStkRwrdPlcy.RegSeq = cartStkRwrdPlcy.RegSeq + 1
+	}
+	crdValid = nil
+
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	cartStkRwrdPlcy.RwrdCoinQnt = rwrdCoinQnt
+	cartStkRwrdPlcy.HallStrdt = strDt
+	cartStkRwrdPlcy.HallEnddt = endDt
+	cartStkRwrdPlcy.Regdt = srvrTime
+	cartStkRwrdPlcy.Regr = pAdmnInfo.AdmnRegId
+
+	crdValid = db.Create(&cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Create(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900024, "", bcnmafiamngcommon.ME001900024Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Create(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900025, "", bcnmafiamngcommon.ME001900025Msg, errors.New("등록 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -1270,8 +1640,98 @@ func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // @Return bmlmafiamngstk.CartStkRwrdPlcySaveReply, bool, string, string
 func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcySaveReq) (bmlmafiamngstk.CartStkRwrdPlcySaveReply, bool, string, string) {
 	var (
-		reply bmlmafiamngstk.CartStkRwrdPlcySaveReply
+		reply        bmlmafiamngstk.CartStkRwrdPlcySaveReply
+		cartNNftKind bmlmafiamngstk.CartNNftKind4CartStkRwrdPlcyRegReq
+
+		cartStkRwrdPlcy dbmlmafiastk.CartStkRwrdPlcy
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
+
+		srvrTime, strDt, endDt time.Time
+
+		rwrdCoinQnt decimal.Decimal
 	)
+
+	rwrdCoinQnt, err = decimal.NewFromString(pRequest.RwrdCoinQnt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> NewFromString(pRequest.RwrdCoinQnt)", bcnmafiamngcommon.ME001900016, "", bcnmafiamngcommon.ME001900016Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 카르텔 및 스태이킹 종류 정책 조회
+	crdValid = db.Select(`c.cart_reg_id
+							, c.cart_no
+							, cnk.cartl_nft_kind_reg_id
+							, cnk.nft_kind_name
+							, cnk.use_fg
+							, cnk.nft_kind_number
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp on csp.cart_reg_id = c.cart_reg_id`, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ? and use_yn = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
+			pRequest.NftKindNo, bcnmafiamngmem.FlagY)
+	crdValid = crdValid.Find(&cartNNftKind)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900030, "", bcnmafiamngcommon.ME001900030Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900031, "", bcnmafiamngcommon.ME001900031Msg, errors.New("조회 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	cartStkRwrdPlcy.CartRegId = cartNNftKind.CartRegId
+	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
+	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900021, "", bcnmafiamngcommon.ME001900021Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		cartStkRwrdPlcy.RegSeq = 1
+	} else {
+		cartStkRwrdPlcy.RegSeq = cartStkRwrdPlcy.RegSeq + 1
+	}
+	crdValid = nil
+
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	cartStkRwrdPlcy.RwrdCoinQnt = rwrdCoinQnt
+	cartStkRwrdPlcy.HallStrdt = strDt
+	cartStkRwrdPlcy.HallEnddt = endDt
+	cartStkRwrdPlcy.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	cartStkRwrdPlcy.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+
+	crdValid = db.Updates(&cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Create(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900024, "", bcnmafiamngcommon.ME001900024Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Create(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900025, "", bcnmafiamngcommon.ME001900025Msg, errors.New("등록 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
@@ -1283,20 +1743,55 @@ func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // @Return bmlmafiamngstk.CartStkRwrdPlcyDelReply, bool, string, string
 func CartStkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyDelReq) (bmlmafiamngstk.CartStkRwrdPlcyDelReply, bool, string, string) {
 	var (
-		reply bmlmafiamngstk.CartStkRwrdPlcyDelReply
+		reply        bmlmafiamngstk.CartStkRwrdPlcyDelReply
+		cartNNftKind bmlmafiamngstk.CartNNftKind4CartStkRwrdPlcyRegReq
+
+		cartStkRwrdPlcy dbmlmafiastk.CartStkRwrdPlcy
+
+		crdValid *gorm.DB
+
+		enc *utility.ErrNCode
+		err error
 	)
+
+	cartStkRwrdPlcy.CartRegId = cartNNftKind.CartRegId
+	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
+	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
+	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
+	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900015, "", bcnmafiamngcommon.ME001900015Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900032, "", bcnmafiamngcommon.ME001900032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	crdValid = db.Delete(&cartStkRwrdPlcy)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Delete(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900026, "", bcnmafiamngcommon.ME001900026Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Delete(&cartStkRwrdPlcy)", bcnmafiamngcommon.ME001900027, "", bcnmafiamngcommon.ME001900027Msg, errors.New("삭제 수 0"))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	return reply, true, "", ""
 }
 
-// CartSmctrtCdListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
+// CartSmctrtDtlListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartSmctrtCdListInqReq
 // @Return bmlmafiamngstk.CartSmctrtCdListInqReply, bool, string, string
-func CartSmctrtCdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartSmctrtCdListInqReq) (bmlmafiamngstk.CartSmctrtCdListInqReply, bool, string, string) {
+func CartSmctrtDtlListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartSmctrtListInqReq) (bmlmafiamngstk.CartSmctrtListInqReply, bool, string, string) {
 	var (
-		reply bmlmafiamngstk.CartSmctrtCdListInqReply
+		reply bmlmafiamngstk.CartSmctrtListInqReply
 
 		cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
 
@@ -1321,7 +1816,7 @@ func CartSmctrtCdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 	}
 
 	if len(reply.CartSmctrtList) < 1 || reply.CartSmctrtList == nil {
-		reply.CartSmctrtList = make([]bmlmafiamngstk.CartSmctrtList4CartSmctrtCdListInqReq, 0)
+		reply.CartSmctrtList = make([]bmlmafiamngstk.CartSmctrtList4CartSmctrtListInqReq, 0)
 	}
 
 	return reply, true, "", ""

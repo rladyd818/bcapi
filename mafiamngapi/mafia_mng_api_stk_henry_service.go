@@ -517,7 +517,7 @@ func stkRwrdPlcyDel(c *gin.Context) {
 	}
 }
 
-// smctrtCdListInq : W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
+// smctrtListInq : W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -525,7 +525,7 @@ func stkRwrdPlcyDel(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func smctrtCdListInq(c *gin.Context) {
+func smctrtListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -534,7 +534,7 @@ func smctrtCdListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.SmctrtCdListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.SmctrtListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -542,7 +542,7 @@ func smctrtCdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.SmctrtCdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.SmctrtCdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.SmctrtListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.SmctrtListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1067,7 +1067,7 @@ func cartStkRwrdPlcyDel(c *gin.Context) {
 	}
 }
 
-// cartSmctrtCdListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
+// cartSmctrtListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -1075,7 +1075,7 @@ func cartStkRwrdPlcyDel(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func cartSmctrtCdListInq(c *gin.Context) {
+func cartSmctrtListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -1084,7 +1084,7 @@ func cartSmctrtCdListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.CartSmctrtCdListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngstk.CartSmctrtListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -1092,7 +1092,7 @@ func cartSmctrtCdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartSmctrtCdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.CartSmctrtCdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartSmctrtDtlListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngstk.CartSmctrtListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

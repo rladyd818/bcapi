@@ -300,7 +300,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/stakgrewardpolicyreg", stkRwrdPlcyReg)                      // W-MNG-STK-02-008	스테이킹 보상 정책 등록
 		rgMngApiStk.POST("/stakgrewardpolicysave", stkRwrdPlcySave)                    // W-MNG-STK-02-009	스테이킹 보상 정책 저장
 		rgMngApiStk.POST("/stakgrewardpolicydelete", stkRwrdPlcyDel)                   // W-MNG-STK-02-010	스테이킹 보상 정책 삭제
-		rgMngApiStk.POST("/smartcontractcodelistinquiry", smctrtCdListInq)             // W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
+		rgMngApiStk.POST("/smartcontractlistinquiry", smctrtListInq)                   // W-MNG-STK-02-011	스마트컨트랙트 목록 조회
 
 		// 카르텔 스테이킹 정책 관리
 		rgMngApiStk.POST("/cartlstakgpolicylistinquiry", cartStkPlcyListInq)                    // W-MNG-STK-03-001	카르텔 스테이킹 정책 목록 조회
@@ -311,9 +311,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/cartlstakgrewardpolicylistinquiry", cartStkRwrdPlcyListInq)          // W-MNG-STK-03-006	카르텔 스테이킹 보상 정책 목록 조회
 		rgMngApiStk.POST("/cartlstakgrewardpolicydetilinfoinquiry", cartStkRwrdPlcyDtlsInfoInq) // W-MNG-STK-03-007	카르텔 스테이킹 보상 정책 상세 정보 조회
 		rgMngApiStk.POST("/cartlstakgrewardpolicyreg", cartStkRwrdPlcyReg)                      // W-MNG-STK-03-008	카르텔 스테이킹 보상 정책 등록
-		rgMngApiStk.POST("/cartlstakgrewardpolicydelete", cartStkRwrdPlcySave)                  // W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
-		rgMngApiStk.POST("/cartlsmartcontractlistinquiry", cartStkRwrdPlcyDel)                  // W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
-		rgMngApiStk.POST("/cartlsmartcontractcodelistinquiry", cartSmctrtCdListInq)             // W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
+		rgMngApiStk.POST("/cartlstakgrewardpolicysave", cartStkRwrdPlcySave)                    // W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
+		rgMngApiStk.POST("/cartlstakgrewardpolicydelete", cartStkRwrdPlcyDel)                   // W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
+		rgMngApiStk.POST("/cartlsmartcontractlistinquiry", cartSmctrtListInq)                   // W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
 		rgMngApiStk.POST("/cartlnftkindlistinquiry", cartNftKindListInq)                        // W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
 	}
 
