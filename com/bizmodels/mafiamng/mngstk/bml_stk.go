@@ -60,8 +60,9 @@ type StkRwrdHist struct {
 
 // 스테이킹보상이력목록조회 회신
 type StkRwrdHistListInqReply struct {
-	StkRwrdHistList []StkRwrdHist        `json:"stakg_reward_history_list"` //스테이킹보상이력목록
-	PageInfo        *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
+	TotRwrdQnt      string               `json:"tot_reward_quantity"`                //총보상수량
+	StkRwrdHistList []StkRwrdHist        `json:"stakg_reward_history_list" gorm:"-"` //스테이킹보상이력목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                          //페이지정보
 }
 
 // 스테이킹인출이력목록조회 요청
