@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"math/big"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -20,9 +19,9 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 )
 
-const ethJobLauncherPeriod = 1 * time.Second
+const ethJobLauncherPeriod = 2 * time.Second
 const ethJobLauncherCyc4Redis = 12
-const ethJobLauncherMaxRoutineNum = 128
+const ethJobLauncherMaxRoutineNum = 8
 const ethJobLauncherMaxTxErrNum = 3
 
 const ethBachRedisKeyPrefix = "Bach_E0x"
@@ -85,22 +84,11 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 						gasUsed:    jobCtx.GasUsed,
 						state:      jobCtx.State,
 						nextTm:     firstTm,
-						dumpKey:    contextDumpPrefix + trackingKey[bachTrackingRedisKeyPrefixLen:],
+						isWorking:  false,
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
 					utility.PrintLog(nil, bcncommon.SystemLogTrace, "setWork4EthJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
-
-					fErr := loadJobItemDump(&newJob, newJob.dumpKey)
-					if fErr == nil {
-						newJob.saved = true
-						utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
-					} else if errors.Is(fErr, os.ErrNotExist) {
-						// normal case : no dumped file... nothing to do
-					} else {
-						// abnormal case
-						return nil, fErr
-					}
 				} else {
 					return nil, err
 				}
@@ -127,9 +115,9 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 	defer func() {
 		if r := recover(); r != nil {
 			if len(argList) > 0 {
-				workCtx.mu.Lock()
-				workCtx.jobList = append(workCtx.jobList, argList...)
-				workCtx.mu.Unlock()
+				for idx := 0; idx < len(argList); idx++ {
+					argList[idx].(*jobItem).isWorking = false
+				}
 				argList = nil
 			}
 
@@ -149,10 +137,9 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.jobList) && len(argList) < availNum; idx++ {
 		item := workCtx.jobList[idx].(*jobItem)
-		if item.nextTm.Before(now) {
-			// move this jobItem from workCtx.trsnList to argList... NOT COPYING!
+		if item.isWorking == false && item.nextTm.Before(now) {
+			item.isWorking = true
 			argList = append(argList, workCtx.jobList[idx])
-			workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
 		}
 	}
 	workCtx.mu.Unlock()
@@ -181,8 +168,16 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 				var jobCtx jobItemCtx
 				for _, key := range keys {
 					if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
+
+						workCtx.mu.Lock()
+						exist, _ := findMmbWltAddr(jobCtx.MmbWltAddr, workCtx.jobList)
+						workCtx.mu.Unlock()
+						if exist {
+							continue
+						}
+
 						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newTrsn := jobItem{
+							newJob := jobItem{
 								key:        key,
 								trsnId:     key[ethBachRedisKeyPrefixLen:],
 								blkchnDvCd: blkchnDvCdEth,
@@ -202,14 +197,18 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 								gasUsed:    jobCtx.GasUsed,
 								state:      jobCtx.State,
 								nextTm:     now,
-								dumpKey:    contextDumpPrefix + key,
+								isWorking:  true,
 							}
 
-							if newTrsn.state != jobStateTrack {
-								newTrsn.state = jobStateRun
+							if newJob.state != jobStateTrack {
+								newJob.state = jobStateRun
 							}
 
-							argList = append(argList, &newTrsn)
+							workCtx.mu.Lock()
+							workCtx.jobList = append(workCtx.jobList, &newJob)
+							workCtx.mu.Unlock()
+
+							argList = append(argList, &newJob)
 							if len(argList) >= availNum {
 								break
 							}
@@ -228,11 +227,20 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	done := false
 
 	defer func() {
-		if !done {
-			workCtx.mu.Lock()
-			workCtx.jobList = append(workCtx.jobList, arg)
-			workCtx.mu.Unlock()
+		workCtx.mu.Lock()
+		if done {
+			exist, idx := findMmbWltAddr(arg.(*jobItem).mmbWltAddr, workCtx.jobList)
+			if exist {
+				workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
+			} else {
+				arg.(*jobItem).isWorking = false
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+				utility.PrintLog(nil, bcncommon.SystemLogFatal, "ethJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+			}
+		} else {
+			arg.(*jobItem).isWorking = false
 		}
+		workCtx.mu.Unlock()
 
 		if r := recover(); r != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "PANIC...", r)
@@ -277,31 +285,16 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		job.state = jobStateClear
 	}
 
-	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
-		if !job.saved {
-			if writeJobItemDump(job, job.dumpKey) == nil {
-				job.saved = true
-			}
-		}
-	}
-
 	if job.state == jobStateClear {
 		if strings.Compare(job.execJobCd, bachExecJobCdClear) == 0 {
-			if job.saved {
-				removeJobItemDump(job.dumpKey)
-			}
-
 			err = delRedisKey(bachTrackingRedisKeyPrefix + job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
 		} else { // bachExecJobCdClearOnError
 			err = renameRedisKey(bachTrackingRedisKeyPrefix+job.key, bachFailedRedisKeyPrefix+job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
+		}
+
+		if err == nil {
+			done = true
+			return nil
 		}
 	}
 

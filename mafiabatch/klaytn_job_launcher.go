@@ -9,14 +9,12 @@ import (
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/utility"
 	"context"
-	"encoding/json"
 	"errors"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"math/big"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -30,7 +28,6 @@ const klaytnJobLauncherMaxTxErrNum = 3
 
 const klaytnBachRedisKeyPrefix = "Bach_K0x"
 const klaytnBachRedisKeyPrefixLen = len(klaytnBachRedisKeyPrefix)
-const contextDumpPrefix = "CtxDump_"
 
 const (
 	jobBachBlkGathTrsn = "BlkGathTrsn"
@@ -69,8 +66,7 @@ type jobItem struct {
 	txErrCnt   uint
 	nextTm     time.Time
 	updateCtx  interface{}
-	saved      bool
-	dumpKey    string
+	isWorking  bool
 }
 
 type klaytnJobLauncherCtx struct {
@@ -97,13 +93,6 @@ type jobItemCtx struct {
 	ProcTrsnId string          `json:"proc_trsn_id"`
 	GasPrice   int64           `json:"gas_price"`
 	GasUsed    int64           `json:"gas_used"`
-}
-
-// local dump
-type dumpHeader struct {
-	State      int    `json:"state"`
-	ExecJobCd  string `json:"exec_job_cd"`
-	ProcTrsnId string `json:"proc_trsn_id"`
 }
 
 func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
@@ -156,22 +145,11 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 						gasUsed:    jobCtx.GasUsed,
 						state:      jobCtx.State,
 						nextTm:     firstTm,
-						dumpKey:    contextDumpPrefix + trackingKey[bachTrackingRedisKeyPrefixLen:],
+						isWorking:  false,
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
 					utility.PrintLog(nil, bcncommon.SystemLogTrace, "setWork4KlaytnJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
-
-					fErr := loadJobItemDump(&newJob, newJob.dumpKey)
-					if fErr == nil {
-						newJob.saved = true
-						utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
-					} else if errors.Is(fErr, os.ErrNotExist) {
-						// normal case : no dumped file... nothing to do
-					} else {
-						// abnormal case
-						return nil, fErr
-					}
 				} else {
 					return nil, err
 				}
@@ -198,9 +176,9 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	defer func() {
 		if r := recover(); r != nil {
 			if len(argList) > 0 {
-				workCtx.mu.Lock()
-				workCtx.jobList = append(workCtx.jobList, argList...)
-				workCtx.mu.Unlock()
+				for idx := 0; idx < len(argList); idx++ {
+					argList[idx].(*jobItem).isWorking = false
+				}
 				argList = nil
 			}
 
@@ -220,10 +198,9 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.jobList) && len(argList) < availNum; idx++ {
 		item := workCtx.jobList[idx].(*jobItem)
-		if item.nextTm.Before(now) {
-			// move this jobItem from workCtx.trsnList to argList... NOT COPYING!
+		if item.isWorking == false && item.nextTm.Before(now) {
+			item.isWorking = true
 			argList = append(argList, workCtx.jobList[idx])
-			workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
 		}
 	}
 	workCtx.mu.Unlock()
@@ -252,8 +229,16 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 				var jobCtx jobItemCtx
 				for _, key := range keys {
 					if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
+
+						workCtx.mu.Lock()
+						exist, _ := findMmbWltAddr(jobCtx.MmbWltAddr, workCtx.jobList)
+						workCtx.mu.Unlock()
+						if exist {
+							continue
+						}
+
 						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newTrsn := jobItem{
+							newJob := jobItem{
 								key:        key,
 								trsnId:     key[klaytnBachRedisKeyPrefixLen:],
 								blkchnDvCd: blkchnDvCdKlaytn,
@@ -273,14 +258,18 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 								gasUsed:    jobCtx.GasUsed,
 								state:      jobCtx.State,
 								nextTm:     now,
-								dumpKey:    contextDumpPrefix + key,
+								isWorking:  true,
 							}
 
-							if newTrsn.state != jobStateTrack {
-								newTrsn.state = jobStateRun
+							if newJob.state != jobStateTrack {
+								newJob.state = jobStateRun
 							}
 
-							argList = append(argList, &newTrsn)
+							workCtx.mu.Lock()
+							workCtx.jobList = append(workCtx.jobList, &newJob)
+							workCtx.mu.Unlock()
+
+							argList = append(argList, &newJob)
 							if len(argList) >= availNum {
 								break
 							}
@@ -299,11 +288,20 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 	done := false
 
 	defer func() {
-		if !done {
-			workCtx.mu.Lock()
-			workCtx.jobList = append(workCtx.jobList, arg)
-			workCtx.mu.Unlock()
+		workCtx.mu.Lock()
+		if done {
+			exist, idx := findMmbWltAddr(arg.(*jobItem).mmbWltAddr, workCtx.jobList)
+			if exist {
+				workCtx.jobList = append(workCtx.jobList[0:idx], workCtx.jobList[idx+1:]...)
+			} else {
+				arg.(*jobItem).isWorking = false
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+				utility.PrintLog(nil, bcncommon.SystemLogFatal, "klaytnJobLauncherPeriodicFunc", "FAILED to find jobItem from the jobList")
+			}
+		} else {
+			arg.(*jobItem).isWorking = false
 		}
+		workCtx.mu.Unlock()
 
 		if r := recover(); r != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "PANIC...", r)
@@ -348,31 +346,16 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		job.state = jobStateClear
 	}
 
-	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
-		if !job.saved {
-			if writeJobItemDump(job, job.dumpKey) == nil {
-				job.saved = true
-			}
-		}
-	}
-
 	if job.state == jobStateClear {
 		if strings.Compare(job.execJobCd, bachExecJobCdClear) == 0 {
-			if job.saved {
-				removeJobItemDump(job.dumpKey)
-			}
-
 			err = delRedisKey(bachTrackingRedisKeyPrefix + job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
 		} else { // bachExecJobCdClearOnError
 			err = renameRedisKey(bachTrackingRedisKeyPrefix+job.key, bachFailedRedisKeyPrefix+job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
+		}
+
+		if err == nil {
+			done = true
+			return nil
 		}
 	}
 
@@ -544,11 +527,6 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			return dbTrsnProc.Error
 		}
 
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
-		}
-
 		job.state = jobStateUpdateRedis
 	}
 
@@ -559,11 +537,6 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			job.state = jobStateUpdateRedis
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->updateJobRedisInfo", "failed to update redis")
 			return err
-		}
-
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
 		}
 
 		return nil
@@ -662,11 +635,6 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 			return txAprvTrsn.Error
 		}
 
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
-		}
-
 		job.state = jobStateUpdateRedis
 	}
 
@@ -677,11 +645,6 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 			job.state = jobStateUpdateRedis
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->updateJobRedisInfo", "failed to update redis")
 			return err
-		}
-
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
 		}
 
 		return nil
@@ -830,11 +793,6 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 			return dbSendTrsn.Error
 		}
 
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
-		}
-
 		job.state = jobStateUpdateRedis
 	}
 
@@ -845,11 +803,6 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 			job.state = jobStateUpdateRedis
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->updateJobRedisInfo", "failed to update redis")
 			return err
-		}
-
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
 		}
 
 		return nil
@@ -977,11 +930,6 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 			return dbSendTrsn.Error
 		}
 
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
-		}
-
 		job.state = jobStateUpdateRedis
 	}
 
@@ -992,11 +940,6 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 			job.state = jobStateUpdateRedis
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->updateJobRedisInfo", "failed to update redis")
 			return err
-		}
-
-		if job.saved {
-			removeJobItemDump(job.dumpKey)
-			job.saved = false
 		}
 
 		return nil
@@ -1281,131 +1224,6 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 	return err
 }
 
-func writeJobItemDump(job *jobItem, key string) (err error) {
-	done := false
-
-	file, fErr := os.Create(key)
-	if fErr != nil {
-		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to create file. file name:", key)
-		return fErr
-	}
-
-	defer func() {
-		if file.Close() != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to close file. file name:", key)
-		}
-
-		if !done {
-			// need admin alarm
-			if os.Remove(key) != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "writeJobItemDump", "failed to remove file. file name:", key)
-			}
-		}
-	}()
-
-	encoder := json.NewEncoder(file)
-
-	header := dumpHeader{
-		State:      job.state,
-		ExecJobCd:  job.execJobCd,
-		ProcTrsnId: job.procTrsnId,
-	}
-
-	err = encoder.Encode(header)
-	if err != nil {
-		return err
-	}
-
-	if job.state == jobStateUpdate {
-		err = encoder.Encode(job.updateCtx)
-		if err != nil {
-			return err
-		}
-	}
-
-	done = true
-	return nil
-}
-
-func loadJobItemDump(job *jobItem, key string) (err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			err = errors.New("panic recovered")
-		}
-	}()
-
-	file, fErr := os.Open(key)
-	if fErr != nil {
-		return fErr
-	}
-
-	defer func() {
-		if file.Close() != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to close file. file name:", key)
-		}
-	}()
-
-	decoder := json.NewDecoder(file)
-
-	var header dumpHeader
-	err = decoder.Decode(&header)
-	if err != nil {
-		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump header. file name:", key)
-		return
-	}
-
-	if header.State == jobStateUpdate {
-		switch header.ExecJobCd {
-		case bachExecJobCdFeeCharging:
-			var ctx dbmlmafiablk.BlkGathWltTrsnProc
-			job.updateCtx = &ctx
-
-		case bachExecJobCdApprove:
-			var ctx dbmlmafiablk.BlkGathWltTrsnProc
-			job.updateCtx = &ctx
-
-		case bachExecJobCdCoinTknTransfer:
-			var ctx dbmlmafiablk.BlkGathWltTrsnProc
-			job.updateCtx = &ctx
-
-		case bachExecJobCdNftTransfer:
-			var ctx dbmlmafiablk.BlkGathNftTrsnProc
-			job.updateCtx = &ctx
-
-			//default: should not be happened
-		}
-
-		err = decoder.Decode(job.updateCtx)
-		if err == nil {
-			job.state = header.State
-			job.execJobCd = header.ExecJobCd
-			job.procTrsnId = header.ProcTrsnId
-		} else {
-			// need admin alarm
-			utility.PrintLog(nil, bcncommon.SystemLogError, "loadJobItemDump", "failed to decode dump context. file name:", key)
-
-			job.updateCtx = nil
-			return err
-		}
-	} else if header.State == jobStateUpdateRedis {
-		job.state = header.State
-		job.execJobCd = header.ExecJobCd
-		job.procTrsnId = header.ProcTrsnId
-	}
-
-	return nil
-}
-
-func removeJobItemDump(key string) {
-	err := os.Remove(key)
-	if err != nil {
-		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "removeJobItemDump", "failed to remove file. file name:", key)
-	}
-}
-
 func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
 	client := w.MustGet("klaytn").(web3.Client)
 	var trsn *web3.Transaction
@@ -1466,4 +1284,13 @@ func klaytnBachTransferFrom(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTx
 		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnBachTransferFrom->ExecNewTx", errMsg)
 		return "", errors.New(errMsg)
 	}
+}
+
+func findMmbWltAddr(addr string, list []interface{}) (exist bool, index int) {
+	for idx := 0; idx < len(list); idx++ {
+		if addr == list[idx].(*jobItem).mmbWltAddr {
+			return true, idx
+		}
+	}
+	return false, 0
 }
