@@ -131,6 +131,7 @@ type StkRwrdPlcyListForStkRwrdPlcyListInqReq struct {
 	BlkchnNm    string `json:"blockchain_name"`      //블록체인명
 	CoinTknCd   string `json:"coin_token_code"`      //코인토큰코드
 	CoinTknNm   string `json:"coin_token_name"`      //코인토큰명
+	SmctrtCd    string `json:"smartcontract_code"`   //스마트컨트랙트코드
 	NftCrdGrdCd string `json:"nft_card_grade_code"`  //NFT카드등급코드
 	NftCrdGrdNm string `json:"nft_card_grade_name"`  //NFT카드등급명
 	Hall기Strdt  string `json:"halflf_startdt"`       //반감기시작일
@@ -198,16 +199,16 @@ type StkRwrdPlcyDelReq struct {
 type StkRwrdPlcyDelReply struct {
 }
 
-// SmctrtCdListInqReq W-MNG-STK-02-011	스마트컨트랙트 코드 목록 조회
-type SmctrtCdListInqReq struct {
+// SmctrtListInqReq W-MNG-STK-02-011	스마트컨트랙트 목록 조회
+type SmctrtListInqReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`              //관리자번호
 	SmctrtStCd string `json:"smartcontract_state_code" binding:"omitempty"` //스마트컨트랙트상태코드
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"omitempty"`      //블록체인구분코드
 }
-type SmctrtCdListInqReply struct {
-	SmctrtList []SmctrtList4SmctrtCdListInqReq `json:"smartcontract_list"` //스마트컨트랙트목록
+type SmctrtListInqReply struct {
+	SmctrtList []SmctrtList4SmctrtListInqReq `json:"smartcontract_list"` //스마트컨트랙트목록
 }
-type SmctrtList4SmctrtCdListInqReq struct {
+type SmctrtList4SmctrtListInqReq struct {
 	SmctrtCd   string `json:"smartcontract_code"`    //스마트컨트랙트코드
 	SmctrtAddr string `json:"smartcontract_address"` //스마트컨트랙트주소
 	SmctrtNm   string `json:"smartcontract_name"`    //스마트컨트랙트명
@@ -322,6 +323,7 @@ type StkRwrdPlcyListCartStkRwrdPlcyListInqReq struct {
 	BlkchnNm    string `json:"blockchain_name"`      //블록체인명
 	CoinTknCd   string `json:"coin_token_code"`      //코인토큰코드
 	CoinTknNm   string `json:"coin_token_name"`      //코인토큰명
+	SmctrtCd    string `json:"smartcontract_code"`   //스마트컨트랙트코드
 	NftKindNo   string `json:"nft_kind_number"`      //NFT종류번호
 	NftKindNm   string `json:"nft_kind_name"`        //NFT종류명
 	HallStrdt   string `json:"halflf_startdt"`       //반감기시작일
@@ -337,6 +339,7 @@ type CartStkRwrdPlcyDtlsInfoInqReq struct {
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	SmctrtCd   string `json:"smartcontract_code" binding:"required"`  //스마트컨트랙트코드
 	NftKindNo  string `json:"nft_kind_number" binding:"required"`     //NFT종류번호
 }
 type CartStkRwrdPlcyDtlsInfoInqReply struct {
@@ -359,12 +362,22 @@ type CartStkRwrdPlcyRegReq struct {
 	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
 	BlkchnDvCd  string `json:"blockchain_div_code" binding:"required"`  //블록체인구분코드
 	CoinTknCd   string `json:"coin_token_code" binding:"required"`      //코인토큰코드
+	SmctrtCd    string `json:"smartcontract_code" binding:"required"`   //스마트컨트랙트코드
 	NftKindNo   string `json:"nft_kind_number" binding:"required"`      //NFT종류번호
 	HallStrdt   string `json:"halflf_startdt" binding:"required"`       //반감기시작일
 	HallEnddt   string `json:"halflf_enddate" binding:"required"`       //반감기종료일
 	RwrdCoinQnt string `json:"reward_coin_quantity" binding:"required"` //보상코인수량
 }
 type CartStkRwrdPlcyRegReply struct {
+}
+type CartNNftKind4CartStkRwrdPlcyRegReq struct {
+	CartRegId        string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`
+	CartNo           string `json:"cartl_number" gorm:"column:cart_no"`
+	CartNftKindRegId string `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"` // 카르텔nft종류등록ID
+	//CartRegId        string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                   // 카르텔등록ID
+	NftKindNm string `json:"nft_kind_name" gorm:"column:nft_kind_nm"`   // nft종류명
+	UseYn     string `json:"use_fg" gorm:"column:use_yn"`               // 사용여부
+	NftKindNo string `json:"nft_kind_number" gorm:"column:nft_kind_no"` // nft종류번호
 }
 
 // CartStkRwrdPlcySaveReq W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
@@ -373,6 +386,7 @@ type CartStkRwrdPlcySaveReq struct {
 	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
 	BlkchnDvCd  string `json:"blockchain_div_code" binding:"required"`  //블록체인구분코드
 	CoinTknCd   string `json:"coin_token_code" binding:"required"`      //코인토큰코드
+	SmctrtCd    string `json:"smartcontract_code" binding:"required"`   //스마트컨트랙트코드
 	NftKindNo   string `json:"nft_kind_number" binding:"required"`      //NFT종류번호
 	HallStrdt   string `json:"halflf_startdt" binding:"required"`       //반감기시작일
 	HallEnddt   string `json:"halflf_enddate" binding:"required"`       //반감기종료일
@@ -387,22 +401,23 @@ type CartStkRwrdPlcyDelReq struct {
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	SmctrtCd   string `json:"smartcontract_code" binding:"required"`  //스마트컨트랙트코드
 	NftKindNo  string `json:"nft_kind_number" binding:"required"`     //NFT종류번호
 }
 type CartStkRwrdPlcyDelReply struct {
 }
 
-// CartSmctrtCdListInqReq W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
-type CartSmctrtCdListInqReq struct {
+// CartSmctrtListInqReq W-MNG-STK-03-011	카르텔 스마트컨트랙트 코드 목록 조회
+type CartSmctrtListInqReq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`              //관리자번호
 	CartNo     string `json:"cartl_number" binding:"required"`              //카르텔번호
 	SmctrtStCd string `json:"smartcontract_state_code" binding:"omitempty"` //스마트컨트랙트상태코드
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"omitempty"`      //블록체인구분코드
 }
-type CartSmctrtCdListInqReply struct {
-	CartSmctrtList []CartSmctrtList4CartSmctrtCdListInqReq `json:"cartl_smartcontract_list"` //카르텔스마트컨트랙트목록
+type CartSmctrtListInqReply struct {
+	CartSmctrtList []CartSmctrtList4CartSmctrtListInqReq `json:"cartl_smartcontract_list"` //카르텔스마트컨트랙트목록
 }
-type CartSmctrtList4CartSmctrtCdListInqReq struct {
+type CartSmctrtList4CartSmctrtListInqReq struct {
 	CartSmctrtCd   string `json:"cartl_smartcontract_code"`    //카르텔스마트컨트랙트코드
 	CartSmctrtAddr string `json:"cartl_smartcontract_address"` //카르텔스마트컨트랙트주소
 	CartSmctrtNm   string `json:"cartl_smartcontract_name"`    //카르텔스마트컨트랙트명
