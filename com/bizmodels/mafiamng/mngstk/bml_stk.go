@@ -85,6 +85,7 @@ type StkWitdrHist struct {
 
 // 스테이킹인출이력목록조회 회신
 type StkWitdrHistListInqReply struct {
+	TotWitdrQnt      string               `json:"tot_wthdwl_quantity"`       //총인출수량
 	StkWitdrHistList []StkWitdrHist       `json:"stakg_wthdwl_history_list"` //스테이킹인출이력목록
 	PageInfo         *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
 }

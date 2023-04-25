@@ -322,6 +322,19 @@ func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pS
 func StkWitdrHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkWitdrHistListInq *bmlmafiamngstk.StkWitdrHistListInq) (bool, string, string, bmlmafiamngstk.StkWitdrHistListInqReply) {
 	var ret bmlmafiamngstk.StkWitdrHistListInqReply
 
+	// 총 인출 수량
+	dbTotWitdrQnt := db.Select("msrhs.tot_witdr_qnt")
+	dbTotWitdrQnt = dbTotWitdrQnt.Table("mmb_stk_rwrd_hold_stat msrhs")
+	dbTotWitdrQnt = dbTotWitdrQnt.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = msrhs.mmb_reg_id")
+	dbTotWitdrQnt = dbTotWitdrQnt.Where("mi.mmb_no = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pStkWitdrHistListInq.MmbNo, pStkWitdrHistListInq.BlkchnDvCd, pStkWitdrHistListInq.CoinTknCd)
+	dbTotWitdrQnt = dbTotWitdrQnt.Take(&ret.TotWitdrQnt)
+	if err := dbTotWitdrQnt.Error; err != nil {
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, "StkWitdrHistListInqReqInfo-->dbTotWitdrQnt.Take")
+		utility.PrintLog(pAdmInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001, err.Error())
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngstk.StkWitdrHistListInqReply{}
+	}
+
+	// 스테이킹 인출 이력 목록
 	dbStkWdrwInfo := db.Select(`
 		DATE_FORMAT(witdr_reqdt, '%Y-%m-%d %H:%i') as witdr_reqdt,
 		DATE_FORMAT(witdr_cpldt, '%Y-%m-%d %H:%i') as witdr_cpldt,
