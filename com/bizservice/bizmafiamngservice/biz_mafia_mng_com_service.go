@@ -32,6 +32,8 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 
 	// 관리자 메뉴 코드 별 검색 조건 분기
 	switch pCartRegReq.AdmnScrnId {
+	case "WM-FAQ-01":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CR001"}) //
 	case "WM-MEM-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MB005"}) //
 	case "WM-MEM-01-T1-T3":
@@ -51,19 +53,39 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 	case "WM-NFT-01-T3":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF010"}) //
 	case "WM-NFT-02-T1":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF001", "NF002", "CM004", "NF009", "BC001"}) //
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF007", "NF008"}) //
+	case "WM-NFT-03":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC004", "BC001", "BC010"}) //
+	case "WM-STK-02-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "CM009", "NF002"}) //
+	case "WM-STK-03-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "CM009", "NF002"}) //
 	case "WM-WLT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL001", "BC001", "WL005", "WL001", "CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-WLT-02":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL003", "BC001", "WL006", "WL005", "WL003"}) //
 	case "WM-CART-01":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "NF001", "NF002", "CM004"}) //
-	case "WM-FAQ-01":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"CR001"}) //
-	case "WM-EVT-01":
+	case "WM-CART-03-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA013", "CA021", "CA019", "CA020"}) //
+	case "WM-CART-04-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA012", "CA023", "CA024", "CA022", "CA027", "CA004"}) //
+	case "WM-CART-05":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA027", "CA004"}) //
+	case "WM-CART-06-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA001", "CM009", "CM004"}) //
+	case "WM-CART-06-T2":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA025"}) //
+	case "WM-CART-06-T3":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA003", "CA005"}) //
+	case "WM-EVT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001", "EV002", "EV003", "EV006"}) //
-	case "WM-NFT-03":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"BC004", "BC001", "BC010"}) //
+	case "WM-EVT-01-T3":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001"}) //
+	case "WM-EVT-01-T4":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"EV004", "EV005"}) //
+	case "WM-SYS-01-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"MG005", "MG001"}) //
 	default:
 	}
 
