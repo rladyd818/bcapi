@@ -140,8 +140,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
 
-		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
-		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+		//rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
+		//rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+		rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
 
 		rgAppApiNft.POST("/cartnftlistinq", CartNftListInqReq)                     // W-MNG-NFT-02-001	카르텔 NFT 목록 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
