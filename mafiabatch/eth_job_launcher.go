@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"math/big"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -85,22 +84,10 @@ func setWork4EthJobLauncher(b *batch.Batch, workName, bachExecCd string, workArg
 						gasUsed:    jobCtx.GasUsed,
 						state:      jobCtx.State,
 						nextTm:     firstTm,
-						dumpKey:    contextDumpPrefix + trackingKey[bachTrackingRedisKeyPrefixLen:],
 					}
 
 					workCtx.jobList = append(workCtx.jobList, &newJob)
 					utility.PrintLog(nil, bcncommon.SystemLogTrace, "setWork4EthJobLauncher", "recovering... loaded previous tracking job key: "+newJob.key)
-
-					fErr := loadJobItemDump(&newJob, newJob.dumpKey)
-					if fErr == nil {
-						newJob.saved = true
-						utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthJobLauncher", "recovering... found context dump with tracking job key: "+newJob.key)
-					} else if errors.Is(fErr, os.ErrNotExist) {
-						// normal case : no dumped file... nothing to do
-					} else {
-						// abnormal case
-						return nil, fErr
-					}
 				} else {
 					return nil, err
 				}
@@ -202,7 +189,6 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 								gasUsed:    jobCtx.GasUsed,
 								state:      jobCtx.State,
 								nextTm:     now,
-								dumpKey:    contextDumpPrefix + key,
 							}
 
 							if newTrsn.state != jobStateTrack {
@@ -277,31 +263,16 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 		job.state = jobStateClear
 	}
 
-	if err != nil && (job.state == jobStateUpdate || job.state == jobStateUpdateRedis) {
-		if !job.saved {
-			if writeJobItemDump(job, job.dumpKey) == nil {
-				job.saved = true
-			}
-		}
-	}
-
 	if job.state == jobStateClear {
 		if strings.Compare(job.execJobCd, bachExecJobCdClear) == 0 {
-			if job.saved {
-				removeJobItemDump(job.dumpKey)
-			}
-
 			err = delRedisKey(bachTrackingRedisKeyPrefix + job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
 		} else { // bachExecJobCdClearOnError
 			err = renameRedisKey(bachTrackingRedisKeyPrefix+job.key, bachFailedRedisKeyPrefix+job.key)
-			if err == nil {
-				done = true
-				return nil
-			}
+		}
+
+		if err == nil {
+			done = true
+			return nil
 		}
 	}
 
