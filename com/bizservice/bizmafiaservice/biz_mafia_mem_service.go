@@ -1267,7 +1267,7 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 	// 닉네임 유효성 검사
 	yn, failedStrings = utility.MatchRegexString(allowNickRegexExp, pRequest.Nick)
 	if !yn {
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg+" "+failedStrings, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.NotAllowContainsString", bcnmafiacommon.E000400053, bcnmafiacommon.E000400053Caus, bcnmafiacommon.E000400053Msg, errors.New("불허문자열 : "+failedStrings))
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
