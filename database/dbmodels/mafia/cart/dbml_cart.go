@@ -284,7 +284,7 @@ type CartBrd struct {
 	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   // 첨부동영상파일수
 	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                              // 정렬순서
 	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                              // 공개여부
-	AutoRegYn        string `json:"auto_reg_yn" gorm:"column:automation_reg_fg"`                   // 자동등록여부
+	AutoRegYn        string `json:"automation_reg_fg" gorm:"column:auto_reg_yn"`                   // 자동등록여부
 }
 
 // TableName : cart_brd
