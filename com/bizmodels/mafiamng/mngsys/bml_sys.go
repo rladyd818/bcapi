@@ -38,14 +38,12 @@ type AdmnListReply struct {
 
 // AdmnDtlsInfoReq - 관리자상세정보요청
 type AdmnDtlsInfoReq struct {
-	AdmnNo     string `json:"admin_number" binding:"required"`         //관리자번호
-	InqAdmnNo  string `json:"inquiry_admin_number" binding:"required"` //조회관리자번호
-	PageNo     int64  `json:"page_number" binding:"required"`          //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`           //페이지당출력레코드수
+	AdmnNo    string `json:"admin_number" binding:"required"`         //관리자번호
+	InqAdmnNo string `json:"inquiry_admin_number" binding:"required"` //조회관리자번
 }
 
-// AdminBasicInfo - 관리자기본정보
-type AdminBasicInfo struct {
+// AdmnDtlsInfoReply - 관리자상세정보회신
+type AdmnDtlsInfoReply struct {
 	AdmnNo     string `json:"admin_number"`          //관리자번호
 	AdmnNm     string `json:"admin_name"`            //관리자명
 	LgnId      string `json:"login_id"`              //로그인ID
@@ -53,19 +51,6 @@ type AdminBasicInfo struct {
 	Eml        string `json:"email"`                 //이메일
 	CphoneNo   string `json:"mphone_number"`         //휴대폰번호
 	NrstCondt  string `json:"nrt_conndate"`          //최근접속일
-}
-
-// LgnPtclList - 로그인내역목록
-type LgnPtcl struct {
-	CntnHr      string `json:"conn_hour"`           //접속시간
-	AdmnLogCdNm string `json:"admin_log_code_name"` //관리자로그코드명
-}
-
-// AdmnDtlsInfoReply - 관리자상세정보회신
-type AdmnDtlsInfoReply struct {
-	AdminBasicInfo                      // 관리자기본정보
-	LgnPtcl        []LgnPtcl            `json:"login_particulars"` //로그인내역
-	PageInfo       *page.SimplyPageInfo `json:"page_info"`         //페이지정보
 }
 
 // AdmnLgnIdList - 관리자로그인ID목록
@@ -126,4 +111,88 @@ type AdmnSaveReqInfo struct {
 type AdmnDelReqInfo struct {
 	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
 	DelAdmnNo string `json:"delete_admin_number" binding:"required"` //삭제관리자번호
+}
+
+// LgnPtclListReq - 로그인내역목록요청
+type LgnPtclListReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	TgtAdmnNo  string `json:"target_admin_number" binding:"required"` //대상관리자번호
+	AdmnLogCd  string `json:"admin_log_code" binding:"omitempty"`     //관리자로그코드
+	PageNo     int64  `json:"page_number" binding:"required"`         //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
+}
+
+// 로그인내역목록회신 - 로그인내역목록
+type LgnPtclList struct {
+	Condt       string `json:"conndate"`            //접속일
+	AdmnLogCdNm string `json:"admin_log_code_name"` //관리자로그코드명
+	CntnScrnNm  string `json:"conn_screen_name"`    //접속화면명
+}
+
+// LgnPtclListReply - 로그인내역목록회신
+type LgnPtclListReply struct {
+	LgnPtclList []LgnPtclList        `json:"login_particulars_list"` //로그인내역목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`              //페이지정보
+}
+
+// AdmnAuthGrpListReq - 관리자권한그룹목록요청
+type AdmnAuthGrpListReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`          //관리자번호
+	TgtAdmnNo string `json:"target_admin_number" binding:"required"`   //대상관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"omitempty"` //권한그룹코드
+}
+
+// 관리자권한그룹목록회신 - 권한그룹목록
+type AuthGrpList struct {
+	AuthGrpNm string `json:"authority_group_name"` //권한그룹명
+}
+
+// AdmnAuthGrpListReply - 관리자권한그룹목록회신
+type AdmnAuthGrpListReply struct {
+	AuthGrpList []AuthGrpList `json:"authority_group_list"` //권한그룹목록
+}
+
+// AdmnApclAuthListReq - 관리자적용권한목록요청
+type AdmnApclAuthListReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`          //관리자번호
+	TgtAdmnNo string `json:"target_admin_number" binding:"required"`   //대상관리자번호
+	AuthGrpNm string `json:"authority_group_name" binding:"omitempty"` //권한그룹명
+}
+
+// 관리자적용권한목록회신 - 관리자적용권한목록
+type AdmnApclAuthList struct {
+	AuthGrpNm string `json:"authority_group_name"` //권한그룹명
+}
+
+// AdmnApclAuthListReply - 관리자적용권한목록회신
+type AdmnApclAuthListReply struct {
+	AdmnApclAuthList []AdmnApclAuthList `json:"admin_apply_authority_list"` //관리자적용권한목록
+}
+
+// 관리자적용권한목록요청정보 - 관리자번호정보
+type AdmnNoInfo struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	TgtAdmnNo string `json:"target_admin_number" binding:"required"` //대상관리자번호
+}
+
+// 등록권한목록 - 권한그룹코드
+type RegAuthList struct {
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` //권한그룹코드
+}
+
+// AdmnAuthRegReqInfo - 관리자권한등록요청정보
+type AdmnAuthRegReqInfo struct {
+	AdmnNoInfo                //관리자 번호
+	RegAuthList []RegAuthList `json:"reg_authority_list" binding:"required"` //등록권한목록
+}
+
+// 삭제권한목록 - 권한그룹코드
+type DelAuthList struct {
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` //권한그룹코드
+}
+
+// AdmnAuthDelReqInfo - 관리자권한삭제요청정보
+type AdmnAuthDelReqInfo struct {
+	AdmnNoInfo                //관리자 번호
+	DelAuthList []DelAuthList `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 []DelAuthList  `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 `json:"reg_authority_list" binding:"required"` //등록권한목록
 }

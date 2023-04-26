@@ -354,7 +354,7 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 		resp bmlmafiamngcart.RcmdCartListReply
 	)
 
-	// 추천 대상 카르텔 목록 조회
+	// 추천 카르텔 목록 조회
 	d1 := db.Select(`
 		c.cart_no, 
 		c.cart_nm
@@ -383,8 +383,8 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 // @Return bool, string, string
 func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartRegReqInfo) (bool, string, string) {
 
-	var rcmdCart []dbmlmafiacart.RcmdCart
-	var maxSeq int64 // 추천카르텔최고등록순번
+	var rcmdCart []dbmlmafiacart.RcmdCart // 추천 카르텔
+	var maxSeq int64                      // 추천카르텔최고등록순번
 
 	// 트랜잭션 Start
 	tx := db.Begin()
