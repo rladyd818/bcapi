@@ -793,7 +793,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 
 			reply.SessTkn = sessTkn
 			reply.MmbStCd = mmbInfo.MmbStCd
-			reply.MmbNtryStMsg = comCdInfo.RefnValue1
+			reply.MmbNtryStMsg = comCdInfo.RefnValue2
 			return reply, true, "", ""
 		case bcnmafiamem.Pinnumbersettupcompl:
 			// 정상회원이면 로그인 진행
