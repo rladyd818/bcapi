@@ -743,7 +743,7 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-		// 마이페이지 회원정보조회
+		// 댓글알림카르텔목록조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.ComentNotcCartListInq(db, mmbInfo, reqInfo.D.(*bmlmafiamem.ComentNotcCartListReq))
 
 		// 정상 처리 및 오류 정보 회신

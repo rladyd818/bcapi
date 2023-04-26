@@ -148,8 +148,9 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqSeqChgReqInfo) (bool, string, string) {
 	var (
-		BeChgSeq int64 // 변경될 seq
-		ChgSeq   int64 // 변경할 seq
+		BeChgSeq   int64  // 변경될 seq
+		ChgSeq     int64  // 변경할 seq
+		ChgFaqDvCd string // 변경FAQ등급코드
 	)
 
 	// 변경할 FAQ seq 조회
@@ -161,11 +162,25 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 	}
 
 	// 변경될 FAQ seq 조회
-	err = db.Select(`srt_seq`).Table(`faq_info`).Where(`faq_no = ? AND faq_dv_cd = ?`, pRequest.ChgFaqNo, pRequest.FaqDvCd).Find(&BeChgSeq).Error
+	err = db.Select(`srt_seq`).Table(`faq_info`).Where(`faq_no = ?`, pRequest.ChgFaqNo).Find(&BeChgSeq).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSeqChg-->BeChgSeq-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000004, err.Error())
 		return false, bcnmafiamngcommon.ME001000004, bcnmafiamngcommon.ME001000004Msg
+	}
+
+	// 변경될 FAQ의 FAQ구분코드 조회
+	err = db.Select(`faq_dv_cd`).Table(`faq_info`).Where(`faq_no = ?`, pRequest.ChgFaqNo).Find(&ChgFaqDvCd).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSeqChg-->ChgFaqDvCd-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000020, err.Error())
+		return false, bcnmafiamngcommon.ME001000020, bcnmafiamngcommon.ME001000020Msg
+	}
+
+	if pRequest.FaqDvCd != ChgFaqDvCd {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSeqChg-->FaqDvCd, ChgFaqDvCd-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000021)
+		return false, bcnmafiamngcommon.ME001000021, bcnmafiamngcommon.ME001000021Msg
 	}
 
 	if ChgSeq > 0 && BeChgSeq > 0 {
@@ -254,7 +269,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		// FAQ 메뉴 등록 프로세스
-	} else if strings.Compare("CR00100001", pRequest.FaqDvCd) == 0 {
+	} else if strings.Compare("CR00100001", pRequest.FaqDvCd) == 0 && pRequest.UprFaqNo == 0 {
 
 		var (
 			maxSeq int64 // 최대 시퀀스
@@ -262,7 +277,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		)
 
 		// 등록된 MAX FAQ 메뉴 SEQ
-		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`faq_dv_cd`, pRequest.FaqDvCd)
+		d1 := db.Select(`IFNULL(MAX(srt_seq), 0)`).Table(`faq_info`).Where(`faq_dv_cd`, pRequest.FaqDvCd)
 		err := d1.Find(&maxSeq).Error
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
@@ -300,7 +315,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		// FAQ 등록 프로세스
-	} else if strings.Compare("CR00100002", pRequest.FaqDvCd) == 0 {
+	} else if strings.Compare("CR00100002", pRequest.FaqDvCd) == 0 && pRequest.UprFaqNo > 0 && pRequest.FaqNo == 0 {
 
 		var (
 			maxSeq int64 // 최대 시퀀스
@@ -308,7 +323,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		)
 
 		// 등록된 MAX FAQ SEQ - 자식 FAQ의 MAX srtseq
-		d1 := db.Select(`MAX(srt_seq)`).Table(`faq_info`).Where(`prts_faq_reg_id`, uPerFaqId)
+		d1 := db.Select(`IFNULL(MAX(srt_seq), 0)`).Table(`faq_info`).Where(`prts_faq_reg_id`, uPerFaqId)
 		err := d1.Find(&maxSeq).Error
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", err.Error())
@@ -344,6 +359,10 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000013, err.Error())
 			return false, bcnmafiamngcommon.ME001000013, bcnmafiamngcommon.ME001000013Msg
 		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "FaqSave-->ReqInfo-->Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001000022)
+		return false, bcnmafiamngcommon.ME001000022, bcnmafiamngcommon.ME001000022Msg
 	}
 	return true, "", ""
 }

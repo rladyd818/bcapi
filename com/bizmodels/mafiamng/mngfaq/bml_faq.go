@@ -51,11 +51,11 @@ type FaqSeqChgReqInfo struct {
 // FaqSaveRe보Info - FAQ저장요청정보
 type FaqSaveReqInfo struct {
 	AdmnNo   string `json:"admin_number" binding:"required"`      //관리자번호
-	FaqNo    int64  `json:"faq_number" binding:"omitempty"`       //FAQ번호
+	FaqNo    int64  `json:"faq_number" binding:"omitempty"`       //FAQ번호 0이면 신규FAQ등록
 	FaqDvCd  string `json:"faq_div_code" binding:"required"`      //FAQ구분코드
 	FaqTitle string `json:"faq_title" binding:"required"`         //FAQ제목
 	FaqCtt   string `json:"faq_contents" binding:"omitempty"`     //FAQ내용
-	UprFaqNo int64  `json:"upper_faq_number" binding:"omitempty"` //상위FAQ번호
+	UprFaqNo int64  `json:"upper_faq_number" binding:"omitempty"` //상위FAQ번호 0이면 상위번호 없음
 }
 
 // FaqDelReqInfo - FAQ삭제요청정보
