@@ -284,11 +284,25 @@ type CartBrd struct {
 	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"`   // 첨부동영상파일수
 	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                              // 정렬순서
 	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                              // 공개여부
+	AutoRegYn        string `json:"automation_reg_fg" gorm:"column:auto_reg_yn"`                   // 자동등록여부
 }
 
 // TableName : cart_brd
 func (CartBrd) TableName() string {
 	return "cart_brd"
+}
+func (cb CartBrd) InitCartBrd() {
+	cb.CartBrdRegId = ""
+	cb.CartRegId = ""
+	cb.BrdTypCd = ""
+	cb.BrdNo = ""
+	cb.BrdNm = ""
+	cb.BrdStCd = ""
+	cb.ApndImgFileCnt = int64(0)
+	cb.ApndVideoFileCnt = int64(0)
+	cb.SrtSeq = int64(0)
+	cb.RlseYn = ""
+	cb.AutoRegYn = ""
 }
 
 // CartAuthInfo : 카르텔권한정보
@@ -900,6 +914,24 @@ type CartMmbGrd struct {
 func (CartMmbGrd) TableName() string {
 	return "cart_mmb_grd"
 }
+func (c CartMmbGrd) InitCartMmbGrd() CartMmbGrd {
+	c.CartMmbGrdRegId = ""
+	c.CartRegId = ""
+	c.CartMmbDvCd = ""
+	c.CartMmbGrdNo = ""
+	c.CartMmbGrdNm = ""
+	c.UseYn = ""
+	c.BaseAuthYn = ""
+	c.AuthSeq = int64(0)
+	c.NftHoldQnt = int64(0)
+	c.Scor = int64(0)
+	c.Regdt = time.Time{}
+	c.Regr = ""
+	c.Moddt = sql.NullTime{}
+	c.Modifr = ""
+
+	return c
+}
 
 // MmbNtryCartAdminInfo : 회원가입카르텔운영자정보
 type MmbNtryCartAdminInfo struct {
@@ -1015,6 +1047,7 @@ type CartOpenReq struct {
 	CartDestn        string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
 	CncrnSphrCd      string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
 	NtryApvYn        string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
+	CartImgFilePath  string       `json:"cartl_img_file_path" gorm:"column:cart_img_file_path"`                      //카르텔이미지파일경로
 	OpenReqReply     string       `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
 	MmbRegId         string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
 	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                                            // 등록일

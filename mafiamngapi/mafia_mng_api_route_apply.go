@@ -320,12 +320,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 관리자 등록 관리
 	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)          // W-MNG-SYS-01-001 관리자 목록 조회
-		rgMngApiSys.POST("/admindetilinfoinquiry", AdmnDtlsInfoInqReq) // W-MNG-SYS-01-002 관리자 상세 정보 조회
-		rgMngApiSys.POST("/adminpaswdinitzt", AdmnPwdInitReq)          // W-MNG-SYS-01-003 관리자 비밀번호 초기화
-		rgMngApiSys.POST("/adminnewreg", AdmnNewRegReq)                // W-MNG-SYS-01-004 관리자 신규 등록
-		rgMngApiSys.POST("/admininfosave", AdmnInfoSaveReq)            // W-MNG-SYS-01-005 관리자 정보 저장
-		rgMngApiSys.POST("/admininfodelete", AdmnInfoDelReq)           // W-MNG-SYS-01-006 관리자 정보 삭제
+		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)                        // W-MNG-SYS-01-001 관리자 목록 조회 요청
+		rgMngApiSys.POST("/admindetilinfoinquiry", AdmnDtlsInfoInqReq)               // W-MNG-SYS-01-002 관리자 상세 정보 조회 요청
+		rgMngApiSys.POST("/adminpaswdinitzt", AdmnPwdInitReq)                        // W-MNG-SYS-01-003 관리자 비밀번호 초기화 요청
+		rgMngApiSys.POST("/adminnewreg", AdmnNewRegReq)                              // W-MNG-SYS-01-004 관리자 신규 등록 요청
+		rgMngApiSys.POST("/admininfosave", AdmnInfoSaveReq)                          // W-MNG-SYS-01-005 관리자 정보 저장 요청
+		rgMngApiSys.POST("/admininfodelete", AdmnInfoDelReq)                         // W-MNG-SYS-01-006 관리자 정보 삭제 요청
+		rgMngApiSys.POST("/adminloginparticularslistinquiry", AdmnLgnPtclListInqReq) // W-MNG-SYS-01-007 관리자 로그인 내역 목록 조회 요청
+		rgMngApiSys.POST("/adminauthoritygrouplistinquiry", AdmnAuthGrpListInqReq)   // W-MNG-SYS-01-008 관리자 권한 그룹 목록 조회 요청
+		rgMngApiSys.POST("/adminapplyauthoritylistinquiry", AdmnApclAuthListInqReq)  // W-MNG-SYS-01-009 관리자 적용 권한 목록 조회 요청
+		rgMngApiSys.POST("/adminauthorityreg", AdmnAuthRegReq)                       // W-MNG-SYS-01-010 관리자 권한 등록 요청
+		rgMngApiSys.POST("/adminauthoritydelete", AdmnAuthDelReq)                    // W-MNG-SYS-01-011 관리자 권한 삭제 요청
 	}
 
 }

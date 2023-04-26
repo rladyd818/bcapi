@@ -240,32 +240,11 @@ func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		ai.nrst_condt as nrst_condt
 	`)
 	d1 = d1.Table(`admn_info ai`).Where(`ai.admn_no = ?`, pRequest.InqAdmnNo)
-	err := d1.Find(&resp.AdminBasicInfo).Error
+	err := d1.Find(&resp).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnDtlsInfoInq-->BasiInfo-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800002, err.Error())
 		return false, bcnmafiamngcommon.ME001800002, bcnmafiamngcommon.ME001800002Msg, resp
-	}
-
-	// 관리자 로그인 내역 조회
-	d2 := db.Select(`
-		acl.cntn_hr as cntn_hr,
-		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = acl.admn_log_cd and com_cd_grp_id = 'MG004' and cci.use_yn = "Y") AS admn_log_cd_nm
-	`)
-	d2 = d2.Table(`admn_cntn_log acl`).Where(`acl.admn_reg_id = (SELECT admn_reg_id FROM admn_info WHERE admn_no = ?)`, pRequest.InqAdmnNo)
-
-	err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.LgnPtcl)
-	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800003, err.Error())
-		return false, bcnmafiamngcommon.ME001800003, bcnmafiamngcommon.ME001800003Msg, resp
-	}
-
-	resp.PageInfo = sp
-
-	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.LgnPtcl == nil {
-		resp.LgnPtcl = make([]bmlmafiamngsys.LgnPtcl, 0)
 	}
 
 	return true, "", "", resp
@@ -482,6 +461,215 @@ func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->RequstCheck")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
 		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnLgnPtclListInq : 관리자 로그인 내역 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnLgnPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.LgnPtclListReq) (bool, string, string, bmlmafiamngsys.LgnPtclListReply) {
+	var (
+		resp bmlmafiamngsys.LgnPtclListReply
+		//adminStCd string // 관리자상태코드
+	)
+
+	// 관리자화면설계에서 보면 접근 메뉴명이 보이나 ...어떻게 접근해야할지 알수없음음
+	//// 관리자 로그인 내역 조회
+	//d2 := db.Select(`
+	//	acl.cntn_hr as cntn_hr,
+	//	(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = acl.admn_log_cd and com_cd_grp_id = 'MG004' and cci.use_yn = "Y") AS admn_log_cd_nm
+	//`)
+	//d2 = d2.Table(`admn_cntn_log acl`).Where(`acl.admn_reg_id = (SELECT admn_reg_id FROM admn_info WHERE admn_no = ?)`, pRequest.InqAdmnNo)
+	//
+	//err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.LgnPtcl)
+	//if err != nil {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800003, err.Error())
+	//	return false, bcnmafiamngcommon.ME001800003, bcnmafiamngcommon.ME001800003Msg, resp
+	//}
+	//
+	//resp.PageInfo = sp
+	//
+	//// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	//if resp.LgnPtcl == nil {
+	//	resp.LgnPtcl = make([]bmlmafiamngsys.LgnPtcl, 0)
+	//}
+
+	return true, "", "", resp
+}
+
+// AdmnAuthGrpListInq : 관리자 권한 그룹 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthGrpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthGrpListReq) (bool, string, string, bmlmafiamngsys.AdmnAuthGrpListReply) {
+	var (
+		resp bmlmafiamngsys.AdmnAuthGrpListReply
+	)
+
+	// 관리자 권한 그룹 목록 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm
+	`)
+	d1 = d1.Table(`admn_auth_grp aag`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG002' AND use_yn = 'Y') cc1 ON cc1.com_cd_nm = aag.auth_grp_cd`)
+	d1 = d1.Where(`aag.auth_grp_reg_id NOT IN(SELECT aagm.auth_grp_reg_id FROM admn_auth_grp_mapp aagm WHERE aagm.admn_reg_id = (SELECT ai.admn_reg_id FROM admn_info ai WHERE adi.admn_no = ?`, pRequest.TgtAdmnNo)
+
+	if len(pRequest.AuthGrpCd) > 0 {
+		d1 = d1.Where(`aag.auth_grp_cd = ?`, pRequest.AuthGrpCd)
+	}
+	err := d1.Scan(&resp.AuthGrpList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
+		return false, bcnmafiamngcommon.ME000800001, bcnmafiamngcommon.ME000800001Msg, resp
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.AuthGrpList == nil {
+		resp.AuthGrpList = make([]bmlmafiamngsys.AuthGrpList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnApclAuthListInq : 관리자 적용 권한 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnApclAuthListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnApclAuthListReq) (bool, string, string, bmlmafiamngsys.AdmnApclAuthListReply) {
+	var (
+		resp bmlmafiamngsys.AdmnApclAuthListReply
+	)
+
+	// 관리자 적용 권한 목록 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm
+	`)
+	d1 = d1.Table(`admn_auth_grp_mapp aagm`)
+	d1 = d1.Joins(`INNER JOIN admn_auth_grp aag ON aag.auth_grp_reg_id = aagm.auth_grp_reg_id`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG002' AND use_yn = 'Y') cc1 ON cc1.com_cd_nm = aag.auth_grp_cd`)
+	d1 = d1.Where(`aagm.admn_reg_id = (SELECT ai.admn_reg_id FROM admn_info ai WHERE ai.admn_no = ?`, pRequest.TgtAdmnNo)
+	err := d1.Scan(&resp.AdmnApclAuthList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800002, err.Error())
+		return false, bcnmafiamngcommon.ME000800002, bcnmafiamngcommon.ME000800002Msg, resp
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.AdmnApclAuthList == nil {
+		resp.AdmnApclAuthList = make([]bmlmafiamngsys.AdmnApclAuthList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnAuthReg : 관리자 권한 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthRegReqInfo) (bool, string, string) {
+	var (
+		admnAuthReg []dbmlmafiamng.AdmnAuthGrpMapp // 관리자권한등록
+	)
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 관리자 권한 등록
+	admnAuthReg = make([]dbmlmafiamng.AdmnAuthGrpMapp, len(pRequest.RegAuthList))
+	for idx, value := range pRequest.RegAuthList {
+
+		var authGrpRegId string
+
+		// 권한 그룹 ID 조회
+		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
+		err := d1.Find(&authGrpRegId).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
+		}
+		admnAuthReg[idx].AuthGrpRegId = authGrpRegId
+	}
+
+	if err := tx.Create(&admnAuthReg).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->RcmdCart-->Create", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800004, err.Error())
+		tx.Rollback()
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnAuthDel : 관리자 권한 삭제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthDelReqInfo) (bool, string, string) {
+	var admnAuthDel []dbmlmafiamng.AdmnAuthGrpMapp
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 관리자 권한 삭제
+	admnAuthDel = make([]dbmlmafiamng.AdmnAuthGrpMapp, len(pRequest.DelAuthList))
+	for idx, value := range pRequest.DelAuthList {
+
+		var authGrpDelId string
+
+		// 권한 그룹 ID 조회
+		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
+		err := d1.Find(&authGrpDelId).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
+		}
+		admnAuthDel[idx].AuthGrpRegId = authGrpDelId
+	}
+
+	if err := tx.Delete(&admnAuthDel).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->RcmdCart-->Delete", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800005, err.Error())
+		tx.Rollback()
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
 	}
 
 	return true, "", ""

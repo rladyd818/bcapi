@@ -119,16 +119,17 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		AdmnLogCd: "MG00400001",
 	}
 
-	if strings.Compare(admnInfo.AdmnStCd, "MG00100002") == 0 {
-		lgnReplyInfo.FstLgnYn = "Y"
-	} else if strings.Compare(admnInfo.AdmnStCd, "MG00100003") == 0 {
-		lgnReplyInfo.FstLgnYn = "N"
-	}
-
 	if err := tx.Create(&cartImg).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		tx.Rollback()
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 최초 로그인 여부 회신
+	if strings.Compare(admnInfo.AdmnStCd, "MG00100002") == 0 {
+		lgnReplyInfo.FstLgnYn = "Y"
+	} else if strings.Compare(admnInfo.AdmnStCd, "MG00100003") == 0 {
+		lgnReplyInfo.FstLgnYn = "N"
 	}
 
 	tx = tx.Commit()
@@ -237,11 +238,26 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnLgout(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
+func AdmnLgout(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
 
 	var (
 		rClient utility.RedisClient
 	)
+
+	// 서버 시간
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 관리자 접속로그 생성
+	cartImg := dbmlmafiamng.AdmnCntnLog{
+		AdmnRegId: pAdmnInfo.AdmnRegId,
+		CntnHr:    srvrTime,
+		AdmnLogCd: "MG00400002",
+	}
+
+	if err := db.Create(&cartImg).Error; err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		return false, bcncommon.E000100001, bcnmafiamngcommon.ME000200006Msg
+	}
 
 	// redis client
 	rClient = *utility.RedisInit()
