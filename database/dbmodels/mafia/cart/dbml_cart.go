@@ -1029,6 +1029,7 @@ type CartOpenReq struct {
 	CartDestn        string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
 	CncrnSphrCd      string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
 	NtryApvYn        string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
+	CartImgFilePath  string       `json:"cartl_img_file_path" gorm:"column:cart_img_file_path"`                      //카르텔이미지파일경로
 	OpenReqReply     string       `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
 	MmbRegId         string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
 	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                                            // 등록일

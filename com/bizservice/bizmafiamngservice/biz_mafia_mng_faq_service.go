@@ -32,6 +32,7 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 				prts_faq_reg_id,
 				faq_dv_cd,
 				faq_no,
+				prts_faq_no,
 				title,
 				ctt,
 				srt_seq,
@@ -46,6 +47,7 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 				prts_faq_reg_id,
 				faq_dv_cd,
 				faq_no,
+				prts_faq_no,
 				title,
 				ctt,
 				srt_seq,
@@ -61,6 +63,7 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 				p.prts_faq_reg_id,
 				p.faq_dv_cd,
 				p.faq_no,
+				p.prts_faq_no,
 				p.title,
 				p.ctt,
 				p.srt_seq,
@@ -75,6 +78,7 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 						? UNION ALL ?
 					) SELECT
 						faq_no,
+						prts_faq_no,
 						faq_dv_cd,
 						title,
 						srt_seq,
