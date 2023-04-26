@@ -914,6 +914,24 @@ type CartMmbGrd struct {
 func (CartMmbGrd) TableName() string {
 	return "cart_mmb_grd"
 }
+func (c CartMmbGrd) InitCartMmbGrd() CartMmbGrd {
+	c.CartMmbGrdRegId = ""
+	c.CartRegId = ""
+	c.CartMmbDvCd = ""
+	c.CartMmbGrdNo = ""
+	c.CartMmbGrdNm = ""
+	c.UseYn = ""
+	c.BaseAuthYn = ""
+	c.AuthSeq = int64(0)
+	c.NftHoldQnt = int64(0)
+	c.Scor = int64(0)
+	c.Regdt = time.Time{}
+	c.Regr = ""
+	c.Moddt = sql.NullTime{}
+	c.Modifr = ""
+
+	return c
+}
 
 // MmbNtryCartAdminInfo : 회원가입카르텔운영자정보
 type MmbNtryCartAdminInfo struct {

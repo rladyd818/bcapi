@@ -335,7 +335,6 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 						cartRegIdList = append(cartRegIdList, cartMmbNtryEvntInfo.CartRegId)
 
 						// 카르텔 자동등록 게시판 조회
-						cartBrd.InitCartBrd()
 						cartBrd.CartRegId = cartMmbNtryEvntInfo.CartRegId
 						// 게시판 사용중
 						cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
@@ -357,6 +356,8 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 								mmbCartBrdBkmks = append(mmbCartBrdBkmks, mmbCartBrdBkmk)
 							}
 						}
+						cartMmbGrd = cartMmbGrd.InitCartMmbGrd()
+						cartBrd.InitCartBrd()
 					}
 				}
 
