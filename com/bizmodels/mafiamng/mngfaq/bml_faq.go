@@ -8,13 +8,14 @@ type FaqListReq struct {
 
 // FaqListReply - FAQ목록회신
 type FaqList struct {
-	FaqNo    int64  `json:"faq_number" gorm:"column:faq_no"`      //FAQ번호
-	FaqDvCd  string `json:"faq_div_code" gorm:"column:faq_dv_cd"` //FAQ구분코드
-	FaqTitle string `json:"faq_title" gorm:"column:title"`        //FAQ제목
-	SrtSeq   int64  `json:"sort_seqen" gorm:"column:srt_seq"`     //정렬순서
-	SrtLvl   int64  `json:"sort_level" gorm:"column:srt_lvl"`     //정렬레벨
-	Regdt    string `json:"registdate" gorm:"column:regdt"`       //등록일
-	Moddt    string `json:"moddate" gorm:"column:moddt"`          //수정일
+	FaqNo     int64  `json:"faq_number" gorm:"column:faq_no"`              //FAQ번호
+	PrtsFaqNo int64  `json:"parents_faq_number" gorm:"column:prts_faq_no"` //부모FAQ번호
+	FaqDvCd   string `json:"faq_div_code" gorm:"column:faq_dv_cd"`         //FAQ구분코드
+	FaqTitle  string `json:"faq_title" gorm:"column:title"`                //FAQ제목
+	SrtSeq    int64  `json:"sort_seqen" gorm:"column:srt_seq"`             //정렬순서
+	SrtLvl    int64  `json:"sort_level" gorm:"column:srt_lvl"`             //정렬레벨
+	Regdt     string `json:"registdate" gorm:"column:regdt"`               //등록일
+	Moddt     string `json:"moddate" gorm:"column:moddt"`                  //수정일
 }
 
 // FaqListReply - FAQ목록회신
