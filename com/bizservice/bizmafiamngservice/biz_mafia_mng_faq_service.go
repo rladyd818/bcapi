@@ -345,6 +345,7 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 			PrtsFaqRegId: uPerFaqId,                                                                               // FAQ부모등록ID
 			FaqDvCd:      pRequest.FaqDvCd,                                                                        // FAQ등급코드
 			FaqNo:        maxNo + 1,                                                                               // FAQ번호
+			PrtsFaqNo:    pRequest.UprFaqNo,                                                                       // 부모FAQ번호
 			Title:        pRequest.FaqTitle,                                                                       // FAQ제목
 			Ctt:          pRequest.FaqCtt,                                                                         // FAQ내용
 			SrtSeq:       maxSeq + 1,                                                                              // 정렬순서
