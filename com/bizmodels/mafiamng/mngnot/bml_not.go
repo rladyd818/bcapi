@@ -33,7 +33,7 @@ type NotiMttrListReply struct {
 // NotiMttrDtlsInfoReq : 공지사항상세정보조회요청
 type NotiMttrDtlsInfoReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`  // 관리자번호
-	NotiNo string `json:"notice_number" binding:"required"` // 공지번호
+	NotiNo int64  `json:"notice_number" binding:"required"` // 공지번호
 }
 
 // NotiMttrDtlsInfoReply : 공지사항목록회신
