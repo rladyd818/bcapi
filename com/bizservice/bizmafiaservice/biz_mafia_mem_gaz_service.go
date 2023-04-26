@@ -1489,12 +1489,12 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 						"modifr":              pMmbInfo.MmbRegId, // 수정자
 					}).Error
 					if err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->dMmbNtryCart-->Updates", err.Error())
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AdmnMmbWtddt-->dMmbNtryCart-->Updates", err.Error())
 						tx.Rollback()
 						return false, "CM00000001", bcncommon.E000100001Msg
 					}
 
-					// 언더보스 탈퇴시 해당회원의 카르텔권한 업데이트
+					// 운영자 탈퇴시 해당회원의 카르텔권한 업데이트
 					dCartAuthInfo := tx.Table("mmb_ntry_cart_admin_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", wtddtMmbNtryCartInfo.CartRegId)
 					err = dCartAuthInfo.Updates(map[string]interface{}{
 						"admin_appott_st_cd":    "CA00500002",      // 운영자임명상태코드
@@ -1509,7 +1509,7 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 						"modifr":                pMmbInfo.MmbRegId, // 수정자
 					}).Error
 					if err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->dCartAuthInfo-->Updates", err.Error())
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AdmnMmbWtddt-->dCartAuthInfo-->Updates", err.Error())
 						tx.Rollback()
 						return false, "CM00000001", bcncommon.E000100001Msg
 					}
@@ -1570,18 +1570,10 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 					return false, bcnmafiacommon.E000700030, bcnmafiacommon.E000700030Msg
 				}
 			}
-			// 로그아웃 및 세션토큰 삭제
-			err := SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
-				tx.Rollback()
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
 
 			// 탈퇴한 회원상태 업데이트
-			dbMmbInfo := db.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
-			err = dbMmbInfo.Updates(map[string]interface{}{
+			dbMmbInfo := tx.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+			err := dbMmbInfo.Updates(map[string]interface{}{
 				"mmb_st_cd": "MB00500007",      // 회원상태코드
 				"korn_nm":   "*****",           // 한글 성명
 				"eml":       "*****",           // 이메일
@@ -1594,6 +1586,30 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->MmbInfo-->Updates", err.Error())
 				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
+			}
+
+			// 지갑 상태 변경
+			err = tx.Exec(`
+						UPDATE mmb_wlt mw
+						SET
+						mw.wlt_st_cd = ?,
+						mw.moddt = ?,
+						mw.modifr = ?
+						WHERE mw.mmb_reg_id = ?
+					`, bcnmafiacommon.WltStatusNotUse, srvrTime, pMmbInfo.MmbRegId, pMmbInfo.MmbRegId).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "mmbWlt-->Update", err.Error())
+				tx.Rollback()
+				return false, "", ""
+			}
+
+			// 로그아웃 및 세션토큰 삭제
+			err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+				tx.Rollback()
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
 			// 카르텔 무가입자 탈퇴
@@ -1615,6 +1631,21 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
 				tx.Rollback()
 				return false, "CM00000001", bcncommon.E000100001Msg
+			}
+
+			// 지갑 상태 변경
+			err = tx.Exec(`
+						UPDATE mmb_wlt mw
+						SET
+						mw.wlt_st_cd = ?,
+						mw.moddt = ?,
+						mw.modifr = ?
+						WHERE mw.mmb_reg_id = ?
+					`, bcnmafiacommon.WltStatusNotUse, srvrTime, pMmbInfo.MmbRegId, pMmbInfo.MmbRegId).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "mmbWlt-->Update", err.Error())
+				tx.Rollback()
+				return false, "", ""
 			}
 
 			// 로그아웃 및 세션토큰 삭제
