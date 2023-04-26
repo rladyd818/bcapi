@@ -10,6 +10,7 @@ type FaqInfo struct {
 	PrtsFaqRegId string         `json:"parents_faq_reg_id"` //부모FAQ등록ID
 	FaqDvCd      string         `json:"faq_div_code"`       //FAQ구분코드
 	FaqNo        int64          `json:"faq_number"`         //FAQ번호
+	PrtsFaqNo    int64          `json:"parents_faq_number"` //부모FAQ번호
 	Title        string         `json:"title"`              //제목
 	Ctt          string         `json:"contents"`           //내용
 	SrtSeq       int64          `json:"sort_seqen"`         //정렬순서
