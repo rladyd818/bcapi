@@ -154,13 +154,13 @@ type MmbMgntStplAgrmListReq struct {
 
 // 회원관리약관동의목록회신 - 회원약관동의목록
 type MmbStplAgrmList struct {
-	Agrdt    string `json:"agreedate"`        //동의일
-	Dagrmdt  string `json:"disagreementdate"` //철회일
-	AgrmYn   string `json:"agree_fg"`         //동의여부
-	StplNo   string `json:"stip_number"`      //약관번호
-	StplVer  string `json:"stip_version"`     //약관버전
-	MdtyYn   string `json:"mdtry_fg"`         //필수여부
-	StplStNm string `json:"stip_state_name"`  //약관상태명
+	AgrmDtm  string `json:"agree_daytime"`        //동의일시
+	DagrmDtm string `json:"disagreement_daytime"` //철회일시
+	AgrmYn   string `json:"agree_fg"`             //동의여부
+	StplNo   string `json:"stip_number"`          //약관번호
+	StplVer  string `json:"stip_version"`         //약관버전
+	MdtyYn   string `json:"mdtry_fg"`             //필수여부
+	StplStNm string `json:"stip_state_name"`      //약관상태명
 }
 
 // MmbMgntStplAgrmListReply - 회원관리약관동의목록회신
