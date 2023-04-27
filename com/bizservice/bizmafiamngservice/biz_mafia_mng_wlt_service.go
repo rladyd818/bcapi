@@ -588,45 +588,36 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	var ret bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply
 
 	dbWltTrscInfo := db.Select(`
-		mw.extn_wdrw_tcnt,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mw.blkchn_dv_cd) as blkchn_dv_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_dv_cd) as trms_dv_nm,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.trms_st_cd) as trsc_st_nm,
-		CASE mwti.coin_tkn_cd
-			WHEN 'BC00200001' THEN CONCAT(mwti.trms_coin, ' ', 'ETH')
-			WHEN 'BC00200002' THEN CONCAT(mwti.trms_coin, ' ', 'KLAY')
-			WHEN 'BC00200003' THEN CONCAT(mwti.trms_coin, ' ', 'MAF')
-			WHEN 'BC00200005' THEN CONCAT(mwti.trms_coin, ' ', 'REAP')
-		END as trsc_coin_qnt,
-		CASE mwti.coin_tkn_cd
-			WHEN 'BC00200001' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'ETH')
-			WHEN 'BC00200002' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'KLAY')
-			WHEN 'BC00200003' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'MAF')
-			WHEN 'BC00200005' THEN CONCAT(mwti.plfrm_trms_comm, ' ', 'REAP')
-		END as trsc_comm_coin_qnt,
-		CASE mwti.coin_tkn_cd
-			WHEN 'BC00200001' THEN CONCAT(mw.hold_coin_qnt, ' ', 'ETH')
-			WHEN 'BC00200002' THEN CONCAT(mw.hold_coin_qnt, ' ', 'KLAY')
-			WHEN 'BC00200003' THEN CONCAT(mw.hold_coin_qnt, ' ', 'MAF')
-			WHEN 'BC00200005' THEN CONCAT(mw.hold_coin_qnt, ' ', 'REAP')
-		END as hold_coin_tkn_qnt,
+		mw1.extn_wdrw_tcnt,
+		cc2.com_cd_nm as extn_wdrw_st_nm,
+		cc3.com_cd_nm as blkchn_dv_nm,
+		cc4.com_cd_nm as trms_dv_nm,
+		cc5.com_cd_nm as trsc_st_nm,
+		CONCAT(mwti.trms_coin, ' ', cc1.com_cd_nm) as trsc_coin_qnt,
+		CONCAT(mwti.plfrm_trms_comm, ' ', cc1.com_cd_nm) as trsc_comm_coin_qnt,
+		CONCAT(mw1.hold_coin_qnt, ' ', cc1.com_cd_nm) as hold_coin_tkn_qnt,
 		mwti.wdrw_wlt_addr,
-		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as wdrw_wlt_nm,
-		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_mmb_nm,
+		mw1.wlt_nm as wdrw_wlt_nm,
+		CONCAT(mi1.nick, '(', mi1.mmb_no, ')') as wdrw_mmb_nm,
 		mwti.rcv_wlt_addr,
-		IFNULL((SELECT wlt_nm FROM mmb_wlt WHERE mmb_reg_id = mwti.rcv_mmb_reg_id AND blkchn_dv_cd = mwti.blkchn_dv_cd AND coin_tkn_cd = mwti.coin_tkn_cd), "") as rcv_wlt_nm,
-		IFNULL((SELECT nick FROM mmb_info WHERE mmb_reg_id = mwti.rcv_mmb_reg_id), "") as rcv_mmb_nm,
+		mw2.wlt_nm as rcv_wlt_nm,
+		CONCAT(mi2.nick, '(', mi2.mmb_no, ')') as rcv_mmb_nm,
 		trsn_id
 	`)
 	dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
-	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mwti.mmb_reg_id")
-	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?)", pMmbWltDptwdlDtlsInfoInq.MmbNo)
-	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.wlt_trsc_no = ? AND mw.wlt_addr = ?", pMmbWltDptwdlDtlsInfoInq.WltTrscNo, pMmbWltDptwdlDtlsInfoInq.WltAddr)
-	dbWltTrscInfo = dbWltTrscInfo.Where("mwti.wlt_reg_seq = mw.wlt_reg_seq")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN (SELECT * FROM mmb_wlt WHERE wlt_addr = ?) mw1 ON mw1.wlt_addr = mwti.wdrw_wlt_addr", pMmbWltDptwdlDtlsInfoInq.WltAddr)
+	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN mmb_wlt mw2 ON mw2.wlt_addr = mwti.rcv_wlt_addr")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_2 FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = mwti.coin_tkn_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw1.extn_wdrw_proc_st_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw1.blkchn_dv_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL002' AND use_yn = 'Y') cc4 ON cc4.com_cd = mwti.trms_dv_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND use_yn = 'Y') cc5 ON cc5.com_cd = mwti.trms_st_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN (SELECT nick, mmb_no, mmb_reg_id FROM mmb_info WHERE mmb_no = ?) as mi1 ON mwti.wdrw_mmb_reg_id = mi1.mmb_reg_id", pMmbWltDptwdlDtlsInfoInq.MmbNo)
+	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN mmb_info mi2 ON mwti.rcv_mmb_reg_id = mi2.mmb_reg_id")
+	dbWltTrscInfo = dbWltTrscInfo.Where("mw1.coin_tkn_cd = mwti.coin_tkn_cd AND mwti.wlt_trsc_no = ?", pMmbWltDptwdlDtlsInfoInq.WltTrscNo)
 	dbWltTrscInfo = dbWltTrscInfo.Find(&ret)
 	if err := dbWltTrscInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlListInqReqInfo-->dbWltTrscInfo.Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500005)
 		return false, bcnmafiamngcommon.ME000500005, bcnmafiamngcommon.ME000500005Msg, bmlmafiamngwlt.MmbWltDptwdlDtlsInfoInqReply{}
 	}
