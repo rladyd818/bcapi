@@ -68,82 +68,86 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 
 	// 회원이 보유중인 지갑을 모두 가져옴
 	dbNftCrdInfo := db.Select(`
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
-		coin_tkn_cd,
-		blkchn_dv_cd,
-		wlt_nm,
-		hold_coin_qnt as hold_coin_tkn_qnt,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = wlt_st_cd) as wlt_st_nm,
-		wlt_addr,
-		DATE_FORMAT(regdt, '%Y.%m.%d %T') as wlt_regdt,
-		extn_wdrw_tcnt,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = extn_wdrw_proc_st_cd) as extn_wdrw_st_nm,
-		IFNULL(mmb_no, "") as mmb_no,
-		IFNULL(nick, "미존재") as nick,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mmb_st_cd) as mmb_st_nm
+		cc1.com_cd_nm as blkchn_dv_nm,
+		mw.coin_tkn_cd,
+		mw.blkchn_dv_cd,
+		mw.wlt_nm,
+		mw.hold_coin_qnt as hold_coin_tkn_qnt,
+		cc2.com_cd_nm as wlt_st_nm,
+		mw.wlt_addr,
+		DATE_FORMAT(mw.regdt, '%Y.%m.%d %T') as wlt_regdt,
+		mw.extn_wdrw_tcnt,
+		cc3.com_cd_nm as extn_wdrw_st_nm,
+		IFNULL(mi.mmb_no, "") as mmb_no,
+		IFNULL(mi.nick, "미존재") as nick,
+		cc4.com_cd_nm as mmb_st_nm
 	`)
-	dbNftCrdInfo = dbNftCrdInfo.Table("mmb_wlt")
-	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info ON mmb_info.mmb_reg_id = mmb_wlt.mmb_reg_id")
+	dbNftCrdInfo = dbNftCrdInfo.Table("mmb_wlt mw")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = mw.blkchn_dv_cd")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL001' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw.wlt_st_cd")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw.extn_wdrw_proc_st_cd")
+	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc4 ON cc4.com_cd = mi.mmb_st_cd")
 
 	// 회원번호 확인
 	if strings.Compare(pMmbWltListInq.MmbNo, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.mmb_no LIKE ?", "%"+pMmbWltListInq.MmbNo+"%")
+		dbNftCrdInfo = dbNftCrdInfo.Where("mi.mmb_no LIKE ?", "%"+pMmbWltListInq.MmbNo+"%")
 	}
 
 	// 이메일 확인
 	if strings.Compare(pMmbWltListInq.Eml, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.eml LIKE ?", "%"+pMmbWltListInq.Eml+"%")
+		dbNftCrdInfo = dbNftCrdInfo.Where("mi.eml LIKE ?", "%"+pMmbWltListInq.Eml+"%")
 	}
 
 	// 휴대폰번호 확인
 	if strings.Compare(pMmbWltListInq.CphoneNo, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.cphone_no LIKE ?", "%"+pMmbWltListInq.CphoneNo+"%")
+		dbNftCrdInfo = dbNftCrdInfo.Where("mi.cphone_no LIKE ?", "%"+pMmbWltListInq.CphoneNo+"%")
 	}
 
 	// 회원 확인
 	if strings.Compare(pMmbWltListInq.MmbNm, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mmb_info.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
+		dbNftCrdInfo = dbNftCrdInfo.Where("mi.nick LIKE ?", "%"+pMmbWltListInq.MmbNm+"%")
 	}
 
 	// 지갑 상태 코드 확인
 	if strings.Compare(pMmbWltListInq.WltStCd, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_st_cd = ?", pMmbWltListInq.WltStCd)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.wlt_st_cd = ?", pMmbWltListInq.WltStCd)
 	}
 
 	// 블록체인 구분 코드 확인
 	if strings.Compare(pMmbWltListInq.BlkchnDvCd, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("blkchn_dv_cd = ?", pMmbWltListInq.BlkchnDvCd)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.blkchn_dv_cd = ?", pMmbWltListInq.BlkchnDvCd)
 	}
 
 	// 외부 출금 횟수 확인
 	if pMmbWltListInq.ExtnWdrwTcnt != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("extn_wdrw_tcnt = ?", pMmbWltListInq.ExtnWdrwTcnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.extn_wdrw_tcnt = ?", pMmbWltListInq.ExtnWdrwTcnt)
 	}
 
 	// 외부 출금 처리 상태 코드 확인
 	if strings.Compare(pMmbWltListInq.ExtnWdrwStCd, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("extn_wdrw_proc_st_cd = ?", pMmbWltListInq.ExtnWdrwStCd)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.extn_wdrw_proc_st_cd = ?", pMmbWltListInq.ExtnWdrwStCd)
 	}
 
 	// 지갑 주소 확인
 	if strings.Compare(pMmbWltListInq.WltAddr, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("wlt_addr LIKE ?", "%"+pMmbWltListInq.WltAddr+"%")
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.wlt_addr LIKE ?", "%"+pMmbWltListInq.WltAddr+"%")
 	}
 
 	// 보유 코인 검색 시작 수량 확인
 	if strings.Compare(pMmbWltListInq.HoldCoinSrchStrQnt, "") != 0 && strings.Compare(pMmbWltListInq.HoldCoinSrchEndQnt, "") != 0 {
 		// 시작 & 종료 수량이 둘 다 있는 경우
-		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt BETWEEN ? AND ?", pMmbWltListInq.HoldCoinSrchStrQnt, pMmbWltListInq.HoldCoinSrchEndQnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.hold_coin_qnt BETWEEN ? AND ?", pMmbWltListInq.HoldCoinSrchStrQnt, pMmbWltListInq.HoldCoinSrchEndQnt)
 	} else if strings.Compare(pMmbWltListInq.HoldCoinSrchStrQnt, "") != 0 && strings.Compare(pMmbWltListInq.HoldCoinSrchEndQnt, "") == 0 {
 		// 시작 수량만 있는 경우
-		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt >= ?", pMmbWltListInq.HoldCoinSrchStrQnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.hold_coin_qnt >= ?", pMmbWltListInq.HoldCoinSrchStrQnt)
 	} else if strings.Compare(pMmbWltListInq.HoldCoinSrchStrQnt, "") == 0 && strings.Compare(pMmbWltListInq.HoldCoinSrchEndQnt, "") != 0 {
 		// 종료 수량만 있는 경우
-		dbNftCrdInfo = dbNftCrdInfo.Where("hold_coin_qnt <= ?", pMmbWltListInq.HoldCoinSrchEndQnt)
+		dbNftCrdInfo = dbNftCrdInfo.Where("mw.hold_coin_qnt <= ?", pMmbWltListInq.HoldCoinSrchEndQnt)
 	}
 
-	dbNftCrdInfo = dbNftCrdInfo.Where("regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
-	dbNftCrdInfo = dbNftCrdInfo.Order("regdt DESC")
+	dbNftCrdInfo = dbNftCrdInfo.Where("mw.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltListInq.WltRegdtSrchStrdt, pMmbWltListInq.WltRegdtSrchEnddt)
+	dbNftCrdInfo = dbNftCrdInfo.Order("mw.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNftCrdInfo, pMmbWltListInq.PageNo, pMmbWltListInq.Pagerecnum, &ret.MmbWltList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMafCrdListInqReq-->SimplyPagination", err.Error())
