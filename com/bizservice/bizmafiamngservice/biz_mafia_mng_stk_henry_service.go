@@ -15,6 +15,7 @@ import (
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"errors"
+	"fmt"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"strings"
@@ -642,13 +643,13 @@ func StkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	strDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallStrdt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	endDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallEnddt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -755,13 +756,13 @@ func StkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	strDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallStrdt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	endDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallEnddt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -1558,30 +1559,30 @@ func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	strDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallStrdt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	endDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallEnddt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 카르텔 및 스태이킹 종류 정책 조회
-	crdValid = db.Select(`c.cart_reg_id
-							, c.cart_no
-							, cnk.cartl_nft_kind_reg_id
-							, cnk.nft_kind_name
-							, cnk.use_fg
-							, cnk.nft_kind_number
+	crdValid = db.Select(`c.cart_reg_id			CartRegId
+							, c.cart_no					CartNo
+							, cnk.cart_nft_kind_reg_id	CartNftKindRegId
+							, cnk.nft_kind_nm			NftKindNm
+							, cnk.use_yn				UseYn
+							, cnk.nft_kind_no			NftKindNo
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp on csp.cart_reg_id = c.cart_reg_id`, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ? and use_yn = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
-			pRequest.NftKindNo, bcnmafiamngmem.FlagY)
+		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
+			pRequest.NftKindNo)
 	crdValid = crdValid.Find(&cartNNftKind)
 	err = crdValid.Error
 	if err != nil {
@@ -1592,13 +1593,17 @@ func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900031, "", bcnmafiamngcommon.ME001900031Msg, errors.New("조회 수 0"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	if strings.Compare(cartNNftKind.UseYn, bcnmafiamngmem.FlagN) == 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900033, "", bcnmafiamngcommon.ME001900033Msg, errors.New(fmt.Sprint("스테이킹 종류 사용여부", cartNNftKind.UseYn)))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	crdValid = nil
 
 	cartStkRwrdPlcy.CartRegId = cartNNftKind.CartRegId
 	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
 	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
 	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
-	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	crdValid = db.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900021, "", bcnmafiamngcommon.ME001900021Msg, err)
@@ -1661,30 +1666,30 @@ func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	strDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallStrdt)
+	strDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallStrdt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallStrdt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	endDt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.HallEnddt)
+	endDt, err = time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.HallEnddt)
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Parse(bcncommon.TimeFormatHHMMSECNOH, pRequest.HallEnddt)", bcnmafiamngcommon.ME001900023, "", bcnmafiamngcommon.ME001900023Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 카르텔 및 스태이킹 종류 정책 조회
-	crdValid = db.Select(`c.cart_reg_id
-							, c.cart_no
-							, cnk.cartl_nft_kind_reg_id
-							, cnk.nft_kind_name
-							, cnk.use_fg
-							, cnk.nft_kind_number
+	crdValid = db.Select(`c.cart_reg_id			CartRegId
+							, c.cart_no					CartNo
+							, cnk.cart_nft_kind_reg_id	CartNftKindRegId
+							, cnk.nft_kind_nm			NftKindNm
+							, cnk.use_yn				UseYn
+							, cnk.nft_kind_no			NftKindNo
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_stk_plcy where blkchn_dv_cd = ? and coin_tkn_cd = ?) csp on csp.cart_reg_id = c.cart_reg_id`, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
-		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ? and use_yn = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
-			pRequest.NftKindNo, bcnmafiamngmem.FlagY)
+		Joins(`inner join (select * from cart_nft_kind where nft_kind_no = ?) cnk on cnk.cart_reg_id = c.cart_reg_id`,
+			pRequest.NftKindNo)
 	crdValid = crdValid.Find(&cartNNftKind)
 	err = crdValid.Error
 	if err != nil {
@@ -1695,13 +1700,17 @@ func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900031, "", bcnmafiamngcommon.ME001900031Msg, errors.New("조회 수 0"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	if strings.Compare(cartNNftKind.UseYn, bcnmafiamngmem.FlagN) == 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900033, "", bcnmafiamngcommon.ME001900033Msg, errors.New(fmt.Sprint("스테이킹 종류 사용여부", cartNNftKind.UseYn)))
+		return reply, false, enc.Code(), enc.Msg()
+	}
 	crdValid = nil
 
 	cartStkRwrdPlcy.CartRegId = cartNNftKind.CartRegId
 	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
 	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
 	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
-	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	crdValid = db.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyReg --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900021, "", bcnmafiamngcommon.ME001900021Msg, err)
@@ -1758,7 +1767,7 @@ func CartStkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	cartStkRwrdPlcy.BlkchnDvCd = pRequest.BlkchnDvCd
 	cartStkRwrdPlcy.CoinTknCd = pRequest.CoinTknCd
 	cartStkRwrdPlcy.CartNftKindRegId = cartNNftKind.CartNftKindRegId
-	crdValid = crdValid.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
+	crdValid = db.Find(&cartStkRwrdPlcy, &cartStkRwrdPlcy)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900015, "", bcnmafiamngcommon.ME001900015Msg, err)
