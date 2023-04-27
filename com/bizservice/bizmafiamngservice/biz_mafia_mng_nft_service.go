@@ -2425,16 +2425,21 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 			continue
 		}
 
-		for _, mmbNo := range row {
+		for _, wltAddr := range row {
 			// coloumn(회원번호) 데이터 없을 때 skip
-			if len(mmbNo) == 0 {
+			if len(wltAddr) == 0 {
 				continue
 			}
 
+			if strings.HasPrefix(wltAddr, "0x") {
+				wltAddr = wltAddr[2:]
+			}
+
 			var mmbInfo dbmlmafiamem.MmbInfo
-			dbMmbInfo := db.Select("mmb_reg_id, mmb_st_cd")
-			dbMmbInfo = dbMmbInfo.Table("mmb_info")
-			dbMmbInfo = dbMmbInfo.Where("mmb_no = ?", mmbNo)
+			dbMmbInfo := db.Select("mi.mmb_reg_id, mi.mmb_st_cd")
+			dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
+			dbMmbInfo = dbMmbInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = mi.mmb_reg_id")
+			dbMmbInfo = dbMmbInfo.Where("mw.wlt_addr = ?", wltAddr)
 			dbMmbInfo = dbMmbInfo.Limit(1).Find(&mmbInfo)
 			if err := dbMmbInfo.Error; err != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->dbMmbInfo.Find")
