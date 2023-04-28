@@ -1791,16 +1791,16 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 		cn.cart_nft_no,
 		c.cart_nm,
 		cn.cart_nft_nm,
-		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nm,
+		mi.nick as ownr_nm,
 		cn.cart_nft_destn,
 		IFNULL(cni.file_logic_path, "") as cart_nft_img_url,
 		cnk.nft_kind_no,
-		(SELECT nft_ctgr_no FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as nft_ctgr_no,
+		cnc.nft_ctgr_no as nft_ctgr_no,
 		cn.cart_nft_st_cd,
 		cn.blkchn_dv_cd,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cn.blkchn_dv_cd) as blkchn_dv_nm,
+		cc1.com_cd_nm as blkchn_dv_nm,
 		si.smctrt_addr,
-		IFNULL((SELECT wlt_addr FROM biz_wlt bw WHERE bw.biz_wlt_reg_id = cn.biz_wlt_reg_id), "") as biz_wlt_addr,
+		bw.wlt_addr as biz_wlt_addr,
 		cn.trsn_id,
 		cn.nft_tkn_id,
 		DATE_FORMAT(cn.regdt, '%Y.%m.%d %T') as regdt,
@@ -1812,6 +1812,10 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN smctrt_info si ON si.smctrt_reg_id = cn.smctrt_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr cnc ON cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = cn.blkchn_dv_cd")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN biz_wlt bw ON bw.biz_wlt_reg_id = cn.biz_wlt_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
 	dbCartNftInfo = dbCartNftInfo.Take(&ret)
 	if err := dbCartNftInfo.Error; err != nil {
