@@ -620,7 +620,9 @@ type MmbMgntWltDtlsInfoInqReply struct {
 type MmbMgntWltTrscListInqReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                        //관리자번호
 	MmbNo           string `json:"member_number" binding:"required"`                       //회원번호
-	WltAddr         string `json:"wallet_address" binding:"omitempty"`                     //지갑주소
+	BlkchnDvCd      string `json:"blockchain_div_code" binding:"required"`                 //블록체인구분코드
+	CoinTknDvCd     string `json:"coin_token_div_code" binding:"required"`                 //코인토큰구분코드
+	WltAddr         string `json:"wallet_address" binding:"required"`                      //지갑주소
 	InoutDvCd       string `json:"insouts_div_code" binding:"omitempty"`                   //내외부구분코드
 	TrmsDvCd        string `json:"tranmsn_div_code" binding:"omitempty"`                   //전송구분코드
 	TrmsStCd        string `json:"tranmsn_state_code" binding:"omitempty"`                 //전송상태코드

@@ -2254,39 +2254,52 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	crdValid = db.Select(`date_format(mwti.trmsdt, '%Y-%m-%d') Trmsdt
-								, mwti.coin_tkn_cd 
-								, ccictd.com_cd_nm 					CoinTknDvNm
-								, mwti.trms_dv_cd
-								, ccitd.com_cd_nm 					TrmsDvNm
-								, mwti.trms_st_cd
-								, ccits.com_cd_nm 					TrscStNm
-								, mwti.wdrw_mmb_reg_id
-								, wmi.nick 							WdrwNm
-								, mwti.rcv_mmb_reg_id
-								, rmi.nick 							RcvNm
-								, mwti.trms_coin					TrscCoinQnt
-								, mwti.trms_coin_comm			 	TrscCommCoinQnt
-								, mwti.trsn_id				 		TrsnId
-								, if(mwti.trsn_id is not null && mwti.trsn_id != '', concat(?, mwti.trsn_id, ?), null) TrsnLnkUrl
-								`, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
-		Table(`mmb_info mi`).
-		Joins(`inner join mmb_wlt mw
-					on mi.mmb_reg_id = mw.mmb_reg_id
-					and mi.mmb_no = ?
-					and if(? = '' or ? is null, 1=1, mw.wlt_addr = ?)`, pRequest.MmbNo, pRequest.WltAddr, pRequest.WltAddr, pRequest.WltAddr).
-		Joins(`inner join mmb_wlt_trsc_info mwti
-					on mwti.coin_tkn_cd = mw.coin_tkn_cd
-					and (mwti.wdrw_wlt_addr = mw.wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr)
-					and if(? = '' or ? is null, 1=1, mwti.inout_dv_cd = ?)
-					and if(? = '' or ? is null, 1=1, mwti.trms_dv_cd = ?)
-					and if(? = '' or ? is null, 1=1, mwti.trms_st_cd = ?)`,
-			//내외부구분코드
-			pRequest.InoutDvCd, pRequest.InoutDvCd, pRequest.InoutDvCd,
-			//전송구분코드
-			pRequest.TrmsDvCd, pRequest.TrmsDvCd, pRequest.TrmsDvCd,
-			//전송상태코드
-			pRequest.TrmsStCd, pRequest.TrmsStCd, pRequest.TrmsStCd,
+	crdValid = db.Select(`date_format(mwti.trmsdt, ?)                                        		Trmsdt
+							   , mwti.coin_tkn_cd
+							   , ccictd.com_cd_nm                                                            CoinTknDvNm
+							   , mwti.trms_dv_cd
+							   , ccitd.com_cd_nm                                                             TrmsDvNm
+							   , mwti.trms_st_cd
+							   , ccits.com_cd_nm                                                             TrscStNm
+							   , mwti.wdrw_mmb_reg_id
+							   , wmi.nick                                                                    WdrwNm
+							   , mwti.rcv_mmb_reg_id
+							   , rmi.nick                                                                    RcvNm
+							   , mwti.trms_coin                                                              TrscCoinQnt
+							   , mwti.trms_coin_comm                                                         TrscCommCoinQnt
+							   , mwti.trsn_id                                                                TrsnId
+							   , if(mwti.trsn_id is not null && mwti.trsn_id != '', concat(?, mwti.trsn_id, ?), null) TrsnLnkUrl
+								`, bcnmafiamngmem.DateSpecifiersYMDHIS, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
+		Table(`(select * from mmb_info where mmb_no = 'M0399491911998592271') mi`).
+		Joins(`inner join (select * from mmb_wlt
+								 where wlt_st_cd = ?
+                         			and if(? = '' or ? is null, 1 = 1, blkchn_dv_cd = ?)
+								   and if(? = '' or ? is null, 1 = 1, coin_tkn_cd = ?)
+								   and wlt_addr = ?) mw
+						on mw.mmb_reg_id = mi.mmb_reg_id`,
+			// 지갑 상태
+			bcnmafiacommon.WltStatusUse,
+			// 블록체인구분코드
+			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
+			//코인토큰구분코드
+			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
+			//지갑주소
+			pRequest.WltAddr,
+		).
+		Joins(`inner join (select * from mmb_wlt_trsc_info
+								 where if(? = '' or ? is null, 1 = 1, blkchn_dv_cd = ?)
+									and if(? = '' or ? is null, 1 = 1, coin_tkn_cd = ?)
+									and (wdrw_wlt_addr = ?
+									or rcv_wlt_addr = ?)) mwti
+						on mwti.mmb_reg_id = mi.mmb_reg_id
+							and mwti.wdrw_wlt_addr = mw.wlt_addr
+							or mwti.rcv_wlt_addr = mw.wlt_addr`,
+			// 블록체인구분코드
+			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
+			//코인토큰구분코드
+			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
+			//지갑주소
+			pRequest.WltAddr, pRequest.WltAddr,
 		).
 		Joins(`inner join com_cd_info ccictd
 	    			on ccictd.com_cd = mwti.coin_tkn_cd`).
@@ -2306,7 +2319,12 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			srvrTime, _ = utility.GetSrvrTime(db)
 			pRequest.TrmsdtSrchEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
 		}
-		crdValid = crdValid.Where(`date_format(mwti.trmsdt, '%Y-%m-%d') >= ? and date_format(mwti.trmsdt, '%Y-%m-%d') <= ?`, pRequest.TrmsdtSrchStrdt, pRequest.TrmsdtSrchEnddt)
+		crdValid = crdValid.Where(`(date_format(mwti.trmsdt, '%Y-%m-%d') >= ? and date_format(mwti.trmsdt, '%Y-%m-%d') <= ?)
+										or (date_format(mwti.trms_reqdt, '%Y-%m-%d') >= ? and date_format(mwti.trms_reqdt, '%Y-%m-%d') <= ?)
+										or (date_format(mwti.trms_cancldt, '%Y-%m-%d') >= ? and date_format(mwti.trms_cancldt, '%Y-%m-%d') <= ?)`,
+			pRequest.TrmsdtSrchStrdt, pRequest.TrmsdtSrchEnddt,
+			pRequest.TrmsdtSrchStrdt, pRequest.TrmsdtSrchEnddt,
+			pRequest.TrmsdtSrchStrdt, pRequest.TrmsdtSrchEnddt)
 	}
 	// 출금자, 입금자 조건
 	if len(pRequest.TrmsdtSrchStrdt) > 0 {
