@@ -175,25 +175,27 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 
 	// 회원 지갑 조회
 	dbMmbWltInfo := db.Select(`
-		(SELECT nick FROM mmb_info WHERE mmb_no = mi.mmb_no) as nick,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_no = mi.mmb_no)) as mmb_st_nm,
-		DATE_FORMAT((SELECT ntrydt FROM mmb_info WHERE mmb_no = mi.mmb_no), '%Y.%m.%d %T') as ntrydt,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = blkchn_dv_cd) as blkchn_dv_nm,
-		blkchn_dv_cd,
-		coin_tkn_cd,
-		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = coin_tkn_cd) as coin_tkn_dv_nm,
-		wlt_nm,
-		wlt_st_cd,
-		wlt_addr,
-		hold_coin_qnt as hold_coin_tkn_qnt,
-		extn_wdrw_tcnt,
-		extn_wdrw_proc_st_cd,
-		extn_wdrw_proc_st_chgday as extn_wdrw_proc_st_chgdt,
-		biz_wlt_reg_id
+		mi.nick,
+		cc1.com_cd_nm as mmb_st_nm,
+		DATE_FORMAT(mi.ntrydt, '%Y.%m.%d %T') as ntrydt,
+		cc2.com_cd_nm as blkchn_dv_nm,
+		mw.blkchn_dv_cd,
+		mw.coin_tkn_cd,
+		cc3.com_cd_nm as coin_tkn_nm,
+		mw.wlt_nm,
+		mw.wlt_st_cd,
+		mw.hold_coin_qnt as hold_coin_tkn_qnt,
+		mw.extn_wdrw_tcnt,
+		mw.extn_wdrw_proc_st_cd,
+		mw.extn_wdrw_proc_st_chgday as extn_wdrw_proc_st_chgdt,
+		mw.biz_wlt_reg_id
 	`)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt mw")
-	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbMmbWltInfo = dbMmbWltInfo.Where("wlt_addr = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = ? AND mi.mmb_no = ?", pMmbWltDtlsInfoInq.WltAddr, pMmbWltDtlsInfoInq.CoinTknCd, pMmbWltDtlsInfoInq.BlkchnDvCd, pMmbWltDtlsInfoInq.MmbNo)
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT * FROM mmb_info WHERE mmb_no = ?) as mi ON mi.mmb_reg_id = mw.mmb_reg_id", pMmbWltDtlsInfoInq.MmbNo)
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc2 ON cc1.com_cd = mw.blkchn_dv_cd")
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw.coin_tkn_cd")
+	dbMmbWltInfo = dbMmbWltInfo.Where("mw.wlt_addr = ? AND mw.coin_tkn_cd = ? AND mw.blkchn_dv_cd = ?", pMmbWltDtlsInfoInq.WltAddr, pMmbWltDtlsInfoInq.CoinTknCd, pMmbWltDtlsInfoInq.BlkchnDvCd)
 	row := dbMmbWltInfo.Row()
 	if err := row.Err(); err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbMmbWltInfo.Row", err.Error())
