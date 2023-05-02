@@ -14,9 +14,16 @@ type SocCertFakeReq struct {
 
 // LgnSocCertFakeReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertFakeReq struct {
-	MmbRegID        string `json:"mmb_reg_id"` // 회원등록아이디
+	MmbRegID        string `json:"mmb_reg_id"`    // 회원등록아이디
+	MmbNo           string `json:"member_number"` //회원번호
 	SocialUserEmail string `json:"social_user_eml"`
 	SocialPrvd      string `json:"social_prvd"`
+}
+
+// JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
+type JoinForceToTheMafiaOfficialReq struct{}
+type JoinForceToTheMafiaOfficialReply struct {
+	MmbInfoForDel
 }
 
 // DelMbrInfoReq 회원 hard 삭제

@@ -76,7 +76,7 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 		"modifr":          "",
 	}
 
-	dbUpd := db.Table("mmb_ntry_cart")
+	dbUpd := db.Table("mmb_ntry_cart_info")
 	dbUpd = dbUpd.Where("cart_ntry_st_cd = 'CA00300005' AND stop_enddt < ?", workCtx.refTm)
 	dbUpd = dbUpd.Limit(limit).Updates(updStr)
 	if dbUpd.Error != nil {

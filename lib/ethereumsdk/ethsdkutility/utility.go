@@ -12,10 +12,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"math"
 	"math/big"
 	"net/http"
+	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -168,7 +169,7 @@ func KyStoreKeyDcrpt(pClient *ethclient.Client, pKeyStoreFilePath string, pPwd s
 	}
 
 	// 배포 account keystore 파일 읽기
-	data, err := ioutil.ReadFile(pKeyStoreFilePath)
+	data, err := os.ReadFile(pKeyStoreFilePath)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "KyStoreKeyDcrpt->ReadFile", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -198,7 +199,7 @@ func CreKeyStoreTransactOpts(pClient *ethclient.Client, pKeyStoreFilePath string
 	}
 
 	// 배포 account keystore 파일 읽기
-	data, err := ioutil.ReadFile(pKeyStoreFilePath)
+	data, err := os.ReadFile(pKeyStoreFilePath)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "CreTransactOpts->ReadFile", err)
 		return nil, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -543,7 +544,7 @@ func ToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
 
 // ToWei decimals to wei
 func ToWei(iamount interface{}, decimals int) *big.Int {
-	amount := decimal.NewFromFloat(0)
+	amount := decimal.Zero
 	switch v := iamount.(type) {
 	case string:
 		amount, _ = decimal.NewFromString(v)
@@ -791,7 +792,7 @@ func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) 
 	defer resp.Body.Close()
 
 	// 결과 출력
-	keyData, err := ioutil.ReadAll(resp.Body)
+	keyData, err := io.ReadAll(resp.Body)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
 
 	if err != nil {

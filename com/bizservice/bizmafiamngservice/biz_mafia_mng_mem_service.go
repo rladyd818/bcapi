@@ -6,8 +6,10 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/lib/utility"
-	"gorm.io/gorm"
+	"bcapi/lib/utility/page"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -50,7 +52,7 @@ func MmbMgntMmbFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	}
 	d1 = d1.Order(`mi.ntrydt ASC`)
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbFrndList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbFrndList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntMmbFrndListInq-->MmbMgntMmbFrndList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300001, err.Error())
@@ -104,7 +106,7 @@ func MmbMgntBlkFrndListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		d1 = d1.Where(`mb.blkfrddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.BlkfrddtSrchStrdt, pRequest.BlkfrddtSrchEnddt)
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbBlkFrndList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbBlkFrndList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntBlkFrndListInq-->MmbMgntBlkFrndList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300002, err.Error())
@@ -160,7 +162,7 @@ func MmbMgntCartFrndIvtnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		d1 = d1.Where(`mcfi.nrst_invdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.InvdtSrchStrdt, pRequest.InvdtSrchEnddt)
 	}
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartFrndIvtnList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartFrndIvtnList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosListInq-->bosList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300003, err.Error())
@@ -204,7 +206,7 @@ func MmbMgntCntnMchryListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	d1 = d1.Where(`md.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo)
 	d1 = d1.Order(`md.regdt ASC`)
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbCntnMchryList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbCntnMchryList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntCntnMchryListInq-->MmbMgntCntnMchryList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300004, err.Error())
@@ -306,7 +308,7 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CO003' AND use_yn = 'Y') cc1 ON cc1.com_cd = si.stpl_st_cd`)
 	d1 = d1.Order(`msa.agrm_dtm ASC`)
 
-	err, sp := new(utility.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbStplAgrmList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.MmbStplAgrmList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntStplAgrmListInq-->MmbMgntStplAgrmList-->Scan", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000300007, err.Error())
@@ -316,4 +318,165 @@ func MmbMgntStplAgrmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	resp.PageInfo = sp
 
 	return true, "", "", resp
+}
+
+// LegtPmtMetdListInqReqInfo : 법정화폐 결제 수단 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.LegtPmtMetdListInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdListInqReply
+func LegtPmtMetdListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdListInq *bmlmafiamngmem.LegtPmtMetdListInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdListInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdListInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		mlpmi.pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mlpmi.pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		mlpmi.pmt_metd_nm,
+		mlpmi.pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mlpmi.pmt_metd_st_cd) as pmt_metd_st_nm,
+		mlpmi.pmt_metd_reg_no,
+		mlpmi.rps_pmt_metd_yn,
+		DATE_FORMAT(mlpmi.regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(mlpmi.moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info mlpmi")
+	dbLegtPmtInfo = dbLegtPmtInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mlpmi.mmb_reg_id")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("mi.mmb_no = ?", pLegtPmtMetdListInq.MmbNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Order("mlpmi.regdt DESC")
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbLegtPmtInfo, pLegtPmtMetdListInq.PageNo, pLegtPmtMetdListInq.Pagerecnum, &ret.LegtPmtMetdList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.LegtPmtMetdList == nil {
+		ret.LegtPmtMetdList = make([]bmlmafiamngmem.LegtPmtMetd, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// LegtPmtMetdDtlsInfoInqReqInfo : 법정화폐 결제 수단 상세 정보 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func LegtPmtMetdDtlsInfoInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// LegtPmtPtclListInqReqInfo : 법정화폐 결제 내역 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtPtclListInq *bmlmafiamngmem.LegtPmtPtclListInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtPtclListInqReply
+func LegtPmtPtclListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtPtclListInq *bmlmafiamngmem.LegtPmtPtclListInq) (bool, string, string, bmlmafiamngmem.LegtPmtPtclListInqReply) {
+	var ret bmlmafiamngmem.LegtPmtPtclListInqReply
+
+	// PchCancldt   string `json:"purchase_canceldate"`             //구매취소일
+	// 구매취소일 현재 없음
+	dbCartNftTrscInfo := db.Select(`
+		DATE_FORMAT(cnti.trddy, '%Y-%m-%d %T') as pmtdt,
+		c.cart_nm,
+		cn.cart_nft_no,
+		cn.cart_nft_nm,
+		cnti.nft_tkn_id,
+		cnti.nft_trsc_no,
+		cnti.trsc_amt,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cnti.nft_trsc_st_cd) as nft_trsc_st_nm,
+		cnti.legt_pmt_apv_no,
+		cnti.itlm_mms_cnt,
+		cnti.legt_trsn_no,
+		cnti.pg_trsc_no,
+		cnti.pg_ordr_no
+	`)
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Table("cart_nft_trsc_info cnti")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnti.cart_nft_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = cnti.pmt_metd_reg_id")
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("mlpmi.pmt_metd_no = ? AND cnti.trddy BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pLegtPmtPtclListInq.PmtMetdNo, pLegtPmtPtclListInq.PmtTrmStrDay, pLegtPmtPtclListInq.PmtTrmEndDay)
+
+	// 카르텔 명 확인
+	if strings.Compare(pLegtPmtPtclListInq.CartNm, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("c.cart_nm LIKE ?", "%"+pLegtPmtPtclListInq.CartNm+"%")
+	}
+
+	// 카르텔 NFT 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.CartNftNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cn.cart_nft_no LIKE ?", "%"+pLegtPmtPtclListInq.CartNftNo+"%")
+	}
+
+	// 카르텔 NFT 명
+	if strings.Compare(pLegtPmtPtclListInq.CartNftNm, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cn.cart_nft_nm LIKE ?", "%"+pLegtPmtPtclListInq.CartNftNm+"%")
+	}
+
+	// NFT 토큰 ID 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTknId, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_tkn_id LIKE ?", "%"+pLegtPmtPtclListInq.NftTknId+"%")
+	}
+
+	// NFT 거래 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTrscNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_no LIKE ?", "%"+pLegtPmtPtclListInq.NftTrscNo+"%")
+	}
+
+	// PG 주문 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.PgOrdrNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.pg_ordr_no LIKE ?", "%"+pLegtPmtPtclListInq.PgOrdrNo+"%")
+	}
+
+	// 법정화폐 트랜잭션 번호 확인
+	if strings.Compare(pLegtPmtPtclListInq.LegtTrsnNo, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.legt_trsn_no LIKE ?", "%"+pLegtPmtPtclListInq.LegtTrsnNo+"%")
+	}
+
+	// NFT 거래 상태 코드 확인
+	if strings.Compare(pLegtPmtPtclListInq.NftTrscStCd, "") != 0 {
+		dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnti.nft_trsc_st_cd = ?", pLegtPmtPtclListInq.NftTrscStCd)
+	}
+	dbCartNftTrscInfo = dbCartNftTrscInfo.Order("cnti.trddy DESC")
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftTrscInfo, pLegtPmtPtclListInq.PageNo, pLegtPmtPtclListInq.Pagerecnum, &ret.LegtPmtPtclList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtPtclListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302002, err.Error())
+		return false, bcnmafiamngcommon.ME000302002, bcnmafiamngcommon.ME000302002Msg, bmlmafiamngmem.LegtPmtPtclListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.LegtPmtPtclList == nil {
+		ret.LegtPmtPtclList = make([]bmlmafiamngmem.LegtPmtPtcl, 0)
+	}
+
+	return true, "", "", ret
 }

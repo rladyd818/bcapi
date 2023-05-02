@@ -18,7 +18,6 @@ import (
 	//"image"
 	//"image/jpeg"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"net/url"
@@ -74,7 +73,7 @@ func ReadFile() {
 	// The ioutil package contains inbuilt
 	// methods like ReadFile that reads the
 	// filename and returns the contents.
-	data, err := ioutil.ReadFile("test.txt")
+	data, err := os.ReadFile("test.txt")
 	if err != nil {
 		//log.Panicf("failed reading data from file: %s", err)
 	}
@@ -330,11 +329,11 @@ func DownloadFile(pURL string, pKey string, pBucketNm string) ([]byte, error) {
 	}
 	defer rc.Close()
 
-	data, err := ioutil.ReadAll(rc)
+	data, err := io.ReadAll(rc)
 	if err != nil {
-		return nil, fmt.Errorf("ioutil.ReadAll: %v", err)
+		return nil, fmt.Errorf("io.ReadAll: %v", err)
 	}
-	fmt.Fprintf(ioutil.Discard, "Blob %v downloaded.\n", data)
+	fmt.Fprintf(io.Discard, "Blob %v downloaded.\n", data)
 	return data, nil
 }
 

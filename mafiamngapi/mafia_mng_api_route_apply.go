@@ -3,8 +3,10 @@ package mafiamngapi
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"strings"
+
+	"github.com/gin-contrib/requestid"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -58,12 +60,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCom.POST("/menuinquiry", AdmnMenuListInqReq)                   // W-MNG-COM-01-003	메뉴조회
 		rgMngApiCom.POST("/boardlistinquiry", brdListInqReq)                   // W-MNG-COM-01-004	게시판 목록 조회
 		rgMngApiCom.POST("/smartcontractlistinquiry", SmctrtListInqReq)        // W-MNG-COM-01-005	스마트컨트랙트 목록 조회
+		rgMngApiCom.POST("/cartlistinq", CartListInqReq)                       // W-MNG-COM-01-006	카르텔 목록 조회
 	}
 
 	// 공통 - 파일
 	rgMngApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgMngApiComFile.POST("/imgupload", ImgUpldReq) // W-MNG-COM-01-002 이미지 업로드 요청
+		rgMngApiComFile.POST("/imgupload", ImgUpldReq)        // W-MNG-COM-01-002 이미지 업로드 요청
+		rgMngApiComFile.POST("/appendixfilereg", ApndFileReg) // W-MNG-COM-01-007 첨부 파일 등록
 	}
 
 	// 회원관리
@@ -74,27 +78,28 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementmemberdetilinfoinquiry", mmbMgntMmbDtlsInfoInq) // W-MNG-MEM-01-003	회원 관리 회원 상세 정보 조회
 		rgMngApiMem.POST("/membermangementmemberinfosave", mmbMgntMmbInfoSave)            // W-MNG-MEM-01-004	회원 관리 회원 정보 저장
 		// 마피아	카드
-		rgMngApiMem.POST("/membermangementmaficardlistinquiry", mmbMgntMafCrdListInq)                // W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
-		rgMngApiMem.POST("/membermangementmaficardtransactionlistinquiry", mmbMgntMafCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
-		rgMngApiMem.POST("/membermangementcardgifttransactionlistinquiry", mmbMgntCrdGftTrscListInq) // W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
-		rgMngApiMem.POST("/membermangementcardstakghistorylistinquiry", mmbMgntCrdStkHistListInq)    // W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
-		rgMngApiMem.POST("/membermangementcardstakgrewardlistinquiry", mmbMgntCrdStkRwrdListInq)     // W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+		rgMngApiMem.POST("/membermangementunioncardlistinquiry", mmbMgntUninCrdListInq)                // W-MNG-MEM-02-001	회원 관리 유니온 카드 목록 조회
+		rgMngApiMem.POST("/membermangementunioncardtransactionlistinquiry", mmbMgntUninCrdTrscListInq) // W-MNG-MEM-02-002	회원 관리 유니온 카드 거래 목록 조회
+		rgMngApiMem.POST("/memberunioncardgifttransactionlistinquiry", mmbUninCrdGftTrscListInq)       // W-MNG-MEM-02-003	회원 관리 유니온 카드 선물 거래 목록 조회
+		rgMngApiMem.POST("/memberunioncardstakgparticularslistinquiry", mmbUninCrdStkHistListInq)      // W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
+		rgMngApiMem.POST("/memberunioncardstakgrewardlistinquiry", mmbUninCrdStkRwrdListInq)           // W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
 		// 카르텔
-		rgMngApiMem.POST("/membermangementcartllistinquiry", mmbMgntCartListInq)          //W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
-		rgMngApiMem.POST("/membermangementcartldetilinfoinquiry", mmbMgntCartDtlsInfoInq) //W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
+		rgMngApiMem.POST("/membermangementcartllistinquiry", mmbMgntCartListInq)          // W-MNG-MEM-03-001 회원 관리 카르텔 목록 조회
+		rgMngApiMem.POST("/membermangementcartldetilinfoinquiry", mmbMgntCartDtlsInfoInq) // W-MNG-MEM-03-002 회원 관리 카르텔 상세 정보 조회
 		// 게시글
-		rgMngApiMem.POST("/membermangementbulletinarticleslistinquiry", mmbMgntBltnatclListInq)              //W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
-		rgMngApiMem.POST("/membermangementbulletinarticlesdetilinfoinquiry", mmbMgntBltnatclDtlsInfoInq)     //W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
-		rgMngApiMem.POST("/membermangementbulletinarticlesinfosave", mmbMgntBltnatclInfoSave)                //W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
-		rgMngApiMem.POST("/membermangementbulletinarticlesmoving", mmbMgntBltnatclMvg)                       //W-MNG-MEM-04-004 회원 관리 게시글 이동
-		rgMngApiMem.POST("/membermangementbulletinarticlesappendixfileinquiry", mmbMgntBltnatclApndFileInq)  //W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
-		rgMngApiMem.POST("/membermangementbulletinarticlescommentlistinquiry", mmbMgntBltnatclComentListInq) //W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
-		rgMngApiMem.POST("/membermangementbulletinarticlesvoteinfoinquiry", mmbMgntBltnatclVotInfoInq)       //W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
-		rgMngApiMem.POST("/membermangementcartlbulletinarticlesscorehistory", mmbMgntCartBltnatclScorHist)   //W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+		rgMngApiMem.POST("/membermangementbulletinarticleslistinquiry", mmbMgntBltnatclListInq)                       // W-MNG-MEM-04-001 회원 관리 게시글 목록 조회
+		rgMngApiMem.POST("/membermangementbulletinarticlesdetilinfoinquiry", mmbMgntBltnatclDtlsInfoInq)              // W-MNG-MEM-04-002 회원 관리 게시글 상세 정보 조회
+		rgMngApiMem.POST("/membermangementbulletinarticlesinfosave", mmbMgntBltnatclInfoSave)                         // W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
+		rgMngApiMem.POST("/membermangementbulletinarticlesmoving", mmbMgntBltnatclMvg)                                // W-MNG-MEM-04-004 회원 관리 게시글 이동
+		rgMngApiMem.POST("/membermangementbulletinarticlesappendixfileinquiry", mmbMgntBltnatclApndFileInq)           // W-MNG-MEM-04-005 회원 관리 게시글 첨부 파일 조회
+		rgMngApiMem.POST("/membermangementbulletinarticlescommentlistinquiry", mmbMgntBltnatclComentListInq)          // W-MNG-MEM-04-006 회원 관리 게시글 댓글 목록 조회
+		rgMngApiMem.POST("/membermangementbulletinarticlesvoteinfoinquiry", mmbMgntBltnatclVotInfoInq)                // W-MNG-MEM-04-007 회원 관리 게시글 투표 정보 조회
+		rgMngApiMem.POST("/membermangementcartlbulletinarticlesscoreparticularsinquiry", mmbMgntCartBltnatclScorHist) // W-MNG-MEM-05-001 회원 관리 카르텔 게시글 점수 취득 이력 목록 조회
+		rgMngApiMem.POST("/cartlmemberauthorityinquiry", cartMmbAuthInq)                                              // W-MNG-MEM-05-002	카르텔 회원 권한 조회
 		// 지갑
-		rgMngApiMem.POST("/membermangementwalletlistinquiry", mmbMgntWltListInq)                //W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
-		rgMngApiMem.POST("/membermangementwalletdetilinfoinquiry", mmbMgntWltDtlsInfoInq)       //W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
-		rgMngApiMem.POST("/membermangementwallettransactionlistinquiry", mmbMgntWltTrscListInq) //W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
+		rgMngApiMem.POST("/membermangementwalletlistinquiry", mmbMgntWltListInq)                // W-MNG-MEM-06-001 회원 관리 지갑 목록 조회
+		rgMngApiMem.POST("/membermangementwalletdetilinfoinquiry", mmbMgntWltDtlsInfoInq)       // W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회
+		rgMngApiMem.POST("/membermangementwallettransactionlistinquiry", mmbMgntWltTrscListInq) // W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
 
 		// 친구
 		rgMngApiMem.POST("/membermangementmemberfriendlistinquiry", MmbMgntMmbFrndListInqReq)               // W-MNG-MEM-07-001 회원 관리 회원 친구 목록 조회 요청
@@ -108,6 +113,11 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 약관동의
 		rgMngApiMem.POST("/membermangementstipagreelistinquiry", MmbMgntStplAgrmListInqReq) // W-MNG-MEM-09-001 회원 관리 약관 동의 목록 조회 요청
+
+		// 법정화폐 결제수단
+		rgMngApiMem.POST("/legtpmtmetdlistinq", LegtPmtMetdListInqReq)         // W-MNG-MEM-10-001	법정화폐 결제 수단 목록 조회
+		rgMngApiMem.POST("/legtpmtmetddtlsinfoinq", LegtPmtMetdDtlsInfoInqReq) // W-MNG-MEM-10-002	법정화폐 결제 수단 상세 정보 조회
+		rgMngApiMem.POST("/legtpmtptcllistinq", LegtPmtPtclListInqReq)         // W-MNG-MEM-10-003	법정화폐 결제 내역 목록 조회
 	}
 
 	// NFT
@@ -130,9 +140,31 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
 
-		rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
-		rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+		//rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
+		//rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+		rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
 
+		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
+		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
+		rgAppApiNft.POST("/cartnftinfosave", CartNftInfoSaveReq)                   // W-MNG-NFT-02-003	카르텔 NFT 정보 저장
+		rgAppApiNft.POST("/cartnfttrsclistinq", CartNftTrscListInqReq)             // W-MNG-NFT-02-004	카르텔 NFT 거래 목록 조회
+		rgAppApiNft.POST("/cartnfttrscdtlsinfoinq", CartNftTrscDtlsInfoInqReq)     // W-MNG-NFT-02-005	카르텔 NFT 거래 상세 정보 조회
+		rgAppApiNft.POST("/cartnftgftlistinq", CartNftGftListInqReq)               // W-MNG-NFT-02-006	카르텔 NFT 선물 목록 조회
+		rgAppApiNft.POST("/cartsaleprdlistinq", CartSalePrdListInqReq)             // W-MNG-NFT-02-007	카르텔 판매 상품 목록 조회
+		rgAppApiNft.POST("/salersvmmblistinq", SaleRsvMmbListInqReq)               // W-MNG-NFT-02-008	판매 예약 회원 목록 조회
+		rgAppApiNft.POST("/salersvmmblistreg", SaleRsvMmbListRegReq)               // W-MNG-NFT-02-009	판매 예약 회원 목록 등록
+		rgAppApiNft.POST("/salersvregmmblistinq", SaleRsvRegMmbListInqReq)         // W-MNG-NFT-02-010	판매 예약 등록 회원 목록 조회
+		rgAppApiNft.POST("/salersvregmmblistdel", SaleRsvRegMmbListDelReq)         // W-MNG-NFT-02-011	판매 예약 등록 회원 목록 삭제
+		rgAppApiNft.POST("/salersvmmbexlreg", SaleRsvMmbExlRegReq)                 // W-MNG-NFT-02-012	판매 예약 회원 엑셀 등록
+		rgAppApiNft.POST("/salersvupldmmblistinq", SaleRsvUpldMmbListInqReq)       // W-MNG-NFT-02-013	판매 예약 업로드 회원 목록 조회
+		rgAppApiNft.POST("/salersvupldregmmblistdel", SaleRsvUpldRegMmbListDelReq) // W-MNG-NFT-02-014	판매 예약 업로드 등록 회원 목록 삭제
+		rgAppApiNft.POST("/salersvupldmmblistreg", SaleRsvUpldMmbListRegReq)       // W-MNG-NFT-02-015	판매 예약 업로드 회원 목록 등록
+
+		rgAppApiNft.POST("/cartlsmartcontractlistinquiry", CartSmctrtListInqReq)          // W-MNG-NFT-07-001 카르텔 스마트컨트랙트 목록 조회
+		rgAppApiNft.POST("/cartlsmartcontractdetilinfoinquiry", CartSmctrtDtlsInfoInqReq) // W-MNG-NFT-07-002 카르텔 스마트컨트랙트 상세 정보 조회
+		rgAppApiNft.POST("/cartlsmartcontractnewreg", CartSmctrtNewRegReq)                // W-MNG-NFT-07-003 카르텔 스마트컨트랙트 신규 등록
+		rgAppApiNft.POST("/cartlsmartcontractsave", CartSmctrtSaveReq)                    // W-MNG-NFT-07-004 카르텔 스마트컨트랙트 저장
+		rgAppApiNft.POST("/cartlsmartcontractdelete", CartSmctrtDelReq)                   // W-MNG-NFT-07-005 카르텔 스마트컨트랙트 삭제
 	}
 
 	// WLT
@@ -177,6 +209,28 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// 게시물 신고 관리
 		rgMngApiCart.POST("/postdeclarationlistinquiry", PostDclListInqReq)          // W-MNG-CART-04-001 게시물 신고 목록 조회
 		rgMngApiCart.POST("/postdeclarationdetilinfoinquiry", PostDclDtlsInfoInqReq) // W-MNG-CART-04-002 게시물 신고 상세 정보 조회
+
+		// 카르텔 개설 관리
+		rgMngApiCart.POST("/cartlopenrequestlistinquiry", CartOpenReqListInqReq)          // W-MNG-CART-05-001 카르텔 개설 요청 목록 조회
+		rgMngApiCart.POST("/cartlopenrequestdetilinfoinquiry", CartOpenReqDtlsInfoInqReq) // W-MNG-CART-05-002 카르텔 개설 요청 상세정보 조회
+		rgMngApiCart.POST("/cartlopenrequestsave", CartOpenReqSaveReq)                    // W-MNG-CART-05-003 카르텔 개설 요청 저장
+		rgMngApiCart.POST("/cartlopenrequestprocess", CartOpenReqProcReq)                 // W-MNG-CART-05-004  카르텔 개설 요청 처리
+		rgMngApiCart.POST("/cartlopenrequestnewreg", CartOpenReqNewRegReq)                // W-MNG-CART-05-005  카르텔 개설 요청 신규 등록
+
+		// 카르텔 관리
+		rgMngApiCart.POST("/cartllistinquiry", cartListInqReq)                                  // W-MNG-CART-06-001	카르텔 목록 조회
+		rgMngApiCart.POST("/cartldetilinfoinquiry", cartDtlsInfoInqReq)                         // W-MNG-CART-06-002	카르텔 상세 정보 조회
+		rgMngApiCart.POST("/cartldetilinfosave", cartDtlsInfoSaveReq)                           // W-MNG-CART-06-003	카르텔 상세 정보 저장
+		rgMngApiCart.POST("/cartlmembergradepolicylistinquiry", cartMmbGrdPlcyListInq)          // W-MNG-CART-06-004	카르텔 회원 등급 정책 목록 조회
+		rgMngApiCart.POST("/cartlmembergradepolicydetilinfoinquiry", cartMmbGrdPlcyDtlsInfoInq) // W-MNG-CART-06-005	카르텔 회원 등급 정책 상세 정보 조회
+		rgMngApiCart.POST("/cartlmembergradedetilinfosave", cartMmbGrdDtlsInfoSave)             // W-MNG-CART-06-006	카르텔 회원 등급 정책 상세 정보 저장
+		rgMngApiCart.POST("/cartlboardauthorityinfolistinquiry", cartBrdAuthInfoListInq)        // W-MNG-CART-06-007	카르텔 게시판 권한 정보 목록 조회
+		rgMngApiCart.POST("/cartlboardauthoritydetilinfoinquiry", cartBrdAuthDtlsInfoInq)       // W-MNG-CART-06-008	카르텔 게시판 권한 상세 정보 조회
+		rgMngApiCart.POST("/cartlboardauthorityinfosave", cartBrdAuthInfoSave)                  // W-MNG-CART-06-009	카르텔 게시판 권한 정보 저장
+		rgMngApiCart.POST("/cartladminlistinquiry", cartAdminListInq)                           // W-MNG-CART-06-010	카르텔 운영자 목록 조회
+		rgMngApiCart.POST("/cartladmindetilandauthorityinfoinquiry", cartAdminDtlsNAuthInfoInq) // W-MNG-CART-06-011	카르텔 운영자 상세 및 권한 정보 조회
+		rgMngApiCart.POST("/cartladmindetilinfosave", cartAdminDtlsInfoSave)                    // W-MNG-CART-06-012	카르텔 운영자 상세 정보 저장
+		rgMngApiCart.POST("/cartladminauthorityinfosave", cartAdminAuthInfoSave)                // W-MNG-CART-06-013	카르텔 운영자 권한 정보 저장
 	}
 
 	// 공지사항
@@ -224,6 +278,61 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
 	}
 
+	// rgUninCrdAutoStk := r.Group("/unioncardautomationstakg").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	// {
+	//	rgUninCrdAutoStk.POST("/manualstk", UninCrdAutoStkReq) // 유니온카드 자동 스테이킹 작업
+	// }
+
+	rgMngApiStk := r.Group("/stk").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiStk.POST("/unincrdstkrwrdwitdrlistinq", UninCrdStkRwrdWitdrListInqReq) // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
+		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
+		rgMngApiStk.POST("/stkwitdrhistlistinq", StkWitdrHistListInqReq)               // W-MNG-STK-003	스테이킹 인출 이력 목록 조회
+
+		// 스테이킹 정책 관리
+		rgMngApiStk.POST("/stakgpolicylistinquiry", stkPlcyListInq)                    // W-MNG-STK-02-001	스테이킹 정책 목록 조회
+		rgMngApiStk.POST("/stakgpolicydetilinfoinquiry", stkPlcyDtlsInfoInq)           // W-MNG-STK-02-002	스테이킹 정책 상세 정보 조회
+		rgMngApiStk.POST("/stakgpolicyreg", stkPlcyReg)                                // W-MNG-STK-02-003	스테이킹 정책 등록
+		rgMngApiStk.POST("/stakgpolicyinfosave", stkPlcyInfoSave)                      // W-MNG-STK-02-004	스테이킹 정책 정보 저장
+		rgMngApiStk.POST("/stakgpolicyinfodelete", stkPlcyInfoDel)                     // W-MNG-STK-02-005	스테이킹 정책 삭제
+		rgMngApiStk.POST("/stakgrewardpolicylistinquiry", stkRwrdPlcyListInq)          // W-MNG-STK-02-006	스테이킹 보상 정책 목록 조회
+		rgMngApiStk.POST("/stakgrewardpolicydetilinfoinquiry", stkRwrdPlcyDtlsInfoInq) // W-MNG-STK-02-007	스테이킹 보상 정책 상세 정보 조회
+		rgMngApiStk.POST("/stakgrewardpolicyreg", stkRwrdPlcyReg)                      // W-MNG-STK-02-008	스테이킹 보상 정책 등록
+		rgMngApiStk.POST("/stakgrewardpolicysave", stkRwrdPlcySave)                    // W-MNG-STK-02-009	스테이킹 보상 정책 저장
+		rgMngApiStk.POST("/stakgrewardpolicydelete", stkRwrdPlcyDel)                   // W-MNG-STK-02-010	스테이킹 보상 정책 삭제
+		rgMngApiStk.POST("/smartcontractlistinquiry", smctrtListInq)                   // W-MNG-STK-02-011	스마트컨트랙트 목록 조회
+
+		// 카르텔 스테이킹 정책 관리
+		rgMngApiStk.POST("/cartlstakgpolicylistinquiry", cartStkPlcyListInq)                    // W-MNG-STK-03-001	카르텔 스테이킹 정책 목록 조회
+		rgMngApiStk.POST("/cartlstakgpolicydetilinfoinquiry", cartStkPlcyDtlsInfoInq)           // W-MNG-STK-03-002	카르텔 스테이킹 정책 상세 정보 조회
+		rgMngApiStk.POST("/cartlstakgpolicyreg", cartStkPlcyReg)                                // W-MNG-STK-03-003	카르텔 스테이킹 정책 등록
+		rgMngApiStk.POST("/cartlstakgpolicyinfosave", cartStkPlcyInfoSave)                      // W-MNG-STK-03-004	카르텔 스테이킹 정책 정보 저장
+		rgMngApiStk.POST("/cartlstakgpolicyinfodelete", cartStkPlcyInfoDel)                     // W-MNG-STK-03-005	카르텔 스테이킹 정책 삭제
+		rgMngApiStk.POST("/cartlstakgrewardpolicylistinquiry", cartStkRwrdPlcyListInq)          // W-MNG-STK-03-006	카르텔 스테이킹 보상 정책 목록 조회
+		rgMngApiStk.POST("/cartlstakgrewardpolicydetilinfoinquiry", cartStkRwrdPlcyDtlsInfoInq) // W-MNG-STK-03-007	카르텔 스테이킹 보상 정책 상세 정보 조회
+		rgMngApiStk.POST("/cartlstakgrewardpolicyreg", cartStkRwrdPlcyReg)                      // W-MNG-STK-03-008	카르텔 스테이킹 보상 정책 등록
+		rgMngApiStk.POST("/cartlstakgrewardpolicysave", cartStkRwrdPlcySave)                    // W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
+		rgMngApiStk.POST("/cartlstakgrewardpolicydelete", cartStkRwrdPlcyDel)                   // W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
+		rgMngApiStk.POST("/cartlsmartcontractlistinquiry", cartSmctrtListInq)                   // W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
+		rgMngApiStk.POST("/cartlnftkindlistinquiry", cartNftKindListInq)                        // W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
+	}
+
+	// 관리자 등록 관리
+	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)                        // W-MNG-SYS-01-001 관리자 목록 조회 요청
+		rgMngApiSys.POST("/admindetilinfoinquiry", AdmnDtlsInfoInqReq)               // W-MNG-SYS-01-002 관리자 상세 정보 조회 요청
+		rgMngApiSys.POST("/adminpaswdinitzt", AdmnPwdInitReq)                        // W-MNG-SYS-01-003 관리자 비밀번호 초기화 요청
+		rgMngApiSys.POST("/adminnewreg", AdmnNewRegReq)                              // W-MNG-SYS-01-004 관리자 신규 등록 요청
+		rgMngApiSys.POST("/admininfosave", AdmnInfoSaveReq)                          // W-MNG-SYS-01-005 관리자 정보 저장 요청
+		rgMngApiSys.POST("/admininfodelete", AdmnInfoDelReq)                         // W-MNG-SYS-01-006 관리자 정보 삭제 요청
+		rgMngApiSys.POST("/adminloginparticularslistinquiry", AdmnLgnPtclListInqReq) // W-MNG-SYS-01-007 관리자 로그인 내역 목록 조회 요청
+		rgMngApiSys.POST("/adminauthoritygrouplistinquiry", AdmnAuthGrpListInqReq)   // W-MNG-SYS-01-008 관리자 권한 그룹 목록 조회 요청
+		rgMngApiSys.POST("/adminapplyauthoritylistinquiry", AdmnApclAuthListInqReq)  // W-MNG-SYS-01-009 관리자 적용 권한 목록 조회 요청
+		rgMngApiSys.POST("/adminauthorityreg", AdmnAuthRegReq)                       // W-MNG-SYS-01-010 관리자 권한 등록 요청
+		rgMngApiSys.POST("/adminauthoritydelete", AdmnAuthDelReq)                    // W-MNG-SYS-01-011 관리자 권한 삭제 요청
+	}
+
 }
 
 // GetMngMemInfo : 관리자 정보 조회
@@ -257,7 +366,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 					nrst_condt
 		FROM admn_info
 		WHERE admn_reg_id = ?
-		AND admn_st_cd = 'MG00100003') ai`, pTokenAdmnRegID)
+		AND admn_st_cd in('MG00100002', 'MG00100003')) ai`, pTokenAdmnRegID)
 	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
 	dAdmnInfo = dAdmnInfo.Where("ai.admn_no = ?", pAdmnNo)
 
@@ -283,7 +392,7 @@ func Validator() gin.HandlerFunc {
 
 		db := c.MustGet("db").(*gorm.DB)
 
-		//utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		// utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
@@ -304,8 +413,8 @@ func Validator() gin.HandlerFunc {
 		}
 
 		// c.Request.Body 복사
-		ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
+		ByteBody, _ := io.ReadAll(c.Request.Body)
+		c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 		type D struct {
 			AdmnNo string `json:"admin_number"`
@@ -337,6 +446,7 @@ func Validator() gin.HandlerFunc {
 		// 관리자 정보 조회시 사라진 세션토큰 다시 입력
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
+		admnInfo.ReqId = requestid.Get(c)
 		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
 
@@ -350,43 +460,45 @@ func FileValidator() gin.HandlerFunc {
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
-		//db := c.MustGet("db").(*gorm.DB)
+		db := c.MustGet("db").(*gorm.DB)
 
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
-		if len(c.Request.Header.Get(bcncommon.HeaderA)) > 0 {
-			tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
-
-			if !tokenCheck {
-				utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-				c.AbortWithStatus(400)
-				return
-			}
-
-			// c.Request.Body 복사
-			ByteBody, _ := ioutil.ReadAll(c.Request.Body)
-			c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(ByteBody))
-
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
-
-			c.Set("tokenInfo", tokenInfo)
-
-		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
-			c.AbortWithStatus(400)
-			return
-		} else {
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
 
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		formAdmnNo := c.PostForm("admin_number")
+
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, formAdmnNo)
+		if !resultFlag {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			c.AbortWithStatus(400)
+			return
+		}
+
+		admnInfo.ReqId = requestid.Get(c)
+
+		c.Set("tokenInfo", tokenInfo)
 		c.Set("admnInfo", admnInfo)
+
 		c.Next()
 	}
-
 }

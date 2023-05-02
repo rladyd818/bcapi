@@ -95,10 +95,11 @@ type MmbGrdCd struct {
 
 // ApndFileRegUrlReqInfo : 첨부파일등록URL요청정보
 type ApndFileRegUrlReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
-	FileUpldCd   string `json:"file_upload_code" binding:"required"`       //파일업로드코드
-	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"` //첨부파일구분코드
-	ApndFileNm   string `json:"appendix_file_name" binding:"required"`     //첨부파일명
+	MmbNo        string `json:"member_number" binding:"required"`            //회원번호
+	FileUpldCd   string `json:"file_upload_code" binding:"required"`         //파일업로드코드
+	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"`   //첨부파일구분코드
+	RandChrNum   string `json:"random_character_numeral" binding:"required"` //무작위문자숫자10
+	ApndFileNm   string `json:"appendix_file_name" binding:"required"`       //첨부파일명
 }
 
 // ApndFileRegUrlReplyInfo : 첨부파일등록URL회신정보
@@ -353,6 +354,21 @@ type PushMsgDataAL00100009 struct {
 	CartNo    string `json:"cartl_number"`    //카르텔번호
 }
 
+// PushMsgAL00100010 : 카르텔 권한 변경 알림
+type PushMsgAL00100010 struct {
+	CartNo    string `json:"cartl_number"`          //카르텔번호
+	CartNm    string `json:"cartl_name"`            //카르텔명
+	BefAuthNm string `json:"before_authority_name"` //전권한명
+	AfAuthNm  string `json:"after_authority_name"`  //후권한명
+}
+
+// PushMsgDataAL00100010 : 카르텔 권한 변경 알림 메시지 데이터
+type PushMsgDataAL00100010 struct {
+	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+	CartNo    string `json:"cartl_number"`    //카르텔번호
+}
+
 // MsgTrmsList : 메시지 전송 목록
 type MsgTrmsList struct {
 	MsgTrmsInfo []MsgTrmsInfo `json:"message_tranmsn_info"` //메시지전송정보
@@ -434,4 +450,16 @@ type MmbNrstNotcReq struct {
 type MmbNrstNotcInfoReply struct {
 	Ctt       string `json:"nrt_note_receive_fg"`    //최근알림수신여부
 	SymptyCnt int64  `json:"nrt_note_receive_count"` //최근알림수신수
+}
+
+// LgnMainPoupInfoReqInfo : 로그인 메인 팝업 정보 요청 정보
+type LgnMainPoupInfoReqInfo struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// LgnMainPoupInfoReplyInfo : 로그인 메인 팝업 정보 요청 회신 정보
+type LgnMainPoupInfoReplyInfo struct {
+	PoupId string `json:"popup_id" gorm:"column:poup_id"`  //팝업ID
+	Title  string `json:"title" gorm:"column:noti_title"`  //제목
+	Ctt    string `json:"contents" gorm:"column:noti_ctt"` //내용
 }

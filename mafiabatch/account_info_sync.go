@@ -2,6 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
@@ -152,7 +153,23 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	}
 
 	for idx := 0; idx < len(smctrtList); idx++ {
-		insertSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd)
+		insertSmctrt(smctrtList[idx].SmctrtRegId, "", smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd, "", false)
+	}
+
+	// get cartel smart contract list
+	var cartSmctrtList []dbmlmafiacart.CartSmctrtInfo
+	dbCartSmctrt := db.Model(&dbmlmafiacart.CartSmctrtInfo{})
+	dbCartSmctrt = dbCartSmctrt.Select("cart_reg_id, smctrt_reg_id, smctrt_no, smctrt_addr, blkchn_dv_cd, cart_smctrt_cd")
+	dbCartSmctrt = dbCartSmctrt.Where(blkchnDvCdStr2)
+	dbCartSmctrt = dbCartSmctrt.Where("smctrt_st_cd = 'BC00400001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
+	dbCartSmctrt = dbCartSmctrt.Find(&cartSmctrtList)
+	if dbCartSmctrt.Error != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync->dbCartSmctrt", "Failed to find cartel smart contract", dbCartSmctrt.Error)
+		return nil, dbCartSmctrt.Error
+	}
+
+	for idx := 0; idx < len(cartSmctrtList); idx++ {
+		insertSmctrt(cartSmctrtList[idx].SmctrtRegId, cartSmctrtList[idx].SmctrtNo, cartSmctrtList[idx].SmctrtAddr, cartSmctrtList[idx].BlkchnDvCd, cartSmctrtList[idx].CartSmctrtCd, cartSmctrtList[idx].CartRegId, true)
 	}
 
 	w, err := b.NewPeriodicWork(mmbWltSyncPeriod, accountSyncFunc, nil, 1, workName, true)
@@ -231,7 +248,23 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		}
 
 		for idx := 0; idx < len(smctrtList); idx++ {
-			updateSmctrt(smctrtList[idx].SmctrtRegId, smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd, smctrtList[idx].SmctrtStCd)
+			updateSmctrt(smctrtList[idx].SmctrtRegId, "", smctrtList[idx].SmctrtAddr, smctrtList[idx].BlkchnDvCd, smctrtList[idx].SmctrtCd, smctrtList[idx].SmctrtStCd, "", false)
+		}
+
+		// get smart contract list
+		var cartSmctrtList []dbmlmafiacart.CartSmctrtInfo
+		dbCartSmctrt := db.Model(&dbmlmafiacart.CartSmctrtInfo{})
+		dbCartSmctrt = dbCartSmctrt.Select("cart_reg_id, smctrt_reg_id, smctrt_no, smctrt_addr, blkchn_dv_cd, cart_smctrt_cd, smctrt_st_cd")
+		dbCartSmctrt = dbCartSmctrt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND smctrt_st_cd != 'BC00400001')", lastdt, curdt, lastdt, curdt)
+		dbCartSmctrt = dbCartSmctrt.Where(workCtx.blkchnDvCdStr2)
+		dbCartSmctrt = dbCartSmctrt.Find(&cartSmctrtList)
+		if dbCartSmctrt.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbCartSmctrt.Error)
+			return dbCartSmctrt.Error
+		}
+
+		for idx := 0; idx < len(cartSmctrtList); idx++ {
+			updateSmctrt(cartSmctrtList[idx].SmctrtRegId, cartSmctrtList[idx].SmctrtNo, cartSmctrtList[idx].SmctrtAddr, cartSmctrtList[idx].BlkchnDvCd, cartSmctrtList[idx].CartSmctrtCd, cartSmctrtList[idx].SmctrtStCd, cartSmctrtList[idx].CartRegId, true)
 		}
 
 		workCtx.lastBizAddrSyncTime = curdt
@@ -428,7 +461,7 @@ func haveKlaytnMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
 	}
 }
 
-func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
+func insertSmctrt(smctrtRegId, smctrtNo, smctrtAddr, blkchnDvCd, smctrtCd, cartRegId string, bCart bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, smctrtAddr)
 	if err != nil {
@@ -439,14 +472,14 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	switch blkchnDvCd {
 	case blkchnDvCdEth:
 		ethSmctrtMutex.Lock()
-		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
+		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtNo, smctrtCd, getSmctrtCoinTknCd(smctrtCd), cartRegId, bCart}
 		ethSmctrtMutex.Unlock()
 
 		utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertSmctrt", "added new eth smart contract:0x"+smctrtAddr)
 
 	case blkchnDvCdKlaytn:
 		klaytnSmctrtMutex.Lock()
-		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtCd, getSmctrtCoinTknCd(smctrtCd)}
+		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtNo, smctrtCd, getSmctrtCoinTknCd(smctrtCd), cartRegId, bCart}
 		klaytnSmctrtMutex.Unlock()
 
 		utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
@@ -456,14 +489,14 @@ func insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd string) {
 	}
 }
 
-func updateSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd string) {
+func updateSmctrt(smctrtRegId, smctrtNo, smctrtAddr, blkchnDvCd, smctrtCd, smctrtStCd, cartRegId string, bCart bool) {
 	if smctrtStCd != "BC00400001" { // if it's not "using" status
 		removeSmctrt(smctrtAddr, blkchnDvCd)
 		return
 	}
 
 	// currently, no policy to update any specific info... just insert modified smart contract info and ignore duplicate warning
-	insertSmctrt(smctrtRegId, smctrtAddr, blkchnDvCd, smctrtCd)
+	insertSmctrt(smctrtRegId, smctrtNo, smctrtAddr, blkchnDvCd, smctrtCd, cartRegId, bCart)
 }
 
 func removeSmctrt(smctrtAddr, blkchnDvCd string) {

@@ -35,8 +35,11 @@ const blkchnAddrLen = 20
 type blkchnAddr [blkchnAddrLen]byte
 type smctrtInfo struct {
 	smctrtRegId string
+	smctrtNo    string
 	smctrtCd    string
 	coinTknCd   string
+	cartRegId   string
+	bCartSmctrt bool
 }
 
 type trsnInfo struct {
@@ -578,6 +581,7 @@ func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId 
 	}
 }
 
+// this function should be used with known(meaning "mafia system's") smart contract only
 func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed int, method uint32, parsedFrom *blkchnAddr, parsedTo *blkchnAddr, parsedId *big.Int, parsedAmount *big.Int, trsnKindCd string, err error) {
 	if len(input) < 4 {
 		return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data")
@@ -586,13 +590,14 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 	method = uint32(input[0])<<24 | uint32(input[1])<<16 | uint32(input[2])<<8 | uint32(input[3])
 
 	switch method {
-	case 0xa9059cbb: // function: transfer(0xa9059cbb) - 4bytes [0:4]
+	case 0xa9059cbb:
+		// function: transfer(address,uint256) - 0xa9059cbb - 4bytes [0:4]
 		// arg1: to address - 32bytes [4:36]
 		// arg2: amount - 32bytes [36:68]
-		// erc20 only
+		// erc20, kip7
 
 		if len(input) != 68 { // 4 + 32 + 32
-			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (eth) 'erc20:transfer' function")
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc20/kip7:transfer' function")
 		}
 
 		var to blkchnAddr
@@ -604,14 +609,15 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 		trsnKindCd = trsnKindCdERC20
 		parsed = parsingSuc
 
-	case 0x23b872dd: // function: transferFrom(0x23b872dd) - 4bytes [0:4]
+	case 0x23b872dd:
+		// function: transferFrom(address,address,uint256) - 0x23b872dd - 4bytes [0:4]
 		// arg1: from address - 32bytes [4:36]
 		// arg2: to address - 32bytes [36:68]
-		// arg3: amount(when erc20)/id(when erc721) - 32bytes [68:100]
-		// erc20, erc721
+		// arg3: amount(when erc20/kip7)/id(when erc721) - 32bytes [68:100]
+		// erc20, erc721, kip7
 
-		if len(input) < 100 { // 4 + 32 + 32 + 32
-			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (eth) 'erc20/721:transferFrom' function")
+		if len(input) != 100 { // 4 + 32 + 32 + 32
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc20/erc721/kip7:transferFrom' function")
 		}
 
 		var newFrom, to blkchnAddr
@@ -620,7 +626,7 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 
 		parsedFrom.SetBytes(input[4:36])
 		parsedTo.SetBytes(input[36:68])
-		if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 || strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 { // erc20
+		if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 || strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 { // erc20, kip7
 			parsedAmount = new(big.Int).SetBytes(input[68:100])
 			trsnKindCd = trsnKindCdERC20
 		} else { // erc721
@@ -630,18 +636,67 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 		}
 		parsed = parsingSuc
 
-	case 0xf242432a: // function: safeTransferFrom(0xf242432a) - 4bytes [0:4]
+	case 0x423f6cef, 0xeb795549:
+		// function: safeTransfer(address,uint256) - 0x423f6cef - 4bytes [0:4]
+		// function: safeTransfer(address,uint256,bytes) - 0xeb795549 - 4bytes [0:4]
+		// arg1: to address - 32bytes [4:36]
+		// arg2: amount - 32bytes [36:68]
+		// arg3: data - # bytes [68:100] - optional
+		// kip7 only
+
+		if len(input) < 68 { // 4 + 32 + 32 + #
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'kip7:safeTransfer' function")
+		}
+
+		var to blkchnAddr
+		parsedTo = &to
+
+		parsedFrom = from
+		parsedTo.SetBytes(input[4:36])
+		parsedAmount = new(big.Int).SetBytes(input[36:68])
+		trsnKindCd = trsnKindCdERC20 // kip7
+		parsed = parsingSuc
+
+	case 0x42842e0e, 0xb88d4fde:
+		// function: safeTransferFrom(address,address,uint256) - 0x42842e0e - 4bytes [0:4]
+		// function: safeTransferFrom(address,address,uint256,bytes) - 0xb88d4fde - 4bytes [0:4]
+		// arg1: from address - 32bytes [4:36]
+		// arg2: to address - 32bytes [36:68]
+		// arg3: amount(when kip7)/id(when erc721) - 32bytes [68:100]
+		// arg4: data - # bytes [100:] - optional
+		// erc721, kip7
+
+		if len(input) < 100 { // 4 + 32 + 32 + 32 + #
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc721/kip7:safeTransferFrom' function")
+		}
+
+		var newFrom, to blkchnAddr
+		parsedFrom = &newFrom
+		parsedTo = &to
+
+		parsedFrom.SetBytes(input[4:36])
+		parsedTo.SetBytes(input[36:68])
+		if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 { // kip7
+			parsedAmount = new(big.Int).SetBytes(input[68:100])
+			trsnKindCd = trsnKindCdERC20 // kip7
+		} else { // erc721
+			parsedId = new(big.Int).SetBytes(input[68:100])
+			parsedAmount = big.NewInt(1)
+			trsnKindCd = trsnKindCdNft
+		}
+		parsed = parsingSuc
+
+	case 0xf242432a:
+		// function: safeTransferFrom(address,address,uint256,uint256,bytes) - 0xf242432a - 4bytes [0:4]
 		// arg1: from address - 32bytes [4:36]
 		// arg2: to address - 32bytes [36:68]
 		// arg3: id - 32bytes [68:100]
-		// arg4: amount - 32bytes [100:132] - erc1155 only
+		// arg4: amount - 32bytes [100:132]
 		// arg5: data - # bytes [132:] - optional
-		// erc721(no amount arg), erc1155
+		// erc1155 only
 
-		if (strings.Compare(smctrtCd, smctrtCdMafiaNftERC1155) == 0 || strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0) && len(input) < 132 { // erc1155: 4 + 32 + 32 + 32 + 32 + #
-			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (eth) 'erc1155:safeTransferFrom' function")
-		} else if len(input) < 100 { // erc721: 4 + 32 + 32 + 32 + #
-			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse (eth) 'erc721:safeTransferFrom' function")
+		if len(input) < 132 { // erc1155: 4 + 32 + 32 + 32 + 32 + #
+			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc1155:safeTransferFrom' function")
 		}
 
 		var newFrom, to blkchnAddr
@@ -651,11 +706,7 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 		parsedFrom.SetBytes(input[4:36])
 		parsedTo.SetBytes(input[36:68])
 		parsedId = new(big.Int).SetBytes(input[68:100])
-		if strings.Compare(smctrtCd, smctrtCdMafiaNftERC1155) == 0 || strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
-			parsedAmount = new(big.Int).SetBytes(input[100:132])
-		} else {
-			parsedAmount = big.NewInt(1)
-		}
+		parsedAmount = new(big.Int).SetBytes(input[100:132])
 		trsnKindCd = trsnKindCdNft
 		parsed = parsingSuc
 

@@ -4,7 +4,9 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
+	"encoding/base64"
 	"net/http"
+	"path"
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -40,11 +42,20 @@ func init() {
 // @Param db *gorm.DB,
 // @Return bool, string, string
 func ResetDb(c *gin.Context) {
-	// db 생성
-	db, err := database.Initialize(useConfig.DataBaseTarget, database.GormLogLvl)
-	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ResetDb->database.Initialize err", err)
+	// sqlDB 생성
+	var gormManager database.GormManager
+	ok := gormManager.SetSql(useConfig.DataBaseTarget)
+	if !ok {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 	}
+
+	// gormDB 생성
+	err := gormManager.Initialize(database.GormLogLvl)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
+	}
+
+	db := gormManager.GetDB()
 
 	c.Set("db", db)
 	c.Next()
@@ -585,32 +596,33 @@ func ApndFileReg(c *gin.Context) {
 		var apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
 		var bucketUrl string
 
-		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
 		apndFileRegUrlReqInfo.FileUpldCd = c.PostForm("file_upload_code")
 		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
+		apndFileRegUrlReqInfo.MmbNo = c.PostForm("member_number")
+		apndFileRegUrlReqInfo.RandChrNum = utility.RandomString(2, 10)
 		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
 		if err == nil {
-			PhyFileName := filepath.Base(upldFileHeadr.Filename)
-			FileExtension := filepath.Ext(upldFileHeadr.Filename)
-			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
+			// 중요!! 파일명을 인코딩하여 s3 파일저장시의 파일명과 DB 상의 url 모두 동일하게 적용
+			phyFileName := base64.URLEncoding.EncodeToString([]byte(filepath.Base(upldFileHeadr.Filename)))
+			fileExtension := filepath.Ext(upldFileHeadr.Filename)
+			upldFileHeadr.Filename = phyFileName + fileExtension
 
-			//bucketUrl = useConfig.AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
+			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", phyFileName)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", fileExtension)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)
 
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
-
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
+				Key:    aws.String(bucketUrl),
 				Body:   upldFile,
 			})
 			if err != nil {
@@ -624,7 +636,16 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 
-			apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+			// 반환하는 경로는 이미 escape 되어 올라간 경로를 반환하게됨. 그러므로 unescape 해서 반환해줘야 함.
+			bucketUrl, err = utility.PathUnescape(uploadOutput.Location)
+			if err != nil {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+					bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+				})
+			}
+			apndFileRegUrlReplyInfo.FileUrl = bucketUrl
 
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
@@ -783,6 +804,57 @@ func MmbNrstNotcInqReq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+//LgnMainPoupInfoInqReq : 로그인 메인 팝업 정보 조회 요청
+//@Summary :
+//@Description
+//@Accept  json
+//@Produce  json
+//@Param db *gorm.DB,
+//@Success 200 {object}
+//@Failure 400 {string}
+func LgnMainPoupInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.LgnMainPoupInfoReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 공지사항정보조회
+		lgnMainPoupInfoReplyInfo, resultFlag, errCd, errMsg := bizmafiaservice.LgnMainPoupInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.LgnMainPoupInfoReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   lgnMainPoupInfoReplyInfo,
 			})
 			return
 		} else {

@@ -1,0 +1,676 @@
+package bizmafiamngservice
+
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	bmlmafiamngsys "bcapi/com/bizmodels/mafiamng/mngsys"
+	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
+	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
+	"database/sql"
+	"fmt"
+	"github.com/goccy/go-json"
+	"gorm.io/gorm"
+	"io"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strings"
+)
+
+var (
+	authCnfgrn bmlcommon.SysUseConfig
+)
+
+func init() {
+}
+
+// sendSmsForInitPwd 관리자비밀번호초기화SMS송신
+// @Param
+// cphoneNo string 수신자 폰번호
+// authKey string SMS 발송서버에서 발급받은 인증키
+// newPwd string 초기화 된 비밀번호
+func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) (bool, string, string) {
+	var (
+		smsReq     bmlmafiamngsys.SmsReq
+		smsRes     bmlmafiamngsys.SmsRes
+		smsErrMsgs bmlmafiamngsys.SmsErrMsgs
+		data       url.Values
+		request    *http.Request
+		res        *http.Response
+		dump, body []byte
+
+		err error
+	)
+
+	// SMS 요청정보 구성
+	smsReq = bmlmafiamngsys.SmsReq{
+		From:    bcnmafiamngmem.SmsSendCPoNo,
+		To:      bcnmafiamngmem.SmsSendCPhoCountry + cPhoneNo[1:],
+		Message: bcnmafiamngmem.SmsSendMsg + newPwd,
+	}
+
+	// 요청데이터
+	data = url.Values{}
+	data.Set("from", smsReq.From)
+	data.Set("to", smsReq.To)
+	data.Set("message", smsReq.Message)
+
+	// 요청생성
+	request, err = http.NewRequest(http.MethodPost, useConfig.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	if err != nil {
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+	}
+
+	fmt.Println("api : ", useConfig.SmsSimpleInfo.Api)
+
+	client := &http.Client{}
+
+	// 요청정보
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> authCnfgrn.SmsSimpleInfo.Key.App", authCnfgrn.SmsSimpleInfo.Key.App)
+	request.Header.Add("Authorization", authKey)
+	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
+
+	// 연동 요청
+	res, err = client.Do(request)
+	if err != nil {
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+	}
+
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			return
+		}
+	}(res.Body)
+
+	// 응답정보
+	dump, err = httputil.DumpResponse(res, true)
+	if err != nil {
+		utility.SprintfLog(bcncommon.SystemLogError, "SendSocAplRevoke --> httputil.DumpResponse", err)
+	}
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> httputil.DumpResponse RESPONSE:", string(dump))
+
+	// 연동 결과 코드 200이면 정상 처리.
+	if res.StatusCode != 200 {
+		// 연동 에러
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+	}
+
+	body, err = io.ReadAll(res.Body)
+
+	// !!!!!!!!!! 응답의 메시지가 성공여부의 경우에 따라 데이터 타입이 다르게 들어오는 문제가 있어서 성공했을 경우는 구조체에 매핑이 되지 않아 결과메시지는 알 수 없음
+	// {"success":true,"code":"0000","messages":{"success":true,"message":""}}
+	// {"success":false,"code":"0001","messages":["Authorization Failed!"]}
+	// {"success":false,"code":"0002","messages":["The from field is required.","The to field is required.","The message field is required."]}
+	// {"success":false,"code":"0004","messages":["laravel-sms-kor::sms.unknown_error 0004"]}
+	// 위 사유로 인해 언마샬은 성공일 때 실패하지만 smsRes.Success 는 값이 넣어지므로 smsRes.Success 만 체크하는 방향으로 정상처리 시킴
+	err = json.Unmarshal(body, &smsRes)
+	if err != nil { // Parse []byte to go struct pointer
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+	}
+
+	// SMS 성공여부 확인
+	if !smsRes.Success {
+		err = json.Unmarshal(body, &smsErrMsgs)
+		if err != nil { // Parse []byte to go struct pointer
+			return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+		}
+		// 실패 오류
+		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
+	}
+	return true, "", ""
+}
+
+// AdmnListInq : W-MNG-SYS-01-001 관리자 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnListReq) (bool, string, string, bmlmafiamngsys.AdmnListReply) {
+	var (
+		resp bmlmafiamngsys.AdmnListReply
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 관리자 목록 조회
+	d1 := db.Select(`
+		ai.admn_no as admn_no,
+		ai.admn_nm as admn_nm,
+		ai.lgn_id as lgn_id,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = ai.admn_st_cd and com_cd_grp_id = 'MG001' and cci.use_yn = "Y") AS admn_st_cd_nm,
+		ai.eml as eml,
+		ai.cphone_no as cphone_no,
+		ai.nrst_condt as nrst_condt
+	`)
+	d1 = d1.Table(`admn_info ai`)
+
+	if len(pRequest.AdmnNm) > 0 {
+		d1.Where(`ai.admn_nm LIKE ?`, "%"+strings.TrimSpace(pRequest.AdmnNm)+"%")
+	}
+
+	if len(pRequest.LgnId) > 0 {
+		d1.Where(`ai.lgn_id LIKE ?`, "%"+strings.TrimSpace(pRequest.LgnId)+"%")
+	}
+
+	if len(pRequest.Eml) > 0 {
+		d1.Where(`ai.eml LIKE ?`, "%"+strings.TrimSpace(pRequest.Eml)+"%")
+	}
+
+	if len(pRequest.CphoneNo) > 0 {
+		d1.Where(`ai.chone_no LIKE ?`, "%"+strings.TrimSpace(pRequest.CphoneNo)+"%")
+	}
+
+	if len(pRequest.AdmnStCd) > 0 {
+		d1.Where(`ai.admn_st_cd = ?`, "%"+strings.TrimSpace(pRequest.AdmnStCd)+"%")
+	}
+
+	// 기간검색구분코드
+	if len(pRequest.AdmnTrmSrchDvCd) > 0 {
+		switch pRequest.AdmnTrmSrchDvCd {
+		case "MG00500001":
+			// 기간 검색
+			if len(pRequest.Strdt) > 0 && len(pRequest.Enddt) > 0 {
+				d1 = d1.Where(`ai.reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.Strdt, pRequest.Enddt)
+			} else if len(pRequest.Strdt) == 0 || len(pRequest.Enddt) == 0 {
+				d1 = d1.Where(`ai.reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+			}
+		case "MG00500002":
+			// 기간 검색
+			if len(pRequest.Strdt) > 0 && len(pRequest.Enddt) > 0 {
+				d1 = d1.Where(`ai.moddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.Strdt, pRequest.Enddt)
+			} else if len(pRequest.Strdt) == 0 || len(pRequest.Enddt) == 0 {
+				d1 = d1.Where(`ai.moddt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+			}
+		case "MG00500003":
+			// 기간 검색
+			if len(pRequest.Strdt) > 0 && len(pRequest.Enddt) > 0 {
+				d1 = d1.Where(`ai.nrst_condt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, pRequest.Strdt, pRequest.Enddt)
+			} else if len(pRequest.Strdt) == 0 || len(pRequest.Enddt) == 0 {
+				d1 = d1.Where(`ai.nrst_condt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)`, "2022-01-01", srvrTime)
+			}
+		default:
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->Scan")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800001)
+			return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME001800001Msg, resp
+		}
+	}
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.AdmnList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800001, err.Error())
+		return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME001800001Msg, resp
+	}
+
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.AdmnList == nil {
+		resp.AdmnList = make([]bmlmafiamngsys.AdmnList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnDtlsInfoInq : W-MNG-SYS-01-001 관리자 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDtlsInfoReq) (bool, string, string, bmlmafiamngsys.AdmnDtlsInfoReply) {
+	var (
+		resp bmlmafiamngsys.AdmnDtlsInfoReply
+	)
+
+	// 관리자 기본 정보 조회
+	d1 := db.Select(`
+		ai.admn_no as admn_no,
+		ai.admn_nm as admn_nm,
+		ai.lgn_id as lgn_id,
+		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = ai.admn_st_cd and com_cd_grp_id = 'MG001' and cci.use_yn = "Y") AS admn_st_cd_nm,
+		ai.eml as eml,
+		ai.cphone_no as cphone_no,
+		ai.nrst_condt as nrst_condt
+	`)
+	d1 = d1.Table(`admn_info ai`).Where(`ai.admn_no = ?`, pRequest.InqAdmnNo)
+	err := d1.Find(&resp).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnDtlsInfoInq-->BasiInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800002, err.Error())
+		return false, bcnmafiamngcommon.ME001800002, bcnmafiamngcommon.ME001800002Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnPwdInitSmsCertReq : 관리자 비밀번호 초기화 휴대폰 sms 인증 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnPwdInitReq) (bool, string, string) {
+
+	newPwd := utility.MakeNumRandom(4)
+
+	// 로그인한 관리자 폰번 요청 폰번 비교
+	if strings.Compare(pAdmnInfo.CphoneNo, pRequest.CphoneNo) != 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnPwdInitSmsCertReq-->cPhoneNo-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800004)
+		return false, bcnmafiamngcommon.ME001800004, bcnmafiamngcommon.ME001800004Msg
+	}
+
+	// 관리자에게 신규 비밀번호 전송
+	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
+	resultFlag, errCd, errMsg := sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.App, newPwd)
+	if !resultFlag {
+		resultFlag, errCd, errMsg = sendSmsForInitPwd(pRequest.CphoneNo, useConfig.SmsSimpleInfo.Key.Mng, newPwd)
+		if !resultFlag {
+			return false, errCd, errMsg
+		}
+	}
+
+	// 관리자정보 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d2 := db.Table("admn_info").Where("admn_no = ?", pRequest.TgtAdmnNo)
+	err := d2.Updates(map[string]interface{}{
+		"lgn_pwd":    utility.MakeHash(newPwd),
+		"admn_st_cd": "MG00100002",
+		"moddt":      srvrTime,
+		"modifr":     pAdmnInfo.AdmnRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnPwdInitSmsCertReq-->admnInfo-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800006, err.Error())
+		return false, bcnmafiamngcommon.ME001800006, bcnmafiamngcommon.ME001800006Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnNewReg : 관리자 신규 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnNewRegReq) (bool, string, string) {
+	var (
+		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList
+	)
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 기존 관리자 로그인 ID 조회
+	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005'`).Scan(&admnLgnIdList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
+	}
+
+	// 생성되는 로그인 ID가 기존것과 겹치는지 확인
+	for _, AdminLgnIdList := range admnLgnIdList {
+		if pRequest.NewAdmnLgnId == AdminLgnIdList.LgnId {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Compare")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
+		}
+	}
+
+	// 요청정보 확인
+	if len(pRequest.NewAdmnNm) > 0 && len(pRequest.NewAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
+
+		AdminNewReg := dbmlmafiamng.AdmnInfo{
+			AdmnRegId: utility.MakeBizID("AD", 18),
+			AdmnNo:    utility.MakeBizNumber("A", 19),
+			AdmnNm:    pRequest.NewAdmnNm,
+			LgnId:     pRequest.NewAdmnLgnId,
+			LgnPwd:    utility.MakeHash("000000"),
+			AdmnStCd:  pRequest.AdmnStCd,
+			Eml:       pRequest.Eml,
+			CphoneNo:  pRequest.CphoneNo,
+			NrstCondt: "",
+			Regdt:     srvrTime,
+			Regr:      pAdmnInfo.AdmnRegId,
+			Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+			Modifr:    sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
+		}
+		if err := db.Create(&AdminNewReg).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
+			return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
+		}
+
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Request Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnInfoSave : 관리자 정보 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnSaveReqInfo) (bool, string, string) {
+
+	var (
+		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList //관리자로그인ID목록
+	)
+
+	if strings.Compare(pRequest.AdmnStCd, "MG00100005") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->adminStCd-->Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800014)
+		return false, bcnmafiamngcommon.ME001800014, bcnmafiamngcommon.ME001800014Msg
+	}
+
+	// 기존 관리자 로그인 ID 조회(수정전 ID제외)
+	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND admn_no != ?`, pRequest.SaveAdmnNo).Scan(&admnLgnIdList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
+	}
+
+	// 저장하는 로그인 ID가 기존것과 겹치는지 확인
+	for _, AdminLgnIdList := range admnLgnIdList {
+		if pRequest.SaveAdmnLgnId == AdminLgnIdList.LgnId {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Compare")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
+		}
+	}
+
+	// 요청정보 확인
+	if len(pRequest.SaveAdmnNo) > 0 && len(pRequest.SaveAdmnNm) > 0 && len(pRequest.SaveAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
+		// 요청상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.SaveAdmnNo)
+		err := d1.Updates(map[string]interface{}{
+			"admn_nm":    pRequest.SaveAdmnNm,
+			"lgn_id":     pRequest.SaveAdmnLgnId,
+			"admn_st_cd": pRequest.AdmnStCd,
+			"eml":        pRequest.Eml,
+			"cphone_no":  pRequest.CphoneNo,
+			"moddt":      srvrTime,
+			"modifr":     pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011)
+		return false, bcnmafiamngcommon.ME001800011, bcnmafiamngcommon.ME001800011Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnInfoDel : 관리자 정보 삭제 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDelReqInfo) (bool, string, string) {
+	var (
+		adminStCd string // 관리자상태코드
+	)
+
+	// 삭제대상 관리자 상태 조회
+	err := db.Select(`admn_st_cd`).Table(`admn_info`).Where(`admn_no = ?`, pRequest.DelAdmnNo).Find(&adminStCd).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
+	}
+
+	// 요청정보 확인
+	if len(pRequest.DelAdmnNo) > 0 {
+
+		if strings.Compare(adminStCd, "MG00100005") == 0 {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->adminStCd-->Check")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800013)
+			return false, bcnmafiamngcommon.ME001800013, bcnmafiamngcommon.ME001800013Msg
+		}
+
+		// 요청상태 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.DelAdmnNo)
+		err := d1.Updates(map[string]interface{}{
+			"admn_st_cd": "MG00100005",
+			"moddt":      srvrTime,
+			"modifr":     pAdmnInfo.AdmnRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->Delete", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800012, err.Error())
+			return false, bcnmafiamngcommon.ME001800012, bcnmafiamngcommon.ME001800012Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnLgnPtclListInq : 관리자 로그인 내역 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnLgnPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.LgnPtclListReq) (bool, string, string, bmlmafiamngsys.LgnPtclListReply) {
+	var (
+		resp bmlmafiamngsys.LgnPtclListReply
+		//adminStCd string // 관리자상태코드
+	)
+
+	// 관리자화면설계에서 보면 접근 메뉴명이 보이나 ...어떻게 접근해야할지 알수없음음
+	//// 관리자 로그인 내역 조회
+	//d2 := db.Select(`
+	//	acl.cntn_hr as cntn_hr,
+	//	(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = acl.admn_log_cd and com_cd_grp_id = 'MG004' and cci.use_yn = "Y") AS admn_log_cd_nm
+	//`)
+	//d2 = d2.Table(`admn_cntn_log acl`).Where(`acl.admn_reg_id = (SELECT admn_reg_id FROM admn_info WHERE admn_no = ?)`, pRequest.InqAdmnNo)
+	//
+	//err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.LgnPtcl)
+	//if err != nil {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnListInq-->AdmnList-->Scan", err.Error())
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800003, err.Error())
+	//	return false, bcnmafiamngcommon.ME001800003, bcnmafiamngcommon.ME001800003Msg, resp
+	//}
+	//
+	//resp.PageInfo = sp
+	//
+	//// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	//if resp.LgnPtcl == nil {
+	//	resp.LgnPtcl = make([]bmlmafiamngsys.LgnPtcl, 0)
+	//}
+
+	return true, "", "", resp
+}
+
+// AdmnAuthGrpListInq : 관리자 권한 그룹 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthGrpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthGrpListReq) (bool, string, string, bmlmafiamngsys.AdmnAuthGrpListReply) {
+	var (
+		resp bmlmafiamngsys.AdmnAuthGrpListReply
+	)
+
+	// 관리자 권한 그룹 목록 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm
+	`)
+	d1 = d1.Table(`admn_auth_grp aag`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG002' AND use_yn = 'Y') cc1 ON cc1.com_cd_nm = aag.auth_grp_cd`)
+	d1 = d1.Where(`aag.auth_grp_reg_id NOT IN(SELECT aagm.auth_grp_reg_id FROM admn_auth_grp_mapp aagm WHERE aagm.admn_reg_id = (SELECT ai.admn_reg_id FROM admn_info ai WHERE adi.admn_no = ?`, pRequest.TgtAdmnNo)
+
+	if len(pRequest.AuthGrpCd) > 0 {
+		d1 = d1.Where(`aag.auth_grp_cd = ?`, pRequest.AuthGrpCd)
+	}
+	err := d1.Scan(&resp.AuthGrpList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
+		return false, bcnmafiamngcommon.ME000800001, bcnmafiamngcommon.ME000800001Msg, resp
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.AuthGrpList == nil {
+		resp.AuthGrpList = make([]bmlmafiamngsys.AuthGrpList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnApclAuthListInq : 관리자 적용 권한 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnApclAuthListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnApclAuthListReq) (bool, string, string, bmlmafiamngsys.AdmnApclAuthListReply) {
+	var (
+		resp bmlmafiamngsys.AdmnApclAuthListReply
+	)
+
+	// 관리자 적용 권한 목록 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm
+	`)
+	d1 = d1.Table(`admn_auth_grp_mapp aagm`)
+	d1 = d1.Joins(`INNER JOIN admn_auth_grp aag ON aag.auth_grp_reg_id = aagm.auth_grp_reg_id`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG002' AND use_yn = 'Y') cc1 ON cc1.com_cd_nm = aag.auth_grp_cd`)
+	d1 = d1.Where(`aagm.admn_reg_id = (SELECT ai.admn_reg_id FROM admn_info ai WHERE ai.admn_no = ?`, pRequest.TgtAdmnNo)
+	err := d1.Scan(&resp.AdmnApclAuthList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartListInq-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800002, err.Error())
+		return false, bcnmafiamngcommon.ME000800002, bcnmafiamngcommon.ME000800002Msg, resp
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.AdmnApclAuthList == nil {
+		resp.AdmnApclAuthList = make([]bmlmafiamngsys.AdmnApclAuthList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// AdmnAuthReg : 관리자 권한 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthRegReqInfo) (bool, string, string) {
+	var (
+		admnAuthReg []dbmlmafiamng.AdmnAuthGrpMapp // 관리자권한등록
+	)
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 관리자 권한 등록
+	admnAuthReg = make([]dbmlmafiamng.AdmnAuthGrpMapp, len(pRequest.RegAuthList))
+	for idx, value := range pRequest.RegAuthList {
+
+		var authGrpRegId string
+
+		// 권한 그룹 ID 조회
+		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
+		err := d1.Find(&authGrpRegId).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
+		}
+		admnAuthReg[idx].AuthGrpRegId = authGrpRegId
+	}
+
+	if err := tx.Create(&admnAuthReg).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->RcmdCart-->Create", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800004, err.Error())
+		tx.Rollback()
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800004, bcnmafiamngcommon.ME000800004Msg
+	}
+
+	return true, "", ""
+}
+
+// AdmnAuthDel : 관리자 권한 삭제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthDelReqInfo) (bool, string, string) {
+	var admnAuthDel []dbmlmafiamng.AdmnAuthGrpMapp
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 관리자 권한 삭제
+	admnAuthDel = make([]dbmlmafiamng.AdmnAuthGrpMapp, len(pRequest.DelAuthList))
+	for idx, value := range pRequest.DelAuthList {
+
+		var authGrpDelId string
+
+		// 권한 그룹 ID 조회
+		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
+		err := d1.Find(&authGrpDelId).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
+			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
+		}
+		admnAuthDel[idx].AuthGrpRegId = authGrpDelId
+	}
+
+	if err := tx.Delete(&admnAuthDel).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->RcmdCart-->Delete", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800005, err.Error())
+		tx.Rollback()
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
+		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
+	}
+
+	return true, "", ""
+}

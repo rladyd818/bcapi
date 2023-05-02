@@ -1,18 +1,20 @@
 package utility
 
 import (
+	bcncommon "bcapi/com/bizconst/common"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
-	"io/ioutil"
+	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
+	"strconv"
+	"strings"
 )
 
 const (
-	baseURL       = "https://api-dev-pg.reappay.net/api"
 	paddingZero32 = "00000000000000000000000000000000"
 )
 
@@ -113,12 +115,12 @@ type BillKeyQueryReq struct {
 type BillKeyPayReq struct {
 	BillingToken string `json:"billingToken"` // 빌링키
 	BuyerTel     string `json:"buyerTel"`     // 구매자 전화번호
-	CardCate     string `json:"cardCate"`     // 인증구분(02:주민번호,03:휴대폰번호,04:사업자번호)
+	CardCate     string `json:"cardCate"`     // 0: 개인, 1: 법인
 	GoodsName    string `json:"goodsName"`    // 상품명
 	Installment  string `json:"installment"`  // 할부
 	InterestFree string `json:"interestFree"` //
 	Payload      string `json:"payload"`      // 가맹점데이터
-	ProductType  int64  `json:"productType"`  // 상품 타입
+	ProductType  int64  `json:"productType"`  // 상품 타입(0: 실물, 1: 디지털콘텐츠)
 	TaxFlag      string `json:"taxFlag"`      // 과세여부(과세:00, 비과세:01)
 	TestPay      string `json:"testPay"`      // 테스트 여부(Y:테스트, N:실거래)
 	TotalAmount  string `json:"totAmt"`       // 결제금액
@@ -133,8 +135,8 @@ type BillKeyCancelReq struct {
 
 // PayCommonContent: pg관련 api중에 카드 승인 관련 api에서 공통으로 사용하는 응답 json 구조체
 type PayCommonContent struct {
-	Code           *string `json:"payResponseCode"`           // pay 결과 코드
-	Message        *string `json:"payResponseMsg"`            // pay 결과 메세지
+	RespCode       *string `json:"payResponseCode"`           // pay 결과 코드
+	RespMessage    *string `json:"payResponseMsg"`            // pay 결과 메세지
 	PayDate        *string `json:"payResponsePayDate"`        // pay 날짜
 	PayTime        *string `json:"payResponsePayTime"`        // pay 시간
 	Amount         *string `json:"payResponseAmt"`            // pay 금액
@@ -162,7 +164,7 @@ type PayCommonContent struct {
 type PayCancelReq struct {
 	CancelAmount string `json:"cancelAmt"`  // 취소금액
 	CancelType   string `json:"cancelType"` // 취소종류 (기본값 : 0) 0 전체취소 1 부분취소
-	RequestID    string `json:"requestId"`  // 고객사 회원id
+	RequestID    string `json:"requestId"`  // PG거래번호
 	TranSeq      string `json:"tranSeq"`    // 거래 번호
 }
 
@@ -170,6 +172,111 @@ type PayCancelReq struct {
 type PayCancelRes struct {
 	CommonRes
 	Content *PayCommonContent `json:"content"`
+}
+
+type ResValidator interface {
+	ResValid() bool
+}
+
+// api/pay/cancel(결제 취소) 응답의 status가 string 혹은 float64로 떨어지고 있어서 임시처리해둠
+func (c *PayCancelRes) UnmarshalJSON(data []byte) error {
+	type parseBeforeCommonRes struct {
+		Code      *string           `json:"code"`
+		Status    interface{}       `json:"status"`
+		Message   string            `json:"message"`
+		Timestamp int64             `json:"timestamp"`
+		Content   *PayCommonContent `json:"content"`
+	}
+
+	var parsedData parseBeforeCommonRes
+	if err := json.Unmarshal(data, &parsedData); err != nil {
+		return err
+	}
+
+	c.Code = parsedData.Code
+	c.Message = parsedData.Message
+	c.Timestamp = parsedData.Timestamp
+	c.Content = parsedData.Content
+
+	switch parsedData.Status.(type) {
+	case string:
+		parsedStatus, ok := parsedData.Status.(string)
+		if !ok {
+			return errors.New("Type assertion 'status' type string failed")
+		}
+
+		status, err := strconv.ParseInt(parsedStatus, 10, 0)
+		if err != nil {
+			return err
+		}
+
+		c.Status = status
+
+	case float64:
+		parsedStatus, ok := parsedData.Status.(float64)
+		if !ok {
+			return errors.New("Type assertion 'status' type float64 failed")
+		}
+
+		c.Status = int64(parsedStatus)
+	}
+
+	return nil
+}
+
+func (c *CommonRes) CommonResValid() bool {
+	if c.Status != http.StatusOK {
+		PrintLog(nil, bcncommon.SystemLogError, "valid-->BillKeyApiRequest response err", "Status: ", c.Status, "Message: ", c.Message)
+		return false
+	}
+
+	return true
+}
+
+func (r *LoginRes) ResValid() bool {
+	return r.CommonResValid()
+}
+
+func (cc *BillKeyCommonContent) CommonContentValid() bool {
+	if strings.Compare(*cc.RespCode, "0000") != 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		return false
+	}
+
+	return true
+}
+
+func (r *BillKeycommonRes) ResValid() bool {
+	if !r.CommonResValid() {
+		return false
+	}
+
+	if !r.Content.CommonContentValid() {
+		return false
+	}
+
+	return true
+}
+
+func (cc *PayCommonContent) CommonContentValid() bool {
+	if strings.Compare(*cc.RespCode, "0000") != 0 {
+		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		return false
+	}
+
+	return true
+}
+
+func (r *PayCancelRes) ResValid() bool {
+	if !r.CommonResValid() {
+		return false
+	}
+
+	if !r.Content.CommonContentValid() {
+		return false
+	}
+
+	return true
 }
 
 // ConvertArrayToBuff : 배열(슬라이스)을 buffer로 변환해주는 함수
@@ -208,31 +315,27 @@ func DoClient(req *http.Request) ([]byte, *http.Response) {
 		panic(err)
 	}
 
-	bytes, _ := ioutil.ReadAll(res.Body)
+	bytes, _ := io.ReadAll(res.Body)
 
 	return bytes, res
 }
 
 // Login: 인증 -> 로그인
-func Login() (error, LoginRes) {
-	var secrets Secrets
-	value := GetSecretValue(GetSecretManagerClient(), useConfig.SecretName)
-	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
-		fmt.Println(err)
-		return err, LoginRes{}
-	}
+func Login(secrets Secrets) (error, LoginRes) {
 
 	reqBody := ConvertStructToBuff(LoginReq{UserID: secrets.ID, Password: secrets.PW})
-	u, err := url.Parse(baseURL)
+	u, err := url.Parse(useConfig.PgBaseUrl)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PG login url.Parse failed", err.Error())
 		return err, LoginRes{}
 	}
 	u.Path = path.Join(u.Path, "v1", "auth", "login")
 
 	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, LoginRes{}
 	}
 	req.Header.Add("Content-Type", "application/json")
@@ -241,7 +344,8 @@ func Login() (error, LoginRes) {
 
 	var loginRes LoginRes
 	if err := json.Unmarshal(resData, &loginRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, LoginRes{}
 	}
 
@@ -250,9 +354,10 @@ func Login() (error, LoginRes) {
 
 func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error, BillKeycommonRes) {
 	reqBody := ConvertStructToBuff(reqInfo)
-	u, err := url.Parse(baseURL)
+	u, err := url.Parse(useConfig.PgBaseUrl)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PG BillKeyApiRequest url.Parse failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 	u.Path = path.Join(u.Path, "v1", "pay", apiName)
@@ -260,7 +365,8 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 
 	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 	req.Header.Add("Authorization", "bearer "+token)
@@ -269,123 +375,43 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 	defer res.Body.Close()
 
 	var billKeycommonRes BillKeycommonRes
+	// fmt.Println(string(resData))
 	if err := json.Unmarshal(resData, &billKeycommonRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
 
 	return nil, billKeycommonRes
 }
 
-// BillKeyRegist: 빌링키 거래 -> 빌링키 등록
-func BillKeyRegist(token string, billKeyRegistInfo BillKeyRegistReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyRegistInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeyregist")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
-
-	var billKeyRegistRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyRegistRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-
-	return nil, billKeyRegistRes
-}
-
-// BillKeyQuery: 빌링키 거래 -> 빌링키 등록확인
-func BillKeyQuery(token string, billKeyQueryInfo BillKeyQueryReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyQueryInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeyquery")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
-
-	var billKeyQueryRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyQueryRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-
-	return nil, billKeyQueryRes
-}
-
-// BillKeyPay: 빌링키 거래 -> 빌링키 결제요청
-func BillKeyPay(token string, billKeyPayInfo BillKeyPayReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyPayInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeypay")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
-
-	var billKeyPayRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyPayRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-
-	return nil, billKeyPayRes
-}
-
-// BillKeyCancel: 빌링키 거래 -> 빌링키 등록취소
-func BillKeyCancel(token string, billKeyCancelInfo BillKeyCancelReq) (error, BillKeycommonRes) {
-	reqBody := ConvertStructToBuff(billKeyCancelInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "billkeycancel")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
-	if err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-	req.Header.Add("Authorization", "bearer "+token)
-	resData, res := DoClient(req)
-	defer res.Body.Close()
-
-	var billKeyCancelRes BillKeycommonRes
-	if err := json.Unmarshal(resData, &billKeyCancelRes); err != nil {
-		fmt.Println(err)
-		return err, BillKeycommonRes{}
-	}
-
-	return nil, billKeyCancelRes
-}
-
 // PayCancel: 카드 승인 -> 결제 취소
 func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
 	reqBody := ConvertStructToBuff(payCancelInfo)
-	reqURL := path.Join(baseURL, "v1", "pay", "cancel")
-
-	req, err := http.NewRequest(http.MethodPost, reqURL, reqBody)
+	u, err := url.Parse(useConfig.PgBaseUrl)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PG PayCancel url.Parse failed", err.Error())
+		return err, PayCancelRes{}
+	}
+	u.Path = path.Join(u.Path, "v1", "pay", "cancel")
+
+	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
 		return err, PayCancelRes{}
 	}
 	req.Header.Add("Authorization", "bearer "+token)
+	req.Header.Add("Content-Type", "application/json")
 	resData, res := DoClient(req)
 	defer res.Body.Close()
 
 	var payCancelRes PayCancelRes
+	// fmt.Println(string(resData))
 	if err := json.Unmarshal(resData, &payCancelRes); err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
 		return err, PayCancelRes{}
 	}
 
@@ -407,7 +433,8 @@ func EncrypteCardInfo(id string, api string, jti string, data CardInfo) (error, 
 
 	encodedData, err := json.Marshal(&data)
 	if err != nil {
-		fmt.Println(err)
+		PrintLog(nil, bcncommon.SystemLogError, "EncrypteCardInfo-->Marshal")
+		PrintLog(nil, bcncommon.SystemLogError, "CardInfo struct data marshal failed", err.Error())
 		return err, ""
 	}
 

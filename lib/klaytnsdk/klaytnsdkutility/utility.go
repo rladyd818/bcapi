@@ -8,7 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io/ioutil"
+	"io"
 
 	// "path"
 	"path/filepath"
@@ -85,7 +85,7 @@ func DoClient(req *http.Request) ([]byte, *http.Response) {
 		panic(err)
 	}
 
-	bytes, _ := ioutil.ReadAll(res.Body)
+	bytes, _ := io.ReadAll(res.Body)
 
 	return bytes, res
 }
@@ -195,7 +195,7 @@ func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) 
 	defer resp.Body.Close()
 
 	// 결과 출력
-	keyData, err := ioutil.ReadAll(resp.Body)
+	keyData, err := io.ReadAll(resp.Body)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
 
 	if err != nil {
@@ -347,14 +347,14 @@ func ToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
 // 		panic(err)
 // 	}
 
-// 	binDataByte, err := ioutil.ReadFile(dirPath + "/" + name + ".bin")
+// 	binDataByte, err := os.ReadFile(dirPath + "/" + name + ".bin")
 // 	if err != nil {
 // 		panic(err)
 // 	}
 
 // 	binData := hexutil.Encode(binDataByte)
 
-// 	abiDataByte, err := ioutil.ReadFile(dirPath + "/" + name + ".abi")
+// 	abiDataByte, err := os.ReadFile(dirPath + "/" + name + ".abi")
 // 	if err != nil {
 // 		panic(err)
 // 	}
@@ -714,7 +714,7 @@ func GetAbi(abiPath string) (string, error) {
 	defer resp.Body.Close()
 
 	// 결과 출력
-	abiData, err := ioutil.ReadAll(resp.Body)
+	abiData, err := io.ReadAll(resp.Body)
 
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAbi-->abiData", string(abiData))

@@ -1,11 +1,16 @@
 package mngwlt
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // 회원지갑목록조회 요청
 type MmbWltListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                        //관리자번호
-	MmbNm              string `json:"member_name" binding:"omitempty"`                        //회원명
+	MmbNm              string `json:"member_name" binding:"omitempty"`                        //회원명                           //닉네임
+	MmbNo              string `json:"member_number" binding:"omitempty"`                      //회원번호
+	Eml                string `json:"email" binding:"omitempty"`                              //이메일
+	CphoneNo           string `json:"mphone_number" binding:"omitempty"`                      //휴대폰번호
 	WltStCd            string `json:"wallet_state_code" binding:"omitempty"`                  //지갑상태코드
 	BlkchnDvCd         string `json:"blockchain_div_code" binding:"omitempty"`                //블록체인구분코드
 	WltRegdtSrchStrdt  string `json:"wallet_registdate_search_startdt" binding:"omitempty"`   //지갑등록일검색시작일
@@ -37,8 +42,8 @@ type MmbWlt struct {
 
 // 회원지갑목록조회 회신
 type MmbWltListInqReply struct {
-	MmbWltList []MmbWlt                `json:"member_wallet_list"` //회원지갑목록
-	PageInfo   *utility.SimplyPageInfo `json:"page_info"`          //페이지정보
+	MmbWltList []MmbWlt             `json:"member_wallet_list"` //회원지갑목록
+	PageInfo   *page.SimplyPageInfo `json:"page_info"`          //페이지정보
 }
 
 // 회원지갑상세정보조회 요청
@@ -86,6 +91,8 @@ type MmbWltInfoSave struct {
 type MmbWltTrscListInq struct {
 	AdmnNo              string `json:"admin_number" binding:"required"`                         //관리자번호
 	MmbNo               string `json:"member_number" binding:"required"`                        //회원번호
+	BlkchnDvCd          string `json:"blockchain_div_code" binding:"required"`                  //블록체인구분코드
+	CoinTknCd           string `json:"coin_token_code" binding:"required"`                      //코인토큰코드
 	WltAddr             string `json:"wallet_address" binding:"required"`                       //지갑주소
 	TrmsDvSrchInoutDvCd string `json:"tranmsn_div_search_insouts_div_code" binding:"omitempty"` //전송구분검색내외부구분코드
 	TrmsDvSrchTrmsDvCd  string `json:"tranmsn_div_search_tranmsn_div_code" binding:"omitempty"` //전송구분검색전송구분코드
@@ -113,15 +120,17 @@ type MmbWltTrsc struct {
 
 // 회원지갑거래목록조회 회신
 type MmbWltTrscListInqReply struct {
-	MmbWltTrscList []MmbWltTrsc            `json:"member_wallet_transaction_list"` //회원지갑거래목록
-	PageInfo       *utility.SimplyPageInfo `json:"page_info"`                      //페이지정보
+	MmbWltTrscList []MmbWltTrsc         `json:"member_wallet_transaction_list"` //회원지갑거래목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`                      //페이지정보
 }
 
 // 회원지갑입출금목록조회 요청
 type MmbWltDptwdlListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                            //관리자번호
-	WltAddr            string `json:"wallet_address" binding:"omitempty"`                         //지갑주소
 	MmbNm              string `json:"member_name" binding:"omitempty"`                            //회원명
+	MmbNo              string `json:"member_number" binding:"omitempty"`                          //회원번호
+	Eml                string `json:"email" binding:"omitempty"`                                  //이메일
+	CphoneNo           string `json:"mphone_number" binding:"omitempty"`                          //휴대폰번호
 	TrscStCd           string `json:"transaction_state_code" binding:"omitempty"`                 //거래상태코드
 	BlkchnDvCd         string `json:"blockchain_div_code" binding:"omitempty"`                    //블록체인구분코드
 	DptwdlDtSrchDvCd   string `json:"deptwidal_date_search_div_code" binding:"omitempty"`         //입출금일자검색구분코드
@@ -130,6 +139,7 @@ type MmbWltDptwdlListInq struct {
 	ExtnWdrwTcnt       string `json:"external_withdrawal_times_count" binding:"omitempty"`        //외부출금횟수
 	ExtnWdrwStCd       string `json:"external_withdrawal_state_code" binding:"omitempty"`         //외부출금상태코드
 	TrmsDvCd           string `json:"tranmsn_div_code" binding:"omitempty"`                       //전송구분코드
+	WltAddr            string `json:"wallet_address" binding:"omitempty"`                         //지갑주소
 	TrscCoinSrchStrQnt string `json:"transaction_coin_search_start_quantity" binding:"omitempty"` //거래코인검색시작수량
 	TrscCoinSrchEndQnt string `json:"transaction_coin_search_end_quantity" binding:"omitempty"`   //거래코인검색종료수량
 	TrsnId             string `json:"transaction_id" binding:"omitempty"`                         //트랜잭션ID
@@ -157,8 +167,8 @@ type MmbWltDptwd struct {
 
 // 회원지갑입출금목록조회 회신
 type MmbWltDptwdlListInqReply struct {
-	MmbWltDptwdlList []MmbWltDptwd           `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                    //페이지정보
+	MmbWltDptwdlList []MmbWltDptwd        `json:"member_wallet_deptwidal_list"` //회원지갑입출금목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                    //페이지정보
 }
 
 // 회원지갑입출금상세정보조회 요청

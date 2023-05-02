@@ -21,10 +21,11 @@ import (
 const ethSyncPeriod = 24 * time.Second
 const ethSyncPeriodFast = 2 * time.Second
 const ethSyncPeriodError = 3 * time.Second
+const ethSyncPeriodRecon = time.Minute
 
 const ethBlockNum2Process = 10
 const ethBlockNum2ProcessFast = 8
-const ethBufferBlockNum = 3 // 36 secs
+const ethSafeBlkBufNum = 12 // 12 blocks = 144 seconds
 const ethNodeSyncRtnNum = 64
 const ethRetryThr = 3
 const ethReconThr = uint8(30)
@@ -57,7 +58,7 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		}
 
 		// make some buffer to prevent a timing issue between batch server and api server
-		blkNum -= ethBufferBlockNum
+		blkNum -= ethSafeBlkBufNum
 	} else {
 		blkNum, err = strconv.ParseUint(blkNumStr, 10, 64)
 		if err != nil {
@@ -90,7 +91,12 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		}
 	}
 
-	if workCtx.bcNodeCumErrNum > ethReconThr {
+	if workCtx.bcNodeCumErrNum >= ethReconThr {
+		if workCtx.bcNodeCumErrNum == ethReconThr {
+			workCtx.bcNodeCumErrNum++
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "[FATAL] no response from eth node server")
+		}
+
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "Recovering Eth connection...")
 
 		var newClient *ethclient.Client
@@ -110,7 +116,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		if err == nil {
 			chainID, nodeErr := newClient.ChainID(ctx)
 			if nodeErr == nil {
-				utility.PrintLog(nil, bcncommon.SystemLogInfo, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
 
@@ -118,11 +124,11 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 				w.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
 				utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->ChainID", nodeErr)
-				return 5 * ethSyncPeriodError, nodeErr
+				return ethSyncPeriodRecon, nodeErr
 			}
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->Dial", err)
-			return 5 * ethSyncPeriodError, err
+			return ethSyncPeriodRecon, err
 		}
 	}
 
@@ -137,7 +143,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	}
 
 	// make some buffer to prevent a timing issue between batch server and api server
-	latestBlockNum -= ethBufferBlockNum
+	latestBlockNum -= ethSafeBlkBufNum
 
 	if latestBlockNum < workCtx.blockNum {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
@@ -271,7 +277,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 			// we only concern known smart contracts!
 			if isKnownSmctrt, smctrtRegId, smctrtCd, coinTknCd := haveEthSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from)); parsed == parsingSuc {
-					if isKnownFrom, _, _ := haveEthAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+					if isKnownFrom, _, isBizWlt := haveEthAccount(newFrom); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMmbRegId := haveEthMmbAccount(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = ethCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
@@ -290,6 +296,10 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 								}
 							}
 						}
+					} else if isBizWlt { // when "from" is biz wallet
+						//if isKnownTo, _, _ := haveEthAccount(newTo); !isKnownTo { // when "to" is unknown member
+						//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCd, smctrtCd, hash.Hex()[2:], newFrom.String())
+						//}
 					}
 				} else {
 					if parseErr != nil {
@@ -311,6 +321,10 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdEth, coinTknCdEth, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value(), timestamp)
 					}
 				}
+			} else {
+				//if isKnownFrom, _, isBizWlt := haveEthAccount((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
+				//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCdCoin, "", hash.Hex()[2:], from.Hex()[2:])
+				//}
 			}
 		}
 	}

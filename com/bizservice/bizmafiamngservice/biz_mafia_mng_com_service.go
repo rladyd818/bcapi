@@ -32,6 +32,8 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 
 	// 관리자 메뉴 코드 별 검색 조건 분기
 	switch pCartRegReq.AdmnScrnId {
+	case "WM-FAQ-01":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CR001"}) //
 	case "WM-MEM-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MB005"}) //
 	case "WM-MEM-01-T1-T3":
@@ -41,23 +43,49 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 	case "WM-MEM-01-T2-T1-T2":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"CM009"}) //
 	case "WM-MEM-01-T3":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"CM006", "WL002"}) //
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-MEM-01-T5":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"AP004"}) //
+	case "WM-MEM-01-T7":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF007"}) //
 	case "WM-NFT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF001", "NF002", "CM004", "NF009", "BC001"}) //
 	case "WM-NFT-01-T3":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF010"}) //
+	case "WM-NFT-02-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"NF003", "NF011", "NF007", "NF008"}) //
+	case "WM-NFT-03":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC004", "BC001", "BC010"}) //
+	case "WM-STK-02-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "CM009", "NF002"}) //
+	case "WM-STK-03-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "CM009", "NF002"}) //
 	case "WM-WLT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL001", "BC001", "WL005", "WL001", "CM006", "WL002", "WL003", "WL004"}) //
 	case "WM-WLT-02":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"WL003", "BC001", "WL006", "WL005", "WL003"}) //
 	case "WM-CART-01":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "NF001", "NF002", "CM004"}) //
-	case "WM-FAQ-01":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"CR001"}) //
-	case "WM-EVT-01":
+	case "WM-CART-03-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA013", "CA021", "CA019", "CA020"}) //
+	case "WM-CART-04-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA012", "CA023", "CA024", "CA022", "CA027", "CA004"}) //
+	case "WM-CART-05":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA027", "CA004"}) //
+	case "WM-CART-06-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA001", "CM009", "CM004"}) //
+	case "WM-CART-06-T2":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA025"}) //
+	case "WM-CART-06-T3":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CA003", "CA005"}) //
+	case "WM-EVT-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001", "EV002", "EV003", "EV006"}) //
+	case "WM-EVT-01-T3":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001"}) //
+	case "WM-EVT-01-T4":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"EV004", "EV005"}) //
+	case "WM-SYS-01-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"MG005", "MG001"}) //
 	default:
 	}
 
@@ -166,6 +194,56 @@ func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctr
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SmctrtListInqReqInfo-->dbSmctrtInfo.Scan", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.SmctrtListInqReply{}
 	}
+
+	return true, "", "", ret
+}
+
+// CartListInqReqInfo : 카르텔 목록 조회 요청 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq
+// @Return bool, string, string, bmlmafiamngcommon.CartListInqReply
+func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq) (bool, string, string, bmlmafiamngcommon.CartListInqReply) {
+	var ret bmlmafiamngcommon.CartListInqReply
+
+	// 카르텔 정보 쿼리
+	dbCartInfo := db.Select("cart_no, cart_nm")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Scan(&ret.CartList)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartListInqReqInfo-->dbCartInfo.Scan", err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.CartListInqReply{}
+	}
+
+	for idx, cartInfo := range ret.CartList {
+		// 카르텔에서 민팅한 NFT 종류 쿼리
+		var cartKindInfo []bmlmafiamngcommon.CartNftKindList
+		dbCartKindInfo := db.Select("cnk.nft_kind_nm, cnk.nft_kind_no")
+		dbCartKindInfo = dbCartKindInfo.Table("cart c")
+		dbCartKindInfo = dbCartKindInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_reg_id = c.cart_reg_id")
+		dbCartKindInfo = dbCartKindInfo.Where("c.cart_no = ?", cartInfo.CartNo)
+		dbCartKindInfo = dbCartKindInfo.Scan(&cartKindInfo)
+		if err := dbCartKindInfo.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartListInqReqInfo-->dbCartKindInfo.Scan", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.CartListInqReply{}
+		}
+
+		var cartCtgrInfo []bmlmafiamngcommon.CartNftCtgrList
+		dbCartCtrgInfo := db.Select("cnc.nft_ctgr_nm, cnc.nft_ctgr_no")
+		dbCartCtrgInfo = dbCartCtrgInfo.Table("cart c")
+		dbCartCtrgInfo = dbCartCtrgInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_reg_id = c.cart_reg_id")
+		dbCartCtrgInfo = dbCartCtrgInfo.Where("c.cart_no = ?", cartInfo.CartNo)
+		dbCartCtrgInfo = dbCartCtrgInfo.Scan(&cartCtgrInfo)
+		if err := dbCartCtrgInfo.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartListInqReqInfo-->dbCartCtrgInfo.Scan", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.CartListInqReply{}
+		}
+
+		ret.CartList[idx].CartNftKindList = cartKindInfo
+		ret.CartList[idx].CartNftCtgrList = cartCtgrInfo
+	}
+
+	// 카르텔에서 민팅한 NFT의 카테고리 쿼리
 
 	return true, "", "", ret
 }

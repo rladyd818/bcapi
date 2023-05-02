@@ -31,11 +31,6 @@ const (
 	SystemLogPanic       = "P"
 	SystemLogHookMSTeams = "HMST" // 팀즈 웹후킹용
 
-	PpLogLvlFatal = "FATAL"
-	PpLogLvlError = "ERROR"
-	PpLogLvlDebug = "DEBUG"
-	PpLogLvlInfo  = "INFO"
-
 	PageLimit = 10
 
 	SystemEthKeyStorePwd = "5uper53cr3t"
@@ -48,6 +43,7 @@ const (
 	V100 = "1.0.0"
 	V101 = "1.0.1"
 	V110 = "1.1.0"
+	V120 = "1.2.0"
 )
 
 // 관리자 API 버전

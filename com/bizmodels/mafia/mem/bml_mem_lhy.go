@@ -4,7 +4,8 @@ import "time"
 
 // MmbInfo : 회원정보
 type MmbInfo struct {
-	SessionToken    string    `json:"session_token"`
+	ReqId           string    `json:"request_id"`                                               // gin request id
+	SessionToken    string    `json:"session_token"`                                            // session token
 	MmbRegId        string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      //회원등록ID
 	MmbStCd         string    `json:"member_state_code" gorm:"column:mmb_st_cd"`                //회원상태코드
 	MmbNo           string    `json:"member_number" gorm:"column:mmb_no"`                       //회원번호
@@ -28,6 +29,7 @@ type MmbInfo struct {
 	Ntrydt          time.Time `json:"entrydate" gorm:"column:ntrydt"`                           //가입일
 	Wtddt           time.Time `json:"withddt" gorm:"column:wtddt"`                              //탈퇴일
 	Inactdt         time.Time `json:"inatvtdt" gorm:"column:inactdt"`                           //휴면일
+	GoglOtimpRegYn  string    `json:"gogle_otp_reg_fg" gorm:"column:gogl_otimp_reg_yn"`         //구글OTP등록여부
 	GoglOtimpKy     string    `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
 	ChgGoglOtimpKy  string    `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`        //변경구글OTP키
 	Moddt           time.Time `json:"moddate" gorm:"column:moddt"`                              //수정일
@@ -59,6 +61,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.Ntrydt = time.Time{}
 	mi.Wtddt = time.Time{}
 	mi.Inactdt = time.Time{}
+	mi.GoglOtimpRegYn = ""
 	mi.GoglOtimpKy = ""
 	mi.ChgGoglOtimpKy = ""
 	mi.Moddt = time.Time{}

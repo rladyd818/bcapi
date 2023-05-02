@@ -22,9 +22,9 @@ func init() {
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
 // @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
 func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string) {
+	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply_v2, bool, string, string) {
 	var (
-		reply        bmlmafiacommon.MmbNtryCartPostListInqReply
+		reply        bmlmafiacommon.MmbNtryCartPostListInqReply_v2
 		postNFiles   []bmlmafiacommon.PostNFilesForMmbNtryCartPostListInqReq
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
 		err          error
@@ -45,7 +45,7 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					, c.cart_no
 					, cb.brd_no 								BrdNo
 					, cp.bltn_no 								BltnNo
-					, nci.img_logic_path 						ProfNftCrdImgUrl
+					, nci.file_logic_path 						ProfNftCrdImgUrl
 					, mi.mmb_no 								MmbNo
 					, mi.nick 									Nick
 					, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 		BlkMmbYn
@@ -85,14 +85,14 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 이미지 사이즈
-		Joins(`left join (select * from nft_crd_img where img_resol_cd = ?) nci on nci.nft_crd_reg_id = mi.prof_nft_crd_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
-					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_id`, bcnmafiacart.FlagY).
+					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
 		// 해당 게시물의 첨부파일
 		Joins(`left join post_file pf on pf.cart_post_reg_id = cp.cart_post_reg_id`).
 		Scan(&postNFiles).Error

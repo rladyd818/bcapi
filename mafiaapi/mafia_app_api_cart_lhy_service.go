@@ -324,14 +324,22 @@ func CartOprTgtrInqReq(c *gin.Context) {
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartOprTgtrInq(db, mmbInfo, cartOprTgtrInqReq.D.(*bmlmafiacart.CartOprTgtrInqReq))
+		resp, resultFlag, errCd, errMsg := bizmafiaservice.CartOprTgtrInq(db, mmbInfo, cartOprTgtrInqReq.D.(*bmlmafiacart.CartOprTgtrInqReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartOprTgtrInqReq.D.(*bmlmafiacart.CartOprTgtrInqReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   CartUndbosTgtrInqReply,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -372,13 +380,22 @@ func CartAdminRegReq(c *gin.Context) {
 		}
 
 		// 카르텔 언더보스 등록
-		resultFlag, errCd, errMsg := bizmafiaservice.CartAdminReg(db, mmbInfo, cartAdminRegReq.D.(*bmlmafiacart.CartAdminRegReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartAdminReg(db, mmbInfo, cartAdminRegReq.D.(*bmlmafiacart.CartAdminRegReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminRegReq.D.(*bmlmafiacart.CartAdminRegReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -419,13 +436,22 @@ func CartAdminDisslReq(c *gin.Context) {
 		}
 
 		// 카르텔 언더보스 해임
-		resultFlag, errCd, errMsg := bizmafiaservice.CartAdminDissl(db, mmbInfo, cartAdminDisslReq.D.(*bmlmafiacart.CartAdminDisslReq))
+		resultFlag, errCd, errMsg, resp, targetMmbInfo := bizmafiaservice.CartAdminDissl(db, mmbInfo, cartAdminDisslReq.D.(*bmlmafiacart.CartAdminDisslReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &targetMmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  targetMmbInfo.MmbNo,
+				CartNo: cartAdminDisslReq.D.(*bmlmafiacart.CartAdminDisslReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -466,14 +492,22 @@ func CartAdminAuthPlcyInqReq(c *gin.Context) {
 		}
 
 		// 카르텔 언더보스 권한 정책 조회
-		CartUndbosTgtrInqReply, resultFlag, errCd, errMsg := bizmafiaservice.CartAdminAuthPlcyInq(db, mmbInfo, cartAdminAuthPlcyInqReq.D.(*bmlmafiacart.CartAdminAuthPlcyInqReq))
+		resp, resultFlag, errCd, errMsg := bizmafiaservice.CartAdminAuthPlcyInq(db, mmbInfo, cartAdminAuthPlcyInqReq.D.(*bmlmafiacart.CartAdminAuthPlcyInqReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminAuthPlcyInqReq.D.(*bmlmafiacart.CartAdminAuthPlcyInqReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   CartUndbosTgtrInqReply,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -514,7 +548,15 @@ func CartAdminAuthSaveReq(c *gin.Context) {
 		}
 
 		// 카르텔 언더보스 권한 저장
-		resultFlag, errCd, errMsg := bizmafiaservice.CartAdminAuthSave(db, mmbInfo, cartAdminAuthSaveReq.D.(*bmlmafiacart.CartAdminAuthSaveReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartAdminAuthSave(db, mmbInfo, cartAdminAuthSaveReq.D.(*bmlmafiacart.CartAdminAuthSaveReq))
+
+		// 등급 갱신
+		if resultFlag {
+			resp.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: cartAdminAuthSaveReq.D.(*bmlmafiacart.CartAdminAuthSaveReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

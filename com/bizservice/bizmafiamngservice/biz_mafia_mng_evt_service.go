@@ -11,6 +11,7 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiaevt "bcapi/database/dbmodels/mafia/evt"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"errors"
 	"gorm.io/gorm"
@@ -38,7 +39,7 @@ func EvntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmn
 		evntList        []bmlmngevt.EvntListForEvntListInqReply
 		err             error
 		enc             *utility.ErrNCode
-		sp              *utility.SimplyPageInfo
+		sp              *page.SimplyPageInfo
 
 		escStr = bcnmafiamngmem.EscStr
 	)
@@ -1129,7 +1130,7 @@ func EvntAirdpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		crdValid *gorm.DB
 		err      error
 		enc      *utility.ErrNCode
-		sp       *utility.SimplyPageInfo
+		sp       *page.SimplyPageInfo
 	)
 
 	crdValid = db.Select(`ae.airdp_no     AirdpNo

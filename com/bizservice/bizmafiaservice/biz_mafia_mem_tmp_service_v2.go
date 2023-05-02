@@ -50,21 +50,24 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	tokenType = bcnmafiamem.TokenTypeB
 
 	// 회원등록아이디가 우선시됨.
-	err = db.Table(`(select * from mmb_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1 and if(? <> '' and ? is not null, eml = ?, 1=1))) mi`,
-		pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.SocialUserEmail, pRequest.SocialUserEmail, pRequest.SocialUserEmail).
+	crdValid = db.Table(`(select * from mmb_info where if(? <> '' and ? is not null, mmb_reg_id = ?, if(? <> '' and ? is not null, mmb_no = ?, 1=1 and if(? <> '' and ? is not null, eml = ?, 1=1)))) mi`,
+		pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo, pRequest.SocialUserEmail, pRequest.SocialUserEmail, pRequest.SocialUserEmail).
 		Joins(`inner join (select * from mmb_soc_gear_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1)) msgi
-					on msgi.mmb_reg_id = mi.mmb_reg_id and if(? <> '' and ? is not null, 1=1, msgi.mmb_soc_cert_cd = ?)`,
-			pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, providerLoginDvCd[pRequest.SocialPrvd]).
-		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`).
-		Find(&msgi).Error
-	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
+					on msgi.mmb_reg_id = mi.mmb_reg_id and if(? <> '' and ? is not null, 1=1, if(? <> '' and ? is not null, msgi.mmb_soc_cert_cd = ?, 1=1))`,
+			pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, providerLoginDvCd[pRequest.SocialPrvd], providerLoginDvCd[pRequest.SocialPrvd], providerLoginDvCd[pRequest.SocialPrvd]).
+		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`)
+	err = crdValid.Find(&msgi).Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> Find(&msgi)", "lgn1", "오류", "소셜가입정보조회", err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected > 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> Find(&msgi)", "lgn1", "오류", "소셜가입정보조회시 여러 회원이 조회됨", nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	enc = getMmbInfoNSocial(db, msgi.SocGearKy, msgi.MmbSocCertCd, &mmbInfo, &msgi, &mmbInfoNSocial, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -86,7 +89,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	// 가입 단계를 체크
 	enc = checkSignUpStep_v2(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {

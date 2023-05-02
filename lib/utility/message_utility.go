@@ -619,6 +619,50 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
+	case "AL00100010":
+		var pushMsgAL00100010 bmlmafiacommon.PushMsgAL00100010 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100010)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100010->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100010->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		//// PushMsgAL00100010 : 카르텔 권한 변경 알림
+		//type PushMsgAL00100010 struct {
+		//CartNm     string `json:"cartl_name"`     //카르텔명
+		//BefAuthNm string `json:"before_authority_name"` //전권한명
+		//AfAuthNm string `json:"after_authority_name"` //후권한명
+		//}
+		//
+		//// PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+		//type PushMsgDataAL00100010 struct {
+		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
+		//  CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
+		//}
+		//{CARTL_NAME} 회원 정지 알림
+		//{NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)                      //카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)               //카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BEFORE_AUTHORITY_NAME}", pushMsgAL00100010.BefAuthNm, -1) //전권한명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{AFTER_AUTHORITY_NAME}", pushMsgAL00100010.AfAuthNm, -1)              //후권한명
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100010 := bmlmafiacommon.PushMsgDataAL00100009{
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
+			CartNo:    pushMsgAL00100010.CartNo, //카르텔번호
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100010)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
 	default:
 
 	}

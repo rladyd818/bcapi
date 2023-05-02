@@ -1,6 +1,8 @@
 package mngmem
 
-import "bcapi/lib/utility"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // MmbMgntMmbFrndListReq - 회원관리회원친구목록요청
 type MmbMgntMmbFrndListReq struct {
@@ -27,8 +29,8 @@ type MmbFrndList struct {
 
 // MmbMgntMmbFrndListReply - 회원관리회원친구목록회신
 type MmbMgntMmbFrndListReply struct {
-	MmbFrndList []MmbFrndList           `json:"member_friend_list"` //회원친구목록
-	PageInfo    *utility.SimplyPageInfo `json:"page_info"`          //페이지정보
+	MmbFrndList []MmbFrndList        `json:"member_friend_list"` //회원친구목록
+	PageInfo    *page.SimplyPageInfo `json:"page_info"`          //페이지정보
 }
 
 // MmbMgntBlkFrndListReq - 회원관리차단친구목록요청
@@ -56,8 +58,8 @@ type MmbBlkFrndList struct {
 
 // MmbMgntBlkFrndListReply - 회원관리차단친구목록회신
 type MmbMgntBlkFrndListReply struct {
-	MmbBlkFrndList []MmbBlkFrndList        `json:"member_blok_friend_list"` //회원차단친구목록
-	PageInfo       *utility.SimplyPageInfo `json:"page_info"`               //페이지정보
+	MmbBlkFrndList []MmbBlkFrndList     `json:"member_blok_friend_list"` //회원차단친구목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`               //페이지정보
 }
 
 // MmbMgntCartFrndIvtnListReq - 회원관리카르텔친구초대목록요청
@@ -86,8 +88,8 @@ type CartFrndIvtnList struct {
 
 // MmbMgntCartFrndIvtnListReply - 회원관리카르텔친구초대목록회신
 type MmbMgntCartFrndIvtnListReply struct {
-	CartFrndIvtnList []CartFrndIvtnList      `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`                    //페이지정보
+	CartFrndIvtnList []CartFrndIvtnList   `json:"cartl_friend_invitation_list"` //카르텔친구초대목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                    //페이지정보
 }
 
 // MmbMgntCntnMchryListReq - 회원관리접속기기목록요청
@@ -111,8 +113,8 @@ type MmbCntnMchryList struct {
 
 // MmbMgntCntnMchryListReply - 회원관리접속기기목록회신
 type MmbMgntCntnMchryListReply struct {
-	MmbCntnMchryList []MmbCntnMchryList      `json:"member_conn_machny_list"` //회원접속기기목록
-	PageInfo         *utility.SimplyPageInfo `json:"page_info"`               //페이지정보
+	MmbCntnMchryList []MmbCntnMchryList   `json:"member_conn_machny_list"` //회원접속기기목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`               //페이지정보
 }
 
 // MmbMgntCntnMchryDtlsInfoReq - 회원관리접속기기상세정보요청
@@ -152,17 +154,104 @@ type MmbMgntStplAgrmListReq struct {
 
 // 회원관리약관동의목록회신 - 회원약관동의목록
 type MmbStplAgrmList struct {
-	Agrdt    string `json:"agreedate"`        //동의일
-	Dagrmdt  string `json:"disagreementdate"` //철회일
-	AgrmYn   string `json:"agree_fg"`         //동의여부
-	StplNo   string `json:"stip_number"`      //약관번호
-	StplVer  string `json:"stip_version"`     //약관버전
-	MdtyYn   string `json:"mdtry_fg"`         //필수여부
-	StplStNm string `json:"stip_state_name"`  //약관상태명
+	AgrmDtm  string `json:"agree_daytime"`        //동의일시
+	DagrmDtm string `json:"disagreement_daytime"` //철회일시
+	AgrmYn   string `json:"agree_fg"`             //동의여부
+	StplNo   string `json:"stip_number"`          //약관번호
+	StplVer  string `json:"stip_version"`         //약관버전
+	MdtyYn   string `json:"mdtry_fg"`             //필수여부
+	StplStNm string `json:"stip_state_name"`      //약관상태명
 }
 
 // MmbMgntStplAgrmListReply - 회원관리약관동의목록회신
 type MmbMgntStplAgrmListReply struct {
-	MmbStplAgrmList []MmbStplAgrmList       `json:"member_stip_agree_list"` //회원약관동의목록
-	PageInfo        *utility.SimplyPageInfo `json:"page_info"`              //페이지정보
+	MmbStplAgrmList []MmbStplAgrmList    `json:"member_stip_agree_list"` //회원약관동의목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`              //페이지정보
+}
+
+// 법정화폐결제수단목록조회 요청
+type LegtPmtMetdListInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+type LegtPmtMetd struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdDvNm  string `json:"payment_mthd_div_name"`          //결제수단구분명
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdStCd  string `json:"payment_mthd_state_code"`        //결제수단상태코드
+	PmtMetdStNm  string `json:"payment_mthd_state_name"`        //결제수단상태명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+	Regdt        string `json:"registdate"`                     //등록일
+	Moddt        string `json:"moddate"`                        //수정일
+}
+
+// 법정화폐결제수단목록조회 회신
+type LegtPmtMetdListInqReply struct {
+	LegtPmtMetdList []LegtPmtMetd        `json:"leglter_payment_mthd_list"` //법정화폐결제수단목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                 //페이지정보
+}
+
+// 법정화폐결제수단상세정보조회 요청
+type LegtPmtMetdDtlsInfoInq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
+	PmtMetdNo string `json:"payment_mthd_number" binding:"required"` //결제수단번호
+}
+
+// 법정화폐결제수단상세정보조회 회신
+type LegtPmtMetdDtlsInfoInqReply struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`            //결제수단번호
+	PmtMetdDvNm  string `json:"payment_mthd_div_name"`          //결제수단구분명
+	PmtMetdNm    string `json:"payment_mthd_name"`              //결제수단명
+	PmtMetdStCd  string `json:"payment_mthd_state_code"`        //결제수단상태코드
+	PmtMetdStNm  string `json:"payment_mthd_state_name"`        //결제수단상태명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`        //결제수단등록번호
+	RpsPmtMetdYn string `json:"representation_payment_mthd_fg"` //대표결제수단여부
+	SrtSeq       int64  `json:"sort_seqen"`                     //정렬순서
+	Regdt        string `json:"registdate"`                     //등록일
+	Moddt        string `json:"moddate"`                        //수정일
+}
+
+// 법정화폐결제내역목록조회 요청
+type LegtPmtPtclListInq struct {
+	AdmnNo       string `json:"admin_number" binding:"required"`                //관리자번호
+	PmtMetdNo    string `json:"payment_mthd_number" binding:"required"`         //결제수단번호
+	CartNm       string `json:"cartl_name" binding:"omitempty"`                 //카르텔명
+	CartNftNo    string `json:"cartl_nft_number" binding:"omitempty"`           //카르텔NFT번호
+	CartNftNm    string `json:"cartl_nft_name" binding:"omitempty"`             //카르텔NFT명
+	PmtTrmStrDay string `json:"payment_term_start_day" binding:"required"`      //결제기간시작일
+	PmtTrmEndDay string `json:"payment_term_end_day" binding:"required"`        //결제기간종료일
+	NftTknId     string `json:"nft_token_id" binding:"omitempty"`               //NFT토큰ID
+	NftTrscNo    string `json:"nft_transaction_number" binding:"omitempty"`     //NFT거래번호
+	PgOrdrNo     string `json:"pg_order_number" binding:"omitempty"`            //PG주문번호
+	LegtTrsnNo   string `json:"leglter_transaction_number" binding:"omitempty"` //법정화폐트랜잭션번호
+	NftTrscStCd  string `json:"nft_transaction_state_code" binding:"omitempty"` //NFT거래상태코드
+	PageNo       int64  `json:"page_number" binding:"required"`                 //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                  //페이지당출력레코드수
+}
+
+type LegtPmtPtcl struct {
+	Pmtdt        string `json:"pmtdate"`                         //결제일
+	CartNm       string `json:"cartl_name"`                      //카르텔명
+	CartNftNo    string `json:"cartl_nft_number"`                //카르텔NFT번호
+	CartNftNm    string `json:"cartl_nft_name"`                  //카르텔NFT명
+	NftTknId     string `json:"nft_token_id"`                    //NFT토큰ID
+	NftTrscNo    string `json:"nft_transaction_number"`          //NFT거래번호
+	TrscAmt      string `json:"transaction_amount"`              //거래금액
+	NftTrscStNm  string `json:"nft_transaction_state_name"`      //NFT거래상태명
+	PchCancldt   string `json:"purchase_canceldate"`             //구매취소일
+	LegtPmtApvNo string `json:"leglter_payment_approval_number"` //법정화폐결제승인번호
+	ItlmMmsCnt   string `json:"installment_months_count"`        //할부개월수
+	LegtTrsnNo   string `json:"leglter_transaction_number"`      //법정화폐트랜잭션번호
+	PgTrscNo     string `json:"pg_transaction_number"`           //PG거래번호
+	PgOrdrNo     string `json:"pg_order_number"`                 //PG주문번호
+}
+
+// 법정화폐결제내역목록조회 회신
+type LegtPmtPtclListInqReply struct {
+	LegtPmtPtclList []LegtPmtPtcl        `json:"leglter_payment_particulars_list"` //법정화폐결제내역목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                        //페이지정보
 }

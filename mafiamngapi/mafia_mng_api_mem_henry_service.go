@@ -217,7 +217,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 	}
 }
 
-// mmbMgntMafCrdListInq : W-MNG-MEM-02-001	회원 관리 마피아 카드 목록 조회
+// mmbMgntUninCrdListInq : W-MNG-MEM-02-001	회원 관리 유니온  카드 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -225,7 +225,7 @@ func mmbMgntMmbInfoSave(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func mmbMgntMafCrdListInq(c *gin.Context) {
+func mmbMgntUninCrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -234,7 +234,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntUninCrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -242,7 +242,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntUninCrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -267,7 +267,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 	}
 }
 
-// mmbMgntMafCrdTrscListInq : W-MNG-MEM-02-002	회원 관리 마피아 카드 거래 목록 조회
+// mmbMgntUninCrdTrscListInq : W-MNG-MEM-02-002	회원 관리 유니온 카드 거래 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -275,7 +275,7 @@ func mmbMgntMafCrdListInq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func mmbMgntMafCrdTrscListInq(c *gin.Context) {
+func mmbMgntUninCrdTrscListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -284,7 +284,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntUninCrdTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -292,7 +292,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntMafCrdTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntMafCrdTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntUninCrdTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -317,7 +317,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 	}
 }
 
-// mmbMgntCrdGftTrscListInq : W-MNG-MEM-02-003	회원 관리 마피아 카드 선물 거래 목록 조회
+// mmbUninCrdGftTrscListInq : W-MNG-MEM-02-003	회원 관리 유니온 카드 선물 거래 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -325,7 +325,7 @@ func mmbMgntMafCrdTrscListInq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func mmbMgntCrdGftTrscListInq(c *gin.Context) {
+func mmbUninCrdGftTrscListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -334,7 +334,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbUninCrdGftTrscListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -342,7 +342,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdGftTrscListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdGftTrscListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbUninCrdGftTrscListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -367,7 +367,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 	}
 }
 
-// mmbMgntCrdStkHistListInq : W-MNG-MEM-02-004	회원 관리 마피아 카드 스테이킹 이력 목록 조회
+// mmbUninCrdStkHistListInq : W-MNG-MEM-02-004	회원 관리 유니온 카드 스테이킹 이력 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -375,7 +375,7 @@ func mmbMgntCrdGftTrscListInq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func mmbMgntCrdStkHistListInq(c *gin.Context) {
+func mmbUninCrdStkHistListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -384,7 +384,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkHistListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbUninCrdStkHistListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -392,7 +392,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkHistListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkHistListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbUninCrdStkHistListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -417,7 +417,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 	}
 }
 
-// mmbMgntCrdStkRwrdListInq : W-MNG-MEM-02-005	회원 관리 마피아 카드 스테이킹 보상 목록 조회
+// mmbUninCrdStkRwrdListInq : W-MNG-MEM-02-005	회원 관리 유니온 카드 스테이킹 보상 목록 조회
 // @Summary
 // @Description
 // @Accept  json
@@ -425,7 +425,7 @@ func mmbMgntCrdStkHistListInq(c *gin.Context) {
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
+func mmbUninCrdStkRwrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
@@ -434,7 +434,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbUninCrdStkRwrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -442,7 +442,7 @@ func mmbMgntCrdStkRwrdListInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCrdStkRwrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCrdStkRwrdListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbUninCrdStkRwrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -943,6 +943,56 @@ func mmbMgntCartBltnatclScorHist(c *gin.Context) {
 
 		// 로그인 처리
 		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntCartBltnatclScorHist(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartBltnatclScorHistReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// cartMmbGrdPlcyInq : W-MNG-MEM-05-002	카르텔 회원 등급 정책 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func cartMmbAuthInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.CartMmbAuthInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// 로그인 처리
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.CartMmbAuthInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.CartMmbAuthInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

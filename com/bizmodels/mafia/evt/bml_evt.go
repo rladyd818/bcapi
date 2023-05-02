@@ -20,7 +20,6 @@ type EvntInfo struct {
 	AirdpEvntList       []AirdpEvntInfo       `json:"airdrp_event_list"`             //에어드롭이벤트목록
 	CartMmbNtryEvntList []CartMmbNtryEvntInfo `json:"cartl_member_entry_event_list"` //카르텔회원가입이벤트목록
 	VotEvntInfo         VotEvntInfo           `json:"vote_event_info"`               //투표이벤트정보
-	VotEvntOptoList     []VotEvntOptoInfo     `json:"vote_event_optiop_list"`        //투표이벤트선택지목록
 }
 
 // 에어드롭이벤트정보
@@ -38,12 +37,21 @@ type CartMmbNtryEvntInfo struct {
 	CartNm string `json:"cartl_name" gorm:"column:cart_nm"`   //카르텔명
 }
 
-// 투표이벤트정보
-type VotEvntInfo struct {
+// 투표이벤트정보임시
+type VotEvntInfoTmp struct {
 	VotEvntNo        string `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
 	VotEvntTypCd     string `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
 	VotEvntOptoTypCd string `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
 	VotEvntItemCnt   int64  `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+}
+
+// 투표이벤트정보
+type VotEvntInfo struct {
+	VotEvntNo        string            `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
+	VotEvntTypCd     string            `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
+	VotEvntOptoTypCd string            `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
+	VotEvntItemCnt   int64             `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+	VotEvntOptoList  []VotEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표선택지목록
 }
 
 // 투표이벤트선택지정보
