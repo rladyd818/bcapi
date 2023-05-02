@@ -753,10 +753,13 @@ type PostDelReply_v2 struct {
 
 // PostMvgReply_v2 "CART-17-006	게시물 이동 요청"
 type PostMvgReply_v2 struct {
-	MvgBrdNo          string                 `json:"moving_board_number"`         //이동게시판번호
-	MvgBrdTypCd       string                 `json:"moving_board_type_code"`      //이동게시판유형코드
-	BltnNo            string                 `json:"bulletin_number"`             //게시번호
+	Post4PostMvgReply_v2
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+type Post4PostMvgReply_v2 struct {
+	MvgBrdNo    string `json:"moving_board_number"`    //이동게시판번호
+	MvgBrdTypCd string `json:"moving_board_type_code"` //이동게시판유형코드
+	BltnNo      string `json:"bulletin_number"`        //게시번호
 }
 
 // BrdInfoInqReply_v2 CART-17-007 게시판 정보 조회
