@@ -3874,6 +3874,7 @@ func BrdReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 					cartBrdAuthInfo.Inq = bcnmafiacart.FlagY //조회
 					cartBrdAuthInfo.Chg = bcnmafiacart.FlagY //수정
 					cartBrdAuthInfo.Del = bcnmafiacart.FlagY //삭제
+					cartBrdAuthInfo.Mvg = bcnmafiacart.FlagY //이동
 				}
 
 				// 공개설정이 되어 있는 경우 읽기는 무조건 Y
@@ -4074,6 +4075,7 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 					cartBrdAuthInfo.Inq = bcnmafiacart.FlagY //조회
 					cartBrdAuthInfo.Chg = bcnmafiacart.FlagY //수정
 					cartBrdAuthInfo.Del = bcnmafiacart.FlagY //삭제
+					cartBrdAuthInfo.Mvg = bcnmafiacart.FlagY //이동
 				}
 
 				// 공개설정이 되어 있는 경우 읽기는 무조건 Y
