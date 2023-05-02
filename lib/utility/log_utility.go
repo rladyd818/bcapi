@@ -11,7 +11,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"runtime/debug"
 	"strconv"
 	"sync"
@@ -140,10 +139,28 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
 var (
-	Logger     zerolog.Logger
-	ZeroLogLvl zerolog.Level
-	logEvt     *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
-	hook       TeamsHook
+	Logger           zerolog.Logger
+	ZeroLogLvl       zerolog.Level
+	hook             TeamsHook
+	zeroLvlToLogMode = map[zerolog.Level]string{
+		zerolog.TraceLevel: bcncommon.SystemLogTrace,
+		zerolog.DebugLevel: bcncommon.SystemLogDebug,
+		zerolog.InfoLevel:  bcncommon.SystemLogInfo,
+		zerolog.WarnLevel:  bcncommon.SystemLogWarn,
+		zerolog.ErrorLevel: bcncommon.SystemLogError,
+		zerolog.FatalLevel: bcncommon.SystemLogFatal,
+		zerolog.PanicLevel: bcncommon.SystemLogPanic,
+	}
+	logModeToZeroLog = map[string]zerolog.Level{
+		bcncommon.SystemLogTrace:       zerolog.TraceLevel,
+		bcncommon.SystemLogDebug:       zerolog.DebugLevel,
+		bcncommon.SystemLogInfo:        zerolog.InfoLevel,
+		bcncommon.SystemLogWarn:        zerolog.WarnLevel,
+		bcncommon.SystemLogError:       zerolog.ErrorLevel,
+		bcncommon.SystemLogFatal:       zerolog.FatalLevel,
+		bcncommon.SystemLogPanic:       zerolog.PanicLevel,
+		bcncommon.SystemLogHookMSTeams: zerolog.ErrorLevel,
+	}
 )
 
 type RequestInfo struct {
@@ -319,6 +336,7 @@ func InitLogger() {
 
 	// print system info
 	Logger.Info().
+		Int("pid", os.Getpid()).
 		Str("go_version", buildInfo.GoVersion).
 		Str("git_revision", gitRevision).
 		Str("zerolog_global_level", strconv.Itoa(int(zerolog.GlobalLevel()))).
@@ -326,7 +344,8 @@ func InitLogger() {
 
 	// Hook logs
 	hook = TeamsHook{
-		hookYn: false,
+		hookYn: true,
+		title:  zeroLvlToLogMode[ZeroLogLvl],
 	}
 	Logger = Logger.Hook(&hook)
 
@@ -351,10 +370,12 @@ var (
 
 type HookInterface interface {
 	SetHookYn()
+	SetTitle()
 }
 
 type TeamsHook struct {
 	hookYn bool
+	title  string
 	HookInterface
 }
 
@@ -362,15 +383,20 @@ func (t *TeamsHook) SetHookYn(yn bool) {
 	t.hookYn = yn
 }
 
+func (t *TeamsHook) SetTitle(m string) {
+	t.title = m
+}
+
 // Run zerolog 이벤트를 통한 후킹 실행
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	var title = t.title
 	if t.hookYn {
 		wg.Add(1)
 		go func() {
-			if err := notifyMSTeams("", message); err != nil {
+			fmt.Println(title)
+			if err := notifyMSTeams(title, message); err != nil {
 				fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK Error() FAILED ..... : " + err.Error())
 			}
-			t.SetHookYn(false)
 			wg.Done()
 		}()
 	}
@@ -400,9 +426,13 @@ func notifyMSTeams(title, msg string) (err error) {
 func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	var (
-		reqId, mmbNo, st, argsStr string
-		ri                        RequestInfo
+		reqId, mmbNo, st, argsStr, lvlStr string
+		ri                                RequestInfo
+		logEvt                            *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
 	)
+
+	// 후킹 기본값 설정
+	hook.SetHookYn(false)
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
 	switch pLogMode {
@@ -414,12 +444,13 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 		logEvt = Logger.Info()
 	case bcncommon.SystemLogWarn:
 		logEvt = Logger.Warn()
-	case bcncommon.SystemLogError, bcncommon.SystemLogHookMSTeams:
+	case bcncommon.SystemLogError, bcncommon.SystemLogFatal, bcncommon.SystemLogPanic, bcncommon.SystemLogHookMSTeams:
+		// 로그레벨 fatal, panic 은 프로그램이 완전히 종료되므로 에러로 처리
 		logEvt = Logger.Error()
-	case bcncommon.SystemLogFatal:
-		logEvt = Logger.Fatal()
-	case bcncommon.SystemLogPanic:
-		logEvt = Logger.Panic()
+		// 후킹 설정
+		hook.SetHookYn(true)
+	default:
+		logEvt = Logger.Debug()
 	}
 
 	// 계정정보에서 회원번호 및 세션토큰 가져오기
@@ -436,43 +467,23 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 	st = ri.SessionToken
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
-	logEvt.Str("LK", pLogKey)
-	logEvt.Str("NO", mmbNo)
-	logEvt.Str("TK", st)
-	logEvt.Str("REQID", reqId)
-
-	// args 가 nil 일 때 오류를 방지하기 위해 길이를 확인하여 문자열로 반환
-	if len(args) > 0 {
-		argsStr = fmt.Sprint(args...)
-	}
+	logEvt.Str("Key", pLogKey)
+	logEvt.Str("MmbNo", mmbNo)
+	logEvt.Str("T", st)
+	logEvt.Str("ReqID", reqId)
 
 	// 웹훅 주소 - 시스템모드에 따른 기본값
 	targetUrl = webhookUrls[useConfig.SystemMode]
-
+	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
 	if strings.Compare(pLogMode, bcncommon.SystemLogHookMSTeams) == 0 {
-		hook.SetHookYn(true)
-		// 에러 후크 주소
-		targetUrl = webhookUrls[bcncommon.SystemLogHookMSTeams]
-		// 메시지를 회원번호 및 토큰정보를 포함하여 웹훅이 될 수 있도록 메시지를 통합 - msg 키의 값으로 들어가므로 aws athena 에서는 msg 로 쿼리하여 볼 수 있음
-		logEvt.MsgFunc(func() string {
-			var c int
-			// 콜러 스킵 계산
-			if args == nil || len(args) < 1 {
-				c = 1
-			} else {
-				c = len(args)
-			}
-			pc, fn, line, _ := runtime.Caller(c)
-			// 웹훅에서는 메시지만 출력되기 때문에 이곳에 모두 넣음
-			return " > NO [" + mmbNo +
-				"] | TK [" + st +
-				"] | [" + getTail(runtime.FuncForPC(pc).Name(), "/") + "() " + "'" + getTail(fn, "/") + "'" + " Line : " + strconv.Itoa(line) +
-				"] | LK [" + pLogKey +
-				"] | MSG [" + argsStr + "]"
-		})
-	} else {
-		logEvt.Msg(argsStr)
+		lvlStr = "TEAMS"
 	}
+	hook.SetTitle(fmt.Sprint("[", lvlStr, "] ", mmbNo, " | ", st, " | ", reqId, " | ", pLogKey))
+
+	if len(args) > 0 {
+		argsStr = fmt.Sprint(args...)
+	}
+	logEvt.Msg(argsStr)
 }
 
 // gin json log middleware
