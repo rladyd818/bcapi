@@ -532,7 +532,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 	// NFT카드상태코드가 판매인 마피아카드 랜덤으로 뽑음
 	var nftCrdRegId string
 	var nftTknId int64
-	dbNftCrdInfo := db.Select(`
+	dbNftCrdInfo := tx.Select(`
 		cn.cart_nft_reg_id, 
 		cn.cart_nft_no, 
 		IFNULL(cni.file_logic_path, "") as cart_nft_img_url, 
