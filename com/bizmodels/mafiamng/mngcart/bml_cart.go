@@ -378,6 +378,7 @@ type CartOpenReqList struct {
 	ReqSt       string `json:"request_state" gorm:"column:req_st"`              //요청상태
 	CncrnSphrNm string `json:"concern_sphere_name" gorm:"column:cncrn_sphr_nm"` //관심분야명
 	NtryApvYn   string `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`     //가입승인여부
+	Regdt       string `json:"registdate"`                                      //등록일
 }
 
 // CartOpenReqListReply - 카르텔개설요청목록회신
