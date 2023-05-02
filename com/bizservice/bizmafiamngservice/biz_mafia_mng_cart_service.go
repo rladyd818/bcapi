@@ -1298,8 +1298,8 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		cor.cart_nm AS cart_nm,
 		mi.nick AS rqsr_nick,
 		cor.cart_open_reqdt AS open_reqdt,
-		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st,
-		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_nm,
+		(SELECT cci.com_cd FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st_cd,
+		(SELECT cci.com_cd FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_cd,
 		cor.ntry_apv_yn AS ntry_apv_yn,
 		cor.cart_destn AS cart_destn,
 		cor.open_req_reply AS open_req_reply
