@@ -636,7 +636,7 @@ func saveMmbLgnHist_v2(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppT
 		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHist_v2", bcnmafiacommon.E000500009, bcnmafiacommon.E000500009Caus, bcnmafiacommon.E000500009Msg, nil)
 	case len(mmbLgnHist.LgnIp) < 1:
 		//utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
-		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogError, "saveMmbLgnHist_v2 --> mmbLgnHist.LgnIp", bcnmafiacommon.E000500010Caus+", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디["+pMmbInfo.MmbRegId+"]")
+		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "saveMmbLgnHist_v2 --> mmbLgnHist.LgnIp", bcnmafiacommon.E000500010Caus+", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디["+pMmbInfo.MmbRegId+"]")
 		// 세션토큰 생성시 IP가 옵션으로 변경됨에 따라서 IP가 없어도 정상수행 되도록 수정
 		//return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHist_v2", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
 	}
@@ -704,7 +704,7 @@ func checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db *gorm.DB, err error, pMmbR
 	// 회원정보와 소셜연동정보를 조회
 	enc = getMmbInfoAndSocialGearInfo_v2(db, err, pMmbRegId, pMmbInfo, pMsgi)
 	if enc != nil {
-		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogError, "checkStepAndGetMmbInfoAndGetSocialGearInfo --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "checkStepAndGetMmbInfoAndGetSocialGearInfo --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return enc
 	}
 
@@ -854,7 +854,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 	// 소셜키(소셜아이디)로 회원을 조회
 	enc = getMmbInfoNSocial_v2(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> getMmbInfoNSocial_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -866,7 +866,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 		enc = checkJoined(db, bcnmafiamem.Nothing, pMmbInfo)
 		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocCert --> checkJoined()", enc.Code(), enc.Msg())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> checkJoined()", enc.Code(), enc.Msg())
 
 			// 회원의 상태에 따른 처리
 			switch mmbInfo.MmbStCd {
@@ -893,7 +893,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 				// -------------3-9. [Redis] 앱세션토큰 저장
 				sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, *pMmbInfo)
 				if enc != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 					return reply, false, enc.Code(), enc.Msg()
 				}
 
@@ -1065,7 +1065,7 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, *pMmbInfo)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> 3")
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken_v2", sessTkn)
@@ -1116,7 +1116,7 @@ func CncrnSphrSave_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step3Compl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CncrnSphrSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CncrnSphrSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1246,7 +1246,7 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step4Compl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
@@ -1255,14 +1255,14 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	// 닉네임 길이 검사
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), len(pRequest.Nick), pRequest.Nick)
 	if utf8.RuneCountInString(pRequest.Nick) > nickRuneSizeMax {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), pRequest.Nick)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", utf8.RuneCountInString(pRequest.Nick), pRequest.Nick)
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utf8.RuneCountInString(pRequest.Nick)", bcnmafiacommon.E000400055, bcnmafiacommon.E000400055Caus, bcnmafiacommon.E000400055Msg+" "+failedStrings, err)
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 
 	// 상태메시지 길이 검사
 	if utf8.RuneCountInString(pRequest.StMsg) > stMsgRuneSizeMax {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", utf8.RuneCountInString(pRequest.StMsg), pRequest.StMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", utf8.RuneCountInString(pRequest.StMsg), pRequest.StMsg)
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utf8.RuneCountInString(pRequest.StMsg)", bcnmafiacommon.E000400056, bcnmafiacommon.E000400056Caus, bcnmafiacommon.E000400056Msg+" "+failedStrings, err)
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
@@ -1431,7 +1431,7 @@ func Pin_NoSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step2Compl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Pin_NoSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1536,7 +1536,7 @@ func CphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step1Compl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1598,7 +1598,7 @@ func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo_v2(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step1Compl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CphoneCertNoCnfm --> checkStepAndGetMmbInfoAndGetSocialGearInfo_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1654,7 +1654,7 @@ func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> Updates(&mmbInfo) mmbInfo", mmbInfo)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CphoneCertNoCnfm --> Updates(&mmbInfo) mmbInfo", mmbInfo)
 		enc = enc.NewTxSuccess(pMmbInfo, "CphoneCertNoCnfm --> Updates(&mmbInfo)", bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -1675,7 +1675,7 @@ func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CphoneCertNoCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CphoneCertNoCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1739,7 +1739,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 	// 소셜키(소셜아이디)로 회원을 조회
 	enc = getMmbInfoNSocial_v2(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> getMmbInfoNSocial_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1761,7 +1761,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 	// 가입 단계를 체크
 	enc = checkJoined(db, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {
@@ -1792,7 +1792,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 			// -------------3-9. [Redis] 앱세션토큰 저장
 			sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, *pMmbInfo)
 			if enc != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
@@ -1879,7 +1879,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 	// -------------3-6. [DB] 로그인 이력 저장
 	enc = saveMmbLgnHist_v2(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1897,7 +1897,7 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1937,7 +1937,7 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------1. 회원조회 및 회원상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnPin_NoCnfm --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2025,7 +2025,7 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LgnPin_NoCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2063,7 +2063,7 @@ func PinNoChgPinCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppT
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoChgPinCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgPinCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2092,7 +2092,7 @@ func PinNoChgPinCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppT
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoChgPinCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgPinCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2130,7 +2130,7 @@ func PinNoChgSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoChgSave --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgSave --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2220,7 +2220,7 @@ func PinNoChgSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoChgSave --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgSave --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2274,7 +2274,7 @@ func GoglOtimpChgSocCertCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, 
 	// 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 	enc = getMmbInfoNSocial_v2(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> getMmbInfoNSocial_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> getMmbInfoNSocial_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2288,7 +2288,7 @@ func GoglOtimpChgSocCertCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, 
 
 	// 요청자와 소셜로그인한 사람 일치 여부
 	if strings.Compare(mmbInfo.MmbRegId, pMmbInfo.MmbRegId) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", mmbInfo.MmbRegId, pMmbInfo.MmbRegId)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", mmbInfo.MmbRegId, pMmbInfo.MmbRegId)
 		enc = enc.NewTxSuccess(pMmbInfo, "GoglOtimpChgSocCertCnfm --> Compare(mbInfo.MmbRegId, pMmbInfo.MmbRegId)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2296,7 +2296,7 @@ func GoglOtimpChgSocCertCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, 
 	// 가입 단계를 체크
 	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> checkSignUpStep", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> checkSignUpStep", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2315,7 +2315,7 @@ func GoglOtimpChgSocCertCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgSocCertCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2344,7 +2344,7 @@ func GoglPtimpChgPinNoCnfm_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglPtimpChgPinNoCnfm --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglPtimpChgPinNoCnfm --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2389,7 +2389,7 @@ func GoglOtimpChgKyInq_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgKyInq --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgKyInq --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2455,7 +2455,7 @@ func GoglOtimpChgCert_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafia
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GoglOtimpChgCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2467,7 +2467,7 @@ func GoglOtimpChgCert_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafia
 	if !valid {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.ChgGoglOtimpKy)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Invalid passcode!")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
 		enc = enc.NewTxSuccess(pMmbInfo, "GoglOtimpChgCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2540,7 +2540,7 @@ func PinNoLostRegSocCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWeb
 	// 공급자와 이메일로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 	enc = getMmbInfoNSocial_v2(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostRegSocCert --> getMmbInfoNSocial_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> getMmbInfoNSocial_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2555,7 +2555,7 @@ func PinNoLostRegSocCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWeb
 	// 가입 단계를 체크
 	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostRegSocCert --> checkSignUpStep", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> checkSignUpStep", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2567,7 +2567,7 @@ func PinNoLostRegSocCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWeb
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostRegSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2602,7 +2602,7 @@ func PinNoLostRegGoglOtimpCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostRegGoglOtimpCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> getMmbInfoAndSocialGearInfo_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2614,7 +2614,7 @@ func PinNoLostRegGoglOtimpCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo
 	if !valid {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> totp.Validate() mmbInfo.GoglOtimpKy", mmbInfo.GoglOtimpKy)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OTP Invalid passcode!")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
 		enc = enc.NewTxSuccess(pMmbInfo, "PinNoLostRegGoglOtimpCert --> totp.Validate()", bcnmafiacommon.E000400042, bcnmafiacommon.E000400042Caus, bcnmafiacommon.E000400042Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2627,7 +2627,7 @@ func PinNoLostRegGoglOtimpCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostRegGoglOtimpCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2673,7 +2673,7 @@ func PinNoLostSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostCphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostCphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2732,7 +2732,7 @@ func PinNoLostSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostSave --> Updates(mmbInfo)", mmbInfo)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostSave --> Updates(mmbInfo)", mmbInfo)
 		enc = enc.NewTxSuccess(pMmbInfo, "PinNoLostSave --> Updates(mmbInfo)", bcnmafiacommon.E000400033, bcnmafiacommon.E000400033Caus, bcnmafiacommon.E000400033Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -2745,7 +2745,7 @@ func PinNoLostSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------3-6. [DB] 로그인 이력 저장
 	enc = saveMmbLgnHist_v2(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostSave --> saveMmbLgnHist_v2", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostSave --> saveMmbLgnHist_v2", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2788,7 +2788,7 @@ func PinNoLostSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	sessTkn, enc = deleteAndMakeAppSessionToken_v2(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostSave --> deleteAndMakeAppSessionToken_v2()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostSave --> deleteAndMakeAppSessionToken_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2820,7 +2820,7 @@ func PinNoLostCphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pW
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PinNoLostCphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostCphoneCertNo --> checkStepAndGetMmbInfoAndGetSocialGearInfo", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

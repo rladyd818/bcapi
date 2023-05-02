@@ -271,7 +271,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cart, &cart)", bcnmafiamngcommon.ME001700006, bcnmafiamngcommon.ME001700006Caus, bcnmafiamngcommon.ME001700006Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cart, &cart)", bcnmafiamngcommon.ME001700006, bcnmafiamngcommon.ME001700006Caus, bcnmafiamngcommon.ME001700006Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -285,7 +285,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700007, bcnmafiamngcommon.ME001700007Caus, bcnmafiamngcommon.ME001700007Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700007, bcnmafiamngcommon.ME001700007Caus, bcnmafiamngcommon.ME001700007Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -350,7 +350,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700009, bcnmafiamngcommon.ME001700009Caus, bcnmafiamngcommon.ME001700009Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700009, bcnmafiamngcommon.ME001700009Caus, bcnmafiamngcommon.ME001700009Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -379,7 +379,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected != 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700012, bcnmafiamngcommon.ME001700012Caus, bcnmafiamngcommon.ME001700012Msg, err)
+			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700012, bcnmafiamngcommon.ME001700012Caus, bcnmafiamngcommon.ME001700012Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -546,7 +546,7 @@ func CartMmbGrdDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbGrdDtlsInfoSave --> Updates(&cartMmbGrd)", bcnmafiamngcommon.ME001700017, bcnmafiamngcommon.ME001700017Caus, bcnmafiamngcommon.ME001700017Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartMmbGrdDtlsInfoSave --> Updates(&cartMmbGrd)", bcnmafiamngcommon.ME001700017, bcnmafiamngcommon.ME001700017Caus, bcnmafiamngcommon.ME001700017Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -741,7 +741,7 @@ func CartBrdAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartBrdAuthInfoSave --> Updates(&cartBrdAuthInfo)", bcnmafiamngcommon.ME001700022, bcnmafiamngcommon.ME001700022Caus, bcnmafiamngcommon.ME001700022Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartBrdAuthInfoSave --> Updates(&cartBrdAuthInfo)", bcnmafiamngcommon.ME001700022, bcnmafiamngcommon.ME001700022Caus, bcnmafiamngcommon.ME001700022Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -954,7 +954,7 @@ func CartAdminDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartAdminDtlsInfoSave --> Updates(&mmbNtryCartInfo)", bcnmafiamngcommon.ME001700029, bcnmafiamngcommon.ME001700029Caus, bcnmafiamngcommon.ME001700029Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartAdminDtlsInfoSave --> Updates(&mmbNtryCartInfo)", bcnmafiamngcommon.ME001700029, bcnmafiamngcommon.ME001700029Caus, bcnmafiamngcommon.ME001700029Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1019,7 +1019,7 @@ func CartAdminAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartAdminAuthInfoSave --> Updates(&mmbNtryCartAdminInfo)", bcnmafiamngcommon.ME001700032, bcnmafiamngcommon.ME001700032Caus, bcnmafiamngcommon.ME001700032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartAdminAuthInfoSave --> Updates(&mmbNtryCartAdminInfo)", bcnmafiamngcommon.ME001700032, bcnmafiamngcommon.ME001700032Caus, bcnmafiamngcommon.ME001700032Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil

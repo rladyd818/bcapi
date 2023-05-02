@@ -238,7 +238,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 	if strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 ||
 		strings.Compare(pRequest.EvntPrnTypCd, bcnmngevt.EvntPrnTypHtml) == 0 {
 		if len(pRequest.EvntPageUrl) < 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "EvntSave --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001100005, bcnmafiamngcommon.ME001100005Caus, bcnmafiamngcommon.ME001100005Msg, err)
+			enc = enc.NewTxSuccess(pAdmnInfo, "EvntSave --> time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)", bcnmafiamngcommon.ME001100005, bcnmafiamngcommon.ME001100005Caus, bcnmafiamngcommon.ME001100005Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1258,7 +1258,7 @@ func EvntAirdpSettpSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "EvntAirdpSettpSave --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, err)
+			enc = enc.NewTxSuccess(pAdmnInfo, "EvntAirdpSettpSave --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, nil)
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		airdpEvnt.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -1380,7 +1380,7 @@ func EvntAirdpSettpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "EvntAirdpSettpDel --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "EvntAirdpSettpDel --> Find(&airdpEvnt)", bcnmafiamngcommon.ME001100034, bcnmafiamngcommon.ME001100034Caus, bcnmafiamngcommon.ME001100034Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1813,7 +1813,7 @@ func EvntVotInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "EvntVotInfoDel --> Find(&votEvnt)", bcnmafiamngcommon.ME001100032, bcnmafiamngcommon.ME001100032Caus, bcnmafiamngcommon.ME001100032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "EvntVotInfoDel --> Find(&votEvnt)", bcnmafiamngcommon.ME001100032, bcnmafiamngcommon.ME001100032Caus, bcnmafiamngcommon.ME001100032Msg, nil)
 	}
 	crdValid = nil
 
@@ -1826,7 +1826,7 @@ func EvntVotInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "EvntVotInfoDel --> Find(&votEvnt)", bcnmafiamngcommon.ME001100033, bcnmafiamngcommon.ME001100033Caus, bcnmafiamngcommon.ME001100033Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "EvntVotInfoDel --> Find(&votEvnt)", bcnmafiamngcommon.ME001100033, bcnmafiamngcommon.ME001100033Caus, bcnmafiamngcommon.ME001100033Msg, nil)
 	}
 	crdValid = nil
 
