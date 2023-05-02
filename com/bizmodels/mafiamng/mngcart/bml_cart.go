@@ -399,8 +399,8 @@ type CartOpenReqDtlsInfoReply struct {
 	CartNm       string `json:"cartl_name"`          //카르텔명
 	RqsrNick     string `json:"requester_nickname"`  //요청자닉네임
 	OpenReqdt    string `json:"open_requestdate"`    //개설요청일
-	ReqSt        string `json:"request_state"`       //요청상태
-	CncrnSphrNm  string `json:"concern_sphere_name"` //관심분야명
+	ReqStCd      string `json:"request_state_code"`  //요청상태코드
+	CncrnSphrCd  string `json:"concern_sphere_code"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg"`   //가입승인여부
 	CartDestn    string `json:"cartl_desctn"`        //카르텔설명
 	OpenReqReply string `json:"open_request_reply"`  //개설요청회신
