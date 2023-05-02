@@ -5190,7 +5190,7 @@ func PostComentInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
                 		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Limit(1).Find(&postComentInfo).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&reply)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&postComentInfo)", bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 차단회원의 게시물은 조회 불가
@@ -6537,13 +6537,14 @@ func PostDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // @Return bmlmafiacart.PostMvgReply, bool, string, string
 func PostMvg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostMvgReq) (bmlmafiacart.PostMvgReply_v2, bool, string, string) {
 	var (
-		reply            bmlmafiacart.PostMvgReply_v2
-		cartNBrdNEnty_v2 bmlmafiacart.CartNBrdNEnty_v2
-		regIds           bmlmafiacart.RegIdsForPostMvg
-		post             *dbmlmafiacart.CartPost
-		brdNm            string // 이동할 게시판종류명
-		err, txErr       error
-		enc              *utility.ErrNCode
+		reply                bmlmafiacart.PostMvgReply_v2
+		post4PostMvgReply_v2 bmlmafiacart.Post4PostMvgReply_v2
+		cartNBrdNEnty_v2     bmlmafiacart.CartNBrdNEnty_v2
+		regIds               bmlmafiacart.RegIdsForPostMvg
+		post                 *dbmlmafiacart.CartPost
+		brdNm                string // 이동할 게시판종류명
+		err, txErr           error
+		enc                  *utility.ErrNCode
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -6672,11 +6673,15 @@ func PostMvg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		Table(`(select * from cart_post where cart_post_reg_id = ?) cart_post`, regIds.CartPostRegId).
 		Joins(`inner join cart_brd
 					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`).
-		Find(&reply).Error
+		Find(&post4PostMvgReply_v2).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "PostMvg --> Find(&replyNos)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	reply.MvgBrdNo = post4PostMvgReply_v2.MvgBrdNo
+	reply.MvgBrdTypCd = post4PostMvgReply_v2.MvgBrdTypCd
+	reply.BltnNo = post4PostMvgReply_v2.BltnNo
 
 	return reply, true, "", ""
 }
@@ -6745,12 +6750,12 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Find(&brdInfo)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&reply) cartNBrdNEnty_v2.CartBrdRegId", cardBrd.CartBrdRegId)
-		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&brdInfo) cartNBrdNEnty_v2.CartBrdRegId", cardBrd.CartBrdRegId)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&brdInfo)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&reply)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&brdInfo)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
