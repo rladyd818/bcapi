@@ -390,10 +390,9 @@ func (t *TeamsHook) SetTitle(m string) {
 // Run zerolog 이벤트를 통한 후킹 실행
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	var title = t.title
-	if t.hookYn {
+	if t.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
-			fmt.Println(title)
 			if err := notifyMSTeams(title, message); err != nil {
 				fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK Error() FAILED ..... : " + err.Error())
 			}
