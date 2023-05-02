@@ -42,7 +42,7 @@ type BasicInfo struct {
 	StkNotcYn        string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                 //스테이킹알림여부
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
-	CartOpenPosbYn   string `json:"cartl_open_possible_fg" gorm:""`                          //카르텔개설가능여부
+	CartOpenReqNewYn string `json:"cartl_open_request_new_fg"`                               //카르텔개설요청신규여부
 	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg"`                                        //구글OTP등록여부
 	CphoneNo         string `json:"mphone_number"`                                           //휴대폰번호
 }
@@ -389,4 +389,44 @@ type MmbNotcList struct {
 type MmbNotcListReply struct {
 	MmbNotcList []MmbNotcList        `json:"member_note_list"` //회원알림목록
 	PageInfo    *page.SimplyPageInfo `json:"page_info"`        //페이지정보
+}
+
+// CartOpenReqInfo : 카르텔개설요청정보
+type CartOpenReqInfo struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNm      string `json:"cartl_name" binding:"required"`          //카르텔명
+	CartDestn   string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
+	CartImgUrl  string `json:"cartl_img_url" binding:"omitempty"`      //카르텔이미지URL
+	NtryApvYn   string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` //관심분야코드
+}
+
+// CartOpenCanReqInfo : 카르텔개설취소요청정보
+type CartOpenCanReqInfo struct {
+	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
+	CartOpenReqNo string `json:"cartl_open_request_number" binding:"required"` //카르텔개설요청번호
+}
+
+// CartOpenChgReqInfo : 카르텔개설수정요청정보
+type CartOpenChgReqInfo struct {
+	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
+	CartOpenReqNo string `json:"cartl_open_request_number" binding:"required"` //카르텔개설요청번호
+	CartNm        string `json:"cartl_name" binding:"required"`                //카르텔명
+	CartDestn     string `json:"cartl_desctn" binding:"omitempty"`             //카르텔설명
+	CartImgUrl    string `json:"cartl_img_url" binding:"omitempty"`            //카르텔이미지URL
+	NtryApvYn     string `json:"entry_approval_fg" binding:"required"`         //가입승인여부
+	CncrnSphrCd   string `json:"concern_sphere_code" binding:"required"`       //관심분야코드
+}
+
+// CartOpenCnfmListReq : 카르텔개설확인목록요청
+type CartOpenCnfmListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// CartOpenCnfmListReply : 카르텔개설확인회신
+type CartOpenCnfmListReply struct {
+	CartOpenReqNo     string `json:"cartl_open_request_number"`          //카르텔개설요청번호
+	CartNm            string `json:"cartl_name"`                         //카르텔명
+	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일OpenReqDay        string `json:"open_request_day"`                   //개설요청일
+	CartOpenReqStCdNm string `json:"cartl_open_request_state_code_name"` //카르텔개설요청상태코드명
 }
