@@ -810,7 +810,7 @@ func StkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Find(&stkRwrdPlcy, &stkRwrdPlcy)", bcnmafiamngcommon.ME001900022, "", bcnmafiamngcommon.ME001900022Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Find(&stkRwrdPlcy, &stkRwrdPlcy)", bcnmafiamngcommon.ME001900022, "", bcnmafiamngcommon.ME001900022Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -863,7 +863,7 @@ func StkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Find(&stkRwrdPlcy, &stkRwrdPlcy)", bcnmafiamngcommon.ME001900022, "", bcnmafiamngcommon.ME001900022Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "StkRwrdPlcyReg --> Find(&stkRwrdPlcy, &stkRwrdPlcy)", bcnmafiamngcommon.ME001900022, "", bcnmafiamngcommon.ME001900022Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1774,7 +1774,7 @@ func CartStkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900032, "", bcnmafiamngcommon.ME001900032Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "CartStkRwrdPlcyDel --> Find(&stkPlcy, &stkPlcy)", bcnmafiamngcommon.ME001900032, "", bcnmafiamngcommon.ME001900032Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil

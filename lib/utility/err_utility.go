@@ -65,15 +65,18 @@ func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
 // NewTxSuccess : 에러를 출력 후 ErrNCode 를 생성. 에러코드에 따른 트랜잭션 성공여부 결정됨
 func (e *ErrNCode) NewTxSuccess(pInfo interface{}, tag, code, name, msg string, err error) *ErrNCode {
 	var (
-		errMsg string
-		txYn   = false
+		errMsg  string
+		errMode string
+		txYn    = false
 	)
 
+	errMode = bcncommon.SystemLogDebug
 	if err != nil {
 		errMsg = err.Error()
+		errMode = bcncommon.SystemLogError
 	}
 
-	PrintLog(pInfo, bcncommon.SystemLogError, tag, code, name, msg, errMsg)
+	PrintLog(pInfo, errMode, tag, code, name, msg, errMsg)
 
 	// 에러코드가 없으면 트렌잭션 성공
 	if len(code) < 1 {
