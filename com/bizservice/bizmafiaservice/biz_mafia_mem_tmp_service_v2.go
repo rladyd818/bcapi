@@ -120,7 +120,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			// -------------3-9. [Redis] 앱세션토큰 저장
 			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 			if enc != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
@@ -190,7 +190,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -210,7 +210,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

@@ -424,7 +424,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//	// 소셜키(소셜아이디)로 회원을 조회
 	//	enc = getMmbInfoNSocial(db, user.UserID, providerLoginDvCd[user.Provider], &mmbInfo, &msgi, &mmbInfoNSocial)
 	//	if enc != nil {
-	//		utility.PrintLog(nil, bcncommon.SystemLogError, "SocCert --> getMmbInfoNSocial()", enc.Error())
+	//		utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> getMmbInfoNSocial()", enc.Error())
 	//		return reply, false, enc.Code(), enc.Msg()
 	//	}
 	//
@@ -434,7 +434,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//		enc = checkSignUpStep(db, mmbInfo.MmbStCd, pWebAppTokenInfo, bcnmafiamem.Nothing, mmbInfo.Wtddt.Time)
 	//		// 이미 회원이기 때문에 무조건 enc는 nil일 수 엇음
 	//		if enc != nil {
-	//			utility.PrintLog(nil, bcncommon.SystemLogError, "SocCert --> checkSignUpStep()", enc.Code(), enc.Msg())
+	//			utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> checkSignUpStep()", enc.Code(), enc.Msg())
 	//
 	//			// 회원의 상태에 따른 처리
 	//			switch mmbInfo.MmbStCd {
@@ -487,7 +487,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//				sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, tx, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi)
 	//				if enc != nil {
 	//					tx.Rollback()
-	//					utility.PrintLog(nil, bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+	//					utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 	//					return reply, false, enc.Code(), enc.Msg()
 	//				}
 	//
@@ -657,7 +657,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> 3")
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken", sessTkn)
@@ -728,13 +728,13 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`).
 		Find(&msgi).Error
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> Find(&socUserID)", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> Find(&socUserID)", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	enc = getMmbInfoNSocial(db, msgi.SocGearKy, msgi.MmbSocCertCd, &mmbInfo, &msgi, &mmbInfoNSocial, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> getMmbInfoNSocial()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -756,7 +756,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	// 가입 단계를 체크
 	enc = checkSignUpStep(db, mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 
 		// 회원의 상태에 따른 처리
 		switch mmbInfo.MmbStCd {
@@ -787,7 +787,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 			// -------------3-9. [Redis] 앱세션토큰 저장
 			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 			if enc != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
@@ -857,7 +857,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -877,7 +877,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -1134,7 +1134,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 			err = testDb.Error
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(nil, bcncommon.SystemLogError, "Scan(&cartNEntyList)", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", err.Error())
 				return rtnMmbInfoForDels, false, "", err.Error()
 			}
 			utility.PrintLog(nil, bcncommon.SystemLogDebug, "Scan(&cartNEntyList)", cartNEntyList)
@@ -1152,12 +1152,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&undBosNftCrd)", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&undBosNftCrd)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&undBosNftCrd)", "failed select underboss's nft card")
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&undBosNftCrd)", "failed select underboss's nft card")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1178,12 +1178,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&bosMmbInfo)", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&bosMmbInfo)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&bosMmbInfo)", "failed select boss wallet")
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&bosMmbInfo)", "failed select boss wallet")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1200,12 +1200,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 					err = testDb.Error
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&undbosMmbWlt)", err.Error())
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&undbosMmbWlt)", err.Error())
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 					if testDb.RowsAffected < 1 {
 						tx.Rollback()
-						utility.PrintLog(nil, bcncommon.SystemLogError, "Find(&undbosMmbWlt)", "failed select underboss wallet")
+						utility.PrintLog(nil, bcncommon.SystemLogDebug, "Find(&undbosMmbWlt)", "failed select underboss wallet")
 						return rtnMmbInfoForDels, false, "", err.Error()
 					}
 
@@ -1220,12 +1220,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						err = testDb.Error
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(nil, bcncommon.SystemLogError, "Updates(&undBosNftCrd)", err.Error())
+							utility.PrintLog(nil, bcncommon.SystemLogDebug, "Updates(&undBosNftCrd)", err.Error())
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 						if testDb.RowsAffected < 1 {
 							tx.Rollback()
-							utility.PrintLog(nil, bcncommon.SystemLogError, "Updates(&undBosNftCrd)", "failed update nft card owner : underboss --> boss")
+							utility.PrintLog(nil, bcncommon.SystemLogDebug, "Updates(&undBosNftCrd)", "failed update nft card owner : underboss --> boss")
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 
@@ -1252,12 +1252,12 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						err = testDb.Error
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(nil, bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+							utility.PrintLog(nil, bcncommon.SystemLogDebug, "Create(&ncti)", err.Error())
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 						if testDb.RowsAffected < 1 {
 							tx.Rollback()
-							utility.PrintLog(nil, bcncommon.SystemLogError, "Create(&ncti)", "failed create nft card transaction information")
+							utility.PrintLog(nil, bcncommon.SystemLogDebug, "Create(&ncti)", "failed create nft card transaction information")
 							return rtnMmbInfoForDels, false, "", err.Error()
 						}
 					}
@@ -1270,7 +1270,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(nil, bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogDebug, "Create(&ncti)", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 
@@ -1281,7 +1281,7 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 				err = testDb.Error
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(nil, bcncommon.SystemLogError, "Create(&ncti)", err.Error())
+					utility.PrintLog(nil, bcncommon.SystemLogDebug, "Create(&ncti)", err.Error())
 					return rtnMmbInfoForDels, false, "", err.Error()
 				}
 
@@ -1924,8 +1924,8 @@ func CleanCart(db *gorm.DB) (bmlmafiamem.MmbCleanReply, bool, string, string) {
 
 func EventPanic(pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.PanicReq) (enc *utility.ErrNCode) {
 	if pRequest.PanicBool {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "!!!   P A N I C   !!!", enc.Err())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "TEST", "!!!   P A N I C   !!! "+pMmbInfo.Nick)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "!!!   P A N I C   !!!", enc.Err())
 	}
 	enc = enc.NewTxSuccess(pMmbInfo, "테스트 PANIC", bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg, nil)
 	return
