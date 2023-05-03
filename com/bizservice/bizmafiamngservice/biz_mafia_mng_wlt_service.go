@@ -507,9 +507,13 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	case "WL00600001":
 		// 전송 요청일
 		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mwti.trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Order("mwti.trms_reqdt DESC")
 	case "WL00600002":
 		// 전송일
 		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mwti.trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltDptwdlListInq.DptwdlDtSrchStrdt, pMmbWltDptwdlListInq.DptwdlDtSrchEnddt)
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Order("mwti.trmsdt DESC")
+	default:
+		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Order("mwti.trms_reqdt DESC")
 	}
 
 	// 외부 출금 횟수 확인
@@ -538,7 +542,6 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 		// 종료 수량만 있는 경우
 		dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trms_coin <= ?", pMmbWltDptwdlListInq.TrscCoinSrchEndQnt)
 	}
-	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Order("mwti.trms_reqdt, mwti.trmsdt DESC")
 
 	// 트랜잭션 ID 확인
 	if strings.Compare(pMmbWltDptwdlListInq.TrsnId, "") != 0 {
