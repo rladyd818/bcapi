@@ -141,6 +141,7 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 var (
 	Logger           zerolog.Logger
 	ZeroLogLvl       zerolog.Level
+	HookLvl          zerolog.Level
 	hook             TeamsHook
 	zeroLvlToLogMode = map[zerolog.Level]string{
 		zerolog.TraceLevel: bcncommon.SystemLogTrace,
@@ -432,6 +433,10 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	// 후킹 기본값 설정
 	hook.SetHookYn(false)
+	if logModeToZeroLog[pLogMode] >= HookLvl {
+		// 후킹 설정
+		hook.SetHookYn(true)
+	}
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
 	switch pLogMode {
@@ -446,8 +451,6 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 	case bcncommon.SystemLogError, bcncommon.SystemLogFatal, bcncommon.SystemLogPanic, bcncommon.SystemLogHookMSTeams:
 		// 로그레벨 fatal, panic 은 프로그램이 완전히 종료되므로 에러로 처리
 		logEvt = Logger.Error()
-		// 후킹 설정
-		hook.SetHookYn(true)
 	default:
 		logEvt = Logger.Debug()
 	}
