@@ -473,7 +473,8 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 		var feeBig *big.Int
 		var gasPrice, gasUsed int64
 		if strings.Compare(job.trsnKindCd, trsnKindCdCoin) == 0 {
-			value := job.coinTknQnt.Shift(18).BigInt()
+			//value := job.coinTknQnt.Shift(18).BigInt() // 실제 전송할 금액으로 계산할 필요 없음. 잔액 부족 에러 발생 가능성
+			value := big.NewInt(1)
 			feeBig, feeDec, gasPrice, gasUsed, err = bachCalcTrsnFee2SendCoin(w, ctx, job.blkchnDvCd, job.bizWltAddr, job.mmbWltAddr, value) // switching "from" and "to" addresses to avoid insufficient balance
 			if err != nil {
 				return err
