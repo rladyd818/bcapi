@@ -531,7 +531,8 @@ func getMmbInfoNSocial_v2(db *gorm.DB, pSocUserID string, pProvider string, pMmb
 // @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return token string, error
 func deleteAndMakeAppSessionToken_v2(pTokenKey string, rClient *utility.RedisClient, err error, pTknType string,
-	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (encToken string, enc *utility.ErrNCode) {
+	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (
+	encToken string, enc *utility.ErrNCode) {
 	// [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// 해당 키가 없더라도 무관할 것으로 생각됨. 있다면 삭제하고 없다고 해도 오류를 클라이언트까지 응답을 반환하지 않아도 됨.
 	err = rClient.DelKey(pTokenKey)
@@ -1220,7 +1221,8 @@ func CncrnSphrSave_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.NickSaveReq
 // @Return bmlmafiamem.NickSaveReply_v2, bool, string, string
-func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReq_v2) (bmlmafiamem.NickSaveReply_v2, bmlmafiamem.MmbInfo, bool, string, string) {
+func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReq_v2) (
+	bmlmafiamem.NickSaveReply_v2, bmlmafiamem.MmbInfo, bool, string, string) {
 
 	var (
 		enc           *utility.ErrNCode
@@ -1385,7 +1387,8 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 // @Description :
 // @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq
 // @Return bmlmafiamem.Pin_NoSaveReply_v2, bool, string, string
-func Pin_NoSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply_v2, bool, string, string) {
+func Pin_NoSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (
+	bmlmafiamem.Pin_NoSaveReply_v2, bool, string, string) {
 
 	var (
 		enc        *utility.ErrNCode
@@ -1517,7 +1520,8 @@ func Pin_NoSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 // @Description :
 // @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq
 // @Return bmlmafiamem.CphoneCertNoReply, bool, string, string
-func CphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq) (bmlmafiamem.CphoneCertNoReply, bool, string, string) {
+func CphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq) (
+	bmlmafiamem.CphoneCertNoReply, bool, string, string) {
 	var (
 		authHashKeyStr string // 생성되는 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
 
@@ -1572,7 +1576,8 @@ func CphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 // @Description :
 // @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq
 // @Return bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string
-func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq) (bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string) {
+func CphoneCertNoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq) (
+	bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string) {
 	var (
 		verifySuc      bool
 		authHashKeyStr string // 생성된 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
@@ -1913,7 +1918,8 @@ func LgnSocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToken
 // @Description : 앱의 웨이크업 또는 앱전환 후 사용시 핀번호를 확인하는 API 임과 동시에 로그인 후 핀번호를 확인하여야만 정상 p토큰을 발급해주는 API 임.
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
+func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (
+	bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
 	var (
 		enc        *utility.ErrNCode
 		err, txErr error
@@ -2042,7 +2048,8 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // @Description : 로그인 상태에서의 호출
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func PinNoChgPinCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgPinCertReq) (bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
+func PinNoChgPinCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgPinCertReq) (
+	bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
 	var (
 		sessTkn    string // 반환할 세션 토큰
 		tokenType  string
@@ -2106,7 +2113,8 @@ func PinNoChgPinCert_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppT
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq
 // @Return bmlmafiamem.PinNoChgSaveReply, bool, string, string
-func PinNoChgSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq) (bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
+func PinNoChgSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq) (
+	bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
 	var (
 		sessTkn    string // 반환할 세션 토큰
 		tokenType  string
@@ -2329,7 +2337,8 @@ func GoglOtimpChgSocCertCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, 
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglPtimpChgPinNoCnfm_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
+func GoglPtimpChgPinNoCnfm_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (
+	bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
 	var (
 		enc        *utility.ErrNCode
 		err        error
@@ -2438,7 +2447,8 @@ func GoglOtimpChgKyInq_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
 // @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
-func GoglOtimpChgCert_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
+func GoglOtimpChgCert_v2(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (
+	bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
 	var (
 		srvrTime time.Time
 		crdValid *gorm.DB
@@ -2804,7 +2814,8 @@ func PinNoLostSave_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
 // @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
-func PinNoLostCphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoLostCphoneCertNoReq) (bmlmafiamem.PinNoLostCphoneCertNoReply, bool, string, string) {
+func PinNoLostCphoneCertNo_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
+	pRequest *bmlmafiamem.PinNoLostCphoneCertNoReq) (bmlmafiamem.PinNoLostCphoneCertNoReply, bool, string, string) {
 	var (
 		err            error
 		authHashKeyStr string
