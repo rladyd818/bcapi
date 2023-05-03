@@ -80,7 +80,6 @@ type MmbNtryCartInfo struct {
 	VistTcnt        int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`                          // 방문횟수
 	NrstVistdt      *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                            // 최근방문일
 	MmbGrdAgCalcYn  string          `json:"member_grade_again_calculation_fg" gorm:"column:mmb_grd_ag_calc_yn"` // 회원등급재계산여부
-	CartBgdModeCd   string          `json:"cartl_backgd_mode_code" gorm:"column:cart_bgd_mode_cd"`              //카르텔배경모드코드
 	Moddt           *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                        // 수정일
 	Modifr          *sql.NullString `json:"modusr" gorm:"column:modifr"`                                        // 수정자
 }
@@ -105,7 +104,6 @@ func (mnci *MmbNtryCartInfo) InitMmbNtryCartInfo() {
 	mnci.NotiNotcYn = ""
 	mnci.NotiNotcYn = ""
 	mnci.ComentNotcYn = ""
-	mnci.CartBgdModeCd = ""
 	mnci.VistTcnt = int64(0)
 	mnci.NrstVistdt = &sql.NullTime{}
 	mnci.Moddt = &sql.NullTime{}
