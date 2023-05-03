@@ -1972,15 +1972,17 @@ func NftCrdListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *
 func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenReqInfo) (bool, string, string) {
 
 	var (
-		cartOpenReqCnt int64
+		cartOpenReqCnt  int64
+		comparCartNm    string
+		comparReqCartNm string
 	)
 
 	// 개설요청 갯수 확인
 	d1 := db.Select(`COUNT(cart_open_req_reg_id)`).Table(`cart_open_req`).Where(`mmb_reg_id = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pMmbInfo.MmbRegId)
 	err := d1.Find(&cartOpenReqCnt).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartOpenReqCnt-->Find")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700036)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartOpenReqCnt-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700036, err.Error())
 		return false, bcnmafiacommon.E000700036, bcnmafiacommon.E000700037Msg
 	}
 
@@ -1988,6 +1990,36 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqCnt-->more than 0")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700045)
 		return false, bcnmafiacommon.E000700045, bcnmafiacommon.E000700045Msg
+	}
+
+	// 현재 운영중인 카르텔명과 겹치는지 확인
+	d2 := db.Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
+	err = d2.Find(&comparCartNm).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700047, err.Error())
+		return false, bcnmafiacommon.E000700047, bcnmafiacommon.E000700037Msg
+	}
+
+	if d2.RowsAffected != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->RowsAffected")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700046)
+		return false, bcnmafiacommon.E000700046, bcnmafiacommon.E000700046Msg
+	}
+
+	// 현재 신청한 카르텔명과 겹치는지 확인
+	d3 := db.Table(`cart_open_req`).Where(`cart_nm = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pRequest.CartNm)
+	err = d3.Find(&comparReqCartNm).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700048, err.Error())
+		return false, bcnmafiacommon.E000700048, bcnmafiacommon.E000700037Msg
+	}
+
+	if d3.RowsAffected != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->RowsAffected")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700049)
+		return false, bcnmafiacommon.E000700049, bcnmafiacommon.E000700046Msg
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -2137,7 +2169,7 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		COUNT(cor.cart_open_req_no)
 		`)
 	d2 = d2.Table(`cart_open_req cor`)
-	d2 = d2.Where(`cor.cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006') AND cor.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+	d2 = d2.Where(`cor.cart_open_req_st_cd IN ('CA02700003', 'CA02700004') AND cor.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
 	err := d2.Find(&cartOpenReqCnt).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
@@ -2145,43 +2177,59 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
 	}
 
-	// 카르텔 개설 요청 확인 목록 조회(요청, 검토, 완료 상태가 있을 시)
+	// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 있을 시)
 	if cartOpenReqCnt > 0 {
 
 		//dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
 		d1 := db.Select(`
 		cor.cart_open_req_no,
+		c.cart_no,
 		cor.cart_nm,
 		cor.cart_open_reqdt,
+		cor.open_req_reply,
 		cc1.com_cd_nm AS cart_open_req_st_cd_nm
 		`)
 		d1 = d1.Table("cart_open_req cor")
 		d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
+		d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
 		d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd NOT IN ('CA02700002', 'CA02700005') LIMIT 1", pMmbInfo.MmbRegId)
-		err = d1.Find(&resp).Error
+		err = d1.Scan(&resp.CartOpenReqList).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
 			return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
 		}
 
-		// 카르텔 개설 요청 확인 목록 조회(요청, 검토, 완료 상태가 없을 시)
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if resp.CartOpenReqList == nil {
+			resp.CartOpenReqList = make([]bmlmafiamem.CartOpenReqList, 0)
+		}
+
+		// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 없을 시)
 	} else if cartOpenReqCnt == 0 {
 
 		d1 := db.Select(`
 		cor.cart_open_req_no,
+		c.cart_no,
 		cor.cart_nm,
 		cor.cart_open_reqdt,
+		cor.open_req_reply,
 		cc1.com_cd_nm AS cart_open_req_st_cd_nm
 		`)
 		d1 = d1.Table("cart_open_req cor")
 		d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
-		d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd = 'CA02700005'", pMmbInfo.MmbRegId).Limit(1)
-		err = d1.Find(&resp).Error
+		d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
+		d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd IN ('CA02700005', 'CA02700006')", pMmbInfo.MmbRegId).Limit(1)
+		err = d1.Scan(&resp.CartOpenReqList).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
 			return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
+		}
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if resp.CartOpenReqList == nil {
+			resp.CartOpenReqList = make([]bmlmafiamem.CartOpenReqList, 0)
 		}
 	}
 
