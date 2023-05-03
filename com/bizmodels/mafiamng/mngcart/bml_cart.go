@@ -378,7 +378,7 @@ type CartOpenReqList struct {
 	ReqSt       string `json:"request_state" gorm:"column:req_st"`              //요청상태
 	CncrnSphrNm string `json:"concern_sphere_name" gorm:"column:cncrn_sphr_nm"` //관심분야명
 	NtryApvYn   string `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`     //가입승인여부
-	Regdt       string `json:"registdate"`                                      //등록일
+	Regdt       string `json:"registdate" gorm:"column:regdt"`                  //등록일
 }
 
 // CartOpenReqListReply - 카르텔개설요청목록회신
@@ -402,6 +402,7 @@ type CartOpenReqDtlsInfoReply struct {
 	ReqStCd      string `json:"request_state_code"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg"`   //가입승인여부
+	CartImg      string `json:"cartl_img"`           //카르텔이미지
 	CartDestn    string `json:"cartl_desctn"`        //카르텔설명
 	OpenReqReply string `json:"open_request_reply"`  //개설요청회신
 }
@@ -414,6 +415,7 @@ type CartOpenReqSaveReqInfo struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }
@@ -426,6 +428,7 @@ type CartOpenReqProcReqInfo struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지                     //카르텔이미지
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"required"`  //개설요청회신
 }
@@ -437,6 +440,7 @@ type CartOpenNewRegReq struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
+	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }

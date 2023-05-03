@@ -42,9 +42,8 @@ type BasicInfo struct {
 	StkNotcYn        string `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                 //스테이킹알림여부
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
-	CartOpenReqNewYn string `json:"cartl_open_request_new_fg"`                               //카르텔개설요청신규여부
-	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg"`                                        //구글OTP등록여부
-	CphoneNo         string `json:"mphone_number"`                                           //휴대폰번호
+	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg" gorm:"gogl_otimp_reg_yn"`               //구글OTP등록여부
+	CphoneNo         string `json:"mphone_number" gorm:"blk_cnt"`                            //휴대폰번호
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
@@ -423,10 +422,17 @@ type CartOpenCnfmListReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// CartOpenCnfmListReply : 카르텔개설확인회신
-type CartOpenCnfmListReply struct {
+// 카르텔개설확인목록회신 : 카르텔개설요청목록
+type CartOpenReqList struct {
 	CartOpenReqNo     string `json:"cartl_open_request_number"`          //카르텔개설요청번호
+	CartNo            string `json:"cartl_number"`                       //카르텔번호
 	CartNm            string `json:"cartl_name"`                         //카르텔명
-	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일OpenReqDay        string `json:"open_request_day"`                   //개설요청일
+	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일
+	OpenReqReply      string `json:"open_request_reply"`                 //개설요청회신
 	CartOpenReqStCdNm string `json:"cartl_open_request_state_code_name"` //카르텔개설요청상태코드명
+}
+
+// CartOpenCnfmListReply : 카르텔개설확인목록회신
+type CartOpenCnfmListReply struct {
+	CartOpenReqList []CartOpenReqList `json:"cartl_open_request_list"` //카르텔개설요청목록
 }
