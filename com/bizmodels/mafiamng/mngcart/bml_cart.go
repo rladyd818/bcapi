@@ -402,7 +402,7 @@ type CartOpenReqDtlsInfoReply struct {
 	ReqStCd      string `json:"request_state_code"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg"`   //가입승인여부
-	CartImg      string `json:"cartl_img"`           //카르텔이미지
+	CartImgUrl   string `json:"cartl_img_url"`       //카르텔이미지url
 	CartDestn    string `json:"cartl_desctn"`        //카르텔설명
 	OpenReqReply string `json:"open_request_reply"`  //개설요청회신
 }
@@ -415,7 +415,7 @@ type CartOpenReqSaveReqInfo struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지
+	CartImgUrl   string `json:"cartl_img_url" binding:"omitempty" `     //카르텔이미지url
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }
@@ -428,7 +428,7 @@ type CartOpenReqProcReqInfo struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지                     //카르텔이미지
+	CartImgUrl   string `json:"cartl_img_url" binding:"omitempty" `     //카르텔이미지url
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"required"`  //개설요청회신
 }
@@ -440,7 +440,7 @@ type CartOpenNewRegReq struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartImg      string `json:"cartl_img" binding:"omitempty" `         //카르텔이미지
+	CartImgUrl   string `json:"cartl_img_url" binding:"omitempty" `     //카르텔이미지url
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }
