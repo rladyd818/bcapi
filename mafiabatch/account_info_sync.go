@@ -527,24 +527,24 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 	}
 }
 
-func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd, coinTknCd string) {
+func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtNo, smctrtCd, coinTknCd string, bCartSmctrt bool, cartRegId string) {
 	klaytnSmctrtMutex.RLock()
 	defer klaytnSmctrtMutex.RUnlock()
 
 	if val, exist := klaytnSmctrtList[*account]; exist {
-		return true, val.smctrtRegId, val.smctrtCd, val.coinTknCd
+		return true, val.smctrtRegId, val.smctrtNo, val.smctrtCd, val.coinTknCd, val.bCartSmctrt, val.cartRegId
 	} else {
-		return false, "", "", ""
+		return false, "", "", "", "", false, ""
 	}
 }
 
-func haveEthSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtCd, coinTknCd string) {
+func haveEthSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtNo, smctrtCd, coinTknCd string, bCartSmctrt bool, cartRegId string) {
 	ethSmctrtMutex.RLock()
 	defer ethSmctrtMutex.RUnlock()
 
 	if val, exist := ethSmctrtList[*account]; exist {
-		return true, val.smctrtRegId, val.smctrtCd, val.coinTknCd
+		return true, val.smctrtRegId, val.smctrtNo, val.smctrtCd, val.coinTknCd, val.bCartSmctrt, val.cartRegId
 	} else {
-		return false, "", "", ""
+		return false, "", "", "", "", false, ""
 	}
 }

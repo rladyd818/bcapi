@@ -179,6 +179,9 @@ block:
 			}
 
 			break block
+
+		default:
+			time.Sleep(time.Millisecond)
 		}
 	}
 
@@ -267,6 +270,9 @@ func (b *Batch) checkStopped() {
 			} else {
 				timer.Reset(200 * time.Millisecond)
 			}
+
+		default:
+			time.Sleep(time.Millisecond)
 		}
 	}
 }
