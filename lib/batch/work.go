@@ -304,6 +304,9 @@ loop:
 			}
 
 			break loop
+
+		default:
+			time.Sleep(time.Millisecond)
 		}
 	}
 
@@ -353,6 +356,9 @@ loop:
 
 			logtf("Work(%p,%s) received stop command while waiting)", w, w.tag)
 			break loop
+
+		default:
+			time.Sleep(time.Millisecond)
 		}
 	}
 
@@ -438,18 +444,21 @@ func (w *Work) checkStopped( /*waitTimeInSec int*/ ) {
 				timer.Reset(200 * time.Millisecond)
 			}
 
-			//case <-waitTimer.C:
-			//	timer.Stop()
-			//
-			//	w.mu.RLock()
-			//	working := w.routineList.Len()
-			//	w.mu.RUnlock()
-			//
-			//	loge("-------------------------------------------------------------------------------------------------")
-			//	logef("[FATAL] %d routine/routines is/are not closed for %s seconds. Check the below list", w, waitTimeInSec)
-			//	loge("-------------------------------------------------------------------------------------------------")
-			//
-			//	return
+		//case <-waitTimer.C:
+		//	timer.Stop()
+		//
+		//	w.mu.RLock()
+		//	working := w.routineList.Len()
+		//	w.mu.RUnlock()
+		//
+		//	loge("-------------------------------------------------------------------------------------------------")
+		//	logef("[FATAL] %d routine/routines is/are not closed for %s seconds. Check the below list", w, waitTimeInSec)
+		//	loge("-------------------------------------------------------------------------------------------------")
+		//
+		//	return
+
+		default:
+			time.Sleep(time.Millisecond)
 		}
 	}
 }
