@@ -1389,15 +1389,27 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 				curImgUrl := uploadOutput.Location
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->curImgUrl", curImgUrl)
 
-				// 유니온카드작업NFT정보 업데이트
+				//// 유니온카드작업NFT정보 업데이트
 				//err = db.Exec(`
-				//					UPDATE cnft.maf_crd_ming_info SET
-				//					iss_cplt_qnt = iss_cplt_qnt + 1
-				//					WHERE maf_crd_ming_reg_id = ?`, mafCrdMingInfo.MafCrdMingRegId).Error
+				//					UPDATE cnft.unin_crd_job_nft_info SET
+				//					chg_af_img_path = ? ,
+				//					img_hash = ? ,
+				//                    rflc_yn = 'Y',
+				//					moddt = NOW()
+				//					WHERE nft_crd_reg_id = ?`, curImgUrl, cartNftImgHash, itemCrdTgtImg.NftCrdRegId).Error
 				//if err != nil {
 				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				//}
-
+				//
+				//// 유니온카드이미지작업상태정보 업데이트
+				//err = db.Exec(`
+				//					UPDATE cnft.unin_crd_img_job_stat SET
+				//					job_cur_qnt = job_cur_qnt + 1,
+				//					moddt = NOW()
+				//					WHERE nft_crd_grd_cd = ?`, uninCrdImgJobStat.).Error
+				//if err != nil {
+				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//}
 			}
 
 		}
