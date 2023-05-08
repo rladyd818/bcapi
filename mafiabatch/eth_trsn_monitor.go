@@ -309,7 +309,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 			} else {
 				if len(tx.Data()) > 0 { // smart contract
 					if need2Parse {
-						if known, _, smctrtCd, coinTknCd := haveEthSmctrt((*blkchnAddr)(to)); known {
+						if known, _, _, smctrtCd, coinTknCd, _, _ := haveEthSmctrt((*blkchnAddr)(to)); known {
 							parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from))
 							if parsed == parsingSuc {
 								rslt.method = method

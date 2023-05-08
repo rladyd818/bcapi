@@ -52,6 +52,7 @@ type jobItem struct {
 	mmbWltAddr string
 	bizWltAddr string
 	smctrtAddr string
+	smctrtNo   string
 	smctrtCd   string
 	coinTknCd  string // wallet's coinTknCd when trsnKindCd is trsnKindCdNft
 	trsnKindCd string
@@ -83,6 +84,7 @@ type jobItemCtx struct {
 	MmbWltAddr string          `json:"mmb_wlt_addr"`
 	BizWltAddr string          `json:"biz_wlt_addr"`
 	SmctrtAddr string          `json:"smctrt_addr"`
+	SmctrtNo   string          `json:"smctrt_no"`
 	SmctrtCd   string          `json:"smctrt_cd"`
 	CoinTknCd  string          `json:"coin_tkn_cd"`
 	TrsnKindCd string          `json:"trsn_kind_cd"`
@@ -134,6 +136,7 @@ func setWork4KlaytnJobLauncher(b *batch.Batch, workName, bachExecCd string, work
 						mmbWltAddr: jobCtx.MmbWltAddr,
 						bizWltAddr: jobCtx.BizWltAddr,
 						smctrtAddr: jobCtx.SmctrtAddr,
+						smctrtNo:   jobCtx.SmctrtNo,
 						smctrtCd:   jobCtx.SmctrtCd,
 						coinTknCd:  jobCtx.CoinTknCd,
 						trsnKindCd: jobCtx.TrsnKindCd,
@@ -247,6 +250,7 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 								mmbWltAddr: jobCtx.MmbWltAddr,
 								bizWltAddr: jobCtx.BizWltAddr,
 								smctrtAddr: jobCtx.SmctrtAddr,
+								smctrtNo:   jobCtx.SmctrtNo,
 								smctrtCd:   jobCtx.SmctrtCd,
 								coinTknCd:  jobCtx.CoinTknCd,
 								trsnKindCd: jobCtx.TrsnKindCd,
@@ -427,7 +431,7 @@ func bachGathTrsnJobInit(w *batch.Work, ctx context.Context, job *jobItem) error
 
 		return nil
 	} else if strings.Compare(job.trsnKindCd, trsnKindCdNft) == 0 {
-		isApproved, err := bachIsApproved(w, ctx, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd)
+		isApproved, err := bachIsApproved(w, ctx, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtNo, job.smctrtCd)
 		if err != nil {
 			return err
 		}
@@ -606,7 +610,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 
 	if job.state == jobStateRun {
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobApprove", "bachSendApproveReq in , mmbWltAddr:", job.mmbWltAddr)
-		procTrsnId, srvrTime, err := bachSendApproveReq(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, job.coinTknCd, job.gasPrice, job.gasUsed)
+		procTrsnId, srvrTime, err := bachSendApproveReq(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtNo, job.smctrtCd, job.coinTknCd, job.gasPrice, job.gasUsed)
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobApprove", "bachSendApproveReq out, mmbWltAddr:", job.mmbWltAddr)
 		if err != nil {
 			return nil
@@ -765,7 +769,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 			trmsDvCd2Send = trmsDvCdCoin
 		} else { // trsnKindCdERC20
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobCoinTknTransfer", "bachTransferFrom in , mmbWltAddr:", job.mmbWltAddr)
-			procTrsnId, procStrdt, err = bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, value, job.nftTknId)
+			procTrsnId, procStrdt, err = bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtNo, job.smctrtCd, value, job.nftTknId)
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobCoinTknTransfer", "bachTransferFrom out, mmbWltAddr:", job.mmbWltAddr)
 			if err != nil {
 				return err
@@ -910,7 +914,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 	db := w.MustGet("db").(*gorm.DB)
 
 	if job.state == jobStateRun {
-		procTrsnId, strdt, errTrsn := bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtCd, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId)
+		procTrsnId, strdt, errTrsn := bachTransferFrom(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, job.smctrtAddr, job.smctrtNo, job.smctrtCd, big.NewInt(job.coinTknQnt.IntPart()), job.nftTknId)
 		if errTrsn != nil {
 			return errTrsn
 		}
@@ -1221,6 +1225,7 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 		MmbWltAddr: job.mmbWltAddr,
 		BizWltAddr: job.bizWltAddr,
 		SmctrtAddr: job.smctrtAddr,
+		SmctrtNo:   job.smctrtNo,
 		SmctrtCd:   job.smctrtCd,
 		CoinTknCd:  job.coinTknCd,
 		TrsnKindCd: job.trsnKindCd,
