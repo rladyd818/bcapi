@@ -26,7 +26,6 @@ type MyCncrnSphrList struct {
 type MpagMainInfoReply struct {
 	MyNormalInfo
 	MyCncrnSphrList []MyCncrnSphrList `json:"concern_sphere_list"` //관심분야목록
-	// []ui설정
 }
 
 // MpagMmbInfoReq : 마이페이지 회원 정보 요청
@@ -54,10 +53,17 @@ type CncrnSphrList struct {
 	CncrnSphrImgUrl string `json:"concern_sphere_img_url" gorm:"column:img_url"`    //관심분야이미지url
 }
 
+// 마이페이지회원정보회신 - UI설정목록
+type UiSettpList struct {
+	UiDvCd    string `json:"ui_div_code"`    //UI구분코드
+	UiSettpCd string `json:"ui_settup_code"` //UI설정코드
+}
+
 // MpagMmbInfoReply: 마이페이지회원정보회신
 type MpagMmbInfoReply struct {
 	BasicInfo
 	CncrnSphrList []CncrnSphrList `json:"concern_sphere_list"` //관심분야목록
+	UiSettpList   []UiSettpList   `json:"ui_settup_list"`      //UI설정목록
 }
 
 // NftCrdListReq : NFT카드목록요청
@@ -436,4 +442,11 @@ type CartOpenReqList struct {
 // CartOpenCnfmListReply : 카르텔개설확인목록회신
 type CartOpenCnfmListReply struct {
 	CartOpenReqList []CartOpenReqList `json:"cartl_open_request_list"` //카르텔개설요청목록
+}
+
+// UIColrSettpReqInfo : UI색상설정요청정보
+type UIColrSettpReqInfo struct {
+	MmbNo     string `json:"member_number" binding:"required"`  //회원번호
+	UiDvCd    string `json:"ui_div_code" binding:"required"`    //UI구분코드
+	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
 }

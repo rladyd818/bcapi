@@ -2235,3 +2235,52 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 	return true, "", "", resp
 }
+
+// UIColrSettp : UI색상 설정/변경
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.UIColrSettpReqInfo) (bool, string, string) {
+
+	var (
+		mmbStCd string //회원상태코드
+	)
+	// 회원상태코드조회
+	d1 := db.Select("mi.mmb_st_cd").Table("mmb_info mi").Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	if err := d1.Find(&mmbStCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700050Msg)
+		return false, bcnmafiacommon.E000700050Msg, bcnmafiacommon.E000700051Msg
+	}
+
+	// 회원가입완료가 아니면 변경불가
+	if mmbStCd != "MB00500005" {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd--> ", mmbStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700052)
+		return false, bcnmafiacommon.E000700052, bcnmafiacommon.E000700052Msg
+	}
+
+	// UI구분코드가 카르텔메인UI일때만 수정가능
+	if pRequest.UiDvCd == "CA03000001" {
+
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d2 := db.Table("mmb_ui_settp").Where("mmb_reg_id = ? AND ui_dv_cd = ?", pMmbInfo.MmbRegId, pRequest.UiDvCd)
+		err := d2.Updates(map[string]interface{}{
+			"ui_settp_cd": pRequest.UiSettpCd,
+			"moddt":       srvrTime,
+			"modifr":      pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700051, err.Error())
+			return false, bcnmafiacommon.E000700051, bcnmafiacommon.E000700051Msg
+		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ", pRequest.UiDvCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, bcnmafiacommon.E000700051Msg
+	}
+
+	return true, "", ""
+}
