@@ -104,13 +104,10 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		escStr = ""
 	}
 
-	subQ = db.Model(&mmbInfo)
-	if len(pRequest.Nick) > 0 {
-		subQ = subQ.Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr)
-	}
-	if len(pRequest.Eml) > 0 {
-		subQ = subQ.Where(`eml like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Eml, escStr), escStr)
-	}
+	subQ = db.Model(&mmbInfo).
+		Where(`if(? = '' or ? is null, 1=1, nick like ? escape ?)`, pRequest.Nick, pRequest.Nick, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr).
+		Where(`if(? = '' or ? is null, 1=1, eml like ? escape ?)`, pRequest.Eml, pRequest.Eml, utility.GetLikeSearchSrchw(pRequest.Eml, escStr), escStr).
+		Where(`if(? = '' or ? is null, 1=1, cphone_no like ? escape ?)`, pRequest.CphoneNo, pRequest.CphoneNo, utility.GetLikeSearchSrchw(pRequest.CphoneNo, escStr), escStr)
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
 		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
@@ -238,13 +235,10 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		escStr = ""
 	}
 
-	subQ = db.Model(&mmbInfo)
-	if len(pRequest.Nick) > 0 {
-		subQ = subQ.Where(`nick like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr)
-	}
-	if len(pRequest.Eml) > 0 {
-		subQ = subQ.Where(`eml like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Eml, escStr), escStr)
-	}
+	subQ = db.Model(&mmbInfo).
+		Where(`if(? = '' or ? is null, 1=1, nick like ? escape ?)`, pRequest.Nick, pRequest.Nick, utility.GetLikeSearchSrchw(pRequest.Nick, escStr), escStr).
+		Where(`if(? = '' or ? is null, 1=1, eml like ? escape ?)`, pRequest.Eml, pRequest.Eml, utility.GetLikeSearchSrchw(pRequest.Eml, escStr), escStr).
+		Where(`if(? = '' or ? is null, 1=1, cphone_no like ? escape ?)`, pRequest.CphoneNo, pRequest.CphoneNo, utility.GetLikeSearchSrchw(pRequest.CphoneNo, escStr), escStr)
 	// 시작일
 	if len(pRequest.MmbNtryStrdt) > 0 {
 		// 시작일만 있고 종료일이 없는 경우 종료일을 오늘날짜로 설정
