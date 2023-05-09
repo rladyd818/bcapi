@@ -196,6 +196,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/cartlopenrequestccl", CartOpenReqCan)                             // MEM-25-002 카르텔 개설 요청 취소
 		rgAppApiMem.POST("/cartlopenrequestchange", CartOpenReqChg)                          // MEM-25-003 카르텔 개설 요청 수정
 		rgAppApiMem.POST("/cartlopenrequestconfirmationlistinquiry", CartOpenReqCnfmListInq) // MEM-25-004 카르텔 개설 요청 확인 목록 조회
+
+		// UI 변경
+		//rgAppApiMem.POST("/cartlopenr", CartOpen) // MEM-26-001 UI 색상 설정/변경 요청
 	}
 
 	// 지갑

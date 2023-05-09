@@ -320,7 +320,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 				} else {
 					if len(tx.Input) > 0 { // smart contract
 						if need2Parse {
-							if known, _, smctrtCd, coinTknCd := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
+							if known, _, _, smctrtCd, coinTknCd, _, _ := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
 								parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&receipt.From))
 								if parsed == parsingSuc {
 									rslt.method = method

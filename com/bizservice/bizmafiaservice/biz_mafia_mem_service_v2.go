@@ -951,7 +951,6 @@ func SocCert_v2(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInf
 	mmbProfImg.InitMmbProfImg()
 	mmbProfImg.ImgResolCd = bcnmafiacart.ImgSize1
 	mmbProfImg.MmbRegId = mmbInfo.MmbRegId
-	//mmbProfImg.FileLogicPath = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAkqSURBVHgB7d2JjttGFoZRteM48Qrv7/983vfd7smvQU1mMqIkUlz6UucAQoI4bsOEPlWxWKQu3r9/f7kBSrq2AcoSMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYCjs+obJfP36dfv6/v375ufPn9vXOfjtt9+2r99//33zxx9/bF9M4+L9+/eXG0bz69evzcePH7evy0uHNhLzzZs3N7du3dr+O+MR8IgS7V/HU7gdEu/t27e3L8Yh4BFk1H39+vXm27dvGw77888/N/fu3TMaj8Ai1olyXvvixQvx9vDly5fNy5cvz2ZNYEoCPkHegN6Iw7Rjl9kLw1mFPsG7d+8OxntxcbFdjc20MVPGa9fW/ZmZIHNMMiPJSLtP/r+cejx69GjDMAIeKAtW+96gCffOnTvblde1R7tLFqoS6OfPn7cLe10Seo6lha1hTKEHyBszb7ouGWmfPHmyDfgc421yHHIMnj59unfB6sOHD6bSAwl4gE+fPnVOnfNGzZTQCuvfDh2Tdu2c/gQ8QKaFXcS7W4s4pxa75EOR/gTcU7ZGdo2+d+/eFe8ebSPHLhmFXYrrzyJWTwm4S7YLrlHiavu5m8Q4ZI9zAu7aZppFwRs3bmw4noB7yht5l3aZaE3yYZUFpq6RMdPh/L37zDyyqJfLart+ZtexpZuAe+qaPq9p5Dh2a2hG0awH5JWR9dhV90S/62fbENOfc+Ce9q0+r8HQraGZFuf3HRNh17EScH8CHskarveeujW07aw6dE23ayWa/gTMf7x58+bkUTDnsTlvZh4CZivXYQ9NmzNyHnOqkOm0S0LzsIjF1qGtoffv3/+fhbq2x7lrxM4HgktC0zMCs43wx48fO38t8T5+/Pj/Ysw17327znIJyv7m6QmYvddfE2nXAl0bmXdptxUyLQHTGXA2XBw6571+/XrnqrKNGdMTMJ0j5TGXezI6n/Mtk0tz5OkcZY99uqZz3eUImM6A/3kDwy5ZrOoKPdNrpiVgtue6XbK5o0tG3rdv33b+uoCnJ2C2AXfFlg0Z2R75z5E4I++rV686R+jcsODceHo+ItnKnURdo23u080roWdh65jvefKQunn4iFxQpqBdGyjmlo0Zh6a8OSfOiHwo3vwsu7DmYQReyH9/j1IWkfJVI5l2Lunhw4eb58+fn/TdTvm75AZ/5mEEXkDCzUPhWyjtNrx9D8ubw6EHzx37+z0XbD4Cnlni7brdLuegS0ec89w807pvhJkyi3d+ptAz2hdv0xaSlnxAXiLMw9gP3XEUCTdTZue8yxDwTI6Jt7kKEbc/P6+2eNVuUEjgWfBKtEbcZQl4Bn3iba5KxJFp9b7NHizHOfDEhsTbXIVzYq42AU/omHgPXToSMfsIeCLHxJub4R88eHDwuqmI6SLgCRwbbzu/zTZGETOEgEfWN95GxAwh4BENjbcRMX25jDSSxHvoWcj74m0Scft5Xa7SJSaWZQQeyRjxNkZijmUEnkGfeJurOBLnDqq8shsrGzuygm4n1rKMwBMbEm9zlUbidgdV2xed7ZX5NkKPjl2WgCd0SrzNVYi4a3Eue6PzWB0RL0fAExkj3mbJiA+trIt4WQKewJjxNktEfOw+bhEvR8AjmyLeZs6I+96EIeJlCHhEU8bbzBHx0DuoRDw/AY8kD6Wb63LOlBEfE+++e4NFPC8Bj2TuG96niPiYePNn5vuC931YiXg+Ai5szIiPjbdtMDl0uiDieQi4uDEi7htvI+LlCXgFTol4aLyNiJcl4JUYEvGp8TYiXo6bGVakzw0Q+U6mMeJtEnF0TdVbxPn6FsYj4JXpE/E+feJtjo2478+lmyn0Ch0znd5nSLzNMdPp3NXEOAS8UkMjPiXeZo4dafybgFesb8RjxNuIeB4CXrljI84D5sc+NxXx9AR8Bo6J+MuXL5PcTyziaQn4TCz5UAART0fAZ0TE6yPgMyPidRHwGRLxegj4TC0ZsYDHI+Az5hsg6hPwmRNxbQJGxIUJeCTZpF/ZnBFfXl5uGIeAe+r6Mq/2nUGVzRVx17HyRWn9CbinrjdZtiKuwRwRf/36ded/F3B/Au6p6/GxecJF9Wl0M2XEGX27Ap770bxrIOCectfOLok33527FlNF/OnTp85f6zq2dBNwTzdu3NhcXFzs/LW8OddwLtyMHXGOTddzuDJ9zrGlHwEPcPv27Z3/PaPwy5cvRbxDjkmOTZdbt25t6E/AAyTgrlG4vVFF/Lc8TnbfMcnoa3vlMAIe4Nq1a3vf0HmjPnv2bPtkyLWEPCTizEhyDA59oOXnWoEe5uKvA+yq+kB5Y3779u3g/5fFmZzf5U3aNXJXkXPYQ3/nzFAy6uZ1aNNGRt72OFr6E/AJMsK8ePFiVdPlOeUDLd90mBkNwzhyJ8gb79GjR6Z/A+Sab46deE/j6J0o8eaN6Brm8bLinK9Y8cF3OlPoEWUjR16m1Lvl/D8LVl2X4ehPwCNLvFmJXdumjlMk3KxiZ+Q1ZR6XgCeU1drc5JDV2MR8DkEn1kSac9ysvLd/Mg3fTjihvHG9eZmS+QwUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQmIChMAFDYQKGwgQMhQkYChMwFCZgKEzAUJiAoTABQ2EChsIEDIUJGAoTMBQmYChMwFCYgKEwAUNhAobCBAyFCRgKEzAUJmAoTMBQ2L8Ai8jTwCTrcKAAAAAASUVORK5CYII="
 	mmbProfImg.Regdt = srvrTime
 	mmbProfImg.Regr = mmbInfo.MmbRegId
 
@@ -1241,6 +1240,7 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 		mmbInfo        dbmlmafiamem.MmbInfo
 		mmbInfoForNick dbmlmafiamem.MmbInfo
 		msgi           dbmlmafiamem.MmbSocGearInfo
+		mmbUiSettps    []dbmlmafiamem.MmbUiSettp
 
 		rClient utility.RedisClient
 	)
@@ -1358,6 +1358,49 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	}
 	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400031, bcnmafiacommon.E000400031Caus, bcnmafiacommon.E000400031Msg, nil)
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// UI 설정구분코드들의 기본값 목록 조회
+	crdValid = tx.Select(`? 				MmbRegId
+							, ccidv.com_cd 		UiDvCd
+							, ccivalue.com_cd 	UiSettpCd
+							, now() 			Regdt
+							, ?					Regr`,
+		// 회원등록아이디
+		mmbInfo.MmbRegId,
+		// 등록자
+		mmbInfo.MmbRegId,
+	).
+		// 설정 구분 코드 : 회원 UI 설정구분코드그룹
+		Table(`(select * from com_cd_info where com_cd_grp_id = ?) ccidv`, bcnmafiamem.MmbUiSettpCdGrpId).
+		// 설정값 조회 : 설정 기본값
+		Joins(`inner join (select * from com_cd_info where refn_value_1 = ?) ccivalue
+							on ccivalue.prts_com_cd = ccidv.com_cd`, bcnmafiacommon.DefaultValue)
+	crdValid = crdValid.Find(&mmbUiSettps)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbUiSettps)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400073, bcnmafiacommon.E000400073Caus, bcnmafiacommon.E000400073Msg, err)
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400074, bcnmafiacommon.E000400074Caus, bcnmafiacommon.E000400074Msg, nil)
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// UI 다크모드 설정정보 기본값 저장
+	crdValid = tx.Create(&mmbUiSettps)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbUiSettps)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400075, bcnmafiacommon.E000400075Caus, bcnmafiacommon.E000400075Msg, err)
+		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400076, bcnmafiacommon.E000400076Caus, bcnmafiacommon.E000400076Msg, nil)
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -1931,7 +1974,8 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		tx       *gorm.DB
 		crdValid *gorm.DB
 
-		reply bmlmafiamem.LgnPin_NoCnfmReply
+		reply       bmlmafiamem.LgnPin_NoCnfmReply
+		uiSettpInfo []bmlmafiamem.UiSettpInfoForLgnPin_NoCnfmReq
 
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
@@ -1963,6 +2007,18 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		enc = enc.NewTxSuccess(pMmbInfo, "LgnPin_NoCnfm --> MakeHashForSignup", bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	// UI 설정 조회 - 해당회원의 여러 설정정보를 모두 조회하여 배열로 반환
+	crdValid = db.Select(`ui_dv_cd UiDvCd
+							, ui_settp_cd UiSettpCd`).
+		Table(`(select * from mmb_ui_settp where mmb_reg_id = ?) mus`, mmbInfo.MmbRegId).
+		Find(&uiSettpInfo)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "LgnPin_NoCnfm --> Find(&uiSettpInfo)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -2035,11 +2091,11 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	reply = bmlmafiamem.LgnPin_NoCnfmReply{
-		GoglOtimpRegYn: mmbInfo.GoglOtimpRegYn,
-		SessTkn:        sessTkn,
-		MmbNo:          mmbInfo.MmbNo,
-	}
+	reply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
+	reply.SessTkn = sessTkn
+	reply.MmbNo = mmbInfo.MmbNo
+	reply.UiSettpInfo = uiSettpInfo
+
 	return reply, true, "", ""
 }
 

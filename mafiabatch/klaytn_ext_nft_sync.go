@@ -266,7 +266,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		//to = common.HexToAddress("0a6f659E766306AaEC732b7373DC9a1cd8611fAf")
 
 		if known, _ = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
-			if known, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
+			if known, _, _, _, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
 				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
 					case klaytnERC721TransferHash:

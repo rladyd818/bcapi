@@ -197,13 +197,20 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 	}
 }
 
-func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, operatorAddr, smctrtAddr, smctrtCd string) (bool, error) {
+func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, operatorAddr, smctrtAddr, smctrtNo, smctrtCd string) (bool, error) {
+	var smctrtTp string
+	if strings.Compare(smctrtNo, "") == 0 {
+		smctrtTp = smctrtCd
+	} else {
+		smctrtTp = smctrtNo
+	}
+
 	owner := klaytncommon.HexToAddress(ownerAddr)
 	operator := klaytncommon.HexToAddress(operatorAddr)
 	smctrt := klaytncommon.HexToAddress(smctrtAddr)
 
 	abiMap := klaytnsdkservice.GetAbiMap()
-	input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCd], "isApprovedForAll", owner, operator)
+	input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtTp], "isApprovedForAll", owner, operator)
 	if strings.Compare(errMsg, "") != 0 {
 		return false, errors.New(errMsg)
 	}
@@ -430,7 +437,14 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 	}
 }
 
-func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtCd, coinTknCd string, gasPrice, gasLimit int64) (trsnId string, strdt time.Time, err error) {
+func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtNo, smctrtCd, coinTknCd string, gasPrice, gasLimit int64) (trsnId string, strdt time.Time, err error) {
+	var smctrtTp string
+	if strings.Compare(smctrtNo, "") == 0 {
+		smctrtTp = smctrtCd
+	} else {
+		smctrtTp = smctrtNo
+	}
+
 	db := w.MustGet("db").(*gorm.DB)
 
 	var wltInfo struct {
@@ -460,7 +474,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 			Account:      mmbWltAddr,
 			To:           smctrtAddr,
 			Path:         filepath.Join(blkchnDvCd, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
-			ContractType: smctrtCd,
+			ContractType: smctrtTp,
 			Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
 			Password:     password,
 			//RegID:,
@@ -479,11 +493,11 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 
 		var input []byte
 		abiMap := klaytnsdkservice.GetAbiMap()
-		if strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 {
+		if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "wltInfo.SmctrtCd" when reap smctrt abi is uploaded
 			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", klaytncommon.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCd], "setApprovalForAll", klaytncommon.HexToAddress(bizWltAddr), true)
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "setApprovalForAll", klaytncommon.HexToAddress(bizWltAddr), true)
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
@@ -501,7 +515,14 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 	}
 }
 
-func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, strdt time.Time, err error) {
+func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtAddr, smctrtNo, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, strdt time.Time, err error) {
+	var smctrtTp string
+	if strings.Compare(smctrtNo, "") == 0 {
+		smctrtTp = smctrtCd
+	} else {
+		smctrtTp = smctrtNo
+	}
+
 	db := w.MustGet("db").(*gorm.DB)
 
 	var bizWlt struct {
@@ -528,7 +549,7 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 			Account:      bizWltAddr,
 			To:           smctrtAddr,
 			Path:         filepath.Join(blkchnDvCd, "0x"+bizWltAddr, "0x"+bizWltAddr+".json"),
-			ContractType: smctrtCd,
+			ContractType: smctrtTp,
 			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
 			Password:     password,
 		}
@@ -546,11 +567,11 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 
 		var input []byte
 		abiMap := klaytnsdkservice.GetAbiMap()
-		if strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 {
+		if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "bizWlt.SmctrtCd" when reap smctrt abi is uploaded
 			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "transferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), coinTknQnt)
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCd], "safeTransferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "safeTransferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
@@ -614,7 +635,8 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 		// arg1: from address - 32bytes [4:36]
 		// arg2: to address - 32bytes [36:68]
 		// arg3: amount(when erc20/kip7)/id(when erc721) - 32bytes [68:100]
-		// erc20, erc721, kip7
+		// erc20, kip7
+		// erc721
 
 		if len(input) != 100 { // 4 + 32 + 32 + 32
 			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc20/erc721/kip7:transferFrom' function")
@@ -626,10 +648,11 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 
 		parsedFrom.SetBytes(input[4:36])
 		parsedTo.SetBytes(input[36:68])
-		if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 || strings.Compare(smctrtCd, smctrtCdReapERC20) == 0 { // erc20, kip7
+		switch smctrtCd {
+		case smctrtCdReapERC20, smctrtCdMafiKIP7, cartSmctrtCdERC20, cartSmctrtCdKIP7:
 			parsedAmount = new(big.Int).SetBytes(input[68:100])
 			trsnKindCd = trsnKindCdERC20
-		} else { // erc721
+		default: // erc721
 			parsedId = new(big.Int).SetBytes(input[68:100])
 			parsedAmount = big.NewInt(1)
 			trsnKindCd = trsnKindCdNft
@@ -664,7 +687,8 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 		// arg2: to address - 32bytes [36:68]
 		// arg3: amount(when kip7)/id(when erc721) - 32bytes [68:100]
 		// arg4: data - # bytes [100:] - optional
-		// erc721, kip7
+		// kip7
+		// erc721
 
 		if len(input) < 100 { // 4 + 32 + 32 + 32 + #
 			return parsingFail, 0, parsedFrom, parsedTo, parsedId, parsedAmount, trsnKindCd, errors.New("wrong input data to parse 'erc721/kip7:safeTransferFrom' function")
@@ -676,10 +700,11 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 
 		parsedFrom.SetBytes(input[4:36])
 		parsedTo.SetBytes(input[36:68])
-		if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 { // kip7
+		switch smctrtCd {
+		case smctrtCdMafiKIP7, cartSmctrtCdKIP7:
 			parsedAmount = new(big.Int).SetBytes(input[68:100])
 			trsnKindCd = trsnKindCdERC20 // kip7
-		} else { // erc721
+		default: // erc721
 			parsedId = new(big.Int).SetBytes(input[68:100])
 			parsedAmount = big.NewInt(1)
 			trsnKindCd = trsnKindCdNft
