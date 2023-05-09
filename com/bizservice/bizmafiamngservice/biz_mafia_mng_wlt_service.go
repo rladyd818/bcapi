@@ -184,6 +184,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		cc3.com_cd_nm as coin_tkn_nm,
 		mw.wlt_nm,
 		mw.wlt_st_cd,
+		mw.wlt_addr,
 		mw.hold_coin_qnt as hold_coin_tkn_qnt,
 		mw.extn_wdrw_tcnt,
 		mw.extn_wdrw_proc_st_cd,
@@ -193,7 +194,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt mw")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT * FROM mmb_info WHERE mmb_no = ?) as mi ON mi.mmb_reg_id = mw.mmb_reg_id", pMmbWltDtlsInfoInq.MmbNo)
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd")
-	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc2 ON cc1.com_cd = mw.blkchn_dv_cd")
+	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw.blkchn_dv_cd")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw.coin_tkn_cd")
 	dbMmbWltInfo = dbMmbWltInfo.Where("mw.wlt_addr = ? AND mw.coin_tkn_cd = ? AND mw.blkchn_dv_cd = ?", pMmbWltDtlsInfoInq.WltAddr, pMmbWltDtlsInfoInq.CoinTknCd, pMmbWltDtlsInfoInq.BlkchnDvCd)
 	row := dbMmbWltInfo.Row()
