@@ -1975,7 +1975,7 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		crdValid *gorm.DB
 
 		reply       bmlmafiamem.LgnPin_NoCnfmReply
-		uiSettpInfo []bmlmafiamem.UiSettpInfoForLgnPin_NoCnfmReq
+		uiSettpList []bmlmafiamem.UiSettpListForLgnPin_NoCnfmReq
 
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
@@ -2012,10 +2012,10 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	crdValid = db.Select(`ui_dv_cd UiDvCd
 							, ui_settp_cd UiSettpCd`).
 		Table(`(select * from mmb_ui_settp where mmb_reg_id = ?) mus`, mmbInfo.MmbRegId).
-		Find(&uiSettpInfo)
+		Find(&uiSettpList)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "LgnPin_NoCnfm --> Find(&uiSettpInfo)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
+		enc = enc.NewTxSuccess(pMmbInfo, "LgnPin_NoCnfm --> Find(&uiSettpList)", bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
@@ -2094,7 +2094,7 @@ func LgnPin_NoCnfm_v2(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	reply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
 	reply.SessTkn = sessTkn
 	reply.MmbNo = mmbInfo.MmbNo
-	reply.UiSettpInfo = uiSettpInfo
+	reply.UiSettpList = uiSettpList
 
 	return reply, true, "", ""
 }
