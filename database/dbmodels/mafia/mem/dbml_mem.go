@@ -166,7 +166,7 @@ func (msa *MmbStplAgrm) InitMmbStplAgrm() {
 	msa.DagrmDtm = sql.NullTime{}
 }
 
-// MmbStplAgrm 회원	UI	설정
+// MmbUiSettp 회원	UI	설정
 type MmbUiSettp struct {
 	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
 	UiDvCd    string    `json:"ui_div_code" gorm:"primary_key; column:ui_dv_cd"`     //UI구분코드

@@ -26,6 +26,7 @@ type MyCncrnSphrList struct {
 type MpagMainInfoReply struct {
 	MyNormalInfo
 	MyCncrnSphrList []MyCncrnSphrList `json:"concern_sphere_list"` //관심분야목록
+	// []ui설정
 }
 
 // MpagMmbInfoReq : 마이페이지 회원 정보 요청
@@ -33,7 +34,7 @@ type MpagMmbInfoReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 }
 
-// 마이페이지메인정보회신 - 기본정보
+// 마이페이지회원정보회신 - 기본정보
 type BasicInfo struct {
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`    //프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                             //닉네임
