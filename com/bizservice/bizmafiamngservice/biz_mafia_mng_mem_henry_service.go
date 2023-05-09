@@ -84,7 +84,8 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 
 		mmbInfo dbmlmafiamem.MmbInfo
 
-		stCds []string
+		stCds   []string
+		wltAddr string
 
 		srvrTime time.Time
 
@@ -142,7 +143,17 @@ func MmbMgntListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		Joins(`inner join com_cd_info ccist
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
-                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`) //.
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`)
+	// 지갑주소 검색
+	wltAddr = pRequest.WltAddr
+	if len(wltAddr) > 0 {
+		// 검색하려는 지갑주소가 0x 로 시작하면 0x 를 제거하여 검색 - DB에는 제거된 상태로 저장되기 때문
+		if strings.Compare(wltAddr[:2], bcnmafiamngmem.TrnsIdPrefix) == 0 {
+			wltAddr = wltAddr[2:]
+		}
+		crdValid = crdValid.Joins(`inner join (select distinct wlt_addr, mmb_reg_id from mmb_wlt where wlt_addr like ? escape ?) mw
+													on mw.mmb_reg_id = mmb_info.mmb_reg_id`, utility.GetLikeSearchSrchw(wltAddr, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr)
+	}
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
@@ -208,7 +219,8 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		index        int
 		v            reflect.Value
 
-		stCds []string
+		stCds   []string
+		wltAddr string
 
 		srvrTime time.Time
 
@@ -265,7 +277,17 @@ func MmbMgntListExlDnld(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		Joins(`inner join com_cd_info ccist
                     on ccist.com_cd = mmb_info.mmb_st_cd`).
 		Joins(`inner join com_cd_info ccigrd
-                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`) //.
+                    on ccigrd.com_cd = mmb_info.mmb_grd_cd`)
+	// 지갑주소 검색
+	wltAddr = pRequest.WltAddr
+	if len(wltAddr) > 0 {
+		// 검색하려는 지갑주소가 0x 로 시작하면 0x 를 제거하여 검색 - DB에는 제거된 상태로 저장되기 때문
+		if strings.Compare(wltAddr[:2], bcnmafiamngmem.TrnsIdPrefix) == 0 {
+			wltAddr = wltAddr[2:]
+		}
+		crdValid = crdValid.Joins(`inner join (select distinct wlt_addr, mmb_reg_id from mmb_wlt where wlt_addr like ? escape ?) mw
+													on mw.mmb_reg_id = mmb_info.mmb_reg_id`, utility.GetLikeSearchSrchw(wltAddr, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr)
+	}
 	// 회원 상태값이 없는 경우 모든 상태의 회원 조회
 	if len(pRequest.MmbStCd) > 0 {
 		// 회원상태코드 목록을 공통코드에서 모두 조회
