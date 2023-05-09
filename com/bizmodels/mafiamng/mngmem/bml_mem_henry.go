@@ -15,6 +15,7 @@ type MmbMgntListInqReq struct {
 	MmbNtryEnddt  string `json:"member_entry_enddate" binding:"omitempty"`        //회원가입종료일
 	Eml           string `json:"email" binding:"omitempty"`                       //이메일
 	CphoneNo      string `json:"mphone_number" binding:"omitempty"`               //휴대폰번호
+	WltAddr       string `json:"wallet_address" binding:"omitempty"`              //지갑주소
 	PageNo        int64  `json:"page_number" binding:"required"`                  //페이지번호
 	Pagerecnum    int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
 }
@@ -43,6 +44,7 @@ type MmbMgntListExlDnldReq struct {
 	MmbNtryEnddt  string `json:"member_entry_enddate" binding:"omitempty"`        //회원가입종료일
 	Eml           string `json:"email" binding:"omitempty"`                       //이메일
 	CphoneNo      string `json:"mphone_number" binding:"omitempty"`               //휴대폰번호
+	WltAddr       string `json:"wallet_address" binding:"omitempty"`              //지갑주소
 }
 type MmbMgntListExlDnldReply struct {
 	DnldUrl string `json:"download_url"` //다운로드URL
