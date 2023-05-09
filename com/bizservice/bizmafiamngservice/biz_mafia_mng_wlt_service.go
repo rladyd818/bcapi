@@ -184,6 +184,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		cc3.com_cd_nm as coin_tkn_nm,
 		mw.wlt_nm,
 		mw.wlt_st_cd,
+		mw.wlt_addr,
 		mw.hold_coin_qnt as hold_coin_tkn_qnt,
 		mw.extn_wdrw_tcnt,
 		mw.extn_wdrw_proc_st_cd,
