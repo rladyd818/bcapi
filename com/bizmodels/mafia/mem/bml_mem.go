@@ -183,9 +183,9 @@ type LgnPin_NoCnfmReply struct {
 	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	SessTkn        string                           `json:"session_token"`    //세션토큰
 	MmbNo          string                           `json:"member_number"`    //회원번호
-	UiSettpInfo    []UiSettpInfoForLgnPin_NoCnfmReq `json:"ui_settup_info"`   //UI설정정보
+	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`   //UI설정정보
 }
-type UiSettpInfoForLgnPin_NoCnfmReq struct {
+type UiSettpListForLgnPin_NoCnfmReq struct {
 	UiDvCd    string `json:"ui_div_code"`    //UI구분코드
 	UiSettpCd string `json:"ui_settup_code"` //UI설정코드
 }
