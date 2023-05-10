@@ -47,7 +47,9 @@ const (
 	moniStateUpdate
 	moniStateClear
 	moniStateClearOnError
+)
 
+const (
 	statusDone = iota
 	statusPending
 	statusNotFound
@@ -462,48 +464,9 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 		"trsc.trms_st_cd":     rslt.trmsStCd,                                  // 전송 결과 업데이트
 		"trsc.trms_coin_comm": decimal.NewFromBigInt(rslt.fee, -coinDecimals), // 전송 수수료 업데이트
 		"trsc.trmsdt":         rslt.timestamp,                                 // 전송 시간 업데이트
-		"wlt.modifr":          "",
-		"wlt.moddt":           gorm.Expr("now()"),
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
-
-	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		var extnWdrwProcStCd string
-		dbExtnWdrwPlcy := db.Table("extn_wdrw_plcy plcy")
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Select("plcy.extn_wdrw_proc_st_cd")
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_reg_seq = ?", wltRegSeq)
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Where("plcy.coin_tkn_cd = ? AND plcy.extn_wdrw_str_tcnt <= (wlt.extn_wdrw_tcnt+1) AND plcy.extn_wdrw_end_tcnt >= (wlt.extn_wdrw_tcnt+1)", rslt.coinTknCd)
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Limit(1).Find(&extnWdrwProcStCd)
-		if dbExtnWdrwPlcy.Error != nil {
-			return dbExtnWdrwPlcy.Error
-		} else if strings.Compare(extnWdrwProcStCd, "") == 0 {
-			return errors.New("failed to find coin wallet or external withdraw policy")
-		}
-
-		updStr["wlt.extn_wdrw_tcnt"] = gorm.Expr("wlt.extn_wdrw_tcnt + 1")
-		updStr["wlt.extn_wdrw_proc_st_cd"] = extnWdrwProcStCd
-	} else {
-		var wltTrscInfo struct {
-			TrmsCoin      decimal.Decimal `gorm:"column:trms_coin"`
-			PlfrmTrmsComm decimal.Decimal `gorm:"column:plfrm_trms_comm"`
-		}
-
-		dbWltTrscInfo := db.Table("mmb_wlt_trsc_info")
-		dbWltTrscInfo = dbWltTrscInfo.Select("trms_coin, plfrm_trms_comm")
-		dbWltTrscInfo = dbWltTrscInfo.Where("trsn_id = ? AND trms_st_cd = 'WL00300001' AND blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		dbWltTrscInfo = dbWltTrscInfo.Limit(1).Find(&wltTrscInfo)
-		if dbWltTrscInfo.Error != nil {
-			return dbWltTrscInfo.Error
-		} else if dbWltTrscInfo.RowsAffected < 1 {
-			return errors.New("failed to find trsc info for trsnId:" + trsnId)
-		}
-
-		// 출금 실패 시, 수수료와 금액 반환
-		refund := wltTrscInfo.TrmsCoin.Add(wltTrscInfo.PlfrmTrmsComm)
-		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + ?", refund)
-	}
-
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
@@ -514,17 +477,56 @@ func updateCoinTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltRe
 		}
 	}()
 
-	txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc, mmb_wlt wlt")
-	txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
-	txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-	txUpd = txUpd.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
-	txUpd = txUpd.Updates(updStr)
-	if txUpd.Error != nil {
-		tx.Rollback()
-		return txUpd.Error
-	} else if txUpd.RowsAffected != 3 {
-		tx.Rollback()
-		return errors.New("failed to update")
+	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
+		updStr["extn.extn_wdrw_proc_st_cd"] = gorm.Expr("plcy.extn_wdrw_proc_st_cd")
+		updStr["extn.extn_wdrw_tcnt"] = gorm.Expr("extn.extn_wdrw_tcnt + 1")
+		updStr["extn.moddt"] = gorm.Expr("now()")
+		updStr["extn.modifr"] = ""
+
+		txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc, extn_wdrw_wlt_addr extn, extn_wdrw_plcy plcy")
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpd = txUpd.Where("extn.wlt_reg_seq = ? AND extn.wdrw_wlt_addr = ?", wltRegSeq, rslt.to.String())
+		txUpd = txUpd.Where("plcy.coin_tkn_cd = ? AND plcy.extn_wdrw_str_tcnt <= (extn.extn_wdrw_tcnt+1) AND plcy.extn_wdrw_end_tcnt >= (extn.extn_wdrw_tcnt+1)", rslt.coinTknCd)
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 3 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
+	} else {
+		txWltHist := tx.Exec(`
+					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
+					SELECT ?, wlt.mmb_reg_id, ?, 'WL00800001', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					FROM mmb_wlt wlt
+					WHERE wlt.wlt_reg_seq = ?
+				`, rslt.timestamp, wltRegSeq, wltRegSeq)
+		if txWltHist.Error != nil {
+			tx.Rollback()
+			return txWltHist.Error
+		} else if txWltHist.RowsAffected != 1 {
+			tx.Rollback()
+			return errors.New("failed to insert into mmb_wlt_hist")
+		}
+
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc.trms_coin + trsc.plfrm_trms_comm") // 출금 실패 시, 트랜잭션 금액과 수수료 반환
+		updStr["wlt.modifr"] = ""
+		updStr["wlt.moddt"] = gorm.Expr("now()")
+
+		txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc, mmb_wlt wlt")
+		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
+		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpd = txUpd.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
+		txUpd = txUpd.Updates(updStr)
+		if txUpd.Error != nil {
+			tx.Rollback()
+			return txUpd.Error
+		} else if txUpd.RowsAffected != 3 {
+			tx.Rollback()
+			return errors.New("failed to update")
+		}
 	}
 
 	tx = tx.Commit()
@@ -571,51 +573,9 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 		"trsc.trms_st_cd":     rslt.trmsStCd,                                  // 전송 결과 업데이트
 		"trsc.trms_coin_comm": decimal.NewFromBigInt(rslt.fee, -coinDecimals), // 전송 수수료 업데이트
 		"trsc.trmsdt":         rslt.timestamp,                                 // 전송 시간 업데이트
-		"wlt.modifr":          "",
-		"wlt.moddt":           gorm.Expr("now()"),
 	}
 
 	db := w.MustGet("db").(*gorm.DB)
-
-	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		var extnWdrwProcStCd string
-		dbExtnWdrwPlcy := db.Table("extn_wdrw_plcy plcy")
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Select("plcy.extn_wdrw_proc_st_cd")
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_reg_seq = ?", wltRegSeq)
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Where("plcy.coin_tkn_cd = ? AND plcy.extn_wdrw_str_tcnt <= (wlt.extn_wdrw_tcnt+1) AND plcy.extn_wdrw_end_tcnt >= (wlt.extn_wdrw_tcnt+1)", rslt.coinTknCd)
-		dbExtnWdrwPlcy = dbExtnWdrwPlcy.Limit(1).Find(&extnWdrwProcStCd)
-		if dbExtnWdrwPlcy.Error != nil {
-			return dbExtnWdrwPlcy.Error
-		} else if strings.Compare(extnWdrwProcStCd, "") == 0 {
-			return errors.New("failed to find coin wallet or external withdraw policy")
-		}
-
-		updStr["wlt.extn_wdrw_tcnt"] = gorm.Expr("wlt.extn_wdrw_tcnt + 1")
-		updStr["wlt.extn_wdrw_proc_st_cd"] = extnWdrwProcStCd
-		updStr["bwt.hold_tkn_qnt"] = tknBalDec
-		updStr["bwt.modifr"] = ""
-		updStr["bwt.moddt"] = gorm.Expr("now()")
-	} else {
-		var wltTrscInfo struct {
-			TrmsCoin      decimal.Decimal `gorm:"column:trms_coin"`
-			PlfrmTrmsComm decimal.Decimal `gorm:"column:plfrm_trms_comm"`
-		}
-
-		dbWltTrscInfo := db.Table("mmb_wlt_trsc_info")
-		dbWltTrscInfo = dbWltTrscInfo.Select("trms_coin, plfrm_trms_comm")
-		dbWltTrscInfo = dbWltTrscInfo.Where("trsn_id = ? AND trms_st_cd = 'WL00300001' AND blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		dbWltTrscInfo = dbWltTrscInfo.Limit(1).Find(&wltTrscInfo)
-		if dbWltTrscInfo.Error != nil {
-			return dbWltTrscInfo.Error
-		} else if dbWltTrscInfo.RowsAffected < 1 {
-			return errors.New("failed to find trsc info for trsnId:" + trsnId)
-		}
-
-		// 출금 실패 시, 수수료와 금액 반환
-		refund := wltTrscInfo.TrmsCoin.Add(wltTrscInfo.PlfrmTrmsComm)
-		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + ?", refund)
-	}
-
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
@@ -627,11 +587,20 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 	}()
 
 	if strings.Compare(rslt.trmsStCd, trmsStCdSuc) == 0 {
-		txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc, mmb_wlt wlt, biz_wlt_tkn bwt")
+		updStr["extn.extn_wdrw_proc_st_cd"] = gorm.Expr("plcy.extn_wdrw_proc_st_cd")
+		updStr["extn.extn_wdrw_tcnt"] = gorm.Expr("extn.extn_wdrw_tcnt + 1")
+		updStr["extn.moddt"] = gorm.Expr("now()")
+		updStr["extn.modifr"] = ""
+		updStr["bwt.hold_tkn_qnt"] = tknBalDec
+		updStr["bwt.modifr"] = ""
+		updStr["bwt.moddt"] = gorm.Expr("now()")
+
+		txUpd := tx.Table("biz_wlt biz, biz_wlt_tkn bwt, mmb_wlt_trsc_info trsc, extn_wdrw_wlt_addr extn, extn_wdrw_plcy plcy")
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
-		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
-		txUpd = txUpd.Where("wlt.wlt_reg_seq = ?", wltRegSeq)
 		txUpd = txUpd.Where("bwt.biz_wlt_reg_id = biz.biz_wlt_reg_id AND bwt.coin_tkn_cd = ?", rslt.coinTknCd)
+		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
+		txUpd = txUpd.Where("extn.wlt_reg_seq = ? AND extn.wdrw_wlt_addr = ?", wltRegSeq, rslt.to.String())
+		txUpd = txUpd.Where("plcy.coin_tkn_cd = ? AND plcy.extn_wdrw_str_tcnt <= (extn.extn_wdrw_tcnt+1) AND plcy.extn_wdrw_end_tcnt >= (extn.extn_wdrw_tcnt+1)", rslt.coinTknCd)
 		txUpd = txUpd.Updates(updStr)
 		if txUpd.Error != nil {
 			tx.Rollback()
@@ -641,6 +610,24 @@ func updateTknTrsnRslt(w *batch.Work, ctx context.Context, trsnId string, wltReg
 			return errors.New("failed to update")
 		}
 	} else {
+		txWltHist := tx.Exec(`
+					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
+					SELECT ?, wlt.mmb_reg_id, ?, 'WL00800001', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					FROM mmb_wlt wlt
+					WHERE wlt.wlt_reg_seq = ?
+				`, rslt.timestamp, wltRegSeq, wltRegSeq)
+		if txWltHist.Error != nil {
+			tx.Rollback()
+			return txWltHist.Error
+		} else if txWltHist.RowsAffected != 1 {
+			tx.Rollback()
+			return errors.New("failed to insert into mmb_wlt_hist")
+		}
+
+		updStr["wlt.hold_coin_qnt"] = gorm.Expr("wlt.hold_coin_qnt + trsc.trms_coin + trsc.plfrm_trms_comm") // 출금 실패 시, 트랜잭션 금액과 수수료 반환
+		updStr["wlt.modifr"] = ""
+		updStr["wlt.moddt"] = gorm.Expr("now()")
+
 		txUpd := tx.Table("biz_wlt biz, mmb_wlt_trsc_info trsc, mmb_wlt wlt")
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
 		txUpd = txUpd.Where("trsc.trsn_id = ? AND trsc.trms_st_cd = 'WL00300001' AND trsc.blkchn_dv_cd = ?", trsnId, rslt.blkchnDvCd)
@@ -720,6 +707,22 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 			return errors.New("failed to update")
 		}
 	} else {
+		txWltHist := tx.Exec(`
+					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
+					SELECT ?, wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800001', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					FROM nft_crd nft
+					INNER JOIN nft_crd_trsc_info trsc ON trsc.pch_trsn_id = ?
+					INNER JOIN mmb_wlt wlt ON wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = trsc.trsc_coin_tkn_cd
+					WHERE nft.nft_crd_reg_id = ?
+				`, rslt.timestamp, trsnId, nftCrdRegId)
+		if txWltHist.Error != nil {
+			tx.Rollback()
+			return txWltHist.Error
+		} else if txWltHist.RowsAffected != 1 {
+			tx.Rollback()
+			return errors.New("failed to insert into mmb_wlt_hist")
+		}
+
 		updStr["nft.nft_crd_st_cd"] = "NF00300004"   // 보유중
 		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
 
@@ -732,7 +735,7 @@ func updateNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdRegId s
 		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
 		txUpd = txUpd.Where("nft.nft_crd_reg_id = ? AND nft.nft_crd_st_cd = 'NF00300011'", nftCrdRegId)                                            // NF00300011: 출금중
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
-		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = ?", blkchnCoinCd[rslt.blkchnDvCd]) // nft 카드의 소유자 mmb_reg_id와 coinTknCd로 mmb_wlt 특정
+		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = trsc.trsc_coin_tkn_cd") // nft 카드의 소유자 mmb_reg_id와 trscCoinTknCd로 mmb_wlt 특정
 		txUpd = txUpd.Updates(updStr)
 		if txUpd.Error != nil {
 			tx.Rollback()
@@ -808,6 +811,22 @@ func updateCartNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdReg
 			return errors.New("failed to update")
 		}
 	} else {
+		txWltHist := tx.Exec(`
+					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
+					SELECT ?, wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800001', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					FROM cart_nft nft
+					INNER JOIN cart_nft_trsc_info trsc ON trsc.pch_trsn_id = ?
+					INNER JOIN mmb_wlt wlt ON wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = trsc.trsc_coin_tkn_cd
+					WHERE nft.cart_nft_reg_id = ?
+				`, rslt.timestamp, trsnId, nftCrdRegId)
+		if txWltHist.Error != nil {
+			tx.Rollback()
+			return txWltHist.Error
+		} else if txWltHist.RowsAffected != 1 {
+			tx.Rollback()
+			return errors.New("failed to insert into mmb_wlt_hist")
+		}
+
 		updStr["nft.cart_nft_st_cd"] = "NF00300004"  // 보유중
 		updStr["trsc.nft_trsc_st_cd"] = "NF00700012" // 소유권이전실패
 
@@ -820,7 +839,7 @@ func updateCartNftTrsnRslt(w *batch.Work, ctx context.Context, trsnId, nftCrdReg
 		txUpd = txUpd.Where("trsc.pch_trsn_id = ? AND trsc.trsc_blkchn_dv_cd = ? AND trsc.nft_trsc_st_cd = 'NF00700007'", trsnId, rslt.blkchnDvCd) // NF00700007: 소유권이전중
 		txUpd = txUpd.Where("nft.cart_nft_reg_id = ? AND nft.cart_nft_st_cd = 'NF00300011'", nftCrdRegId)                                          // NF00300011: 출금중
 		txUpd = txUpd.Where("biz.wlt_addr = ?", bizWltAddr)
-		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = ?", blkchnCoinCd[rslt.blkchnDvCd]) // nft 카드의 소유자 mmb_reg_id와 coinTknCd로 mmb_wlt 특정
+		txUpd = txUpd.Where("wlt.mmb_reg_id = nft.cur_ownr_mmb_reg_id AND wlt.coin_tkn_cd = trsc.trsc_coin_tkn_cd") // nft 카드의 소유자 mmb_reg_id와 trscCoinTknCd로 mmb_wlt 특정
 		txUpd = txUpd.Updates(updStr)
 		if txUpd.Error != nil {
 			tx.Rollback()

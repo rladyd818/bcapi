@@ -232,6 +232,8 @@ func MafNftCrdLegtPchInfoInq(c *gin.Context) {
 // @Failure 400 {string}
 func MafNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	client := c.MustGet("client").(web3.Client)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -244,11 +246,32 @@ func MafNftCrdPchReq(c *gin.Context) {
 			return
 		}
 
-		client := c.MustGet("client").(web3.Client)
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdPchReq), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.MafNftCrdPchReq_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdSaleInfoInqReqJob_v2(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdPchReq_v2), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -282,6 +305,8 @@ func MafNftCrdPchReq(c *gin.Context) {
 // @Failure 400 {string}
 func MafNftCrdLegtPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	client := c.MustGet("client").(web3.Client)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -294,11 +319,32 @@ func MafNftCrdLegtPchReq(c *gin.Context) {
 			return
 		}
 
-		client := c.MustGet("client").(web3.Client)
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdLegtPchReqJob(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdLegtPch), mmbInfo, client)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiadrp.MafNftCrdLegtPch_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.MafNftCrdLegtPchReqJob_v2(db, reqInfo.D.(*bmlmafiadrp.MafNftCrdLegtPch_v2), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

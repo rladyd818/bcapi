@@ -967,7 +967,6 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 		if status == statusDone {
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
 				decimals := coinTknDecimals[blkchnCoinCd[job.blkchnDvCd]]
-				trmsStCd := trmsStCdFail
 
 				var srchRslt struct {
 					NftCrdRegId string `gorm:"column:nft_crd_reg_id"`
@@ -977,10 +976,11 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				var dbSrch *gorm.DB
 				if strings.Compare(job.smctrtCd, smctrtCdUnionERC1155) == 0 {
 					dbSrch = db.Table("nft_crd nft, mmb_wlt wlt").Select("nft.nft_crd_reg_id, wlt.mmb_reg_id")
+					dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
 				} else {
 					dbSrch = db.Table("cart_nft nft, mmb_wlt wlt").Select("nft.cart_nft_reg_id AS nft_crd_reg_id, wlt.mmb_reg_id")
+					dbSrch = dbSrch.Joins("INNER JOIN cart_smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
 				}
-				dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt.smctrt_addr = ? AND smctrt.smctrt_st_cd = 'BC00400001'", "0x"+job.smctrtAddr)
 				dbSrch = dbSrch.Where("nft.smctrt_reg_id = smctrt.smctrt_reg_id AND nft_tkn_id = ?", job.nftTknId)
 				dbSrch = dbSrch.Where("wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, job.coinTknCd)
 				dbSrch = dbSrch.Limit(1).Find(&srchRslt)
@@ -992,8 +992,6 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 				} else if strings.Compare(srchRslt.MmbRegId, "") == 0 {
 					// need admin alarm
 					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSrch", "failed to find mmbRegId by wltAddr:"+job.mmbWltAddr)
-				} else {
-					trmsStCd = result.trmsStCd
 				}
 
 				coinBal, errBal := bachCoinBalance(w, ctx, job.blkchnDvCd, job.bizWltAddr, nil)
@@ -1001,7 +999,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 					return errBal
 				}
 
-				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, trmsStCd, decimal.NewFromBigInt(result.fee, -decimals), decimal.NewFromBigInt(coinBal, -decimals), job.trsnId, srchRslt.NftCrdRegId, srchRslt.MmbRegId, job.bizWltAddr, job.smctrtCd, true); err != nil {
+				if err = bachUpdateNftTrsnProcTx(db, job.procTrsnId, result.trmsStCd, decimal.NewFromBigInt(result.fee, -decimals), decimal.NewFromBigInt(coinBal, -decimals), job.trsnId, srchRslt.NftCrdRegId, srchRslt.MmbRegId, job.bizWltAddr, job.smctrtCd, true); err != nil {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->UpdateProcTx", "failed to update 'blk_gath_wlt_trsn_proc' with procTrsnId:"+job.procTrsnId)
 					return err
 				}
