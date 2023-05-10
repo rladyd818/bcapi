@@ -534,7 +534,6 @@ func GetLatestAbiMap(db *gorm.DB) {
 		return
 	}
 
-	// mutex := new(sync.Mutex)
 	for _, info := range cartSmctrtInfo {
 
 		u, err := url.Parse(info.Path)
@@ -556,12 +555,7 @@ func GetLatestAbiMap(db *gorm.DB) {
 			continue
 		}
 
-		prevAbi := abiMap[info.AbiKey]
-		if strings.Compare(prevAbi, abi) != 0 {
-			mutex.Lock()
-			abiMap[info.AbiKey] = abi
-			mutex.Unlock()
-		}
+		abiMapNew[info.AbiKey] = abi
 	}
 
 	// 스마트컨트랙트정보와 스마트컨트랙트구분코드에 해당하는 참조값 모두 가져옴
