@@ -160,15 +160,15 @@ func (UnfyCoinTknInfo) TableName() string {
 
 // ExtnWdrwWltAddr : 외부출금지갑주소
 type ExtnWdrwWltAddr struct {
-	MmbRegId         string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
-	WltRegSeq        int64     `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                                  //지갑등록SEQ
-	WdrwWltAddr      string    `json:"withdrawal_wallet_address" gorm:"column:wdrw_wlt_addr"`                     //출금지갑주소
-	ExtnWdrwProcStCd string    `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
-	ExtnWdrwTcnt     int64     `json:"external_withdrawal_times_count" gorm:"column:extn_wdrw_tcnt"`              //외부출금횟수
-	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                                            //등록일
-	Regr             string    `json:"regusr" gorm:"column:regr"`                                                 //등록자
-	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                               //수정일
-	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                               //수정자
+	MmbRegId         string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	WltRegSeq        int64          `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                                  //지갑등록SEQ
+	WdrwWltAddr      string         `json:"withdrawal_wallet_address" gorm:"column:wdrw_wlt_addr"`                     //출금지갑주소
+	ExtnWdrwProcStCd string         `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
+	ExtnWdrwTcnt     int64          `json:"external_withdrawal_times_count" gorm:"column:extn_wdrw_tcnt"`              //외부출금횟수
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                                 //등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                               //수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                               //수정자
 }
 
 // TableName : extn_wdrw_wlt_addr

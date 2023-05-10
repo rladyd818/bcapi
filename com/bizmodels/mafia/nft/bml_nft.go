@@ -309,6 +309,14 @@ type GftReq struct {
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
 
+// 선물요청
+type GftReq_v2 struct {
+	MmbNo    string `json:"member_number" binding:"required"`      //회원번호
+	GftMmbNo string `json:"gift_member_number" binding:"required"` //선물회원번호
+	NftCrdNo string `json:"nft_card_number" binding:"required"`    //NFT카드번호
+	Pin_No   string `json:"pinnumber" binding:"required"`          //핀번호
+}
+
 // 카르텔NFT선물요청
 type CartNftGftReq struct {
 	MmbNo           string `json:"member_number" binding:"required"`           //회원번호
@@ -316,6 +324,14 @@ type CartNftGftReq struct {
 	CartNftNo       string `json:"cartl_nft_number" binding:"required"`        //카르텔NFT번호
 	Pin_No          string `json:"pinnumber" binding:"required"`               //핀번호
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+
+// 카르텔NFT선물요청
+type CartNftGftReq_v2 struct {
+	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
+	GftMmbNo  string `json:"gift_member_number" binding:"required"` //선물회원번호
+	CartNftNo string `json:"cartl_nft_number" binding:"required"`   //카르텔NFT번호
+	Pin_No    string `json:"pinnumber" binding:"required"`          //핀번호
 }
 
 // NFT거래요청 요청
