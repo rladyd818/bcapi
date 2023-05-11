@@ -2195,7 +2195,7 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	d1 = d1.Table("cart_open_req cor")
 	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
 	d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
-	d1 = d1.Where("cor.mmb_reg_id = ?", pMmbInfo.MmbRegId).Order(`cart_open_reqdt DESC`)
+	d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd NOT IN('CA02700002')", pMmbInfo.MmbRegId).Order(`cart_open_reqdt DESC`)
 	err := d1.Scan(&resp.CartOpenReqList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
