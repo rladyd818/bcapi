@@ -336,7 +336,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 	}
 
 	// 카르텔 이월 정보 처리
-	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
+	ok, errCd, errMsg, saleNftCrdInfo := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
 	if !ok {
 		tx.Rollback()
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdPchReqReply{}
@@ -440,7 +440,7 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		wlt_psw,
 		hold_coin_qnt,
 		biz_wlt_reg_id,
-		wlt_reg_seq,
+		wlt_reg_seq
 	`)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", pMmbInfo.MmbRegId, pMafNftCrdPchReq.CoinTknCd)
@@ -552,14 +552,6 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100012, err.Error())
 		return false, bcnmafiacommon.E001100012, bcnmafiacommon.E001100012Msg, bmlmafiadrp.MafNftCrdPchReqReply{}
 	}
-
-	// // 트랜잭션 생성
-	// tx := db.Begin()
-	// defer func() {
-	// 	if r := recover(); r != nil {
-	// 		tx.Rollback()
-	// 	}
-	// }()
 
 	var wltTrscInfos []dbmlmafiawlt.MmbWltTrscInfo
 	var cartNftTrscInfos []dbmlmafiacart.CartNftTrscInfo
@@ -864,7 +856,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 	}
 
 	// 카르텔 이월 정보 처리
-	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
+	ok, errCd, errMsg, saleNftCrdInfo := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdLegtPchReply{}
 	}
@@ -1391,7 +1383,7 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 	}
 
 	// 카르텔 이월 정보 처리
-	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
+	ok, errCd, errMsg, saleNftCrdInfo := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
 	if !ok {
 		tx.Rollback()
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdPchReqReply_v2{}
@@ -1495,7 +1487,7 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 		wlt_psw,
 		hold_coin_qnt,
 		biz_wlt_reg_id,
-		wlt_reg_seq,
+		wlt_reg_seq
 	`)
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt")
 	dbMmbWltInfo = dbMmbWltInfo.Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", pMmbInfo.MmbRegId, pMafNftCrdPchReq.CoinTknCd)
@@ -1608,14 +1600,6 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 		return false, bcnmafiacommon.E001100012, bcnmafiacommon.E001100012Msg, bmlmafiadrp.MafNftCrdPchReqReply_v2{}
 	}
 
-	// // 트랜잭션 생성
-	// tx := db.Begin()
-	// defer func() {
-	// 	if r := recover(); r != nil {
-	// 		tx.Rollback()
-	// 	}
-	// }()
-
 	var wltTrscInfos []dbmlmafiawlt.MmbWltTrscInfo
 	var cartNftTrscInfos []dbmlmafiacart.CartNftTrscInfo
 	for rows.Next() {
@@ -1726,7 +1710,6 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 
 	case "Y":
 		// 카드가 모두 판매되었는지 확인용
-		var isLast bool
 
 		// 전 이월된 수량중에 판매되지 않은 잔여수량
 		remainQnt := saleNftCrdInfo.BefCaovQnt - saleNftCrdInfo.BefCaovCpltQnt // 이월된 수량중에 판매되지 않은 잔여수량
@@ -1735,53 +1718,40 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 		var queryString string
 		if remainQnt == 0 {
 			// 전 이월 잔여수량 완판일 때
-			saleCpltQnt := saleNftCrdInfo.SaleCpltQnt + pMafNftCrdPchReq.TotPchQnt
-			caovQnt := saleNftCrdInfo.CaovQnt - pMafNftCrdPchReq.TotPchQnt
-
 			queryString = fmt.Sprintf(`
-				UPDATE sale_nft_crd 
-				SET sale_cplt_qnt = %d, caov_qnt = %d, modifr = '%s'
-				WHERE nft_sale_no = '%s'
-			`, saleCpltQnt, caovQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo)
-
-			// 해당 회차의 카드가 모두 판매되었는지 확인
-			if saleCpltQnt == saleNftCrdInfo.SaleQnt {
-				isLast = true
-			}
+				UPDATE sale_nft_crd
+				SET sale_cplt_qnt = sale_cplt_qnt + %d, caov_qnt = caov_qnt - %d, modifr = '%s'
+				WHERE nft_sale_no = '%s' AND sale_cplt_qnt + %d <= sale_qnt
+			`, pMafNftCrdPchReq.TotPchQnt, pMafNftCrdPchReq.TotPchQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo, pMafNftCrdPchReq.TotPchQnt)
 
 		} else if remainQnt >= pMafNftCrdPchReq.TotPchQnt {
 			// 구매개수가 이월된 것만 판매하는 것으로 충당이 될 때
-			befCaovCpltQnt := saleNftCrdInfo.BefCaovCpltQnt + pMafNftCrdPchReq.TotPchQnt
-
 			queryString = fmt.Sprintf(`
 				UPDATE sale_nft_crd 
-				SET bef_caov_cplt_qnt = %d, modifr = '%s'
-				WHERE nft_sale_no = '%s'
-			`, befCaovCpltQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo)
-
-			// 이월된 카드 판매가 우선이므로, 이월된 수량많으로 구매요청수량이 감당 가능한 해당 케이스에서는
-			// 해당 회차의 카드가 전량 판매되었는지 확인하지 않음
+				SET bef_caov_cplt_qnt = bef_caov_cplt_qnt + %d, modifr = '%s'
+				WHERE nft_sale_no = '%s' AND bef_caov_cplt_qnt + %d <= bef_caov_qnt
+			`, pMafNftCrdPchReq.TotPchQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo, pMafNftCrdPchReq.TotPchQnt)
 
 		} else {
 			// 구매개수가 이월된 것만으로는 부족할 때
 			weight := pMafNftCrdPchReq.TotPchQnt - remainQnt
-			saleCpltQnt := saleNftCrdInfo.SaleCpltQnt + weight
-			caovQnt := saleNftCrdInfo.CaovQnt - weight
-			befCaovCpltQnt := saleNftCrdInfo.BefCaovCpltQnt + remainQnt
 
 			queryString = fmt.Sprintf(`
 				UPDATE sale_nft_crd 
-				SET sale_cplt_qnt = %d, caov_qnt = %d, bef_caov_cplt_qnt = %d, modifr = '%s'
-				WHERE nft_sale_no = '%s'
-			`, saleCpltQnt, caovQnt, befCaovCpltQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo)
-
-			// 해당 회차의 카드가 모두 판매되었는지 확인
-			if saleCpltQnt == saleNftCrdInfo.SaleQnt {
-				isLast = true
-			}
+				SET sale_cplt_qnt = sale_cplt_qnt + %d, caov_qnt = caov_qnt - %d , bef_caov_cplt_qnt = bef_caov_cplt_qnt + %d, modifr = '%s'
+				WHERE nft_sale_no = '%s' AND sale_cplt_qnt + %d <= sale_qnt AND bef_caov_cplt_qnt + %d <= bef_caov_qnt
+			`, weight, weight, remainQnt, bcncommon.SystemUsr, pMafNftCrdPchReq.NftSaleNo, weight, remainQnt)
 		}
 
-		if err := tx.Exec(queryString).Error; err != nil {
+		result := tx.Exec(queryString)
+		if err := result.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Exec")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
+			return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdPchReqReply_v2{}
+		}
+
+		if result.RowsAffected == 0 {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Exec")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -1789,17 +1759,15 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 		}
 
 		// 해당 회차의 카드가 모두 판매되었을 때 판매종료처리
-		if isLast {
-			dbSaleInfoUpdate := tx.Table("sale_nft_crd").Where("nft_sale_no = ?", pMafNftCrdPchReq.NftSaleNo).Updates(map[string]interface{}{
-				"sale_st_cd": "NF01500005",
-				"modifr":     bcncommon.SystemUsr,
-			})
-			if err := dbSaleInfoUpdate.Error; err != nil {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Exec")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
-				return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdPchReqReply_v2{}
-			}
+		dbSaleInfoUpdate := tx.Table("sale_nft_crd").Where("nft_sale_no = ? AND sale_qnt = sale_cplt_qnt", pMafNftCrdPchReq.NftSaleNo).Updates(map[string]interface{}{
+			"sale_st_cd": "NF01500005",
+			"modifr":     bcncommon.SystemUsr,
+		})
+		if err := dbSaleInfoUpdate.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdSaleInfoInqReqJob-->Exec")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
+			return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdPchReqReply_v2{}
 		}
 	}
 
@@ -1904,7 +1872,7 @@ func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNf
 	}
 
 	// 카르텔 이월 정보 처리
-	ok, errCd, errMsg := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
+	ok, errCd, errMsg, saleNftCrdInfo := CartCaovInfoProc(db, pMmbInfo, saleNftCrdInfo)
 	if !ok {
 		return ok, errCd, errMsg, bmlmafiadrp.MafNftCrdLegtPchReply_v2{}
 	}
