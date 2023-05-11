@@ -3077,10 +3077,9 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		enc          *utility.ErrNCode
 	)
 
-	// 카르텔 맴버 여부 확인
-	cartNEnty_v2, enc = getCartNEntryWithCheckMember_v2(db, pMmbInfo, pRequest.CartNo)
+	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
+	cartNEnty_v2, enc = getCartNEntry_v2(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> getCartNEntry_v2()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> cartNEnty_v2", cartNEnty_v2)
@@ -3093,16 +3092,13 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 						`).
 		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mmb_info`, pRequest.MmbNo, bcnmafiamem.StepAllCompl).
-		Joins(`inner join (select * from mmb_ntry_cart_info) mmb_ntry_cart_info
+		Joins(`left join (select * from mmb_ntry_cart_info) mmb_ntry_cart_info
     				on mmb_ntry_cart_info.mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`inner join cart c on c.cart_reg_id = mmb_ntry_cart_info.cart_reg_id and c.cart_no = ?`, pRequest.CartNo).
-		Joins(`inner join cart_mmb_grd cmg
+		Joins(`left join cart c on c.cart_reg_id = mmb_ntry_cart_info.cart_reg_id and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`left join cart_mmb_grd cmg
 					on c.cart_reg_id = cmg.cart_reg_id
 					and cmg.cart_mmb_grd_reg_id = mmb_ntry_cart_info.cart_mmb_grd_reg_id
 					and cmg.use_yn = ?`, bcnmafiacart.FlagY).
-		Joins(`left join nft_crd
-					on nft_crd.nft_crd_reg_id = mmb_info.prof_nft_crd_reg_id
-					and nft_crd.cur_ownr_mmb_reg_id = mmb_info.mmb_reg_id`).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
     				on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
 		Order(`mmb_info.nick asc`).
@@ -3141,14 +3137,14 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
     				on mmb_cart_brd_bkmk.cart_brd_reg_id = cart_brd.cart_brd_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join com_cd_info
 					on com_cd_info.com_cd = cart_brd.brd_typ_cd`).
-		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mmb_ntry_cart_info
+		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mmb_ntry_cart_info
     				on mmb_ntry_cart_info.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
+		Joins(`left join (select * from mmb_info where mmb_reg_id = ?) mi
 					on mi.mmb_reg_id = mmb_ntry_cart_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
+		Joins(`left join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mmb_ntry_cart_info.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mmb_ntry_cart_info.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
-		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
+		Joins(`left join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
 		Order(`cart_brd.srt_seq`).
