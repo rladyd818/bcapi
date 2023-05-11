@@ -436,12 +436,29 @@ type CartOpenReqList struct {
 	CartNm            string `json:"cartl_name"`                         //카르텔명
 	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일
 	OpenReqReply      string `json:"open_request_reply"`                 //개설요청회신
+	CartOpenReqStCd   string `json:"cartl_open_request_state_code"`      //카르텔개설요청상태코드
 	CartOpenReqStCdNm string `json:"cartl_open_request_state_code_name"` //카르텔개설요청상태코드명
 }
 
 // CartOpenCnfmListReply : 카르텔개설확인목록회신
 type CartOpenCnfmListReply struct {
 	CartOpenReqList []CartOpenReqList `json:"cartl_open_request_list"` //카르텔개설요청목록
+}
+
+// CartOpenCnfmDtlsReqInfo: 카르텔개설확인상세요청정보
+type CartOpenCnfmDtlsReqInfo struct {
+	MmbNo         string `json:"member_number" binding:"required"`             //회원번호
+	CartOpenReqNo string `json:"cartl_open_request_number" binding:"required"` //카르텔개설요청번호
+}
+
+// CartOpenCnfmDtlsReply: 카르텔개설확인상세회신
+type CartOpenCnfmDtlsReply struct {
+	CartNm            string `json:"cartl_name"`                         //카르텔명
+	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일
+	CartOpenReqStCd   string `json:"cartl_open_request_state_code"`      //카르텔개설요청상태코드
+	CartOpenReqStCdNm string `json:"cartl_open_request_state_code_name"` //카르텔개설요청상태코드명
+	OpenReqReply      string `json:"open_request_reply"`                 //개설요청회신
+	CartNo            string `json:"cartl_number"`                       //카르텔번호
 }
 
 // UIColrSettpReqInfo : UI색상설정요청정보

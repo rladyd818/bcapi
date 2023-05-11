@@ -317,9 +317,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/cartlnftkindlistinquiry", cartNftKindListInq)                        // W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
 	}
 
-	// 관리자 등록 관리
 	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
+		// 관리자 등록 관리
 		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)                        // W-MNG-SYS-01-001 관리자 목록 조회 요청
 		rgMngApiSys.POST("/admindetilinfoinquiry", AdmnDtlsInfoInqReq)               // W-MNG-SYS-01-002 관리자 상세 정보 조회 요청
 		rgMngApiSys.POST("/adminpaswdinitzt", AdmnPwdInitReq)                        // W-MNG-SYS-01-003 관리자 비밀번호 초기화 요청
@@ -331,6 +331,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/adminapplyauthoritylistinquiry", AdmnApclAuthListInqReq)  // W-MNG-SYS-01-009 관리자 적용 권한 목록 조회 요청
 		rgMngApiSys.POST("/adminauthorityreg", AdmnAuthRegReq)                       // W-MNG-SYS-01-010 관리자 권한 등록 요청
 		rgMngApiSys.POST("/adminauthoritydelete", AdmnAuthDelReq)                    // W-MNG-SYS-01-011 관리자 권한 삭제 요청
+
+		// 외부 출금 정책 관리
+		rgMngApiSys.POST("/externalwithdrawalpolicylistinquiry", ExtnWdrwPlcyListInqReq)          // W-MNG-SYS-05-001 외부 출금 정책 목록 조회 요청
+		rgMngApiSys.POST("/externalwithdrawalpolicydetilinfoinquiry", ExtnWdrwPlcyDtlsInfoInqReq) // W-MNG-SYS-05-002 외부 출금 정책 상세 정보 조회 요청
+		rgMngApiSys.POST("/externalwithdrawalpolicyreg", ExtnWdrwPlcyRegReq)                      // W-MNG-SYS-05-003 외부 출금 정책 등록 요청
+		rgMngApiSys.POST("/externalwithdrawalpolicysave", ExtnWdrwPlcySaveReq)                    // W-MNG-SYS-05-004 외부 출금 정책 저장 요청
+		rgMngApiSys.POST("/externalwithdrawalpolicydelete", ExtnWdrwPlcyDelReq)                   // W-MNG-SYS-05-005 외부 출금 정책 삭제 요청
 	}
 
 }
