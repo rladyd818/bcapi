@@ -456,6 +456,8 @@ type CartOpenCnfmDtlsReply struct {
 	CartNm            string `json:"cartl_name"`                         //카르텔명
 	CartImgUrl        string `json:"cartl_img_url"`                      //카르텔이미지URL
 	CartDestn         string `json:"cartl_desctn"`                       //카르텔설명
+	NtryApvYn         string `json:"entry_approval_fg"`                  //가입승인여부
+	CncrnSphrCd       string `json:"concern_sphere_code"`                //관심분야코드
 	CartOpenReqdt     string `json:"cartl_open_requestdate"`             //카르텔개설요청일
 	CartOpenReqStCd   string `json:"cartl_open_request_state_code"`      //카르텔개설요청상태코드
 	CartOpenReqStCdNm string `json:"cartl_open_request_state_code_name"` //카르텔개설요청상태코드명
