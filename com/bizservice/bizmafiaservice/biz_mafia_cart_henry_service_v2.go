@@ -1894,8 +1894,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
 					on sah.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId)
 	// 카르텔 목록 및 나의 카르텔과 점수
-	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.CartListPage.PageNo), int(pRequest.CartListPage.Pagerecnum), `mcsah.scor desc, mnci.vist_tcnt desc, mnci.ntry_reqdt desc, c.cart_nm asc`)).
+	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명 ---> 마피아 오피셜 카르텔의 카르텔 번호 하드코딩
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.CartListPage.PageNo), int(pRequest.CartListPage.Pagerecnum), `field(cart_no, "6438789573547059417e") desc, mcsah.scor desc, mnci.vist_tcnt desc, mnci.ntry_reqdt desc, c.cart_nm asc`)).
 		// 가입상태가 탈퇴, 강제탈퇴인 경우는 가입을 할 수 있도록 상태코드를 빈값으로 반환하도록 예외처리함
 		Select(`c.cart_no 																		CartNo
 					, ci.img_logic_path 																CartImgUrl
