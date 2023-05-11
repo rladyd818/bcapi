@@ -793,14 +793,14 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 	)
 
 	// 카르텔 개설자 대상 ID
-	d1 := db.Select(`mmb_reg_id`).Table(`mmb_info`).Where(`mmb_no = ?`, pRequest.MmbNo)
+	d1 := db.Select(`mmb_reg_id`).Table(`mmb_info`).Where(`mmb_no = ? AND mmb_st_cd = 'MB00500005'`, pRequest.MmbNo)
 	err := d1.Find(&cartOpenRegId).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosCrdDona-->donaTgtId-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700003, err.Error())
 		return false, "", "", bmlmafiamngcart.CartRegReply{}
 	}
-	// 회원 정보가 있으면 카르텔 생성
+	// 개설자 대상 회원 ID가 있으면 카르텔 생성
 	if len(cartOpenRegId) > 0 {
 
 		// 트랜잭션 Start
@@ -1237,6 +1237,7 @@ func CartOpenReqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		mi.nick AS rqsr_nick,
 		cor.cart_nm AS cart_nm,
 		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and com_cd_grp_id = 'CA027' and cci.use_yn = "Y") AS req_st,
+		cor.cart_open_req_st_cd AS req_st_cd,
 		(SELECT cci.com_cd_nm FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and com_cd_grp_id = 'CM004' and cci.use_yn = "Y") AS cncrn_sphr_nm,
 		cor.ntry_apv_yn AS ntry_apv_yn,
 		cor.regdt AS regdt`)

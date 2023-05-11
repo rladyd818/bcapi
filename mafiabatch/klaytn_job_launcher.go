@@ -684,7 +684,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 				return err
 			}
 
-			if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 {
+			if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 && strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
 				txCntz := tx.Exec(`
 					INSERT INTO mmb_wlt_cntz_info (mmb_reg_id, wlt_reg_seq, smctrt_reg_id, cntz_apv_yn)
 					SELECT wlt.mmb_reg_id, wlt.wlt_reg_seq, smctrt.smctrt_reg_id, 'Y'
@@ -695,6 +695,9 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 				if txCntz.Error != nil {
 					tx.Rollback()
 					return txCntz.Error
+				} else if txCntz.RowsAffected != 1 {
+					tx.Rollback()
+					return errors.New("failed to insert/update mmb_wlt_cntz_info")
 				}
 			}
 

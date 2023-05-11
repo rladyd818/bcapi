@@ -376,6 +376,7 @@ type CartOpenReqList struct {
 	RqsrNick    string `json:"requester_nickname" gorm:"column:rqsr_nick"`      //요청자닉네임
 	CartNm      string `json:"cartl_name" gorm:"column:cart_nm"`                //카르텔명
 	ReqSt       string `json:"request_state" gorm:"column:req_st"`              //요청상태
+	ReqStCd     string `json:"request_state_code" gorm:"column:req_st_cd"`      //요청상태코드
 	CncrnSphrNm string `json:"concern_sphere_name" gorm:"column:cncrn_sphr_nm"` //관심분야명
 	NtryApvYn   string `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`     //가입승인여부
 	Regdt       string `json:"registdate" gorm:"column:regdt"`                  //등록일
