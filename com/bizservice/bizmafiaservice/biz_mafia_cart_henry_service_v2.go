@@ -1908,8 +1908,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
 					on ci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.ImgSize1).
-		Joins(`join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
-					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd in (?, ?)) mnci
+					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined, bcnmafiacart.CartNtryStSuspended).
 		Joins(`left join (?) mcsah
 					on mcsah.cart_reg_id = c.cart_reg_id
 					  and mcsah.mmb_reg_id = mnci.mmb_reg_id`, subQ)
