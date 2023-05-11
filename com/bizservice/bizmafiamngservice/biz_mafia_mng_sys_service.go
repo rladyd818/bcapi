@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
@@ -9,11 +10,13 @@ import (
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngsys "bcapi/com/bizmodels/mafiamng/mngsys"
 	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"fmt"
 	"github.com/goccy/go-json"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"io"
 	"net/http"
@@ -670,6 +673,190 @@ func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel->Commit Error", txErr.Error())
 		return false, bcnmafiamngcommon.ME000800005, bcnmafiamngcommon.ME000800005Msg
+	}
+
+	return true, "", ""
+}
+
+// ExtnWdrwPlcyListInq : 외부 출금 정책 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func ExtnWdrwPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyListReq) (bool, string, string, bmlmafiamngsys.ExtnWdrwPlcyListReply) {
+	var (
+		resp bmlmafiamngsys.ExtnWdrwPlcyListReply
+	)
+
+	// 외부 출금 정책 목록 조회
+	d1 := db.Select(`
+		ewp.extn_wdrw_plcy_no,
+		ewp.blkchn_dv_cd,
+		cc1.com_cd_nm AS blkchn_nm,
+		ewp.coin_tkn_cd,
+		cc2.com_cd_nm AS coin_tkn_nm,
+		CONCAT(ewp.extn_wdrw_str_tcnt, '~', ewp.extn_wdrw_end_tcnt) AS extn_wdrw_tcnt,
+		ewp.max_wdrw_posb_qnt,
+		ewp.extn_wdrw_proc_st_cd,
+		cc3.com_cd_nm AS extn_wdrw_proc_st_cd_nm
+	`)
+	d1 = d1.Table(`extn_wdrw_plcy ewp`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ewp.blkchn_dv_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc2 ON cc2.com_cd = ewp.coin_tkn_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc3 ON cc3.com_cd = ewp.extn_wdrw_proc_st_cd`)
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ExtnWdrwPlcyList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->RcmdTgtCartList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
+		return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME000800001Msg, resp
+	}
+
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.ExtnWdrwPlcyList == nil {
+		resp.ExtnWdrwPlcyList = make([]bmlmafiamngsys.ExtnWdrwPlcyList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// ExtnWdrwPlcyDtlsInfoInq : 외부 출금 정책 상세 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func ExtnWdrwPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyDtlsReq) (bool, string, string, bmlmafiamngsys.ExtnWdrwPlcyDtlsReply) {
+	var (
+		resp bmlmafiamngsys.ExtnWdrwPlcyDtlsReply
+	)
+
+	// 외부 출금 정책 상세 정보 조회
+	d1 := db.Select(`
+		ewp.extn_wdrw_plcy_no,
+		ewp.blkchn_dv_cd,
+		ewp.coin_tkn_cd,
+		ewp.extn_wdrw_str_tcnt,
+		ewp.extn_wdrw_end_tcnt,
+		ewp.max_wdrw_posb_qnt,
+		ewp.extn_wdrw_proc_st_cd
+	`)
+	d1 = d1.Table(`extn_wdrw_plcy ewp`)
+	d1 = d1.Where(`ewp.extn_wdrw_plcy_no = ?`, pRequest.ExtnWdrwPlcyNo)
+	err := d1.Find(&resp).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnDtlsInfoInq-->BasiInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800002, err.Error())
+		return false, bcnmafiamngcommon.ME001800002, bcnmafiamngcommon.ME001800002Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// ExtnWdrwPlcyReg : 외부 출금 정책 등록
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyRegReqInfo) (bool, string, string) {
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 요청정보 확인
+	if len(pRequest.BlkchnDvCd) > 0 && len(pRequest.CoinTknCd) > 0 && pRequest.ExtnWdrwStrTcnt >= 0 && pRequest.ExtnWdrwEndTcnt >= 0 && len(pRequest.MaxWdrwPosbQnt) > 0 && len(pRequest.ExtnWdrwProcStCd) > 0 {
+
+		// 요청로 들어온 최대 출금 가능 수량 파싱
+		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totWitdrQnt-->Parse", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000021, err.Error())
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
+		ExtnWdrwPlcyReg := dbmlmafiawlt.ExtnWdrwPlcy{
+			ExtnWdrwPlcyNo:   utility.MakeBizNumber("WP", 18),
+			BlkchnDvCd:       pRequest.BlkchnDvCd,
+			CoinTknCd:        pRequest.CoinTknCd,
+			ExtnWdrwStrTcnt:  pRequest.ExtnWdrwStrTcnt,
+			ExtnWdrwEndTcnt:  pRequest.ExtnWdrwEndTcnt,
+			MaxWdrwPosbQnt:   maxWdrwPosbQnt,
+			Regdt:            srvrTime,
+			Regr:             pAdmnInfo.AdmnRegId,
+			Moddt:            sql.NullTime{Time: srvrTime, Valid: true},
+			Modifr:           sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
+			ExtnWdrwProcStCd: pRequest.ExtnWdrwProcStCd,
+		}
+		if err := db.Create(&ExtnWdrwPlcyReg).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
+			return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
+		}
+
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Request Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	return true, "", ""
+}
+
+// ExtnWdrwPlcySave : 외부 출금 정책 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcySaveReqInfo) (bool, string, string) {
+
+	// 요청정보 확인
+	if len(pRequest.BlkchnDvCd) > 0 && len(pRequest.CoinTknCd) > 0 && pRequest.ExtnWdrwStrTcnt >= 0 && pRequest.ExtnWdrwEndTcnt >= 0 && len(pRequest.MaxWdrwPosbQnt) > 0 && len(pRequest.ExtnWdrwProcStCd) > 0 {
+
+		// 요처으로 들어온 최대 출금 가능 수량 파싱
+		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totWitdrQnt-->Parse", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000021, err.Error())
+			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+		}
+
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d1 := db.Table("extn_wdrw_plcy").Where("extn_wdrw_plcy_no = ?", pRequest.ExtnWdrwPlcyNo)
+		err = d1.Updates(map[string]interface{}{
+			"extn_wdrw_str_tcnt":   pRequest.ExtnWdrwStrTcnt,
+			"extn_wdrw_end_tcnt":   pRequest.ExtnWdrwEndTcnt,
+			"max_wdrw_posb_qnt":    maxWdrwPosbQnt,
+			"moddt":                srvrTime,
+			"modifr":               pAdmnInfo.AdmnRegId,
+			"extn_wdrw_proc_st_cd": pRequest.ExtnWdrwProcStCd,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
+			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+		}
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011)
+		return false, bcnmafiamngcommon.ME001800011, bcnmafiamngcommon.ME001800011Msg
+	}
+
+	return true, "", ""
+}
+
+// ExtnWdrwPlcyDel : 외부 출금 정책 삭제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
+// @Return bool, string, string, bmlmafiamngcart.BosListReply
+func ExtnWdrwPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyDelReqInfo) (bool, string, string) {
+
+	// 외부 출금 정책 삭제
+	err := db.Where("extn_wdrw_plcy_no = ?", pRequest.ExtnWdrwPlcyNo).Delete(dbmlmafiawlt.ExtnWdrwPlcy{}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyDel-->Delete", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700018, err.Error())
+		return false, bcnmafiacommon.E000700018, bcnmafiacommon.E000700018Msg
 	}
 
 	return true, "", ""
