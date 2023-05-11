@@ -695,9 +695,8 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 				if txCntz.Error != nil {
 					tx.Rollback()
 					return txCntz.Error
-				} else if txCntz.RowsAffected != 1 {
-					tx.Rollback()
-					return errors.New("failed to insert/update mmb_wlt_cntz_info")
+				} else if txCntz.RowsAffected == 0 {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txCntz", "failed to insert/update mmb_wlt_cntz_info with mmbWltAddr:"+job.mmbWltAddr, " coinTknCd:"+job.coinTknCd)
 				}
 			}
 
