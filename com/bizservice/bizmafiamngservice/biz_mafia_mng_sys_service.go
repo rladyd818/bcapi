@@ -2,7 +2,6 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
@@ -707,9 +706,9 @@ func ExtnWdrwPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.ExtnWdrwPlcyList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdTgtCartListInq-->RcmdTgtCartList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800001, err.Error())
-		return false, bcnmafiamngcommon.ME001800001, bcnmafiamngcommon.ME000800001Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyListInq-->ExtnWdrwPlcyList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100001, err.Error())
+		return false, bcnmafiamngcommon.ME002100001, bcnmafiamngcommon.ME002100001Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -746,9 +745,9 @@ func ExtnWdrwPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	d1 = d1.Where(`ewp.extn_wdrw_plcy_no = ?`, pRequest.ExtnWdrwPlcyNo)
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnDtlsInfoInq-->BasiInfo-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800002, err.Error())
-		return false, bcnmafiamngcommon.ME001800002, bcnmafiamngcommon.ME001800002Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyDtlsInfoInq-->ExtnWdrwPlcyDtlsInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100002, err.Error())
+		return false, bcnmafiamngcommon.ME002100002, bcnmafiamngcommon.ME002100002Msg, resp
 	}
 
 	return true, "", "", resp
@@ -766,12 +765,12 @@ func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	// 요청정보 확인
 	if len(pRequest.BlkchnDvCd) > 0 && len(pRequest.CoinTknCd) > 0 && pRequest.ExtnWdrwStrTcnt >= 0 && pRequest.ExtnWdrwEndTcnt >= 0 && len(pRequest.MaxWdrwPosbQnt) > 0 && len(pRequest.ExtnWdrwProcStCd) > 0 {
 
-		// 요청로 들어온 최대 출금 가능 수량 파싱
+		// 요청으로 들어온 최대 출금 가능 수량 파싱
 		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totWitdrQnt-->Parse", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000021, err.Error())
-			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->MaxWdrwPosbQnt-->Parse", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
+			return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100004Msg
 		}
 
 		ExtnWdrwPlcyReg := dbmlmafiawlt.ExtnWdrwPlcy{
@@ -788,15 +787,15 @@ func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			ExtnWdrwProcStCd: pRequest.ExtnWdrwProcStCd,
 		}
 		if err := db.Create(&ExtnWdrwPlcyReg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
-			return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100004, err.Error())
+			return false, bcnmafiamngcommon.ME002100004, bcnmafiamngcommon.ME002100004Msg
 		}
 
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Request Check")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
-		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->Request Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100005)
+		return false, bcnmafiamngcommon.ME002100005, bcnmafiamngcommon.ME002100005Msg
 	}
 
 	return true, "", ""
@@ -815,9 +814,9 @@ func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		// 요처으로 들어온 최대 출금 가능 수량 파싱
 		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "StkRwrdWitdr-->totWitdrQnt-->Parse", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000021, err.Error())
-			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->MaxWdrwPosbQnt-->Parse", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
+			return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100006Msg
 		}
 
 		srvrTime, _ := utility.GetSrvrTime(db)
@@ -831,14 +830,14 @@ func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			"extn_wdrw_proc_st_cd": pRequest.ExtnWdrwProcStCd,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->Update", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100006, err.Error())
+			return false, bcnmafiamngcommon.ME002100006, bcnmafiamngcommon.ME002100006Msg
 		}
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011)
-		return false, bcnmafiamngcommon.ME001800011, bcnmafiamngcommon.ME001800011Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100005)
+		return false, bcnmafiamngcommon.ME002100005, bcnmafiamngcommon.ME002100005Msg
 	}
 
 	return true, "", ""
@@ -855,8 +854,8 @@ func ExtnWdrwPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	err := db.Where("extn_wdrw_plcy_no = ?", pRequest.ExtnWdrwPlcyNo).Delete(dbmlmafiawlt.ExtnWdrwPlcy{}).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyDel-->Delete", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700018, err.Error())
-		return false, bcnmafiacommon.E000700018, bcnmafiacommon.E000700018Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100007, err.Error())
+		return false, bcnmafiamngcommon.ME002100007, bcnmafiamngcommon.ME002100007Msg
 	}
 
 	return true, "", ""
