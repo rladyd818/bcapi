@@ -2253,6 +2253,8 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 	d1 := db.Select(`
 		cor.cart_nm,
+		cor.cart_img_file_path AS cart_img_url,
+		cor.cart_destn,
 		cor.cart_open_reqdt,
 		cor.cart_open_req_st_cd,
 		cc1.com_cd_nm AS cart_open_req_st_cd_nm,
