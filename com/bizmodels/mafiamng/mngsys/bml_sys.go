@@ -39,7 +39,7 @@ type AdmnListReply struct {
 // AdmnDtlsInfoReq - 관리자상세정보요청
 type AdmnDtlsInfoReq struct {
 	AdmnNo    string `json:"admin_number" binding:"required"`         //관리자번호
-	InqAdmnNo string `json:"inquiry_admin_number" binding:"required"` //조회관리자번
+	InqAdmnNo string `json:"inquiry_admin_number" binding:"required"` //조회관리자번호
 }
 
 // AdmnDtlsInfoReply - 관리자상세정보회신
@@ -195,4 +195,76 @@ type DelAuthList struct {
 type AdmnAuthDelReqInfo struct {
 	AdmnNoInfo                //관리자 번호
 	DelAuthList []DelAuthList `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 []DelAuthList  `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 `json:"reg_authority_list" binding:"required"` //등록권한목록
+}
+
+// ExtnWdrwPlcyListReq - 외부출금정책목록요청
+type ExtnWdrwPlcyListReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+}
+
+// 외부출금정책목록회신 - 외부출금정책목록
+type ExtnWdrwPlcyList struct {
+	ExtnWdrwPlcyNo     string `json:"external_withdrawal_policy_number"`           //외부출금정책번호
+	BlkchnDvCd         string `json:"blockchain_div_code"`                         //블록체인구분코드
+	BlkchnNm           string `json:"blockchain_name"`                             //블록체인명
+	CoinTknCd          string `json:"coin_token_code"`                             //코인토큰코드
+	CoinTknNm          string `json:"coin_token_name"`                             //코인토큰명
+	ExtnWdrwTcnt       string `json:"external_withdrawal_times_count"`             //외부출금횟수
+	MaxWdrwPosbQnt     string `json:"maximum_withdrawal_possible_quantity"`        //최대출금가능수량
+	ExtnWdrwProcStCd   string `json:"external_withdrawal_process_state_code"`      //외부출금처리상태코드
+	ExtnWdrwProcStCdNm string `json:"external_withdrawal_process_state_code_name"` //외부출금처리상태코드명
+}
+
+// ExtnWdrwPlcyListReply - 외부출금정책목록회신
+type ExtnWdrwPlcyListReply struct {
+	ExtnWdrwPlcyList []ExtnWdrwPlcyList   `json:"external_withdrawal_policy_list"` //외부출금정책목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`                       //페이지정보
+}
+
+// ExtnWdrwPlcyDtlsReq - 외부출금정책상세요청
+type ExtnWdrwPlcyDtlsReq struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`                      //관리자번호
+	ExtnWdrwPlcyNo string `json:"external_withdrawal_policy_number" binding:"required"` //외부출금정책번호
+}
+
+// ExtnWdrwPlcyDtlsReply - 외부출금정책상세회신
+type ExtnWdrwPlcyDtlsReply struct {
+	ExtnWdrwPlcyNo   string `json:"external_withdrawal_policy_number"`      //외부출금정책번호
+	BlkchnDvCd       string `json:"blockchain_div_code"`                    //블록체인구분코드
+	CoinTknCd        string `json:"coin_token_code"`                        //코인토큰코드
+	ExtnWdrwStrTcnt  int64  `json:"external_withdrawal_start_times_count"`  //외부출금시작횟수
+	ExtnWdrwEndTcnt  int64  `json:"external_withdrawal_end_times_count"`    //외부출금종료횟수
+	MaxWdrwPosbQnt   string `json:"maximum_withdrawal_possible_quantity"`   //최대출금가능수량
+	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code"` //외부출금처리상태코드
+}
+
+// ExtnWdrwPlcyRegReqInfo - 외부출금정책등록요청정보
+type ExtnWdrwPlcyRegReqInfo struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                           //관리자번호
+	BlkchnDvCd       string `json:"blockchain_div_code" binding:"required"`                    //블록체인구분코드
+	CoinTknCd        string `json:"coin_token_code" binding:"required"`                        //코인토큰코드
+	ExtnWdrwStrTcnt  int64  `json:"external_withdrawal_start_times_count" binding:"required"`  //외부출금시작횟수
+	ExtnWdrwEndTcnt  int64  `json:"external_withdrawal_end_times_count" binding:"required"`    //외부출금종료횟수
+	MaxWdrwPosbQnt   string `json:"maximum_withdrawal_possible_quantity" binding:"required"`   //최대출금가능수량
+	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" binding:"required"` //외부출금처리상태코드
+}
+
+// ExtnWdrwPlcySaveReqInfo - 외부출금정책저장요청정보
+type ExtnWdrwPlcySaveReqInfo struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                           //관리자번호
+	ExtnWdrwPlcyNo   string `json:"external_withdrawal_policy_number" binding:"required"`      //외부출금정책번호
+	BlkchnDvCd       string `json:"blockchain_div_code" binding:"required"`                    //블록체인구분코드
+	CoinTknCd        string `json:"coin_token_code" binding:"required"`                        //코인토큰코드
+	ExtnWdrwStrTcnt  int64  `json:"external_withdrawal_start_times_count" binding:"required"`  //외부출금시작횟수
+	ExtnWdrwEndTcnt  int64  `json:"external_withdrawal_end_times_count" binding:"required"`    //외부출금종료횟수
+	MaxWdrwPosbQnt   string `json:"maximum_withdrawal_possible_quantity" binding:"required"`   //최대출금가능수량
+	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" binding:"required"` //외부출금처리상태코드
+}
+
+// ExtnWdrwPlcyDelReqInfo - 외부출금정책삭제요청정보
+type ExtnWdrwPlcyDelReqInfo struct {
+	AdmnNo         string `json:"admin_number" binding:"required"`                      //관리자번호
+	ExtnWdrwPlcyNo string `json:"external_withdrawal_policy_number" binding:"required"` //외부출금정책번호
 }
