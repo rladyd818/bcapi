@@ -807,7 +807,7 @@ func CartNftStkReqJob(db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pM
 
 	// 이 부분 db procedures 함수 추가 필요함
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Raw("SELECT fn_get_mmb_cart_nft_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftStkReqJob-->dbSeqInfo.Scan")
@@ -930,23 +930,36 @@ func CartNftStkMainInfoInqReqInfo(db *gorm.DB, pCartNftStkMainInfoInq *bmlmafias
 		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.CartNftStkMainInfoInqReply{}
 	}
 
-	// dbStkList := db.Select("nc.nft_crd_no, nci.img_logic_path")
-	// dbStkList = dbStkList.Table("mmb_nft_crd_stk_hist mncsh")
-	// dbStkList = dbStkList.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsh.nft_crd_reg_id")
-	// dbStkList = dbStkList.Joins("JOIN nft_crd_img nci ON nci.nft_crd_reg_id = mncsh.nft_crd_reg_id")
-	// dbStkList = dbStkList.Where("mmb_reg_id = ? AND nft_crd_stk_st_cd = 'NF00400001'", pMmbInfo.MmbRegId)
-	// dbStkList = dbStkList.Scopes(utility.MblePaginate(int(pStkMainInfoInq.PageNo), int(pStkMainInfoInq.Pagerecnum), "stk_regdt"))
-	// dbStkList = dbStkList.Scan(&ret.StkNftCrdList)
-	// if err := dbStkList.Error; err != nil {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkMainInfoInqReqInfo_v2-->Scan")
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
-	// 	return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg, bmlmafiastk.StkMainInfoInqReply_v2{}
-	// }
+	dbStkList := db.Select(`
+		cn.cart_nft_no,
+		cn.cart_nft_nm,
+		cni.file_logic_path as cart_nft_img_url,
+		cnk.nft_kind_nm as cart_nft_kind_nm,
+		cnkif.file_phyc_path as cart_nft_kind_img_url,
+		cnc.nft_ctgr_nm as cart_nft_ctgr_nm,
+		cncif.file_phyc_path as cart_nft_ctgr_img_url
+	`)
+	dbStkList = dbStkList.Table("mmb_cart_nft_stk_hist mcnsh")
+	dbStkList = dbStkList.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = mcnsh.cart_nft_reg_id")
+	dbStkList = dbStkList.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbStkList = dbStkList.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_reg_id = cn.cart_reg_id")
+	dbStkList = dbStkList.Joins("LEFT OUTER JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbStkList = dbStkList.Joins("LEFT OUTER JOIN cart_nft_ctgr_img_file cncif ON cncif.cart_nft_ctgr_reg_id = cnc.cart_nft_ctgr_reg_id")
+	dbStkList = dbStkList.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbStkList = dbStkList.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cnk.cart_nft_kind_reg_id")
+	dbStkList = dbStkList.Where("mmb_reg_id = ? AND nft_stk_st_cd = 'NF00400001' AND cncm.cart_nft_reg_id = cn.cart_nft_reg_id AND cncm.cart_nft_ctgr_reg_id = cnc.cart_nft_ctgr_reg_id", pMmbInfo.MmbRegId)
+	dbStkList = dbStkList.Scopes(utility.MblePaginate(int(pCartNftStkMainInfoInq.PageNo), int(pCartNftStkMainInfoInq.Pagerecnum), "stk_regdt"))
+	dbStkList = dbStkList.Scan(&ret.StkCartNftList)
+	if err := dbStkList.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkMainInfoInqReqInfo_v2-->Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000004, err.Error())
+		return false, bcnmafiacommon.E001000004, bcnmafiacommon.E001000004Msg, bmlmafiastk.CartNftStkMainInfoInqReply{}
+	}
 
-	// // null반환 방지 코드
-	// if ret.StkNftCrdList == nil {
-	// 	ret.StkNftCrdList = make([]bmlmafiastk.StkNftCrdList, 0)
-	// }
+	// null반환 방지 코드
+	if ret.StkCartNftList == nil {
+		ret.StkCartNftList = make([]bmlmafiastk.StkCartNft, 0)
+	}
 
 	return true, "", "", ret
 }

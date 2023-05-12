@@ -160,8 +160,13 @@ type CartNftStkMainInfoInq struct {
 }
 
 type StkCartNft struct {
-	CartNftNo     string `json:"cartl_nft_number"`  //카르텔NFT번호
-	CartNftImgUrl string `json:"cartl_nft_img_url"` //카르텔NFT이미지URL
+	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
+	CartNftNm         string `json:"cartl_nft_name"`          //카르텔NFT명
+	CartNftKindNm     string `json:"cartl_nft_kind_name"`     //카르텔NFT종류명
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"`  //카르텔NFT종류이미지URL
+	CartNftCtgrNm     string `json:"cartl_nft_catgy_name"`    //카르텔NFT카테고리명
+	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
 }
 
 // 카르텔NFT스테이킹메인정보조회 응답
