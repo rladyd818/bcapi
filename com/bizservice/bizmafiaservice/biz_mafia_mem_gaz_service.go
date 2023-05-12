@@ -1973,8 +1973,8 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 
 	var (
 		//cartOpenReqCnt  int64
-		comparCartNm    string
-		comparReqCartNm string
+		comparCartNm    string // 카르텔명
+		comparReqCartNm string // 개설요청카르텔명
 	)
 
 	//// 개설요청 갯수 확인
