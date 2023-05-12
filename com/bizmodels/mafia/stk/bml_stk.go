@@ -44,6 +44,7 @@ type StkMainInfoInqReply_v2 struct {
 	TodyRwrdTknQnt string          `json:"today_reward_token_quantity"` //오늘보상토큰수량
 	StkCoinCnt     string          `json:"stakg_coin_count"`            //스테이킹코인수
 	StkNftCrdList  []StkNftCrdList `json:"stakg_nft_card_list"`         //스테이킹NFT카드목록
+	StkCartNftList []StkCartNft    `json:"stakg_cartl_nft_list"`        //스테이킹카르텔NFT목록
 }
 
 // 스테이킹NFT목록조회 - 스테이킹NFT카드목록
@@ -152,12 +153,12 @@ type CartNftStkRls struct {
 	Pin_No    string `json:"pinnumber" binding:"required"`        //핀번호
 }
 
-// 카르텔NFT스테이킹메인정보조회 요청
-type CartNftStkMainInfoInq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
-}
+// // 카르텔NFT스테이킹메인정보조회 요청
+// type CartNftStkMainInfoInq struct {
+// 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+// 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+// 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+// }
 
 type StkCartNft struct {
 	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
@@ -169,10 +170,10 @@ type StkCartNft struct {
 	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
 }
 
-// 카르텔NFT스테이킹메인정보조회 응답
-type CartNftStkMainInfoInqReply struct {
-	TotRwrdTknQnt  string       `json:"tot_reward_token_quantity"`   //총보상토큰수량
-	TodyRwrdTknQnt string       `json:"today_reward_token_quantity"` //오늘보상토큰수량
-	StkCoinCnt     string       `json:"stakg_coin_count"`            //스테이킹코인수
-	StkCartNftList []StkCartNft `json:"stakg_cartl_nft_list"`        //스테이킹카르텔NFT목록
-}
+// // 카르텔NFT스테이킹메인정보조회 응답
+// type CartNftStkMainInfoInqReply struct {
+// 	TotRwrdTknQnt  string       `json:"tot_reward_token_quantity"`   //총보상토큰수량
+// 	TodyRwrdTknQnt string       `json:"today_reward_token_quantity"` //오늘보상토큰수량
+// 	StkCoinCnt     string       `json:"stakg_coin_count"`            //스테이킹코인수
+// 	StkCartNftList []StkCartNft `json:"stakg_cartl_nft_list"`        //스테이킹카르텔NFT목록
+// }
