@@ -1993,7 +1993,7 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	//}
 
 	// 현재 운영중인 카르텔명과 겹치는지 확인
-	d2 := db.Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
+	d2 := db.Select(`cart_nm`).Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
 	err := d2.Find(&comparCartNm).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
@@ -2008,7 +2008,7 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	}
 
 	// 현재 신청한 카르텔명과 겹치는지 확인
-	d3 := db.Table(`cart_open_req`).Where(`cart_nm = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pRequest.CartNm)
+	d3 := db.Select(`cart_nm`).Table(`cart_open_req`).Where(`cart_nm = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pRequest.CartNm)
 	err = d3.Find(&comparReqCartNm).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
