@@ -416,7 +416,6 @@ type CartOpenReqSaveReqInfo struct {
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
 	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
 	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartImgUrl   string `json:"cartl_img_url" binding:"omitempty" `     //카르텔이미지url
 	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }
@@ -425,13 +424,17 @@ type CartOpenReqSaveReqInfo struct {
 type CartOpenReqProcReqInfo struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`        //관리자번호
 	ReqNo        string `json:"request_number" binding:"required"`      //요청번호
-	CartNm       string `json:"cartl_name" binding:"required"`          //카르텔명
 	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
-	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
-	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartImgUrl   string `json:"cartl_img_url" binding:"omitempty" `     //카르텔이미지url
-	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
+}
+
+// CartOpenReqProcDBInfo - 카르텔개설요청처리DB정보
+type CartOpenReqProcDBInfo struct {
+	CartNm      string `json:"cartl_name"`          //카르텔명
+	CartDestn   string `json:"cartl_desctn"`        //카르텔설명
+	CncrnSphrCd string `json:"concern_sphere_code"` //관심분야코드
+	NtryApvYn   string `json:"entry_approval_fg"`   //가입승인여부
+	CartImgUrl  string `json:"cartl_img_url"`       //카르텔이미지url
 }
 
 // CartOpenNewRegReq - 카르텔개설신규등록요청
@@ -446,14 +449,14 @@ type CartOpenNewRegReq struct {
 	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
 }
 
-//// PushMsgAL00100011 : 카르텔 개설 신청 결과 알림
-//type PushMsgAL00100007 struct {
-//	CartNm        string `json:"cartl_name"`             //카르텔명
-//	BrdNm         string `json:"board_name"`             //게시판명
-//	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
-//	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
-//	CartNo        string `json:"cartl_number"`           //카르텔번호
-//	BrdNo         string `json:"board_number"`           //게시판번호
-//	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
-//	BltnNo        string `json:"bulletin_number"`        //게시번호
-//}
+// PushMsgAL00100011 : 카르텔 개설 신청 결과 알림
+type PushMsgAL00100007 struct {
+	CartNm        string `json:"cartl_name"`             //카르텔명
+	BrdNm         string `json:"board_name"`             //게시판명
+	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
+	WrtrNick      string `json:"writer_nickname"`        //작성자닉네임
+	CartNo        string `json:"cartl_number"`           //카르텔번호
+	BrdNo         string `json:"board_number"`           //게시판번호
+	BrdTypCd      string `json:"board_type_code"`        //게시판유형코드
+	BltnNo        string `json:"bulletin_number"`        //게시번호
+}
