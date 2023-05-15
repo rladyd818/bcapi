@@ -264,6 +264,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiStk.POST("stakgrewardwthdwlparticularsinquiry", StkRwrdWitdrPtclInqReq) // STK-06-003 스테이킹 보상 인출 내역 조회
 		rgAppApiStk.POST("cartnftstkreq", CartNftStkReq)                                // STK-07-001 카르텔 NFT 스테이킹 요청
 		rgAppApiStk.POST("cartnftstkrls", CartNftStkRlsReq)                             // STK-07-002 카르텔 NFT 스테이킹 해제
+		rgAppApiStk.POST("cartnftstkptcllistinq", CartNftStkPtclListInq)                // STK-07-003 카르텔 NFT 스테이킹 내역 목록 조회
 		// rgAppApiStk.POST("cartnftstkmaininfoinq", CartNftStkMainInfoInqReq)             // STK-07-003 카르텔 NFT 스테이킹 메인 정보 조회
 	}
 
