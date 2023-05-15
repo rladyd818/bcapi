@@ -304,11 +304,15 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Pending")
 			return statusPending, nil, nil
 		} else {
+			time.Sleep(5 * time.Millisecond)
+
 			block, errBlk := klaytnsdkservice.GetBlockByNumber(client, tx.BlockNumber.Uint64(), false, ctx)
 			if errBlk != nil {
 				utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetBlockByNumber", "TX:0x"+trsnId, "- Pending - failed to get block")
 				return statusPending, nil, nil //errBlk
 			}
+
+			time.Sleep(5 * time.Millisecond)
 
 			receipt, errRcpt := klaytnsdkservice.GetTransactionReceiptNew(txHash)
 			if errRcpt == nil {

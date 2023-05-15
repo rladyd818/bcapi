@@ -523,6 +523,8 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 		}
 
 		job.state = jobStateUpdate
+
+		time.Sleep(5 * time.Millisecond)
 	}
 
 	if job.state == jobStateUpdate {
@@ -554,6 +556,8 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobFeeCharging", "bachTrackTrsnStatus out, procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
 		if status == statusDone {
+			time.Sleep(5 * time.Millisecond)
+
 			tx := db.Begin()
 			defer func() {
 				if r := recover(); r != nil {
@@ -595,6 +599,8 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			}
 
 			job.trialCnt = 0
+
+			time.Sleep(10 * time.Millisecond)
 		} else if status == statusNotFound || status == statusPending {
 			return nil
 		} else { // statusError {
