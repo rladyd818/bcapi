@@ -177,3 +177,29 @@ type StkCartNft struct {
 // 	StkCoinCnt     string       `json:"stakg_coin_count"`            //스테이킹코인수
 // 	StkCartNftList []StkCartNft `json:"stakg_cartl_nft_list"`        //스테이킹카르텔NFT목록
 // }
+
+// 카르텔NFT스테이킹내역목록조회 요청
+type CartNftStkPtclListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNftNo  string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+type StkCartNftRwrd struct {
+	RwrdDtm    string `json:"reward_daytime"`        //보상일시
+	RwrdTknQnt string `json:"reward_token_quantity"` //보상토큰수량
+}
+
+// 카르텔NFT스테이킹내역목록조회 회신
+type CartNftStkPtclListInqReply struct {
+	CartNftNo          string           `json:"cartl_nft_number"`                     //카르텔NFT번호
+	CartNftImgUrl      string           `json:"cartl_nft_img_url"`                    //카르텔NFT이미지URL
+	CartNftNm          string           `json:"cartl_nft_name"`                       //카르텔NFT명
+	CartNftDestn       string           `json:"cartl_nft_desctn"`                     //카르텔NFT설명
+	CartNftKindNm      string           `json:"cartl_nft_kind_name"`                  //카르텔NFT종류명
+	CartNftKindImgUrl  string           `json:"cartl_nft_kind_img_url"`               //카르텔NFT종류이미지URL
+	CartNftCtgrNm      string           `json:"cartl_nft_catgy_name"`                 //카르텔NFT카테고리명
+	CartNftCtgrImgUrl  string           `json:"cartl_nft_catgy_img_url"`              //카르텔NFT카테고리이미지URL
+	StkCartNftRwrdList []StkCartNftRwrd `json:"stakg_cartl_nft_reward_list" gorm:"-"` //스테이킹카르텔NFT보상목록
+}
