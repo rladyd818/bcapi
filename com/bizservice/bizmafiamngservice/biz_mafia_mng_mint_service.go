@@ -1234,6 +1234,8 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 	// 유니온카드이미지작업현황 테이블 조회
 	d := db.Select("nft_crd_grd_cd,job_tot_qnt,job_cur_qnt")
 	d = d.Table("unin_crd_img_job_stat")
+	d = d.Where("nft_crd_grd_cd IN ('NF00200044')")
+	d = d.Order("nft_crd_grd_cd")
 	rows, err := d.Scan(&uninCrdImgJobStatList).Rows()
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
@@ -1257,161 +1259,172 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		// 완료된 수량 이어서 이미지 생성
-		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
+		//유니온카드대상이미지 목록
+		type uninCrdTgtImg struct {
+			NftCrdRegId    string `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`      //NFT카드등록ID
+			NftCrdNo       string `json:"nft_card_number" gorm:"column:nft_crd_no"`          //NFT카드번호
+			NftCrdIssSeq   string `json:"nft_card_number" gorm:"column:nft_crd_iss_seq"`     //NFT카드발급SEQ
+			ImgLogicPath   string `json:"img_logic_path" gorm:"column:img_logic_path"`       //이미지논리경로
+			ImgAwsFilePath string `json:"img_aws_file_path" gorm:"column:img_aws_file_path"` //이미지논리경로
+		}
 
-			//유니온카드대상이미지 목록
-			type uninCrdTgtImg struct {
-				NftCrdRegId  string `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`  //NFT카드등록ID
-				NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //NFT카드번호
-				NftCrdIssSeq string `json:"nft_card_number" gorm:"column:nft_crd_iss_seq"` //NFT카드발급SEQ
-				ImgLogicPath string `json:"img_logic_path" gorm:"column:img_logic_path"`   //이미지논리경로
+		var uninCrdTgtImgList []uninCrdTgtImg
+
+		//https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/
+		//https://mafia-r-file.s3.ap-northeast-2.amazonaws.com/
+
+		// 유니온 카드 이미지 생성 대상 목록 조회
+		dCrdTgtImg := db.Select("nc.nft_crd_reg_id , nc.nft_crd_no , nc.nft_crd_iss_seq, nci.img_logic_path, SUBSTRING_INDEX( nci.img_logic_path, 'https://mafia-r-file.s3.ap-northeast-2.amazonaws.com/', -1) as img_aws_file_path")
+		dCrdTgtImg = dCrdTgtImg.Table("nft_crd nc")
+		dCrdTgtImg = dCrdTgtImg.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id and nc.nft_crd_dv_cd = 'NF00100005' and nc.nft_crd_st_cd in ('NF00300003','NF00300004','NF00300005','NF00300011','NF00300012','NF00300009')")
+		dCrdTgtImg = dCrdTgtImg.Where("length(nci.img_logic_path) > 0")
+		dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_grd_cd = ?", uninCrdImgJobStat.NftCrdGrdCd)
+		dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_grd_cd = 'NF00200044'")
+		//dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_reg_id IN ('NC20221230122601b8ei','NC20221230122605nyml','NC20221230122609Ta9J','NC20221230122613A9TW')")
+		dCrdTgtImg = dCrdTgtImg.Order("nc.nft_tkn_id")
+		if err := dCrdTgtImg.Scan(&uninCrdTgtImgList).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdTgtImgList-", uninCrdTgtImgList)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		for _, itemCrdTgtImg := range uninCrdTgtImgList {
+
+			var cartNftImgCreUrl string
+			var cartNftImgHash string
+
+			for i := 0; i < 99999; i++ {
+				var uninCrdImgCtgrList []dbmlmafianft.UninCrdImgCtgr
+				var uninCrdImgFileList []dbmlmafianft.UninCrdImgFile
+
+				// 유니온 카드 이미지 카테고리 목록 조회
+				dUninCrdImgCtgr := db.Select("nft_crd_grd_cd, ctgr_nm, lyr_no")
+				dUninCrdImgCtgr = dUninCrdImgCtgr.Table("unin_crd_img_ctgr")
+				dUninCrdImgCtgr = dUninCrdImgCtgr.Where("nft_crd_grd_cd = ?", uninCrdImgJobStat.NftCrdGrdCd)
+				dUninCrdImgCtgr = dUninCrdImgCtgr.Order("lyr_no")
+				if err := dUninCrdImgCtgr.Scan(&uninCrdImgCtgrList).Error; err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgCtgrList-", uninCrdImgCtgrList)
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				for _, itemUninCrdImgCtgr := range uninCrdImgCtgrList {
+
+					var uninCrdImgFile dbmlmafianft.UninCrdImgFile
+
+					// 유니온 카드 이미지 파일 레이어 별 랜덤 정보 수집
+					dNftcrd := db.Select("nft_crd_grd_cd, ctgr_nm, file_nm, file_path")
+					dNftcrd = dNftcrd.Table("unin_crd_img_file")
+					dNftcrd = dNftcrd.Where("nft_crd_grd_cd = ?", itemUninCrdImgCtgr.NftCrdGrdCd)
+					dNftcrd = dNftcrd.Where("ctgr_nm = ?", itemUninCrdImgCtgr.CtgrNm)
+					if err := dNftcrd.Order("RAND()").Limit(1).Take(&uninCrdImgFile).Error; err != nil {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgFile", err.Error())
+						return false, bcncommon.E000100001, bcncommon.E000100001Msg
+					}
+
+					uninCrdImgFileList = append(uninCrdImgFileList, uninCrdImgFile)
+				}
+
+				// 유니온 카드 이미지 레이어 병합
+				imgCreResultFlag, imgCreErrCd, imgCreErrMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := uninCrdChgImgCre(pAdmnInfo, itemCrdTgtImg.NftCrdNo, uninCrdImgFileList)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->ImgCreResultFlag", imgCreResultFlag)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrCd", imgCreErrCd)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrMsg", imgCreErrMsg)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->cartNftImgCreUrlTmp", cartNftImgCreUrlTmp)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->cartNftImgHashTmp", cartNftImgHashTmp)
+
+				if !imgCreResultFlag {
+					continue
+				} else {
+					// 병합 이미지 해시 중복 체크
+					var hashCnt int64 = 0
+					db.Table("unin_crd_job_nft_info").Where("img_hash = ?", cartNftImgHashTmp).Count(&hashCnt)
+
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->hashCnt", hashCnt)
+
+					// 기 등록된 조합식별값(hash) 체크
+					if hashCnt > 0 {
+						continue
+					} else {
+						cartNftImgCreUrl = cartNftImgCreUrlTmp
+						cartNftImgHash = cartNftImgHashTmp
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgHash", cartNftImgHash)
+						break
+					}
+				}
 			}
 
-			var uninCrdTgtImgList []uninCrdTgtImg
+			// DB 시간 조회
+			srvrTime, _ := utility.GetSrvrTime(db)
 
-			// 유니온 카드 이미지 생성 대상 목록 조회
-			dCrdTgtImg := db.Select("nc.nft_crd_reg_id , nc.nft_crd_no , nc.nft_crd_iss_seq, nci.img_logic_path")
-			dCrdTgtImg = dCrdTgtImg.Table("nft_crd nc")
-			dCrdTgtImg = dCrdTgtImg.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id and nc.nft_crd_dv_cd = 'NF00100005' and nc.nft_crd_st_cd in ('NF00300003','NF00300004','NF00300005','NF00300011','NF00300012')")
-			dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_grd_cd = ?", uninCrdImgJobStat.NftCrdGrdCd)
-			dCrdTgtImg = dCrdTgtImg.Order("nc.nft_tkn_id")
-			if err := dCrdTgtImg.Scan(&uninCrdTgtImgList).Error; err != nil {
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdTgtImgList-", uninCrdTgtImgList)
+			// 유니온카드작업NFT정보 조회
+			var uninCrdJobNftInfo dbmlmafianft.UninCrdJobNftInfo // 유니온카드민팅정보
+			dNftcrd := db.Select("nft_crd_reg_id, chg_bef_img_path, chg_af_img_path, img_hash, rflc_yn")
+			dNftcrd = dNftcrd.Table("unin_crd_job_nft_info")
+			dNftcrd = dNftcrd.Where("nft_crd_reg_id = ?", itemCrdTgtImg.NftCrdRegId)
+			if err := dNftcrd.Take(&uninCrdJobNftInfo).Error; err != nil {
+				// 유니온카드작업NFT정보 없으면 등록
+				uninCrdJobNftInfoAdd := dbmlmafianft.UninCrdJobNftInfo{
+					NftCrdRegId:   itemCrdTgtImg.NftCrdRegId,
+					ChgBefImgPath: itemCrdTgtImg.ImgLogicPath,
+					ChgAfImgPath:  cartNftImgCreUrl,
+					ImgHash:       cartNftImgHash,
+					RflcYn:        "N",
+					Regdt:         srvrTime,
+				}
+				if err := db.Create(&uninCrdJobNftInfoAdd).Error; err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdJobNftInfoAdd create err", uninCrdJobNftInfoAdd)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+			}
+
+			// 이미지 교체
+			fImage, err := os.Open(cartNftImgCreUrl) // 업로드 이미지 생성
+			imageS3Client := utility.AwsS3Client()
+			imageUploader := manager.NewUploader(imageS3Client)
+
+			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:    aws.String(itemCrdTgtImg.ImgAwsFilePath),
+				Body:   fImage,
+			})
+			if err != nil {
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
-			for _, itemCrdTgtImg := range uninCrdTgtImgList {
+			curImgUrl := uploadOutput.Location
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->curImgUrl", curImgUrl)
 
-				var cartNftImgCreUrl string
-				var cartNftImgHash string
-
-				for i := 0; i < 100; i++ {
-					var uninCrdImgCtgrList []dbmlmafianft.UninCrdImgCtgr
-					var uninCrdImgFileList []dbmlmafianft.UninCrdImgFile
-
-					// 유니온 카드 이미지 카테고리 목록 조회
-					dUninCrdImgCtgr := db.Select("nft_crd_grd_cd, ctgr_nm, lyr_no")
-					dUninCrdImgCtgr = dUninCrdImgCtgr.Table("unin_crd_img_ctgr")
-					dUninCrdImgCtgr = dUninCrdImgCtgr.Where("nft_crd_grd_cd = ?", uninCrdImgJobStat.NftCrdGrdCd)
-					dUninCrdImgCtgr = dUninCrdImgCtgr.Order("lyr_no")
-					if err := dUninCrdImgCtgr.Scan(&uninCrdImgCtgrList).Error; err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgCtgrList-", uninCrdImgCtgrList)
-						return false, bcncommon.E000100001, bcncommon.E000100001Msg
-					}
-
-					for _, itemUninCrdImgCtgr := range uninCrdImgCtgrList {
-
-						var uninCrdImgFile dbmlmafianft.UninCrdImgFile
-
-						// 유니온 카드 이미지 파일 레이어 별 랜덤 정보 수집
-						dNftcrd := db.Select("nft_crd_grd_cd, ctgr_nm, file_nm, file_path")
-						dNftcrd = dNftcrd.Table("unin_crd_img_file")
-						dNftcrd = dNftcrd.Where("nft_crd_grd_cd = ?", itemUninCrdImgCtgr.NftCrdGrdCd)
-						dNftcrd = dNftcrd.Where("ctgr_nm = ?", itemUninCrdImgCtgr.CtgrNm)
-						if err := dNftcrd.Order("RAND()").Limit(1).Take(&uninCrdImgFile).Error; err != nil {
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdImgFile", err.Error())
-							return false, bcncommon.E000100001, bcncommon.E000100001Msg
-						}
-
-						uninCrdImgFileList = append(uninCrdImgFileList, uninCrdImgFile)
-					}
-
-					// 유니온 카드 이미지 레이어 병합
-					imgCreResultFlag, imgCreErrCd, imgCreErrMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := uninCrdChgImgCre(pAdmnInfo, itemCrdTgtImg.NftCrdNo, uninCrdImgFileList)
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->ImgCreResultFlag", imgCreResultFlag)
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrCd", imgCreErrCd)
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrMsg", imgCreErrMsg)
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->cartNftImgCreUrlTmp", cartNftImgCreUrlTmp)
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->cartNftImgHashTmp", cartNftImgHashTmp)
-
-					if !imgCreResultFlag {
-						continue
-					} else {
-						// 병합 이미지 해시 중복 체크
-						var hashCnt int64 = 0
-						db.Table("unin_crd_job_nft_info").Where("img_hash = ?", cartNftImgHashTmp).Count(&hashCnt)
-
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->hashCnt", hashCnt)
-
-						// 기 등록된 조합식별값(hash) 체크
-						if hashCnt > 0 {
-							continue
-						} else {
-							cartNftImgCreUrl = cartNftImgCreUrlTmp
-							cartNftImgHash = cartNftImgHashTmp
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgCreUrl", cartNftImgCreUrl)
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->uninCrdChgImgCre->cartNftImgHash", cartNftImgHash)
-							break
-						}
-					}
-				}
-
-				// DB 시간 조회
-				srvrTime, _ := utility.GetSrvrTime(db)
-
-				// 유니온카드작업NFT정보 조회
-				var uninCrdJobNftInfo dbmlmafianft.UninCrdJobNftInfo // 유니온카드민팅정보
-				dNftcrd := db.Select("nft_crd_reg_id, chg_bef_img_path, chg_af_img_path, img_hash, rflc_yn")
-				dNftcrd = dNftcrd.Table("unin_crd_job_nft_info")
-				dNftcrd = dNftcrd.Where("nft_crd_reg_id = ?", itemCrdTgtImg.NftCrdRegId)
-				if err := dNftcrd.Take(&uninCrdJobNftInfo).Error; err != nil {
-					// 유니온카드작업NFT정보 없으면 등록
-					uninCrdJobNftInfoAdd := dbmlmafianft.UninCrdJobNftInfo{
-						NftCrdRegId:   itemCrdTgtImg.NftCrdRegId,
-						ChgBefImgPath: itemCrdTgtImg.ImgLogicPath,
-						ChgAfImgPath:  cartNftImgCreUrl,
-						ImgHash:       cartNftImgHash,
-						RflcYn:        "N",
-						Regdt:         srvrTime,
-					}
-					if err := db.Create(&uninCrdJobNftInfoAdd).Error; err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdJobNftInfoAdd create err", uninCrdJobNftInfoAdd)
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-						return false, bcncommon.E000100001, bcncommon.E000100001Msg
-					}
-				}
-
-				// 이미지 교체
-				fImage, err := os.Open(cartNftImgCreUrl) // 업로드 이미지 생성
-				imageS3Client := utility.AwsS3Client()
-				imageUploader := manager.NewUploader(imageS3Client)
-
-				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-					Key:    aws.String(itemCrdTgtImg.ImgLogicPath),
-					Body:   fImage,
-				})
+			if strings.Compare(curImgUrl, itemCrdTgtImg.ImgLogicPath) == 0 {
+				// 유니온카드작업NFT정보 업데이트
+				err = db.Exec(`
+									UPDATE cnft.unin_crd_job_nft_info SET
+									chg_af_img_path = ? ,
+									img_hash = ? ,
+				                  rflc_yn = 'Y',
+									moddt = NOW()
+									WHERE nft_crd_reg_id = ?`, curImgUrl, cartNftImgHash, itemCrdTgtImg.NftCrdRegId).Error
 				if err != nil {
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				curImgUrl := uploadOutput.Location
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "UninCrdImgChg-->curImgUrl", curImgUrl)
-
-				//// 유니온카드작업NFT정보 업데이트
-				//err = db.Exec(`
-				//					UPDATE cnft.unin_crd_job_nft_info SET
-				//					chg_af_img_path = ? ,
-				//					img_hash = ? ,
-				//                    rflc_yn = 'Y',
-				//					moddt = NOW()
-				//					WHERE nft_crd_reg_id = ?`, curImgUrl, cartNftImgHash, itemCrdTgtImg.NftCrdRegId).Error
-				//if err != nil {
-				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-				//}
-				//
-				//// 유니온카드이미지작업상태정보 업데이트
-				//err = db.Exec(`
-				//					UPDATE cnft.unin_crd_img_job_stat SET
-				//					job_cur_qnt = job_cur_qnt + 1,
-				//					moddt = NOW()
-				//					WHERE nft_crd_grd_cd = ?`, uninCrdImgJobStat.).Error
-				//if err != nil {
-				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-				//}
+				// 유니온카드이미지작업상태정보 업데이트
+				err = db.Exec(`
+									UPDATE cnft.unin_crd_img_job_stat SET
+									job_cur_qnt = job_cur_qnt + 1,
+									moddt = NOW()
+									WHERE nft_crd_grd_cd = ?`, uninCrdImgJobStat.NftCrdGrdCd).Error
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+			} else {
+				return false, bcncommon.E000100001, "aws image file url is not match"
 			}
+		}
 
+		// 완료된 수량 이어서 이미지 생성
+		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
+			utility.PrintLog("", "", bcncommon.SystemLogDebug, "uninCrdImgJobStat.JobCurQnt-->i:", i)
 		}
 
 	}
