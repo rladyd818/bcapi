@@ -252,7 +252,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 	} else {
 		if len(tx.Input) > 0 { // smart contract
 			// we only concern known smart contracts!
-			if isKnownSmctrt, smctrtRegId, smctrtCd, coinTknCd := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
+			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&from)); parsed == parsingSuc {
 					if isKnownFrom, _, isBizWlt := haveKlaytnAccount(newFrom); !isKnownFrom { // when "from" is unknown
 						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount(newTo); isKnownTo { // when "to" is known member
@@ -261,12 +261,12 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 								utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 								if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtCd, hash.Hex()[2:], amount, timestamp)
+									errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], amount, timestamp)
 								} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
-									if strings.Compare(smctrtCd, smctrtCdUnionERC1155) == 0 {
-										errIgnr = insertUnionNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], hash.Hex()[2:], tknId, amount, timestamp)
+									if bCart {
+										errIgnr = insertCartNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
 									} else {
-										errIgnr = insertCartNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
+										errIgnr = insertUnionNftTrscInfo(w, blkchnDvCdKlaytn, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
 									}
 								} else {
 									// should be failed on parsing... no chance to hit here
@@ -295,7 +295,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
-						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", hash.Hex()[2:], tx.Value, timestamp)
+						errIgnr = insertCoinTknTrscInfo(w, blkchnDvCdKlaytn, coinTknCdKlaytn, trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", "", hash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
 			} else {
@@ -328,7 +328,7 @@ func klaytnCheckReceipt(ctx context.Context, client web3.Client, txHash common.H
 	}
 }
 
-func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, smctrtCd, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
+func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMmbRegId, wdrwWltAddr, rcvMmbWltAddr, smctrtAddr, smctrtNo, smctrtCd, trsnId string, amount *big.Int, timestamp time.Time) (err error) {
 	var trsnKindCd, smctrtAddr4Db string
 
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
@@ -417,6 +417,20 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		}
 	}()
 
+	txWltHist := tx.Exec(`
+					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
+					SELECT ?, wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800002', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					FROM mmb_wlt wlt
+					WHERE wlt.mmb_reg_id = ? AND wlt.coin_tkn_cd = ?
+				`, timestamp, rcvMmbRegId, coinTknCd)
+	if txWltHist.Error != nil {
+		tx.Rollback()
+		return txWltHist.Error
+	} else if txWltHist.RowsAffected != 1 {
+		tx.Rollback()
+		return errors.New("failed to insert into mmb_wlt_hist")
+	}
+
 	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
 	if dbMmbWltTrscInfo.Error != nil {
 		tx.Rollback()
@@ -446,6 +460,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		MmbWltAddr: rcvMmbWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		SmctrtNo:   smctrtNo,
 		SmctrtCd:   smctrtCd,
 		CoinTknCd:  coinTknCd,
 		TrsnKindCd: trsnKindCd,
@@ -467,7 +482,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 	return nil
 }
 
-func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
+func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, smctrtNo, smctrtCd, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
 	if strings.Compare(redisPrefix, "") == 0 {
 		return errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -572,7 +587,8 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 		MmbWltAddr: udtkWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
-		SmctrtCd:   smctrtCdUnionERC1155,
+		SmctrtNo:   smctrtNo,
+		SmctrtCd:   smctrtCd,
 		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
 		TrsnKindCd: trsnKindCdNft,
 		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
@@ -594,7 +610,7 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 	return nil
 }
 
-func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, smctrtCd, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
+func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId, udtkWltAddr, smctrtRegId, smctrtAddr, smctrtNo, smctrtCd, trsnId string, tknId, amount *big.Int, trscCpldt time.Time) (err error) {
 	_ = smctrtCd // for future use
 
 	redisPrefix := getBachRedisKeyPrefix(blkchnDvCd)
@@ -701,6 +717,7 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 		MmbWltAddr: udtkWltAddr,
 		BizWltAddr: srchRslt.BizWltAddr,
 		SmctrtAddr: smctrtAddr,
+		SmctrtNo:   smctrtNo,
 		SmctrtCd:   smctrtCd,
 		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
 		TrsnKindCd: trsnKindCdNft,

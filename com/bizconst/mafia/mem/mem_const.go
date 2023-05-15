@@ -95,6 +95,9 @@ const (
 	LgnDvMblWebApl = "MB00200005" //	모바일웹 애플 로그인
 	LgnDvMblWebGgl = "MB00200006" //	모바일웹 구글 로그인
 
+	// 회원 UI 설정구분코드그룹
+	MmbUiSettpCdGrpId = "CA030"
+
 	// NFT카드상태코드
 	NftCrdStReg                 = "NF00300001" // 등록
 	NftCrdStPublished           = "NF00300002" // 발행완료

@@ -5,8 +5,9 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	"bcapi/lib/utility"
-	"gorm.io/gorm"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -17,7 +18,7 @@ func init() {
 // @Description :
 // @Param db *gorm.DB, pSaleNftCrdRegId string
 // @Return bool, string, string
-func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, string, string) {
+func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, string, string, dbmlmafianft.SaleNftCrd) {
 	var (
 		caovSaleNftCrd dbmlmafianft.SaleNftCrd
 	)
@@ -26,13 +27,12 @@ func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbm
 	if strings.Compare(pSaleNftCrd.BefCaovExecYn, "N") == 0 && strings.Compare(pSaleNftCrd.PatSaleYn, "Y") == 0 && len(pSaleNftCrd.CaovSaleNftCrdRegId) > 0 {
 
 		// 이월판매NFT카드등록ID 로 전 판매 NFT 카드 정보 조회
-		dSaleNftCrd := db.Select("sale_nft_crd_reg_id, nft_sale_no, nft_crd_dv_cd, nft_crd_grd_cd, sale_nm, sale_strdt, sale_enddt, pat_sale_yn, dc_sale_yn, sale_qnt, sale_cplt_qnt, caov_qnt, bef_caov_qnt, bef_caov_cplt_qnt, bef_caov_exec_yn, caov_sale_nft_crd_reg_id, tot_sale_qnt, nft_nm, nft_destn, sale_st_cd, sale_blkchn_dv_cd, sale_coin_tkn_cd, sale_coin_tkn_qnt, sale_legt_dv_cd, sale_legt_price, sale_img_url, regdt, regr, moddt, modifr")
-		dSaleNftCrd = dSaleNftCrd.Table("sale_nft_crd")
+		dSaleNftCrd := db.Table("sale_nft_crd")
 		dSaleNftCrd = dSaleNftCrd.Where("sale_nft_crd_reg_id = ?", pSaleNftCrd.CaovSaleNftCrdRegId)
 		if err := dSaleNftCrd.Take(&caovSaleNftCrd).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->pSaleNftCrd", pSaleNftCrd)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->caovSaleNftCrd", caovSaleNftCrd)
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, dbmlmafianft.SaleNftCrd{}
 		}
 
 		// 판매NFT카드등록ID->전이월수량 != 이월판매NFT카드등록ID->이월수량이 같지 않으면 판매NFT카드등록ID->전이월수량, 총판매수량 업데이트
@@ -51,15 +51,19 @@ func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbm
 				if err != nil {
 					//db.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartCaovInfoProc-->sale_nft_crd update", err.Error())
-					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg, dbmlmafianft.SaleNftCrd{}
 				}
+
+				pSaleNftCrd.BefCaovQnt = caovSaleNftCrd.CaovQnt
+				pSaleNftCrd.TotSaleQnt = pSaleNftCrd.SaleQnt + caovSaleNftCrd.CaovQnt
+				pSaleNftCrd.BefCaovExecYn = "Y"
 			}
 		} else {
-			return true, "", ""
+			return true, "", "", pSaleNftCrd
 		}
 	} else {
-		return true, "", ""
+		return true, "", "", pSaleNftCrd
 	}
 
-	return true, "", ""
+	return true, "", "", pSaleNftCrd
 }

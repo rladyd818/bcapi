@@ -166,6 +166,22 @@ func (msa *MmbStplAgrm) InitMmbStplAgrm() {
 	msa.DagrmDtm = sql.NullTime{}
 }
 
+// MmbUiSettp 회원	UI	설정
+type MmbUiSettp struct {
+	MmbRegId  string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	UiDvCd    string    `json:"ui_div_code" gorm:"primary_key; column:ui_dv_cd"`     //UI구분코드
+	UiSettpCd string    `json:"ui_settup_code" gorm:"column:ui_settp_cd"`            //UI설정코드
+	Regdt     time.Time `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr      string    `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt     time.Time `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr    string    `json:"modusr" gorm:"column:modifr"`                         //수정자
+}
+
+// TableName : mmb_ui_settp
+func (MmbUiSettp) TableName() string {
+	return "mmb_ui_settp"
+}
+
 // MmbHoldCrd : 회원보유카드
 type MmbHoldCrd struct {
 	MmbRegId       string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                   //회원등록ID

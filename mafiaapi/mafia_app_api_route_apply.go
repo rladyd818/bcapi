@@ -190,6 +190,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/creditcardreg", CrdtcrdRegReq)                        // MEM-24-002 신용카드 등록
 		rgAppApiMem.POST("/creditcarddelete", CrdtcrdDelReq)                     // MEM-24-003 신용카드 삭제
 		rgAppApiMem.POST("/representationpaymentmthdsettup", RpsPmtMetdSettpReq) // MEM-24-004 대표 결제 수단 설정
+
+		// 카르텔 개설
+		rgAppApiMem.POST("/cartlopenrequest", CartOpenReq)                                    // MEM-25-001 카르텔 개설 요청
+		rgAppApiMem.POST("/cartlopenrequestccl", CartOpenReqCan)                              // MEM-25-002 카르텔 개설 요청 취소
+		rgAppApiMem.POST("/cartlopenrequestchange", CartOpenReqChg)                           // MEM-25-003 카르텔 개설 요청 수정
+		rgAppApiMem.POST("/cartlopenrequestconfirmationlistinquiry", CartOpenReqCnfmListInq)  // MEM-25-004 카르텔 개설 요청 확인 목록 조회
+		rgAppApiMem.POST("/cartlopenrequestconfirmationdetilinquiry", CartOpenReqCnfmDtlsInq) // MEM-25-004 카르텔 개설 요청 확인 상세 조회
+
+		// UI 변경
+		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
 	}
 
 	// 지갑
@@ -254,7 +264,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiStk.POST("stakgrewardwthdwlparticularsinquiry", StkRwrdWitdrPtclInqReq) // STK-06-003 스테이킹 보상 인출 내역 조회
 		rgAppApiStk.POST("cartnftstkreq", CartNftStkReq)                                // STK-07-001 카르텔 NFT 스테이킹 요청
 		rgAppApiStk.POST("cartnftstkrls", CartNftStkRlsReq)                             // STK-07-002 카르텔 NFT 스테이킹 해제
-		rgAppApiStk.POST("cartnftstkmaininfoinq", CartNftStkMainInfoInqReq)             // STK-07-003 카르텔 NFT 스테이킹 메인 정보 조회
+		// rgAppApiStk.POST("cartnftstkmaininfoinq", CartNftStkMainInfoInqReq)             // STK-07-003 카르텔 NFT 스테이킹 메인 정보 조회
 	}
 
 	// 카르텔

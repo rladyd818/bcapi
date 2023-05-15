@@ -12,6 +12,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -43,6 +44,7 @@ var (
 	useConfig   bmlcommon.SysUseConfig // 환경설정
 	s3Info      klaytnmodel.S3Info
 	abiMap      = make(map[string]string)
+	mutex       = new(sync.Mutex)
 	loadFlag    = false
 	rClientHost string
 )
@@ -513,63 +515,81 @@ func ExecNewTxWithFixedFee(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client
 func GetLatestAbiMap(db *gorm.DB) {
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "getLatestAbiMap-->Notice", "abi최신화 시작")
 
+	abiMapNew := make(map[string]string)
+
+	type smctrtAbiMap struct {
+		SmctrtAddr string
+		AbiKey     string
+		Path       string
+	}
+
+	var cartSmctrtInfo []smctrtAbiMap
+	dbCartSmctrtInfo := db.Select("smctrt_addr, smctrt_no as abi_key, abi_file_path as path")
+	dbCartSmctrtInfo = dbCartSmctrtInfo.Table("cart_smctrt_info")
+	dbCartSmctrtInfo = dbCartSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
+	dbCartSmctrtInfo = dbCartSmctrtInfo.Scan(&cartSmctrtInfo)
+	if err := dbCartSmctrtInfo.Error; err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap->dbCartSmctrtInfo.Scan", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getLatestAbiMap-->카르텔 abi파일 전체 load 실패")
+		return
+	}
+
+	for _, info := range cartSmctrtInfo {
+
+		u, err := url.Parse(info.Path)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap->dbCartSmctrtInfo.Scan", err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getLatestAbiMap-->abi파일 load 실패", "smctrt_addr: ", info.SmctrtAddr, " ", "smctrt_no: ", info.AbiKey, " ", "abi_file_path: ", info.Path)
+			continue
+		}
+		abiPath := u.Path
+
+		if strings.HasPrefix(abiPath, "/") {
+			abiPath = abiPath[1:]
+		}
+
+		abi, err := klaytnsdkutility.GetAbi(abiPath)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->GetAbi", err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getLatestAbiMap-->abi파일 load 실패", "smctrt_addr: ", info.SmctrtAddr, " ", "smctrt_no: ", info.AbiKey, " ", "abi_file_path: ", info.Path)
+			continue
+		}
+
+		abiMapNew[info.AbiKey] = abi
+	}
+
 	// 스마트컨트랙트정보와 스마트컨트랙트구분코드에 해당하는 참조값 모두 가져옴
-	var smctrtInfo []map[string]interface{}
-	dbSmctrtInfo := db.Select("smctrt_addr, smctrt_cd, refn_value_1")
+	var smctrtInfo []smctrtAbiMap
+	dbSmctrtInfo := db.Select("smctrt_addr, smctrt_cd as abi_key, refn_value_1 as path")
 	dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
 	dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
 	dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
 	dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 	if err := dbSmctrtInfo.Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap->dbSmctrtInfo.Scan", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getLatestAbiMap-->카르텔 abi파일 전체 load 실패")
 		return
 	}
 
-	mutex := new(sync.Mutex)
 	for _, info := range smctrtInfo {
-		mapKey, ok := info["smctrt_cd"].(string)
-		if !ok {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
-			return
-		}
-
 		// 유틸리티카드에 해당하는 스마트컨트랙트 코드
-		if strings.Compare(mapKey, "BC00300000") == 0 {
+		if strings.Compare(info.AbiKey, "BC00300000") == 0 {
 			continue
 		}
 
-		smctrtAddr, ok := info["smctrt_addr"].(string)
-		if !ok {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->smctrtAddr", "'smctrt_addr' interface타입을 string으로 변환에 실패했습니다.")
-			return
-		}
-
-		// mapKey, ok := info["smctrt_cd"].(string)
-		// if !ok {
-		// 	utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->smctrt_cd", "'smctrt_cd' interface타입을 string으로 변환에 실패했습니다.")
-		// 	return
-		// }
-
-		abiName, ok := info["refn_value_1"].(string)
-		if !ok {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->refn_value_1", "'refn_value_1' interface타입을 string으로 변환에 실패했습니다.")
-			return
-		}
-
-		abiPath := filepath.Join(smctrtAddr, abiName)
+		abiPath := filepath.Join(info.SmctrtAddr, info.Path)
 		abi, err := klaytnsdkutility.GetAbi(abiPath)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->GetAbi", err.Error())
-			return
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getLatestAbiMap-->abi파일 load 실패", "smctrt_addr: ", info.SmctrtAddr, " ", "smctrt_no: ", info.AbiKey, " ", "abi_file_path: ", info.Path)
+			continue
 		}
 
-		prevAbi := abiMap[mapKey]
-		if strings.Compare(prevAbi, abi) != 0 {
-			mutex.Lock()
-			abiMap[mapKey] = abi
-			mutex.Unlock()
-		}
+		abiMapNew[info.AbiKey] = abi
 	}
+	mutex.Lock()
+	defer mutex.Unlock()
+	abiMap = abiMapNew
 }
 
 // GetAbiMap : 사용하는 모든 컨트랙트의 abi가 담긴 map을 반환하는 함수
@@ -578,6 +598,8 @@ func GetLatestAbiMap(db *gorm.DB) {
 // @Param
 // @Return map[string]string
 func GetAbiMap() map[string]string {
+	mutex.Lock()
+	defer mutex.Unlock()
 	return abiMap
 }
 

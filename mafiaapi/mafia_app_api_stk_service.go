@@ -600,45 +600,45 @@ func CartNftStkRlsReq(c *gin.Context) {
 	}
 }
 
-// CartNftStkMainInfoInqReq : 카르텔 NFT 스테이킹 메인 정보 조회 요청
-// @Summary : 카르텔 NFT 스테이킹 메인 정보 조회 요청
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-func CartNftStkMainInfoInqReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+// // CartNftStkMainInfoInqReq : 카르텔 NFT 스테이킹 메인 정보 조회 요청
+// // @Summary : 카르텔 NFT 스테이킹 메인 정보 조회 요청
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param db *gorm.DB,
+// // @Success 200 {object}
+// // @Failure 400 {string}
+// func CartNftStkMainInfoInqReq(c *gin.Context) {
+// 	db := c.MustGet("db").(*gorm.DB)
+// 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
+// 	// API 버전 1.0.0 처리
+// 	switch c.Request.Header.Get(bcncommon.HeaderV) {
+// 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiastk.CartNftStkMainInfoInq)}
+// 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiastk.CartNftStkMainInfoInq)}
 
-		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
-			return
-		}
+// 		if err := c.BindJSON(&reqInfo); err != nil {
+// 			c.AbortWithStatus(400)
+// 			return
+// 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftStkMainInfoInqReqInfo(db, reqInfo.D.(*bmlmafiastk.CartNftStkMainInfoInq), mmbInfo)
+// 		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftStkMainInfoInqReqInfo(db, reqInfo.D.(*bmlmafiastk.CartNftStkMainInfoInq), mmbInfo)
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	}
-}
+// 		// 정상 처리 및 오류 정보 회신
+// 		if resultFlag {
+// 			// 정상 회신
+// 			c.JSON(http.StatusOK, gin.H{
+// 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+// 				bcncommon.CommonResultD:   ret,
+// 			})
+// 			return
+// 		} else {
+// 			// 오류 회신
+// 			c.JSON(http.StatusOK, gin.H{
+// 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+// 			})
+// 			return
+// 		}
+// 	}
+// }

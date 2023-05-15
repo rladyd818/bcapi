@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility/page"
 	"strings"
 
@@ -84,7 +85,7 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 
 	var (
 		mpagMmbInfoReply bmlmafiamem.MpagMmbInfoReply
-		enc              *utility.ErrNCode
+		//enc              *utility.ErrNCode
 	)
 
 	// 회원 프로필이미지, 닉네임, 상태메시지, 공지알림, 스테이킹알림, 활동정보공개, 차단회원 수
@@ -128,11 +129,11 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 		mpagMmbInfoReply.CncrnSphrList = make([]bmlmafiamem.CncrnSphrList, 0)
 	}
 
-	// 회원의 카르텔 개설 가능여부
-	mpagMmbInfoReply.BasicInfo.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo)
-	if enc != nil {
-		return false, enc.Code(), enc.Msg(), bmlmafiamem.MpagMmbInfoReply{}
-	}
+	//// 회원의 카르텔 개설 가능여부
+	//mpagMmbInfoReply.BasicInfo.CartOpenPosbYn, enc = getCartOpenPosbYN(db, pMmbInfo)
+	//if enc != nil {
+	//	return false, enc.Code(), enc.Msg(), bmlmafiamem.MpagMmbInfoReply{}
+	//}
 
 	return true, "", "", mpagMmbInfoReply
 }
@@ -648,7 +649,7 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 	//dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
-	dbNotiMttrList := db.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm")
+	dbNotiMttrList := db.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm").Order(`nm.regdt DESC, nm.moddt DESC`)
 	if err := dbNotiMttrList.Scan(&notiMttrListReply.NotiMttrList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList", dbNotiMttrList.Error.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700011, err.Error())
@@ -1961,4 +1962,366 @@ func NftCrdListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *
 	}
 
 	return true, "", "", resp
+}
+
+// CartOpenReq : 카르텔 개설 요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenReqInfo
+// @Return bool, string, string
+func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenReqInfo) (bool, string, string) {
+
+	var (
+		//cartOpenReqCnt  int64
+		comparCartNm    string // 카르텔명
+		comparReqCartNm string // 개설요청카르텔명
+	)
+
+	//// 개설요청 갯수 확인
+	//d1 := db.Select(`COUNT(cart_open_req_reg_id)`).Table(`cart_open_req`).Where(`mmb_reg_id = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pMmbInfo.MmbRegId)
+	//err := d1.Find(&cartOpenReqCnt).Error
+	//if err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartOpenReqCnt-->Find", err.Error())
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700036, err.Error())
+	//	return false, bcnmafiacommon.E000700036, bcnmafiacommon.E000700037Msg
+	//}
+	//
+	//if cartOpenReqCnt > 0 {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqCnt-->more than 0")
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700045)
+	//	return false, bcnmafiacommon.E000700045, bcnmafiacommon.E000700045Msg
+	//}
+
+	// 현재 운영중인 카르텔명과 겹치는지 확인
+	d2 := db.Select(`cart_nm`).Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
+	err := d2.Find(&comparCartNm).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700047, err.Error())
+		return false, bcnmafiacommon.E000700047, bcnmafiacommon.E000700037Msg
+	}
+
+	if d2.RowsAffected != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->RowsAffected")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700046)
+		return false, bcnmafiacommon.E000700046, bcnmafiacommon.E000700046Msg
+	}
+
+	// 현재 신청한 카르텔명과 겹치는지 확인
+	d3 := db.Select(`cart_nm`).Table(`cart_open_req`).Where(`cart_nm = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pRequest.CartNm)
+	err = d3.Find(&comparReqCartNm).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700048, err.Error())
+		return false, bcnmafiacommon.E000700048, bcnmafiacommon.E000700037Msg
+	}
+
+	if d3.RowsAffected != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->RowsAffected")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700049)
+		return false, bcnmafiacommon.E000700049, bcnmafiacommon.E000700046Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	CartOpenNewReq := dbmlmafiacart.CartOpenReq{
+		CartOpenReqRegId: utility.MakeBizID("COR", 3),
+		CartOpenReqNo:    utility.MakeBizNumber("CR", 18),
+		CartNm:           pRequest.CartNm,
+		CartOpenReqStCd:  "CA02700003",
+		CartOpenReqdt:    srvrTime,
+		CartDestn:        pRequest.CartDestn,
+		CncrnSphrCd:      pRequest.CncrnSphrCd,
+		NtryApvYn:        pRequest.NtryApvYn,
+		CartImgFilePath:  pRequest.CartImgUrl,
+		OpenReqReply:     "",
+		MmbRegId:         pMmbInfo.MmbRegId,
+		Regdt:            srvrTime,
+		Regr:             pMmbInfo.MmbRegId,
+	}
+	if err := db.Create(&CartOpenNewReq).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->Create", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700037, err.Error())
+		return false, bcnmafiacommon.E000700037, bcnmafiacommon.E000700037Msg
+	}
+
+	return true, "", ""
+}
+
+// CartOpenReqCan : 카르텔개설요청취소
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCanReqInfo
+// @Return bool, string, string
+func CartOpenReqCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCanReqInfo) (bool, string, string) {
+
+	var (
+		cartOpenReqStCd string // 카르텔개설요청상태코드
+	)
+
+	// 개설요청상태 확인
+	err := db.Select(`cart_open_req_st_cd`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.CartOpenReqNo).Find(&cartOpenReqStCd).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
+		return false, bcnmafiacommon.E000700039, bcnmafiacommon.E000700038Msg
+	}
+
+	// 검토중 상태면 취소불가
+	if cartOpenReqStCd == "CA02700004" {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqStCd--> ", cartOpenReqStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700040)
+		return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
+	}
+
+	// 개설요청중일때만 취소가능
+	if cartOpenReqStCd == "CA02700003" {
+
+		// 카르텔 개설 요청 취소 업데이트
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
+		err = d2.Updates(map[string]interface{}{
+			"cart_open_req_st_cd": "CA02700002",
+			"moddt":               srvrTime,
+			"modifr":              pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700038, err.Error())
+			return false, bcnmafiacommon.E000700038, bcnmafiacommon.E000700038Msg
+		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqStCd--> ", cartOpenReqStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700043)
+		return false, bcnmafiacommon.E000700043, bcnmafiacommon.E000700043Msg
+	}
+
+	return true, "", ""
+}
+
+// CartOpenReqChg : 카르텔 개설 요청 수정
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo) (bool, string, string) {
+
+	var (
+		cartOpenReqStCd string // 카르텔개설요청상태코드
+	)
+
+	// 개설요청상태 확인
+	err := db.Select(`cart_open_req_st_cd`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.CartOpenReqNo).Find(&cartOpenReqStCd).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
+		return false, bcnmafiacommon.E000700039, bcnmafiacommon.E000700041Msg
+	}
+
+	// 검토중 상태면 수정불가
+	if cartOpenReqStCd == "CA02700004" {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd--> ", cartOpenReqStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700040)
+		return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
+	}
+
+	// 개설요청중일때만 수정가능
+	if cartOpenReqStCd == "CA02700003" {
+
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
+		err = d2.Updates(map[string]interface{}{
+			"cart_nm":            pRequest.CartNm,
+			"cncrn_sphr_cd":      pRequest.CncrnSphrCd,
+			"ntry_apv_yn":        pRequest.NtryApvYn,
+			"cart_destn":         pRequest.CartDestn,
+			"cart_img_file_path": pRequest.CartImgUrl,
+			"moddt":              srvrTime,
+			"modifr":             pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
+			return false, bcnmafiacommon.E000700041, bcnmafiacommon.E000700041Msg
+		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd--> ", cartOpenReqStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700044)
+		return false, bcnmafiacommon.E000700044, bcnmafiacommon.E000700044Msg
+	}
+
+	return true, "", ""
+}
+
+// CartOpenReqCnfmListInq : 카르텔 개설 요청 확인 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCnfmListReq
+// @Return bool, string, string, bmlmafiamem.CartOpenCnfmListReply
+func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCnfmListReq) (bool, string, string, bmlmafiamem.CartOpenCnfmListReply) {
+
+	var (
+		resp bmlmafiamem.CartOpenCnfmListReply
+		//cartOpenReqCnt int64
+	)
+
+	//d2 := db.Select(`
+	//	COUNT(cor.cart_open_req_no)
+	//	`)
+	//d2 = d2.Table(`cart_open_req cor`)
+	//d2 = d2.Where(`cor.cart_open_req_st_cd IN ('CA02700003', 'CA02700004') AND cor.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+	//err := d2.Find(&cartOpenReqCnt).Error
+	//if err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
+	//	return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
+	//}
+
+	// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 있을 시)
+	//if cartOpenReqCnt > 0 {
+
+	// 카르텔 개설 요청 확인 목록 조회
+
+	//dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
+	d1 := db.Select(`
+		cor.cart_open_req_no,
+		c.cart_no,
+		cor.cart_nm,
+		cor.cart_open_reqdt,
+		cor.open_req_reply,
+		cor.cart_open_req_st_cd,
+		cc1.com_cd_nm AS cart_open_req_st_cd_nm
+		`)
+	d1 = d1.Table("cart_open_req cor")
+	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
+	d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
+	d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd NOT IN ('CA02700002')", pMmbInfo.MmbRegId).Order(`cart_open_reqdt DESC`)
+	err := d1.Scan(&resp.CartOpenReqList).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
+		return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartOpenReqList == nil {
+		resp.CartOpenReqList = make([]bmlmafiamem.CartOpenReqList, 0)
+	}
+
+	//	// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 없을 시)
+	//} else if cartOpenReqCnt == 0 {
+	//
+	//	d1 := db.Select(`
+	//	cor.cart_open_req_no,
+	//	c.cart_no,
+	//	cor.cart_nm,
+	//	cor.cart_open_reqdt,
+	//	cor.open_req_reply,
+	//	cor.cart_open_req_st_cd,
+	//	cc1.com_cd_nm AS cart_open_req_st_cd_nm
+	//	`)
+	//	d1 = d1.Table("cart_open_req cor")
+	//	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
+	//	d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
+	//	d1 = d1.Where("cor.mmb_reg_id = ? AND cor.cart_open_req_st_cd IN ('CA02700005', 'CA02700006')", pMmbInfo.MmbRegId).Limit(1)
+	//	err = d1.Scan(&resp.CartOpenReqList).Error
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
+	//		return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
+	//	}
+	//
+	//	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	//	if resp.CartOpenReqList == nil {
+	//		resp.CartOpenReqList = make([]bmlmafiamem.CartOpenReqList, 0)
+	//	}
+	//}
+
+	return true, "", "", resp
+}
+
+// CartOpenReqCnfmDtlsInq : 카르텔 개설 요청 확인 상세 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCnfmListReq
+// @Return bool, string, string, bmlmafiamem.CartOpenCnfmListReply
+func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenCnfmDtlsReqInfo) (bool, string, string, bmlmafiamem.CartOpenCnfmDtlsReply) {
+
+	var (
+		resp bmlmafiamem.CartOpenCnfmDtlsReply
+	)
+
+	d1 := db.Select(`
+		cor.cart_nm,
+		cor.cart_img_file_path AS cart_img_url,
+		cor.cart_destn,
+		cor.ntry_apv_yn,
+		cor.cncrn_sphr_cd,
+		cor.cart_open_reqdt,
+		cor.cart_open_req_st_cd,
+		cc1.com_cd_nm AS cart_open_req_st_cd_nm,
+		cor.open_req_reply,
+		c.cart_no
+		`)
+	d1 = d1.Table("cart_open_req cor")
+	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
+	d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
+	d1 = d1.Where("cor.cart_open_req_no = ?", pRequest.CartOpenReqNo)
+	err := d1.Find(&resp).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700054, err.Error())
+		return false, bcnmafiacommon.E000700054, bcnmafiacommon.E000700054Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// UIColrSettp : UI색상 설정/변경
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.UIColrSettpReqInfo) (bool, string, string) {
+
+	var (
+		mmbStCd string //회원상태코드
+	)
+	// 회원상태코드조회
+	d1 := db.Select("mi.mmb_st_cd").Table("mmb_info mi").Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	if err := d1.Find(&mmbStCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700050Msg)
+		return false, bcnmafiacommon.E000700050Msg, bcnmafiacommon.E000700051Msg
+	}
+
+	// 회원가입완료가 아니면 변경불가
+	if mmbStCd != "MB00500005" {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd--> ", mmbStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700052)
+		return false, bcnmafiacommon.E000700052, bcnmafiacommon.E000700052Msg
+	}
+
+	// UI구분코드가 카르텔메인UI일때만 수정가능
+	if pRequest.UiDvCd == "CA03000001" {
+
+		srvrTime, _ := utility.GetSrvrTime(db)
+		d2 := db.Table("mmb_ui_settp").Where("mmb_reg_id = ? AND ui_dv_cd = ?", pMmbInfo.MmbRegId, pRequest.UiDvCd)
+		err := d2.Updates(map[string]interface{}{
+			"ui_settp_cd": pRequest.UiSettpCd,
+			"moddt":       srvrTime,
+			"modifr":      pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700051, err.Error())
+			return false, bcnmafiacommon.E000700051, bcnmafiacommon.E000700051Msg
+		}
+	} else {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ", pRequest.UiDvCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, bcnmafiacommon.E000700051Msg
+	}
+
+	return true, "", ""
 }

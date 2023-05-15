@@ -111,13 +111,14 @@ func (MmbWltCntzInfo) TableName() string {
 type ExtnWdrwPlcy struct {
 	BlkchnDvCd       string          `json:"blockchain_div_code" gorm:"primary_key; column:blkchn_dv_cd"`               //블록체인구분코드
 	CoinTknCd        string          `json:"coin_token_code" gorm:"primary_key; column:coin_tkn_cd"`                    //코인토큰코드
+	ExtnWdrwPlcyNo   string          `json:"external_withdrawal_policy_number" gorm:"column:extn_wdrw_plcy_no"`         //외부출금정책번호
 	ExtnWdrwStrTcnt  int64           `json:"external_withdrawal_start_times_count" gorm:"column:extn_wdrw_str_tcnt"`    //외부출금시작횟수
 	ExtnWdrwEndTcnt  int64           `json:"external_withdrawal_end_times_count" gorm:"column:extn_wdrw_end_tcnt"`      //외부출금종료횟수
 	MaxWdrwPosbQnt   decimal.Decimal `json:"maximum_withdrawal_possible_quantity" gorm:"column:max_wdrw_posb_qnt"`      //최대출금가능수량
-	Regdt            string          `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regdt            time.Time       `json:"registdate" gorm:"column:regdt"`                                            //등록일
 	Regr             string          `json:"regusr" gorm:"column:regr"`                                                 //등록자
-	Moddt            string          `json:"moddate" gorm:"column:moddt"`                                               //수정일
-	Modifr           string          `json:"modusr" gorm:"column:modifr"`                                               //수정자
+	Moddt            sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                               //수정일
+	Modifr           sql.NullString  `json:"modusr" gorm:"column:modifr"`                                               //수정자
 	ExtnWdrwProcStCd string          `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
 }
 
@@ -156,4 +157,22 @@ type UnfyCoinTknInfo struct {
 // TableName : unfy_coin_tkn_info
 func (UnfyCoinTknInfo) TableName() string {
 	return "unfy_coin_tkn_info"
+}
+
+// ExtnWdrwWltAddr : 외부출금지갑주소
+type ExtnWdrwWltAddr struct {
+	MmbRegId         string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	WltRegSeq        int64          `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                                  //지갑등록SEQ
+	WdrwWltAddr      string         `json:"withdrawal_wallet_address" gorm:"column:wdrw_wlt_addr"`                     //출금지갑주소
+	ExtnWdrwProcStCd string         `json:"external_withdrawal_process_state_code" gorm:"column:extn_wdrw_proc_st_cd"` //외부출금처리상태코드
+	ExtnWdrwTcnt     int64          `json:"external_withdrawal_times_count" gorm:"column:extn_wdrw_tcnt"`              //외부출금횟수
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                                 //등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                               //수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                               //수정자
+}
+
+// TableName : extn_wdrw_wlt_addr
+func (ExtnWdrwWltAddr) TableName() string {
+	return "extn_wdrw_wlt_addr"
 }
