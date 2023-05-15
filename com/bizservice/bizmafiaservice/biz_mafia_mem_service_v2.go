@@ -1237,10 +1237,12 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 
 		reply bmlmafiamem.NickSaveReply_v2
 
-		mmbInfo        dbmlmafiamem.MmbInfo
-		mmbInfoForNick dbmlmafiamem.MmbInfo
-		msgi           dbmlmafiamem.MmbSocGearInfo
-		mmbUiSettps    []dbmlmafiamem.MmbUiSettp
+		mmbInfo         dbmlmafiamem.MmbInfo
+		mmbInfoForNick  dbmlmafiamem.MmbInfo
+		msgi            dbmlmafiamem.MmbSocGearInfo
+		mmbUiSettp      dbmlmafiamem.MmbUiSettp
+		mmbUiSettpsTest []dbmlmafiamem.MmbUiSettp
+		mmbUiSettps     []dbmlmafiamem.MmbUiSettp
 
 		rClient utility.RedisClient
 	)
@@ -1391,17 +1393,66 @@ func NickSave_v2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bml
 	}
 	crdValid = nil
 
-	// UI 다크모드 설정정보 기본값 저장
-	crdValid = tx.Create(&mmbUiSettps)
+	// 회원의 UI 설정정보를 조회
+	mmbUiSettp.MmbRegId = pMmbInfo.MmbRegId
+	crdValid = tx.Find(&mmbUiSettpsTest, &mmbUiSettp)
 	err = crdValid.Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbUiSettps)
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400075, bcnmafiacommon.E000400075Caus, bcnmafiacommon.E000400075Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400073, bcnmafiacommon.E000400073Caus, bcnmafiacommon.E000400073Msg, err)
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
+	// 회원의 UI설정정보가 없다면 기본값으로 저장
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400076, bcnmafiacommon.E000400076Caus, bcnmafiacommon.E000400076Msg, nil)
-		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+		// UI 다크모드 설정정보 기본값 저장
+		crdValid = tx.Create(&mmbUiSettps)
+		err = crdValid.Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbUiSettps)
+			enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400075, bcnmafiacommon.E000400075Caus, bcnmafiacommon.E000400075Msg, err)
+			return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+		}
+		// 저장한 설정정보 개수가 맞지 않으면
+		if crdValid.RowsAffected < int64(len(mmbUiSettps)) {
+			enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400076, bcnmafiacommon.E000400076Caus, bcnmafiacommon.E000400076Msg, nil)
+			return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+		}
+		crdValid = nil
+	} else {
+		// 기 가입회원의 가입절차를 강제로 설정하는 경우 여기서 기존 설정은 변경하지 않고, 기본 UI 설정값만 넣어줌
+		var (
+			mmbUiDefaultSettps []dbmlmafiamem.MmbUiSettp
+			isExist            bool
+		)
+		// UI설정이 회원에 모두 설정되어 있는지 확인
+		for _, v := range mmbUiSettps {
+			isExist = false
+			for _, w := range mmbUiSettpsTest {
+				if strings.Compare(w.UiDvCd, v.UiDvCd) == 0 {
+					isExist = true
+				}
+			}
+			// 설정구분코드가 없으면 기본값으로 저장
+			if !isExist {
+				mmbUiDefaultSettps = append(mmbUiDefaultSettps, v)
+			}
+		}
+
+		if len(mmbUiDefaultSettps) > 0 {
+			// UI 설정정보 기본값 저장
+			crdValid = tx.Create(&mmbUiDefaultSettps)
+			err = crdValid.Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NickSave --> Updates(&mmbInfo) mmbInfo", mmbUiSettps)
+				enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400075, bcnmafiacommon.E000400075Caus, bcnmafiacommon.E000400075Msg, err)
+				return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+			}
+			// 저장한 설정정보 개수가 맞지 않으면
+			if crdValid.RowsAffected < int64(len(mmbUiDefaultSettps)) {
+				enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Updates(&mmbInfo)", bcnmafiacommon.E000400076, bcnmafiacommon.E000400076Caus, bcnmafiacommon.E000400076Msg, nil)
+				return reply, pMmbInfo, false, enc.Code(), enc.Msg()
+			}
+			crdValid = nil
+		}
 	}
 	crdValid = nil
 
