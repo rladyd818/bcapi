@@ -1352,7 +1352,6 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.ReqNo)
 		err = d2.Updates(map[string]interface{}{
-			"cart_open_req_no":    pRequest.ReqNo,
 			"cart_nm":             pRequest.CartNm,
 			"cart_open_req_st_cd": pRequest.ReqStCd,
 			"cncrn_sphr_cd":       pRequest.CncrnSphrCd,
@@ -1790,7 +1789,7 @@ func CartOpenReqNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 				CartDestn:        pRequest.CartDestn,
 				CncrnSphrCd:      pRequest.CncrnSphrCd,
 				NtryApvYn:        pRequest.NtryApvYn,
-				CartImgFilePath:  pRequest.CartImgUrl,
+				CartImgFilePath:  "",
 				OpenReqReply:     pRequest.OpenReqReply,
 				MmbRegId:         "",
 				Regdt:            srvrTime,
