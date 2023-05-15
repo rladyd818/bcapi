@@ -1237,10 +1237,10 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 			IFNULL(mpi.file_logic_path, '') AS snd_mmb_prof_nft_card_img_url
 		`)
 	d1 = d1.Table(`mmb_notc mn`)
-	d1 = d1.Joins(`INNER JOIN mmb_info mi on mi.mmb_reg_id = mn.sndg_mmb_reg_id`)
+	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi on mi.mmb_reg_id = mn.sndg_mmb_reg_id`)
 	d1 = d1.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
 	d1 = d1.Joins(`LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'AL001' AND use_yn = 'Y') cc1 on cc1.com_cd = mn.notc_typ_cd`)
-	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+	d1 = d1.Where(`mn.mmb_reg_id = ?`, pMmbInfo.MmbRegId).Order(`mn.sndgdt DESC`)
 	if err := d1.Scan(&mmbNotcListReply.MmbNotcList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNotcListInq-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700026, err.Error())
