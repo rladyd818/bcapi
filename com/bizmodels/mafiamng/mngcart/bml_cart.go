@@ -435,6 +435,8 @@ type CartOpenReqProcDBInfo struct {
 	CncrnSphrCd string `json:"concern_sphere_code"` //관심분야코드
 	NtryApvYn   string `json:"entry_approval_fg"`   //가입승인여부
 	CartImgUrl  string `json:"cartl_img_url"`       //카르텔이미지url
+	MmbRegId    string `json:"member_reg_id"`       //회원등록ID
+	RqsrNick    string `json:"requester_nickname"`  //요청자닉네임
 }
 
 // CartOpenNewRegReq - 카르텔개설신규등록요청

@@ -7,6 +7,7 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -1382,6 +1383,13 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqProcReqInfo) (bool, string, string) {
 	var (
 		cartOpenReqProcDBInfo bmlmafiamngcart.CartOpenReqProcDBInfo
+
+		cartOpenReqStCdNm string
+
+		pushMsgData    bmlmafiacommon.PushMsgAL00100011
+		pushMsgReqInfo map[string]string
+		resultFlag     bool
+		errCd, errMsg  string
 	)
 
 	// 개설요청한 정보 조회
@@ -1390,8 +1398,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cor.cart_destn AS cart_destn,
 				cor.cncrn_sphr_cd AS cncrn_sphr_cd,
 				cor.ntry_apv_yn AS ntry_apv_yn, 
-				cor.cart_img_file_path AS cart_img_url
-			`).Table(`cart_open_req cor`).Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
+				cor.cart_img_file_path AS cart_img_url,
+				cor.mmb_reg_id,
+				mi.nick AS rqsr_nick
+			`).Table(`cart_open_req cor`).
+		Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = cor.mmb_reg_id`).
+		Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
 	err := d1.Find(&cartOpenReqProcDBInfo).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqProcDBInfo-->Find", err.Error())
@@ -1403,6 +1415,15 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->RowsAffected")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500026)
 		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
+	}
+
+	// 카르텔 개설 요청 상태 명 조회
+	d2 := db.Select(`cci.com_cd_nm`).Table(`com_cd_info cci`).Where(`cci.com_cd_grp_id = 'CA027' AND com_cd = ?`, pRequest.ReqStCd)
+	err = d2.Find(&cartOpenReqStCdNm).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqStCdNm-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500027, err.Error())
+		return false, bcnmafiamngcommon.ME001500027, bcnmafiamngcommon.ME001500027Msg
 	}
 
 	// 요청정보가 개설완료, 개설불가(개설요청회신 필수) 경우에만 처리 가능
@@ -1721,6 +1742,34 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
 			return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		}
+
+		var cartNo string
+		d3 := db.Select(`c.cart_no`).Table(`cart c`).
+			Joins(`INNER JOIN cart_open_req cor ON cor.cart_open_req_reg_id = c.cart_open_req_reg_id`).
+			Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
+		err = d3.Find(&cartNo).Error
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartNo-->Find", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500028, err.Error())
+			return false, bcnmafiamngcommon.ME001500028, bcnmafiamngcommon.ME001500028Msg
+		}
+
+		// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+		pushMsgData.CartNm = cartOpenReqProcDBInfo.CartNm
+		pushMsgData.Nick = cartOpenReqProcDBInfo.RqsrNick
+		pushMsgData.ReqStNm = cartOpenReqStCdNm
+		pushMsgData.CartNo = cartNo
+
+		resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+		if !resultFlag {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartOpenReqProc --> ConvertStructToMap(pushMsgData)", errMsg)
+		}
+
+		// Push 발송
+		resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdCartOpenApcRslt, pAdmnInfo.AdmnRegId, "", cartOpenReqProcDBInfo.MmbRegId, pushMsgReqInfo)
+		if !resultFlag {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartOpenReqProc --> MsgMassTrms", errCd, errMsg)
 		}
 
 	} else {

@@ -155,16 +155,17 @@ const (
 	TmLocation             = "Asia/Seoul"
 
 	// 알림유형코드
-	NotcTyCdMafiaNotc     = "AL00100001" // 마피아 공지 알림
-	NotcTyCdFrnd          = "AL00100002" // 친구 알림
-	NotcTyCdStkRwrdTrm    = "AL00100003" // 마피아 스테이킹 보상 지급 알림
-	NotcTyCdCartIvtn      = "AL00100004" // 카르텔 회원 초대 알림
-	NotcTyCdCartJoinApv   = "AL00100005" // 카르텔 회원 가입 승인 알림
-	NotcTyCdCartNotc      = "AL00100006" // 카르텔 공지 알림
-	NotcTyCdCartNewComent = "AL00100007" // 카르텔 게시글 댓글 알림
-	NotcTyCdCartNewSympty = "AL00100008" // 카르텔 게시글 감정 표현 알림
-	NotcTyCdCartMmbStStop = "AL00100009" // 카르텔 회원 정지 알림
-	NotcTyCdCartMmbGrdRnw = "AL00100010" // 카르텔 맴버 권한 변경 알림
+	NotcTyCdMafiaNotc       = "AL00100001" // 마피아 공지 알림
+	NotcTyCdFrnd            = "AL00100002" // 친구 알림
+	NotcTyCdStkRwrdTrm      = "AL00100003" // 마피아 스테이킹 보상 지급 알림
+	NotcTyCdCartIvtn        = "AL00100004" // 카르텔 회원 초대 알림
+	NotcTyCdCartJoinApv     = "AL00100005" // 카르텔 회원 가입 승인 알림
+	NotcTyCdCartNotc        = "AL00100006" // 카르텔 공지 알림
+	NotcTyCdCartNewComent   = "AL00100007" // 카르텔 게시글 댓글 알림
+	NotcTyCdCartNewSympty   = "AL00100008" // 카르텔 게시글 감정 표현 알림
+	NotcTyCdCartMmbStStop   = "AL00100009" // 카르텔 회원 정지 알림
+	NotcTyCdCartMmbGrdRnw   = "AL00100010" // 카르텔 맴버 권한 변경 알림
+	NotcTyCdCartOpenApcRslt = "AL00100011" // 카르텔 개설 신청 결과 알림
 
 	// 그룹코드
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
