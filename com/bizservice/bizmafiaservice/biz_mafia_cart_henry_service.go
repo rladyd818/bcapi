@@ -257,7 +257,7 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 	)
 
 	// 회원가입상태 확인
-	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
+	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
 		return cartNBrdNEnty, enc
@@ -533,7 +533,7 @@ func getCartNEntryWithCheckBrdAdm(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 	)
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
+	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryWithCheckBrdAdm --> checkSignUpStep()", enc.Error())
 		return cartNEnty, enc
@@ -663,7 +663,7 @@ func getCartNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string) (c
 	)
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt, pMmbInfo)
+	enc = checkSignUpStep(db, pMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, pMmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> checkSignUpStep()", enc.Error())
 		return cartNEnty, enc
@@ -2999,7 +2999,7 @@ func CartIvtnReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkSignUpStep(db, frndMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, frndMmbInfo.Wtddt, pMmbInfo)
+	enc = checkSignUpStep(db, frndMmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl, frndMmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> checkSignUpStep()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()

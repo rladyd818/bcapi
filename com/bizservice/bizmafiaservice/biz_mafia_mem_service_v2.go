@@ -82,9 +82,9 @@ func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbI
 		return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400012, bcnmafiacommon.E000400012Caus, bcnmafiacommon.E000400012Msg, nil)
 	case bcnmafiamem.Memberstatewithddt: // 회원상태탈퇴
 		// 탈퇴 후 7일 경과되지 않은 회원의 경우에만 안내
-		if !nowIsAfterDays(db, pMmbInfo.Wtddt, 7) {
+		if !nowIsAfterDays(db, pMmbInfo.Wtddt.Time, 7) {
 			return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400013, bcnmafiacommon.E000400013Caus,
-				bcnmafiacommon.E000400013Msg, errors.New("탈퇴일 : "+pMmbInfo.Wtddt.String()+", "+getKoreanDateString(pMmbInfo.Wtddt)))
+				bcnmafiacommon.E000400013Msg, errors.New("탈퇴일 : "+pMmbInfo.Wtddt.Time.String()+", "+getKoreanDateString(pMmbInfo.Wtddt.Time)))
 		}
 		return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400035, bcnmafiacommon.E000400035Caus, bcnmafiacommon.E000400035Msg, nil)
 	case bcnmafiamem.Memberstateinatvt: // 회원상태휴면
