@@ -708,7 +708,7 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 	return true, "", "", ret
 }
 
-// StkHistListInqReqInfo_v2 : 스테이킹 이력 목록 조회
+// StkHistListInqReqInfo_v2 : 스테이킹 이력 목록 조회 v110
 // @Summary : 회원의 스테이킹 내역을 반환한다
 // @Description :
 // @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
@@ -926,6 +926,62 @@ func CartNftStkRlsReqInfo(db *gorm.DB, pCartNftStkRls *bmlmafiastk.CartNftStkRls
 	}
 
 	return true, "", ""
+}
+
+// CartNftStkHistListInqReqInfo : 카르텔 NFT 스테이킹 내역 목록 조회
+// @Summary : 회원의 카르텔 NFT 스테이킹 내역을 반환한다
+// @Description :
+// @Param db *gorm.DB, pCartNftStkPtclListInq *bmlmafiastk.CartNftStkPtclListInq, pMmbInfo bmlmafiamem.MmbInfo
+// @Return bool, string, string, bmlmafiastk.CartNftStkPtclListInqReply
+func CartNftStkHistListInqReqInfo(db *gorm.DB, pCartNftStkPtclListInq *bmlmafiastk.CartNftStkPtclListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.CartNftStkPtclListInqReply) {
+	var ret bmlmafiastk.CartNftStkPtclListInqReply
+
+	// 카르텔 NFT 정보
+	dbCartNftInfo := db.Select(`
+		cn.cart_nft_no,
+		cn.cart_nft_nm,
+		cni.file_logic_path as cart_nft_img_url,
+		cn.cart_nft_destn,
+		cnk.nft_kind_nm as cart_nft_kind_nm,
+		cnkif.file_phyc_path as cart_nft_kind_img_url,
+		cnc.nft_ctgr_nm as cart_nft_ctgr_nm,
+		cncif.file_phyc_path as cart_nft_ctgr_img_url
+	`)
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_reg_id = cn.cart_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr_img_file cncif ON cncif.cart_nft_ctgr_reg_id = cnc.cart_nft_ctgr_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cnk.cart_nft_kind_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cn.cur_ownr_mmb_reg_id = ? AND cncm.cart_nft_reg_id = cn.cart_nft_reg_id AND cncm.cart_nft_ctgr_reg_id = cnc.cart_nft_ctgr_reg_id", pMmbInfo.MmbRegId)
+	dbCartNftInfo = dbCartNftInfo.Where("cart_nft_no = ?", pCartNftStkPtclListInq.CartNftNo)
+	dbCartNftInfo = dbCartNftInfo.Take(&ret)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftStkHistListInqReqInfo-->dbCartNftInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.CartNftStkPtclListInqReply{}
+	}
+
+	// 해당 NFT의 스테이킹 보상 내역
+	dbStkRwrdInfo := db.Select("DATE_FORMAT(mcnsr.regdt, '%Y.%m.%d') as rwrd_dtm, mcnsr.rwrd_coin_qnt as rwrd_tkn_qnt")
+	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_cart_nft_stk_rwrd mcnsr")
+	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = mcnsr.cart_nft_reg_id")
+	dbStkRwrdInfo = dbStkRwrdInfo.Where("mmb_reg_id = ? AND cn.cart_nft_no = ?", pMmbInfo.MmbRegId, pCartNftStkPtclListInq.CartNftNo)
+	dbStkRwrdInfo = dbStkRwrdInfo.Scopes(utility.MblePaginate(int(pCartNftStkPtclListInq.PageNo), int(pCartNftStkPtclListInq.Pagerecnum), "mcnsr.regdt DESC"))
+	dbStkRwrdInfo = dbStkRwrdInfo.Scan(&ret.StkCartNftRwrdList)
+	if err := dbStkRwrdInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftStkHistListInqReqInfo-->dbStkRwrdInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000003, err.Error())
+		return false, bcnmafiacommon.E001000003, bcnmafiacommon.E001000003Msg, bmlmafiastk.CartNftStkPtclListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.StkCartNftRwrdList == nil {
+		ret.StkCartNftRwrdList = make([]bmlmafiastk.StkCartNftRwrd, 0)
+	}
+
+	return true, "", "", ret
 }
 
 // // CartNftStkMainInfoInqReqInfo : 카르텔 NFT 스테이킹 메인 정보 조회
