@@ -20,7 +20,6 @@ import (
 const coinPriceSyncUseExtTimer = true
 const coinPriceSyncPeriod = 10 * time.Minute
 const coinPriceSyncPeriodError = time.Minute
-const coinTknCdUsdt = "tempUSDT"
 
 const legtDvCdAll = ""
 const legtDvCdKrw = "BC00800001"
@@ -128,18 +127,12 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 }
 
 func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceList, err error) {
-	// temp: coinGecko doesn't provide mafia token price info
-	mafiPrice, errMafi := getMafiPriceInUsdt()
-	if errMafi != nil {
-		return nil, errMafi
-	}
-
 	// add coinGecko's coin/token API-id below!
 	apiIds := map[string]string{
 		coinTknCdEth:    "ethereum",
 		coinTknCdKlaytn: "klay-token",
 		coinTknCdReap:   "reapchain",
-		coinTknCdUsdt:   "tether",
+		coinTknCdMafi:   "metamafia",
 	}
 
 	ids := ""
@@ -184,7 +177,7 @@ func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceL
 	}
 
 	priceList = map[string]legtPriceList{}
-	for legtDvCd2, currency := range currencies {
+	for dvCd, currency := range currencies {
 		legtPrices := legtPriceList{}
 
 		for coinTknCd, apiId := range apiIds {
@@ -196,26 +189,16 @@ func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceL
 				return nil, errors.New("failed to get price info from CoinGecko")
 			}
 
-			if strings.Compare(coinTknCd, coinTknCdUsdt) == 0 {
-				legtPrices[coinTknCdMafi] = mafiPrice * coinInfo[apiId][currency]
-			} else {
-				legtPrices[coinTknCd] = coinInfo[apiId][currency]
-			}
+			legtPrices[coinTknCd] = coinInfo[apiId][currency]
 		}
 
-		priceList[legtDvCd2] = legtPrices
+		priceList[dvCd] = legtPrices
 	}
 
 	return priceList, nil
 }
 
 func getPriceListFromCoinMarketCap(legtDvCd string) (priceList map[string]legtPriceList, err error) {
-	// temp: coinMarketCap doesn't provide mafia token price info
-	mafiPrice, errMafi := getMafiPriceInUsdt()
-	if errMafi != nil {
-		return nil, errMafi
-	}
-
 	currencies := map[string]string{}
 	if strings.Compare(legtDvCd, legtDvCdAll) == 0 {
 		currencies[legtDvCdKrw] = "KRW"
@@ -230,18 +213,13 @@ func getPriceListFromCoinMarketCap(legtDvCd string) (priceList map[string]legtPr
 
 	var legtPrices legtPriceList
 	priceList = map[string]legtPriceList{}
-	for legtDvCd2, currency := range currencies {
+	for dvCd, currency := range currencies {
 		legtPrices, err = getPriceFromCoinMarketCap(currency)
 		if err != nil {
 			return nil, err
 		}
 
-		if _, exist := legtPrices[coinTknCdUsdt]; exist {
-			legtPrices[coinTknCdMafi] = mafiPrice * legtPrices[coinTknCdUsdt]
-			delete(legtPrices, coinTknCdUsdt)
-		}
-
-		priceList[legtDvCd2] = legtPrices
+		priceList[dvCd] = legtPrices
 	}
 
 	return priceList, nil
@@ -253,7 +231,7 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 		coinTknCdEth:    "1027",
 		coinTknCdKlaytn: "4256",
 		coinTknCdReap:   "7677",
-		coinTknCdUsdt:   "825",
+		coinTknCdMafi:   "24442",
 	}
 
 	ids := ""
@@ -263,7 +241,7 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 	ids = ids[:len(ids)-1]
 
 	// to find out id... "slug" string value can be found at coinMarketCap
-	//req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?slug=tether&convert="+convert, nil)
+	//req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?slug=metamafia&convert="+convert, nil)
 	req, hErr := http.NewRequest("GET", "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id="+ids+"&convert="+convert, nil)
 	if hErr != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "getPriceFromCoinMarketCap", hErr)
@@ -316,36 +294,4 @@ func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err er
 	}
 
 	return legtPrices, nil
-}
-
-func getMafiPriceInUsdt() (price float64, err error) {
-	resp, hErr := http.Get("https://api.mexc.com/api/v3/avgPrice?symbol=MAFUSDT")
-	if hErr != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "getMafiPriceInUsdt", hErr)
-		return 0, hErr
-	}
-
-	defer func() {
-		if resp.Body.Close() != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "getMafiPriceInUsdt", "failed to close response")
-		}
-	}()
-
-	var respBody struct {
-		Mins  int    `json:"mins"`
-		Price string `json:"price"`
-	}
-
-	dec := json.NewDecoder(resp.Body)
-	err = dec.Decode(&respBody)
-	if err != nil {
-		return 0, err
-	}
-
-	price, err = strconv.ParseFloat(respBody.Price, 64)
-	if price == 0 {
-		err = errors.New("failed to parse price info")
-	}
-
-	return price, err
 }
