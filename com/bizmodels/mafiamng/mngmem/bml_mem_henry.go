@@ -618,6 +618,27 @@ type MmbMgntWltDtlsInfoInqReply struct {
 	Moddt                string `json:"moddate"`                                //수정일
 }
 
+// MmbMgntWltDtlsInfoInqReq_v2 : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회 v110
+type MmbMgntWltDtlsInfoInqReq_v2 struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
+	WltAddr    string `json:"wallet_address" binding:"required"`      //지갑주소
+}
+type MmbMgntWltDtlsInfoInqReply_v2 struct {
+	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명
+	CoinTknDvNm          string `json:"coin_token_div_name"`                    //코인토큰구분명
+	WltNm                string `json:"wallet_name"`                            //지갑명
+	StNm                 string `json:"state_name"`                             //상태명
+	WltAddr              string `json:"wallet_address"`                         //지갑주소
+	HoldCoinTknQnt       string `json:"holding_coin_token_quantity"`            //보유코인토큰수량
+	BizWltAddr           string `json:"biz_wallet_address"`                     //업무지갑주소
+	BizWltHoldCoinTknQnt string `json:"biz_wallet_holding_coin_token_quantity"` //업무지갑보유코인토큰수량
+	Regdt                string `json:"registdate"`                             //등록일
+	Moddt                string `json:"moddate"`                                //수정일
+}
+
 // MmbMgntWltTrscListInqReq : W-MNG-MEM-06-003 회원 관리 지갑 거래 목록 조회
 type MmbMgntWltTrscListInqReq struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                        //관리자번호
