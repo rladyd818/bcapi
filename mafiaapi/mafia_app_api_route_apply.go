@@ -330,6 +330,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/boarddelete", brdDelReq)                              // CART-10-004	게시판  삭제  요청
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", brdAuthPlcyInqReq)      // CART-10-005	게시판  권한  정책  조회
 		rgAppApiCart.POST("/boardlistindexnumberchangerequest", brdListIdxChgReq) // CART-10-006 게시판	목록	순번	수정	요청
+		rgAppApiCart.POST("/boardactvtnstatesettup", BrdActvStSettpReq)           // CART-10-007 게시판 활성 상태 설정
 
 		// 회원관리
 		// 회원 승인
