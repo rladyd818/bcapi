@@ -720,6 +720,15 @@ type BrdListForBrdListIdxChgReply struct {
 	SrtSeq   int64  `json:"sort_seqen"`      // 정렬순서
 }
 
+// BrdActvStSettpReqInfo 게시판활성상태설정요청정보
+type BrdActvStSettpReqInfo struct {
+	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`     //게시판번호
+	BrdTypCd string `json:"board_type_code" binding:"required"`  //게시판유형코드
+	BrdStCd  string `json:"board_state_code" binding:"required"` //게시판상태코드
+}
+
 // PostComentListInqReq "CART-15-001	댓글 목록 조회"
 type PostComentListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`   // 회원번호

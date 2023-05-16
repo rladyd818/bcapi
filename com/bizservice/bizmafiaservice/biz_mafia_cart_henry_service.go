@@ -3847,6 +3847,37 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	return reply, true, "", ""
 }
 
+// BrdActvStSettp : 게시판활성상태설정
+// @Summary : MAF_102 종모양 이미지 on/off
+// @Description : 친구가 새글작성시 알림
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.FrndNpotNotcReq
+// @Return bool, string, string
+func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdActvStSettpReqInfo) (bool, string, string) {
+
+	//// 요청으로 들어온 알림여부 값 체크
+	//if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "notcYn-->Compare", "'notcYn' is not Y or N")
+	//	return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
+	//}
+	if strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 && strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->BrdTypCd-->Compare")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001201151)
+		return false, bcnmafiacommon.E001201151, bcnmafiacommon.E001201151Msg
+	}
+
+	// 게시판 활성 상태 업데이트
+	d1 := db.Table(`cart_brd`).Where(`brd_no = ? AND brd_typ_cd = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)`, pRequest.BrdNo, pRequest.BrdTypCd, pRequest.CartNo)
+	err := d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
+	// 에러
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001201152, err.Error())
+		return false, bcnmafiacommon.E001201152, bcnmafiacommon.E001201152Msg
+	}
+
+	return true, "", ""
+}
+
 // PostComentListInq : CART-15-001	댓글  목록  조회
 // @Summary : 댓글과 그의 대댓글이 연이어서 나오도록 정렬. 이 때 댓글은 시간역순이며, 대댓글들은 시간순.
 // @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
