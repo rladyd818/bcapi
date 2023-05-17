@@ -3118,6 +3118,7 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	err = db.Select(`cart_brd.brd_no 		BrdNo
 						, cart_brd.brd_typ_cd 		BrdTypCd
 						, com_cd_info.com_cd_nm 	BrdTypNm
+						, cart_brd.brd_st_cd 		BrdStCd
 						, cart_brd.brd_nm 			BrdNm
 						, if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') 	BrdBkmkYn
 						, cbai.cart_mmb_grd_reg_id 	CartMmbGrdRegId
@@ -3159,6 +3160,7 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		brdNAuths = append(brdNAuths, bmlmafiacart.BrdNAuthForCartMenuInq_v2{
 			BrdNo:     v.BrdNo,
 			BrdTypCd:  v.BrdTypCd,
+			BrdStCd:   v.BrdStCd,
 			BrdNm:     v.BrdNm,
 			BrdBkmkYn: v.BrdBkmkYn,
 			BrdAuth: bmlmafiacart.BrdAuthForCartMenuInq_v2{
@@ -3618,7 +3620,9 @@ func BrdListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_brd.srt_seq ASC`)).
 		Select(`cart_brd.brd_no 			BrdNo
 					, cart_brd.brd_typ_cd 		BrdTypCd
-					, cci.com_cd_nm 			BrdTypNm
+					, ccityp.com_cd_nm 			BrdTypNm
+					, cart_brd.brd_st_cd 		BrdStCd
+					, ccist.com_cd_nm 			BrdStNm
 					, cart_brd.brd_nm 			BrdNm
 					, cmg.cart_mmb_grd_no 		CartMmbGrdNo
 					, cmg.cart_mmb_grd_nm 		CartMmbGrdNm
@@ -3634,8 +3638,10 @@ func BrdListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
-		Joins(`left join (select * from com_cd_info) cci
-					on cci.com_cd = cart_brd.brd_typ_cd`).
+		Joins(`left join (select * from com_cd_info) ccityp
+					on ccityp.com_cd = cart_brd.brd_typ_cd`).
+		Joins(`left join (select * from com_cd_info) ccist
+					on ccist.com_cd = cart_brd.brd_st_cd`).
 		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
     				on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
@@ -3657,6 +3663,8 @@ func BrdListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			BrdNo:    v.BrdNo,
 			BrdTypCd: v.BrdTypCd,
 			BrdTypNm: v.BrdTypNm,
+			BrdStCd:  v.BrdStCd,
+			BrdStNm:  v.BrdStNm,
 			BrdNm:    v.BrdNm,
 			BrdAuth: bmlmafiacart.BrdAuthForBrdListInq_v2{
 				CartMmbGrdNo: v.CartMmbGrdNo,
@@ -4189,13 +4197,13 @@ func BrdDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> Find(&cartBrd)", cartBrd)
 
 	// 동일값이어서 업데이트가 안 될 오류를 미리 체크
-	if strings.Compare(cartBrd.BrdStCd, bcnmafiacart.CartBrdUnused) == 0 {
+	if strings.Compare(cartBrd.BrdStCd, bcnmafiacart.CartBrdDeleted) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Compare(BrdStCd)", bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 게시판 스키마에 삭제코드 적용
-	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
+	cartBrd.BrdStCd = bcnmafiacart.CartBrdDeleted
 	crdValid = db.Updates(&cartBrd)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> Updates(&cartBrd)", cartBrd)
 	err = crdValid.Error
