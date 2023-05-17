@@ -467,6 +467,7 @@ type CartMenuInqReply_v2 struct {
 type BrdNAuthForCartMenuInq_v2 struct {
 	BrdNo     string                   `json:"board_number"`      //게시판번호
 	BrdTypCd  string                   `json:"board_type_code"`   //게시판유형코드
+	BrdStCd   string                   `json:"board_state_code"`  //게시판상태코드
 	BrdNm     string                   `json:"board_name"`        //게시판명
 	BrdBkmkYn string                   `json:"board_bookmark_fg"` //게시판즐겨찾기여부
 	BrdAuth   BrdAuthForCartMenuInq_v2 `json:"board_authority"`   //게시판권한
@@ -476,6 +477,7 @@ type BrdNAuthForCartMenuInq_v2 struct {
 type BrdInfoForCartMenuInq_v2 struct {
 	BrdNo        string `json:"board_number"`              //게시판번호
 	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
+	BrdStCd      string `json:"board_state_code"`          //게시판상태코드
 	BrdNm        string `json:"board_name"`                //게시판명
 	BrdBkmkYn    string `json:"board_bookmark_fg"`         //게시판즐겨찾기여부
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
@@ -531,6 +533,8 @@ type BrdForBrdListInq_v2 struct {
 	BrdNo        string `json:"board_number"`              //게시판번호
 	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
 	BrdTypNm     string `json:"board_type_name"`           //게시판유형명
+	BrdStCd      string `json:"board_state_code"`          //게시판상태코드
+	BrdStNm      string `json:"board_state_name"`          //게시판상태명
 	BrdNm        string `json:"board_name"`                //게시판명
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
 	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
@@ -544,11 +548,13 @@ type BrdForBrdListInq_v2 struct {
 
 // BrdNAuthForBrdListInq_v2 게시판목록
 type BrdNAuthForBrdListInq_v2 struct {
-	BrdNo    string                  `json:"board_number"`    //게시판번호
-	BrdTypCd string                  `json:"board_type_code"` //게시판유형코드
-	BrdTypNm string                  `json:"board_type_name"` //게시판유형명
-	BrdNm    string                  `json:"board_name"`      //게시판명
-	BrdAuth  BrdAuthForBrdListInq_v2 `json:"board_authority"` //게시판권한
+	BrdNo    string                  `json:"board_number"`     //게시판번호
+	BrdTypCd string                  `json:"board_type_code"`  //게시판유형코드
+	BrdTypNm string                  `json:"board_type_name"`  //게시판유형명
+	BrdStCd  string                  `json:"board_state_code"` //게시판상태코드
+	BrdStNm  string                  `json:"board_state_name"` //게시판상태명
+	BrdNm    string                  `json:"board_name"`       //게시판명
+	BrdAuth  BrdAuthForBrdListInq_v2 `json:"board_authority"`  //게시판권한
 }
 
 // BrdAuthForBrdListInq_v2 게시판권한
