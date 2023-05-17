@@ -65,9 +65,10 @@ const (
 	CartBrdNormalNm        = "일반게시판"
 
 	// 게시판 상태코드
-	CartBrdReg    = "CA00800001" // 등록
-	CartBrdUsing  = "CA00800002" // 사용
-	CartBrdUnused = "CA00800003" // 미사용
+	CartBrdReg     = "CA00800001" // 등록
+	CartBrdUsing   = "CA00800002" // 사용
+	CartBrdUnused  = "CA00800003" // 미사용
+	CartBrdDeleted = "CA00800004" // 삭제
 
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
