@@ -419,15 +419,17 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	txWltHist := tx.Exec(`
 					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
-					SELECT ?, wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800002', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
+					SELECT now(6), wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800002', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
 					FROM mmb_wlt wlt
 					WHERE wlt.mmb_reg_id = ? AND wlt.coin_tkn_cd = ?
-				`, timestamp, rcvMmbRegId, coinTknCd)
+				`, rcvMmbRegId, coinTknCd)
 	if txWltHist.Error != nil {
 		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist. err:"+txWltHist.Error.Error())
 		return txWltHist.Error
 	} else if txWltHist.RowsAffected != 1 {
 		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist (duplicate?)")
 		return errors.New("failed to insert into mmb_wlt_hist")
 	}
 
