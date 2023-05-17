@@ -517,57 +517,57 @@ func CartRtimeStrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
-	ivsClient := utility.IvsInit()
-	channelName := bcnmafiacart.PrefixIvsChannelName + cartChat.CartChatRoomNo
-
-	if redisCartChatInfo.CartLiveStrmTkn == "" { // Stream Key가 없는 경우 채널 생성 후 레디스에 Stream Key 저장
-
-		// 새로운 채널 생성
-		ch, err := ivsClient.CreateIvsChannel(channelName, pRequest.CartNo)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> CreateChannel --> pRequest.CartNo : ", pRequest.CartNo)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> CreateChannel --> err : ", err)
-			return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-		}
-
-		ivsChannelInfo = utility.IvsChannelInfo{
-			IngestEndpoint:   ch.IngestEndpoint,
-			StreamKey:        ch.StreamKey, // 생성된 채널의 Stream Key
-			PlaybackEndpoint: ch.PlaybackEndpoint,
-		}
-
-	} else { // Stream Key가 있는 경우 Stream Key 재발급 후 저장
-
-		// 기존 채널의 arn 조회
-		channelArn, err := ivsClient.GetIvsChannelArn(channelName)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> GetIvsChannelArn", "channelName", channelName)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> GetIvsChannelArn", "err: ", err)
-			return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-		}
-
-		// 새로운 Stream Key 생성
-		newStreamKey, err := ivsClient.NewStreamKey(channelArn)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName: ", channelName)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "err: ", err)
-			return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-		}
-
-		// 채널의 엔드포인트 조회
-		ch, err := ivsClient.GetChannelInfo(channelArn)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName", channelName)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "err: ", err)
-			return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-		}
-
-		ivsChannelInfo = utility.IvsChannelInfo{
-			IngestEndpoint:   ch.IngestEndpoint,
-			StreamKey:        newStreamKey, // 새로 발급받은 Stream Key
-			PlaybackEndpoint: ch.PlaybackEndpoint,
-		}
-	}
+	//ivsClient := utility.IvsInit()
+	//channelName := bcnmafiacart.PrefixIvsChannelName + cartChat.CartChatRoomNo
+	//
+	//if redisCartChatInfo.CartLiveStrmTkn == "" { // Stream Key가 없는 경우 채널 생성 후 레디스에 Stream Key 저장
+	//
+	//	// 새로운 채널 생성
+	//	ch, err := ivsClient.CreateIvsChannel(channelName, pRequest.CartNo)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> CreateChannel --> pRequest.CartNo : ", pRequest.CartNo)
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> CreateChannel --> err : ", err)
+	//		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//	}
+	//
+	//	ivsChannelInfo = utility.IvsChannelInfo{
+	//		IngestEndpoint:   ch.IngestEndpoint,
+	//		StreamKey:        ch.StreamKey, // 생성된 채널의 Stream Key
+	//		PlaybackEndpoint: ch.PlaybackEndpoint,
+	//	}
+	//
+	//} else { // Stream Key가 있는 경우 Stream Key 재발급 후 저장
+	//
+	//	// 기존 채널의 arn 조회
+	//	channelArn, err := ivsClient.GetIvsChannelArn(channelName)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> GetIvsChannelArn", "channelName", channelName)
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> GetIvsChannelArn", "err: ", err)
+	//		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//	}
+	//
+	//	// 새로운 Stream Key 생성
+	//	newStreamKey, err := ivsClient.NewStreamKey(channelArn)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName: ", channelName)
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "err: ", err)
+	//		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//	}
+	//
+	//	// 채널의 엔드포인트 조회
+	//	ch, err := ivsClient.GetChannelInfo(channelArn)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "channelName", channelName)
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmStr -> NewStreamKey", "err: ", err)
+	//		return reply, false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//	}
+	//
+	//	ivsChannelInfo = utility.IvsChannelInfo{
+	//		IngestEndpoint:   ch.IngestEndpoint,
+	//		StreamKey:        newStreamKey, // 새로 발급받은 Stream Key
+	//		PlaybackEndpoint: ch.PlaybackEndpoint,
+	//	}
+	//}
 
 	// redisCartChatInfo.RtimeStrmRecvUrl의 값이 존재하면 현재 라이브 스트리밍 중
 	redisCartChatInfo.RtimeStrmRecvUrl = ivsChannelInfo.PlaybackEndpoint
@@ -646,21 +646,21 @@ func CartRtimeStrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
 	}
 
-	ivsClient := utility.IvsInit()
-	channelName := bcnmafiacart.PrefixIvsChannelName + cartChat.CartChatRoomNo
-
-	channelArn, err := ivsClient.GetIvsChannelArn(channelName)
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "channelName", channelName)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "err: ", err)
-		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-	}
-
-	if err := ivsClient.StopStream(channelArn); err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "channelName", channelName)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "err: ", err)
-		return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
-	}
+	//ivsClient := utility.IvsInit()
+	//channelName := bcnmafiacart.PrefixIvsChannelName + cartChat.CartChatRoomNo
+	//
+	//channelArn, err := ivsClient.GetIvsChannelArn(channelName)
+	//if err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "channelName", channelName)
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> GetIvsChannelArn", "err: ", err)
+	//	return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//}
+	//
+	//if err := ivsClient.StopStream(channelArn); err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "channelName", channelName)
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartRtimeStrmEnd -> StopStream", "err: ", err)
+	//	return false, bcnmafiacommon.E001203003, bcnmafiacommon.E001203003Msg
+	//}
 
 	return true, "", ""
 

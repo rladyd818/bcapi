@@ -1833,6 +1833,55 @@ func brdListIdxChgReq(c *gin.Context) {
 	}
 }
 
+// BrdActvStSettpReq : 게시판활성상태설정
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func BrdActvStSettpReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BrdActvStSettpReqInfo)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		resultFlag, errCd, errMsg := bizmafiaservice.BrdActvStSettp(db, mmbInfo, reqInfo.D.(*bmlmafiacart.BrdActvStSettpReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // postComentListInqReq : CART-15-001	댓글  목록  조회
 // @Summary :
 // @Description

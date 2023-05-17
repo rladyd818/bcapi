@@ -16,14 +16,15 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	excelize "github.com/xuri/excelize/v2"
-	"github.com/xuri/nfp"
-	"gorm.io/gorm"
 	"os"
 	"reflect"
 	"strconv"
 	"strings"
 	"time"
+
+	excelize "github.com/xuri/excelize/v2"
+	"github.com/xuri/nfp"
+	"gorm.io/gorm"
 )
 
 const (
@@ -2180,13 +2181,9 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 								`,
 		// 코인 토큰 구분에서 Klay일 경우 업무 지갑의 보유코인수량을 가져오면되고 mafi일 경우 보유토큰 수량을 가져오면됩니다
 		pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn, pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi).
-		Table(`mmb_info mi`).
-		Joins(`inner join mmb_wlt mw
-					on mi.mmb_reg_id = mw.mmb_reg_id
-					and mi.mmb_no = ?
-					and mw.wlt_addr = ?
-					and mw.blkchn_dv_cd = ?
-					and mw.coin_tkn_cd = ?`, pRequest.MmbNo, pRequest.WltAddr, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
+		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.MmbNo).
+		Joins(`inner join (select * from mmb_wlt where wlt_addr = ? and blkchn_dv_cd = ? and coin_tkn_cd = ?) mw
+					on mi.mmb_reg_id = mw.mmb_reg_id`, pRequest.WltAddr, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
 		Joins(`inner join com_cd_info ccidv
     				on ccidv.com_cd = mw.blkchn_dv_cd`).
 		Joins(`inner join com_cd_info ccitkn
@@ -2285,7 +2282,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 							   , mwti.trsn_id                                                                TrsnId
 							   , if(mwti.trsn_id is not null && mwti.trsn_id != '', concat(?, mwti.trsn_id, ?), null) TrsnLnkUrl
 								`, bcnmafiamngmem.DateSpecifiersYMDHIS, GetKlytnExplrLinkDomain(), bcnmafiamngmem.BlkchnExplrKltnMnPathSuffix).
-		Table(`(select * from mmb_info where mmb_no = 'M0399491911998592271') mi`).
+		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.MmbNo).
 		Joins(`inner join (select * from mmb_wlt
 								 where wlt_st_cd = ?
                          			and if(? = '' or ? is null, 1 = 1, blkchn_dv_cd = ?)

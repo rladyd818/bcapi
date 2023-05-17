@@ -64,6 +64,33 @@ func MmbWltListInqReq(c *gin.Context) {
 			})
 			return
 		}
+
+	case bcncommon.V110:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngwlt.MmbWltListInq_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltListInqReqInfo_v2(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltListInq_v2))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -97,6 +124,34 @@ func MmbWltDtlsInfoInqReq(c *gin.Context) {
 		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDtlsInfoInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltDtlsInfoInq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	case bcncommon.V110:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngwlt.MmbWltDtlsInfoInq_v2)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbWltDtlsInfoInqReqInfo_v2(db, admnInfo, reqInfo.D.(*bmlmafiamngwlt.MmbWltDtlsInfoInq_v2))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

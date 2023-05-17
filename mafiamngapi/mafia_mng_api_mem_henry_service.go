@@ -9,6 +9,7 @@ import (
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
@@ -1093,6 +1094,35 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 
 		// 로그인 처리
 		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	case bcncommon.V110:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
+			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			return
+		}
+
+		// 로그인 처리
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq_v2(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
