@@ -8,6 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/ivs"
 	"github.com/aws/aws-sdk-go-v2/service/ivs/types"
+	"github.com/aws/aws-sdk-go-v2/service/ivsrealtime"
 	"log"
 )
 
@@ -15,34 +16,55 @@ type IvsInfo struct {
 	AwsIvsRegion string
 	AwsAccessKey string
 	AwsSecretKey string
-	IvsClient    *ivs.Client
+}
+
+type IvsClient struct {
+	IClient   *ivs.Client         // ivs channel 클라이언트
+	IrtClient *ivsrealtime.Client // ivs stage 클라이언트
 }
 
 type IvsChannelInfo struct {
+	ChannelArn       string
 	IngestEndpoint   string
 	StreamKey        string
 	PlaybackEndpoint string
 }
 
-func IvsInit() *IvsInfo {
+type StreamKey struct {
+	StreamKeyArn string
+	Value        string
+}
+
+type IvsStageInfo struct {
+	StageArn string
+}
+
+type ParticipantToken struct {
+	Token         string
+	ParticipantId string
+}
+
+func IvsInit() *IvsClient {
 
 	i := &IvsInfo{
 		AwsIvsRegion: useConfig.AwsIvsRegion,
 		AwsAccessKey: useConfig.AwsIvsAccessKey,
 		AwsSecretKey: useConfig.AwsIvsSecretKey,
-		IvsClient:    &ivs.Client{},
 	}
 
-	if err := i.SetConfigByKey(); err != nil {
-		log.Println("IvsInit -> SetConfigByKey -> ivsInfo :", i)
+	cfg, err := i.GetConfigByKey()
+	if err != nil {
+		log.Printf("error: %v", err)
 		return nil
 	}
 
-	return i
+	return &IvsClient{
+		ivs.NewFromConfig(cfg),
+		ivsrealtime.NewFromConfig(cfg)}
 }
 
-// SetConfigByKey key를 활용해서 Client 생성
-func (i *IvsInfo) SetConfigByKey() error {
+// GetConfigByKey key를 활용해서 Client 생성
+func (i *IvsInfo) GetConfigByKey() (aws.Config, error) {
 	creds := credentials.NewStaticCredentialsProvider(i.AwsAccessKey, i.AwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(),
 		config.WithCredentialsProvider(creds),
@@ -51,48 +73,63 @@ func (i *IvsInfo) SetConfigByKey() error {
 	if err != nil {
 		log.Printf("error: %v", err)
 		// panic(err)
-		return errors.New(err.Error())
+		return aws.Config{}, errors.New(err.Error())
 	}
-	i.IvsClient = ivs.NewFromConfig(cfg)
-	return nil
+
+	return cfg, nil
 }
 
-func (i *IvsInfo) CreateIvsChannel(channelName string, info string) (*IvsChannelInfo, error) {
+func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
 
-	cci := &ivs.CreateChannelInput{
+	createChannelInput := &ivs.CreateChannelInput{
 		LatencyMode: types.ChannelLatencyModeLowLatency,
 		Name:        aws.String(channelName),
-		Authorized:  true,
+		Authorized:  false,
 		Tags: map[string]string{
 			"Environment": useConfig.SystemRunMode,
 			"Project":     useConfig.SystemMode,
 			"Name":        channelName,
-			"info":        info,
 		},
 	}
 
-	cco, err := i.IvsClient.CreateChannel(context.Background(), cci)
+	createChannelOutput, err := i.IClient.CreateChannel(context.Background(), createChannelInput)
 	if err != nil {
 		log.Printf("error: %v", err)
-		return nil, errors.New(err.Error())
+		return IvsChannelInfo{}, err
 	}
 
-	ivsChannelInfo := &IvsChannelInfo{
-		IngestEndpoint:   *cco.Channel.IngestEndpoint,
-		PlaybackEndpoint: *cco.Channel.PlaybackUrl,
-		StreamKey:        *cco.StreamKey.Value,
+	ivsChannelInfo := IvsChannelInfo{
+		ChannelArn:       *createChannelOutput.Channel.Arn,
+		IngestEndpoint:   *createChannelOutput.Channel.IngestEndpoint,
+		PlaybackEndpoint: *createChannelOutput.Channel.PlaybackUrl,
+		StreamKey:        *createChannelOutput.StreamKey.Value,
 	}
 
 	return ivsChannelInfo, nil
 }
 
-func (i *IvsInfo) GetChannelInfo(arn string) (*IvsChannelInfo, error) {
+func (i *IvsClient) DeleteChannel(channelArn string) error {
 
-	getChannelInput := &ivs.GetChannelInput{
-		Arn: aws.String(arn),
+	deleteChannelInput := &ivs.DeleteChannelInput{
+		Arn: aws.String(channelArn),
 	}
 
-	getChannelOutput, err := i.IvsClient.GetChannel(context.Background(), getChannelInput)
+	_, err := i.IClient.DeleteChannel(context.Background(), deleteChannelInput)
+	if err != nil {
+		log.Printf("error: %v", err)
+		return err
+	}
+
+	return nil
+}
+
+func (i *IvsClient) GetChannel(channelArn string) (*IvsChannelInfo, error) {
+
+	getChannelInput := &ivs.GetChannelInput{
+		Arn: aws.String(channelArn),
+	}
+
+	getChannelOutput, err := i.IClient.GetChannel(context.Background(), getChannelInput)
 	if err != nil {
 		log.Printf("error: %v", err)
 		return nil, errors.New(err.Error())
@@ -106,15 +143,33 @@ func (i *IvsInfo) GetChannelInfo(arn string) (*IvsChannelInfo, error) {
 	return ivsChannelInfo, nil
 }
 
-func (i *IvsInfo) DeleteIvsChannel(channelName string) error {
+func (i *IvsClient) CreateStreamKey(channelArn string) (StreamKey, error) {
 
-	arn, err := i.GetIvsChannelArn(channelName)
-
-	input := &ivs.DeleteChannelInput{
-		Arn: aws.String(arn),
+	createStreamKeyInput := &ivs.CreateStreamKeyInput{
+		ChannelArn: aws.String(channelArn),
 	}
 
-	_, err = i.IvsClient.DeleteChannel(context.Background(), input)
+	createStreamKeyOutput, err := i.IClient.CreateStreamKey(context.Background(), createStreamKeyInput)
+	if err != nil {
+		log.Printf("error: %v", err)
+		return StreamKey{}, err
+	}
+
+	streamKeyInfo := StreamKey{
+		StreamKeyArn: *createStreamKeyOutput.StreamKey.Arn,
+		Value:        *createStreamKeyOutput.StreamKey.Value,
+	}
+
+	return streamKeyInfo, nil
+}
+
+func (i *IvsClient) DeleteStreamKey(streamKeyArn string) error {
+
+	deleteStreamKeyInput := &ivs.DeleteStreamKeyInput{
+		Arn: aws.String(streamKeyArn),
+	}
+
+	_, err := i.IClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
 	if err != nil {
 		log.Printf("error: %v", err)
 		return err
@@ -123,87 +178,83 @@ func (i *IvsInfo) DeleteIvsChannel(channelName string) error {
 	return nil
 }
 
-func (i *IvsInfo) GetIvsChannelArn(channelName string) (string, error) {
-
-	input := &ivs.ListChannelsInput{
-		FilterByName: aws.String(channelName),
-	}
-
-	output, err := i.IvsClient.ListChannels(context.Background(), input)
-	if err != nil || output == nil {
-		log.Println("GetIvsChannelArn -> ListChannels -> len(output):", len(output.Channels))
-		return "", errors.New(channelName + " find error..")
-	}
-
-	return *output.Channels[0].Arn, nil
-}
-
-func (i *IvsInfo) NewStreamKey(channelArn string) (string, error) {
-
-	listStreamKeysInput := &ivs.ListStreamKeysInput{
-		ChannelArn: aws.String(channelArn),
-	}
-
-	listStreamKeysOutput, err := i.IvsClient.ListStreamKeys(context.Background(), listStreamKeysInput)
-	if err != nil {
-		log.Println("NewStreamKey -> ListStreamKeys", "err: ", err)
-		return "", errors.New("fail to create new stream key")
-	}
-
-	if len(listStreamKeysOutput.StreamKeys) != 0 {
-		log.Println("NewStreamKey -> ListStreamKeys ", "stream key already exists. delete first")
-		return "", errors.New("fail to create new stream key")
-	}
-
-	createStreamKeyInput := &ivs.CreateStreamKeyInput{
-		ChannelArn: aws.String(channelArn),
-	}
-
-	createStreamKeyOutput, err := i.IvsClient.CreateStreamKey(context.Background(), createStreamKeyInput)
-	if err != nil || createStreamKeyOutput == nil {
-		log.Println("NewStreamKey -> CreateStreamKey", "err: ", err)
-		return "", errors.New("fail to create new stream key")
-	}
-
-	return *createStreamKeyOutput.StreamKey.Value, nil
-
-}
-
-func (i *IvsInfo) StopStream(channelArn string) error {
-
-	listStreamKeysInput := &ivs.ListStreamKeysInput{
-		ChannelArn: aws.String(channelArn),
-	}
-
-	listStreamKeysOutput, err := i.IvsClient.ListStreamKeys(context.Background(), listStreamKeysInput)
-	if err != nil {
-		log.Println("StopStream -> ListStreamKeys", "err: ", err)
-		return errors.New("fail to stop stream key")
-	}
-
-	if len(listStreamKeysOutput.StreamKeys) == 0 {
-		log.Println("StopStream", "this channel doesn't have stream key, ", channelArn)
-		return errors.New("fail to stop stream key")
-	}
-
-	deleteStreamKeyInput := &ivs.DeleteStreamKeyInput{
-		Arn: listStreamKeysOutput.StreamKeys[0].Arn,
-	}
-
-	deleteStreamKeyOutput, err := i.IvsClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
-	if err != nil || deleteStreamKeyOutput == nil {
-		log.Println("StopStream -> DeleteStreamKey", "err: ", err)
-		return errors.New("fail to stop stream key")
-	}
+func (i *IvsClient) StopStream(channelArn string) error {
 
 	stopStreamInput := &ivs.StopStreamInput{
 		ChannelArn: aws.String(channelArn),
 	}
 
-	_, err = i.IvsClient.StopStream(context.Background(), stopStreamInput)
+	_, err := i.IClient.StopStream(context.Background(), stopStreamInput)
 	if err != nil {
-		log.Println("StopStream -> StopStream", "err: ", err)
-		return errors.New("fail to stop video stream")
+		return err
+	}
+
+	return nil
+}
+
+func (i *IvsClient) CreateStage(stageName string) (IvsStageInfo, error) {
+
+	createStageInput := &ivsrealtime.CreateStageInput{
+		Name: aws.String(stageName),
+	}
+
+	createStageOutput, err := i.IrtClient.CreateStage(context.Background(), createStageInput)
+	if err != nil {
+		return IvsStageInfo{}, err
+	}
+
+	stage := IvsStageInfo{
+		StageArn: *createStageOutput.Stage.Arn,
+	}
+
+	return stage, nil
+}
+
+func (i *IvsClient) DeleteStage(stageArn string) error {
+
+	deleteStageInput := &ivsrealtime.DeleteStageInput{
+		Arn: aws.String(stageArn),
+	}
+
+	_, err := i.IrtClient.DeleteStage(context.Background(), deleteStageInput)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (i *IvsClient) CreateParticipantToken(stageArn string, userId string, duration int32) (ParticipantToken, error) {
+
+	createParticipantTokenInput := &ivsrealtime.CreateParticipantTokenInput{
+		StageArn: aws.String(stageArn),
+		UserId:   aws.String(userId),
+		Duration: duration,
+	}
+	createParticipantTokenOutput, err := i.IrtClient.CreateParticipantToken(context.Background(), createParticipantTokenInput)
+	if err != nil {
+		return ParticipantToken{}, err
+	}
+
+	participantToken := ParticipantToken{
+		Token:         *createParticipantTokenOutput.ParticipantToken.Token,
+		ParticipantId: *createParticipantTokenOutput.ParticipantToken.ParticipantId,
+	}
+
+	return participantToken, nil
+}
+
+func (i *IvsClient) DisconnectParticipant(stageArn string, participantId string, reason string) error {
+
+	disconnectParticipantInput := &ivsrealtime.DisconnectParticipantInput{
+		StageArn:      aws.String(stageArn),
+		ParticipantId: aws.String(participantId),
+		Reason:        aws.String(reason),
+	}
+
+	_, err := i.IrtClient.DisconnectParticipant(context.Background(), disconnectParticipantInput)
+	if err != nil {
+		return err
 	}
 
 	return nil

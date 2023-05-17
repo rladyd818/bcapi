@@ -339,8 +339,8 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 // @Param c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq
 // @Return bmlmafiamem.SocCertReply, bool, string, string
 // TODO : 소셜 로그인을 생략하여 임의로 가입시 아래 파라미터들을 요청 파라미터에 추가하여 테스트한다.
-//"social_user_eml": "test3@gmail.com",
-//"social_prvd": "kakao"
+// "social_user_eml": "test3@gmail.com",
+// "social_prvd": "kakao"
 func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertFakeReq) (bmlmafiamem.SocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -720,10 +720,17 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	tokenType = bcnmafiamem.TokenTypeB
 
 	// 회원등록아이디가 우선시됨.
-	err = db.Table(`(select * from mmb_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1 and if(? <> '' and ? is not null, eml = ?, 1=1))) mi`,
-		pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.SocialUserEmail, pRequest.SocialUserEmail, pRequest.SocialUserEmail).
-		Joins(`inner join (select * from mmb_soc_gear_info where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1)) msgi
-					on msgi.mmb_reg_id = mi.mmb_reg_id and if(? <> '' and ? is not null, 1=1, msgi.mmb_soc_cert_cd = ?)`,
+	err = db.Table(`(select * from mmb_info
+							where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1 
+							and if(? <> '' and ? is not null, mmb_no = ?, 1=1
+							and if(? <> '' and ? is not null, eml = ?, 1=1)))) mi`,
+		pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID,
+		pRequest.MmbNo, pRequest.MmbNo, pRequest.MmbNo,
+		pRequest.SocialUserEmail, pRequest.SocialUserEmail, pRequest.SocialUserEmail).
+		Joins(`inner join (select * from mmb_soc_gear_info
+							where if(? <> '' and ? is not null, mmb_reg_id = ?, 1 = 1
+							and if(? <> '' and ? is not null, mmb_soc_cert_cd = ?, 1 = 1))) msgi
+                    on msgi.mmb_reg_id = mi.mmb_reg_id`,
 			pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, pRequest.MmbRegID, providerLoginDvCd[pRequest.SocialPrvd]).
 		Select(`msgi.soc_gear_ky, msgi.mmb_reg_id, msgi.mmb_soc_cert_cd, msgi.regdt, msgi.moddt`).
 		Find(&msgi).Error
