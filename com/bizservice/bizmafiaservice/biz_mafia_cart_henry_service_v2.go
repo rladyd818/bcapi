@@ -3634,7 +3634,7 @@ func BrdListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					, cbai.admn_auth_yn    		AdmnAuthYn
 					`).
 		// 게시판 상태 : 사용중
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing).
+		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd <> ?) cart_brd`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdDeleted).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
