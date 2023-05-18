@@ -59,13 +59,13 @@ func init() {
 	// 시스템 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
 	var logsLvl = map[bcncommon.SystemLogMode]lvls{
 		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogError:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogFatal:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlError, zerolog.WarnLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogError:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogFatal:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogError, logger.Error, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 	}
 	// 각 모듈에 로그레벨 설정
 	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
