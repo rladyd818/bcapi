@@ -433,6 +433,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	// 후킹 기본값 설정
 	hook.SetHookYn(false)
+	// main 에서 설정한 후크레벨에 따라 후킹설정
 	if logModeToZeroLog[pLogMode] >= HookLvl {
 		// 후킹 설정
 		hook.SetHookYn(true)
@@ -457,7 +458,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 
 	// 계정정보에서 회원번호 및 세션토큰 가져오기
 	info, _ := json.Marshal(pInfo)
-	json.Unmarshal(info, &ri)
+	_ = json.Unmarshal(info, &ri)
 
 	reqId = ri.ReqId
 	if len(ri.MmbNo) > 0 {
