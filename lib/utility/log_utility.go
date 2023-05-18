@@ -27,7 +27,7 @@ import (
 )
 
 // ApiRequestLogBaseLvl API request 로그 기준레벨
-var ApiRequestLogBaseLvl string
+var ApiRequestLogBaseLvl bcncommon.SystemLogMode
 
 // gin 응답 본문 로그 객체
 type bodyLogWriter struct {
@@ -75,7 +75,7 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 
 		reqBody = string(byteBody)
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch useConfig.SystemLogMode {
+		switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
 		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			reqBody = regexp.MustCompile(`\n`).ReplaceAllString(reqBody, "")
 			reqBody = regexp.MustCompile(`\r`).ReplaceAllString(reqBody, "")
@@ -114,7 +114,7 @@ func GinResponseBodyLogMiddleware() gin.HandlerFunc {
 
 		res = blw.body.String()
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch useConfig.SystemLogMode {
+		switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
 		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			res = regexp.MustCompile(`\n`).ReplaceAllString(blw.body.String(), "")
 			res = regexp.MustCompile(`\r`).ReplaceAllString(blw.body.String(), "")
@@ -142,8 +142,10 @@ var (
 	Logger           zerolog.Logger
 	ZeroLogLvl       zerolog.Level
 	HookLvl          zerolog.Level
+	MailHookLvl      zerolog.Level
 	hook             TeamsHook
-	zeroLvlToLogMode = map[zerolog.Level]string{
+	mailHook         MailHook
+	zeroLvlToLogMode = map[zerolog.Level]bcncommon.SystemLogMode{
 		zerolog.TraceLevel: bcncommon.SystemLogTrace,
 		zerolog.DebugLevel: bcncommon.SystemLogDebug,
 		zerolog.InfoLevel:  bcncommon.SystemLogInfo,
@@ -152,7 +154,7 @@ var (
 		zerolog.FatalLevel: bcncommon.SystemLogFatal,
 		zerolog.PanicLevel: bcncommon.SystemLogPanic,
 	}
-	logModeToZeroLog = map[string]zerolog.Level{
+	logModeToZeroLog = map[bcncommon.SystemLogMode]zerolog.Level{
 		bcncommon.SystemLogTrace:       zerolog.TraceLevel,
 		bcncommon.SystemLogDebug:       zerolog.DebugLevel,
 		bcncommon.SystemLogInfo:        zerolog.InfoLevel,
@@ -259,7 +261,7 @@ func InitLogger() {
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch useConfig.SystemLogMode {
+	switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
 	case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 		// new default logger
 		Logger = zerolog.New(logWriter)
@@ -346,9 +348,16 @@ func InitLogger() {
 	// Hook logs
 	hook = TeamsHook{
 		hookYn: true,
-		title:  zeroLvlToLogMode[ZeroLogLvl],
+		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
 	}
 	Logger = Logger.Hook(&hook)
+
+	// Hook logs
+	mailHook = MailHook{
+		hookYn: true,
+		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+	}
+	Logger = Logger.Hook(&mailHook)
 
 	wg.Wait()
 }
@@ -362,12 +371,38 @@ var (
 	mstClient = goteamsnotify.NewTeamsClient()
 	// webhookUrls 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
 	webhookUrls = map[string]string{"REL": "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		"DEV":                          "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		"LOC":                          "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		bcncommon.SystemLogHookMSTeams: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		"DEV":                                  "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		"LOC":                                  "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		string(bcncommon.SystemLogHookMSTeams): "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22",
 	}
 	targetUrl string
 )
+
+type MailHook struct {
+	hookYn bool
+	title  string
+	HookInterface
+}
+
+func (t *MailHook) SetHookYn(yn bool) {
+	t.hookYn = yn
+}
+
+func (t *MailHook) SetTitle(m string) {
+	t.title = m
+}
+
+// Run zerolog 이벤트를 통한 후킹 실행
+func (t *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	var title = t.title
+	if t.hookYn && len(message) > 0 {
+		wg.Add(1)
+		go func() {
+			fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK TEST ..... " + title)
+			wg.Done()
+		}()
+	}
+}
 
 type HookInterface interface {
 	SetHookYn()
@@ -423,7 +458,7 @@ func notifyMSTeams(title, msg string) (err error) {
 }
 
 // PrintLog :
-func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
+func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey string, args ...any) {
 
 	var (
 		reqId, mmbNo, st, argsStr, lvlStr string
@@ -435,6 +470,11 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 	hook.SetHookYn(false)
 	// main 에서 설정한 후크레벨에 따라 후킹설정
 	if logModeToZeroLog[pLogMode] >= HookLvl {
+		// 후킹 설정
+		hook.SetHookYn(true)
+	}
+	mailHook.SetHookYn(false)
+	if logModeToZeroLog[pLogMode] >= MailHookLvl {
 		// 후킹 설정
 		hook.SetHookYn(true)
 	}
@@ -478,7 +518,7 @@ func PrintLog(pInfo interface{}, pLogMode string, pLogKey string, args ...any) {
 	// 웹훅 주소 - 시스템모드에 따른 기본값
 	targetUrl = webhookUrls[useConfig.SystemMode]
 	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
-	if strings.Compare(pLogMode, bcncommon.SystemLogHookMSTeams) == 0 {
+	if pLogMode == bcncommon.SystemLogHookMSTeams {
 		lvlStr = "TEAMS"
 	}
 	hook.SetTitle(fmt.Sprint("[", lvlStr, "] ", mmbNo, " | ", st, " | ", reqId, " | ", pLogKey))

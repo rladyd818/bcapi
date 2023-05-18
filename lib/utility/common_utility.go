@@ -395,7 +395,7 @@ func getTail(str string, div string) string {
 
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
-func SprintfLog(pLogMode string, format string, a ...any) {
+func SprintfLog(pLogMode bcncommon.SystemLogMode, format string, a ...any) {
 	PrintLog(nil, pLogMode, format, a)
 	s := fmt.Sprintln(a...)
 	_, err := io.WriteString(os.Stdout, s)

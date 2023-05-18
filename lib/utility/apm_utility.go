@@ -8,14 +8,16 @@ import (
 	"github.com/pinpoint-apm/pinpoint-go-agent"
 )
 
+type PpLogLvlType string
+
 const (
-	PpLogLvlFatal = "FATAL"
-	PpLogLvlError = "ERROR"
-	PpLogLvlDebug = "DEBUG"
-	PpLogLvlInfo  = "INFO"
+	PpLogLvlFatal PpLogLvlType = "FATAL"
+	PpLogLvlError PpLogLvlType = "ERROR"
+	PpLogLvlDebug PpLogLvlType = "DEBUG"
+	PpLogLvlInfo  PpLogLvlType = "INFO"
 )
 
-var PpLogLvl string
+var PpLogLvl PpLogLvlType
 
 type ApmConfig interface {
 	SetDefaultOpts() error
@@ -47,12 +49,12 @@ func (c *PinpointConfig) SetDefaultOpts() error {
 		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", useConfig.SystemRunMode, useConfig.SystemMode)),
 		pinpoint.WithAgentId(hostname),
 		pinpoint.WithCollectorHost(useConfig.Host),
-		pinpoint.WithLogLevel(PpLogLvl),
+		pinpoint.WithLogLevel(string(PpLogLvl)),
 	}
 
 	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
 	if strings.Compare(useConfig.SystemLogFlag, "N") == 0 {
-		c.configuration = append(c.configuration, pinpoint.WithLogLevel(PpLogLvlFatal))
+		c.configuration = append(c.configuration, pinpoint.WithLogLevel(string(PpLogLvlFatal)))
 	}
 
 	cfg, err := pinpoint.NewConfig(c.configuration...)
