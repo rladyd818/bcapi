@@ -1213,10 +1213,10 @@ func MafCrdMingCheck() {
 		var localJson string = "./tempfile/mafiajsons/CH20230130325971jYuv/" + strconv.Itoa(i) + ".json"
 		curJsonFile, fileErr := os.ReadFile(localJson)
 		if fileErr != nil {
-			utility.PrintLog("", "", bcncommon.SystemLogError, "MafCrdMingCheck-->localJson:", localJson)
+			utility.PrintLog("", bcncommon.SystemLogError, "MafCrdMingCheck-->localJson:", localJson)
 		}
 
-		utility.PrintLog("", "", bcncommon.SystemLogDebug, "MafCrdMingCheck-->curJsonFile:", curJsonFile)
+		utility.PrintLog("", bcncommon.SystemLogDebug, "MafCrdMingCheck-->curJsonFile:", curJsonFile)
 	}
 }
 
@@ -1424,7 +1424,7 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 
 		// 완료된 수량 이어서 이미지 생성
 		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
-			utility.PrintLog("", "", bcncommon.SystemLogDebug, "uninCrdImgJobStat.JobCurQnt-->i:", i)
+			utility.PrintLog("", bcncommon.SystemLogDebug, "uninCrdImgJobStat.JobCurQnt-->i:", i)
 		}
 
 	}

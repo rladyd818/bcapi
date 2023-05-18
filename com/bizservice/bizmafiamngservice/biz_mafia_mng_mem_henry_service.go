@@ -2367,7 +2367,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // GetKlytnExplrLinkDomain : 클레이튼 트랜잭션ID의 익스플로러 링크 URL
 func GetKlytnExplrLinkDomain() string {
 	urlDomain := bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) {
+	if !strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 		urlDomain = bcnmafiamngmem.KltnMainNetDomain
 	}
 	return urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix

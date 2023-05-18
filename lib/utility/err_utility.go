@@ -66,7 +66,7 @@ func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
 func (e *ErrNCode) NewTxSuccess(pInfo interface{}, tag, code, name, msg string, err error) *ErrNCode {
 	var (
 		errMsg  string
-		errMode string
+		errMode bcncommon.SystemLogMode
 		txYn    = false
 	)
 
