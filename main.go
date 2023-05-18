@@ -56,60 +56,42 @@ func init() {
 	}
 	gin.ForceConsoleColor()
 
-	// 로그 모드에 따른 각종 로그 기준레벨 - PrintLog()는 레벨이 warning 이상부터 json 로그 출력됨. 이하는 일반문자열 출력
-	switch useConfig.SystemLogMode {
-	case bcncommon.SystemLogTrace:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug // API request 미들웨어 로그 기준레벨
-		database.GormLogLvl = logger.Info                       // gorm log level
-		utility.PpLogLvl = utility.PpLogLvlInfo                 // pin-point log level
-		utility.ZeroLogLvl = zerolog.TraceLevel                 // zerolog level
-		utility.HookLvl = zerolog.FatalLevel                    // zerolog hook level
-	case bcncommon.SystemLogDebug:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlDebug
-		utility.ZeroLogLvl = zerolog.DebugLevel
-		utility.HookLvl = zerolog.FatalLevel
-	case bcncommon.SystemLogInfo:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlDebug
-		utility.ZeroLogLvl = zerolog.InfoLevel
-		utility.HookLvl = zerolog.FatalLevel
-	case bcncommon.SystemLogWarn:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlError
-		utility.ZeroLogLvl = zerolog.WarnLevel
-		utility.HookLvl = zerolog.FatalLevel
-	case bcncommon.SystemLogError:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlError
-		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.FatalLevel
-	case bcncommon.SystemLogFatal:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlError
-		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.FatalLevel
-	case bcncommon.SystemLogPanic:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
-		database.GormLogLvl = logger.Info
-		utility.PpLogLvl = utility.PpLogLvlFatal
-		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.FatalLevel
-	default:
-		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
-		database.GormLogLvl = logger.Error
-		utility.PpLogLvl = utility.PpLogLvlError
-		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.FatalLevel
+	// 시스템 로그 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
+	var logsLvl = map[bcncommon.SystemLogMode]lvls{
+		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlError, zerolog.WarnLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogError:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogFatal:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogError, logger.Error, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 	}
+	// 각 모듈에 로그레벨 설정
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// zerolog 초기화
 	utility.InitLogger()
+}
+
+// 로그레벨들
+type lvls struct {
+	apiRequestLogBaseLvl bcncommon.SystemLogMode
+	gormLogLvl           logger.LogLevel
+	ppLogLvl             utility.PpLogLvlType
+	zeroLogLvl           zerolog.Level
+	hookLvl              zerolog.Level
+	mailHookLvl          zerolog.Level
+}
+
+// 각 모듈에 로그레벨 설정
+func setLogLvls(lvls lvls) {
+	utility.ApiRequestLogBaseLvl = lvls.apiRequestLogBaseLvl
+	database.GormLogLvl = lvls.gormLogLvl
+	utility.PpLogLvl = lvls.ppLogLvl
+	utility.ZeroLogLvl = lvls.zeroLogLvl
+	utility.HookLvl = lvls.hookLvl
+	utility.MailHookLvl = lvls.mailHookLvl
 }
 
 func main() {
@@ -314,6 +296,7 @@ func main() {
 		ginEngine.Use(database.Inject(&gormManager))
 		mafiaapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
+
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off

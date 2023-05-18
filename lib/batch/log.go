@@ -5,11 +5,11 @@ import (
 	"fmt"
 )
 
-type LogFuncType func(info interface{}, mode string, key string, args ...interface{})
+type LogFuncType func(info interface{}, mode bcncommon.SystemLogMode, key string, args ...interface{})
 
 var logFunc LogFuncType = defaultLogFunc
 
-func defaultLogFunc(_ interface{}, mode string, key string, args ...interface{}) {
+func defaultLogFunc(_ interface{}, mode bcncommon.SystemLogMode, key string, args ...interface{}) {
 	fmt.Println(mode, key, args)
 }
 
