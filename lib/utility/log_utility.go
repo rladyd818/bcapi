@@ -378,6 +378,11 @@ var (
 	targetUrl string
 )
 
+type HookInterface interface {
+	SetHookYn()
+	SetTitle()
+}
+
 type MailHook struct {
 	hookYn bool
 	title  string
@@ -402,11 +407,6 @@ func (t *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 			wg.Done()
 		}()
 	}
-}
-
-type HookInterface interface {
-	SetHookYn()
-	SetTitle()
 }
 
 type TeamsHook struct {
