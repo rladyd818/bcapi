@@ -63,49 +63,49 @@ func init() {
 		database.GormLogLvl = logger.Info                       // gorm log level
 		utility.PpLogLvl = utility.PpLogLvlInfo                 // pin-point log level
 		utility.ZeroLogLvl = zerolog.TraceLevel                 // zerolog level
-		utility.HookLvl = zerolog.ErrorLevel                    // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel                    // zerolog hook level
 	case bcncommon.SystemLogDebug:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogDebug
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlDebug
 		utility.ZeroLogLvl = zerolog.DebugLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	case bcncommon.SystemLogInfo:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlDebug
 		utility.ZeroLogLvl = zerolog.InfoLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	case bcncommon.SystemLogWarn:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogWarn
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlError
 		utility.ZeroLogLvl = zerolog.WarnLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	case bcncommon.SystemLogError:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlError
 		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	case bcncommon.SystemLogFatal:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlError
 		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	case bcncommon.SystemLogPanic:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
 		database.GormLogLvl = logger.Info
 		utility.PpLogLvl = utility.PpLogLvlFatal
 		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	default:
 		utility.ApiRequestLogBaseLvl = bcncommon.SystemLogError
 		database.GormLogLvl = logger.Error
 		utility.PpLogLvl = utility.PpLogLvlError
 		utility.ZeroLogLvl = zerolog.ErrorLevel
-		utility.HookLvl = zerolog.ErrorLevel // zerolog hook level
+		utility.HookLvl = zerolog.FatalLevel
 	}
 
 	// zerolog 초기화

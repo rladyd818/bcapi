@@ -1677,7 +1677,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							brd_typ_cd,
 							cnft.fn_get_biz_no(99999),
 							brd_nm,
-							'CA00800002',
+							brd_st_cd,
 							apnd_img_file_cnt,
 							apnd_video_file_cnt,
 							srt_seq,
