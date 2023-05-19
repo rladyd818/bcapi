@@ -123,6 +123,15 @@ func (pClient *RedisClient) DelKey(key string) error {
 	return nil
 }
 
+// DelKeys delete keys
+func (pClient *RedisClient) DelKeys(keys []string) error {
+	err := pClient.c.Del(keys...).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 // Keys search keys with the given pattern
 func (pClient *RedisClient) Keys(pattern string) ([]string, error) {
 	return pClient.c.Keys(pattern).Result()

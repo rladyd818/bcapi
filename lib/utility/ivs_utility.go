@@ -24,10 +24,11 @@ type IvsClient struct {
 }
 
 type IvsChannelInfo struct {
-	ChannelArn       string
-	IngestEndpoint   string
-	StreamKey        string
-	PlaybackEndpoint string
+	ChannelArn     string
+	IngestEndpoint string
+	StreamKey      string
+	StreamKeyArn   string
+	PlaybackUrl    string
 }
 
 type StreamKey struct {
@@ -84,7 +85,7 @@ func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
 	createChannelInput := &ivs.CreateChannelInput{
 		LatencyMode: types.ChannelLatencyModeLowLatency,
 		Name:        aws.String(channelName),
-		Authorized:  false,
+		Authorized:  true,
 		Tags: map[string]string{
 			"Environment": useConfig.SystemRunMode,
 			"Project":     useConfig.SystemMode,
@@ -99,10 +100,11 @@ func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
 	}
 
 	ivsChannelInfo := IvsChannelInfo{
-		ChannelArn:       *createChannelOutput.Channel.Arn,
-		IngestEndpoint:   *createChannelOutput.Channel.IngestEndpoint,
-		PlaybackEndpoint: *createChannelOutput.Channel.PlaybackUrl,
-		StreamKey:        *createChannelOutput.StreamKey.Value,
+		ChannelArn:     *createChannelOutput.Channel.Arn,
+		IngestEndpoint: *createChannelOutput.Channel.IngestEndpoint,
+		PlaybackUrl:    *createChannelOutput.Channel.PlaybackUrl,
+		StreamKey:      *createChannelOutput.StreamKey.Value,
+		StreamKeyArn:   *createChannelOutput.StreamKey.Arn,
 	}
 
 	return ivsChannelInfo, nil
@@ -123,7 +125,7 @@ func (i *IvsClient) DeleteChannel(channelArn string) error {
 	return nil
 }
 
-func (i *IvsClient) GetChannel(channelArn string) (*IvsChannelInfo, error) {
+func (i *IvsClient) GetChannel(channelArn string) (IvsChannelInfo, error) {
 
 	getChannelInput := &ivs.GetChannelInput{
 		Arn: aws.String(channelArn),
@@ -132,12 +134,12 @@ func (i *IvsClient) GetChannel(channelArn string) (*IvsChannelInfo, error) {
 	getChannelOutput, err := i.IClient.GetChannel(context.Background(), getChannelInput)
 	if err != nil {
 		log.Printf("error: %v", err)
-		return nil, errors.New(err.Error())
+		return IvsChannelInfo{}, errors.New(err.Error())
 	}
 
-	ivsChannelInfo := &IvsChannelInfo{
-		IngestEndpoint:   *getChannelOutput.Channel.IngestEndpoint,
-		PlaybackEndpoint: *getChannelOutput.Channel.PlaybackUrl,
+	ivsChannelInfo := IvsChannelInfo{
+		IngestEndpoint: *getChannelOutput.Channel.IngestEndpoint,
+		PlaybackUrl:    *getChannelOutput.Channel.PlaybackUrl,
 	}
 
 	return ivsChannelInfo, nil
