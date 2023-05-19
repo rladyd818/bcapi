@@ -1234,7 +1234,6 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 	// 유니온카드이미지작업현황 테이블 조회
 	d := db.Select("nft_crd_grd_cd,job_tot_qnt,job_cur_qnt")
 	d = d.Table("unin_crd_img_job_stat")
-	d = d.Where("nft_crd_grd_cd IN ('NF00200044')")
 	d = d.Order("nft_crd_grd_cd")
 	rows, err := d.Scan(&uninCrdImgJobStatList).Rows()
 	defer func(rows *sql.Rows) {
@@ -1279,8 +1278,6 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 		dCrdTgtImg = dCrdTgtImg.Joins("inner join nft_crd_img nci on nci.nft_crd_reg_id = nc.nft_crd_reg_id and nc.nft_crd_dv_cd = 'NF00100005' and nc.nft_crd_st_cd in ('NF00300003','NF00300004','NF00300005','NF00300011','NF00300012','NF00300009')")
 		dCrdTgtImg = dCrdTgtImg.Where("length(nci.img_logic_path) > 0")
 		dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_grd_cd = ?", uninCrdImgJobStat.NftCrdGrdCd)
-		dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_grd_cd = 'NF00200044'")
-		//dCrdTgtImg = dCrdTgtImg.Where("nc.nft_crd_reg_id IN ('NC20221230122601b8ei','NC20221230122605nyml','NC20221230122609Ta9J','NC20221230122613A9TW')")
 		dCrdTgtImg = dCrdTgtImg.Order("nc.nft_tkn_id")
 		if err := dCrdTgtImg.Scan(&uninCrdTgtImgList).Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdImgChg-->uninCrdTgtImgList-", uninCrdTgtImgList)
@@ -1324,7 +1321,7 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 				}
 
 				// 유니온 카드 이미지 레이어 병합
-				imgCreResultFlag, imgCreErrCd, imgCreErrMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := uninCrdChgImgCre(pAdmnInfo, itemCrdTgtImg.NftCrdNo, uninCrdImgFileList)
+				imgCreResultFlag, imgCreErrCd, imgCreErrMsg, cartNftImgCreUrlTmp, cartNftImgHashTmp := uninCrdChgImgCre(pAdmnInfo, uninCrdImgJobStat.NftCrdGrdCd, itemCrdTgtImg.NftCrdNo, uninCrdImgFileList)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->ImgCreResultFlag", imgCreResultFlag)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrCd", imgCreErrCd)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafCrdMing-->UninCrdImgChg->imgCreErrMsg", imgCreErrMsg)
@@ -1401,7 +1398,7 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 									UPDATE cnft.unin_crd_job_nft_info SET
 									chg_af_img_path = ? ,
 									img_hash = ? ,
-				                  rflc_yn = 'Y',
+				                  	rflc_yn = 'Y',
 									moddt = NOW()
 									WHERE nft_crd_reg_id = ?`, curImgUrl, cartNftImgHash, itemCrdTgtImg.NftCrdRegId).Error
 				if err != nil {
@@ -1422,11 +1419,6 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 			}
 		}
 
-		// 완료된 수량 이어서 이미지 생성
-		for i := uninCrdImgJobStat.JobCurQnt + 1; i <= uninCrdImgJobStat.JobTotQnt; i++ {
-			utility.PrintLog("", bcncommon.SystemLogDebug, "uninCrdImgJobStat.JobCurQnt-->i:", i)
-		}
-
 	}
 
 	return true, "", ""
@@ -1437,7 +1429,7 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 // @Description :
 // @Param
 // @Return
-func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdNo string, pImgList []dbmlmafianft.UninCrdImgFile) (bool, string, string, string, string) {
+func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pNftCrdNo string, pImgList []dbmlmafianft.UninCrdImgFile) (bool, string, string, string, string) {
 
 	// 마피아카드아이템 랜덤 목록 이미지 병합 loop
 	var iCnt int = 0
@@ -1480,7 +1472,7 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdNo string, pImgL
 
 	// save the output to jpg or png
 	var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/unionimagechg/" + pNftCrdNo + ".png"
+	curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/unionimagechg/" + pNftCrdGrdCd + "/" + pNftCrdNo + ".png"
 	file, err := os.Create(curImgFileNmCreTmp)
 
 	err = png.Encode(file, rgba)
