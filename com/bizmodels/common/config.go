@@ -98,6 +98,10 @@ type SysUseConfig struct {
 	AwsIvsRegion    string
 	AwsIvsAccessKey string
 	AwsIvsSecretKey string
+
+	AwsSesInfoRegion    string
+	AwsSesInfoAccessKey string
+	AwsSesInfoSecretKey string
 }
 
 type Service struct {
@@ -129,6 +133,7 @@ type Service struct {
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	IvsInfo            IvsInfo            `yaml:"ivs_info"`
+	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
 }
 
 type ServiceNetwork struct {
@@ -263,6 +268,12 @@ type KafkaInfo struct {
 }
 
 type IvsInfo struct {
+	AwsRegion    string `yaml:"aws_region"`
+	AwsAccessKey string `yaml:"aws_access_key"`
+	AwsSecretKey string `yaml:"aws_secret_key"`
+}
+
+type AwsSesInfo struct {
 	AwsRegion    string `yaml:"aws_region"`
 	AwsAccessKey string `yaml:"aws_access_key"`
 	AwsSecretKey string `yaml:"aws_secret_key"`
