@@ -175,6 +175,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)                // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회
 		rgAppApiWlt.POST("/memberwalletinfosave", MmbWltInfoSaveReq)                           // W-MNG-WLT-01-003 회원 지갑 정보 저장
 		rgAppApiWlt.POST("/memberwallettransactionlistinquiry", MmbWltTrscListInqReq)          // W-MNG-WLT-01-004 회원 지갑 거래 목록 조회
+		rgAppApiWlt.POST("/mmbwltextnwdrwwltlistinq", MmbWltTrscListInqReq)                    // W-MNG-WLT-01-005 회원 지갑 외부 출금 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq)          // W-MNG-WLT-02-001 회원 지갑 입출금 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidaldetilinfoinquiry", MmbWltDptwdlDtlsInfoInqReq) // W-MNG-WLT-02-002 회원 지갑 입출금 상세 정보 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidalwithdrawalprocess", MmbWltDptwdlWdrwProcReq)   // W-MNG-WLT-02-003 회원 지갑 입출금 출금처리
