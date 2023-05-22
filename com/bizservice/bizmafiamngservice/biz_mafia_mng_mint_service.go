@@ -1375,6 +1375,8 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 				}
 			}
 
+			//var curImgUrl string = cartNftImgCreUrl
+
 			// 이미지 교체
 			fImage, err := os.Open(cartNftImgCreUrl) // 업로드 이미지 생성
 			imageS3Client := utility.AwsS3Client()
