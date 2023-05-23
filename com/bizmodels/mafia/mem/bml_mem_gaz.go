@@ -2,6 +2,7 @@ package mem
 
 import (
 	"bcapi/lib/utility/page"
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 )
 
 // MpagMainInfoReq : 마이페이지메인정보요청
@@ -470,4 +471,19 @@ type UIColrSettpReqInfo struct {
 	MmbNo     string `json:"member_number" binding:"required"`  //회원번호
 	UiDvCd    string `json:"ui_div_code" binding:"required"`    //UI구분코드
 	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
+}
+
+// SendEmailReqInfo : 전송이메일요청정보
+type SendEmailReqInfo struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Sender     string `json:"sender" binding:"required"`        //발신자
+	Recipients string `json:"recipients" binding:"required"`    //수신자
+	Subject    string `json:"subject" binding:"required"`
+	Text       string `json:"text" binding:"required"`
+	Html       string `json:"html" binding:"omitempty"`
+}
+
+// SendEmailReply : 전송이메일회신
+type SendEmailReply struct {
+	ReplyInfo *sesv2.SendEmailOutput `json:"reply_info"` //회신정보
 }

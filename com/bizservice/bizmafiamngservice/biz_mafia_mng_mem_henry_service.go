@@ -2372,3 +2372,53 @@ func GetKlytnExplrLinkDomain() string {
 	}
 	return urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix
 }
+
+// MmbMgntExtnWdrwWltListInqReqInfo : W-MNG-MEM-06-004 회원 관리 외부 출금 지갑 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, reqInfo *bmlmafiamngmem.MmbMgntExtnWdrwWltListInq
+// @Return bool, string, string, bmlmafiamngmem.MmbMgntExtnWdrwWltListInqReply
+func MmbMgntExtnWdrwWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, reqInfo *bmlmafiamngmem.MmbMgntExtnWdrwWltListInq) (bool, string, string, bmlmafiamngmem.MmbMgntExtnWdrwWltListInqReply) {
+	var ret bmlmafiamngmem.MmbMgntExtnWdrwWltListInqReply
+
+	dbExtnWdrwWltInfo := db.Select(`
+		ewwa.wdrw_wlt_addr as extn_wdrw_wlt_addr,
+		cc1.com_cd_nm as extn_wdrw_st_nm,
+		ewwa.extn_wdrw_tcnt,
+		DATE_FORMAT(ewwa.regdt, '%Y.%m.%d') as regdt,
+		ewwa.regr,
+		DATE_FORMAT(ewwa.moddt, '%Y.%m.%d') as moddt,
+		ewwa.modifr
+	`)
+	dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Table("extn_wdrw_wlt_addr ewwa")
+	dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Joins("JOIN mmb_wlt mw ON mw.mmb_reg_id = ewwa.mmb_reg_id")
+	dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
+	dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc1 ON cc1.com_cd = ewwa.extn_wdrw_proc_st_cd")
+	dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Where("ewwa.wlt_reg_seq = mw.wlt_reg_seq AND mi.mmb_no = ? AND mw.blkchn_dv_cd = ? AND mw.coin_tkn_cd = ?", reqInfo.MmbNo, reqInfo.BlkchnDvCd, reqInfo.CoinTknCd)
+
+	// 외부출금지갑주소로 검색
+	if strings.Compare(reqInfo.ExtnWdrwWltAddr, "") != 0 {
+		dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Where("ewwa.wdrw_wlt_addr LIKE ?", "%"+reqInfo.ExtnWdrwWltAddr+"%")
+	}
+
+	// 외부출금처리상태코드로 검색
+	if strings.Compare(reqInfo.ExtnWdrwProcStCd, "") != 0 {
+		dbExtnWdrwWltInfo = dbExtnWdrwWltInfo.Where("ewwa.extn_wdrw_proc_st_cd = ?", reqInfo.ExtnWdrwProcStCd)
+	}
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbExtnWdrwWltInfo, reqInfo.PageNo, reqInfo.Pagerecnum, &ret.ExtnWdrwWltList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntExtnWdrwWltListInqReqInfo-->SimplyPagination", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngmem.MmbMgntExtnWdrwWltListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.ExtnWdrwWltList == nil {
+		ret.ExtnWdrwWltList = make([]bmlmafiamngmem.ExtnWdrwWlt, 0)
+	}
+
+	return true, "", "", ret
+}
