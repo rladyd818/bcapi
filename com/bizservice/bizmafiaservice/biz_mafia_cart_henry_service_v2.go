@@ -25,6 +25,7 @@ import (
 )
 
 // ImgSizeMap 접속구분코드별 이미지 종류에 따른 이미지 해상도 매핑 - 접속구분코드:경로꼬리:이미지 종류(회원프로필/사용자확인프로필/마이프로필/카르텔상단배경/카르텔메인배너/게시물목록/가입카르텔목록/게시물목록회원프로필/댓글프로필/좋아요프로필)
+// ex) string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent])
 var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]bcnmafiacart.ImgApply{
 	// 웹
 	bcnmafiamem.CntnDvWeb: {
@@ -143,6 +144,11 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+		},
+		// COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 		},
 	},
 	// 앱
@@ -263,6 +269,11 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 		},
+		// COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+		},
 	},
 	// 웹
 	bcnmafiamem.CntnDvMblWeb: {
@@ -382,10 +393,13 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 		},
+		// COM-02-007	회원 가입 카르텔 게시물 목록 조회
+		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+		},
 	},
 }
-
-//string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent])
 
 // 주1.
 // 게시판 권한의 종류

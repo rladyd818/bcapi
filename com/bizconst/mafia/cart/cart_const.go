@@ -133,6 +133,7 @@ const (
 	PathtailNoticemttrsinfoinquiry           PathTail = "noticemttrsinfoinquiry"
 	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
 	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
+	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
 
 	// 이미지 종류
 	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1 // 공통	회원 프로필 이미지 - Mobile, PC 공통
