@@ -114,6 +114,64 @@ func (pClient *RedisClient) HMSet(key string, hm map[string]interface{}) error {
 	return nil
 }
 
+func (pClient *RedisClient) HSet(key string, fields string, value interface{}) error {
+	cacheEntry, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	err = pClient.c.HSet(key, fields, cacheEntry).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (pClient *RedisClient) HGet(key string, fields string, src interface{}) error {
+	val, err := pClient.c.HGet(key, fields).Result()
+	if err == redis.Nil || err != nil {
+		return err
+	}
+	err = json.Unmarshal([]byte(val), &src)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (pClient *RedisClient) HDel(key string, fields ...string) error {
+	err := pClient.c.HDel(key, fields...).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (pClient *RedisClient) HGetAll(key string) (map[string]string, error) {
+	val, err := pClient.c.HGetAll(key).Result()
+	if err == redis.Nil || err != nil {
+		return nil, err
+	}
+	return val, nil
+}
+
+func (pClient *RedisClient) HIncrBy(key string, fields string, incr int64) error {
+	err := pClient.c.HIncrBy(key, fields, incr).Err()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (pClient *RedisClient) HExists(key string, fields string) (bool, error) {
+	res := pClient.c.HExists(key, fields)
+	return res.Result()
+}
+
+func (pClient *RedisClient) HLen(key string) (int64, error) {
+	res := pClient.c.HLen(key)
+	return res.Result()
+}
+
 // DelKey delete key
 func (pClient *RedisClient) DelKey(key string) error {
 	err := pClient.c.Del(key).Err()
@@ -125,6 +183,9 @@ func (pClient *RedisClient) DelKey(key string) error {
 
 // DelKeys delete keys
 func (pClient *RedisClient) DelKeys(keys []string) error {
+	if len(keys) == 0 {
+		return nil
+	}
 	err := pClient.c.Del(keys...).Err()
 	if err != nil {
 		return err
