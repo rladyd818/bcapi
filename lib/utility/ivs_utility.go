@@ -138,6 +138,7 @@ func (i *IvsClient) GetChannel(channelArn string) (IvsChannelInfo, error) {
 	}
 
 	ivsChannelInfo := IvsChannelInfo{
+		ChannelArn:     *getChannelOutput.Channel.Arn,
 		IngestEndpoint: *getChannelOutput.Channel.IngestEndpoint,
 		PlaybackUrl:    *getChannelOutput.Channel.PlaybackUrl,
 	}

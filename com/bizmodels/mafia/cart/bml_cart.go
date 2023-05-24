@@ -2351,20 +2351,21 @@ type RedisCartChat struct {
 
 // RedisChatPtcnTkn : Redis 채팅 참여 토큰
 type RedisChatPtcnTkn struct {
-	CartNo          string    `json:"cartl_number"`             // 카르텔번호
-	CartChatRoomNo  string    `json:"cartl_chttg_room_number"`  // 카르텔채팅방번호
-	Nick            string    `json:"nickname"`                 // 닉네임
-	MmbNo           string    `json:"member_number"`            // 회원번호
-	MmbRegId        string    `json:"member_reg_id"`            // 회원등록ID
-	ChatRoomUsrDvCd string    `json:"chttg_room_user_div_code"` // 채팅방사용자구분코드
-	IssTm           time.Time `json:"issue_time"`               // 발행시각
+	CartNo           string    `json:"cartl_number"`             // 카르텔번호
+	CartChatRoomNo   string    `json:"cartl_chttg_room_number"`  // 카르텔채팅방번호
+	Nick             string    `json:"nickname"`                 // 닉네임
+	MmbNo            string    `json:"member_number"`            // 회원번호
+	MmbRegId         string    `json:"member_reg_id"`            // 회원등록ID
+	ProfNftCrdImgUrl string    `json:"profle_nft_card_img_url"`  // 프로필NFT카드이미지URL
+	ChatRoomUsrDvCd  string    `json:"chttg_room_user_div_code"` // 채팅방사용자구분코드
+	IssTm            time.Time `json:"issue_time"`               // 발행시각
 }
 
-// Message : 채팅방에 사용되는 메시지 entity
-type Message struct {
+// ChatMsg : 채팅방에 사용되는 메시지
+type ChatMsg struct {
 	Command      string   `json:"cmm"`
 	MsgType      string   `json:"mt"`
-	ActionCd     string   `json:"ac"`
+	ActionCd     []string `json:"ac"`
 	From         string   `json:"from"`
 	To           string   `json:"to"`
 	Ctt          string   `json:"ctt"`
