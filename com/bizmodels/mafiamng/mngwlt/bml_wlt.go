@@ -189,6 +189,34 @@ type MmbWltTrscListInqReply struct {
 	PageInfo       *page.SimplyPageInfo `json:"page_info"`                      //페이지정보
 }
 
+// 회원지갑외부출금지갑목록조회 요청
+type MmbWltExtnWdrwWltListInq struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`                            //관리자번호
+	MmbNo            string `json:"member_number" binding:"required"`                           //회원번호
+	BlkchnDvCd       string `json:"blockchain_div_code" binding:"required"`                     //블록체인구분코드
+	CoinTknCd        string `json:"coin_token_code" binding:"required"`                         //코인토큰코드
+	ExtnWdrwWltAddr  string `json:"external_withdrawal_wallet_address" binding:"omitempty"`     //외부출금지갑주소
+	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" binding:"omitempty"` //외부출금처리상태코드
+	PageNo           int64  `json:"page_number" binding:"required"`                             //페이지번호
+	Pagerecnum       int64  `json:"pagerecnum" binding:"required"`                              //페이지당출력레코드수
+}
+
+type ExtnWdrwWlt struct {
+	ExtnWdrwWltAddr string `json:"external_withdrawal_wallet_address"` //외부출금지갑주소
+	ExtnWdrwStNm    string `json:"external_withdrawal_state_name"`     //외부출금상태명
+	ExtnWdrwTcnt    string `json:"external_withdrawal_times_count"`    //외부출금횟수
+	Regdt           string `json:"registdate"`                         //등록일
+	Regr            string `json:"regusr"`                             //등록자
+	Moddt           string `json:"moddate"`                            //수정일
+	Modifr          string `json:"modusr"`                             //수정자
+}
+
+// 회원지갑외부출금지갑목록조회 회신
+type MmbWltExtnWdrwWltListInqReply struct {
+	ExtnWdrwWltList []ExtnWdrwWlt        `json:"external_withdrawal_wallet_list"` //외부출금지갑목록
+	PageInfo        *page.SimplyPageInfo `json:"page_info"`                       //페이지정보
+}
+
 // 회원지갑입출금목록조회 요청
 type MmbWltDptwdlListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                            //관리자번호

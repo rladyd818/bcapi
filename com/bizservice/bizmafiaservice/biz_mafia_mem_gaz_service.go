@@ -2325,3 +2325,28 @@ func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 
 	return true, "", ""
 }
+
+// SendEmail : 이메일 전송
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func SendEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SendEmailReqInfo) (bool, string, string, bmlmafiamem.SendEmailReply) {
+
+	var (
+		resp bmlmafiamem.SendEmailReply
+	)
+
+	//result, _ := utility.SendEmail(pRequest.Sender, pRequest.Recipients, pRequest.Subject, pRequest.Text, "")
+	//emailSender := utility.NewEmailSender()
+	result, err := utility.SendingEmail(pRequest.Sender, pRequest.Recipients, pRequest.Subject, pRequest.Text, pRequest.Html)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
+	}
+
+	resp.ReplyInfo = result
+
+	return true, "", "", resp
+}

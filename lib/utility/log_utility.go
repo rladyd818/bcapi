@@ -430,7 +430,9 @@ func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
-				fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK Error() FAILED ..... : " + err.Error())
+				if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeLocal) != 0 {
+					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
+				}
 			}
 			wg.Done()
 		}()
