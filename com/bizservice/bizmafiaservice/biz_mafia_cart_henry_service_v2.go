@@ -24,6 +24,40 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+// ImgSizeMap 접속구분코드별 이미지 종류에 따른 이미지 해상도 매핑 - 접속구분코드:경로꼬리:이미지 종류(회원프로필/사용자확인프로필/마이프로필/카르텔상단배경/카르텔메인배너/게시물목록/가입카르텔목록/게시물목록회원프로필/댓글프로필/좋아요프로필)
+var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]bcnmafiacart.ImgApply{
+	// 웹
+	bcnmafiamem.CntnDvWeb: {
+		// 카르텔 메인 통합 검색
+		bcnmafiacart.PathTail_cartlmainunifysearch: {
+			// 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtMember: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
+			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForPc,
+		},
+	},
+	// 앱
+	bcnmafiamem.CntnDvApp: {
+		// 카르텔 메인 통합 검색
+		bcnmafiacart.PathTail_cartlmainunifysearch: {
+			// 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtMember: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
+			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
+		},
+	},
+	// 웹
+	bcnmafiamem.CntnDvMblWeb: {
+		// 카르텔 메인 통합 검색
+		bcnmafiacart.PathTail_cartlmainunifysearch: {
+			// 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtMember: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
+			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
+		},
+	},
+}
+
 // 주1.
 // 게시판 권한의 종류
 // - 게시판 자체의 CRUD는 '회원가입 카르텔 운영자 정보' 테이블에서 운영자의 '게시판 생성' 권한으로 판단
@@ -1104,7 +1138,7 @@ func CartMainUnfySrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mmb_info`,
 			bcnmafiamem.StepAllCompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
-                	on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, bcnmafiacart.ImgSize1).
+                	on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`, string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMember])).
 		Order(`mmb_info.nick asc`).
 		Find(&users).Error
 	if err != nil {
