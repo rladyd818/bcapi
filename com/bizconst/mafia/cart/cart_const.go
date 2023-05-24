@@ -114,7 +114,25 @@ const (
 	MsgLiveSettpChg = "CT00100008" // 라이브채팅설정변경
 
 	// request path
-	PathTail_cartlmainunifysearch PathTail = "cartlmainunifysearch"
+	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"
+	PathtailAllmemberlistsearch              PathTail = "allmemberlistsearch"
+	PathtailAllcartllistinquiry              PathTail = "allcartllistinquiry"
+	PathtailCartlunifysearch                 PathTail = "cartlunifysearch"
+	PathtailCartlmembersearch                PathTail = "cartlmembersearch"
+	PathtailCartlpostsearch                  PathTail = "cartlpostsearch"
+	PathtailCartlmaininfoinquiry             PathTail = "cartlmaininfoinquiry"
+	PathtailRecomcartllistinquiry            PathTail = "recomcartllistinquiry"
+	PathtailCartlinfoinquiry                 PathTail = "cartlinfoinquiry"
+	PathtailCartlmenuinquiry                 PathTail = "cartlmenuinquiry"
+	PathtailCartlinvitationmemberlistinquiry PathTail = "cartlinvitationmemberlistinquiry"
+	PathtailPostcommentlistinquiry           PathTail = "postcommentlistinquiry"
+	PathtailPostcommentinfoinquiry           PathTail = "postcommentinfoinquiry"
+	PathtailPostsympatyinquiry               PathTail = "postsympatyinquiry"
+	PathtailPostinfoinquiry                  PathTail = "postinfoinquiry"
+	PathtailBoardpostlistinquiry             PathTail = "boardpostlistinquiry"
+	PathtailNoticemttrsinfoinquiry           PathTail = "noticemttrsinfoinquiry"
+	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
+	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
 
 	// 이미지 종류
 	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1 // 공통	회원 프로필 이미지 - Mobile, PC 공통
