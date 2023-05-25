@@ -2257,19 +2257,19 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	)
 
 	d1 := db.Select(`
-		cor.cart_nm,
-		cor.cart_prof_img_file_path,
-		cor.cart_cvr_img_file_path,
-		cor.cart_mile_cvr_img_file_path,
-		cor.cart_destn,
-		cor.ntry_apv_yn,
-		cor.cncrn_sphr_cd,
-		cor.cart_open_reqdt,
-		cor.cart_open_req_st_cd,
+		cor.cart_nm AS cart_nm,
+		cor.cart_prof_img_file_path AS cart_prof_img_url,
+		cor.cart_cvr_img_file_path AS cart_cvr_img_url,
+		cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img_url,
+		cor.cart_destn AS cart_destn,
+		cor.ntry_apv_yn AS ntry_apv_yn,
+		cor.cncrn_sphr_cd AS cncrn_sphr_cd,
+		cor.cart_open_reqdt AS cart_open_reqdt,
+		cor.cart_open_req_st_cd AS cart_open_req_st_cd,
 		cc1.com_cd_nm AS cart_open_req_st_cd_nm,
-		cor.open_req_reply,
-		c.cart_no,
-		cor.soc_url
+		cor.open_req_reply AS open_req_reply,
+		c.cart_no AS cart_no,
+		cor.soc_url AS mmb_soc_url
 		`)
 	d1 = d1.Table("cart_open_req cor")
 	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
