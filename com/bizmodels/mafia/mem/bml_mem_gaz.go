@@ -417,6 +417,20 @@ type CartOpenCanReqInfo struct {
 	CartOpenReqNo string `json:"cartl_open_request_number" binding:"required"` //카르텔개설요청번호
 }
 
+// CartOpenReqDBInfo : 카르텔개설요청DB정보
+type CartOpenReqDBInfo struct {
+	CartNm                 string `json:"cartl_name"`                       //카르텔명
+	CncrnSphrCd            string `json:"concern_sphere_code"`              //관심분야코드
+	NtryApvYn              string `json:"entry_approval_fg"`                //가입승인여부
+	CartDestn              string `json:"cartl_desctn"`                     //카르텔설명
+	CartProfImgFilePath    string `json:"cartl_profle_img_file_path"`       //카르텔프로필이미지파일경로
+	CartCvrImgFilePath     string `json:"cartl_cover_img_file_path"`        //카르텔커버이미지파일경로
+	CartMbleCvrImgFilePath string `json:"cartl_mobile_cover_img_file_path"` //카르텔모바일커버이미지파일경로
+	SocUrl                 string `json:"social_url"`                       //소셜URL
+	Moddt                  string `json:"moddate"`                          //수정일
+	Modifr                 string `json:"modusr"`                           //수정자
+}
+
 // CartOpenChgReqInfo : 카르텔개설수정요청정보
 type CartOpenChgReqInfo struct {
 	MmbNo             string `json:"member_number" binding:"required"`               //회원번호

@@ -2,7 +2,6 @@ package bizmafiaservice
 
 import (
 	"database/sql"
-	"fmt"
 	"gorm.io/gorm/clause"
 	"sort"
 	"strings"
@@ -1084,7 +1083,7 @@ func CartChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafi
 		// 카르텔 이미지 업데이트
 		subQuery2 := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
 		dbCrtImgSett := tx.Table("cart_img").Where("cart_reg_id = (?)", subQuery2)
-		if err = dbCrtImgSett.Update("img_logic_path", pCartChgInfoReq.CartImgUrl).Error; err != nil {
+		if err = dbCrtImgSett.Update("img_logic_path", "").Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CrtImgSett-->Update", dbCrtImgSett.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
 			tx.Rollback()
@@ -1439,8 +1438,6 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
 		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 	}
-
-	fmt.Println(res)
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
 	if (strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 && strings.Compare(res.CartAllAuthYn, "Y") == 0) || (strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
@@ -2504,7 +2501,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
-	// 보스인 경우만 카르텔 수정
+	// 개설자인 경우만 카르텔 수정
 	if strings.Compare(resp.CartAllAuthYn, "Y") == 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 {
 
 		// 트랜잭션 Start
@@ -2534,15 +2531,49 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 		}
 
-		// 카르텔 이미지 업데이트
-		subQuery2 := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
-		dbCrtImgSett := tx.Table("cart_img").Where("cart_reg_id = (?)", subQuery2)
-		if err = dbCrtImgSett.Update("img_logic_path", pCartChgInfoReq.CartImgUrl).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CrtImgSett-->Update", dbCrtImgSett.Error.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
-			tx.Rollback()
-			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
-		}
+		//if len(pCartChgInfoReq.CartCvrImgUrl) > 0 {
+		//	var cartCvrImgURL = ""
+		//
+		//	ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
+		//	pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+ext)
+		//	rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl)
+		//	if !rslt {
+		//		tx.Rollback()
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+		//		return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
+		//	}
+		//
+		//	u, err := url.Parse(pCartChgInfoReq.CartCvrImgUrl)
+		//	if err != nil {
+		//		tx.Rollback()
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
+		//		return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+		//	}
+		//
+		//	cartCvrImgURL = strings.Replace(pCartChgInfoReq.CartCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+		//
+		//	// 카르텔 이미지 업데이트
+		//	subQuery2 := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
+		//	dbCrtImgSett := tx.Table("cart_img").Where("cart_reg_id = (?)", subQuery2)
+		//	if err = dbCrtImgSett.Update("img_logic_path", pCartChgInfoReq.CartImgUrl).Error; err != nil {
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CrtImgSett-->Update", dbCrtImgSett.Error.Error())
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
+		//		tx.Rollback()
+		//		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+		//	}
+		//}
+
+		//// 카르텔 이미지 업데이트
+		//subQuery2 := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pCartChgInfoReq.CartNo)
+		//dbCrtImgSett := tx.Table("cart_img").Where("cart_reg_id = (?)", subQuery2)
+		//if err = dbCrtImgSett.Update("img_logic_path", pCartChgInfoReq.CartImgUrl).Error; err != nil {
+		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CrtImgSett-->Update", dbCrtImgSett.Error.Error())
+		//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205014, err.Error())
+		//	tx.Rollback()
+		//	return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+		//}
 
 		// 트랜잭션 COMMIT or 오류시 Rollback
 		txErr := tx.Commit().Error
