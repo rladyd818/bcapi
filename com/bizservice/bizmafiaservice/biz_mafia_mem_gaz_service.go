@@ -2025,22 +2025,22 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	CartOpenNewReq := dbmlmafiacart.CartOpenReq{
-		CartOpenReqRegId:      utility.MakeBizID("COR", 3),
-		CartOpenReqNo:         utility.MakeBizNumber("CR", 18),
-		CartNm:                pRequest.CartNm,
-		CartOpenReqStCd:       "CA02700003",
-		CartOpenReqdt:         srvrTime,
-		CartDestn:             pRequest.CartDestn,
-		CncrnSphrCd:           pRequest.CncrnSphrCd,
-		NtryApvYn:             pRequest.NtryApvYn,
-		OpenReqReply:          "",
-		MmbRegId:              pMmbInfo.MmbRegId,
-		CartProfImgFilePath:   pRequest.CartProfImgUrl,
-		CartCvImgFilePath:     pRequest.CartCvrImgUrl,
-		CartMbleCvImgFilePath: pRequest.CartMbleCvrImgUrl,
-		SocUrl:                pRequest.MmbSocUrl,
-		Regdt:                 srvrTime,
-		Regr:                  pMmbInfo.MmbRegId,
+		CartOpenReqRegId:       utility.MakeBizID("COR", 3),
+		CartOpenReqNo:          utility.MakeBizNumber("CR", 18),
+		CartNm:                 pRequest.CartNm,
+		CartOpenReqStCd:        "CA02700003",
+		CartOpenReqdt:          srvrTime,
+		CartDestn:              pRequest.CartDestn,
+		CncrnSphrCd:            pRequest.CncrnSphrCd,
+		NtryApvYn:              pRequest.NtryApvYn,
+		OpenReqReply:           "",
+		MmbRegId:               pMmbInfo.MmbRegId,
+		CartProfImgFilePath:    pRequest.CartProfImgUrl,
+		CartCvrImgFilePath:     pRequest.CartCvrImgUrl,
+		CartMbleCvrImgFilePath: pRequest.CartMbleCvrImgUrl,
+		SocUrl:                 pRequest.MmbSocUrl,
+		Regdt:                  srvrTime,
+		Regr:                   pMmbInfo.MmbRegId,
 	}
 	if err := db.Create(&CartOpenNewReq).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->Create", err.Error())
@@ -2134,15 +2134,15 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
 		err = d2.Updates(map[string]interface{}{
-			"cart_nm":                    pRequest.CartNm,
-			"cncrn_sphr_cd":              pRequest.CncrnSphrCd,
-			"ntry_apv_yn":                pRequest.NtryApvYn,
-			"cart_destn":                 pRequest.CartDestn,
-			"cart_prof_img_file_path":    pRequest.CartProfImgUrl,
-			"cart_cv_img_file_path":      pRequest.CartCvrImgUrl,
-			"cart_mble_dv_img_file_path": pRequest.CartMbleCvrImgUrl,
-			"moddt":                      srvrTime,
-			"modifr":                     pMmbInfo.MmbRegId,
+			"cart_nm":                     pRequest.CartNm,
+			"cncrn_sphr_cd":               pRequest.CncrnSphrCd,
+			"ntry_apv_yn":                 pRequest.NtryApvYn,
+			"cart_destn":                  pRequest.CartDestn,
+			"cart_prof_img_file_path":     pRequest.CartProfImgUrl,
+			"cart_cvr_img_file_path":      pRequest.CartCvrImgUrl,
+			"cart_mble_cvr_img_file_path": pRequest.CartMbleCvrImgUrl,
+			"moddt":                       srvrTime,
+			"modifr":                      pMmbInfo.MmbRegId,
 		}).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
@@ -2259,8 +2259,8 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	d1 := db.Select(`
 		cor.cart_nm,
 		cor.cart_prof_img_file_path,
-		cor.cart_cv_img_file_path,
-		cor.cart_mile_cv_img_file_path,
+		cor.cart_cvr_img_file_path,
+		cor.cart_mile_cvr_img_file_path,
 		cor.cart_destn,
 		cor.ntry_apv_yn,
 		cor.cncrn_sphr_cd,
