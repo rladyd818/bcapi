@@ -2141,6 +2141,7 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			"cart_prof_img_file_path":     pRequest.CartProfImgUrl,
 			"cart_cvr_img_file_path":      pRequest.CartCvrImgUrl,
 			"cart_mble_cvr_img_file_path": pRequest.CartMbleCvrImgUrl,
+			"soc_url":                     pRequest.MmbSocUrl,
 			"moddt":                       srvrTime,
 			"modifr":                      pMmbInfo.MmbRegId,
 		}).Error
