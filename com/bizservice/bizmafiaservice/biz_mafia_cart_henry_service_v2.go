@@ -2251,8 +2251,7 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		err               error
 		enc               *utility.ErrNCode
 		crdValid, subQ    *gorm.DB
-		custBrdQ          *gorm.DB // CA00700003의 일반게시판 외 즐겨찾기 된 게시판
-		commBrdQ          *gorm.DB // CA00700003의 일반게시판만
+		bkmkBrdQ          *gorm.DB // 즐겨찾기 된 게시판
 	)
 
 	// 추천 카르텔 목록. 카르텔상태 : 운영중
@@ -2325,8 +2324,8 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		reply.MmbCartList = make([]bmlmafiacart.MmbCartForCartMainInfoInq, 0)
 	}
 
-	// CA00700003의 일반게시판 외 즐겨찾기 된 게시판
-	custBrdQ = db.Select(`cb1.cart_brd_reg_id
+	// 즐겨찾기 된 게시판
+	bkmkBrdQ = db.Select(`cb.cart_brd_reg_id
 								,cart_reg_id
 								,brd_typ_cd
 								,brd_no
@@ -2336,28 +2335,14 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 								,apnd_video_file_cnt
 								,srt_seq
 								,rlse_yn`).
-		// 사용중인 게시판, 공지사항 제외, 한줄응원 제외, '일반게시판'이름의 게시판 제외
-		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ? and brd_typ_cd != ? and !(brd_typ_cd = ? and brd_nm = ?)) cb1`,
-			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdNormalNm).
+		// 사용중인 게시판
+		// 회원가입시 마피아오피셜>마피아스토리 게시판이 강제로 즐겨찾기 됨
+		// 프론트에서 각 카르텔의 공지사항, 한줄응원 게시판은 즐겨찾기 할 수 없게 이미 활성화 되어 있고, 마우스 이벤트 비활성화 처리 되어 있음
+		Table(`(select * from cart_brd where brd_st_cd = ?) cb`,
+			bcnmafiacart.CartBrdUsing).
 		// 북마크 게시판
-		Joins(`inner join mmb_cart_brd_bkmk mcbb on mcbb.cart_brd_reg_id = cb1.cart_brd_reg_id and mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-
-	// CA00700003의 일반게시판만
-	commBrdQ = db.Select(`cb2.cart_brd_reg_id
-								,cart_reg_id
-								,brd_typ_cd
-								,brd_no
-								,brd_nm
-								,brd_st_cd
-								,apnd_img_file_cnt
-								,apnd_video_file_cnt
-								,srt_seq
-								,rlse_yn`).
-		// 사용중인 게시판, '일반게시판'이름의 게시판
-		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ? and brd_nm = ?) cb2`,
-			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdNormalNm).
-		// 북마크 게시판
-		Joins(`left join mmb_cart_brd_bkmk mcbb on mcbb.cart_brd_reg_id = cb2.cart_brd_reg_id and mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+		Joins(`inner join (select * from mmb_cart_brd_bkmk where mmb_reg_id = ?) mcbb
+					on mcbb.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId)
 
 	// 가입한 카르텔의 북마크 게시판에 대한 최근 게시글
 	subQ = db.
@@ -2412,9 +2397,9 @@ func CartMainInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 카르텔 : 운영중
 		Joins(`inner join (select * from cart where cart_st_cd = ?) c
                           on c.cart_reg_id = mnci.cart_reg_id`, bcnmafiacart.CartUsing).
-		// 게시판 : 공지사항/한줄응원 게시판 제외한 즐겨찾기 된 게시판 + 일반게시판(필수)
-		Joins(`inner join ((?) union (?)) cb
-                          on cb.cart_reg_id = c.cart_reg_id`, custBrdQ, commBrdQ).
+		// 게시판 : 즐겨찾기 된 게시판
+		Joins(`inner join (?) cb
+                          on cb.cart_reg_id = c.cart_reg_id`, bkmkBrdQ).
 		// 게시물 : 정상 게시
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
                           on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -5875,8 +5860,9 @@ func RegBrdInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 						, if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') 	BrdBkmkYn
 						`).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
-		// 일반게시판으로의 이동만 가능
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd = ?) cart_brd`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal).
+		// 일반, story 게시판으로의 이동만 가능
+		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and (brd_typ_cd = ? or brd_typ_cd = ?)) cart_brd`,
+			cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeStory).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and (cart_st_cd = ? || cart_st_cd = ?)) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).
@@ -7248,6 +7234,10 @@ func BrdInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			reply.BrdAuth.DelYn = bcnmafiacart.FlagN
 			reply.BrdAuth.MvgYn = bcnmafiacart.FlagN
 			reply.BrdAuth.AdmnAuthYn = bcnmafiacart.FlagN
+
+			enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq -> RlseYn=N", bcnmafiacommon.E001201153, bcnmafiacommon.E001201153Caus, bcnmafiacommon.E001201153Msg, nil)
+			// TODO 에러로 처리하고 싶은데 프론트의 확인이 필요함.
+			//return reply, false, enc.Code(), enc.Msg()
 		}
 	}
 
