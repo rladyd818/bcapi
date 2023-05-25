@@ -4247,6 +4247,15 @@ func BrdChg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> cartNBrdNEnty_v2", cartNBrdNEnty_v2)
 
+	// 스토리 게시판인 경우 "스토리"라는 말미는 고정이고 앞에 수식어를 변경할 수 있음
+	if strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeStory) == 0 {
+		if !strings.Contains(pRequest.BrdNm, bcnmafiacart.CartBrdNmTailStory) {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> pRequest.BrdNm", pRequest.BrdNm)
+			enc = utility.NewEnc(bcncommon.SystemLogDebug).PrintLog(pMmbInfo, "BrdChg --> pRequest.BrdNm", bcnmafiacommon.E001201154, bcnmafiacommon.E001201154Caus, bcnmafiacommon.E001201154Msg)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -4450,8 +4459,10 @@ func BrdDel_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacar
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 공지사항, 한줄응원 게시판 삭제 불가능
-	if strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 || strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) == 0 {
+	// 공지사항, 한줄응원, 스토리 게시판 삭제 불가능
+	if strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 ||
+		strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) == 0 ||
+		strings.Compare(cartNBrdNEnty_v2.BrdTypCd, bcnmafiacart.CartBrdTypeStory) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdDel --> Compare()", bcnmafiacommon.E001201116, bcnmafiacommon.E001201116Caus, bcnmafiacommon.E001201116Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
