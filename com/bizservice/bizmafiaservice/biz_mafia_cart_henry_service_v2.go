@@ -1514,13 +1514,13 @@ func AllCartListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
                          on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId)
 
 	// 카르텔만 조회.
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `NpotCnt desc, AllAtclCnt desc`)).
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt desc, NpotCnt desc, cart_reg_id desc`)).
 		Select(`a.cart_reg_id
-				, a.cart_no                                                                                       CartNo
-				, a.cart_nm                                                                                       CartNm
-				, a.img_logic_path                                                                                CartImgUrl
-				, count(cp.cart_post_reg_id)                                                                      AllAtclCnt
-				, count(cpn.cart_post_reg_id)                                                                     NpotCnt
+				, a.cart_no                                                                 CartNo
+				, a.cart_nm                                                                 CartNm
+				, a.img_logic_path                                                          CartImgUrl
+				, count(cp.cart_post_reg_id)                                                AllAtclCnt
+				, count(cpn.cart_post_reg_id)                                               NpotCnt
 				, if(a.cart_ntry_st_cd = ? || a.cart_ntry_st_cd = ?, '', a.cart_ntry_st_cd) CartNtryStCd
 				`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔상태 : 운영중
