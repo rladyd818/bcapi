@@ -135,7 +135,7 @@ const (
 	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
 	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
 
-	// 이미지 종류
+	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
 	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
 	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize370  // 카르텔홈	상단 배경 이미지 - Mobile
@@ -226,7 +226,7 @@ const (
 )
 
 type (
-	PathTail string
-	ImgApply string
-	ImgType  string
+	PathTail string // request path
+	ImgApply string // 화면별 이미지 적용
+	ImgType  string // 이미지 종류
 )
