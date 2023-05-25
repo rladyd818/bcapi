@@ -2156,8 +2156,12 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		cartOpenReqDBInfo.CartCvrImgFilePath = pRequest.CartCvrImgUrl
 	}
 
-	if len(pRequest.CartCvrImgUrl) > 0 {
+	if len(pRequest.CartMbleCvrImgUrl) > 0 {
 		cartOpenReqDBInfo.CartMbleCvrImgFilePath = pRequest.CartMbleCvrImgUrl
+	}
+
+	if len(pRequest.MmbSocUrl) > 0 {
+		cartOpenReqDBInfo.SocUrl = pRequest.MmbSocUrl
 	}
 
 	// 개설요청중일때만 수정가능
