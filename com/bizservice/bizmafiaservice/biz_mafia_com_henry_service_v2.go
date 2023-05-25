@@ -85,7 +85,8 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 이미지 사이즈
-		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci on nci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.ImgSize1).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci on nci.mmb_reg_id = mi.mmb_reg_id`,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
