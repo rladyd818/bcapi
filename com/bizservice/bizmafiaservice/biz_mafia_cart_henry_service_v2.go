@@ -80,6 +80,8 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 		bcnmafiacart.PathtailCartlinfoinquiry: {
 			// 카르텔홈	상단 배경 이미지
 			bcnmafiacart.ImgTypeTopBackgroundAtCartHome: bcnmafiacart.ImgApplyTopBackgroundAtCartHomeForPc,
+			// 가입 카르텔 목록 이미지
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForPc,
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 		},
@@ -204,6 +206,8 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 		bcnmafiacart.PathtailCartlinfoinquiry: {
 			// 카르텔홈	상단 배경 이미지
 			bcnmafiacart.ImgTypeTopBackgroundAtCartHome: bcnmafiacart.ImgApplyTopBackgroundAtCartHomeForMobile,
+			// 가입 카르텔 목록 이미지
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 		},
@@ -275,130 +279,11 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 		},
 	},
-	// 웹
-	bcnmafiamem.CntnDvMblWeb: {
-		// CART-01-001	카르텔  메인  통합  검색
-		bcnmafiacart.PathtailCartlmainunifysearch: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
-			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
-			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
-		},
-		// CART-01-002	전체  회원  목록  검색
-		bcnmafiacart.PathtailAllmemberlistsearch: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
-		},
-		// CART-01-003	전체  카르텔  목록  조회
-		bcnmafiacart.PathtailAllcartllistinquiry: {
-			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
-			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
-		},
-		// CART-02-001	카르텔  통합  검색
-		bcnmafiacart.PathtailCartlunifysearch: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-			// 게시물 첨부파일의 해상도 - 설계미비
-		},
-		// CART-02-002	카르텔  회원  검색
-		bcnmafiacart.PathtailCartlmembersearch: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMemberForBoth,
-		},
-		// CART-02-003	카르텔  게시물  검색
-		bcnmafiacart.PathtailCartlpostsearch: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-		// CART-03-001	카르텔  메인  정보  조회
-		bcnmafiacart.PathtailCartlmaininfoinquiry: {
-			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
-			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-		// CART-03-002	추천  카르텔  목록  조회
-		bcnmafiacart.PathtailRecomcartllistinquiry: {
-			// 가입 카르텔 목록 이미지 - 카르텔 목록 이미지가 없어서 대체함.
-			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
-		},
-		// CART-04-001	카르텔  정보  조회
-		bcnmafiacart.PathtailCartlinfoinquiry: {
-			// 카르텔홈	상단 배경 이미지
-			bcnmafiacart.ImgTypeTopBackgroundAtCartHome: bcnmafiacart.ImgApplyTopBackgroundAtCartHomeForMobile,
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-		// CART-04-003	카르텔  메뉴  조회
-		bcnmafiacart.PathtailCartlmenuinquiry: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMmbChkForBoth,
-		},
-		// CART-05-001	카르텔  초대  회원  목록  조회
-		bcnmafiacart.PathtailCartlinvitationmemberlistinquiry: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMmbChkForBoth,
-		},
-		// CART-15-001	댓글  목록  조회
-		bcnmafiacart.PathtailPostcommentlistinquiry: {
-			// 댓글 작성 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-		},
-		// CART-15-006	댓글 정보 조회
-		bcnmafiacart.PathtailPostcommentinfoinquiry: {
-			// 댓글 작성 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-		},
-		// CART-16-002	공감  목록  조회
-		bcnmafiacart.PathtailPostsympatyinquiry: {
-			// 좋아요 목록 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
-		},
-		// CART-17-002	게시물  정보  조회
-		bcnmafiacart.PathtailPostinfoinquiry: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-			// 좋아요 목록 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
-			// 댓글 작성 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-		},
-		// CART-17-008 게시판 게시물 목록 조회
-		bcnmafiacart.PathtailBoardpostlistinquiry: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-		// CART-19-002	공지사항  정보  조회
-		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-			// 좋아요 목록 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
-			// 댓글 작성 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-		},
-		// CART-20-001	한줄응원  목록  조회
-		bcnmafiacart.PathtailOnelincheerlistinquiry: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-		// CART-20-002	한줄응원  정보  조회
-		bcnmafiacart.PathtailOnelincheerinfoinquiry: {
-			// 사용자 확인 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtMmbChk: bcnmafiacart.ImgApplyProfileAtMmbChkForBoth,
-			// 좋아요 목록 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
-			// 댓글 작성 회원 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-		},
-		// COM-02-007	회원 가입 카르텔 게시물 목록 조회
-		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
-			// 게시물 목록 프로필 이미지
-			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
-		},
-	},
+}
+
+func init() {
+	// 모바일 웹 이미지는 앱 이미지와 동일
+	ImgSizeMap[bcnmafiamem.CntnDvMblWeb] = ImgSizeMap[bcnmafiamem.CntnDvApp]
 }
 
 // 주1.
@@ -2865,6 +2750,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, c.cur_mmb_cnt 		CurMmbCnt
 						, c.cncrn_sphr_cd 		CartCncrnSphrCd
 						, ci.img_logic_path 	CartImgUrl
+						, cip.img_logic_path 	CartProfImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
 						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔 상태 운영중
@@ -2874,6 +2760,9 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) ci
 					on ci.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
 			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
+		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) cip
+					on cip.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
 		Joins(`left join com_cd_info ccicnsc
 					on ccicnsc.com_cd = mnci.cart_ntry_st_cd`).
 		Joins(`left join com_cd_info ccilvl
