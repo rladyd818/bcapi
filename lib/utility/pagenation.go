@@ -102,6 +102,10 @@ func MblePaginate(pPage int, pPageSize int, pOrderString string) func(db *gorm.D
 		}
 		offset := (pPage - 1) * pPageSize
 
+		if offset == 0 {
+			offset = 1
+		}
+
 		return db.Offset(offset).Limit(pPageSize).Order(pOrderString)
 	}
 }
