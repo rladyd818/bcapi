@@ -2111,6 +2111,8 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	var (
 		cartOpenReqStCd string // 카르텔개설요청상태코드
+
+		cartOpenReqDBInfo bmlmafiamem.CartOpenReqDBInfo // 카르텔개설요청DB정보
 	)
 
 	// 개설요청상태 확인
@@ -2128,20 +2130,50 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
 	}
 
+	d1 := db.Select(`
+			cart_nm,
+			cncrn_sphr_cd,
+			ntry_apv_yn,
+			cart_destn,
+			cart_prof_img_file_path,
+			cart_cvr_img_file_path,
+			cart_mble_cvr_img_file_path,
+			moddt,
+			modifr
+		`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.CartOpenReqNo)
+	err = d1.Find(&cartOpenReqDBInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
+		return false, "수정필요", "수정필요"
+	}
+
+	if len(pRequest.CartProfImgUrl) > 0 {
+		cartOpenReqDBInfo.CartProfImgFilePath = pRequest.CartProfImgUrl
+	}
+
+	if len(pRequest.CartCvrImgUrl) > 0 {
+		cartOpenReqDBInfo.CartCvrImgFilePath = pRequest.CartCvrImgUrl
+	}
+
+	if len(pRequest.CartCvrImgUrl) > 0 {
+		cartOpenReqDBInfo.CartMbleCvrImgFilePath = pRequest.CartMbleCvrImgUrl
+	}
+
 	// 개설요청중일때만 수정가능
 	if cartOpenReqStCd == "CA02700003" {
 
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
 		err = d2.Updates(map[string]interface{}{
-			"cart_nm":                     pRequest.CartNm,
-			"cncrn_sphr_cd":               pRequest.CncrnSphrCd,
-			"ntry_apv_yn":                 pRequest.NtryApvYn,
-			"cart_destn":                  pRequest.CartDestn,
-			"cart_prof_img_file_path":     pRequest.CartProfImgUrl,
-			"cart_cvr_img_file_path":      pRequest.CartCvrImgUrl,
-			"cart_mble_cvr_img_file_path": pRequest.CartMbleCvrImgUrl,
-			"soc_url":                     pRequest.MmbSocUrl,
+			"cart_nm":                     cartOpenReqDBInfo.CartNm,
+			"cncrn_sphr_cd":               cartOpenReqDBInfo.CncrnSphrCd,
+			"ntry_apv_yn":                 cartOpenReqDBInfo.NtryApvYn,
+			"cart_destn":                  cartOpenReqDBInfo.CartDestn,
+			"cart_prof_img_file_path":     cartOpenReqDBInfo.CartProfImgFilePath,
+			"cart_cvr_img_file_path":      cartOpenReqDBInfo.CartCvrImgFilePath,
+			"cart_mble_cvr_img_file_path": cartOpenReqDBInfo.CartMbleCvrImgFilePath,
+			"soc_url":                     cartOpenReqDBInfo.SocUrl,
 			"moddt":                       srvrTime,
 			"modifr":                      pMmbInfo.MmbRegId,
 		}).Error

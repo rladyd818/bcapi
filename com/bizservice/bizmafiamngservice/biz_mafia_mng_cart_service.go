@@ -1523,27 +1523,25 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				if len(cartOpenReqProcDBInfo.CartProfImg) > 0 {
 					var cartProfImgURL = ""
 
-					if len(cartOpenReqProcDBInfo.CartProfImg) > 0 {
-						ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
-						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+ext)
-						rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl)
-						if !rslt {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-							return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						u, err := url.Parse(cartOpenReqProcDBInfo.CartProfImg)
-						if err != nil {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						cartProfImgURL = strings.Replace(cartOpenReqProcDBInfo.CartProfImg, u.EscapedPath(), "/"+pTgtUrl, -1)
+					ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+ext)
+					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl)
+					if !rslt {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+						return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
 					}
+
+					u, err := url.Parse(cartOpenReqProcDBInfo.CartProfImg)
+					if err != nil {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
+						return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+					}
+
+					cartProfImgURL = strings.Replace(cartOpenReqProcDBInfo.CartProfImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 					cartImg := dbmlmafiacart.CartImg{
 						CartRegId:    cartRegId,           //카르텔등록ID
@@ -1566,27 +1564,25 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				if len(cartOpenReqProcDBInfo.CartCvrImg) > 0 {
 					var cartCvrImgURL = ""
 
-					if len(cartOpenReqProcDBInfo.CartCvrImg) > 0 {
-						ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
-						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+ext)
-						rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl)
-						if !rslt {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-							return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						u, err := url.Parse(cartOpenReqProcDBInfo.CartCvrImg)
-						if err != nil {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						cartCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
+					ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+ext)
+					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl)
+					if !rslt {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+						return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
 					}
+
+					u, err := url.Parse(cartOpenReqProcDBInfo.CartCvrImg)
+					if err != nil {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
+						return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+					}
+
+					cartCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 					cartImg := dbmlmafiacart.CartImg{
 						CartRegId:    cartRegId,                //카르텔등록ID
@@ -1609,27 +1605,25 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				if len(cartOpenReqProcDBInfo.CartMbleCvrImg) > 0 {
 					var cartMbleCvrImgURL = ""
 
-					if len(cartOpenReqProcDBInfo.CartMbleCvrImg) > 0 {
-						ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
-						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize370, newCartNoInfo.NewCartNo+ext)
-						rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
-						if !rslt {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-							return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						u, err := url.Parse(cartOpenReqProcDBInfo.CartMbleCvrImg)
-						if err != nil {
-							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
-						}
-
-						cartMbleCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartMbleCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
+					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize370, newCartNoInfo.NewCartNo+ext)
+					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
+					if !rslt {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+						return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
 					}
+
+					u, err := url.Parse(cartOpenReqProcDBInfo.CartMbleCvrImg)
+					if err != nil {
+						tx.Rollback()
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
+						return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+					}
+
+					cartMbleCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartMbleCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 					cartImg := dbmlmafiacart.CartImg{
 						CartRegId:    cartRegId,           //카르텔등록ID
