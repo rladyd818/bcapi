@@ -63,7 +63,7 @@ const (
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
 	CartBrdTypeStory       = "CA00700004" // 스토리
-	CartBrdNormalNm        = "일반게시판"
+	CartBrdNmTailStory     = " 스토리"
 
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록
