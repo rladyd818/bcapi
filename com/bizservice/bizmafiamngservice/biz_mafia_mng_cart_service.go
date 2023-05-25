@@ -1304,8 +1304,8 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		(SELECT cci.com_cd FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_cd,
 		cor.ntry_apv_yn AS ntry_apv_yn,
 		cor.cart_prof_img_file_path AS cart_prof_img,
-		cor.cart_cv_img_file_path AS cart_cvr_img,
-		cor.cart_mble_dv_img_file_path AS cart_mble_cvr_img,
+		cor.cart_cvr_img_file_path AS cart_cvr_img,
+		cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img,
 		cor.cart_destn AS cart_destn,
 		cor.open_req_reply AS open_req_reply
 		`)
@@ -1399,7 +1399,9 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cor.cart_destn AS cart_destn,
 				cor.cncrn_sphr_cd AS cncrn_sphr_cd,
 				cor.ntry_apv_yn AS ntry_apv_yn, 
-				cor.cart_img_file_path AS cart_img_url,
+				cor.cart_prof_img_file_path AS cart_prof_img,
+				cor.cart_cvr_img_file_path AS cart_cvr_img,
+				cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img,
 				cor.mmb_reg_id,
 				mi.nick AS rqsr_nick
 			`).Table(`cart_open_req cor`).
