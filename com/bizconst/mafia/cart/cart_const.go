@@ -62,6 +62,7 @@ const (
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
+	CartBrdTypeStory       = "CA00700004" // 스토리
 	CartBrdNormalNm        = "일반게시판"
 
 	// 게시판 상태코드
