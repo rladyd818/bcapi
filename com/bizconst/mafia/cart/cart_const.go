@@ -136,18 +136,18 @@ const (
 	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
 
 	// 이미지 종류
-	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1 // 공통	회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1 // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
-	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize6 // 카르텔홈	상단 배경 이미지 - Mobile
-	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize8 // 카르텔홈	상단 배경 이미지 - PC
-	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize8 // 홈	상단 홍보 배너 이미지 - PC
-	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize1 // 카르텔홈	게시물 목록 등록 이미지 - Mobile
-	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize1 // 카르텔홈	게시물 목록 등록 이미지 - PC
-	ImgApplyCartNtryListForMobile            ImgApply = ImgSize2 // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
-	ImgApplyCartNtryListForPc                ImgApply = ImgSize3 // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
-	ImgApplyProfileAtPostListForBoth         ImgApply = ImgSize1 // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtPostComentForBoth       ImgApply = ImgSize1 // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtPostSympatyForBoth      ImgApply = ImgSize1 // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
+	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize370  // 카르텔홈	상단 배경 이미지 - Mobile
+	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
+	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
+	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - Mobile
+	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - PC
+	ImgApplyCartNtryListForMobile            ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
+	ImgApplyCartNtryListForPc                ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
+	ImgApplyProfileAtPostListForBoth         ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostComentForBoth       ImgApply = ImgSize1    // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostSympatyForBoth      ImgApply = ImgSize1    // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
 
 	// 이미지 종류
 	ImgTypeProfileAtMember         ImgType = "ProfileAtMember"         // 공통	회원 프로필 이미지
@@ -160,14 +160,10 @@ const (
 	ImgTypeProfileAtPostSympaty    ImgType = "ProfileAtPostSympaty "   // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
 
 	// 이미지 해상도
-	ImgSize1 = "CM00300001" // 원본
-	ImgSize2 = "CM00300002" // 58*58
-	ImgSize3 = "CM00300060" // 60*60
-	ImgSize4 = "CM00300110" // 116*116
-	ImgSize5 = "CM00300120" // 120*120
-	ImgSize6 = "CM00300370" // 375*250
-	ImgSize7 = "CM00300750" // 750*500
-	ImgSize8 = "CM00301920" // 1920*300
+	ImgSize1    = "CM00300001" // 원본
+	ImgSize60   = "CM00300060" // 60*60 60 	60	60
+	ImgSize370  = "CM00300370" // 375*250 370 	375	250
+	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920	30
 
 	// 운영자 임명 상태 코드
 	AdminAppottStY = "CA00500001"
