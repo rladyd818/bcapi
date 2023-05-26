@@ -62,7 +62,8 @@ const (
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
-	CartBrdNormalNm        = "일반게시판"
+	CartBrdTypeStory       = "CA00700004" // 스토리
+	CartBrdNmTailStory     = " 스토리"
 
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록
@@ -113,9 +114,57 @@ const (
 	MsgAdmnEnd      = "CT00100007" // 관리자채팅종료
 	MsgLiveSettpChg = "CT00100008" // 라이브채팅설정변경
 
+	// request path
+	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"
+	PathtailAllmemberlistsearch              PathTail = "allmemberlistsearch"
+	PathtailAllcartllistinquiry              PathTail = "allcartllistinquiry"
+	PathtailCartlunifysearch                 PathTail = "cartlunifysearch"
+	PathtailCartlmembersearch                PathTail = "cartlmembersearch"
+	PathtailCartlpostsearch                  PathTail = "cartlpostsearch"
+	PathtailCartlmaininfoinquiry             PathTail = "cartlmaininfoinquiry"
+	PathtailRecomcartllistinquiry            PathTail = "recomcartllistinquiry"
+	PathtailCartlinfoinquiry                 PathTail = "cartlinfoinquiry"
+	PathtailCartlmenuinquiry                 PathTail = "cartlmenuinquiry"
+	PathtailCartlinvitationmemberlistinquiry PathTail = "cartlinvitationmemberlistinquiry"
+	PathtailPostcommentlistinquiry           PathTail = "postcommentlistinquiry"
+	PathtailPostcommentinfoinquiry           PathTail = "postcommentinfoinquiry"
+	PathtailPostsympatyinquiry               PathTail = "postsympatyinquiry"
+	PathtailPostinfoinquiry                  PathTail = "postinfoinquiry"
+	PathtailBoardpostlistinquiry             PathTail = "boardpostlistinquiry"
+	PathtailNoticemttrsinfoinquiry           PathTail = "noticemttrsinfoinquiry"
+	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
+	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
+	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
+
+	// 화면별 이미지 적용
+	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
+	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize375  // 카르텔홈	상단 배경 이미지 - Mobile
+	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
+	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
+	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - Mobile
+	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - PC
+	ImgApplyCartNtryListForMobile            ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
+	ImgApplyCartNtryListForPc                ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
+	ImgApplyProfileAtPostListForBoth         ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostComentForBoth       ImgApply = ImgSize1    // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostSympatyForBoth      ImgApply = ImgSize1    // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+
+	// 이미지 종류
+	ImgTypeProfileAtMember         ImgType = "ProfileAtMember"         // 공통	회원 프로필 이미지
+	ImgTypeProfileAtMmbChk         ImgType = "ImgSize1"                // 공통	사용자 확인 프로필 이미지
+	ImgTypeTopBackgroundAtCartHome ImgType = "TopBackgroundAtCartHome" // 카르텔홈	상단 배경 이미지
+	ImgTypeApndAtPostListFile      ImgType = "ApndAtPostListFile"      // 카르텔홈	게시물 목록 등록 이미지 - Mobile
+	ImgTypeCartNtryList            ImgType = "CartNtryList"            // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
+	ImgTypeProfileAtPostList       ImgType = "ProfileAtPostList"       // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgTypeProfileAtPostComent     ImgType = "ProfileAtPostComent"     // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
+	ImgTypeProfileAtPostSympaty    ImgType = "ProfileAtPostSympaty "   // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+
 	// 이미지 해상도
-	ImgSize1 = "CM00300001" // 100*200
-	ImgSize2 = "CM00300002" // 250*300
+	ImgSize1    = "CM00300001" // 원본
+	ImgSize60   = "CM00300060" // 60*60 60 	60	60
+	ImgSize375  = "CM00300375" // 375*250 370 	375	250
+	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920	30
 
 	// 운영자 임명 상태 코드
 	AdminAppottStY = "CA00500001"
@@ -175,4 +224,10 @@ const (
 	CdGrpIdComentDclRsn   = "CA013" // 	게시물댓글신고사유 그룹코드
 	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
 	CdGrpCartChat         = "CA026" //  카르텔채팅방 그룹코드
+)
+
+type (
+	PathTail string // request path
+	ImgApply string // 화면별 이미지 적용
+	ImgType  string // 이미지 종류
 )

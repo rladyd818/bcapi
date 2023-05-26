@@ -2025,19 +2025,22 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	CartOpenNewReq := dbmlmafiacart.CartOpenReq{
-		CartOpenReqRegId: utility.MakeBizID("COR", 3),
-		CartOpenReqNo:    utility.MakeBizNumber("CR", 18),
-		CartNm:           pRequest.CartNm,
-		CartOpenReqStCd:  "CA02700003",
-		CartOpenReqdt:    srvrTime,
-		CartDestn:        pRequest.CartDestn,
-		CncrnSphrCd:      pRequest.CncrnSphrCd,
-		NtryApvYn:        pRequest.NtryApvYn,
-		CartImgFilePath:  pRequest.CartImgUrl,
-		OpenReqReply:     "",
-		MmbRegId:         pMmbInfo.MmbRegId,
-		Regdt:            srvrTime,
-		Regr:             pMmbInfo.MmbRegId,
+		CartOpenReqRegId:       utility.MakeBizID("COR", 3),
+		CartOpenReqNo:          utility.MakeBizNumber("CR", 18),
+		CartNm:                 pRequest.CartNm,
+		CartOpenReqStCd:        "CA02700003",
+		CartOpenReqdt:          srvrTime,
+		CartDestn:              pRequest.CartDestn,
+		CncrnSphrCd:            pRequest.CncrnSphrCd,
+		NtryApvYn:              pRequest.NtryApvYn,
+		OpenReqReply:           "",
+		MmbRegId:               pMmbInfo.MmbRegId,
+		CartProfImgFilePath:    pRequest.CartProfImgUrl,
+		CartCvrImgFilePath:     pRequest.CartCvrImgUrl,
+		CartMbleCvrImgFilePath: pRequest.CartMbleCvrImgUrl,
+		SocUrl:                 pRequest.MmbSocUrl,
+		Regdt:                  srvrTime,
+		Regr:                   pMmbInfo.MmbRegId,
 	}
 	if err := db.Create(&CartOpenNewReq).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->Create", err.Error())
@@ -2108,6 +2111,8 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	var (
 		cartOpenReqStCd string // 카르텔개설요청상태코드
+
+		cartOpenReqDBInfo bmlmafiamem.CartOpenReqDBInfo // 카르텔개설요청DB정보
 	)
 
 	// 개설요청상태 확인
@@ -2125,19 +2130,56 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
 	}
 
+	d1 := db.Select(`
+			cart_nm,
+			cncrn_sphr_cd,
+			ntry_apv_yn,
+			cart_destn,
+			cart_prof_img_file_path,
+			cart_cvr_img_file_path,
+			cart_mble_cvr_img_file_path,
+			moddt,
+			modifr
+		`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.CartOpenReqNo)
+	err = d1.Find(&cartOpenReqDBInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
+		return false, "수정필요", "수정필요"
+	}
+
+	if len(pRequest.CartProfImgUrl) > 0 {
+		cartOpenReqDBInfo.CartProfImgFilePath = pRequest.CartProfImgUrl
+	}
+
+	if len(pRequest.CartCvrImgUrl) > 0 {
+		cartOpenReqDBInfo.CartCvrImgFilePath = pRequest.CartCvrImgUrl
+	}
+
+	if len(pRequest.CartMbleCvrImgUrl) > 0 {
+		cartOpenReqDBInfo.CartMbleCvrImgFilePath = pRequest.CartMbleCvrImgUrl
+	}
+
+	if len(pRequest.MmbSocUrl) > 0 {
+		cartOpenReqDBInfo.SocUrl = pRequest.MmbSocUrl
+	}
+
 	// 개설요청중일때만 수정가능
 	if cartOpenReqStCd == "CA02700003" {
 
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d2 := db.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
 		err = d2.Updates(map[string]interface{}{
-			"cart_nm":            pRequest.CartNm,
-			"cncrn_sphr_cd":      pRequest.CncrnSphrCd,
-			"ntry_apv_yn":        pRequest.NtryApvYn,
-			"cart_destn":         pRequest.CartDestn,
-			"cart_img_file_path": pRequest.CartImgUrl,
-			"moddt":              srvrTime,
-			"modifr":             pMmbInfo.MmbRegId,
+			"cart_nm":                     cartOpenReqDBInfo.CartNm,
+			"cncrn_sphr_cd":               cartOpenReqDBInfo.CncrnSphrCd,
+			"ntry_apv_yn":                 cartOpenReqDBInfo.NtryApvYn,
+			"cart_destn":                  cartOpenReqDBInfo.CartDestn,
+			"cart_prof_img_file_path":     cartOpenReqDBInfo.CartProfImgFilePath,
+			"cart_cvr_img_file_path":      cartOpenReqDBInfo.CartCvrImgFilePath,
+			"cart_mble_cvr_img_file_path": cartOpenReqDBInfo.CartMbleCvrImgFilePath,
+			"soc_url":                     cartOpenReqDBInfo.SocUrl,
+			"moddt":                       srvrTime,
+			"modifr":                      pMmbInfo.MmbRegId,
 		}).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
@@ -2252,16 +2294,19 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	)
 
 	d1 := db.Select(`
-		cor.cart_nm,
-		cor.cart_img_file_path AS cart_img_url,
-		cor.cart_destn,
-		cor.ntry_apv_yn,
-		cor.cncrn_sphr_cd,
-		cor.cart_open_reqdt,
-		cor.cart_open_req_st_cd,
+		cor.cart_nm AS cart_nm,
+		cor.cart_prof_img_file_path AS cart_prof_img_url,
+		cor.cart_cvr_img_file_path AS cart_cvr_img_url,
+		cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img_url,
+		cor.cart_destn AS cart_destn,
+		cor.ntry_apv_yn AS ntry_apv_yn,
+		cor.cncrn_sphr_cd AS cncrn_sphr_cd,
+		cor.cart_open_reqdt AS cart_open_reqdt,
+		cor.cart_open_req_st_cd AS cart_open_req_st_cd,
 		cc1.com_cd_nm AS cart_open_req_st_cd_nm,
-		cor.open_req_reply,
-		c.cart_no
+		cor.open_req_reply AS open_req_reply,
+		c.cart_no AS cart_no,
+		cor.soc_url AS mmb_soc_url
 		`)
 	d1 = d1.Table("cart_open_req cor")
 	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")

@@ -385,7 +385,7 @@ func MakeFileLogPathName(pLogType string, pLogPath string, pLogFileName string) 
 //	return useConfig
 //}
 
-func getTail(str string, div string) string {
+func GetTail(str string, div string) string {
 	if str == "" {
 		return ""
 	}
