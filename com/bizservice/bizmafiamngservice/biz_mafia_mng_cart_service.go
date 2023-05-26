@@ -1312,11 +1312,25 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d1 = d1.Table(`cart_open_req cor`)
 	d1 = d1.Joins(`LEFT OUTER JOIN mmb_info mi ON cor.mmb_reg_id = mi.mmb_reg_id`)
 	d1 = d1.Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
-	err := d1.Find(&resp).Error
+	err := d1.Find(&resp.CartOpenReqDtlsInfo).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqDtlsInfoInq-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500002, err.Error())
 		return false, bcnmafiamngcommon.ME001500002, bcnmafiamngcommon.ME001500002Msg, resp
+	}
+
+	// 카르텔개설소셜URL 목록 조회
+	d2 := db.Select(`
+			cosi.soc_url AS mmb_soc_url
+		`)
+	d2 = d2.Table("cart_open_soc_info cosi")
+	d2 = d2.Joins("INNER JOIN cart_open_req cor ON cor.cart_open_req_reg_id = cosi.cart_open_req_reg_id")
+	d2 = d2.Where("cor.cart_open_req_no = ?", pRequest.ReqNo)
+	err = d2.Scan(&resp.MmbSocUrlList).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700054, err.Error())
+		return false, bcnmafiacommon.E000700054, bcnmafiacommon.E000700054Msg, resp
 	}
 
 	return true, "", "", resp
