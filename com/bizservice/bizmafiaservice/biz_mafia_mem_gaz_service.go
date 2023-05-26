@@ -2396,7 +2396,7 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	d1 = d1.Joins("INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA027' AND use_yn = 'Y') cc1 ON cc1.com_cd = cor.cart_open_req_st_cd")
 	d1 = d1.Joins(`LEFT OUTER JOIN cart c ON c.cart_open_req_reg_id = cor.cart_open_req_reg_id`)
 	d1 = d1.Where("cor.cart_open_req_no = ?", pRequest.CartOpenReqNo)
-	err := d1.Find(&resp).Error
+	err := d1.Find(&resp.CartOpenCnfmDtlsRes).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700054, err.Error())
@@ -2404,7 +2404,7 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	}
 
 	d2 := db.Select(`
-			cosi.soc_url
+			cosi.soc_url AS mmb_soc_url
 		`)
 	d2 = d2.Table("cart_open_soc_info cosi")
 	d2 = d2.Joins("INNER JOIN cart_open_req cor ON cor.cart_open_req_reg_id = cosi.cart_open_req_reg_id")
