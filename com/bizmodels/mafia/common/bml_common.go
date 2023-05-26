@@ -27,7 +27,7 @@ type AppSessTknReqInfo struct {
 	Udid     string `json:"uniq_device_id" binding:"required"`    //UDID
 	MbleOsCd string `json:"mobile_opsys_code" binding:"required"` //모바일OS코드
 	OsVer    string `json:"opsys_version" binding:"omitempty"`    //OS버전
-	PushId   string `json:"push_id" binding:"required"`           //PUSHID
+	PushId   string `json:"push_id" binding:"omitempty"`          //PUSHID
 	AppVer   string `json:"app_version" binding:"required"`       //앱버전
 	CntnIp   string `json:"conn_ip" binding:"omitempty"`          //접속IP
 }

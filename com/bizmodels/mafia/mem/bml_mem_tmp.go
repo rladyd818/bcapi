@@ -2,6 +2,7 @@
 package mem
 
 import (
+	bmlcommon "bcapi/com/bizmodels/mafia/common"
 	"database/sql"
 	"time"
 )
@@ -18,6 +19,14 @@ type LgnSocCertFakeReq struct {
 	MmbNo           string `json:"member_number"` //회원번호
 	SocialUserEmail string `json:"social_user_eml"`
 	SocialPrvd      string `json:"social_prvd"`
+}
+
+type CheckTokenReq struct {
+	Token string `json:"token"`
+}
+
+type CheckTokenReply struct {
+	bmlcommon.WebAppTokenInfo
 }
 
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입

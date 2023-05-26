@@ -421,10 +421,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
-func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
-	var (
-		mmbInfo bmlmafiamem.MmbInfo
-	)
+func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	// 회원상태코드 : 가입완료
 	dMmbInfo := db.Select(`
@@ -492,17 +489,17 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 	dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
 
 	// 회원 정보 검색
-	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
+	if err := dMmbInfo.Find(&pMmbInfo).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	if len(mmbInfo.MmbRegId) == 0 {
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
+	if len(pMmbInfo.MmbRegId) == 0 {
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	return true, "", "", mmbInfo
+	return true, "", ""
 }
 
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
@@ -514,6 +511,7 @@ func Validator() gin.HandlerFunc {
 			errCd, errMsg string
 		)
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
 		db = c.MustGet("db").(*gorm.DB)
 
@@ -581,7 +579,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// 회원 정보 조회
-			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
+			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
 			if !resultFlag {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
@@ -593,6 +591,8 @@ func Validator() gin.HandlerFunc {
 
 			// GetMmbInfo 조회 후 없어진 세션토큰 채우기
 			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
 			c.Set("tokenInfo", tokenInfo)
 
@@ -608,6 +608,9 @@ func Validator() gin.HandlerFunc {
 				c.AbortWithStatus(400)
 				return
 			}
+
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
@@ -629,6 +632,7 @@ func FileValidator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var mmbInfo bmlmafiamem.MmbInfo
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
 		db := c.MustGet("db").(*gorm.DB)
 
@@ -653,6 +657,9 @@ func FileValidator() gin.HandlerFunc {
 			ByteBody, _ := io.ReadAll(c.Request.Body)
 			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
 
 			c.Set("tokenInfo", tokenInfo)
@@ -669,6 +676,9 @@ func FileValidator() gin.HandlerFunc {
 				c.AbortWithStatus(400)
 				return
 			}
+
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
 			c.Set("tokenInfo", tokenInfo)
 

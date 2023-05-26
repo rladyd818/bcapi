@@ -228,3 +228,47 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 	return reply, true, "", ""
 }
+
+func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.CheckTokenReply, bool, string, string) {
+	var (
+		mmbInfo bmlmafiamem.MmbInfo
+		reply   bmlmafiamem.CheckTokenReply
+	)
+
+	//tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, pRequest.Token) // 토큰 체크
+	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+	//
+	//if !tokenCheck {
+	//	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->WebAppTokenCheck", "토큰 검증 오류")
+	//	return reply, false, errCd, errMsg
+	//}
+
+	// 값이 존재하면 복호화
+	aesDecVal, aesErr := utility.Ase256cbcDec(pRequest.Token[1:], bcnmafiacommon.AesKey)
+	if strings.Compare(aesErr, "err") == 0 {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pRequest.Token)
+		return reply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 보안토큰 문자열 구조체 변환
+	tokenInfoTmp, resultFlag, errCd, errMsg := utility.TokenInfoSplit(aesDecVal)
+	if !resultFlag {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
+		return reply, false, errCd, errMsg
+	}
+
+	err := utility.RecastStruct(tokenInfoTmp, &reply)
+	if err != nil {
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->RecastStruct", "토큰 응답 오류")
+		return reply, false, err.Error(), ""
+	}
+
+	return reply, true, "", ""
+}
