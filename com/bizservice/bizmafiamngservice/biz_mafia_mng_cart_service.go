@@ -1606,7 +1606,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartMbleCvrImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize370, newCartNoInfo.NewCartNo+ext)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+ext)
 					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
@@ -1627,7 +1627,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					cartImg := dbmlmafiacart.CartImg{
 						CartRegId:    cartRegId,           //카르텔등록ID
-						ImgResolCd:   mngcart.ImgSize370,  //이미지해상도코드
+						ImgResolCd:   mngcart.ImgSize375,  //이미지해상도코드
 						ImgPhycPath:  "",                  //이미지물리경로
 						ImgLogicPath: cartMbleCvrImgURL,   //이미지논리경로
 						Regdt:        srvrTime,            //등록일
