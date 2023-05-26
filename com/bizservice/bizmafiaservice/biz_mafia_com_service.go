@@ -51,10 +51,7 @@ func DummyFunction() (bool, string, string) {
 func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
-		appVerInfo          dbmlmafiacommon.AppVerInfo
 		lgnMainSettp        dbmlmafiacommon.LgnMainSettp
-		mmbDvic             dbmlmafiamem.MmbDvic
-		mmbDvicCnt          int64 = 0
 	)
 
 	//sqlDB, err := db.DB()
@@ -65,16 +62,23 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	//
 	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
 
-	// 회원 디바이스 정보 존재 체크
-	db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
-
-	// UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
-	if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
-		pAppSessTknReqInfo.CntnDvCd = "CM00500003"
-	}
+	// 예전에 '앱'(1)에서 사용하지만 '모바일 웹'(3)으로 구분코드로 요청하는 경우가 있었어서 저 예외처리가 있었는데 앱, 웹, 모바일웹 구분하는게 보장된다면 저 예외처리를 제거
+	//// UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
+	//if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
+	//	pAppSessTknReqInfo.CntnDvCd = "CM00500003"
+	//}
 
 	// 앱 접속 시 디바이스 정보 처리
 	if strings.Compare(pAppSessTknReqInfo.CntnDvCd, "CM00500001") == 0 {
+
+		var (
+			appVerInfo dbmlmafiacommon.AppVerInfo
+			mmbDvic    dbmlmafiamem.MmbDvic
+			mmbDvicCnt int64 = 0
+		)
+
+		// 회원 디바이스 정보 존재 체크
+		db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
 
 		// 회원 디바이스 정보 등록
 		if mmbDvicCnt == 0 {
