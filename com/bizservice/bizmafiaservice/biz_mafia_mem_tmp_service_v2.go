@@ -228,3 +228,29 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 	return reply, true, "", ""
 }
+
+func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.CheckTokenReply, bool, string, string) {
+	var (
+		mmbInfo bmlmafiamem.MmbInfo
+		reply   bmlmafiamem.CheckTokenReply
+	)
+
+	tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, pRequest.Token) // 토큰 체크
+	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+	if !tokenCheck {
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->WebAppTokenCheck", "토큰 검증 오류")
+		return reply, false, errCd, errMsg
+	}
+
+	err := utility.RecastStruct(tokenInfo, &reply)
+	if err != nil {
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->RecastStruct", "토큰 응답 오류")
+		return reply, false, err.Error(), ""
+	}
+
+	return reply, true, "", ""
+}
