@@ -33,6 +33,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)                                   // 삭제 회원의 카르텔 흔적 청소
 	//	rgAthctnAPIs.POST("/revokeApple", revokeApple)                                 // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
 	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
+	//	rgAthctnAPIs.POST("/chktkn", checkToken)
 	//}
 	//
 	//rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())

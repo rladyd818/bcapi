@@ -1064,3 +1064,17 @@ type CartOpenReq struct {
 func (CartOpenReq) TableName() string {
 	return "cart_open_req"
 }
+
+// CartOpenSocInfo : 카르텔개설소셜정보
+type CartOpenSocInfo struct {
+	CartOpenReqRegId string    `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	RegSeq           int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                                //등록SEQ
+	SocUrl           string    `json:"social_url" gorm:"column:soc_url"`                                          //소셜URL
+	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                                            //등록일
+	Regr             string    `json:"regusr" gorm:"column:regr"`                                                 //등록자
+}
+
+// TableName : cart_open_soc_info
+func (CartOpenSocInfo) TableName() string {
+	return "cart_open_soc_info"
+}
