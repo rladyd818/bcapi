@@ -394,8 +394,13 @@ type CartOpenReqDtlsInfoReq struct {
 	ReqNo  string `json:"request_number" binding:"required"` //요청번호
 }
 
-// CartOpenReqListReqInfo - 카르텔개설요청상세정보회신
-type CartOpenReqDtlsInfoReply struct {
+// MmbSocUrlList - 회원소셜URL목
+type MmbSocUrlList struct {
+	MmbSocUrl string `json:"member_social_url"` //회원소셜URL
+}
+
+// CartOpenReqDtlsInfo - 카르켈개설요청상세정보
+type CartOpenReqDtlsInfo struct {
 	ReqNo          string `json:"request_number"`         //요청번호
 	CartNm         string `json:"cartl_name"`             //카르텔명
 	RqsrNick       string `json:"requester_nickname"`     //요청자닉네임
@@ -406,9 +411,14 @@ type CartOpenReqDtlsInfoReply struct {
 	CartProfImg    string `json:"cartl_profle_img"`       //카르텔프로필이미지
 	CartCvrImg     string `json:"cartl_cover_img"`        //카르텔커버이미지
 	CartMbleCvrImg string `json:"cartl_mobile_cover_img"` //카르텔모바일커버이미지
-	MmbSocUrl      string `json:"member_social_url"`      //회원소셜URL
 	CartDestn      string `json:"cartl_desctn"`           //카르텔설명
 	OpenReqReply   string `json:"open_request_reply"`     //개설요청회신
+}
+
+// CartOpenReqListReqInfo - 카르텔개설요청상세정보회신
+type CartOpenReqDtlsInfoReply struct {
+	CartOpenReqDtlsInfo CartOpenReqDtlsInfo
+	MmbSocUrlList       []MmbSocUrlList `json:"member_social_url_list"` //회원소셜URL
 }
 
 // CartOpenReqSaveReqInfo - 카르텔개설요청저장요청정보
