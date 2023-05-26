@@ -139,7 +139,7 @@ const (
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
 	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
-	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize370  // 카르텔홈	상단 배경 이미지 - Mobile
+	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize375  // 카르텔홈	상단 배경 이미지 - Mobile
 	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
 	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
 	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - Mobile
@@ -163,7 +163,7 @@ const (
 	// 이미지 해상도
 	ImgSize1    = "CM00300001" // 원본
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
-	ImgSize370  = "CM00300370" // 375*250 370 	375	250
+	ImgSize375  = "CM00300375" // 375*250 370 	375	250
 	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920	30
 
 	// 운영자 임명 상태 코드

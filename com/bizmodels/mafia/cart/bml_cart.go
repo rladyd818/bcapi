@@ -1987,13 +1987,15 @@ type CartClseInfoReq struct {
 
 // CartChgInfoReq : 카르텔수정정보요청
 type CartChgInfoReq struct {
-	MmbNo       string `json:"member_number" binding:"required"`       // 회원번호
-	CartNo      string `json:"cartl_number" binding:"required"`        // 카르텔번호
-	CartNm      string `json:"cartl_name" binding:"required"`          // 카르텔명
-	CartDestn   string `json:"cartl_desctn" binding:"required"`        // 카르텔설명
-	NtryApvYn   string `json:"entry_approval_fg" binding:"required"`   // 가입승인여부
-	CncrnSphrCd string `json:"concern_sphere_code" binding:"required"` // 관심분야코드
-	CartImgUrl  string `json:"cartl_img_url" binding:"required"`       // 카르텔이미지URL
+	MmbNo             string `json:"member_number" binding:"required"`               // 회원번호
+	CartNo            string `json:"cartl_number" binding:"required"`                // 카르텔번호
+	CartNm            string `json:"cartl_name" binding:"required"`                  // 카르텔명
+	CartDestn         string `json:"cartl_desctn" binding:"required"`                // 카르텔설명
+	NtryApvYn         string `json:"entry_approval_fg" binding:"required"`           // 가입승인여부
+	CncrnSphrCd       string `json:"concern_sphere_code" binding:"required"`         // 관심분야코드
+	CartProfImgUrl    string `json:"cartl_profle_img_url" binding:"omitempty"`       //카르텔프로필이미지URL
+	CartCvrImgUrl     string `json:"cartl_cover_img_url" binding:"omitempty"`        //카르텔커버이미지URL
+	CartMbleCvrImgUrl string `json:"cartl_mobile_cover_img_url" binding:"omitempty"` //카르텔모바일커버이미지URL
 }
 
 // CartNtryApvInfoReq : 카르텔가입승인정보요청
