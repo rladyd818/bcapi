@@ -3350,6 +3350,7 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		brdNAuths    []bmlmafiacart.BrdNAuthForCartMenuInq_v2
 		err          error
 		enc          *utility.ErrNCode
+		subQ         *gorm.DB
 	)
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
@@ -3359,6 +3360,14 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> cartNEnty_v2", cartNEnty_v2)
 
+	subQ = db.Select(`c.cart_reg_id
+						, mnci.mmb_reg_id
+						, mnci.cart_mmb_grd_reg_id
+						, mnci.cart_ntry_st_cd`).
+		Table(`(select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci`, cartNEnty_v2.MmbRegId).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+                                        on c.cart_reg_id = mnci.cart_reg_id`, pRequest.CartNo)
+
 	err = db.Select(`mmb_ntry_cart_info.cart_ntry_st_cd 	CartNtryStCd
 						, mmb_prof_img.file_logic_path 		ProfNftCrdImgUrl
 						, mmb_info.nick 					Nick
@@ -3367,18 +3376,16 @@ func CartMenuInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 						`).
 		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mmb_info`, pRequest.MmbNo, bcnmafiamem.StepAllCompl).
-		Joins(`left join (select * from mmb_ntry_cart_info) mmb_ntry_cart_info
-    				on mmb_ntry_cart_info.mmb_reg_id = mmb_info.mmb_reg_id`).
-		Joins(`left join cart c on c.cart_reg_id = mmb_ntry_cart_info.cart_reg_id and c.cart_no = ?`, pRequest.CartNo).
+		Joins(`left join (?) mmb_ntry_cart_info
+    				on mmb_ntry_cart_info.mmb_reg_id = mmb_info.mmb_reg_id`, subQ).
 		Joins(`left join cart_mmb_grd cmg
-					on c.cart_reg_id = cmg.cart_reg_id
+					on mmb_ntry_cart_info.cart_reg_id = cmg.cart_reg_id
 					and cmg.cart_mmb_grd_reg_id = mmb_ntry_cart_info.cart_mmb_grd_reg_id
 					and cmg.use_yn = ?`, bcnmafiacart.FlagY).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
     				on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
 			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
-		Order(`mmb_info.nick asc`).
-		Limit(1).Scan(&profile).Error
+		Limit(1).Find(&profile).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Scan(&profile)", bcnmafiacommon.E001201042, bcnmafiacommon.E001201042Caus, bcnmafiacommon.E001201042Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
