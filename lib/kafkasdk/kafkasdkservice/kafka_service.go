@@ -73,18 +73,22 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 	}
 }
 
-func ProduceOnce(topic string, msg interface{}) error {
+func ProduceOnce(topic string, msgs ...interface{}) error {
 	w := &kafka.Writer{
 		Addr:  kafka.TCP(useConfig.KafkaNodes...),
 		Topic: topic,
 	}
 
-	byteMsg, _ := json.Marshal(msg)
-	kMsg := kafka.Message{
-		Value: byteMsg,
+	var kMsgs []kafka.Message
+
+	for _, msg := range msgs {
+		byteMsg, _ := json.Marshal(msg)
+		kMsgs = append(kMsgs, kafka.Message{
+			Value: byteMsg,
+		})
 	}
 
-	err := w.WriteMessages(context.Background(), kMsg)
+	err := w.WriteMessages(context.Background(), kMsgs...)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ProduceOnce()", "err:", err)
 		return err

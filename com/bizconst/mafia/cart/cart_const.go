@@ -28,8 +28,10 @@ const (
 
 	// rules : no
 	PrefixString         = ""
-	PrefixNoChatRoom     = "CCR" // 카르텔채팅방번호
-	PrefixRcgnIdChatRoom = "CCR" // 카르텔채팅방식별ID
+	PrefixNoChatRoom     = "CCR"   // 카르텔채팅방번호
+	PrefixRcgnIdChatRoom = "CCR"   // 카르텔채팅방식별ID
+	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
+	PrefixChatMmbList    = "CCRML" // 채팅회원목록
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
@@ -116,14 +118,14 @@ const (
 	ChatUsrGen  = "CA03100003" // 일반 사용자
 
 	// 채팅 메시지 구분 코드
-	MsgDvErr         = "CT00100001" // 오류 메시지
-	MsgDvToAll       = "CT00100002" // 전체 메시지
-	MsgDvToPsnl      = "CT00100003" // 개인 메시지
-	MsgDvEnterInfo   = "CT00100004" // 채팅방 입장 정보 메시지
-	MsgDvSettpChg    = "CT00100005" // 채팅방 설정 변경 메시지
-	MsgDvPrgrMmbChg  = "CT00100006" // 진행자 변경 메시지
-	MsgDvStrmAuthChg = "CT00100007" // 스트리밍 권한 변경 메시지
-	MsgDvRoomEnd     = "CT00100008" // 채팅방 종료 메시지
+	MsgDvErr            = "CT00100001" // 오류 메시지
+	MsgDvToAll          = "CT00100002" // 전체 메시지
+	MsgDvToPsnl         = "CT00100003" // 개인 메시지
+	MsgDvEnterInfo      = "CT00100004" // 채팅방 입장 정보 메시지
+	MsgDvSettpChg       = "CT00100005" // 채팅방 설정 변경 메시지
+	MsgDvChatUsrAuthChg = "CT00100006" // 채팅 사용자 권한 변경 메시지
+	MsgDvStrmAuthChg    = "CT00100007" // 스트리밍 권한 변경 메시지
+	MsgDvRoomEnd        = "CT00100008" // 채팅방 종료 메시지
 
 	// 채팅 메시지 액션 코드
 	MsgActCd001 = "CT00200401" // 스테이지에 스트림 게시
