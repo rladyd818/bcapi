@@ -35,6 +35,7 @@ type CartListInqReply struct {
 	PageInfo *page.SimplyPageInfo        `json:"page_info"`  //페이지정보
 }
 type CartListForCartListInqReq struct {
+	CartNo          string `json:"cartl_number"`              //카르텔번호
 	CartNm          string `json:"cartl_name"`                //카르텔명
 	CartOpenMmbNm   string `json:"cartl_open_member_name"`    //카르텔개설회원명
 	CartStNm        string `json:"cartl_state_name"`          //카르텔상태명
