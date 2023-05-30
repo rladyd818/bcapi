@@ -3097,7 +3097,8 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		var scoreInt int64 // 카르텔 점수
 		scoreInt, enc = GetScorAndAddHistory_v2(tx, bcnmafiacart.VistScor, pMmbInfo, ntryCart.CartRegId, srvrTime)
 		if enc != nil {
-			return reply, false, enc.Code(), enc.Msg()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartInfoInq --> GetScorAndAddHistory_v2", enc.TxSucess(), enc.Name(), enc.Error())
+			//return reply, false, enc.Code(), enc.Msg()
 		}
 
 		// 카르텔 점수 반영
@@ -6504,7 +6505,8 @@ func PostReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistory_v2(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEnty_v2.CartRegId, srvrTime)
 	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostReg --> GetScorAndAddHistory_v2", enc.TxSucess(), enc.Name(), enc.Error())
+		//return reply, false, enc.Code(), enc.Msg()
 	}
 
 	ntryCart.CartRegId = cartNBrdNEnty_v2.CartRegId
@@ -8425,7 +8427,8 @@ func CartNotiMttrReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistory_v2(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEnty_v2.CartRegId, srvrTime)
 	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrReg --> GetScorAndAddHistory_v2", enc.TxSucess(), enc.Name(), enc.Error())
+		//return reply, false, enc.Code(), enc.Msg()
 	}
 
 	ntryCart.CartRegId = cartNBrdNEnty_v2.CartRegId
@@ -9238,7 +9241,8 @@ func OnlneCherReg_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistory_v2(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEnty_v2.CartRegId, srvrTime)
 	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherReg --> GetScorAndAddHistory_v2", enc.TxSucess(), enc.Name(), enc.Error())
+		//return reply, false, enc.Code(), enc.Msg()
 	}
 
 	ntryCart.CartRegId = cartNBrdNEnty_v2.CartRegId
