@@ -549,8 +549,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomPtcn->Update", err)
 		return bmlmafiacart.CartChatRoomPtcnReply{}, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
-	// reply.ChatCntnUrl = "wss://chat.mafinft.com/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
-	reply.ChatCntnUrl = "ws://localhost:8080/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
+	reply.ChatCntnUrl = "wss://chat.mafinft.com/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
 	reply.ChatPtcnTkn = cartChatUsr.ChatPtcnTkn
 	reply.ChatRoomUsrDvCd = cartChatUsr.ChatRoomUsrDvCd
 	reply.CartChatRoomDvCd = cartChat.CartChatRoomDvCd
