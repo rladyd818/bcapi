@@ -1,6 +1,7 @@
 package cart
 
 import (
+	"bcapi/lib/utility/page"
 	"database/sql"
 	"time"
 
@@ -723,11 +724,11 @@ type BrdListForBrdListIdxChgReply struct {
 
 // BrdActvStSettpReqInfo 게시판활성상태설정요청정보
 type BrdActvStSettpReqInfo struct {
-	MmbNo    string `json:"member_number" binding:"required"`    //회원번호
-	CartNo   string `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNo    string `json:"board_number" binding:"required"`     //게시판번호
-	BrdTypCd string `json:"board_type_code" binding:"required"`  //게시판유형코드
-	BrdStCd  string `json:"board_state_code" binding:"required"` //게시판상태코드
+	MmbNo    string `json:"member_number" binding:"required"`    // 회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`     // 카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`     // 게시판번호
+	BrdTypCd string `json:"board_type_code" binding:"required"`  // 게시판유형코드
+	BrdStCd  string `json:"board_state_code" binding:"required"` // 게시판상태코드
 }
 
 // PostComentListInqReq "CART-15-001	댓글 목록 조회"
@@ -1627,18 +1628,18 @@ type CartNotiMttrChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-//// DBPostFileForCartNotiMttrChg 게시물파일목록
-//type DBPostFileForCartNotiMttrChg struct {
+// // DBPostFileForCartNotiMttrChg 게시물파일목록
+// type DBPostFileForCartNotiMttrChg struct {
 //	Action             string                     // 파일처리 액션 (file.FilAction)
 //	PostFileForPostChg PostFileForCartNotiMttrChg // 파일의 요청정보 - 동일한 첨부파일이 있다면 PostFile과 동일 정보임
 //	PostFile           dbmlmafiacart.PostFile     // 기존 첨부파일 - 요청정보의 첨부파일과 동일한 파일이라면 PostFileForPostChg과 동일 정보임
-//}
+// }
 
-//// PostFileForCartNotiMttrChg 게시물파일목록
-//type PostFileForCartNotiMttrChg struct {
+// // PostFileForCartNotiMttrChg 게시물파일목록
+// type PostFileForCartNotiMttrChg struct {
 //	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
 //	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
-//}
+// }
 
 // VotInfoForCartNotiMttrChg 투표정보
 type VotInfoForCartNotiMttrChg struct {
@@ -2199,18 +2200,24 @@ type CartMmbGrdDelReplyInfo struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
-// CartChatRoomOpenReqInfo : 카르텔채팅방개설요청정보
-type CartChatRoomOpenReqInfo struct {
-	MmbNo             string `json:"member_number" binding:"required"`            // 회원번호
-	CartNo            string `json:"cartl_number" binding:"required"`             // 카르텔번호
-	CartChatRoomNm    string `json:"cartl_chttg_room_name" binding:"required"`    // 카르텔채팅방명
-	CartChatRoomDestn string `json:"cartl_chttg_room_desctn" binding:"omitempty"` // 카르텔채팅방설명
-	RtimeStrmYn       string `json:"retime_stremg_fg" binding:"required"`         // 실시간스트리밍여부
-	CartChatImgUrl    string `json:"cartl_chttg_img_url" binding:"omitempty"`     // 카르텔채팅이미지URL
+// CartChatRoomOpenReq : 카르텔채팅방개설요청
+type CartChatRoomOpenReq struct {
+	MmbNo             string    `json:"member_number" binding:"required"`             // 회원번호
+	CartNo            string    `json:"cartl_number" binding:"required"`              // 카르텔번호
+	CartChatRoomNm    string    `json:"cartl_chttg_room_name" binding:"required"`     // 카르텔채팅방명
+	CartChatRoomDestn string    `json:"cartl_chttg_room_desctn" binding:"omitempty"`  // 카르텔채팅방설명
+	CartChatRoomDvCd  string    `json:"cartl_chttg_room_div_code" binding:"required"` // 카르텔채팅방구분코드
+	StrmYn            string    `json:"stremg_fg" binding:"required"`                 // 스트리밍여부
+	CartChatImgUrl    string    `json:"cartl_chttg_img_url" binding:"omitempty"`      // 카르텔채팅이미지URL
+	IvtnMmbList       []IvtnMmb `json:"invitation_member_list" binding:"required"`    // 초대회원목록
 }
 
-// CartChatRoomOpenInfoReply : 카르텔채팅방개설정보회신
-type CartChatRoomOpenInfoReply struct {
+type IvtnMmb struct {
+	IvtnMmbNo string `json:"invitation_member_number"` // 초대회원번호
+}
+
+// CartChatRoomOpenReply : 카르텔채팅방개설회신
+type CartChatRoomOpenReply struct {
 	CartChatRoomNo string `json:"cartl_chttg_room_number"` // 카르텔채팅방번호
 }
 
@@ -2221,14 +2228,15 @@ type CartChatRoomInfoInqReq struct {
 	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
 }
 
-// CartChatRoomInfoReply : 카르텔채팅방정보회신
-type CartChatRoomInfoReply struct {
+// CartChatRoomInfoInqReply : 카르텔채팅방정보조회회신
+type CartChatRoomInfoInqReply struct {
 	CartChatRoomNm    string `json:"cartl_chttg_room_name"`       // 카르텔채팅방명
 	CartChatRoomDestn string `json:"cartl_chttg_room_desctn"`     // 카르텔채팅방설명
+	CartChatRoomDvCd  string `json:"cartl_chttg_room_div_code"`   // 카르텔채팅방구분코드
 	CartChatRoomStCd  string `json:"cartl_chttg_room_state_code"` // 카르텔채팅방상태코드
 	CartChatRoomStNm  string `json:"cartl_chttg_room_state_name"` // 카르텔채팅방상태명
-	RtimeStrmYn       string `json:"retime_stremg_fg"`            // 실시간스트리밍여부
 	CartChatImgUrl    string `json:"cartl_chttg_img_url"`         // 카르텔채팅이미지URL
+	StrmYn            string `json:"stremg_fg"`                   // 스트리밍여부
 	PtcnMmbCnt        int64  `json:"participation_member_count"`  // 참여회원수
 }
 
@@ -2240,107 +2248,134 @@ type CartChatRoomInfoChgReq struct {
 	CartChatRoomNm    string `json:"cartl_chttg_room_name" binding:"required"`       // 카르텔채팅방명
 	CartChatRoomDestn string `json:"cartl_chttg_room_desctn" binding:"omitempty"`    // 카르텔채팅방설명
 	CartChatRoomStCd  string `json:"cartl_chttg_room_state_code" binding:"required"` // 카르텔채팅방상태코드
-	RtimeStrmYn       string `json:"retime_stremg_fg" binding:"required"`            // 실시간스트리밍여부
-	CartChatImgUrl    string `json:"cartl_chttg_img_url" binding:"required"`         // 카르텔채팅이미지URL
+	StrmYn            string `json:"stremg_fg" binding:"required"`                   // 스트리밍여부
+	CartChatImgUrl    string `json:"cartl_chttg_img_url" binding:"omitempty"`        // 카르텔채팅이미지URL
 }
 
 // CartChatRoomListInqReq : 카르텔채팅방목록조회요청
 type CartChatRoomListInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
-	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
 }
 
 // CartChatRoomListInqReply : 카르텔채팅방목록조회회신
 type CartChatRoomListInqReply struct {
-	CartChatRoomList []CartChatRoomInfo `json:"cartl_chttg_room_list"` // 카르텔채팅방목록
+	CartChatRoomList []*CartChatRoomInfo  `json:"cartl_chttg_room_list"` // 카르텔채팅방목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`             // 페이지정보
+
 }
 
-// CartChatRoomInfo : 카르텔채팅방목록조회회신용 구조체
+// CartChatRoomInfo : 카르텔채팅방정보
 type CartChatRoomInfo struct {
 	CartChatRoomNo    string `json:"cartl_chttg_room_number"`     // 카르텔채팅방번호
 	CartChatRoomNm    string `json:"cartl_chttg_room_name"`       // 카르텔채팅방명
 	CartChatRoomDestn string `json:"cartl_chttg_room_desctn"`     // 카르텔채팅방설명
-	CartChatRoomStNm  string `json:"cartl_chttg_room_state_name"` // 카르텔채팅방상태명
 	CartChatRoomStCd  string `json:"cartl_chttg_room_state_code"` // 카르텔채팅방상태코드
-	RtimeStrmYn       string `json:"retime_stremg_fg"`            // 실시간스트리밍여부
+	CartChatRoomStNm  string `json:"cartl_chttg_room_state_name"` // 카르텔채팅방상태명
+	CartChatRoomDvCd  string `json:"cartl_chttg_room_div_code"`   // 카르텔채팅방구분코드
 	CartChatImgUrl    string `json:"cartl_chttg_img_url"`         // 카르텔채팅이미지URL
+	StrmYn            string `json:"stremg_fg"`                   // 스트리밍여부
 	PtcnMmbCnt        int64  `json:"participation_member_count"`  // 참여회원수
 }
 
-// CartChatPtcnReqInfo : 카르텔채팅참여요청정보
-type CartChatPtcnReqInfo struct {
+// CartChatRoomPtcnReq : 카르텔채팅방참여요청
+type CartChatRoomPtcnReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
 	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
 	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
 }
 
-// CartChatPtcnReply : 카르텔채팅참여요청회신
-type CartChatPtcnReply struct {
-	ChatPtcnTkn string `json:"chttg_participation_token"` // 채팅참여토큰
-	ChatCntnUrl string `json:"chttg_conn_url"`            // 채팅접속URL
+// CartChatRoomPtcnReply : 카르텔채팅방참여회신
+type CartChatRoomPtcnReply struct {
+	ChatPtcnTkn      string `json:"chttg_participation_token"` // 채팅참여토큰
+	ChatCntnUrl      string `json:"chttg_conn_url"`            // 채팅접속URL
+	CartChatRoomDvCd string `json:"cartl_chttg_room_div_code"` // 카르텔채팅방구분코드
+	ChatRoomUsrDvCd  string `json:"chttg_room_user_div_code"`  // 채팅방사용자구분코드
+	StrmYn           string `json:"stremg_fg"`                 // 스트리밍여부
 }
 
-// CartRtimeStrmStrReqInfo : 카르텔실시간스트리밍시작요청정보
-type CartRtimeStrmStrReqInfo struct {
+// StrmAuthChgReq : 스트리밍권한변경요청
+type StrmAuthChgReq struct {
+	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
+	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
+	ChgMmbNo       string `json:"chg_member_number" binding:"required"`       // 변경회원번호
+	StrmAuthYn     string `json:"stremg_authority_fg" binding:"required"`     // 스트리밍권한여부
+}
+
+// ChatUsrAuthChgReq : 채팅사용자권한변경요청
+type ChatUsrAuthChgReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`            // 회원번호
+	CartNo          string `json:"cartl_number" binding:"required"`             // 카르텔번호
+	CartChatRoomNo  string `json:"cartl_chttg_room_number" binding:"required"`  // 카르텔채팅방번호
+	ChgMmbNo        string `json:"chg_member_number" binding:"required"`        // 변경회원번호
+	ChatRoomUsrDvCd string `json:"chttg_room_user_div_code" binding:"required"` // 채팅방사용자구분코드
+}
+
+// CartChatRoomIvtnReq : 카르텔채팅방초대요청
+type CartChatRoomIvtnReq struct {
+	MmbNo          string    `json:"member_number" binding:"required"`           // 회원번호
+	CartNo         string    `json:"cartl_number" binding:"required"`            // 카르텔번호
+	CartChatRoomNo string    `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
+	IvtnMmbList    []IvtnMmb `json:"invitation_member_list" binding:"required"`  // 초대회원목록
+}
+
+// CartChatRoomEndReq : 카르텔채팅방종료요청
+type CartChatRoomEndReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
 	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
 	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
 }
 
-// CartRtimeStrmStrReply : 카르텔스트리밍시작회신
-type CartRtimeStrmStrReply struct {
-	CartLiveStrmUrl string `json:"cartl_live_stremg_url"`   // 카르텔라이브스트리밍URL
-	CartLiveStrmTkn string `json:"cartl_live_stremg_token"` // 카르텔라이브스트리밍토큰
-}
-
-// CartRtimeStrmEndReqInfo : 카르텔실시간스트리밍종료요청정보
-type CartRtimeStrmEndReqInfo struct {
+// CartChatRoomExitReq : 카르텔채팅방퇴장요청
+type CartChatRoomExitReq struct {
 	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
 	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
 	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
 }
 
-// CartChatRoomEndReqInfo : 카르텔채팅방종료요청정보
-type CartChatRoomEndReqInfo struct {
-	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
-	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
-	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
+// RedisCartChat : Redis 카르텔 채팅방
+type RedisCartChat struct {
+	CartNo         string            `json:"cartl_number"`               // 카르텔번호
+	CartChatRoomNo string            `json:"cartl_chttg_room_number"`    // 카르텔채팅방번호
+	PtcnMmbCnt     int64             `json:"participation_member_count"` // 참여회원수
+	StrmYn         string            `json:"stremg_fg"`                  // 스트리밍여부
+	StrmKy         string            `json:"stremg_key"`                 // 스트리밍키
+	StrmKyRcgnId   string            `json:"stremg_key_recognition_id"`  // 스트리밍키식별ID
+	StrmUrl        string            `json:"stremg_url"`                 // 스트리밍URL
+	StrmRecvUrl    string            `json:"stremg_receive_url"`         // 스트리밍수신URL
+	ChnlRcgnId     string            `json:"channel_recognition_id"`     // 채널식별ID
+	StageRcgnId    string            `json:"stage_recognition_id"`       // 스테이지식별ID
+	StagePtcnList  map[string]string `json:"stage_participation_list"`   // 스테이지참여목록
+	IssTm          time.Time         `json:"issue_time"`                 // 발행시각
 }
 
-// CartChatRoomEndReply : 카르텔채팅방종료회신
-type CartChatRoomEndReply struct {
-	CartLiveStrmUrl string `json:"cartl_live_stremg_url"`   // 카르텔라이브스트리밍URL
-	CartLiveStrmTkn string `json:"cartl_live_stremg_token"` // 카르텔라이브스트리밍토큰
+// RedisChatPtcnTkn : Redis 채팅 참여 토큰
+type RedisChatPtcnTkn struct {
+	CartNo           string    `json:"cartl_number"`             // 카르텔번호
+	CartChatRoomNo   string    `json:"cartl_chttg_room_number"`  // 카르텔채팅방번호
+	Nick             string    `json:"nickname"`                 // 닉네임
+	MmbNo            string    `json:"member_number"`            // 회원번호
+	MmbRegId         string    `json:"member_reg_id"`            // 회원등록ID
+	ProfNftCrdImgUrl string    `json:"profle_nft_card_img_url"`  // 프로필NFT카드이미지URL
+	ChatRoomUsrDvCd  string    `json:"chttg_room_user_div_code"` // 채팅방사용자구분코드
+	IssTm            time.Time `json:"issue_time"`               // 발행시각
 }
 
-// RedisCartChatInfo : Redis 저장용 채팅방정보
-type RedisCartChatInfo struct {
-	CartNo           string    `json:"cartl_number"`               // 카르텔번호
-	CartChatRoomNo   string    `json:"cartl_chttg_room_number"`    // 카르텔채팅방번호
-	PtcnMmbCnt       int64     `json:"participation_member_count"` // 참여회원수
-	RtimeStrmYn      string    `json:"retime_stremg_fg"`           // 실시간스트리밍여부
-	RtimeStrmRecvUrl string    `json:"retime_stremg_receive_url"`  // 실시간스트리밍수신URL
-	CartLiveStrmTkn  string    `json:"cartl_live_stremg_token"`    // 카르텔라이브스트리밍토큰
-	IssTm            time.Time `json:"issue_time"`                 // 발행시각
-}
-
-// RedisChatPtcnTknInfo : Redis 저장용 채팅방참여토큰정보
-type RedisChatPtcnTknInfo struct {
-	MmbNo              string    `json:"member_number"`                   // 회원번호
-	MmbNick            string    `json:"member_nickname"`                 // 회원닉네임
-	MmbRegId           string    `json:"member_reg_id"`                   // 회원등록ID
-	CartNo             string    `json:"cartl_number"`                    // 카르텔번호
-	CartChatRoomNo     string    `json:"cartl_chttg_room_number"`         // 카르텔채팅방번호
-	CartChatRoomRcgnId string    `json:"cartl_chttg_room_recognition_id"` // 카르텔채팅방식별ID
-	IssTm              time.Time `json:"issue_time"`                      // 발행시각
-}
-
-// Message : 채팅방에 사용되는 메시지 entity
-type Message struct {
-	Command     string   `json:"cmm"`
-	MessageType string   `json:"mt"`
-	Message     string   `json:"msg"`
-	Nickname    string   `json:"nick"`
-	Jwt         string   `json:"tk"`
-	Urls        []string `json:"urls"`
+// ChatMsg : 채팅방에 사용되는 메시지
+type ChatMsg struct {
+	Command      string   `json:"cmm"`
+	MsgType      string   `json:"mt"`
+	ActionCd     []string `json:"ac"`
+	From         string   `json:"from"`
+	To           string   `json:"to"`
+	Ctt          string   `json:"ctt"`
+	Urls         []string `json:"urls"`
+	StrmKy       string   `json:"sk"`
+	StrmUrl      string   `json:"surl"`
+	StrmRecvUrl  string   `json:"srurl"`
+	StrmRecvTkn  string   `json:"srt"`
+	StagePtcnTkn string   `json:"spt"`
 }
