@@ -2054,7 +2054,7 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 		Regr:                   pMmbInfo.MmbRegId,
 	}
 	if err := tx.Create(&CartOpenNewReq).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->Create", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->CartOpenNewReq--?Create", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700037, err.Error())
 		return false, bcnmafiacommon.E000700037, bcnmafiacommon.E000700037Msg
 	}
@@ -2070,17 +2070,17 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	}
 
 	if err = tx.Create(&cartOpenSocInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartOpenSocInfo-->Create", err.Error())
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700056, err.Error())
+		return false, bcnmafiacommon.E000700056, bcnmafiacommon.E000700037Msg
 	}
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Commit")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
-		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->Commit")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700057, err.Error())
+		return false, bcnmafiacommon.E000700057, bcnmafiacommon.E000700037Msg
 	}
 
 	return true, "", ""
@@ -2166,6 +2166,7 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E000700040, bcnmafiacommon.E000700040Msg
 	}
 
+	// 카르텔개설요청DB정보 조회
 	d1 := db.Select(`
 			cart_open_req_reg_id,
 			cart_nm,
@@ -2180,19 +2181,22 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		`).Table(`cart_open_req`).Where(`cart_open_req_no = ?`, pRequest.CartOpenReqNo)
 	err = d1.Find(&cartOpenReqDBInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd-->Find", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700039, err.Error())
-		return false, "수정필요", "수정필요"
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqDBInfo-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700059, err.Error())
+		return false, bcnmafiacommon.E000700059, bcnmafiacommon.E000700041Msg
 	}
 
+	// 신규 카르텔 이미지가 있을 때
 	if len(pRequest.CartProfImgUrl) > 0 {
 		cartOpenReqDBInfo.CartProfImgFilePath = pRequest.CartProfImgUrl
 	}
 
+	// 신규 카르텔 커버 이미지가 있을 때
 	if len(pRequest.CartCvrImgUrl) > 0 {
 		cartOpenReqDBInfo.CartCvrImgFilePath = pRequest.CartCvrImgUrl
 	}
 
+	// 신규 카르텔 모바일 커버 이미지가 있을 때
 	if len(pRequest.CartMbleCvrImgUrl) > 0 {
 		cartOpenReqDBInfo.CartMbleCvrImgFilePath = pRequest.CartMbleCvrImgUrl
 	}
@@ -2237,9 +2241,9 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	err = d1.Delete(dbmlmafiacart.CartOpenSocInfo{}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenSocInfo-->Delete", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700058, err.Error())
 		tx.Rollback()
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		return false, bcnmafiacommon.E000700058, bcnmafiacommon.E000700041Msg
 	}
 
 	if len(pRequest.MmbSocUrlList) > 0 {
@@ -2257,24 +2261,24 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		}
 
 		if err = tx.Create(&cartOpenSocInfo).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnCre-->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenSocInfo-->Create", err.Error())
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-			return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700056, err.Error())
+			return false, bcnmafiacommon.E000700056, bcnmafiacommon.E000700041Msg
 		}
 
 	} else {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->CncrnCre-->none Cncrncre")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg->CncrnCre-->none Cncrncre")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700024)
 		return false, bcnmafiacommon.E000700024, bcnmafiacommon.E000700024Msg
 	}
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->Commit")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000001, err.Error())
-		return false, bcnmafiacommon.E001000001, bcnmafiacommon.E001000001Msg
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Commit")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700057, err.Error())
+		return false, bcnmafiacommon.E000700057, bcnmafiacommon.E000700041Msg
 	}
 
 	return true, "", ""
@@ -2411,9 +2415,9 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	d2 = d2.Where("cor.cart_open_req_no = ?", pRequest.CartOpenReqNo)
 	err = d2.Scan(&resp.MmbSocUrlList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->Find", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700054, err.Error())
-		return false, bcnmafiacommon.E000700054, bcnmafiacommon.E000700054Msg, resp
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->MmbSocUrlList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700055, err.Error())
+		return false, bcnmafiacommon.E000700055, bcnmafiacommon.E000700054Msg, resp
 	}
 
 	return true, "", "", resp
