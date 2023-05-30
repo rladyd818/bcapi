@@ -20,13 +20,15 @@ const bachJobLimit = 20
 const timeFormatString = "2006-01-02 15:04:05"
 
 const (
-	blkchnDvCdKlaytn = "BC00100001"
-	blkchnDvCdEth    = "BC00100002"
+	blkchnDvCdKlaytn  = "BC00100001"
+	blkchnDvCdEth     = "BC00100002"
+	blkchnDvCdPolygon = "BC00100003"
 
-	coinTknCdEth    = "BC00200001"
-	coinTknCdKlaytn = "BC00200002"
-	coinTknCdMafi   = "BC00200003"
-	coinTknCdReap   = "BC00200005"
+	coinTknCdEth     = "BC00200001"
+	coinTknCdKlaytn  = "BC00200002"
+	coinTknCdMafi    = "BC00200003"
+	coinTknCdReap    = "BC00200005"
+	coinTknCdPolygon = "BC00200006"
 
 	smctrtCdUnionERC1155 = "BC00300005"
 	smctrtCdMafiKIP7     = "BC00300006"

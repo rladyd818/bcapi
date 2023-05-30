@@ -352,6 +352,26 @@ func (s *S3Info) DeleteObject(targetUrl string) (*s3.DeleteObjectOutput, error) 
 	})
 }
 
+// DeleteObject delete a list of object from a bucket.
+func DeleteObject(BucketName, targetUrl string) (rslt bool, errCd, errMsg string) {
+	var bckDmn string
+	bckDmn = "https://" + BucketName + ".s3.ap-northeast-2.amazonaws.com/"
+	targetUrl = strings.ReplaceAll(targetUrl, bckDmn, "")
+
+	imageS3Client := AwsS3Client()
+
+	_, err := imageS3Client.DeleteObject(context.TODO(), &s3.DeleteObjectInput{
+		Bucket: aws.String(BucketName),
+		Key:    aws.String(targetUrl),
+	})
+
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	return true, "", ""
+}
+
 // DeleteObjects deletes a list of objects from a bucket.
 func (s *S3Info) DeleteObjects(objectDirs []string) (*s3.DeleteObjectsOutput, error) {
 	var objectIds []types.ObjectIdentifier

@@ -1410,6 +1410,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	d1 := db.Select(`
 				cor.cart_nm AS cart_nm,
 				cor.cart_destn AS cart_destn,
+				cor.cart_open_req_st_cd AS cart_open_req_st_cd,
 				cor.cncrn_sphr_cd AS cncrn_sphr_cd,
 				cor.ntry_apv_yn AS ntry_apv_yn, 
 				cor.cart_prof_img_file_path AS cart_prof_img,
@@ -1431,6 +1432,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->RowsAffected")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500026)
 		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
+	}
+
+	if strings.Compare(cartOpenReqProcDBInfo.CartOpenReqStCd, "CA02700006") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->CartOpenReqStCd-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500030)
+		return false, bcnmafiamngcommon.ME001500030, bcnmafiamngcommon.ME001500030Msg
 	}
 
 	// 카르텔 개설 요청 상태 명 조회
@@ -1540,7 +1547,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+nowTime+ext)
-					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl)
+					rslt, _, errMsg := utility.AwsS3CopyFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
@@ -1581,7 +1588,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+nowTime+ext)
-					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl)
+					rslt, _, errMsg := utility.AwsS3CopyFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")
@@ -1622,7 +1629,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+nowTime+ext)
-					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
+					rslt, _, errMsg := utility.AwsS3CopyFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->AwsS3CopyDeleteFile")

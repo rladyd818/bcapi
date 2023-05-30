@@ -78,6 +78,7 @@ type klaytnExtNftSyncCtx struct {
 	bachExecCd      string
 	rClient         *rpc.Client
 	lastBlockNum    uint64
+	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
 	dbErrFlag       bool
 }
@@ -139,13 +140,19 @@ func setWork4KlaytnExtNftSync(b *batch.Batch, workName, bachExecCd string, workA
 		lastBlockNum -= klaytnExtNftSyncDelay
 	}
 
+	account := getBlkchnAccountInfo(blkchnDvCdKlaytn)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnExtNftSync->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
 	w, err = b.NewTimerWork(time.Second, klaytnExtNftSyncTimerFunc, workName)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnExtNftSync->NewTimerWork", err)
 		return w, err
 	}
 
-	arg := klaytnExtNftSyncCtx{bachExecCd, rClient, lastBlockNum, 0, false}
+	arg := klaytnExtNftSyncCtx{bachExecCd, rClient, lastBlockNum, account, 0, false}
 	w.SetArg(&arg)
 
 	return w, err
@@ -183,6 +190,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 	}
 
 	client := w.MustGet("klaytn").(web3.Client)
+	account := workCtx.account
 
 	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
@@ -265,9 +273,9 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		// for test only
 		//to = common.HexToAddress("0a6f659E766306AaEC732b7373DC9a1cd8611fAf")
 
-		if known, _ = haveKlaytnMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
-			if known, _, _, _, _, _, _ = haveKlaytnSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
-				if known, _, _ = haveKlaytnAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
+		if known, _ = account.isKnownMmbWlt((*blkchnAddr)(&to)); known { // when "to" is known
+			if known, _, _, _, _, _, _ = account.isKnownSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
+				if known, _, _ = account.isKnownWlt((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
 					case klaytnERC721TransferHash:
 						smctrtType = smctrtTpERC721

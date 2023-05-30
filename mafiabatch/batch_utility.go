@@ -59,22 +59,25 @@ type trsnInfo struct {
 }
 
 var blkchnCoinCd = map[string]string{
-	blkchnDvCdKlaytn: coinTknCdKlaytn,
-	blkchnDvCdEth:    coinTknCdEth,
+	blkchnDvCdKlaytn:  coinTknCdKlaytn,
+	blkchnDvCdEth:     coinTknCdEth,
+	blkchnDvCdPolygon: coinTknCdPolygon,
 }
 
 var tknBlkchnDvCd = map[string]string{
-	coinTknCdEth:    blkchnDvCdEth,
-	coinTknCdKlaytn: blkchnDvCdKlaytn,
-	coinTknCdMafi:   blkchnDvCdKlaytn,
-	coinTknCdReap:   blkchnDvCdEth,
+	coinTknCdEth:     blkchnDvCdEth,
+	coinTknCdKlaytn:  blkchnDvCdKlaytn,
+	coinTknCdMafi:    blkchnDvCdKlaytn,
+	coinTknCdReap:    blkchnDvCdEth,
+	coinTknCdPolygon: blkchnDvCdPolygon,
 }
 
 var coinTknDecimals = map[string]int32{
-	coinTknCdEth:    18,
-	coinTknCdKlaytn: 18,
-	coinTknCdMafi:   8,
-	coinTknCdReap:   18,
+	coinTknCdEth:     18,
+	coinTknCdKlaytn:  18,
+	coinTknCdMafi:    8,
+	coinTknCdReap:    18,
+	coinTknCdPolygon: 18,
 }
 
 // String function returns an EIP55-compliant hex string representation of the address without '0x'.
@@ -589,13 +592,17 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 	}
 }
 
-func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId string, need2Parse bool) (int, *trsnInfo, error) {
+func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId string, need2Parse bool, account *blkchnAccountInfo) (int, *trsnInfo, error) {
+	if need2Parse && account == nil {
+		return statusError, nil, errors.New("'account' should not be nil when 'need2Parse' is true")
+	}
+
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
-		return klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, need2Parse)
+		return klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, need2Parse, account)
 
 	case blkchnDvCdEth:
-		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsnId, need2Parse)
+		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsnId, need2Parse, account)
 
 	default:
 		return statusError, nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)

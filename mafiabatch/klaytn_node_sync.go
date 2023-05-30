@@ -39,6 +39,7 @@ const klaytnReconThr = uint8(30)
 type klaytnNodeSyncCtx struct {
 	bachExecCd      string
 	blockNum        uint64
+	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
 	dbErrFlag       bool
 }
@@ -70,13 +71,19 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 		}
 	}
 
+	account := getBlkchnAccountInfo(blkchnDvCdKlaytn)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnNodeSync->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
 	w, err = b.NewTimerWork(klaytnSyncPeriodFast, klaytnNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnNodeSync->NewTimerWork", err)
 		return nil, err
 	}
 
-	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, 0, false}
+	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, account, 0, false}
 	w.SetArg(&arg)
 
 	return w, err
@@ -154,7 +161,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		if err == nil {
 			//utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.TxCount())
 
-			err = klaytnProcessTransactions(w, ctx, client, pBlock.TxDetails, pBlock.Timestamp)
+			err = klaytnProcessTransactions(w, ctx, client, workCtx.account, pBlock.TxDetails, pBlock.Timestamp)
 			if err == nil {
 				workCtx.blockNum++
 				workCtx.bcNodeCumErrNum = 0
@@ -182,7 +189,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	return delay, err
 }
 
-func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.Client, txList []*web3.Transaction, timestamp time.Time) error {
+func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.Client, account *blkchnAccountInfo, txList []*web3.Transaction, timestamp time.Time) error {
 	txLen := len(txList)
 	if txLen < 1 {
 		//utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnProcessTransactions", "No transaction to process")
@@ -195,11 +202,11 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 
 	if txLen >= klaytnNodeSyncRtnNum {
 		for ; idx < klaytnNodeSyncRtnNum; idx++ {
-			go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
+			go klaytnProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
 		}
 	} else {
 		for ; idx < txLen; idx++ {
-			go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
+			go klaytnProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
 		}
 	}
 
@@ -211,7 +218,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 				if doneNum >= txLen {
 					return nil
 				} else if idx < txLen {
-					go klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
+					go klaytnProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
 					idx++
 				}
 			} else {
@@ -220,7 +227,7 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 				} else {
 					errNum++
 					time.Sleep(10 * time.Millisecond)
-					go klaytnProcessTx(w, ctx, chDone, client, doneMsg.tx, timestamp)
+					go klaytnProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp)
 				}
 			}
 
@@ -233,14 +240,14 @@ func klaytnProcessTransactions(w *batch.Work, ctx context.Context, client web3.C
 	chDone := make(chan klaytnProcResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
-		klaytnProcessTx(w, ctx, chDone, client, txList[idx], timestamp)
+		klaytnProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
 	}
 
 	return nil
 	//*/
 }
 
-func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcResult, client web3.Client, tx *web3.Transaction, timestamp time.Time) {
+func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcResult, client web3.Client, account *blkchnAccountInfo, tx *web3.Transaction, timestamp time.Time) {
 	hash := tx.Hash
 	to := tx.To
 	from := tx.From
@@ -252,10 +259,10 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 	} else {
 		if len(tx.Input) > 0 { // smart contract
 			// we only concern known smart contracts!
-			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := haveKlaytnSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
+			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := account.isKnownSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&from)); parsed == parsingSuc {
-					if isKnownFrom, _, isBizWlt := haveKlaytnAccount(newFrom); !isKnownFrom { // when "from" is unknown
-						if isKnownTo, toMmbRegId := haveKlaytnMmbAccount(newTo); isKnownTo { // when "to" is known member
+					if isKnownFrom, _, isBizWlt := account.isKnownWlt(newFrom); !isKnownFrom { // when "from" is unknown
+						if isKnownTo, toMmbRegId := account.isKnownMmbWlt(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
 								utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
@@ -274,7 +281,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 							}
 						}
 					} else if isBizWlt { // when "from" is biz wallet
-						//if isKnownTo, _, _ := haveKlaytnAccount(newTo); !isKnownTo { // when "to" is unknown member
+						//if isKnownTo, _, _ := account.isKnownWlt(newTo); !isKnownTo { // when "to" is unknown member
 						//	errIgnr = checkInternalTranInfo(w, blkchnDvCdKlaytn, trsnKindCd, smctrtCd, hash.Hex()[2:], newFrom.String())
 						//}
 					}
@@ -290,8 +297,8 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 			}
 		} else { // coin transfer
 			// we only concern "unknown 'from' and known 'to'" case
-			if isKnownTo, toMmbRegId := haveKlaytnMmbAccount((*blkchnAddr)(to)); isKnownTo { // when "to" is known member
-				if isKnownFrom, _, _ := haveKlaytnAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+			if isKnownTo, toMmbRegId := account.isKnownMmbWlt((*blkchnAddr)(to)); isKnownTo { // when "to" is known member
+				if isKnownFrom, _, _ := account.isKnownWlt((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 					bSuc, err = klaytnCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
@@ -299,7 +306,7 @@ func klaytnProcessTx(w *batch.Work, ctx context.Context, chDone chan klaytnProcR
 					}
 				}
 			} else {
-				//if isKnownFrom, _, isBizWlt := haveKlaytnAccount((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
+				//if isKnownFrom, _, isBizWlt := account.isKnownWlt((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
 				//	errIgnr = checkInternalTranInfo(w, blkchnDvCdKlaytn, trsnKindCdCoin, "", hash.Hex()[2:], from.Hex()[2:])
 				//}
 			}
