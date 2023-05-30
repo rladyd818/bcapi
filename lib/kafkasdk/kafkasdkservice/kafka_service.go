@@ -7,6 +7,7 @@ import (
 	kfkbmlcommon "bcapi/lib/kafkasdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"context"
+	"encoding/json"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -72,22 +73,27 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 	}
 }
 
-func ProduceOnce(topic string, msg []byte) error {
+func ProduceOnce(topic string, msgs ...interface{}) error {
 	w := &kafka.Writer{
 		Addr:  kafka.TCP(useConfig.KafkaNodes...),
 		Topic: topic,
 	}
 
-	kMsg := kafka.Message{
-		Value: msg,
+	var kMsgs []kafka.Message
+
+	for _, msg := range msgs {
+		byteMsg, _ := json.Marshal(msg)
+		kMsgs = append(kMsgs, kafka.Message{
+			Value: byteMsg,
+		})
 	}
 
-	err := w.WriteMessages(context.Background(), kMsg)
+	err := w.WriteMessages(context.Background(), kMsgs...)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ProduceOnce()", "err:", err)
 		return err
 	}
-	w.Close()
+	_ = w.Close()
 
 	return nil
 }

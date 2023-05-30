@@ -1814,11 +1814,10 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							cbbasi.admn_auth_yn,
 							?,
 							?
-						FROM cart_brd cb
+						FROM (SELECT * FROM cart_brd WHERE cart_reg_id = ?) cb
 						INNER JOIN cart_base_brd_auth_settp_info cbbasi on cbbasi.brd_typ_cd = cb.brd_typ_cd
-						INNER JOIN cart_mmb_grd cmg on cmg.cart_mmb_dv_cd = cbbasi.cart_mmb_dv_cd
-						WHERE cb.cart_reg_id = ?
-					`, srvrTime, cartOpenMmbRegId, cartRegId).Error
+						INNER JOIN (SELECT * FROM cart_mmb_grd WHERE cart_reg_id = ?) cmg on cmg.cart_mmb_dv_cd = cbbasi.cart_mmb_dv_cd
+					`, srvrTime, cartOpenMmbRegId, cartRegId, cartRegId).Error
 
 				if err != nil {
 					tx.Rollback()
