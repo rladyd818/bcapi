@@ -1986,6 +1986,13 @@ type CartClseInfoReq struct {
 	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
 }
 
+// CartImgDBInfo : 카르텔이미지DB정보 - 카르텔 수정
+type CartImgDBInfo struct {
+	CartProfImgUrl    string //카르텔프로필이미지URL
+	CartCvrImgUrl     string //카르텔커버이미지URL
+	CartMbleCvrImgUrl string //카르텔모바일커버이미지URL
+}
+
 // CartChgInfoReq : 카르텔수정정보요청
 type CartChgInfoReq struct {
 	MmbNo             string `json:"member_number" binding:"required"`               // 회원번호
