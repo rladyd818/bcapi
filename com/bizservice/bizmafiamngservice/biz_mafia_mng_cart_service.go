@@ -925,7 +925,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		if err != nil {
 			tx.Rollback()
-			//utility.PrintLog(nil,  bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_mmb_grd", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
@@ -1314,7 +1314,7 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d1 = d1.Where(`cor.cart_open_req_no = ?`, pRequest.ReqNo)
 	err := d1.Find(&resp.CartOpenReqDtlsInfo).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqDtlsInfoInq-->CartOpenReqDtlsInfo-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500002, err.Error())
 		return false, bcnmafiamngcommon.ME001500002, bcnmafiamngcommon.ME001500002Msg, resp
 	}
@@ -1328,9 +1328,9 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	d2 = d2.Where("cor.cart_open_req_no = ?", pRequest.ReqNo)
 	err = d2.Scan(&resp.MmbSocUrlList).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700054, err.Error())
-		return false, bcnmafiacommon.E000700054, bcnmafiacommon.E000700054Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqCnfmDtlsInq-->MmbSocUrlList-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500029, err.Error())
+		return false, bcnmafiamngcommon.ME001500029, bcnmafiamngcommon.ME001500029Msg, resp
 	}
 
 	return true, "", "", resp
