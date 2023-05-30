@@ -13,11 +13,10 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
+	"gorm.io/gorm"
 	"net/url"
 	"path"
 	"strings"
-
-	"gorm.io/gorm"
 )
 
 func init() {
@@ -1533,12 +1532,14 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				}
 
 				// 카르텔 이미지 정보 생성
+				// 시분초 string
+				nowTime := srvrTime.Format("20060102150405")
 				// 카르텔 프로필 이미지 정보 생성
 				if len(cartOpenReqProcDBInfo.CartProfImg) > 0 {
 					var cartProfImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+ext)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
@@ -1579,7 +1580,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartCvrImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+ext)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()
@@ -1620,7 +1621,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartMbleCvrImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+ext)
+					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl)
 					if !rslt {
 						tx.Rollback()

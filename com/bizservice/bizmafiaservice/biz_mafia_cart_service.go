@@ -2536,11 +2536,14 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 		}
 
+		// 시분초 string
+		nowTime := srvrTime.Format("20060102150405")
+
 		// 카르텔프로필이미지 변경
 		if len(pCartChgInfoReq.CartProfImgUrl) > 0 {
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize60, pCartChgInfoReq.CartNo+ext)
+			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize60, pCartChgInfoReq.CartNo+nowTime+ext)
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
@@ -2585,7 +2588,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 		if len(pCartChgInfoReq.CartCvrImgUrl) > 0 {
 
 			ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+ext)
+			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+nowTime+ext)
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
@@ -2630,7 +2633,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 		if len(pCartChgInfoReq.CartMbleCvrImgUrl) > 0 {
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+ext)
+			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+nowTime+ext)
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
