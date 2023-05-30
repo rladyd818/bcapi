@@ -27,14 +27,18 @@ const (
 	SuffixRegIdCartChat    = 3 // 카르텔채팅방등록ID
 
 	// rules : no
-	PrefixString     = ""
-	PrefixNoChatRoom = "CCR" // 카르텔채팅방번호
+	PrefixString         = ""
+	PrefixNoChatRoom     = "CCR"   // 카르텔채팅방번호
+	PrefixRcgnIdChatRoom = "CCR"   // 카르텔채팅방식별ID
+	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
+	PrefixChatMmbList    = "CCRML" // 채팅회원목록
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
 
-	// 실시간스트리밍 채널명
-	PrefixIvsChannelName = "ivs-mafia-channel-"
+	// 스트리밍 채널 스테이지명
+	PrefixIvsChannel = "mafia-channel-"
+	PrefixIvsStage   = "mafia-stage-"
 
 	// 카르텔 상태코드
 	CartReg     = "CA00100001" // 등록
@@ -104,15 +108,36 @@ const (
 	CartChatSuspended = "CA02600003" // 사용중지
 	CartChatDeleted   = "CA02600004" // 삭제
 
+	// 카르텔 채팅방 구분 코드
+	CartChatDvCdOpen = "CA02900001" // 오픈 채팅방
+	CartChatDvCdPsnl = "CA02900002" // 개인 채팅방
+	CartChatDvCdGrp  = "CA02900003" // 그룹 채팅방
+
+	// 채팅방 사용자 구분 코드
+	ChatUsrPrgr = "CA03100001" // 채팅 진행자
+	ChatUsrAdmn = "CA03100002" // 채팅 관리자
+	ChatUsrGen  = "CA03100003" // 일반 사용자
+
 	// 채팅 메시지 구분 코드
-	MsgErr          = "CT00100001" // 오류
-	MsgToSrvr       = "CT00100002" // 메시지전송
-	MsgToClnt       = "CT00100003" // 메시지수신
-	MsgStrmStr      = "CT00100004" // 실시간스트리밍시작
-	MsgStrmEnd      = "CT00100005" // 실시간스트리밍종료
-	MsgAbNormEnd    = "CT00100006" // 비정상채팅종료
-	MsgAdmnEnd      = "CT00100007" // 관리자채팅종료
-	MsgLiveSettpChg = "CT00100008" // 라이브채팅설정변경
+	MsgDvErr            = "CT00100001" // 오류 메시지
+	MsgDvToAll          = "CT00100002" // 전체 메시지
+	MsgDvToPsnl         = "CT00100003" // 개인 메시지
+	MsgDvEnterInfo      = "CT00100004" // 채팅방 입장 정보 메시지
+	MsgDvSettpChg       = "CT00100005" // 채팅방 설정 변경 메시지
+	MsgDvChatUsrAuthChg = "CT00100006" // 채팅 사용자 권한 변경 메시지
+	MsgDvStrmAuthChg    = "CT00100007" // 스트리밍 권한 변경 메시지
+	MsgDvRoomEnd        = "CT00100008" // 채팅방 종료 메시지
+
+	// 채팅 메시지 액션 코드
+	MsgActCd001 = "CT00200401" // 스테이지에 스트림 게시
+	MsgActCd002 = "CT00200402" // 채널에 스트림 송출
+	MsgActCd003 = "CT00200403" // 채널로부터 스트림 수신
+	MsgActCd004 = "CT00200501" // 스트리밍 미사용
+	MsgActCd005 = "CT00200502" // 스트리밍 사용
+	MsgActCd006 = "CT00200601" // 진행자 권한 상실
+	MsgActCd007 = "CT00200602" // 진행자 권한 획득
+	MsgActCd008 = "CT00200701" // 스트리밍 송출 가능
+	MsgActCd009 = "CT00200702" // 스트리밍 송출 불가능
 
 	// request path
 	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"

@@ -12,8 +12,8 @@ import (
 	"net/http"
 )
 
-// CartChatRoomOpenReq : 카르텔채팅방개설요청
-// @Summary :
+// CartChatRoomOpenReq
+// @Summary : CART-28-001 카르텔 채팅 방 개설 요청
 // @Description
 // @Accept  json
 // @Produce  json
@@ -28,7 +28,7 @@ func CartChatRoomOpenReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomOpenReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomOpenReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -39,8 +39,8 @@ func CartChatRoomOpenReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 카르텔 채팅방 개설 요청
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomOpen(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomOpenReqInfo))
+		// 카르텔 채팅방 목록 조회
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomOpen(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomOpenReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -64,8 +64,8 @@ func CartChatRoomOpenReq(c *gin.Context) {
 	}
 }
 
-// CartChatRoomInfoInqReq : 카르텔채팅방정보조회
-// @Summary :
+// CartChatRoomInfoInqReq
+// @Summary : CART-28-002 카르텔 채팅 방 정보 조회 요청
 // @Description
 // @Accept  json
 // @Produce  json
@@ -91,7 +91,7 @@ func CartChatRoomInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 카르텔 채팅방 정보 조회
+		// 카르텔 채팅방 목록 조회
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -116,8 +116,8 @@ func CartChatRoomInfoInqReq(c *gin.Context) {
 	}
 }
 
-// CartChatRoomInfoChgReq : 카르텔채팅방정보수정
-// @Summary :
+// CartChatRoomInfoChgReq
+// @Summary : CART-28-003 카르텔 채팅 방 정보 수정 요청
 // @Description
 // @Accept  json
 // @Produce  json
@@ -143,7 +143,7 @@ func CartChatRoomInfoChgReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 카르텔 채팅방 정보 수정
+		// 카르텔 채팅방 목록 조회
 		resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomInfoChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomInfoChgReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -167,8 +167,8 @@ func CartChatRoomInfoChgReq(c *gin.Context) {
 	}
 }
 
-// CartChatRoomListInqReq : 카르텔채팅방목록조회
-// @Summary :
+// CartChatRoomListInqReq
+// @Summary : CART-28-004 카르텔 채팅 방 목록 조회 요청
 // @Description
 // @Accept  json
 // @Produce  json
@@ -195,7 +195,7 @@ func CartChatRoomListInqReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔 채팅방 목록 조회
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomListInqReq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -219,15 +219,15 @@ func CartChatRoomListInqReq(c *gin.Context) {
 	}
 }
 
-// CartChatPtcnReq : 카르텔채팅참여요청
-// @Summary :
+// CartChatRoomPtcnReq
+// @Summary : CART-28-005 카르텔 채팅 방 참여 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func CartChatPtcnReq(c *gin.Context) {
+func CartChatRoomPtcnReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -235,7 +235,7 @@ func CartChatPtcnReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatPtcnReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomPtcnReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -247,7 +247,7 @@ func CartChatPtcnReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔 채팅방 목록 조회
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatPtcn(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatPtcnReqInfo))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomPtcn(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomPtcnReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -271,15 +271,15 @@ func CartChatPtcnReq(c *gin.Context) {
 	}
 }
 
-// CartRtimeStrmStrReq : 카르텔실시간스트리밍시작요청
-// @Summary :
+// StrmAuthChgReq
+// @Summary : CART-28-006 스트리밍 권한 변경 요청
 // @Description
 // @Accept  json
 // @Produce  json
 // @Param db *gorm.DB,
 // @Success 200 {object}
 // @Failure 400 {string}
-func CartRtimeStrmStrReq(c *gin.Context) {
+func StrmAuthChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -287,7 +287,7 @@ func CartRtimeStrmStrReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartRtimeStrmStrReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.StrmAuthChgReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -299,59 +299,7 @@ func CartRtimeStrmStrReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔 채팅방 목록 조회
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartRtimeStrmStr(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartRtimeStrmStrReqInfo))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// CartRtimeStrmEndReq : 카르텔실시간스트리밍종료요청
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
-func CartRtimeStrmEndReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		// 요쳥정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartRtimeStrmEndReqInfo)}
-
-		// json 요청정보 바인딩
-		if err := c.BindJSON(&reqInfo); err != nil {
-			// 회신
-			c.AbortWithStatus(400)
-			return
-		}
-
-		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		// 카르텔 채팅방 목록 조회
-		resultFlag, errCd, errMsg := bizmafiaservice.CartRtimeStrmEnd(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartRtimeStrmEndReqInfo))
+		resultFlag, errCd, errMsg := bizmafiaservice.StrmAuthChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.StrmAuthChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -374,8 +322,110 @@ func CartRtimeStrmEndReq(c *gin.Context) {
 	}
 }
 
-// CartChatRoomEndReq : 카르텔채팅방종료요청
-// @Summary :
+// ChatUsrAuthChgReq
+// @Summary : CART-28-007 채팅 사용자 권한 변경 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func ChatUsrAuthChgReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ChatUsrAuthChgReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔 채팅방 목록 조회
+		resultFlag, errCd, errMsg := bizmafiaservice.ChatUsrAuthChg(db, mmbInfo, reqInfo.D.(*bmlmafiacart.ChatUsrAuthChgReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartChatRoomIvtnReq
+// @Summary : CART-28-008 카르텔 채팅 방 초대 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartChatRoomIvtnReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomIvtnReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔 채팅방 목록 조회
+		resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomIvtn(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomIvtnReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartChatRoomEndReq
+// @Summary : CART-28-009 카르텔 채팅 방 종료 요청
 // @Description
 // @Accept  json
 // @Produce  json
@@ -390,7 +440,7 @@ func CartChatRoomEndReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요쳥정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomEndReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomEndReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -402,7 +452,58 @@ func CartChatRoomEndReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔 채팅방 목록 조회
-		resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomEnd(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomEndReqInfo))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomEnd(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomEndReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartChatRoomExitReq
+// @Summary : CART-28-010 카르텔 채팅 방 퇴장 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartChatRoomExitReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartChatRoomExitReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔 채팅방 목록 조회
+		resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomExit(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomExitReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
