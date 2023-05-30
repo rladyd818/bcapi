@@ -31,15 +31,15 @@ func MakeToken(
 		encToken    string = ""
 	)
 
-	//switch pCntnDvCd {
-	//case "CM00500001":
+	// switch pCntnDvCd {
+	// case "CM00500001":
 	//	pCntnDvCd = "A"
-	//case "CM00500002":
+	// case "CM00500002":
 	//	pCntnDvCd = "W"
-	//case "CM00500003":
+	// case "CM00500003":
 	//	pCntnDvCd = "M"
-	//default:
-	//}
+	// default:
+	// }
 
 	SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
 
@@ -49,25 +49,25 @@ func MakeToken(
 	}
 
 	var byteBuff bytes.Buffer
-	byteBuff.WriteString(pTknType) //토큰타입[0]
+	byteBuff.WriteString(pTknType) // 토큰타입[0]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pCntnDvCd) //접속구분코드[1]
+	byteBuff.WriteString(pCntnDvCd) // 접속구분코드[1]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbSocCertCd) //회원소셜인증코드[2]
+	byteBuff.WriteString(pMmbSocCertCd) // 회원소셜인증코드[2]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbNo) //회원번호[3]
+	byteBuff.WriteString(pMmbNo) // 회원번호[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbRegID) //회원등록ID[4]
+	byteBuff.WriteString(pMmbRegID) // 회원등록ID[4]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMmbCntnIP) //회원접속IP[5]
+	byteBuff.WriteString(pMmbCntnIP) // 회원접속IP[5]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pUDID) //앱UDID[6]
+	byteBuff.WriteString(pUDID) // 앱UDID[6]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pMbleOsCd) //모바일OS코드[7]
+	byteBuff.WriteString(pMbleOsCd) // 모바일OS코드[7]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pCphoneNo) //휴대폰번호[8]
+	byteBuff.WriteString(pCphoneNo) // 휴대폰번호[8]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(SessHr) //timestamp[9]
+	byteBuff.WriteString(SessHr) // timestamp[9]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -188,7 +188,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 								SessionAesKey:   redisTokenInfoData.SessionAesKey,
 								CurCntnHr:       GetSessionTime(bcncommon.TimeFormatMili, 24),
 							}
-							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) //time.Minute*1
+							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) // time.Minute*1
 							if err != nil {
 								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", err.Error())
 								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", pTkn)
@@ -250,15 +250,15 @@ func MakeMngToken(pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGr
 	)
 
 	var byteBuff bytes.Buffer
-	byteBuff.WriteString(pAdmnNo) //관리자번호[0]
+	byteBuff.WriteString(pAdmnNo) // 관리자번호[0]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnRegId) //관리자등록ID[1]
+	byteBuff.WriteString(pAdmnRegId) // 관리자등록ID[1]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnCntnIp) //관리자접속IP[2]
+	byteBuff.WriteString(pAdmnCntnIp) // 관리자접속IP[2]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAuthGrpCd) //권한그룹코드[3]
+	byteBuff.WriteString(pAuthGrpCd) // 권한그룹코드[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetSessionTime(bcncommon.TimeFormatMili, 24)) //timestamp[4]
+	byteBuff.WriteString(GetSessionTime(bcncommon.TimeFormatMili, 24)) // timestamp[4]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")

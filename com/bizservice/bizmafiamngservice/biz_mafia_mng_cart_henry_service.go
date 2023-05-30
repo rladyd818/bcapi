@@ -98,7 +98,8 @@ func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 			pRequest.CartLvlSrchStr, pRequest.CartLvlSrchEnd)
 	}
 
-	crdValid = db.Select(`c.cart_nm			CartNm
+	crdValid = db.Select(`c.cart_no			CartNo
+							, c.cart_nm				CartNm
 							, miadm.nick			CartOpenMmbNm
 							, c.cart_st_cd
 							, ccicsc.com_cd_nm		CartStNm

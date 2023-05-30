@@ -981,6 +981,7 @@ type CartChat struct {
 	CartChatRoomNo       string         `json:"cartl_chttg_room_number" gorm:"column:cart_chat_room_no"`                   // 카르텔채팅방번호
 	CartChatRoomNm       string         `json:"cartl_chttg_room_name" gorm:"column:cart_chat_room_nm"`                     // 카르텔채팅방명
 	CartChatRoomStCd     string         `json:"cartl_chttg_room_state_code" gorm:"column:cart_chat_room_st_cd"`            // 카르텔채팅방상태코드
+	CartChatRoomDvCd     string         `json:"cartl_chttg_room_div_code" gorm:"column:cart_chat_room_dv_cd"`              // 카르텔채팅방구분코드
 	CartChatRoomDestn    string         `json:"cartl_chttg_room_desctn" gorm:"column:cart_chat_room_destn"`                // 카르텔채팅방설명
 	CartChatRoomRcgnId   string         `json:"cartl_chttg_room_recognition_id" gorm:"column:cart_chat_room_rcgn_id"`      // 카르텔채팅방식별ID
 	ChatRoomPrgrMmbRegId string         `json:"chttg_room_progress_member_reg_id" gorm:"column:chat_room_prgr_mmb_reg_id"` // 채팅방진행회원등록ID
@@ -1012,6 +1013,20 @@ type CartChatImg struct {
 // TableName : cart_chat_img
 func (CartChatImg) TableName() string {
 	return "cart_chat_img"
+}
+
+type CartChatUsr struct {
+	CartChatRoomRegId string       `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` // 카르텔채팅방등록ID
+	MmbRegId          string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                      // 회원등록ID
+	ChatRoomUsrDvCd   string       `json:"chttg_room_user_div_code" gorm:"column:chat_room_usr_dv_cd"`               // 채팅방사용자구분코드
+	PtcnReqDtm        sql.NullTime `json:"participation_request_daytime" gorm:"column:ptcn_req_dtm"`                 // 참여요청일시
+	PtcnDtm           sql.NullTime `json:"participation_daytime" gorm:"column:ptcn_dtm"`                             // 참여일시
+	ChatPtcnTkn       string       `json:"chttg_participation_token" gorm:"column:chat_ptcn_tkn"`                    // 채팅참여토큰
+}
+
+// TableName : cart_chat_usr
+func (CartChatUsr) TableName() string {
+	return "cart_chat_usr"
 }
 
 // CartSmctrtInfo : 카르텔스마트컨트랙트정보

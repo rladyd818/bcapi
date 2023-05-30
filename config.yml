@@ -317,6 +317,7 @@ local_service:
     port: "8081"
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+#    target: "root:reappay@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
 #    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
