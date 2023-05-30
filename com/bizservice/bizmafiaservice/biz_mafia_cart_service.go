@@ -2488,6 +2488,10 @@ func CartClseV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bml
 // @Return bool, string, string
 func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafiacart.CartChgInfoReq) (bool, string, string) {
 
+	var (
+		cartImgDBInfo bmlmafiacart.CartImgDBInfo
+	)
+
 	// 가입승인여부
 	ntryApvYn := strings.ToUpper(strings.TrimSpace(pCartChgInfoReq.NtryApvYn))
 
@@ -2505,6 +2509,21 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 	}
 
+	d1 := db.Select(`
+				cpi.img_logic_path as cart_prof_img_url,
+				ccvi.img_logic_path as cart_cvr_img_url,
+				cmcvi.img_logic_path as cart_mble_cvr_img_url
+		`).Table(`(SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?) AS c`, pCartChgInfoReq.CartNo).
+		Joins(`LEFT OUTER JOIN (SELECT img_logic_path, cart_reg_id FROM cart_img WHERE img_resol_cd = 'CM00300060') as cpi ON c.cart_reg_id = cpi.cart_reg_id`).
+		Joins(`LEFT OUTER JOIN (SELECT img_logic_path, cart_reg_id FROM cart_img WHERE img_resol_cd = 'CM00300375') as cmcvi ON c.cart_reg_id = cmcvi.cart_reg_id`).
+		Joins(`LEFT OUTER JOIN (SELECT img_logic_path, cart_reg_id FROM cart_img WHERE img_resol_cd = 'CM00301920') as ccvi ON c.cart_reg_id = ccvi.cart_reg_id`)
+	// 카르텔 이미지 DB 정보 조회
+	err = d1.Find(&cartImgDBInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartImgDBInfo-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500025, err.Error())
+		return false, bcnmafiamngcommon.ME001500025, bcnmafiamngcommon.ME001500025Msg
+	}
 	srvrTime, _ := utility.GetSrvrTime(db)
 	// 개설자인 경우만 카르텔 수정
 	if strings.Compare(resp.CartAllAuthYn, "Y") == 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 {
@@ -2547,7 +2566,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3CopyDeleteFile")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
 				return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
 			}
@@ -2555,7 +2574,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			u, err := url.Parse(pCartChgInfoReq.CartProfImgUrl)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 			}
@@ -2577,10 +2596,18 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			}).Create(&cartImg).Error
 
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg-->CartProfImg-->Upsert", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			}
+
+			if len(cartImgDBInfo.CartProfImgUrl) > 0 {
+				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
+				if !rslt {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3DeleteFile")
+					return true, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
+				}
 			}
 		}
 
@@ -2600,7 +2627,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			u, err := url.Parse(pCartChgInfoReq.CartCvrImgUrl)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartCvrImgUrl->Parse")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 			}
@@ -2622,10 +2649,19 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			}).Create(&cartImg).Error
 
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartCvrImg", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			}
+
+			if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
+				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
+				if !rslt {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3DeleteFile")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+					return true, "", ""
+				}
 			}
 		}
 
@@ -2637,7 +2673,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3CopyDeleteFile")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
 				return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
 			}
@@ -2645,7 +2681,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 			u, err := url.Parse(pCartChgInfoReq.CartMbleCvrImgUrl)
 			if err != nil {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartMbleCvrImgUrl->Parse")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 			}
@@ -2671,6 +2707,14 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			}
+
+			if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
+				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
+				if !rslt {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3DeleteFile")
+					return true, "", ""
+				}
 			}
 		}
 

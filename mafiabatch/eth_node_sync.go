@@ -33,6 +33,7 @@ const ethReconThr = uint8(30)
 type ethNodeSyncCtx struct {
 	bachExecCd      string
 	blockNum        uint64
+	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
 	dbErrFlag       bool
 }
@@ -67,13 +68,19 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		}
 	}
 
+	account := getBlkchnAccountInfo(blkchnDvCdEth)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthNodeSync->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
 	w, err = b.NewTimerWork(ethSyncPeriodFast, ethNodeSyncTimerFunc, workName) // use short period at the beginning
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthNodeSync->NewTimerWork", err)
 		return nil, err
 	}
 
-	arg := ethNodeSyncCtx{bachExecCd, blkNum, 0, false}
+	arg := ethNodeSyncCtx{bachExecCd, blkNum, account, 0, false}
 	w.SetArg(&arg)
 
 	return w, err
@@ -172,7 +179,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		if err == nil {
 			//utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethNodeSyncTimerFunc", "BlockNum:", workCtx.blockNum+1, "TxNum:", pBlock.Transactions().Len())
 
-			err = ethProcessTransactions(w, ctx, client, pBlock.Transactions(), time.Unix(int64(pBlock.Time()), 0), signer)
+			err = ethProcessTransactions(w, ctx, client, workCtx.account, pBlock.Transactions(), time.Unix(int64(pBlock.Time()), 0), signer)
 			if err == nil {
 				workCtx.blockNum++
 				workCtx.bcNodeCumErrNum = 0
@@ -200,7 +207,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	return delay, err
 }
 
-func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclient.Client, txList types.Transactions, timestamp time.Time, signer types.Signer) error {
+func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclient.Client, account *blkchnAccountInfo, txList types.Transactions, timestamp time.Time, signer types.Signer) error {
 	txLen := txList.Len()
 	if txLen < 1 {
 		//utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethProcessTransactions", "No transaction to process")
@@ -213,11 +220,11 @@ func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclien
 
 	if txLen >= ethNodeSyncRtnNum {
 		for ; idx < ethNodeSyncRtnNum; idx++ {
-			go ethProcessTx(w, ctx, chDone, client, txList[idx], timestamp, signer)
+			go ethProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp, signer)
 		}
 	} else {
 		for ; idx < txLen; idx++ {
-			go ethProcessTx(w, ctx, chDone, client, txList[idx], timestamp, signer)
+			go ethProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp, signer)
 		}
 	}
 
@@ -229,7 +236,7 @@ func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclien
 				if doneNum >= txLen {
 					return nil
 				} else if idx < txLen {
-					go ethProcessTx(w, ctx, chDone, client, txList[idx], timestamp, signer)
+					go ethProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp, signer)
 					idx++
 				}
 			} else {
@@ -238,7 +245,7 @@ func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclien
 				} else {
 					errNum++
 					time.Sleep(10 * time.Millisecond)
-					go ethProcessTx(w, ctx, chDone, client, doneMsg.tx, timestamp, signer)
+					go ethProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp, signer)
 				}
 			}
 
@@ -251,14 +258,14 @@ func ethProcessTransactions(w *batch.Work, ctx context.Context, client *ethclien
 	chDone := make(chan ethProcResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
-		ethProcessTx(w, ctx, chDone, client, txList[idx], timestamp, signer)
+		ethProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp, signer)
 	}
 
 	return nil
 	//*/
 }
 
-func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult, client *ethclient.Client, tx *types.Transaction, timestamp time.Time, signer types.Signer) {
+func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult, client *ethclient.Client, account *blkchnAccountInfo, tx *types.Transaction, timestamp time.Time, signer types.Signer) {
 	hash := tx.Hash()
 	to := tx.To()
 	from, errTx := types.Sender(signer, tx)
@@ -275,10 +282,10 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 	} else {
 		if len(tx.Data()) > 0 { // smart contract
 			// we only concern known smart contracts!
-			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := haveEthSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
+			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := account.isKnownSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
 				if parsed, _, newFrom, newTo, tknId, amount, trsnKindCd, parseErr := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from)); parsed == parsingSuc {
-					if isKnownFrom, _, isBizWlt := haveEthAccount(newFrom); !isKnownFrom { // when "from" is unknown
-						if isKnownTo, toMmbRegId := haveEthMmbAccount(newTo); isKnownTo { // when "to" is known member
+					if isKnownFrom, _, isBizWlt := account.isKnownWlt(newFrom); !isKnownFrom { // when "from" is unknown
+						if isKnownTo, toMmbRegId := account.isKnownMmbWlt(newTo); isKnownTo { // when "to" is known member
 							bSuc, err = ethCheckReceipt(ctx, client, hash)
 							if err == nil && bSuc { // process succeeded transaction only
 								utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
@@ -297,7 +304,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 							}
 						}
 					} else if isBizWlt { // when "from" is biz wallet
-						//if isKnownTo, _, _ := haveEthAccount(newTo); !isKnownTo { // when "to" is unknown member
+						//if isKnownTo, _, _ := account.isKnownWlt(newTo); !isKnownTo { // when "to" is unknown member
 						//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCd, smctrtCd, hash.Hex()[2:], newFrom.String())
 						//}
 					}
@@ -313,8 +320,8 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 			}
 		} else { // coin transfer
 			// we only concern "unknown 'from' and known 'to'" case
-			if isKnownTo, toMmbRegId := haveEthMmbAccount((*blkchnAddr)(to)); isKnownTo { // when "to" is known member
-				if isKnownFrom, _, _ := haveEthAccount((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
+			if isKnownTo, toMmbRegId := account.isKnownMmbWlt((*blkchnAddr)(to)); isKnownTo { // when "to" is known member
+				if isKnownFrom, _, _ := account.isKnownWlt((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
 					bSuc, err = ethCheckReceipt(ctx, client, hash)
 					if err == nil && bSuc { // process succeeded transaction only
 						utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value().String())
@@ -322,7 +329,7 @@ func ethProcessTx(w *batch.Work, ctx context.Context, chDone chan ethProcResult,
 					}
 				}
 			} else {
-				//if isKnownFrom, _, isBizWlt := haveEthAccount((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
+				//if isKnownFrom, _, isBizWlt := account.isKnownWlt((*blkchnAddr)(&from)); isKnownFrom && isBizWlt { // when "from" is known and bizWlt
 				//	errIgnr = checkInternalTranInfo(w, blkchnDvCdEth, trsnKindCdCoin, "", hash.Hex()[2:], from.Hex()[2:])
 				//}
 			}

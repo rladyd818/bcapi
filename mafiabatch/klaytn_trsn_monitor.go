@@ -69,6 +69,7 @@ type trsnMoniItem struct {
 type klaytnTrsnMoniCtx struct {
 	trsnList  []interface{}
 	mu        sync.Mutex
+	account   *blkchnAccountInfo
 	cycCnt    uint
 	cumErrNum uint
 }
@@ -84,7 +85,13 @@ func setWork4KlaytnTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg
 		}
 	}()
 
-	workCtx := klaytnTrsnMoniCtx{trsnList: make([]interface{}, 0, 2*klaytnMoniMaxRoutineNum)}
+	account := getBlkchnAccountInfo(blkchnDvCdKlaytn)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4KlaytnTrsnMoni->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
+	workCtx := klaytnTrsnMoniCtx{trsnList: make([]interface{}, 0, 2*klaytnMoniMaxRoutineNum), account: account}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -236,7 +243,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	}
 
 	if trsn.step == moniStateTrack {
-		status, result, err = klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsn.trsnId, true)
+		status, result, err = klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsn.trsnId, true, workCtx.account)
 		if status == statusDone {
 			trsn.info = result
 			trsn.step = moniStateUpdate
@@ -290,7 +297,7 @@ func klaytnTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 	return err
 }
 
-func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string, need2Parse bool) (status int, rslt *trsnInfo, err error) {
+func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId string, need2Parse bool, account *blkchnAccountInfo) (status int, rslt *trsnInfo, err error) {
 	var tx *web3.Transaction
 	txHash := common.HexToHash(trsnId)
 	tx, err = client.GetTransactionByHash(ctx, txHash)
@@ -326,7 +333,7 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 				} else {
 					if len(tx.Input) > 0 { // smart contract
 						if need2Parse {
-							if known, _, _, smctrtCd, coinTknCd, _, _ := haveKlaytnSmctrt((*blkchnAddr)(tx.To)); known {
+							if known, _, _, smctrtCd, coinTknCd, _, _ := account.isKnownSmctrt((*blkchnAddr)(tx.To)); known {
 								parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Input, (*blkchnAddr)(&receipt.From))
 								if parsed == parsingSuc {
 									rslt.method = method

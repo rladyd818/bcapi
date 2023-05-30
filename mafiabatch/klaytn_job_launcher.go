@@ -553,7 +553,7 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 
 	if job.state == jobStateTrack {
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobFeeCharging", "bachTrackTrsnStatus in , procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
-		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
+		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false, nil)
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobFeeCharging", "bachTrackTrsnStatus out, procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
 		if status == statusDone {
 			time.Sleep(5 * time.Millisecond)
@@ -669,7 +669,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 
 	if job.state == jobStateTrack {
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobApprove", "bachTrackTrsnStatus in , procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
-		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
+		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false, nil)
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobApprove", "bachTrackTrsnStatus out, procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
 		if status == statusDone {
 			tx := db.Begin()
@@ -833,7 +833,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 
 	if job.state == jobStateTrack {
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobCoinTknTransfer", "bachTrackTrsnStatus in , procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
-		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
+		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false, nil)
 		utility.PrintLog(nil, bcncommon.SystemLogWarn, "bachGathTrsnJobCoinTknTransfer", "bachTrackTrsnStatus out, procTrsnId:", job.procTrsnId, " mmbWltAddr:", job.mmbWltAddr)
 		if status == statusDone {
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
@@ -971,7 +971,7 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 	}
 
 	if job.state == jobStateTrack {
-		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false)
+		status, result, trkErr := bachTrackTrsnStatus(w, ctx, job.blkchnDvCd, job.procTrsnId, false, nil)
 		if status == statusDone {
 			if strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
 				decimals := coinTknDecimals[blkchnCoinCd[job.blkchnDvCd]]

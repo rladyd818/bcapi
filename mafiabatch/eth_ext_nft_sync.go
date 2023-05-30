@@ -34,6 +34,7 @@ var ethERC1155TransferBatchHash common.Hash
 type ethExtNftSyncCtx struct {
 	bachExecCd   string
 	lastBlockNum uint64
+	account      *blkchnAccountInfo
 	dbErrFlag    bool
 }
 
@@ -66,13 +67,19 @@ func setWork4EthExtNftSync(b *batch.Batch, workName, bachExecCd string, workArg 
 		lastBlockNum -= ethSafeBlkBufNum
 	}
 
+	account := getBlkchnAccountInfo(blkchnDvCdEth)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthExtNftSync->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
 	w, err = b.NewTimerWork(time.Second, ethExtNftSyncTimerFunc, workName)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthExtNftSync->NewTimerWork", err)
 		return w, err
 	}
 
-	arg := ethExtNftSyncCtx{bachExecCd, lastBlockNum, false}
+	arg := ethExtNftSyncCtx{bachExecCd, lastBlockNum, account, false}
 	w.SetArg(&arg)
 
 	return w, err
@@ -94,6 +101,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 	}
 
 	client := w.MustGet("eth").(*ethclient.Client)
+	account := workCtx.account
 
 	latestBlockNum, err := ethsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
@@ -185,9 +193,9 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 		// for test only
 		//to = common.HexToAddress("154168080A9CCb178DeDF02A498A97e5E5D7788a")
 
-		if known, _ = haveEthMmbAccount((*blkchnAddr)(&to)); known { // when "to" is known
-			if known, _, _, _, _, _, _ = haveEthSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
-				if known, _, _ = haveEthAccount((*blkchnAddr)(&from)); !known { // when "from" is unknown
+		if known, _ = account.isKnownMmbWlt((*blkchnAddr)(&to)); known { // when "to" is known
+			if known, _, _, _, _, _, _ = account.isKnownSmctrt((*blkchnAddr)(&log.Address)); !known { // when "smart contract address" is unknown
+				if known, _, _ = account.isKnownWlt((*blkchnAddr)(&from)); !known { // when "from" is unknown
 					switch log.Topics[0] {
 					case ethERC721TransferHash:
 						smctrtType = smctrtTpERC721
