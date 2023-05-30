@@ -18,30 +18,26 @@ import (
 )
 
 const mmbWltSyncPeriod = 1 * time.Minute
-const bizAddrSyncPeriod = 1 * time.Hour
-const safeGuardTime = 1 * time.Second
+const bizAddrSyncPeriod = 15 * time.Minute
 
 const zeroString = "0000000000000000000000000000000000000000" // len = blkchnAddrLen*2
 
-var ethAccountList = make(map[blkchnAddr]string)
-var ethBizAccountList = make(map[blkchnAddr]string)
-var ethMutex sync.RWMutex
+type blkchnAccountInfo struct {
+	blkchnDvCd  string
+	mmbWlt      map[blkchnAddr]string
+	bizWlt      map[blkchnAddr]string
+	smctrt      map[blkchnAddr]smctrtInfo
+	wltMutex    sync.RWMutex
+	smctrtMutex sync.RWMutex
+}
 
-var klaytnAccountList = make(map[blkchnAddr]string)
-var klaytnBizAccountList = make(map[blkchnAddr]string)
-var klaytnMutex sync.RWMutex
-
-var ethSmctrtList = make(map[blkchnAddr]smctrtInfo)
-var ethSmctrtMutex sync.RWMutex
-
-var klaytnSmctrtList = make(map[blkchnAddr]smctrtInfo)
-var klaytnSmctrtMutex sync.RWMutex
+var accountInfoList = make(map[string]*blkchnAccountInfo)
 
 type accountWorkCtx struct {
-	lastMmbWltSyncTime  time.Time
-	lastBizAddrSyncTime time.Time
-	blkchnDvCdStr1      string
-	blkchnDvCdStr2      string
+	lastMmbWltSyncTime time.Time
+	lastBizWltSyncTime time.Time
+	coinTknCdStr       string
+	blkchnDvCdStr      string
 }
 
 func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (*batch.Work, error) {
@@ -51,39 +47,43 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	var blkchnDvCds []string
 	switch utility.GetConfig().SystemRunMode {
 	case bcncommon.SystemRunModeMafiaBatch:
-		blkchnDvCds = []string{blkchnDvCdKlaytn, blkchnDvCdEth}
+		blkchnDvCds = []string{blkchnDvCdKlaytn, blkchnDvCdEth, blkchnDvCdPolygon}
 
 	//case bcncommon.SystemRunModeMafiaBatchKlaytn:
 	//	blkchnDvCds = []string{blkchnDvCdKlaytn}
 	//
 	//case bcncommon.SystemRunModeMafiaBatchEth:
 	//	blkchnDvCds = []string{blkchnDvCdEth}
+	//
+	//case bcncommon.SystemRunModeMafiaBatchPolygon:
+	//	blkchnDvCds = []string{blkchnDvCdPolygon}
 
 	default:
 		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync", "Unknown 'SystemRunMode'")
 		return nil, errors.New("unknown 'SystemRunMode'")
 	}
 
-	blkchnDvCdStr1 := ""
-	blkchnDvCdStr2 := ""
+	coinTknCdStr := ""
+	blkchnDvCdStr := ""
 
-	for idx, cd := range blkchnDvCds {
-		if idx != 0 {
-			blkchnDvCdStr1 += " OR "
-			blkchnDvCdStr2 += " OR "
-		}
+	for idx, blkchnDvCd := range blkchnDvCds {
+		if coinCd, exist := blkchnCoinCd[blkchnDvCd]; exist {
+			accountInfoList[blkchnDvCd] = &blkchnAccountInfo{
+				blkchnDvCd: blkchnDvCd,
+				mmbWlt:     make(map[blkchnAddr]string),
+				bizWlt:     make(map[blkchnAddr]string),
+				smctrt:     make(map[blkchnAddr]smctrtInfo),
+			}
 
-		switch cd {
-		case blkchnDvCdKlaytn:
-			blkchnDvCdStr1 += "(blkchn_dv_cd = '" + blkchnDvCdKlaytn + "' AND coin_tkn_cd = '" + coinTknCdKlaytn + "')"
-			blkchnDvCdStr2 += "blkchn_dv_cd = '" + blkchnDvCdKlaytn + "'"
+			if idx != 0 {
+				coinTknCdStr += " OR "
+				blkchnDvCdStr += " OR "
+			}
 
-		case blkchnDvCdEth:
-			blkchnDvCdStr1 += "(blkchn_dv_cd = '" + blkchnDvCdEth + "' AND coin_tkn_cd = '" + coinTknCdEth + "')"
-			blkchnDvCdStr2 += "blkchn_dv_cd = '" + blkchnDvCdEth + "'"
-
-		default:
-			utility.PrintLog(nil, bcncommon.SystemLogWarn, "setWork4AccountSync", "unknown blkchnDvCd:", cd)
+			coinTknCdStr += "coin_tkn_cd = '" + coinCd + "'"
+			blkchnDvCdStr += "blkchn_dv_cd = '" + blkchnDvCd + "'"
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync", "unknown blkchnDvCd:", blkchnDvCd)
 		}
 	}
 
@@ -96,55 +96,54 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		return nil, errors.New(errMsg)
 	}
 
-	// get member wallet/account list
-	limit := 100
-	for offset := 0; true; offset += limit {
+	// get member wallet(account) list
+	num2Read := 200
+	lastWltRegSeq := int64(0)
+	for {
 		var mmbWltList []dbmlmafiawlt.MmbWlt
 		dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
-		dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd, moddt")
-		dbMmbWlt = dbMmbWlt.Where(blkchnDvCdStr1)
-		dbMmbWlt = dbMmbWlt.Where("regdt < ?", curdt)
-		dbMmbWlt = dbMmbWlt.Order("regdt ASC").Offset(offset).Limit(limit)
+		dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_reg_seq, wlt_addr, blkchn_dv_cd")
+		dbMmbWlt = dbMmbWlt.Where(coinTknCdStr)
+		dbMmbWlt = dbMmbWlt.Where("wlt_reg_seq > ? AND regdt < ? AND wlt_st_cd = 'WL00100001'", lastWltRegSeq, curdt)
+		dbMmbWlt = dbMmbWlt.Order("wlt_reg_seq ASC").Limit(num2Read)
 		dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 		if dbMmbWlt.Error != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync->dbMmbWlt", "Failed to find mmbWlt", dbMmbWlt.Error)
 			return nil, dbMmbWlt.Error
 		}
 
 		for idx := 0; idx < len(mmbWltList); idx++ {
-			if strings.Compare(mmbWltList[idx].WltStCd, "WL00100001") == 0 {
-				if mmbWltList[idx].Moddt.Valid == false || mmbWltList[idx].Moddt.Time.Before(curdt) {
-					insertAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, false, false)
-				}
-			}
+			insertAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, false)
 		}
 
-		if len(mmbWltList) < limit {
+		if len(mmbWltList) < num2Read {
 			break
+		} else {
+			lastWltRegSeq = mmbWltList[len(mmbWltList)-1].WltRegSeq
 		}
 	}
 
-	// get biz wallet/account list
+	// get biz wallet(account) list
 	var bizWltList []dbmlmafiacommon.BizWlt
 	dbBizWlt := db.Model(&dbmlmafiacommon.BizWlt{})
 	dbBizWlt = dbBizWlt.Select("biz_wlt_reg_id, wlt_addr, blkchn_dv_cd")
-	dbBizWlt = dbBizWlt.Where(blkchnDvCdStr2)
+	dbBizWlt = dbBizWlt.Where(blkchnDvCdStr)
 	dbBizWlt = dbBizWlt.Where("wlt_st_cd = 'WL00100001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbBizWlt = dbBizWlt.Find(&bizWltList)
 	if dbBizWlt.Error != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4AccountSync->dbBizWlt", "Failed to find bizWlt", dbBizWlt.Error)
 		return nil, dbBizWlt.Error
 	}
 
 	for idx := 0; idx < len(bizWltList); idx++ {
-		insertAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, true, false)
+		insertAccount(bizWltList[idx].WltAddr, bizWltList[idx].BlkchnDvCd, bizWltList[idx].BizWltRegId, true)
 	}
 
 	// get smart contract list
 	var smctrtList []dbmlmafianft.SmctrtInfo
 	dbSmctrt := db.Model(&dbmlmafianft.SmctrtInfo{})
 	dbSmctrt = dbSmctrt.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd")
-	dbSmctrt = dbSmctrt.Where(blkchnDvCdStr2)
+	dbSmctrt = dbSmctrt.Where(blkchnDvCdStr)
 	dbSmctrt = dbSmctrt.Where("smctrt_st_cd = 'BC00400001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbSmctrt = dbSmctrt.Find(&smctrtList)
 	if dbSmctrt.Error != nil {
@@ -160,7 +159,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	var cartSmctrtList []dbmlmafiacart.CartSmctrtInfo
 	dbCartSmctrt := db.Model(&dbmlmafiacart.CartSmctrtInfo{})
 	dbCartSmctrt = dbCartSmctrt.Select("cart_reg_id, smctrt_reg_id, smctrt_no, smctrt_addr, blkchn_dv_cd, cart_smctrt_cd")
-	dbCartSmctrt = dbCartSmctrt.Where(blkchnDvCdStr2)
+	dbCartSmctrt = dbCartSmctrt.Where(blkchnDvCdStr)
 	dbCartSmctrt = dbCartSmctrt.Where("smctrt_st_cd = 'BC00400001' AND (regdt < ? OR moddt < ?)", curdt, curdt)
 	dbCartSmctrt = dbCartSmctrt.Find(&cartSmctrtList)
 	if dbCartSmctrt.Error != nil {
@@ -178,7 +177,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		return nil, err
 	}
 
-	arg := accountWorkCtx{curdt, curdt, blkchnDvCdStr1, blkchnDvCdStr2}
+	arg := accountWorkCtx{curdt, curdt, coinTknCdStr, blkchnDvCdStr}
 	w.SetArg(&arg)
 
 	return w, nil
@@ -198,14 +197,14 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		return errors.New(errMsg)
 	}
 
-	lastdt := workCtx.lastMmbWltSyncTime.Add(-safeGuardTime)
+	lastdt := workCtx.lastMmbWltSyncTime
 
 	// get member wallet/account list
 	var mmbWltList []dbmlmafiawlt.MmbWlt
 	dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
 	dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
 	dbMmbWlt = dbMmbWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND wlt_st_cd != 'WL00100001')", lastdt, curdt, lastdt, curdt)
-	dbMmbWlt = dbMmbWlt.Where(workCtx.blkchnDvCdStr1)
+	dbMmbWlt = dbMmbWlt.Where(workCtx.coinTknCdStr)
 	dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 	if dbMmbWlt.Error != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "accountSyncFunc->dbMmbWlt", "Failed to find mmbWltAddr", dbMmbWlt.Error)
@@ -216,15 +215,15 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		updateAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, mmbWltList[idx].WltStCd, false)
 	}
 
-	if curdt.After(workCtx.lastBizAddrSyncTime.Add(bizAddrSyncPeriod)) {
-		lastdt = workCtx.lastBizAddrSyncTime.Add(-safeGuardTime)
+	if curdt.After(workCtx.lastBizWltSyncTime.Add(bizAddrSyncPeriod)) {
+		lastdt = workCtx.lastBizWltSyncTime
 
 		// get biz wallet/account list
 		var bizWltList []dbmlmafiacommon.BizWlt
 		dbBizWlt := db.Model(&dbmlmafiacommon.BizWlt{})
 		dbBizWlt = dbBizWlt.Select("biz_wlt_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
 		dbBizWlt = dbBizWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND wlt_st_cd != 'WL00100001')", lastdt, curdt, lastdt, curdt)
-		dbBizWlt = dbBizWlt.Where(workCtx.blkchnDvCdStr2)
+		dbBizWlt = dbBizWlt.Where(workCtx.blkchnDvCdStr)
 		dbBizWlt = dbBizWlt.Find(&bizWltList)
 		if dbBizWlt.Error != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "accountSyncFunc->dbBizWlt", "Failed to find bizWltAddr", dbBizWlt.Error)
@@ -240,7 +239,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		dbSmctrt := db.Model(&dbmlmafianft.SmctrtInfo{})
 		dbSmctrt = dbSmctrt.Select("smctrt_reg_id, smctrt_addr, blkchn_dv_cd, smctrt_cd, smctrt_st_cd")
 		dbSmctrt = dbSmctrt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND smctrt_st_cd != 'BC00400001')", lastdt, curdt, lastdt, curdt)
-		dbSmctrt = dbSmctrt.Where(workCtx.blkchnDvCdStr2)
+		dbSmctrt = dbSmctrt.Where(workCtx.blkchnDvCdStr)
 		dbSmctrt = dbSmctrt.Find(&smctrtList)
 		if dbSmctrt.Error != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbSmctrt.Error)
@@ -256,7 +255,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 		dbCartSmctrt := db.Model(&dbmlmafiacart.CartSmctrtInfo{})
 		dbCartSmctrt = dbCartSmctrt.Select("cart_reg_id, smctrt_reg_id, smctrt_no, smctrt_addr, blkchn_dv_cd, cart_smctrt_cd, smctrt_st_cd")
 		dbCartSmctrt = dbCartSmctrt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND smctrt_st_cd != 'BC00400001')", lastdt, curdt, lastdt, curdt)
-		dbCartSmctrt = dbCartSmctrt.Where(workCtx.blkchnDvCdStr2)
+		dbCartSmctrt = dbCartSmctrt.Where(workCtx.blkchnDvCdStr)
 		dbCartSmctrt = dbCartSmctrt.Find(&cartSmctrtList)
 		if dbCartSmctrt.Error != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "accountSyncFunc->dbSmctrt", "Failed to find smart contract info", dbCartSmctrt.Error)
@@ -267,7 +266,7 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 			updateSmctrt(cartSmctrtList[idx].SmctrtRegId, cartSmctrtList[idx].SmctrtNo, cartSmctrtList[idx].SmctrtAddr, cartSmctrtList[idx].BlkchnDvCd, cartSmctrtList[idx].CartSmctrtCd, cartSmctrtList[idx].SmctrtStCd, cartSmctrtList[idx].CartRegId, true)
 		}
 
-		workCtx.lastBizAddrSyncTime = curdt
+		workCtx.lastBizWltSyncTime = curdt
 	}
 
 	workCtx.lastMmbWltSyncTime = curdt
@@ -319,7 +318,7 @@ func stringToAddress(hexAddr *blkchnAddr, s string) error {
 	return nil
 }
 
-func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) {
+func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
@@ -327,49 +326,30 @@ func insertAccount(wltAddr, blkchnDvCd, regId string, isBizWlt bool, bLog bool) 
 		return
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
-		klaytnMutex.Lock()
+	if info, exist := accountInfoList[blkchnDvCd]; exist {
+		info.wltMutex.Lock()
 		if isBizWlt {
-			klaytnBizAccountList[hexAddr] = regId
+			info.bizWlt[hexAddr] = regId
 		} else {
-			klaytnAccountList[hexAddr] = regId
+			info.mmbWlt[hexAddr] = regId
 		}
-		klaytnMutex.Unlock()
-
-		if bLog {
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertAccount", "added new klaytn account:0x"+wltAddr)
-		}
-
-	case blkchnDvCdEth:
-		ethMutex.Lock()
-		if isBizWlt {
-			ethBizAccountList[hexAddr] = regId
-		} else {
-			ethAccountList[hexAddr] = regId
-		}
-		ethMutex.Unlock()
-
-		if bLog {
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertAccount", "added new eth account:0x"+wltAddr)
-		}
-
-	default:
+		info.wltMutex.Unlock()
+	} else {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "insertAccount", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
-func updateAccount(wltAddr, blkchnDvCd, mmbRegId, wltStCd string, isBizWlt bool) {
+func updateAccount(wltAddr, blkchnDvCd, regId, wltStCd string, isBizWlt bool) {
 	if wltStCd != "WL00100001" { // if it's not "using" status
-		removeAccount(wltAddr, blkchnDvCd, isBizWlt, true)
+		removeAccount(wltAddr, blkchnDvCd, isBizWlt)
 		return
 	}
 
 	// currently, no policy to update any specific info... just insert modified account info and ignore duplicate warning
-	insertAccount(wltAddr, blkchnDvCd, mmbRegId, isBizWlt, true)
+	insertAccount(wltAddr, blkchnDvCd, regId, isBizWlt)
 }
 
-func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
+func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool) {
 	var hexAddr blkchnAddr
 	err := stringToAddress(&hexAddr, wltAddr)
 	if err != nil {
@@ -377,87 +357,16 @@ func removeAccount(wltAddr, blkchnDvCd string, isBizWlt bool, bLog bool) {
 		return
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
-		klaytnMutex.Lock()
+	if info, exist := accountInfoList[blkchnDvCd]; exist {
+		info.wltMutex.Lock()
 		if isBizWlt {
-			delete(klaytnBizAccountList, hexAddr)
+			delete(info.bizWlt, hexAddr)
 		} else {
-			delete(klaytnAccountList, hexAddr)
+			delete(info.mmbWlt, hexAddr)
 		}
-		klaytnMutex.Unlock()
-
-		if bLog {
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "removeAccount", "Removed klaytn account:"+wltAddr)
-		}
-
-	case blkchnDvCdEth:
-		ethMutex.Lock()
-		if isBizWlt {
-			delete(ethBizAccountList, hexAddr)
-		} else {
-			delete(ethAccountList, hexAddr)
-		}
-		ethMutex.Unlock()
-
-		if bLog {
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "removeAccount", "Removed eth account:"+wltAddr)
-		}
-
-	default:
+		info.wltMutex.Unlock()
+	} else {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "removeAccount", "Unknown blockchain code:", blkchnDvCd)
-	}
-}
-
-func haveEthAccount(account *blkchnAddr) (result bool, mmbRegId string, isBizWlt bool) { // mmbRegId would be bizWltRegId when isBizWlt is true
-	ethMutex.RLock()
-	defer ethMutex.RUnlock()
-
-	if val, exist := ethAccountList[*account]; exist {
-		return true, val, false
-	} else {
-		if val, exist = ethBizAccountList[*account]; exist {
-			return true, val, true
-		} else {
-			return false, "", false
-		}
-	}
-}
-
-func haveKlaytnAccount(account *blkchnAddr) (result bool, mmbRegId string, isBizWlt bool) { // mmbRegId would be bizWltRegId when isBizWlt is true
-	klaytnMutex.RLock()
-	defer klaytnMutex.RUnlock()
-
-	if val, exist := klaytnAccountList[*account]; exist {
-		return true, val, false
-	} else {
-		if val, exist = klaytnBizAccountList[*account]; exist {
-			return true, val, true
-		} else {
-			return false, "", false
-		}
-	}
-}
-
-func haveEthMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
-	ethMutex.RLock()
-	defer ethMutex.RUnlock()
-
-	if val, exist := ethAccountList[*account]; exist {
-		return true, val
-	} else {
-		return false, ""
-	}
-}
-
-func haveKlaytnMmbAccount(account *blkchnAddr) (result bool, mmbRegId string) {
-	klaytnMutex.RLock()
-	defer klaytnMutex.RUnlock()
-
-	if val, exist := klaytnAccountList[*account]; exist {
-		return true, val
-	} else {
-		return false, ""
 	}
 }
 
@@ -469,22 +378,11 @@ func insertSmctrt(smctrtRegId, smctrtNo, smctrtAddr, blkchnDvCd, smctrtCd, cartR
 		return
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdEth:
-		ethSmctrtMutex.Lock()
-		ethSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtNo, smctrtCd, getSmctrtCoinTknCd(smctrtCd), cartRegId, bCart}
-		ethSmctrtMutex.Unlock()
-
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertSmctrt", "added new eth smart contract:0x"+smctrtAddr)
-
-	case blkchnDvCdKlaytn:
-		klaytnSmctrtMutex.Lock()
-		klaytnSmctrtList[hexAddr] = smctrtInfo{smctrtRegId, smctrtNo, smctrtCd, getSmctrtCoinTknCd(smctrtCd), cartRegId, bCart}
-		klaytnSmctrtMutex.Unlock()
-
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "insertSmctrt", "added new klaytn smart contract:0x"+smctrtAddr)
-
-	default:
+	if info, exist := accountInfoList[blkchnDvCd]; exist {
+		info.smctrtMutex.Lock()
+		info.smctrt[hexAddr] = smctrtInfo{smctrtRegId, smctrtNo, smctrtCd, getSmctrtCoinTknCd(smctrtCd), cartRegId, bCart}
+		info.smctrtMutex.Unlock()
+	} else {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "insertSmctrt", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
@@ -507,44 +405,56 @@ func removeSmctrt(smctrtAddr, blkchnDvCd string) {
 		return
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdEth:
-		ethSmctrtMutex.Lock()
-		delete(ethSmctrtList, hexAddr)
-		ethSmctrtMutex.Unlock()
-
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "removeSmctrt", "Removed eth smart contract:"+smctrtAddr)
-
-	case blkchnDvCdKlaytn:
-		klaytnSmctrtMutex.Lock()
-		delete(klaytnSmctrtList, hexAddr)
-		klaytnSmctrtMutex.Unlock()
-
-		utility.PrintLog(nil, bcncommon.SystemLogInfo, "removeSmctrt", "Removed klaytn smart contract:"+smctrtAddr)
-
-	default:
+	if info, exist := accountInfoList[blkchnDvCd]; exist {
+		info.smctrtMutex.Lock()
+		delete(info.smctrt, hexAddr)
+		info.smctrtMutex.Unlock()
+	} else {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "removeSmctrt", "Unknown blockchain code:", blkchnDvCd)
 	}
 }
 
-func haveKlaytnSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtNo, smctrtCd, coinTknCd string, bCartSmctrt bool, cartRegId string) {
-	klaytnSmctrtMutex.RLock()
-	defer klaytnSmctrtMutex.RUnlock()
+func (p *blkchnAccountInfo) isKnownWlt(account *blkchnAddr) (result bool, mmbRegId string, isBizWlt bool) { // mmbRegId would be bizWltRegId when isBizWlt is true
+	p.wltMutex.RLock()
+	defer p.wltMutex.RUnlock()
 
-	if val, exist := klaytnSmctrtList[*account]; exist {
+	if val, exist := p.mmbWlt[*account]; exist {
+		return true, val, false
+	} else {
+		if val, exist = p.bizWlt[*account]; exist {
+			return true, val, true
+		} else {
+			return false, "", false
+		}
+	}
+}
+
+func (p *blkchnAccountInfo) isKnownMmbWlt(account *blkchnAddr) (result bool, mmbRegId string) {
+	p.wltMutex.RLock()
+	defer p.wltMutex.RUnlock()
+
+	if val, exist := p.mmbWlt[*account]; exist {
+		return true, val
+	} else {
+		return false, ""
+	}
+}
+
+func (p *blkchnAccountInfo) isKnownSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtNo, smctrtCd, coinTknCd string, bCartSmctrt bool, cartRegId string) {
+	p.smctrtMutex.RLock()
+	defer p.smctrtMutex.RUnlock()
+
+	if val, exist := p.smctrt[*account]; exist {
 		return true, val.smctrtRegId, val.smctrtNo, val.smctrtCd, val.coinTknCd, val.bCartSmctrt, val.cartRegId
 	} else {
 		return false, "", "", "", "", false, ""
 	}
 }
 
-func haveEthSmctrt(account *blkchnAddr) (result bool, smctrtRegId, smctrtNo, smctrtCd, coinTknCd string, bCartSmctrt bool, cartRegId string) {
-	ethSmctrtMutex.RLock()
-	defer ethSmctrtMutex.RUnlock()
-
-	if val, exist := ethSmctrtList[*account]; exist {
-		return true, val.smctrtRegId, val.smctrtNo, val.smctrtCd, val.coinTknCd, val.bCartSmctrt, val.cartRegId
+func getBlkchnAccountInfo(blkchnDvCd string) *blkchnAccountInfo {
+	if info, exist := accountInfoList[blkchnDvCd]; exist {
+		return info
 	} else {
-		return false, "", "", "", "", false, ""
+		return nil
 	}
 }

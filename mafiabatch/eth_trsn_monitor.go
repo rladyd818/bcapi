@@ -42,6 +42,7 @@ const ethTrialMax = ethTrialMax4
 type ethTrsnMoniCtx struct {
 	trsnList  []interface{}
 	mu        sync.Mutex
+	account   *blkchnAccountInfo
 	cycCnt    uint
 	cumErrNum uint
 }
@@ -57,7 +58,13 @@ func setWork4EthTrsnMoni(b *batch.Batch, workName, bachExecCd string, workArg in
 		}
 	}()
 
-	workCtx := ethTrsnMoniCtx{trsnList: make([]interface{}, 0, 2*ethMoniMaxRoutineNum)}
+	account := getBlkchnAccountInfo(blkchnDvCdEth)
+	if account == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "setWork4EthTrsnMoni->getBlkchnAccountInfo", "failed to get account info handler")
+		return nil, errors.New("failed to get account info handler")
+	}
+
+	workCtx := ethTrsnMoniCtx{trsnList: make([]interface{}, 0, 2*ethMoniMaxRoutineNum), account: account}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -214,7 +221,7 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 	}
 
 	if trsn.step == moniStateTrack {
-		status, result, err = ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsn.trsnId, true)
+		status, result, err = ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsn.trsnId, true, workCtx.account)
 		if status == statusDone {
 			trsn.info = result
 			trsn.step = moniStateUpdate
@@ -268,7 +275,7 @@ func ethTrsnMoniPeriodicFunc(w *batch.Work, ctx context.Context, arg interface{}
 	return err
 }
 
-func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer types.Signer, trsnId string, need2Parse bool) (status int, rslt *trsnInfo, err error) {
+func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer types.Signer, trsnId string, need2Parse bool, account *blkchnAccountInfo) (status int, rslt *trsnInfo, err error) {
 	txHash := common.HexToHash(trsnId)
 
 	tx, isPending, errTrsn := client.TransactionByHash(ctx, txHash)
@@ -309,7 +316,7 @@ func ethTrackTrsnStatus(ctx context.Context, client *ethclient.Client, signer ty
 			} else {
 				if len(tx.Data()) > 0 { // smart contract
 					if need2Parse {
-						if known, _, _, smctrtCd, coinTknCd, _, _ := haveEthSmctrt((*blkchnAddr)(to)); known {
+						if known, _, _, smctrtCd, coinTknCd, _, _ := account.isKnownSmctrt((*blkchnAddr)(to)); known {
 							parsed, method, newFrom, newTo, tknId, newAmount, trsnKindCd, _ := parseSmctrtInput(smctrtCd, tx.Data(), (*blkchnAddr)(&from))
 							if parsed == parsingSuc {
 								rslt.method = method
