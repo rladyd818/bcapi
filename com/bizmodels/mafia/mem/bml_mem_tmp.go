@@ -29,6 +29,13 @@ type CheckTokenReply struct {
 	bmlcommon.WebAppTokenInfo
 }
 
+type ChangeSessionExpireTimeReq struct {
+	ExpireTimeSecond string `json:"expire_time_second"`
+}
+type ChangeSessionExpireTimeReply struct {
+	ExpireTimeSecond string `json:"expire_time_second"`
+}
+
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
 type JoinForceToTheMafiaOfficialReq struct{}
 type JoinForceToTheMafiaOfficialReply struct {
