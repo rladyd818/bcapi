@@ -25,6 +25,10 @@ func init() {
 	}
 }
 
+func getExpireTime() string {
+	return time.Now().Add(time.Second * SessionExpireSecondTime).String()
+}
+
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
 func MakeToken(
 	pTknType string,
@@ -52,7 +56,7 @@ func MakeToken(
 	// default:
 	// }
 
-	SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
+	SessHr := getExpireTime()
 
 	// IP 정보 없을 시 더미 IP 정보 설정
 	if len(pMmbCntnIP) <= 0 {
@@ -165,6 +169,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 	// 현재시간이 만료시간보다 작으면 만료시간(현재시간 + SessionExpireSecondTime)을 레디스 만료시간에 저장하여 토큰 연장
 	redisTokenInfo.CurCntnHr = nowTime.Add(time.Second * SessionExpireSecondTime).String()
+	PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->토큰연장 redisTokenInfo.CurCntnHr", redisTokenInfo.CurCntnHr)
 	err = rClient.SetKey(pTkn, &redisTokenInfo, 0) // time.Minute*1
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &redisTokenInfo, 0)", err.Error())
