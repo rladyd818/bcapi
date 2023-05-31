@@ -90,7 +90,11 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 }
 
 func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
-	workCtx := w.GetArg().(*klaytnNodeSyncCtx)
+	arg := w.GetArg()
+	if arg == nil {
+		return time.Second, errors.New("arg is not set yet")
+	}
+	workCtx := arg.(*klaytnNodeSyncCtx)
 
 	if workCtx.dbErrFlag {
 		dbErr := updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
@@ -112,10 +116,17 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
 		if err == nil {
-			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "Connection RECOVERED! [klaytn]")
+			var num uint64
+			num, err = klaytnsdkservice.GetLatestBlockNumber(newClient, nil)
+			if err == nil && num > workCtx.blockNum {
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "Connection RECOVERED! [klaytn]")
 
-			workCtx.bcNodeCumErrNum = 0
-			w.Use("klaytn", newClient)
+				workCtx.bcNodeCumErrNum = 0
+				w.Use("klaytn", newClient)
+			} else {
+				utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", "failed to get latest blockNum. err:", err)
+				return klaytnSyncPeriodRecon, err
+			}
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->Dial", err)
 			return klaytnSyncPeriodRecon, err
