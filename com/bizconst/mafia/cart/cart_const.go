@@ -2,6 +2,8 @@ package cart
 
 // 공통코드
 const (
+	DBDateTimeFormat = "%Y-%m-%d %H:%i:%S"
+
 	// 검색 escape 문자열
 	EscStr = "#"
 
