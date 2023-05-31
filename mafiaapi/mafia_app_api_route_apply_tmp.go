@@ -17,13 +17,13 @@ import (
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
-	//// token
-	//rgAthctknAPIs := r.Group("/tkn").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	//{
-	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
-	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
-	//}
-	//
+	// token
+	rgAthctknAPIs := r.Group("/tkn").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
+		rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
+	}
+
 	//// 로그인, 인증
 	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
 	//{

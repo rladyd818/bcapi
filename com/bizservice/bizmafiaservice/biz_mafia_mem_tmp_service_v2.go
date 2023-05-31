@@ -273,10 +273,10 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 	return reply, true, "", ""
 }
 
-//// ChangeSessionExpireTime 세션 만료 시간 변경
-//func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (bmlmafiamem.ChangeSessionExpireTimeReply, bool, string, string) {
-//	utility.SessionExpireTime, _ = strconv.ParseInt(pRequest.ExpireTimeSecond, 10, 64)
-//	return bmlmafiamem.ChangeSessionExpireTimeReply{
-//		ExpireTimeSecond: strconv.FormatInt(utility.SessionExpireTime, 10),
-//	}, true, "", ""
-//}
+// ChangeSessionExpireTime 세션 만료 시간 변경
+func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (bmlmafiamem.ChangeSessionExpireTimeReply, bool, string, string) {
+	utility.SessionExpireSecondTime, _ = time.ParseDuration(pRequest.ExpireTimeSecond + "s")
+	return bmlmafiamem.ChangeSessionExpireTimeReply{
+		ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
+	}, true, "", ""
+}
