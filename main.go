@@ -56,9 +56,6 @@ func init() {
 	}
 	gin.ForceConsoleColor()
 
-	// session expire time - second
-	utility.SessionExpireTime = 30
-
 	// 시스템 로그 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
 	var logsLvl = map[bcncommon.SystemLogMode]lvls{
 		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
