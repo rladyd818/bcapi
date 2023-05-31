@@ -4,19 +4,12 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	"context"
 	"errors"
-	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
-	"image"
-	"image/jpeg"
-	"image/png"
 	"log"
-	"os"
-	"path/filepath"
-	"strings"
 )
 
 type SesInfo struct {
@@ -99,16 +92,17 @@ func SendingEmail(fromEmail, toEmail, subject, textBody, htmlBody string) (*sesv
 		Charset: aws.String("UTF-8"),
 	}
 
-	// HTML 본문 구성
-	//htmlContent := &types.Content{
-	//	Data:    aws.String(htmlBody),
-	//	Charset: aws.String("UTF-8"),
-	//}
+	//HTML 본문 구성
+	htmlContent := &types.Content{
+		Data:    aws.String(htmlBody),
+		Charset: aws.String("UTF-8"),
+	}
 
 	// 이메일 메시지 구성
 	message := &types.Message{
 		Body: &types.Body{
 			Text: textContent,
+			Html: htmlContent,
 		},
 		Subject: &types.Content{
 			Data:    aws.String(subject),
@@ -276,59 +270,4 @@ func contains(slice []string, item string) bool {
 		}
 	}
 	return false
-}
-
-func getImageFiles(imagePath string) ([]string, error) {
-	var imageFiles []string
-
-	err := filepath.Walk(imagePath, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-
-		if !info.IsDir() && isImageFile(path) {
-			imageFiles = append(imageFiles, path)
-		}
-
-		return nil
-	})
-
-	if err != nil {
-		return nil, err
-	}
-
-	return imageFiles, nil
-}
-
-func isImageFile(filename string) bool {
-	ext := strings.ToLower(filepath.Ext(filename))
-	return ext == ".jpg" || ext == ".jpeg" || ext == ".png"
-}
-
-func createImageSlice(imageFiles []string) ([]image.Image, error) {
-	var imageSlice []image.Image
-
-	for _, imagePath := range imageFiles {
-		file, err := os.Open(imagePath)
-		if err != nil {
-			return nil, err
-		}
-		defer file.Close()
-
-		var img image.Image
-		if strings.HasSuffix(strings.ToLower(imagePath), ".jpg") || strings.HasSuffix(strings.ToLower(imagePath), ".jpeg") {
-			img, err = jpeg.Decode(file)
-		} else if strings.HasSuffix(strings.ToLower(imagePath), ".png") {
-			img, err = png.Decode(file)
-		} else {
-			return nil, fmt.Errorf("지원하지 않는 이미지 포맷입니다")
-		}
-
-		if err != nil {
-			return nil, err
-		}
-
-		imageSlice = append(imageSlice, img)
-	}
-	return imageSlice, nil
 }
