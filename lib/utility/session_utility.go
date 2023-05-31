@@ -26,7 +26,10 @@ func init() {
 }
 
 func getExpireTime() string {
-	return time.Now().Add(time.Second * SessionExpireSecondTime).String()
+	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTime()-->time.Now()", time.Now())
+	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTime()-->SessionExpireSecondTime", SessionExpireSecondTime)
+	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTime()-->time.Now().UTC().Add(SessionExpireSecondTime).String()", time.Now().Add(SessionExpireSecondTime).String())
+	return time.Now().Add(SessionExpireSecondTime).String()
 }
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
@@ -152,7 +155,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 	}
 
 	// 현재시간
-	nowTime = time.Now().UTC()
+	nowTime = time.Now()
 
 	// 현재시간이 만료시간보다 크면 토큰만료
 	if nowTime.After(expireTime) {
