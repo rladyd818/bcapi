@@ -14,6 +14,8 @@ import (
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 )
 
+var SessionExpireTime int64
+
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
 func MakeToken(
 	pTknType string,
@@ -41,7 +43,8 @@ func MakeToken(
 	// default:
 	// }
 
-	SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
+	//SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
+	SessHr := GetSessionSecond(bcncommon.TimeFormatMili, SessionExpireTime)
 
 	// IP 정보 없을 시 더미 IP 정보 설정
 	if len(pMmbCntnIP) <= 0 {
@@ -169,7 +172,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 						// 24시간 지났으면 토큰 삭제 후 401 오류 발생
 						// 1초 : 1000
-						if curCntnHrTimeUTCGap.Hours() > 24 {
+						//if curCntnHrTimeUTCGap.Hours() > 24 {
+						if curCntnHrTimeUTCGap.Seconds() > float64(SessionExpireTime) {
 							// 토큰 삭제
 							err = rClient.DelKey(pTkn)
 							if err != nil {
@@ -186,7 +190,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 								RsaPublicKey:    redisTokenInfoData.RsaPublicKey,
 								AppRsaPublicKey: redisTokenInfoData.AppRsaPublicKey,
 								SessionAesKey:   redisTokenInfoData.SessionAesKey,
-								CurCntnHr:       GetSessionTime(bcncommon.TimeFormatMili, 24),
+								//CurCntnHr:       GetSessionTime(bcncommon.TimeFormatMili, 24),
+								CurCntnHr: GetSessionSecond(bcncommon.TimeFormatMili, SessionExpireTime),
 							}
 							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) // time.Minute*1
 							if err != nil {
