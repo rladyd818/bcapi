@@ -607,6 +607,32 @@ func ApndFileReg(c *gin.Context) {
 			fileExtension := filepath.Ext(upldFileHeadr.Filename)
 			upldFileHeadr.Filename = phyFileName + fileExtension
 
+			//// 이미지 리사이징, 블러 처리 코드 (임시 주석 처리)
+			//imageData, err := ioutil.ReadAll(upldFile)
+			//if err != nil {
+			//	return
+			//}
+			//
+			//var img image.Image
+			//
+			//switch fileExtension {
+			//case "jpg", "jpeg":
+			//	img, err = jpeg.Decode(bytes.NewReader(imageData))
+			//
+			//case "png":
+			//	img, err = png.Decode(bytes.NewReader(imageData))
+			//default:
+			//	return
+			//}
+			//
+			//blurredImage := imaging.Blur(img, 10.0)
+			//
+			//buf := new(bytes.Buffer)
+			//err = imaging.Encode(buf, blurredImage, imaging.JPEG)
+			//if err != nil {
+			//
+			//}
+
 			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
 
