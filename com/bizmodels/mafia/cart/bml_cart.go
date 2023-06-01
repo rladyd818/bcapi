@@ -340,7 +340,8 @@ type CartInfoForCartInfoInq struct {
 	CartLvlNm       string `json:"cartl_level_name"`          // 카르텔레벨명
 	CurMmbCnt       string `json:"current_member_count"`      // 현재회원수
 	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` // 카르텔관심분야코드
-	CartImgUrl      string `json:"cartl_img_url"`             // 카르텔이미지URL
+	CartWebImgUrl   string `json:"cartl_web_img_url"`         //카르텔웹이미지URL
+	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      //카르텔모바일이미지URL
 	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
 	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
 }
