@@ -28,9 +28,9 @@ func init() {
 func getExpireTimeFromNow() string {
 	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTimeFromNow()-->time.Now()", time.Now())
 	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTimeFromNow()-->SessionExpireSecondTime", SessionExpireSecondTime)
-	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTimeFromNow()-->time.Now().Add(SessionExpireSecondTime).Format(time.RFC3339)", time.Now().Add(SessionExpireSecondTime).Format(time.RFC3339))
+	PrintLog(nil, bcncommon.SystemLogDebug, "getExpireTimeFromNow()-->time.Now().Add(SessionExpireSecondTime).Format(time.DateTime)", time.Now().Add(SessionExpireSecondTime).Format(time.DateTime))
 
-	return time.Now().Add(SessionExpireSecondTime).Format(time.RFC3339)
+	return time.Now().Add(SessionExpireSecondTime).Format(time.DateTime)
 }
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
@@ -151,7 +151,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 	}
 
 	// redis 만료시간 문자열을 타임 포맷으로 변경
-	expireTime, err = time.Parse(time.RFC3339, redisTokenInfo.CurCntnHr)
+	expireTime, err = time.Parse(time.DateTime, redisTokenInfo.CurCntnHr)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfo.CurCntnHr", redisTokenInfo.CurCntnHr)
 		PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->err.Error()", err.Error())
@@ -159,7 +159,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 	}
 
 	// 현재시간 - 시간 비교시 동일한 포맷으로 비교해야 함.
-	nowTime, _ = time.Parse(time.RFC3339, time.Now().Format(time.RFC3339))
+	nowTime, _ = time.Parse(time.DateTime, time.Now().Format(time.DateTime))
 
 	// 현재시간이 만료시간보다 크면 토큰만료
 	PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->nowTime.After(expireTime)", nowTime.After(expireTime))
@@ -384,7 +384,7 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 	tokenInfo.TokenCphoneNo = strings.TrimSpace(spltVal[8])
 	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[9])
 	//tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
-	tokenTime, err := time.Parse(time.RFC3339, tokenInfo.TokenTimeStamp)
+	tokenTime, err := time.Parse(time.DateTime, tokenInfo.TokenTimeStamp)
 	if err != nil {
 		return tokenInfo, false, "", err.Error()
 	}
