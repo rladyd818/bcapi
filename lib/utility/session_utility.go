@@ -207,9 +207,6 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		return tokenInfo, false, errCd, errMsg
 	}
 
-	// 의미 없는 듯함. - 실제 토큰에 반영되지 않음. 요청정보의 토큰이 아닌 레디스의 토큰접속시간으로 만료시간이 관리되기 때문
-	//tokenInfo.TokenTimeStamp = redisTokenInfo.CurCntnHr
-
 	return tokenInfo, true, "", ""
 
 }
