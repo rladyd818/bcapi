@@ -16,11 +16,6 @@ import (
 
 var SessionExpireTime int64
 
-func init() {
-	// 기본 만료시간 24시간
-	SessionExpireTime = 86400
-}
-
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
 func MakeToken(
 	pTknType string,
