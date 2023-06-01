@@ -166,7 +166,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->redisTokenInfo.CurCntnHr : ", redisTokenInfo.CurCntnHr)
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime : ", curCntnHrTime)
-					return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+					return tokenInfo, false, bcncommon.E000100019, bcncommon.E000100019Msg
 				}
 
 				curCntnHrTimeUTC := curCntnHrTime.UTC()
@@ -222,7 +222,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 					} else {
 						// b토큰 만료일 경우 토큰 유효 기간 만료 오류 발생
-						return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+						return tokenInfo, false, bcncommon.E000100018, bcncommon.E000100018Msg
 					}
 				}
 				return tokenInfoTmp, true, "", ""
