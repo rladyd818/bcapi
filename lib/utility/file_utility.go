@@ -25,7 +25,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	//"github.com/nfnt/resize"
 
 	"cloud.google.com/go/storage"
 	//"golang.org/x/oauth2/google"
