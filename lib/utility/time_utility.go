@@ -26,15 +26,6 @@ func GetSessionTime(pFormatLayout string, pHrCyc int64) string {
 	return retVal
 }
 
-// GetSessionSecond : ruturn time layout string
-// Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
-func GetSessionSecond(pFormatLayout string, pScCyc int64) string {
-	dt := time.Now()
-	dEndDt := dt.Add(time.Duration(pScCyc) * time.Second)
-	retVal := dEndDt.Format(pFormatLayout)
-	return retVal
-}
-
 func GetUTCNowToKSTNow() (kstNow time.Time, err error) {
 	var (
 		loc *time.Location
