@@ -267,9 +267,9 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 	case 180:
 		img = imaging.Rotate180(img)
 	case 270:
-		img = imaging.Rotate90(img)
-	case 90:
 		img = imaging.Rotate270(img)
+	case 90:
+		img = imaging.Rotate90(img)
 	}
 
 	// 이미지 리사이징
