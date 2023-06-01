@@ -518,6 +518,7 @@ func returnValidatorError(c *gin.Context, errCd, errMsg string) {
 	c.JSON(http.StatusOK, gin.H{
 		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
 	})
+	c.Abort()
 }
 
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
