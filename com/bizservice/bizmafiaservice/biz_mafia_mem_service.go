@@ -553,7 +553,7 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
 // @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
 // @Return token string, error
-func deleteAndMakeAppSessionToken(pTokenKey string, rClient *utility.RedisClient, err error, pTknType string,
+func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utility.RedisClient, err error, pTknType string,
 	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (encToken string, enc *utility.ErrNCode) {
 	// [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// 해당 키가 없더라도 무관할 것으로 생각됨. 있다면 삭제하고 없다고 해도 오류를 클라이언트까지 응답을 반환하지 않아도 됨.
@@ -580,6 +580,7 @@ func deleteAndMakeAppSessionToken(pTokenKey string, rClient *utility.RedisClient
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
 	token, encToken, sessHr, success, errCd, errMsg := utility.MakeToken(
+		db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
 		newWebAppTokenInfo.TokenMmbSocCertCd,
@@ -919,7 +920,7 @@ func SocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 
 				// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 				// -------------3-9. [Redis] 앱세션토큰 저장
-				sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+				sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 				if enc != nil {
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 					return reply, mmbInfo, false, enc.Code(), enc.Msg()
@@ -1069,7 +1070,7 @@ func SocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> 3")
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SocCert --> deleteAndMakeAppSessionToken()", enc.Error())
@@ -1461,7 +1462,7 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg(), pMmbInfo
@@ -1867,7 +1868,7 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CphoneCertNoCnfm --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -1983,7 +1984,7 @@ func LgnSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 
 			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 			// -------------3-9. [Redis] 앱세션토큰 저장
-			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+			sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 			if enc != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 				return reply, mmbInfo, false, enc.Code(), enc.Msg()
@@ -2079,7 +2080,7 @@ func LgnSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, mmbInfo, false, enc.Code(), enc.Msg()
@@ -2208,7 +2209,7 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2275,7 +2276,7 @@ func PinNoChgPinCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgPinCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2403,7 +2404,7 @@ func PinNoChgSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenIn
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoChgSave --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2498,7 +2499,7 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GoglOtimpChgSocCertCnfm --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2750,7 +2751,7 @@ func PinNoLostRegSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2810,7 +2811,7 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, p
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostRegGoglOtimpCert --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -2970,7 +2971,7 @@ func PinNoLostSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 
 	// -------------3-6-4. [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PinNoLostSave --> deleteAndMakeAppSessionToken()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3544,6 +3545,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 		}
 
 		token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(
+			db,
 			newWebAppTokenInfo.TokenType,
 			newWebAppTokenInfo.TokenCntnDvCd,
 			newWebAppTokenInfo.TokenMmbSocCertCd,

@@ -354,7 +354,7 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken("p", pAppSessTknReqInfo.CntnDvCd, pAppSessTknReqInfo.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
+	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "p", pAppSessTknReqInfo.CntnDvCd, pAppSessTknReqInfo.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
