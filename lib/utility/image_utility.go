@@ -242,13 +242,12 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 	if err != nil {
 		return false, "", err.Error()
 	}
-	defer resp.Body.Close()
+
+	ByteBody, _ := io.ReadAll(resp.Body)
+	resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
 	// 원본 이미지의 회전도 확인
-	_, orientaion, err := imageOrientation(resp.Body)
-	if err != nil {
-		return false, "", err.Error()
-	}
+	_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
 
 	// 이미지 데이터 변환
 	imageData, err := ioutil.ReadAll(resp.Body)
@@ -256,8 +255,10 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 		return false, "", err.Error()
 	}
 
+	readImage := bytes.NewReader(imageData)
+
 	// 이미지 디코딩
-	img, _, err := image.Decode(bytes.NewReader(imageData))
+	img, _, err := image.Decode(readImage)
 	if err != nil {
 		return false, "", err.Error()
 	}
@@ -308,27 +309,25 @@ func encodeImage(w io.Writer, img image.Image, ext string) error {
 }
 
 // 이미지 원본 회전율
-func imageOrientation(w io.Reader) (bool, float64, error) {
+func imageOrientation(w io.Reader) (bool, float64) {
 
 	var rotation float64 = 0
-	x, err := exif.Decode(w)
-	if err != nil {
-		return false, rotation, err
-	}
+	x, _ := exif.Decode(w)
 
-	orientationRaw, err := x.Get("Orientation")
+	if x != nil {
+		orientationRaw, err := x.Get("Orientation")
 
-	if err == nil {
-		orientation := orientationRaw.String()
+		if err == nil {
+			orientation := orientationRaw.String()
 
-		if orientation == "3" {
-			rotation = 180
-		} else if orientation == "6" {
-			rotation = 270
-		} else if orientation == "8" {
-			rotation = 90
+			if orientation == "3" {
+				rotation = 180
+			} else if orientation == "6" {
+				rotation = 270
+			} else if orientation == "8" {
+				rotation = 90
+			}
 		}
 	}
-
-	return true, rotation, err
+	return true, rotation
 }
