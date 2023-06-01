@@ -5,7 +5,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"math/big"
 	"strconv"
 	"strings"
@@ -164,7 +163,6 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		SessionAesKey:   "",
 		CurCntnHr:       sessHr,
 	}
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->newRedisTokenInfo", fmt.Sprint(newRedisTokenInfo))
 	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
