@@ -16,6 +16,7 @@ import (
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
 func MakeToken(
+	db *gorm.DB,
 	pTknType string,
 	pCntnDvCd string,
 	pMmbSocCertCd string,
@@ -41,7 +42,7 @@ func MakeToken(
 	// default:
 	// }
 
-	SessHr := GetSessionTime(bcncommon.TimeFormatMili, 24)
+	SessHr := GetSessionDBTime(db, bcncommon.TimeFormatMili, 24)
 
 	// IP 정보 없을 시 더미 IP 정보 설정
 	if len(pMmbCntnIP) <= 0 {
@@ -67,7 +68,7 @@ func MakeToken(
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pCphoneNo) // 휴대폰번호[8]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(SessHr) // timestamp[9]
+	byteBuff.WriteString(SessHr) //timestamp[9]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -83,6 +84,11 @@ func MakeToken(
 
 // WebAppTokenCheck :
 func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
+
+	// 용어
+	// 요청토큰 : 요청헤더의 토큰
+	// 레디스 토큰(RedisTokenInfo) : 해당 토큰의 관리용 데이터 정보
+
 	var (
 		tokenInfo bmlmafiacommon.WebAppTokenInfo
 	)
@@ -90,7 +96,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 	if len(pTkn) > 0 {
 
 		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
-		redisTokenInfoData := &redisTokenInfo
+		redisTokenInfoData := &redisTokenInfo // redis 에서 조회한 토큰에 대한 RedisTokenInfo 정보
 		rClient := RedisInit()
 		defer rClient.Close()
 
@@ -105,18 +111,18 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 		if len(redisTokenInfo.TokenInfo) <= 0 {
 			PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
-			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+			return tokenInfo, false, bcncommon.E000100012, bcncommon.E000100012Msg
 		} else {
 
-			// 값이 존재하면 복호화
+			// 요청토큰 값이 존재하면 복호화
 			aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
 			if strings.Compare(aesErr, "err") == 0 {
 				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
 				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pTkn)
-				return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+				return tokenInfo, false, bcncommon.E000100013, bcncommon.E000100013Msg
 			}
 
-			// 보안토큰 문자열 구조체 변환
+			// 요청토큰의 보안토큰 문자열을 구조체로 변환
 			tokenInfoTmp, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
 			if !resultFlag {
 				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
@@ -131,22 +137,30 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 				// 토큰 유효기간 체크
 				srvrTime, _ := GetSrvrTime(db)
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->srvrTime : ", srvrTime)
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->srvrTime.UTC() : ", srvrTime.UTC())
+				// 현재시간의 UTC
 				curTimeUTC := srvrTime.UTC().Add(time.Hour * 9)
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curTimeUTC : ", curTimeUTC)
+				// 요청토큰의 토큰발행시간 문자열을 타임 포맷으로 변환
 				tokenTimeStamp, err := time.Parse(bcncommon.TimeFormatMili, tokenInfoTmp.TokenTimeStamp)
 				if err != nil {
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err.Error())
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenInfo.TokenTimeStamp : ", tokenInfoTmp.TokenTimeStamp)
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
-					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+					return tokenInfo, false, bcncommon.E000100014, bcncommon.E000100014Msg
 				}
 
+				// 요청토큰의 토큰발행시간의 UTC
 				tokenTimeStampUTC := tokenTimeStamp.UTC()
+				// 발행된 토큰의 사용기간 - 요청토큰의 토큰발행시간에서 현재시간을 빼서 시간차를 구함.
 				tokenTimeStampUTCGap := tokenTimeStampUTC.Sub(curTimeUTC) * -1
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(tokenTimeStampUTCGap) : ", time.Since(tokenTimeStampUTC))
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Milliseconds() : ", tokenTimeStampUTCGap.Milliseconds())
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap.Hours() : ", tokenTimeStampUTCGap.Hours())
 
+				// 레디스에 저장된 만료시간
 				curCntnHrTime, err := time.Parse(bcncommon.TimeFormatMili, redisTokenInfo.CurCntnHr)
 				if err != nil {
 					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
@@ -163,8 +177,14 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Milliseconds() : ", curCntnHrTimeUTCGap.Milliseconds())
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() : ", curCntnHrTimeUTCGap.Hours())
 
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() : ", curCntnHrTimeUTCGap.Hours())
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->float64(24) : ", float64(24))
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() > 24 : ", curCntnHrTimeUTCGap.Hours() > 24)
+				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
+
 				// 24시간 만료 체크  24, 1440
 				if tokenTimeStampUTCGap > 0 {
+					// 만료시간 지남
 					if strings.Compare(pTkn[:1], "p") == 0 {
 
 						// 24시간 지났으면 토큰 삭제 후 401 오류 발생
@@ -186,7 +206,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 								RsaPublicKey:    redisTokenInfoData.RsaPublicKey,
 								AppRsaPublicKey: redisTokenInfoData.AppRsaPublicKey,
 								SessionAesKey:   redisTokenInfoData.SessionAesKey,
-								CurCntnHr:       GetSessionTime(bcncommon.TimeFormatMili, 24),
+								// 현재시간으로부터 접속가능한(만료) 시간을 저장
+								CurCntnHr: GetSessionDBTime(db, bcncommon.TimeFormatMili, 24),
 							}
 							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) // time.Minute*1
 							if err != nil {
@@ -195,7 +216,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", newRedisTokenInfo)
 
 								// Redis 토큰 유효 기간 재설정 오류 시 토큰 유효 기간 만료 오류 발생
-								return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+								return tokenInfo, false, bcncommon.E000100017, bcncommon.E000100017Msg
 							}
 						}
 
@@ -207,12 +228,12 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				return tokenInfoTmp, true, "", ""
 			} else {
 				// Redis 접속 시간이 없으면 토큰 유효 기간 만료 오류 발생
-				return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+				return tokenInfo, false, bcncommon.E000100016, bcncommon.E000100016Msg
 			}
 		}
 	} else {
 		PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
-		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return tokenInfo, false, bcncommon.E000100015, bcncommon.E000100015Msg
 	}
 
 }
@@ -242,7 +263,7 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 }
 
 // MakeMngToken :pAdmnNo(관리자번호), pAdmnRegId(관리자등록ID), pAdmnCntnIp(관리자접속IP), pAuthGrpCd(권한그룹코드), pTimeStamp(접속시간)
-func MakeMngToken(pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
+func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
 
 	var (
 		tokenSource string = ""
@@ -258,7 +279,7 @@ func MakeMngToken(pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGr
 	byteBuff.WriteString("||")
 	byteBuff.WriteString(pAuthGrpCd) // 권한그룹코드[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetSessionTime(bcncommon.TimeFormatMili, 24)) // timestamp[4]
+	byteBuff.WriteString(GetSessionDBTime(db, bcncommon.TimeFormatMili, 24)) // timestamp[4]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")

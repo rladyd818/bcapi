@@ -118,7 +118,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 			// -------------3-9. [Redis] 앱세션토큰 저장
-			sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+			sessTkn, enc = deleteAndMakeAppSessionToken_v2(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 			if enc != nil {
 				utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
 				return reply, false, enc.Code(), enc.Msg()
@@ -207,7 +207,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	sessTkn, enc = deleteAndMakeAppSessionToken(pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionToken_v2(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		tx.Rollback()
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> deleteAndMakeAppSessionToken()", enc.Error())
@@ -271,4 +271,13 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 	}
 
 	return reply, true, "", ""
+}
+
+// ChangeSessionExpireTime 세션 만료 시간 변경
+func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (bmlmafiamem.ChangeSessionExpireTimeReply, bool, string, string) {
+	//utility.SessionExpireSecondTime, _ = time.ParseDuration(pRequest.ExpireTimeSecond + "s")
+	//return bmlmafiamem.ChangeSessionExpireTimeReply{
+	//	ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
+	//}, true, "", ""
+	return bmlmafiamem.ChangeSessionExpireTimeReply{}, true, "", ""
 }

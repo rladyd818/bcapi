@@ -432,7 +432,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 }
 
 // GetMmbInfo : 회원 정보 조회
-func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string) {
+func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
+	var (
+		mmbInfo bmlmafiamem.MmbInfo
+	)
 
 	// 회원상태코드 : 가입완료
 	dMmbInfo := db.Select(`
@@ -500,17 +503,17 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 	dMmbInfo = dMmbInfo.Where("mi.mmb_no = ?", pMmbNo)
 
 	// 회원 정보 검색
-	if err := dMmbInfo.Find(&pMmbInfo).Error; err != nil {
+	if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
 	}
 
-	if len(pMmbInfo.MmbRegId) == 0 {
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	if len(mmbInfo.MmbRegId) == 0 {
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, mmbInfo
 	}
 
-	return true, "", ""
+	return true, "", "", mmbInfo
 }
 
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
@@ -590,7 +593,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// 회원 정보 조회
-			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
+			resultFlag, errCd, errMsg, mmbInfo = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber)
 			if !resultFlag {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)

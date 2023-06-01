@@ -5,6 +5,7 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	"errors"
 	"fmt"
+	"gorm.io/gorm"
 	"time"
 )
 
@@ -20,6 +21,16 @@ func GetCurTime(pFormatLayout string) string {
 // Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
 func GetSessionTime(pFormatLayout string, pHrCyc int64) string {
 	dt := time.Now()
+	dEndDt := dt.Add(time.Duration(pHrCyc) * time.Hour)
+	//dEndDt := dt.Add(time.Duration(120) * time.Second)
+	retVal := dEndDt.Format(pFormatLayout)
+	return retVal
+}
+
+// GetSessionDBTime : ruturn time layout string
+// Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
+func GetSessionDBTime(db *gorm.DB, pFormatLayout string, pHrCyc int64) string {
+	dt, _ := GetSrvrTime(db)
 	dEndDt := dt.Add(time.Duration(pHrCyc) * time.Hour)
 	//dEndDt := dt.Add(time.Duration(120) * time.Second)
 	retVal := dEndDt.Format(pFormatLayout)
