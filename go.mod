@@ -35,8 +35,10 @@ require (
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin v1.2.0
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/gorm v1.2.0
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/mysql v1.2.0
+	github.com/pkg/errors v0.9.1
 	github.com/pquerna/otp v1.3.0
 	github.com/rs/zerolog v1.29.0
+	github.com/rwcarlsen/goexif v0.0.0-20190401172101-9e8deecbddbd
 	github.com/segmentio/kafka-go v0.4.39
 	github.com/shopspring/decimal v1.3.1
 	github.com/sirupsen/logrus v1.9.0
@@ -153,7 +155,6 @@ require (
 	github.com/pelletier/go-toml/v2 v2.0.6 // indirect
 	github.com/pierrec/lz4/v4 v4.1.15 // indirect
 	github.com/pinpoint-apm/pinpoint-go-agent/plugin/http v1.2.0 // indirect
-	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/power-devops/perfstat v0.0.0-20210106213030-5aafc221ea8c // indirect
 	github.com/prometheus/client_golang v1.11.1 // indirect
