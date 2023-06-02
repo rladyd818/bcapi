@@ -74,11 +74,13 @@ type SysUseConfig struct {
 	HlfMspUsr       []string
 	HlfCntnPeer     []string
 
-	EthUseYn     string
-	EthServer    []string
-	EthOrign     string
-	KlaytnUseYn  string
-	KlaytnServer []string
+	EthUseYn      string
+	EthServer     []string
+	EthOrign      string
+	KlaytnUseYn   string
+	KlaytnServer  []string
+	PolygonUseYn  string
+	PolygonServer []string
 
 	AuthConfig AuthConfig
 
@@ -126,6 +128,7 @@ type Service struct {
 	Hlf                Hlf                `yaml:"hlf"`
 	Eth                Eth                `yaml:"eth"`
 	Klaytn             Klaytn             `yaml:"klaytn"`
+	Polygon            Polygon            `yaml:"polygon"`
 	AuthConfig         AuthConfig         `yaml:"auth_config"`
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
@@ -222,6 +225,10 @@ type Eth struct {
 type Klaytn struct {
 	KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 	KlaytnServer []string `yaml:"klaytn_server"`
+}
+type Polygon struct {
+	PolygonUseYn  string   `yaml:"polygon_use_yn"`
+	PolygonServer []string `yaml:"polygon_server"`
 }
 
 // 인증 구성
