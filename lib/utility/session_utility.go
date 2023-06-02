@@ -42,6 +42,7 @@ func MakeToken(
 	// default:
 	// }
 
+	// 발급하는 토큰의 만료시간을 저장
 	SessHr := GetSessionDBTime(db, bcncommon.TimeFormatMili, 24)
 
 	// IP 정보 없을 시 더미 IP 정보 설정
@@ -86,8 +87,24 @@ func MakeToken(
 func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
 
 	// 용어
-	// 요청토큰 : 요청헤더의 토큰
-	// 레디스 토큰(RedisTokenInfo) : 해당 토큰의 관리용 데이터 정보
+	// 요청토큰 : 요청헤더의 토큰.
+	// 요청토큰 timestamp : 요청토큰 timestamp는 최초 발급 이후 값이 갱신되지 않고 고정됨. 즉, timestamp는 발급당시 시간으로부터의 만료시간이 저장되며, 이 토큰이 삭제되기 전까지(연장되어도) timestamp는 변경되지 않음
+	// 레디스보안토큰 : 레디스에 저장된 해당 토큰의 관리용 데이터 정보
+	// 레디스보안토큰 '현재접속시간' : 요청토큰 만료 후 토큰연장에 사용됨. 레디스보안토큰의 '현재접속시간'이 유효시간 내이면 계속 연장된 시간으로 갱신됨.
+	//		사실상 레디스보안토큰 '현재접속시간'이 요청토큰의 만료시간임.
+
+	/*
+		[ 토큰 연장 시나리오 ]
+		- 한줄요약 : 최초 토큰발급 후 24시간까지는 토큰이 항상 유효하며, 토큰발급 후 24시간 이후부터 레디스보안토큰의 '현재접속시간'으로부터 24시간 이내이면 항상 유효하며, 초과되면 만료로 레디스보안토큰을 삭제 처리함.
+
+		[ 프로세스 ]
+		1. 요청토큰의 'timestamp'(만료시간)을 초과하였는지 확인하여 초과시에만 레디스보안토큰 편집 또는 삭제됨.
+		2. 요청토큰이 만료되었다면,
+			2-1. 레디스보안토큰의 '현재접속시간'이 현재시간과의 차이가 24시간인지 확인.
+				- 즉, 레디스보안토큰의 '현재접속시간' 이후 24시간 이내이면 유효하고, 초과이면 만료임.
+				2-1-1. 레디스보안토큰의 '현재접속시간'이 현재시간과의 차이가 24시간 이내이면 시간연장.
+				2-1-2. 레디스보안토큰의 '현재접속시간'이 현재시간과의 차이가 24시간 초과이면 만료처리. (레디스보안토큰 삭제)
+	*/
 
 	var (
 		tokenInfo bmlmafiacommon.WebAppTokenInfo
@@ -153,7 +170,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 				// 요청토큰의 토큰발행시간의 UTC
 				tokenTimeStampUTC := tokenTimeStamp.UTC()
-				// 발행된 토큰의 사용기간 - 요청토큰의 토큰발행시간에서 현재시간을 빼서 시간차를 구함.
+				// 요청토큰의 사용기간 - 요청토큰의 timestamp에서 현재시간을 빼서 시간차를 구함. 현재시간이 더 크기 때문에 음수값이 나오는 관계로 -1을 곱하여 양수로 전환해줌.
 				tokenTimeStampUTCGap := tokenTimeStampUTC.Sub(curTimeUTC) * -1
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(tokenTimeStampUTCGap) : ", time.Since(tokenTimeStampUTC))
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
@@ -170,7 +187,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				}
 
 				curCntnHrTimeUTC := curCntnHrTime.UTC()
-
+				// 레디스보안토큰의 사용기간 - 보안토큰의 현재접속시간에서 현재시간을 빼서 시간차를 구함. 현재시간이 더 크기 때문에 음수값이 나오는 관계로 -1을 곱하여 양수로 전환해줌.
 				curCntnHrTimeUTCGap := curCntnHrTimeUTC.Sub(curTimeUTC) * -1
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->time.Since(curCntnHrTime) : ", time.Since(curCntnHrTime))
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap : ", curCntnHrTimeUTCGap)
@@ -182,11 +199,13 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->curCntnHrTimeUTCGap.Hours() > 24 : ", curCntnHrTimeUTCGap.Hours() > 24)
 				PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->tokenTimeStampUTCGap : ", tokenTimeStampUTCGap)
 
-				// 24시간 만료 체크  24, 1440
+				// 요청토큰의 timestamp 24시간 만료 체크  24, 1440
+				// 토큰발급 후 24시간 이후에만 분기 안으로 들어감
 				if tokenTimeStampUTCGap > 0 {
 					// 만료시간 지남
 					if strings.Compare(pTkn[:1], "p") == 0 {
 
+						// 레디스보안토큰의 '현재접속시간'이 현재시간과의 차이가 24시간인지 확인
 						// 24시간 지났으면 토큰 삭제 후 401 오류 발생
 						// 1초 : 1000
 						if curCntnHrTimeUTCGap.Hours() > 24 {
@@ -197,6 +216,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
 							}
 
+							// 토큰 만료 에러코드를 반환하고 반환된 것은 호출된 함수에 status 401로 반환하게 됨.
 							return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
 						} else {
 							// 시간 연장
