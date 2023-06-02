@@ -2563,7 +2563,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize60, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl, 60, 60)
+			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl, 60, 0)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3CopyDeleteFile")
@@ -2616,7 +2616,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 
 			ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl, 1920, 300)
+			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl, 1920, 0)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
@@ -2670,7 +2670,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl, 375, 250)
+			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl, 375, 0)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3CopyDeleteFile")

@@ -246,8 +246,8 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 	ByteBody, _ := io.ReadAll(resp.Body)
 	resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
-	// 원본 이미지의 회전도 확인
-	_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
+	//// 원본 이미지의 회전도 확인
+	//_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
 
 	// 이미지 데이터 변환
 	imageData, err := ioutil.ReadAll(resp.Body)
@@ -263,22 +263,22 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 		return false, "", err.Error()
 	}
 
-	// 원본이미지의 회전비에 따라 정상회전
-	switch orientaion {
-	case 180:
-		img = imaging.Rotate180(img)
-	case 270:
-		img = imaging.Rotate270(img)
-	case 90:
-		img = imaging.Rotate90(img)
-	}
-
-	// 이미지 리사이징
-	resizedImg := imaging.Resize(img, width, height, imaging.Lanczos)
+	//// 원본이미지의 회전비에 따라 정상회전
+	//switch orientaion {
+	//case 180:
+	//	img = imaging.Rotate180(img)
+	//case 270:
+	//	img = imaging.Rotate270(img)
+	//case 90:
+	//	img = imaging.Rotate90(img)
+	//}
+	//
+	//// 이미지 리사이징
+	//resizedImg := imaging.Resize(img, width, height, imaging.Lanczos)
 
 	// 리사이즈된 이미지를 버퍼에 인코딩합니다.
 	buf := new(bytes.Buffer)
-	err = encodeImage(buf, resizedImg, filepath.Ext(pOrgUrl))
+	err = encodeImage(buf, img, filepath.Ext(pOrgUrl))
 	if err != nil {
 		return false, "", err.Error()
 	}
@@ -330,4 +330,76 @@ func imageOrientation(w io.Reader) (bool, float64) {
 		}
 	}
 	return true, rotation
+}
+
+// AwsS3ThumbNailFromVideoFile : S3
+func AwsS3ThumbNailFromVideoFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height int) (rslt bool, errCd string, errMsg string) {
+	var bckDmn string
+	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
+	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
+
+	S3Client := AwsS3Client()
+
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(pBckNm),
+		Key:    aws.String(pOrgUrl),
+	}
+
+	resp, err := S3Client.GetObject(context.TODO(), input)
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	ByteBody, _ := io.ReadAll(resp.Body)
+	resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+
+	// 원본 이미지의 회전도 확인
+	_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
+
+	// 이미지 데이터 변환
+	imageData, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	readImage := bytes.NewReader(imageData)
+
+	// 이미지 디코딩
+	img, _, err := image.Decode(readImage)
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	// 원본이미지의 회전비에 따라 정상회전
+	switch orientaion {
+	case 180:
+		img = imaging.Rotate180(img)
+	case 270:
+		img = imaging.Rotate270(img)
+	case 90:
+		img = imaging.Rotate90(img)
+	}
+
+	// 이미지 리사이징
+	resizedImg := imaging.Resize(img, width, height, imaging.Lanczos)
+
+	// 리사이즈된 이미지를 버퍼에 인코딩합니다.
+	buf := new(bytes.Buffer)
+	err = encodeImage(buf, resizedImg, filepath.Ext(pOrgUrl))
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	putInput := &s3.PutObjectInput{
+		Bucket: aws.String(pBckNm),
+		Body:   bytes.NewReader(buf.Bytes()),
+		Key:    aws.String(pTgtUrl),
+	}
+
+	_, err = S3Client.PutObject(context.TODO(), putInput)
+	if err != nil {
+		return false, "", err.Error()
+	}
+
+	return true, "", ""
 }
