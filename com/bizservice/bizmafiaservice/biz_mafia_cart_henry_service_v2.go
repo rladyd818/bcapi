@@ -2037,7 +2037,7 @@ func CartPostSrch_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
 			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
 			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
-		Order(`a.regdt desc, post_file.reg_seq desc`)
+		Order(`a.regdt desc, post_file.reg_seq asc`)
 	err = crdValid.Scan(&postsNFiles).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles) pRequest.Srchw", pRequest.Srchw)
@@ -2954,7 +2954,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		// 게시물의 첨부파일
 		Joins(`left join post_file
 					on post_file.cart_post_reg_id = a.cart_post_reg_id`).
-		Order(`a.Regdt desc, post_file.reg_seq desc`)
+		Order(`a.Regdt desc, post_file.reg_seq asc`)
 
 	err = crdValid.Scan(&postNFiles).Error
 	if err != nil {
@@ -7275,7 +7275,7 @@ func BrdPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		// 첨부파일
 		Joins(`left join post_file
 					on post_file.cart_post_reg_id = a.cart_post_reg_id`).
-		Order(`a.regdt desc, post_file.reg_seq desc`)
+		Order(`a.regdt desc, post_file.reg_seq asc`)
 
 	err = crdValid.Scan(&postNFiles).Error
 	if err != nil {
@@ -7552,7 +7552,7 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		// 첨부파일
 		Joins(`left join post_file
 					on post_file.cart_post_reg_id = a.cart_post_reg_id`).
-		Order(`a.regdt desc, post_file.reg_seq desc`)
+		Order(`a.regdt desc, post_file.reg_seq asc`)
 	// 가입회원이면 권한 정보를 포함
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
 		selectQ = `a.cart_post_reg_id                                                   			CartPostRegId
