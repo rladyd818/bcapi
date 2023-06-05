@@ -7454,6 +7454,7 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		err            error
 		enc            *utility.ErrNCode
 		crdValid, subQ *gorm.DB
+		selectQ        string
 		rlseYn         = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
 		escStr         = bcnmafiacart.EscStr
 	)
@@ -7476,7 +7477,7 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrListInq --> cartNEnty_v2", cartNEnty_v2)
 
 	// 공지사항 목록 조회
-	subQ = db.
+	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc`)).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
@@ -7486,19 +7487,6 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
-		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
-		Joins(`left join (select * from post_vot) pv
-					on pv.cart_post_reg_id = cp.cart_post_reg_id`).
-		// 회원의 게시물 투표 : 투표함
-		Joins(`left join (select * from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ? and mmb_vot_st_cd = ?) mpv
-					on mpv.cart_reg_id = c.cart_reg_id
-					and mpv.post_vot_reg_id = pv.post_vot_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
-		// 회원 투표 상태
-		Joins(`left join com_cd_info ccimvsc
-          			on mpv.mmb_vot_st_cd = ccimvsc.com_cd`).
-		// 투표 상태
-		Joins(`left join com_cd_info ccivsc
-          			on pv.vot_st_cd = ccivsc.com_cd`).
 		// 게시물의 게시자
 		Joins(`inner join (select * from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`)
@@ -7514,62 +7502,42 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
-			Select(`cp.cart_post_reg_id 	CartPostRegId
-					, cb.brd_no 				BrdNo
-					, cb.brd_typ_cd 			BrdTypCd
-					, cp.bltn_no 				BltnNo
-					, mmb_info.mmb_no 			PostMmbNo
-					, cp.title 					PostTitle
-					, cp.ctt 					PostCtt
-					, cp.file_apnd_yn 			FileApndYn
-					, cp.coment_tot_cnt 		ComentCnt
-					, cp.regdt					Regdt
-					, cp.vot_yn					VotYn
-					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
-					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
-					, cbai.cart_mmb_grd_reg_id 	CartMmbGrdRegId
-					, cmg.cart_mmb_grd_no 		CartMmbGrdNo
-					, cmg.cart_mmb_grd_nm 		CartMmbGrdNm
-					, cbai.reg					RegYn
-					, cbai.inq		 			InqYn
-					, cbai.chg		 			ChgYn
-					, cbai.del	 				DelYn
-					, cbai.mvg	 				MvgYn
-					, cbai.admn_auth_yn	 		AdmnAuthYn
-					`,
-				// 회원투표상태코드 : 투표전
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
-				// 투표상태 : 종료
-				bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
-			)
+			Select(`c.cart_reg_id
+					   , cp.cart_post_reg_id
+					   , cb.brd_no
+					   , cb.brd_typ_cd
+					   , cp.bltn_no
+					   , mmb_info.mmb_no
+					   , cp.title
+					   , cp.ctt
+					   , cp.file_apnd_yn
+					   , cp.coment_tot_cnt
+					   , cp.regdt
+					   , cp.vot_yn
+					   , cbai.cart_mmb_grd_reg_id CartMmbGrdRegId
+					   , cmg.cart_mmb_grd_no      CartMmbGrdNo
+					   , cmg.cart_mmb_grd_nm      CartMmbGrdNm
+					   , cbai.reg                 RegYn
+					   , cbai.inq                 InqYn
+					   , cbai.chg                 ChgYn
+					   , cbai.del                 DelYn
+					   , cbai.mvg                 MvgYn
+					   , cbai.admn_auth_yn        AdmnAuthYn`)
 	} else {
 		// 회원이 아닌 경우 권한 정보가 없음
 		subQ = subQ.
-			Select(`cp.cart_post_reg_id 	CartPostRegId
-					, cb.brd_no 			BrdNo
-					, cb.brd_typ_cd 		BrdTypCd
-					, cp.bltn_no 			BltnNo
-					, mmb_info.mmb_no 		PostMmbNo
-					, cp.title 				PostTitle
-					, cp.ctt 				PostCtt
-					, cp.file_apnd_yn 		FileApndYn
-					, cp.coment_tot_cnt 	ComentCnt
-					, cp.regdt				Regdt
-					, cp.vot_yn				VotYn
-					, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
-					, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
-					, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
-					`,
-				// 회원투표상태코드 : 투표전
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
-				// 투표상태 : 종료
-				bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
-			)
+			Select(`c.cart_reg_id
+					   , cp.cart_post_reg_id
+					   , cb.brd_no
+					   , cb.brd_typ_cd
+					   , cp.bltn_no
+					   , mmb_info.mmb_no
+					   , cp.title
+					   , cp.ctt
+					   , cp.file_apnd_yn
+					   , cp.coment_tot_cnt
+					   , cp.regdt
+					   , cp.vot_yn`)
 	}
 	subQ = subQ.Where(`cp.title like ? escape ? or cp.ctt like ? escape ? or mmb_info.nick like ? escape ?`,
 		utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
@@ -7578,66 +7546,84 @@ func CartNotiMttrListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 
 	crdValid = db.
 		Table(`(?) a`, subQ).
+		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
+		Joins(`left join (select * from post_vot) pv
+					on pv.cart_post_reg_id = a.cart_post_reg_id`).
+		// 회원의 게시물 투표 : 투표함
+		Joins(`left join (select * from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ? and mmb_vot_st_cd = ?) mpv
+					on mpv.cart_reg_id = a.cart_reg_id
+					and mpv.post_vot_reg_id = pv.post_vot_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
+		// 회원 투표 상태
+		Joins(`left join com_cd_info ccimvsc
+          			on mpv.mmb_vot_st_cd = ccimvsc.com_cd`).
+		// 투표 상태
+		Joins(`left join com_cd_info ccivsc
+          			on pv.vot_st_cd = ccivsc.com_cd`).
 		// 첨부파일
 		Joins(`left join post_file
-					on post_file.cart_post_reg_id = a.CartPostRegId`).
-		Order(`a.Regdt desc, post_file.reg_seq desc`)
+					on post_file.cart_post_reg_id = a.cart_post_reg_id`).
+		Order(`a.regdt desc, post_file.reg_seq desc`)
 	// 가입회원이면 권한 정보를 포함
 	if getJoinedYNCart(cartNEnty_v2.CartNtryStCd) {
-		crdValid = crdValid.Select(`a.CartPostRegId                                                     CartPostRegId
-							, a.BrdNo                                                                          BrdNo
-							, a.BrdTypCd                                                                       BrdTypCd
-							, a.BltnNo                                                                         BltnNo
-							, a.PostMmbNo                                                                      PostMmbNo
-							, a.PostTitle                                                                      PostTitle
-							, a.PostCtt                                                                        PostCtt
-							, a.FileApndYn                                                                     FileApndYn
-							, a.ComentCnt                                                                      ComentCnt
-							, a.Regdt                                                                          Regdt
-							, a.VotYn                                                                          VotYn
-							, a.MmbVotStCd					                                                   MmbVotStCd
-							, a.MmbVotStNm					                                                   MmbVotStNm
-							, a.VotStCd						                                                   VotStCd
-							, a.VotStNm						                                                   VotStNm
-							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
-							, post_file.file_logic_path                                                        FileUrl
-							, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
-							, row_number() over (partition by a.CartPostRegId order by a.Regdt)                FileSeq
-							, a.CartMmbGrdRegId
-							, a.CartMmbGrdNo
-							, a.CartMmbGrdNm
-							, a.RegYn
-							, a.InqYn
-							, a.ChgYn
-							, a.DelYn
-							, a.MvgYn
-							, a.AdmnAuthYn
-							`)
+		selectQ = `a.cart_post_reg_id                                                   			CartPostRegId
+				 , a.brd_no                                                                         BrdNo
+				 , a.brd_typ_cd                                                                     BrdTypCd
+				 , a.bltn_no                                                                        BltnNo
+				 , a.mmb_no                                                                         PostMmbNo
+				 , a.title                                                                          PostTitle
+				 , a.ctt                                                                            PostCtt
+				 , a.file_apnd_yn                                                                   FileApndYn
+				 , a.coment_tot_cnt                                                                 ComentCnt
+				 , a.regdt                                                                          Regdt
+				 , a.vot_yn                                                                         VotYn
+				 , if(a.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))                  				MmbVotStCd
+				 , if(a.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))                         		MmbVotStNm
+				 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)		VotStCd
+				 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)	VotStNm
+				 , post_file.apnd_file_dv_cd                                                        ApndFileDvCd
+				 , post_file.file_logic_path                                                        FileUrl
+				 , count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
+				 , row_number() over (partition by a.cart_post_reg_id order by a.regdt)             FileSeq
+				 , a.CartMmbGrdRegId
+				 , a.CartMmbGrdNo
+				 , a.CartMmbGrdNm
+				 , a.RegYn
+				 , a.InqYn
+				 , a.ChgYn
+				 , a.DelYn
+				 , a.MvgYn
+				 , a.AdmnAuthYn`
 	} else {
 		// 회원이 아닌 경우 권한 정보가 없음
-		crdValid = crdValid.Select(`a.CartPostRegId                                                     CartPostRegId
-							, a.BrdNo                                                                          BrdNo
-							, a.BrdTypCd                                                                       BrdTypCd
-							, a.BltnNo                                                                         BltnNo
-							, a.PostMmbNo                                                                      PostMmbNo
-							, a.PostTitle                                                                      PostTitle
-							, a.PostCtt                                                                        PostCtt
-							, a.FileApndYn                                                                     FileApndYn
-							, a.ComentCnt                                                                      ComentCnt
-							, a.Regdt                                                                          Regdt
-							, a.VotYn                                                                          VotYn
-							, a.MmbVotStCd					                                                   MmbVotStCd
-							, a.MmbVotStNm					                                                   MmbVotStNm
-							, a.VotStCd						                                                   VotStCd
-							, a.VotStNm						                                                   VotStNm
-							, post_file.apnd_file_dv_cd                                                        ApndFileDvCd
-							, post_file.file_logic_path                                                        FileUrl
-							, count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
-							, row_number() over (partition by a.CartPostRegId order by a.Regdt)                FileSeq
-							`)
+		selectQ = `a.cart_post_reg_id                                                    			CartPostRegId
+				 , a.brd_no                                                                         BrdNo
+				 , a.brd_typ_cd                                                                     BrdTypCd
+				 , a.bltn_no                                                                        BltnNo
+				 , a.mmb_no                                                                         PostMmbNo
+				 , a.title                                                                          PostTitle
+				 , a.ctt                                                                            PostCtt
+				 , a.file_apnd_yn                                                                   FileApndYn
+				 , a.coment_tot_cnt                                                                 ComentCnt
+				 , a.regdt                                                                          Regdt
+				 , a.vot_yn                                                                         VotYn
+				 , if(a.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))                  				MmbVotStCd
+				 , if(a.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))                         		MmbVotStNm
+				 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)		VotStCd
+				 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)	VotStNm
+				 , post_file.apnd_file_dv_cd                                                        ApndFileDvCd
+				 , post_file.file_logic_path                                                        FileUrl
+				 , count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
+				 , row_number() over (partition by a.cart_post_reg_id order by a.regdt)             FileSeq`
 	}
+	crdValid = crdValid.Select(selectQ,
+		// 회원투표상태코드 : 투표전
+		bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
+		bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
+		// 투표상태 : 종료
+		bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEnded,
+		bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEndedNm)
 
-	err = crdValid.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `Regdt desc`)).Scan(&postsNFiles).Error
+	err = crdValid.Scan(&postsNFiles).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartNotiMttrInfoInq --> Scan(&postsNFiles)", bcnmafiacommon.E001201094, bcnmafiacommon.E001201094Caus, bcnmafiacommon.E001201094Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
