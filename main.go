@@ -502,6 +502,14 @@ func main() {
 			b.Use("klaytn", klaytnclient)
 		}
 
+		// polygon
+		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
+			client, _ := web3.Dial(useConfig.PolygonServer[0])
+
+			b.Use("polygon_url", useConfig.PolygonServer[0])
+			b.Use("polygon", client)
+		}
+
 		printSystemInfo()
 
 		if mafiabatch.SetWorks(b) != nil {

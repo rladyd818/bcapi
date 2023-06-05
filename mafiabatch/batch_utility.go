@@ -23,10 +23,11 @@ import (
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
-	"github.com/ethereum/go-ethereum/core/types"
+	ethtypes "github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 
-	klaytncommon "github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/core/types"
 	"github.com/gochain/web3"
 )
 
@@ -58,6 +59,12 @@ type trsnInfo struct {
 	trmsStCd   string
 }
 
+type trsnProcResult struct {
+	tx    *web3.Transaction
+	bcErr error
+	dbErr error
+}
+
 var blkchnCoinCd = map[string]string{
 	blkchnDvCdKlaytn:  coinTknCdKlaytn,
 	blkchnDvCdEth:     coinTknCdEth,
@@ -80,8 +87,20 @@ var coinTknDecimals = map[string]int32{
 	coinTknCdPolygon: 18,
 }
 
+// zero address
+var zeroAddr = blkchnAddr{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+// Transfer(address,address,uint256) - erc20, erc721
+var eventLogIdTransfer = common.HexToHash("ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef")
+
+// TransferSingle(address,address,address,uint256,uint256) - erc1155
+var eventLogIdTransferSingle = common.HexToHash("0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62")
+
+// TransferBatch(address,address,address,uint256[],uint256[]) - erc1155
+var eventLogIdTransferBatch = common.HexToHash("0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb")
+
 // String function returns an EIP55-compliant hex string representation of the address without '0x'.
-func (a blkchnAddr) String() string {
+func (a *blkchnAddr) String() string {
 	unchecked := hex.EncodeToString(a[:])
 	sha := sha3.NewLegacyKeccak256()
 	sha.Write([]byte(unchecked))
@@ -103,19 +122,15 @@ func (a blkchnAddr) String() string {
 	return string(result)
 }
 
-// String0x function returns an EIP55-compliant hex string representation of the address with '0x'.
-func (a blkchnAddr) String0x() string {
-	return "0x" + a.String()
-}
-
 // SetBytes sets the address to the value of b.
 // If b is larger than len(a) it will panic.
-func (a *blkchnAddr) SetBytes(b []byte) {
+func (a *blkchnAddr) SetBytes(b []byte) *blkchnAddr {
 	if len(b) > len(a) {
 		b = b[len(b)-blkchnAddrLen:]
 	}
 
 	copy(a[blkchnAddrLen-len(b):], b)
+	return a
 }
 
 func getSmctrtCoinTknCd(smctrtCd string) (coinTknCd string) {
@@ -138,6 +153,9 @@ func getBachRedisKeyPrefix(blkchnDvCd string) string {
 
 	case blkchnDvCdEth:
 		return ethBachRedisKeyPrefix
+
+	case blkchnDvCdPolygon:
+		return "temp_P0x"
 
 	default:
 		return ""
@@ -180,7 +198,7 @@ func bachTokenBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account, s
 	case blkchnDvCdEth:
 		abiMap := klaytnsdkservice.GetAbiMap()
 		// temp: need to replace "smctrtCdMafiKIP7" with "smctrtCdReapERC20" when reap smctrt abi is uploaded
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "balanceOf", klaytncommon.HexToAddress(account))
+		input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "balanceOf", common.HexToAddress(account))
 		if strings.Compare(errMsg, "") != 0 {
 			return nil, decimal.Zero, errors.New(errMsg)
 		}
@@ -208,9 +226,9 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 		smctrtTp = smctrtNo
 	}
 
-	owner := klaytncommon.HexToAddress(ownerAddr)
-	operator := klaytncommon.HexToAddress(operatorAddr)
-	smctrt := klaytncommon.HexToAddress(smctrtAddr)
+	owner := common.HexToAddress(ownerAddr)
+	operator := common.HexToAddress(operatorAddr)
+	smctrt := common.HexToAddress(smctrtAddr)
 
 	abiMap := klaytnsdkservice.GetAbiMap()
 	input, errMsg := klaytnsdkutility.GetInputData(abiMap[smctrtTp], "isApprovedForAll", owner, operator)
@@ -270,8 +288,8 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
 
 		msg := map[string]interface{}{
-			"From":  klaytncommon.HexToAddress(fromAddr),
-			"To":    klaytncommon.HexToAddress(toAddr),
+			"From":  common.HexToAddress(fromAddr),
+			"To":    common.HexToAddress(toAddr),
 			"Value": hexutil.EncodeBig(value),
 			"Data":  "",
 		}
@@ -387,14 +405,14 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
 
 		// set address - 12bytes 0x00 + 20bytes address
-		spenderWlt := klaytncommon.HexToAddress("0x" + mmbWltAddr) // switching 'mmb' and 'spender' addresses to avoid insufficient balance
+		spenderWlt := common.HexToAddress("0x" + mmbWltAddr) // switching 'mmb' and 'spender' addresses to avoid insufficient balance
 		for i := 0; i < 20; i++ {
 			input[16+i] = spenderWlt[i]
 		}
 
 		msg := map[string]interface{}{
-			"From":  klaytncommon.HexToAddress(bizWltAddr), // switching 'from' and 'spender' addresses to avoid insufficient balance
-			"To":    klaytncommon.HexToAddress(smctrtAddr),
+			"From":  common.HexToAddress(bizWltAddr), // switching 'from' and 'spender' addresses to avoid insufficient balance
+			"To":    common.HexToAddress(smctrtAddr),
 			"Value": hexutil.EncodeUint64(0),
 			"Data":  hexutil.Encode(input),
 		}
@@ -498,9 +516,9 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 		abiMap := klaytnsdkservice.GetAbiMap()
 		if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "wltInfo.SmctrtCd" when reap smctrt abi is uploaded
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", klaytncommon.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "setApprovalForAll", klaytncommon.HexToAddress(bizWltAddr), true)
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "setApprovalForAll", common.HexToAddress(bizWltAddr), true)
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
@@ -572,9 +590,9 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 		abiMap := klaytnsdkservice.GetAbiMap()
 		if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
 			// temp: need to replace "smctrtCdMafiKIP7" with "bizWlt.SmctrtCd" when reap smctrt abi is uploaded
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "transferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), coinTknQnt)
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "transferFrom", common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), coinTknQnt)
 		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "safeTransferFrom", klaytncommon.HexToAddress(mmbWltAddr), klaytncommon.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "safeTransferFrom", common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
 		}
 		if strings.Compare(errMsg, "") != 0 {
 			return "", strdt, errors.New(errMsg)
@@ -602,7 +620,7 @@ func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId 
 		return klaytnTrackTrsnStatus(ctx, w.MustGet("klaytn").(web3.Client), trsnId, need2Parse, account)
 
 	case blkchnDvCdEth:
-		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(types.Signer), trsnId, need2Parse, account)
+		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(ethtypes.Signer), trsnId, need2Parse, account)
 
 	default:
 		return statusError, nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -770,6 +788,61 @@ func parseSmctrtInput(smctrtCd string, input []byte, from *blkchnAddr) (parsed i
 	}
 
 	return
+}
+
+func parsePlfrmSmctrtLog(logs []*types.Log) (err error, trsnKindCd string, from *blkchnAddr, to *blkchnAddr, id *big.Int, amount *big.Int) {
+	for _, log := range logs {
+		if log.Topics == nil || len(log.Topics) < 3 {
+			continue
+		}
+
+		switch log.Topics[0] {
+		case eventLogIdTransfer:
+			if len(log.Topics) == 4 { // erc721
+				from = new(blkchnAddr).SetBytes(log.Topics[1].Bytes())
+				to = new(blkchnAddr).SetBytes(log.Topics[2].Bytes())
+				id = new(big.Int).SetBytes(log.Topics[3].Bytes())
+				amount = big.NewInt(1)
+
+				return nil, trsnKindCdNft, from, to, id, amount
+			} else if len(log.Topics) == 3 { // erc20
+				if len(log.Data) < 32 {
+					return errors.New("log data is too short to parse (erc20) amount"), "", nil, nil, nil, nil
+				}
+
+				from = new(blkchnAddr).SetBytes(log.Topics[1].Bytes())
+				to = new(blkchnAddr).SetBytes(log.Topics[2].Bytes())
+				amount = new(big.Int).SetBytes(log.Data[0:32])
+
+				return nil, trsnKindCdERC20, from, to, nil, amount
+			} else {
+				return errors.New("found 'Transfer' event but wrong topic num"), "", nil, nil, nil, nil
+			}
+
+		case eventLogIdTransferSingle:
+			if len(log.Data) < 64 {
+				return errors.New("log data is too short to parse (erc1155) id and value"), "", nil, nil, nil, nil
+			}
+
+			from = new(blkchnAddr).SetBytes(log.Topics[2].Bytes())
+			to = new(blkchnAddr).SetBytes(log.Topics[3].Bytes())
+			id = new(big.Int).SetBytes(log.Data[0:32])
+			amount = new(big.Int).SetBytes(log.Data[32:64])
+
+			if *from == zeroAddr {
+				return nil, trsnKindCdMint, from, to, id, amount
+			} else if *to == zeroAddr {
+				return nil, trsnKindCdBurn, from, to, id, amount
+			} else {
+				return nil, trsnKindCdNft, from, to, id, amount
+			}
+
+		case eventLogIdTransferBatch: // not supported
+			utility.PrintLog(nil, bcncommon.SystemLogError, "parsePlfrmSmctrtLog", "'TransferBatch' event is not supported")
+		}
+	}
+
+	return nil, trsnKindCdOther, nil, nil, nil, nil
 }
 
 func renameRedisKey(key, newKey string) error {

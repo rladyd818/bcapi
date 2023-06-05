@@ -109,6 +109,10 @@ real_service:
     klaytn_server:
       - "http://3.35.71.210:8551"
       - "http://3.35.69.25:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://polygon-rpc.com"
   auth_config:
     svc_url: "https://appapi.mafinft.com"
     prvds:
@@ -258,6 +262,10 @@ dev_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://rpc-mumbai.maticvigil.com"
   auth_config:
     svc_url: "https://devappapi.mafinft.com"
     prvds:
@@ -410,6 +418,10 @@ local_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://rpc-mumbai.maticvigil.com"
   auth_config:
     svc_url: "http://localhost:8081"
     prvds:
