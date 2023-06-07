@@ -340,7 +340,8 @@ type CartInfoForCartInfoInq struct {
 	CartLvlNm       string `json:"cartl_level_name"`          // 카르텔레벨명
 	CurMmbCnt       string `json:"current_member_count"`      // 현재회원수
 	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` // 카르텔관심분야코드
-	CartImgUrl      string `json:"cartl_img_url"`             // 카르텔이미지URL
+	CartWebImgUrl   string `json:"cartl_web_img_url"`         // 카르텔웹이미지URL
+	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
 	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
 	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
 }
@@ -2058,7 +2059,7 @@ type CartSettpInfoRepV2 struct {
 	CartNotiMttrRegYn      string `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      // 카르텔공지사항등록여부
 	BrdCreYn               string `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              // 카르텔게시판생성여부
 	MmbGrdMgntYn           string `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` // 키르텔회원등급관리여부
-	CartMmbGrdInfoInqReply        // 카르텔회원등급변경정보
+	CartMmbGrdInfoInqReply                                                                                    // 카르텔회원등급변경정보
 }
 
 // CartSettpInfoReplyV2 : 카르텔설정정보회신V2
@@ -2144,7 +2145,7 @@ type CartNotcInqInfoRepV2 struct {
 	CartNm                 string `json:"cartl_name" gorm:"column:cart_nm"`             // 카르텔명
 	NotiNotcYn             string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    // 공지알림여부
 	ComentNotcYn           string `json:"comment_note_fg" gorm:"column:coment_notc_yn"` // 댓글알림여부
-	CartMmbGrdInfoInqReply        // 카르텔회원등급변경정보
+	CartMmbGrdInfoInqReply                                                              // 카르텔회원등급변경정보
 }
 
 // CartMmbGrdListReq : 카르텔회원등급목록요청
