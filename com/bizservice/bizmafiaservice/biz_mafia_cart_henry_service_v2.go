@@ -2749,8 +2749,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 						, ccilvl.com_cd_nm 		CartLvlNm
 						, c.cur_mmb_cnt 		CurMmbCnt
 						, c.cncrn_sphr_cd 		CartCncrnSphrCd
-						, ciw.img_logic_path 	CartWebImgUrl
-						, cim.img_logic_path 	CartMbleImgUrl
+						, ci.img_logic_path 	CartImgUrl
 						, cip.img_logic_path 	CartProfImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
 						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
@@ -2758,11 +2757,9 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId, pMmbInfo.MmbRegId).
-		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) ciw
-					on ciw.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
-			string(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
-		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) cim
-					on cim.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
+		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) ci
+					on ci.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) cip
 					on cip.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId,
 			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
