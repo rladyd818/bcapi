@@ -136,6 +136,7 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
 			{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
 			{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
+			{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
 		}
 
 	//case bcncommon.SystemRunModeMafiaBatchKlaytn:

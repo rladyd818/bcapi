@@ -30,12 +30,12 @@ type KafkaClient struct {
 func KafkaInit() *KafkaClient {
 	controllerAddress, nodeCnt, err := getClusterInfo()
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "KafkaInit() -> getControllerConn()", "Unable to connect to kafka - err:", err)
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "KafkaInit() -> getClusterInfo()", "Unable to connect to kafka, err: ", err)
 		return nil
 	}
 
 	if nodeCnt < kfkbcnchat.ReplicationFactor {
-		utility.PrintLog(nil, bcncommon.SystemLogWarn, "KafkaInit()", "only [", nodeCnt, "] kafka brokers are available")
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "KafkaInit()", "only [", nodeCnt, "] kafka brokers are available")
 	}
 
 	controllerConn, _ := kafka.Dial("tcp", controllerAddress)

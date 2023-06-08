@@ -143,6 +143,11 @@ type ProfInfoSaveReqV3 struct {
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                            //관심분야목록
 }
 
+// ProfImgDBinfo : ProfInfoSaveReqV3 - 프로필이미지DB정보
+type ProfImgDBinfo struct {
+	MmbProfImgUrl string // 카르텔프로필이미지URL
+}
+
 // 프로필마피아카드설정 요청
 type ProfMafCrdSettp struct {
 	MmbNo    string `json:"member_number" binding:"required"`    //회원번호

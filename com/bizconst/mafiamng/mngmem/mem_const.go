@@ -41,9 +41,9 @@ const (
 	CdGrpMmbSt          = "MB005" // 회원상태코드
 	CdGrpStkSt          = "NF004" // NFT카드스테이킹상태코드
 	CdGrpStkHisPrSchDiv = "NF010" // 스테이킹이력기간검색구분코드
-	CdGrpInoutDv        = "CM006" //내외부구분코드
-	CdGrpTrDv           = "WL002" //전송구분코드
-	CdGrpTrSt           = "WL003" //전송상태코드
+	CdGrpInoutDv        = "CM006" // 내외부구분코드
+	CdGrpTrDv           = "WL002" // 전송구분코드
+	CdGrpTrSt           = "WL003" // 전송상태코드
 
 	// 스테이킹이력기간검색구분코드
 	StkTrmStrdt = "NF01000001"
@@ -60,15 +60,15 @@ const (
 	CntnDvMblWeb = "CM00500003"
 
 	// 회원상태코드
-	Nothing               = ""           //Nothing 비회원
-	Socialcertfccompl     = "MB00500001" //socialcertfccompl	소셜인증완료
-	Smscompl              = "MB00500002" //otpcertfccompl	휴대폰인증완료
-	Concernsphereregcompl = "MB00500003" //concernsphereregcompl	관심분야등록완료
-	Pinnumbersettupcompl  = "MB00500004" //nicknameregcompl	닉네임등록완료
-	Nicknameregcompl      = "MB00500005" //pinnumbersettupcompl	핀번호설정완료(회원등록완료)
-	Memberstatestop       = "MB00500006" //memberstatestop	회원상태정지
-	Memberstatewithddt    = "MB00500007" //memberstatewithddt	회원상태탈퇴
-	Memberstateinatvt     = "MB00500008" //memberstateinatvt	회원상태휴면
+	Nothing               = ""           // Nothing 비회원
+	Socialcertfccompl     = "MB00500001" // socialcertfccompl	소셜인증완료
+	Smscompl              = "MB00500002" // otpcertfccompl	휴대폰인증완료
+	Concernsphereregcompl = "MB00500003" // concernsphereregcompl	관심분야등록완료
+	Pinnumbersettupcompl  = "MB00500004" // nicknameregcompl	닉네임등록완료
+	Nicknameregcompl      = "MB00500005" // pinnumbersettupcompl	핀번호설정완료(회원등록완료)
+	Memberstatestop       = "MB00500006" // memberstatestop	회원상태정지
+	Memberstatewithddt    = "MB00500007" // memberstatewithddt	회원상태탈퇴
+	Memberstateinatvt     = "MB00500008" // memberstateinatvt	회원상태휴면
 
 	// v2 회원가입절차 중 확인하는 회원상태코드
 	Step1Compl   = Socialcertfccompl
@@ -167,17 +167,18 @@ const (
 	FileUploadEvntImg         = "CM00700010" // 이벤트이미지
 	FileUploadCartNftKindImg  = "CM00700011" // 카르텔NFT종류이미지
 	FileUploadCartNftCtgrImg  = "CM00700012" // 카르텔NFT카테고리이미지
-	FileUploadCartChatRoomImg = "CM00700013" // 카르텔채팅방이미지
+	FileUploadCartNftImg      = "CM00700013" // 카르텔NFT이미지
 	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
 	FileUploadUpldFile        = "CM00700015" // 임시업로드파일드
+	FileUploadCartChatRoomImg = "CM00700016" // 카르텔채팅방이미지
 
 	// 기간검색구분코드
-	SrchDvPeriodRegdt = "CM00900001" //등록일
-	SrchDvPeriodModdt = "CM00900002" //수정일
+	SrchDvPeriodRegdt = "CM00900001" // 등록일
+	SrchDvPeriodModdt = "CM00900002" // 수정일
 
 	// 지갑거래검색구분코드
-	SrchDvWltTrscWdrwMmb = "WL00400001" //출금자명
-	SrchDvWltTrscRcvMmb  = "WL00400002" //입금자명
+	SrchDvWltTrscWdrwMmb = "WL00400001" // 출금자명
+	SrchDvWltTrscRcvMmb  = "WL00400002" // 입금자명
 
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
@@ -192,6 +193,6 @@ const (
 	// sms api
 	SmsSendCPhoCountry = "+82"
 	SmsSendCPoNo       = "+8216610447"
-	//SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
+	// SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
 	SmsSendMsg = "초기화된 비밀번호는 "
 )

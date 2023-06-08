@@ -55,6 +55,7 @@ type MmbInfo struct {
 	StMsg            string         `json:"state_message" gorm:"column:st_msg"`                       //상태메시지
 	KornNm           string         `json:"korean_name" gorm:"column:korn_nm"`                        //한글성명
 	EngNm            string         `json:"eng_name" gorm:"column:eng_nm"`                            //영문성명
+	DomfgrDvCd       string         `json:"domtfrgr_div_code" gorm:"column:domfgr_dv_cd"`             //내외국인구분코드
 	Birthdt          string         `json:"birthday" gorm:"column:birthdt"`                           //생년월일
 	GndrCd           string         `json:"gendr_code" gorm:"column:gndr_cd"`                         //성별코드
 	Eml              string         `json:"email" gorm:"column:eml"`                                  //이메일
@@ -75,6 +76,8 @@ type MmbInfo struct {
 	GoglOtimpRegYn   string         `json:"gogle_otp_reg_fg" gorm:"column:gogl_otimp_reg_yn"`         //구글OTP등록여부
 	GoglOtimpKy      string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`                //구글OTP키
 	ChgGoglOtimpKy   string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`        //변경구글OTP키
+	CphoneSefCertYn  string         `json:"mphone_self_certfc_fg" gorm:"column:cphone_sef_cert_yn"`   //휴대폰본인인증여부
+	CphoneSefCertdt  time.Time      `json:"mphone_self_certfdate" gorm:"column:cphone_sef_certdt"`    //휴대폰본인인증일
 	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
 	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
 }
@@ -301,4 +304,21 @@ type MmbGrdInfo struct {
 // TableName : mmb_grd_info
 func (MmbGrdInfo) TableName() string {
 	return "mmb_grd_info"
+}
+
+// MmbRpsNftImg : 회원대표NFT이미지
+type MmbRpsNftImg struct {
+	MmbRegId  string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	NftDvCd   string         `json:"nft_div_code" gorm:"column:nft_dv_cd"`                //NFT구분코드
+	NftNo     string         `json:"nft_number" gorm:"column:nft_no"`                     //NFT번호
+	NftImgUrl string         `json:"nft_img_url" gorm:"column:nft_img_url"`               //NFT이미지URL
+	Regdt     string         `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr      string         `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr    sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+}
+
+// TableName : mmb_rps_nft_img
+func (MmbRpsNftImg) TableName() string {
+	return "mmb_rps_nft_img"
 }
