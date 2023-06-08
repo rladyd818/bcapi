@@ -197,55 +197,55 @@ func polygonProcessTransactions(w *batch.Work, ctx context.Context, client web3.
 		return nil, nil
 	}
 
-	/*
-		var idx, doneNum, bcErrNum, dbErrNum int
-		chDone := make(chan trsnProcResult, polygonNodeSyncRtnNum)
+	//*
+	var idx, doneNum, bcErrNum, dbErrNum int
+	chDone := make(chan trsnProcResult, polygonNodeSyncRtnNum)
 
-		if txLen >= polygonNodeSyncRtnNum {
-			for ; idx < polygonNodeSyncRtnNum; idx++ {
-				go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
-			}
-		} else {
-			for ; idx < txLen; idx++ {
-				go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
-			}
+	if txLen >= polygonNodeSyncRtnNum {
+		for ; idx < polygonNodeSyncRtnNum; idx++ {
+			go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
 		}
+	} else {
+		for ; idx < txLen; idx++ {
+			go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
+		}
+	}
 
-		for {
-			select {
-			case doneMsg := <-chDone:
-				if doneMsg.bcErr == nil && doneMsg.dbErr == nil {
-					doneNum++
-					if doneNum >= txLen {
-						return nil, nil
-					} else if idx < txLen {
-						go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
-						idx++
-					}
-				} else if doneMsg.bcErr != nil {
-					if bcErrNum >= polygonRetryThr {
-						return doneMsg.bcErr, nil
-					} else {
-						bcErrNum++
-						time.Sleep(100 * time.Millisecond)
-						go polygonProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp)
-					}
-				} else { // if doneMsg.dbErr != nil {
-					if dbErrNum >= polygonRetryThr {
-						return nil, doneMsg.dbErr
-					} else {
-						dbErrNum++
-						time.Sleep(100 * time.Millisecond)
-						go polygonProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp)
-					}
+	for {
+		select {
+		case doneMsg := <-chDone:
+			if doneMsg.bcErr == nil && doneMsg.dbErr == nil {
+				doneNum++
+				if doneNum >= txLen {
+					return nil, nil
+				} else if idx < txLen {
+					go polygonProcessTx(w, ctx, chDone, client, account, txList[idx], timestamp)
+					idx++
 				}
-
-			case <-ctx.Done():
-				// receive cancel
-				return errors.New("canceled"), errors.New("canceled")
+			} else if doneMsg.bcErr != nil {
+				if bcErrNum >= polygonRetryThr {
+					return doneMsg.bcErr, nil
+				} else {
+					bcErrNum++
+					time.Sleep(100 * time.Millisecond)
+					go polygonProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp)
+				}
+			} else { // if doneMsg.dbErr != nil {
+				if dbErrNum >= polygonRetryThr {
+					return nil, doneMsg.dbErr
+				} else {
+					dbErrNum++
+					time.Sleep(100 * time.Millisecond)
+					go polygonProcessTx(w, ctx, chDone, client, account, doneMsg.tx, timestamp)
+				}
 			}
+
+		case <-ctx.Done():
+			// receive cancel
+			return errors.New("canceled"), errors.New("canceled")
 		}
-		/*/ // for test purpose (no goroutine)
+	}
+	/*/ // for test purpose (no goroutine)
 	chDone := make(chan trsnProcResult, 256)
 
 	for idx := 0; idx < txLen; idx++ {
@@ -257,41 +257,47 @@ func polygonProcessTransactions(w *batch.Work, ctx context.Context, client web3.
 }
 
 func polygonProcessTx(w *batch.Work, ctx context.Context, chDone chan trsnProcResult, client web3.Client, account *blkchnAccountInfo, tx *web3.Transaction, timestamp time.Time) {
-	hash := tx.Hash
+	if tx == nil {
+		utility.PrintLog(nil, bcncommon.SystemLogFatal, "polygonProcessTx", "tx is nil")
+		chDone <- trsnProcResult{tx, errors.New("tx is nil"), nil}
+		return
+	}
+
+	var bcErr, dbErr error
+	var receipt *web3.Receipt
+
 	to := tx.To
 	from := tx.From
+	txHash := tx.Hash
 
-	var receipt *web3.Receipt
-	var bcErr, dbErr error
 	if to == nil {
 		// Contract Creation: nothing to do
 	} else {
 		if len(tx.Input) > 0 { // smart contract
 			if isKnownSmctrt, smctrtRegId, smctrtNo, smctrtCd, coinTknCd, bCart, _ := account.isKnownSmctrt((*blkchnAddr)(to)); isKnownSmctrt {
-				if receipt, bcErr = polygonsdkservice.GetTransactionReceipt(client, hash.Hex(), ctx); bcErr == nil && receipt.Status > 0 { // process succeeded transaction only
+				if receipt, bcErr = polygonsdkservice.GetTransactionReceipt(client, txHash.Hex(), ctx); bcErr == nil && receipt.Status > 0 { // process succeeded transaction only
 					if errParse, trsnKindCd, newFrom, newTo, tknId, amount := parsePlfrmSmctrtLog(receipt.Logs); errParse == nil {
 						switch trsnKindCd {
 						case trsnKindCdERC20, trsnKindCdNft:
 							if isKnownFrom, _, _ := account.isKnownWlt(newFrom); !isKnownFrom { // when "from" is unknown
 								if isKnownTo, toMmbRegId := account.isKnownMmbWlt(newTo); isKnownTo { // when "to" is known member
-									utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonProcessTx", "Tx:"+hash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
+									utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonProcessTx", "Tx:"+txHash.Hex(), "Unknown-From:0x"+newFrom.String(), "-> To:0x"+newTo.String(), "Val:"+amount.String(), "Smctrt:"+to.Hex())
 
 									if strings.Compare(trsnKindCd, trsnKindCdERC20) == 0 {
-										dbErr = insertCoinTknTrscInfo(w, account.blkchnDvCd, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], amount, timestamp)
+										dbErr = insertCoinTknTrscInfo(w, account.blkchnDvCd, coinTknCd, trmsDvCdERC20, toMmbRegId, newFrom.String(), newTo.String(), to.Hex()[2:], smctrtNo, smctrtCd, txHash.Hex()[2:], amount, timestamp)
 									} else if strings.Compare(trsnKindCd, trsnKindCdNft) == 0 {
 										if bCart {
-											dbErr = insertCartNftTrscInfo(w, account.blkchnDvCd, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
+											dbErr = insertCartNftTrscInfo(w, account.blkchnDvCd, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, txHash.Hex()[2:], tknId, amount, timestamp)
 										} else {
-											dbErr = insertUnionNftTrscInfo(w, account.blkchnDvCd, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, hash.Hex()[2:], tknId, amount, timestamp)
+											dbErr = insertUnionNftTrscInfo(w, account.blkchnDvCd, newFrom.String(), toMmbRegId, newTo.String(), smctrtRegId, to.Hex()[2:], smctrtNo, smctrtCd, txHash.Hex()[2:], tknId, amount, timestamp)
 										}
 									}
 								}
 							}
 
 						default: // trsnKindCdMint, trsnKindCdBurn, trsnKindCdOther
-							// do nothing because we are looking for transfer event only
+							// do nothing because we are looking for token/nft transfer event only
 						}
-
 					} else {
 						bcErr = errParse
 						utility.PrintLog(nil, bcncommon.SystemLogError, "polygonProcessTx", "Failed to parse smctrt log: ", errParse)
@@ -302,9 +308,9 @@ func polygonProcessTx(w *batch.Work, ctx context.Context, chDone chan trsnProcRe
 			// we only concern "unknown 'from' and known 'to'" case
 			if isKnownTo, toMmbRegId := account.isKnownMmbWlt((*blkchnAddr)(to)); isKnownTo { // when "to" is known member
 				if isKnownFrom, _, _ := account.isKnownWlt((*blkchnAddr)(&from)); !isKnownFrom { // when "from" is unknown
-					if receipt, bcErr = polygonsdkservice.GetTransactionReceipt(client, hash.Hex(), ctx); bcErr == nil && receipt.Status > 0 { // process succeeded transaction only
-						utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonProcessTx", "Tx:"+hash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
-						dbErr = insertCoinTknTrscInfo(w, account.blkchnDvCd, blkchnCoinCd[account.blkchnDvCd], trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", "", hash.Hex()[2:], tx.Value, timestamp)
+					if receipt, bcErr = polygonsdkservice.GetTransactionReceipt(client, txHash.Hex(), ctx); bcErr == nil && receipt.Status > 0 { // process succeeded transaction only
+						utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonProcessTx", "Tx:"+txHash.Hex(), "Unknown-From:"+from.Hex(), "-> To:"+to.Hex(), "Val:"+tx.Value.String())
+						dbErr = insertCoinTknTrscInfo(w, account.blkchnDvCd, blkchnCoinCd[account.blkchnDvCd], trmsDvCdCoin, toMmbRegId, from.Hex()[2:], to.Hex()[2:], "", "", "", txHash.Hex()[2:], tx.Value, timestamp)
 					}
 				}
 			}
