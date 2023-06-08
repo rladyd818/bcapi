@@ -340,8 +340,8 @@ type CartInfoForCartInfoInq struct {
 	CartLvlNm       string `json:"cartl_level_name"`          // 카르텔레벨명
 	CurMmbCnt       string `json:"current_member_count"`      // 현재회원수
 	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` // 카르텔관심분야코드
-	CartWebImgUrl   string `json:"cartl_web_img_url"`         //카르텔웹이미지URL
-	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      //카르텔모바일이미지URL
+	CartWebImgUrl   string `json:"cartl_web_img_url"`         // 카르텔웹이미지URL
+	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
 	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
 	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
 }
@@ -1989,9 +1989,9 @@ type CartClseInfoReq struct {
 
 // CartImgDBInfo : 카르텔이미지DB정보 - 카르텔 수정
 type CartImgDBInfo struct {
-	CartProfImgUrl    string //카르텔프로필이미지URL
-	CartCvrImgUrl     string //카르텔커버이미지URL
-	CartMbleCvrImgUrl string //카르텔모바일커버이미지URL
+	CartProfImgUrl    string // 카르텔프로필이미지URL
+	CartCvrImgUrl     string // 카르텔커버이미지URL
+	CartMbleCvrImgUrl string // 카르텔모바일커버이미지URL
 }
 
 // CartChgInfoReq : 카르텔수정정보요청
@@ -2002,9 +2002,9 @@ type CartChgInfoReq struct {
 	CartDestn         string `json:"cartl_desctn" binding:"required"`                // 카르텔설명
 	NtryApvYn         string `json:"entry_approval_fg" binding:"required"`           // 가입승인여부
 	CncrnSphrCd       string `json:"concern_sphere_code" binding:"required"`         // 관심분야코드
-	CartProfImgUrl    string `json:"cartl_profle_img_url" binding:"omitempty"`       //카르텔프로필이미지URL
-	CartCvrImgUrl     string `json:"cartl_cover_img_url" binding:"omitempty"`        //카르텔커버이미지URL
-	CartMbleCvrImgUrl string `json:"cartl_mobile_cover_img_url" binding:"omitempty"` //카르텔모바일커버이미지URL
+	CartProfImgUrl    string `json:"cartl_profle_img_url" binding:"omitempty"`       // 카르텔프로필이미지URL
+	CartCvrImgUrl     string `json:"cartl_cover_img_url" binding:"omitempty"`        // 카르텔커버이미지URL
+	CartMbleCvrImgUrl string `json:"cartl_mobile_cover_img_url" binding:"omitempty"` // 카르텔모바일커버이미지URL
 }
 
 // CartNtryApvInfoReq : 카르텔가입승인정보요청
@@ -2346,18 +2346,17 @@ type CartChatRoomExitReq struct {
 
 // RedisCartChat : Redis 카르텔 채팅방
 type RedisCartChat struct {
-	CartNo         string            `json:"cartl_number"`               // 카르텔번호
-	CartChatRoomNo string            `json:"cartl_chttg_room_number"`    // 카르텔채팅방번호
-	PtcnMmbCnt     int64             `json:"participation_member_count"` // 참여회원수
-	StrmYn         string            `json:"stremg_fg"`                  // 스트리밍여부
-	StrmKy         string            `json:"stremg_key"`                 // 스트리밍키
-	StrmKyRcgnId   string            `json:"stremg_key_recognition_id"`  // 스트리밍키식별ID
-	StrmUrl        string            `json:"stremg_url"`                 // 스트리밍URL
-	StrmRecvUrl    string            `json:"stremg_receive_url"`         // 스트리밍수신URL
-	ChnlRcgnId     string            `json:"channel_recognition_id"`     // 채널식별ID
-	StageRcgnId    string            `json:"stage_recognition_id"`       // 스테이지식별ID
-	StagePtcnList  map[string]string `json:"stage_participation_list"`   // 스테이지참여목록
-	IssTm          time.Time         `json:"issue_time"`                 // 발행시각
+	CartNo         string            `json:"cartl_number"`              // 카르텔번호
+	CartChatRoomNo string            `json:"cartl_chttg_room_number"`   // 카르텔채팅방번호
+	StrmYn         string            `json:"stremg_fg"`                 // 스트리밍여부
+	StrmKy         string            `json:"stremg_key"`                // 스트리밍키
+	StrmKyRcgnId   string            `json:"stremg_key_recognition_id"` // 스트리밍키식별ID
+	StrmUrl        string            `json:"stremg_url"`                // 스트리밍URL
+	StrmRecvUrl    string            `json:"stremg_receive_url"`        // 스트리밍수신URL
+	ChnlRcgnId     string            `json:"channel_recognition_id"`    // 채널식별ID
+	StageRcgnId    string            `json:"stage_recognition_id"`      // 스테이지식별ID
+	StagePtcnList  map[string]string `json:"stage_participation_list"`  // 스테이지참여목록
+	IssTm          time.Time         `json:"issue_time"`                // 발행시각
 }
 
 // RedisChatPtcnTkn : Redis 채팅 참여 토큰
