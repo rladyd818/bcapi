@@ -305,3 +305,20 @@ type MmbGrdInfo struct {
 func (MmbGrdInfo) TableName() string {
 	return "mmb_grd_info"
 }
+
+// MmbRpsNftImg : 회원대표NFT이미지
+type MmbRpsNftImg struct {
+	MmbRegId  string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	NftDvCd   string         `json:"nft_div_code" gorm:"column:nft_dv_cd"`                //NFT구분코드
+	NftNo     string         `json:"nft_number" gorm:"column:nft_no"`                     //NFT번호
+	NftImgUrl string         `json:"nft_img_url" gorm:"column:nft_img_url"`               //NFT이미지URL
+	Regdt     string         `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr      string         `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr    sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+}
+
+// TableName : mmb_rps_nft_img
+func (MmbRpsNftImg) TableName() string {
+	return "mmb_rps_nft_img"
+}
