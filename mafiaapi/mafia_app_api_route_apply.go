@@ -395,16 +395,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
 
-		// rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)       // CART-28-001  카르텔 채팅 방 개설 요청
-		// rgAppApiCart.POST("/cartlchttgroominfoinquiry", CartChatRoomInfoInqReq)    // CART-28-002  카르텔 채팅 방 정보 조회
-		// rgAppApiCart.POST("/cartlchttgroominfochange", CartChatRoomInfoChgReq)     // CART-28-003  카르텔 채팅 방 정보 수정
-		// rgAppApiCart.POST("/cartlchttgroomlistinquiry", CartChatRoomListInqReq)    // CART-28-004  카르텔 채팅 방 목록 조회
-		// rgAppApiCart.POST("/cartlchttgparticipationrequest", CartChatPtcnReq)      // CART-28-005  카르텔 채팅 참여 요청
-		// rgAppApiCart.POST("/cartlretimestremgstartrequest", CartRtimeStrmStrReq)   // CART-28-006  카르텔 실시간 스트리밍 시작 요청
-		// rgAppApiCart.POST("/cartlretimestremgendrequest", CartRtimeStrmEndReq)     // CART-28-007  카르텔 실시간 스트리밍 종료 요청
-		// rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)         // CART-28-009  카르텔 채팅 방 종료 요청
-		// rgAppApiCart.POST("/cartlretimestremgresttrequest", CartRtimeStrmRstrtReq) // CART-28-008  카르텔 실시간 스트리밍 재시작 요청
-
 		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)           // CART-28-001 카르텔 채팅 방 개설 요청
 		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq) // CART-28-002 카르텔 채팅 방 정보 조회 요청
 		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)  // CART-28-003 카르텔 채팅 방 정보 수정 요청
