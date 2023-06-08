@@ -71,9 +71,9 @@ real_service:
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
-    sms_lib_directory: "./extlib/CPClient"
-    sms_svc_site_code: "BS891"
-    sms_svc_site_pwd: "zDjFu2OVZNAE"
+    sms_lib_directory: ""
+    sms_svc_site_code: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -226,7 +226,7 @@ dev_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -382,7 +382,7 @@ local_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
