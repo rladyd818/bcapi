@@ -1,11 +1,15 @@
 package bizmafiaservice
 
 import (
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility/page"
+	"net/url"
+	"path"
 	"strings"
+	"time"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -1786,7 +1790,24 @@ func ProfInfoSaveV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 // @Return bool, string, string
 func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReqV3) (bool, string, string) {
 
+	var (
+		profImgDBinfo bmlmafiamem.ProfImgDBinfo
+	)
+
 	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 프로필 이미지 DB 정보 조회
+	d1 := db.Select(`
+				mpi.file_logic_path as mmb_prof_img_url
+		`).Table(`mmb_prof_img mpi`).Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+	err := d1.Find(&profImgDBinfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSaveV3-->profImgDBinfo-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700062, err.Error())
+		return false, bcnmafiacommon.E000700062, bcnmafiacommon.E000700003Msg
+	}
+
+	profImgDvCd := strings.Split(profImgDBinfo.MmbProfImgUrl, "/")[3]
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -1796,20 +1817,34 @@ func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 		}
 	}()
 
+	// 시분초 string
+	nowTime := time.Now().Format("20060102150405")
+
 	// 업로드한 이미지로 프로필이미지 등록
 	if len(pProfInfoSaveReq.ImgUrl) > 0 {
 
 		// 업로드한 프로필이미지 S3 Copy and Delete
 		// 이미지 파일일때
 		if strings.Compare(pProfInfoSaveReq.ProfImgUpldDvCd, "CM01000001") == 0 {
-			profImgURL, err := utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
-				MoveObjectName(pProfInfoSaveReq.ImgUrl, pMmbInfo.MmbNo, "CM00700014", pMmbInfo.MmbNo)
-			if err != nil {
+			ext := path.Ext(pProfInfoSaveReq.ImgUrl)
+			pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+nowTime+ext)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
+			if !rslt {
 				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700032)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700032, errMsg)
 				return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700003Msg
 			}
+
+			u, err := url.Parse(pProfInfoSaveReq.ImgUrl)
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->Parse")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700060, errMsg)
+				return false, bcnmafiacommon.E000700060, bcnmafiacommon.E000700003Msg
+			}
+
+			profImgURL := strings.Replace(pProfInfoSaveReq.ImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 			dbProfImgUpdt := tx.Table("mmb_prof_img").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
 			err = dbProfImgUpdt.Updates(map[string]interface{}{
@@ -1842,11 +1877,19 @@ func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700035)
 			return false, bcnmafiacommon.E000700035, bcnmafiacommon.E000700003Msg
 		}
+		if strings.Compare(profImgDvCd, "CM00700014") == 0 {
+			rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
+			if !rslt {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3DeleteFile")
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700061)
+				return true, bcnmafiacommon.E000700061, bcnmafiacommon.E000700003Msg
+			}
+		}
 	}
 
 	// 상태메시지 변경
 	dbProfUpdt := tx.Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pProfInfoSaveReq.MmbNo)
-	err := dbProfUpdt.Updates(map[string]interface{}{
+	err = dbProfUpdt.Updates(map[string]interface{}{
 		"st_msg": pProfInfoSaveReq.StMsg,
 		"moddt":  srvrTime,
 		"modifr": pMmbInfo.MmbRegId,
