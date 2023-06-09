@@ -173,6 +173,10 @@ func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account str
 		address := ethcommon.HexToAddress(account)
 		return client.BalanceAt(ctx, address, blockNumber)
 
+	case blkchnDvCdPolygon:
+		client := w.MustGet("polygon").(web3.Client)
+		return client.GetBalance(ctx, "0x"+account, blockNumber)
+
 	default:
 		return nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
@@ -830,6 +834,7 @@ func parsePlfrmSmctrtLog(logs []*types.Log) (err error, trsnKindCd string, from 
 			amount = new(big.Int).SetBytes(log.Data[32:64])
 
 			if *from == zeroAddr {
+				from.SetBytes(log.Topics[1].Bytes()) // mint 경우, from 주소가 모두 '0' 이므로, 'operator' 주소를 'from' 에 할당
 				return nil, trsnKindCdMint, from, to, id, amount
 			} else if *to == zeroAddr {
 				return nil, trsnKindCdBurn, from, to, id, amount

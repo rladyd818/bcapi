@@ -2556,7 +2556,7 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 		}
 
 		// 시분초 string
-		nowTime := srvrTime.Format("20060102150405")
+		nowTime := time.Now().Format("20060102150405")
 
 		// 카르텔프로필이미지 변경
 		if len(pCartChgInfoReq.CartProfImgUrl) > 0 {
