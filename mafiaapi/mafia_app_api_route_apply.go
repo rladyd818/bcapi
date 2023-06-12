@@ -422,7 +422,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
 	// 	rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	// rgAppApiTest.POST("/dectest", DectestReq) // 투표 이벤트 처리
 	// }
 }
 
@@ -439,12 +438,14 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.st_msg,
 					mi.korn_nm,
 					mi.eng_nm,
+					mi.domfgr_dv_cd,
 					mi.birthdt,
 					mi.gndr_cd,
 					cc2.com_cd_nm as gndr_nm,
 					mi.eml,
 					mi.cphone_cnty_no,
 					mi.cphone_no,
+					mi.ci,
 					mi.pin_no,
 					mi.mmb_grd_cd,
 					cc3.com_cd_nm as mmb_grd_nm,
@@ -455,6 +456,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.inactdt,
 					mi.gogl_otimp_ky,
 					mi.chg_gogl_otimp_ky,
+					mi.cphone_sef_cert_yn,
+					mi.cphone_sef_certdt,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -468,11 +471,13 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					st_msg,
 					korn_nm,
 					eng_nm,
+					domfgr_dv_cd,
 					birthdt,
 					gndr_cd,
 					eml,
 					cphone_cnty_no,
 					cphone_no,
+					ci,
 					pin_no,
 					mmb_grd_cd,
 					prof_nft_crd_reg_id,
@@ -482,6 +487,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					inactdt,
 					gogl_otimp_ky,
 					chg_gogl_otimp_ky,
+					cphone_sef_cert_yn,
+					cphone_sef_certdt,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
