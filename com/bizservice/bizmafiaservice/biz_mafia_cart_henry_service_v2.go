@@ -2693,7 +2693,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	var (
 		reply        bmlmafiacart.CartInfoInqReply_v2
 		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
-		cartInfo     bmlmafiacart.CartInfoForCartInfoInq
+		cartInfo     bmlmafiacart.CartInfoForCartInfoInq_v2
 		notiMttrs    []bmlmafiacart.NotiMttrForCartInfoInq_v2
 		postNFiles   []bmlmafiacart.PostNFilesForCartInfoInq_v2
 		ntryCart     dbmlmafiacart.MmbNtryCartInfo
@@ -2762,7 +2762,7 @@ func CartInfoInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		return reply, true, "", ""
 	}
 
-	reply.CartInfoForCartInfoInq = cartInfo
+	reply.CartInfoForCartInfoInq_v2 = cartInfo
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	crdValid = db.
