@@ -4,6 +4,7 @@ package mafiaapi
 import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"net/http"
+	"strconv"
 	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -508,5 +509,30 @@ func testPanic(c *gin.Context) {
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
 		return
+	}
+}
+
+func testHttpStatus(c *gin.Context) {
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V110:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.TestHttpStatusReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		statusCode, err := strconv.Atoi(reqInfo.D.(*bmlmafiamem.TestHttpStatusReq).HttpStatusCode)
+		if err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		c.AbortWithStatus(statusCode)
 	}
 }

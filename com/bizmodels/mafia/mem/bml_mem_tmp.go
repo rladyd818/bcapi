@@ -91,6 +91,10 @@ type PanicReq struct {
 	PanicBool bool   `json:"panic_bool" binding:"required"`     //panic 여부
 }
 
+type TestHttpStatusReq struct {
+	HttpStatusCode string `json:"http_status_code" binding:"required"` //회원번호
+}
+
 // Cart : 카르텔
 type Cart struct {
 	CartRegId   string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
