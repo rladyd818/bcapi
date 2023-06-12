@@ -115,7 +115,7 @@ func isImageFile(filename string) bool {
 }
 
 // 이미지 슬라이싱후 S3저장 함수
-func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int) (rslt bool, errCd string, errMsg string) {
+func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, pSliceCnt, pSliceHeight int) (rslt bool, errCd string, errMsg string) {
 
 	var bckDmn string
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
@@ -147,10 +147,10 @@ func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int)
 	case ".png":
 		img, err = png.Decode(bytes.NewReader(ByteImage))
 	default:
-		return false, "지원되지 않는 이미지 확장자입니다: %s", ""
+		return false, "", "지원되지 않는 이미지 확장자입니다"
 	}
 	if err != nil {
-		return false, "이미지를 디코딩하는 중에 오류가 발생했습니다: %v", ""
+		return false, "", "이미지를 디코딩하는 중에 오류가 발생했습니다"
 	}
 
 	bounds := img.Bounds()
@@ -158,15 +158,16 @@ func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int)
 	imgHeight := bounds.Max.Y // 이미지 높이 (픽셀단위)
 
 	// 확장자를 제외한 이미지 이름
-	imgName := strings.Split(pTgtUrl, ".")[0]
+	imgExt := filepath.Ext(pTgtUrl)
+	imgName := pTgtUrl[:len(pTgtUrl)-len(imgExt)]
 
 	// 이미지 슬라이싱 (슬라이스 갯수만큼)
-	if sliceCnt > 0 {
+	if pSliceCnt > 0 {
 
 		// 슬라이스할 높이 계산
-		sliceHeight = imgHeight / sliceCnt
+		sliceHeight := imgHeight / pSliceCnt
 
-		for i, y := 0, 0; y < sliceCnt; y++ {
+		for i, y := 0, 0; y < pSliceCnt; y++ {
 			sliceRect := image.Rect(0, y*sliceHeight, imgWidth, (y+1)*sliceHeight)
 			slice := imaging.Crop(img, sliceRect)
 
@@ -194,12 +195,12 @@ func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int)
 	}
 
 	// 이미지 슬라이스(슬라이싱할 높이만큼)
-	if sliceHeight > 0 {
+	if pSliceHeight > 0 {
 
-		numSlicesY := imgHeight / sliceHeight
+		numSlicesY := imgHeight / pSliceHeight
 
 		// 마지막 슬라이스의 높이 계산
-		lastSliceHeight := imgHeight % sliceHeight
+		lastSliceHeight := imgHeight % pSliceHeight
 
 		for i, y := 0, 0; y <= numSlicesY; y++ {
 
@@ -208,10 +209,10 @@ func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int)
 				// 마지막 슬라이스의 높이가 0보다 큰 경우
 				curSliceHeight = lastSliceHeight
 			} else {
-				curSliceHeight = sliceHeight
+				curSliceHeight = pSliceHeight
 			}
 
-			sliceRect := image.Rect(0, y*sliceHeight, imgWidth, y*sliceHeight+curSliceHeight)
+			sliceRect := image.Rect(0, y*pSliceHeight, imgWidth, y*pSliceHeight+curSliceHeight)
 
 			slice := imaging.Crop(img, sliceRect)
 
@@ -241,8 +242,8 @@ func AWSS3SliceImage(pBckNm, pOrgUrl, pTgtUrl string, sliceCnt, sliceHeight int)
 }
 
 // 이미지 블러 처리
-func BlurImages(image image.Image) image.Image {
-	blurredImages := imaging.Blur(image, 10.0)
+func BlurImages(image image.Image, pSigma float64) image.Image {
+	blurredImages := imaging.Blur(image, pSigma)
 
 	// 이미지 배열일 경우 매개변수와 응답을 []image.Image 변경해준다
 	//for i, img := range images {
@@ -253,7 +254,7 @@ func BlurImages(image image.Image) image.Image {
 }
 
 // AwsS3ResizeUploadFile : 업로드된 S3 Bucket안의 이미지를 리사이징해서 다시 업로드
-func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height int) (rslt bool, errCd string, errMsg string) {
+func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, pWidth, pHeight int) (rslt bool, errCd string, errMsg string) {
 	var bckDmn string
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
 	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
@@ -303,12 +304,12 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, width, height
 	//// 이미지 리사이징
 	//resizedImg := imaging.Resize(img, width, height, imaging.Lanczos)
 
-	resizedImg := resize.Resize(uint(width), uint(height), img, resize.Lanczos3)
+	resizedImg := resize.Resize(uint(pWidth), uint(pHeight), img, resize.Lanczos3)
 	//blurResized := BlurImages(img)
 
 	// 리사이즈된 이미지를 버퍼에 인코딩합니다.
 	buf := new(bytes.Buffer)
-	err = encodeImage(buf, resizedImg, filepath.Ext(pOrgUrl))
+	err = encodeImage(buf, resizedImg, filepath.Ext(pTgtUrl))
 	if err != nil {
 		return false, "", err.Error()
 	}
