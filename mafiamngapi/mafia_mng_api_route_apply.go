@@ -398,6 +398,7 @@ func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		admnInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
 		db := c.MustGet("db").(*gorm.DB)
 
@@ -468,6 +469,7 @@ func FileValidator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		admnInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
 		db := c.MustGet("db").(*gorm.DB)
 

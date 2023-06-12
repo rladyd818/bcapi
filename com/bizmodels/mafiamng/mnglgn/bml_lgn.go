@@ -16,6 +16,7 @@ type LgnReplyInfo struct {
 
 // AdmnInfo : 관리자정보
 type AdmnInfo struct {
+	ReqPathTail  string `json:"request_path_tail"`                                   // gin request path tail - 첨부파일 이미지 종류 구분용도
 	ReqId        string `json:"request_id"`                                          // gin request id
 	SessionToken string `json:"session_token"`                                       // session token
 	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID

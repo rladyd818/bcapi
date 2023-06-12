@@ -5,7 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
-	bmlmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -40,6 +40,8 @@ func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 
 		enc *utility.ErrNCode
 		err error
+
+		srvrTime time.Time
 	)
 
 	if len(pRequest.Nick) > 0 {
@@ -78,7 +80,7 @@ func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	if len(pRequest.NtryApvYn) > 0 {
 		cart.NtryApvYn = pRequest.NtryApvYn
 	}
-	subCartQry = db.Find(&carts, &cart)
+	subCartQry = db
 
 	// 카르텔 회원수 조건
 	if pRequest.MmbCntSrchStr > 0 {
@@ -97,6 +99,24 @@ func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		subCartQry = subCartQry.Where(`cart_lvl_cd in (select com_cd from com_cd_info where com_cd_grp_id = 'CA002' and (srt_seq > ? and srt_seq < ?))`,
 			pRequest.CartLvlSrchStr, pRequest.CartLvlSrchEnd)
 	}
+	//기간 검색조건
+	if len(pRequest.InqTrmStrdt) > 0 {
+		// 종료일은 없는 경우 오늘날짜로 조회
+		if len(pRequest.InqTrmEnddt) < 1 {
+			// DB 시간 조회
+			srvrTime, _ = utility.GetSrvrTime(db)
+			pRequest.InqTrmEnddt = srvrTime.Format(bcncommon.TimeFormatDay)
+		}
+
+		if strings.Compare(pRequest.CartInqTrmDvCd, bcnmafiamngmem.SrchDvPeriodRegdt) == 0 {
+			subCartQry = subCartQry.Where(`date_format(regdt, ?) >= ? and date_format(regdt, ?) <= ?`,
+				bcnmafiamngmem.DateSpecifiersYMD, pRequest.InqTrmStrdt, bcnmafiamngmem.DateSpecifiersYMD, pRequest.InqTrmEnddt)
+		} else if strings.Compare(pRequest.CartInqTrmDvCd, bcnmafiamngmem.SrchDvPeriodModdt) == 0 {
+			subCartQry = subCartQry.Where(`date_format(moddt, ?) >= ? and date_format(moddt, ?) <= ?`,
+				bcnmafiamngmem.DateSpecifiersYMD, pRequest.InqTrmStrdt, bcnmafiamngmem.DateSpecifiersYMD, pRequest.InqTrmEnddt)
+		}
+	}
+	subCartQry = subCartQry.Find(&carts, &cart)
 
 	crdValid = db.Select(`c.cart_no			CartNo
 							, c.cart_nm				CartNm
@@ -108,9 +128,9 @@ func CartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 							, ccicspc.com_cd_nm		CartCncrnSphrNm
 							, c.cart_lvl_cd
 							, ccilvl.srt_seq		CartLvl
-							, concat(c.ntry_apv_yn, '(', if(c.ntry_apv_yn = 'Y', '필요', '불필요'), ')')	NtryApvYn
-							, date_format(c.regdt, '%Y-%m-%d')	Regdt
-							`).
+							, concat(c.ntry_apv_yn, '(', if(c.ntry_apv_yn = 'Y', ?, ?), ')')	NtryApvYn
+							, date_format(c.regdt, ?)	Regdt
+							`, bcnmafiamngcart.RtnNeed, bcnmafiamngcart.RtnNotNeed, bcnmafiamngmem.DateSpecifiersYMD).
 		// 카르텔 : 카르텔 번호, 카르텔명, 카르텔상태, 카르텔관심분야, 승인여부, 회원수, 레벨의 조건이 포함된 카르텔
 		Table(`(?) c`, subCartQry).
 		// 카르텔 개설자 카르텔 가입 정보
@@ -176,13 +196,23 @@ func CartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							, ccilvl.srt_seq		CartLvl
 							, concat(c.ntry_apv_yn, '(', if(c.ntry_apv_yn = 'Y', '필요', '불필요'), ')')	NtryApvYn
      						, ci.img_logic_path     CartImgUrl
-							, date_format(c.moddt, '%Y-%m-%d')	Moddt
-							, date_format(c.regdt, '%Y-%m-%d')	Regdt
-							`).
+							, ciw.img_logic_path 	CartWebImgUrl
+							, cim.img_logic_path 	CartMbleImgUrl
+							, cip.img_logic_path 	CartProfImgUrl
+							, date_format(c.moddt, ?)	Moddt
+							, date_format(c.regdt, ?)	Regdt
+							`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
 		// 카르텔 : 카르텔 번호
 		Table(`(SELECT * FROM cart WHERE cart_no = ?) c`, pRequest.CartNo).
 		// 카르텔 이미지 : 이미지사이즈
-		Joins(`left join cart_img ci on ci.cart_reg_id = c.cart_reg_id and ci.img_resol_cd = ?`, bcnmafiamngcart.ImgSize1).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
+					on ci.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize1).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ciw
+					on ciw.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize1920).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) cim
+					on cim.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize375).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) cip
+					on cip.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize60).
 		// 카르텔 개설자 카르텔 가입 정보
 		Joins(`inner join mmb_ntry_cart_info mnciadm on mnciadm.cart_reg_id = c.cart_reg_id`).
 		// 카르텔 개설자 회원 등급
@@ -367,7 +397,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		// 업로드된 임시 파일을 카르텔 이미지로 이동
 		targetPath = strings.ReplaceAll(pRequest.CartImgUrl, s3.S3Info.GetBucketDomainUri()+"/", "")
 		targetPathSlice = strings.Split(targetPath, "/")
-		destPath = path.Join(bmlmafiamngmem.FileUploadCartImg, cart.CartNo, targetPathSlice[len(targetPathSlice)-1])
+		destPath = path.Join(bcnmafiamngmem.FileUploadCartImg, cart.CartNo, targetPathSlice[len(targetPathSlice)-1])
 
 		cartImg.ImgLogicPath = s3.S3Info.GetBucketDomainUri() + "/" + destPath
 		cartImg.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
