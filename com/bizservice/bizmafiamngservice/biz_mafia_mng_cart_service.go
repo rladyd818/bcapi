@@ -1553,6 +1553,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartProfImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
+					ext = strings.ToLower(ext)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize60, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartProfImg, pTgtUrl, 60, 0)
 					if !rslt {
@@ -1594,6 +1595,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartCvrImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
+					ext = strings.ToLower(ext)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartCvrImg, pTgtUrl, 1920, 0)
 					if !rslt {
@@ -1635,6 +1637,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					var cartMbleCvrImgURL = ""
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
+					ext = strings.ToLower(ext)
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+nowTime+ext)
 					rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartOpenReqProcDBInfo.CartMbleCvrImg, pTgtUrl, 375, 0)
 					if !rslt {
