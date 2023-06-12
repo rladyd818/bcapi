@@ -196,13 +196,23 @@ func CartDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							, ccilvl.srt_seq		CartLvl
 							, concat(c.ntry_apv_yn, '(', if(c.ntry_apv_yn = 'Y', '필요', '불필요'), ')')	NtryApvYn
      						, ci.img_logic_path     CartImgUrl
+							, ciw.img_logic_path 	CartWebImgUrl
+							, cim.img_logic_path 	CartMbleImgUrl
+							, cip.img_logic_path 	CartProfImgUrl
 							, date_format(c.moddt, ?)	Moddt
 							, date_format(c.regdt, ?)	Regdt
 							`, bcnmafiamngmem.DateSpecifiersYMD, bcnmafiamngmem.DateSpecifiersYMD).
 		// 카르텔 : 카르텔 번호
 		Table(`(SELECT * FROM cart WHERE cart_no = ?) c`, pRequest.CartNo).
 		// 카르텔 이미지 : 이미지사이즈
-		Joins(`left join cart_img ci on ci.cart_reg_id = c.cart_reg_id and ci.img_resol_cd = ?`, bcnmafiamngcart.ImgSize1).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
+					on ci.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize1).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ciw
+					on ciw.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize1920).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) cim
+					on cim.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize375).
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) cip
+					on cip.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.ImgSize60).
 		// 카르텔 개설자 카르텔 가입 정보
 		Joins(`inner join mmb_ntry_cart_info mnciadm on mnciadm.cart_reg_id = c.cart_reg_id`).
 		// 카르텔 개설자 회원 등급
