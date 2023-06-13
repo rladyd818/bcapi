@@ -1248,8 +1248,7 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 	return err
 }
 
-func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
-	client := w.MustGet("klaytn").(web3.Client)
+func klaytnBachSendCoin(client web3.Client, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
 	var trsn *web3.Transaction
 	var errMsg string
 
@@ -1267,9 +1266,7 @@ func klaytnBachSendCoin(w *batch.Work, sendCoinInfo *klaytnsdkbmlcommon.SendCoin
 	}
 }
 
-func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, bizWltAddr, smctrtCd string, gasPrice, gasLimit int64) (trsnId string, err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
+func klaytnSendApproveReq(client web3.Client, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, bizWltAddr, smctrtCd string, gasPrice, gasLimit int64) (trsnId string, err error) {
 	var errMsg string
 	var trsn *web3.Transaction
 	if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 {
@@ -1288,9 +1285,7 @@ func klaytnSendApproveReq(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxIn
 	}
 }
 
-func klaytnBachTransferFrom(w *batch.Work, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, mmbWltAddr, bizWltAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, err error) {
-	client := w.MustGet("klaytn").(web3.Client)
-
+func klaytnBachTransferFrom(client web3.Client, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, mmbWltAddr, bizWltAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, err error) {
 	var trsn *web3.Transaction
 	var errMsg string
 	if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 {
