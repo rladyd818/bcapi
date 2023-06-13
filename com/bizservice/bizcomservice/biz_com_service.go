@@ -202,7 +202,7 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 
 	// 복호화된 인증정보 중 본인인증 요청번호가 레디스의 본인인증 요청번호와 일치하는지 확인
 	if sefCertInfo.SefCertReqNo != redisSefCertReqNo {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", bcncommon.E000100022Msg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", bcncommon.E000100022, bcncommon.E000100022Msg)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.SefCertReqNo=%v\n, ", sefCertInfo.SefCertReqNo))
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("pRequest.SefCertReqNo=%v\n, ", pRequest.SefCertReqNo))
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
@@ -248,27 +248,26 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 	}
 
 	if dbMmbSefCertInfoUpdate.RowsAffected == 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->UpdateColumns", "dbMmbSefCertInfoUpdate.RowsAffected == 0")
-		return false, bcncommon.E000100020, bcncommon.E000100020Msg
-	}
-
-	if ok, errCd, errMsg := SefCertVrfc(pMmbInfo, pRequest.SefCertInfo); !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->SefCertVrfc", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", "dbMmbSefCertInfoUpdate.RowsAffected == 0")
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
 	return true, "", ""
 }
 
-// SefCertVrfc : 본인 인증 검증
-// @Summary : NICE 본인인증 결과를 DB와 비교하여 검증함
-// @Description : 본인인증 정보 복호화 후 Ci값을 비교함
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SefCertInfoRegReq
+// SefCertInfoVrfc : 본인 인증 정보 검증
+// @Summary :
+// @Description :
+// NICE 본인인증 정보를 복호화한 뒤
+//  1. 현재 회원세션에서 생성된 본인인증 요청인지 검증
+//  2. 복호화된 CI의 해시값과 DB 회원정보의 CI 일치여부 검증
+//
+// @Param pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string
 // @Return bool, string, string
-func SefCertVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, string, string) {
+func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, string, string) {
 
 	// 본인인증을 진행하지 않은 회원일 경우 오류 메시지 반환
-	if pMmbInfo.CphoneSefCertYn == "N" {
+	if pMmbInfo.CphoneSefCertYn != "Y" {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg", "pMmbInfo.CphoneSefCertYn=", pMmbInfo.CphoneSefCertYn)
 		return false, bcncommon.E000100023, bcncommon.E000100023Msg
 	}
@@ -308,7 +307,7 @@ func SefCertVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, strin
 		}
 	}()
 
-	// 본인인증 요청번호가 다른 경우 오류 반환
+	// 현재 세션으로 조회한 본인인증 요청번호와 NICE응답의 본인인증 요청번호가 다른 경우 오류 반환
 	if sefCertInfo.SefCertReqNo != redisSefCertReqNo {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.SefCertReqNo=%v\n, ", sefCertInfo.SefCertReqNo))
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("redisSefCertReqNo=%v\n, ", redisSefCertReqNo))

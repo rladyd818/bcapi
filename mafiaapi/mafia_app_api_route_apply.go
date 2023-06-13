@@ -98,9 +98,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
 		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
 
-		// ------------------------------------------------------------------
-		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq) // COM-00-001 본인 인증 요청 번호 발급 요청
-		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)              // COM-00-002 본인 인증 정보 등록 요청
+		// SMS 본인인증
+		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq) // COM-06-001 본인 인증 요청 번호 발급 요청
+		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)              // COM-06-002 본인 인증 정보 등록 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
