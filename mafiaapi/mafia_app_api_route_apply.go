@@ -207,6 +207,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 이메일 발송
 		rgAppApiMem.POST("/sendemail", SendEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
+		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
 	}
 
 	// 지갑
@@ -240,6 +241,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/cartlnfttransactionrequest", CartNftTrscReq)               // NFT-07-002 카르텔 NFT 거래 요청
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                     // NFT-09-001 프로필 NFT 카드 저장
 		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001 NFT 카드 민팅 요청
+		rgAppApiNft.POST("/representationnftsettup", RpsNftSettpReq)                  // NFT-11-001 대표 NFT 설정 요청
 	}
 
 	// Drops

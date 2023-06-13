@@ -394,3 +394,10 @@ type CartNftTrscReqReply struct {
 	TrsnId    string `json:"transaction_id"`   //트랜잭션ID
 	NftTknId  string `json:"nft_token_id"`     //NFT토큰ID
 }
+
+// RpsNftSettpReq - 대표NFT설정요청
+type RpsNftSettpReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`      //회원번호
+	NftCrdNo   string `json:"nft_card_number" binding:"required"`    //NFT카드번호
+	NftCrdDvCd string `json:"nft_card_div_code" binding:"omitempty"` //NFT카드구분코드
+}

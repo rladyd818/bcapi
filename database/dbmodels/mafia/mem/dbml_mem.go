@@ -312,7 +312,7 @@ type MmbRpsNftImg struct {
 	NftDvCd   string         `json:"nft_div_code" gorm:"column:nft_dv_cd"`                // NFT구분코드
 	NftNo     string         `json:"nft_number" gorm:"column:nft_no"`                     // NFT번호
 	NftImgUrl string         `json:"nft_img_url" gorm:"column:nft_img_url"`               // NFT이미지URL
-	Regdt     string         `json:"registdate" gorm:"column:regdt"`                      // 등록일
+	Regdt     time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
 	Regr      string         `json:"regusr" gorm:"column:regr"`                           // 등록자
 	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
 	Modifr    sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
