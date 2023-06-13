@@ -379,6 +379,7 @@ local_service:
     firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
+    polygon_keystore: "./keys/polygonkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
