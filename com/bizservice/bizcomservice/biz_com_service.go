@@ -121,7 +121,7 @@ func SefCertReqNoIssu(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlco
 	req, err := http.NewRequest(http.MethodPost, "https://nice.reappay.net/check-pay-plus/request", nil)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertReqNoIssu->NewRequest", err)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlcommon.SefCertReqNoIssuReply{}
+		return false, bcncommon.E000100020, bcncommon.E000100001Msg, bmlcommon.SefCertReqNoIssuReply{}
 	}
 
 	req.Header.Add("Content-Type", "application/json; charset=utf-8")
@@ -135,13 +135,13 @@ func SefCertReqNoIssu(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlco
 	}
 
 	if !sefCertReqNoIssuInfo.ScssYn {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertReqNoIssu->sefCertReqNoIssuInfo.ScssYn == false", bcncommon.E000100021Msg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertReqNoIssu", bcncommon.E000100021Msg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlcommon.SefCertReqNoIssuReply{}
 	}
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 
-	// 세션토큰, 본인인증 요청번호를 레디스에 저장
+	// 본인인증 요청번호를 레디스에 저장
 	if err := rClient.SetKey(bcncommon.SmsSefCertRedisKeyPrefix+pMmbInfo.SessionToken, sefCertReqNoIssuInfo.SefCertReqNo, 0); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertReqNoIssu->SetKey", err)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlcommon.SefCertReqNoIssuReply{}
@@ -164,42 +164,51 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 
+	// 세션토큰으로 본인인증요청번호 조회
 	if err := rClient.GetKey(bcncommon.SmsSefCertRedisKeyPrefix+pMmbInfo.SessionToken, &redisSefCertReqNo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->GetKey", err)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 	defer func() {
 		// 본인인증용 레디스 키 삭제 -> "본인인증요청번호 발급 요청"부터 재시도 해야함
 		if err := rClient.DelKey(bcncommon.SmsSefCertRedisKeyPrefix + pMmbInfo.SessionToken); err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->DelKey", err)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->DelKey", err)
 		}
 	}()
 
 	if pRequest.SefCertReqNo != redisSefCertReqNo {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->GetKey", bcncommon.E000100022Msg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", bcncommon.E000100022Msg)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
+	// NICE 본인인증 정보 복호화
 	strAesDecVal, aesErr := utility.Ase256cbcDec(pRequest.SefCertInfo, useConfig.SmsSvcSitePwd)
 	if len(aesErr) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->Ase256cbcDec", aesErr)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", aesErr)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
 	var sefCertInfo bmlcommon.SefCertInfo
 	if err := json.Unmarshal([]byte(strAesDecVal), &sefCertInfo); err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->Unmarshal", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Unmarshal", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
-	// NICE 응답 메시지의
-	if !sefCertInfo.ScssYn || sefCertInfo.SefCertReqNo != pRequest.SefCertReqNo {
+	// NICE 본인인증 성공여부 확인
+	if !sefCertInfo.ScssYn {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.ScssYn=%v\n, ", sefCertInfo.ScssYn))
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	// 복호화된 인증정보 중 본인인증 요청번호가 레디스의 본인인증 요청번호와 일치하는지 확인
+	if sefCertInfo.SefCertReqNo != redisSefCertReqNo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", bcncommon.E000100022, bcncommon.E000100022Msg)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.SefCertReqNo=%v\n, ", sefCertInfo.SefCertReqNo))
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("pRequest.SefCertReqNo=%v\n, ", pRequest.SefCertReqNo))
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
+	// 내외국인 구분코드 보정(0-내국인, 1-외국인)
 	switch sefCertInfo.DomfgrDvCd {
 	case "0":
 		sefCertInfo.DomfgrDvCd = bcncommon.DomfgrDvCdDmst
@@ -210,6 +219,7 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
+	// 성별코드 보정(0-여자, 1-남자)
 	switch sefCertInfo.GndrCd {
 	case "0":
 		sefCertInfo.GndrCd = bcncommon.GndrCdFeMale
@@ -222,7 +232,7 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	dbMmbSefCertInfoUpdate := db.Table("mmb_info").Where("mmb_no = ? AND cphone_no = ? AND cphone_sef_cert_yn = 'N'", pRequest.MmbNo, sefCertInfo.CphoneNo)
+	dbMmbSefCertInfoUpdate := db.Table("mmb_info").Where("mmb_no = ? AND cphone_no = ?", pRequest.MmbNo, sefCertInfo.CphoneNo)
 	dbMmbSefCertInfoUpdate = dbMmbSefCertInfoUpdate.UpdateColumns(map[string]interface{}{
 		"ci":                 utility.MakeHash(sefCertInfo.Ci), // CI(hash)
 		"gndr_cd":            sefCertInfo.GndrCd,               // 성별코드
@@ -233,12 +243,83 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 	})
 
 	if err := dbMmbSefCertInfoUpdate.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->UpdateColumns", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->UpdateColumns", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
 	if dbMmbSefCertInfoUpdate.RowsAffected == 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg->UpdateColumns", "dbMmbSefCertInfoUpdate.RowsAffected == 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", "dbMmbSefCertInfoUpdate.RowsAffected == 0")
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	return true, "", ""
+}
+
+// SefCertInfoVrfc : 본인 인증 정보 검증
+// @Summary :
+// @Description :
+// NICE 본인인증 정보를 복호화한 뒤
+//  1. 현재 회원세션에서 생성된 본인인증 요청인지 검증
+//  2. 복호화된 CI의 해시값과 DB 회원정보의 CI 일치여부 검증
+//
+// @Param pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string
+// @Return bool, string, string
+func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, string, string) {
+
+	// 본인인증을 진행하지 않은 회원일 경우 오류 메시지 반환
+	if pMmbInfo.CphoneSefCertYn != "Y" {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg", "pMmbInfo.CphoneSefCertYn=", pMmbInfo.CphoneSefCertYn)
+		return false, bcncommon.E000100023, bcncommon.E000100023Msg
+	}
+
+	// NICE 본인인증 정보 복호화
+	strAesDecVal, aesErr := utility.Ase256cbcDec(pSefCertInfo, useConfig.SmsSvcSitePwd)
+	if len(aesErr) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", aesErr)
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	var sefCertInfo bmlcommon.SefCertInfo
+	if err := json.Unmarshal([]byte(strAesDecVal), &sefCertInfo); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Unmarshal", err)
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	// NICE 본인인증 성공여부 확인
+	if !sefCertInfo.ScssYn {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg", "sefCertInfo.ScssYn=", sefCertInfo.ScssYn)
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	// 세션토큰으로 본인인증요청번호 조회
+	var redisSefCertReqNo string
+	if err := rClient.GetKey(bcncommon.SmsSefCertRedisKeyPrefix+pMmbInfo.SessionToken, &redisSefCertReqNo); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->GetKey", err)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+	defer func() {
+		// 본인인증용 레디스 키 삭제 -> "본인인증요청번호 발급 요청"부터 재시도 해야함
+		if err := rClient.DelKey(bcncommon.SmsSefCertRedisKeyPrefix + pMmbInfo.SessionToken); err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->DelKey", err)
+		}
+	}()
+
+	// 현재 세션으로 조회한 본인인증 요청번호와 NICE응답의 본인인증 요청번호가 다른 경우 오류 반환
+	if sefCertInfo.SefCertReqNo != redisSefCertReqNo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.SefCertReqNo=%v\n, ", sefCertInfo.SefCertReqNo))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("redisSefCertReqNo=%v\n, ", redisSefCertReqNo))
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
+	hashCi := utility.MakeHash(sefCertInfo.Ci)
+
+	// 복호화한 인증정보의 CI와 회원정보의 CI를 비교
+	if pMmbInfo.Ci != hashCi {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("sefCertInfo.Ci=%v\n, ", hashCi))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", fmt.Sprintf("pMmbInfo.Ci=%v\n, ", pMmbInfo.Ci))
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 

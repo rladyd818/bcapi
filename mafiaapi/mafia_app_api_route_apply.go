@@ -98,9 +98,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
 		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
 
-		// ------------------------------------------------------------------
-		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq) // COM-00-001 본인 인증 요청 번호 발급 요청
-		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)              // COM-00-002 본인 인증 정보 등록 요청
+		// SMS 본인인증
+		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq) // COM-06-001 본인 인증 요청 번호 발급 요청
+		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)              // COM-06-002 본인 인증 정보 등록 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
@@ -207,6 +207,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 이메일 발송
 		rgAppApiMem.POST("/sendemail", SendEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
+		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
 	}
 
 	// 지갑
@@ -240,6 +241,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/cartlnfttransactionrequest", CartNftTrscReq)               // NFT-07-002 카르텔 NFT 거래 요청
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                     // NFT-09-001 프로필 NFT 카드 저장
 		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                              // NFT-08-001 NFT 카드 민팅 요청
+		rgAppApiNft.POST("/representationnftsettup", RpsNftSettpReq)                  // NFT-11-001 대표 NFT 설정 요청
 	}
 
 	// Drops
@@ -422,7 +424,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
 	// 	rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	// rgAppApiTest.POST("/dectest", DectestReq) // 투표 이벤트 처리
 	// }
 }
 
@@ -439,12 +440,14 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.st_msg,
 					mi.korn_nm,
 					mi.eng_nm,
+					mi.domfgr_dv_cd,
 					mi.birthdt,
 					mi.gndr_cd,
 					cc2.com_cd_nm as gndr_nm,
 					mi.eml,
 					mi.cphone_cnty_no,
 					mi.cphone_no,
+					mi.ci,
 					mi.pin_no,
 					mi.mmb_grd_cd,
 					cc3.com_cd_nm as mmb_grd_nm,
@@ -455,6 +458,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.inactdt,
 					mi.gogl_otimp_ky,
 					mi.chg_gogl_otimp_ky,
+					mi.cphone_sef_cert_yn,
+					mi.cphone_sef_certdt,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -468,11 +473,13 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					st_msg,
 					korn_nm,
 					eng_nm,
+					domfgr_dv_cd,
 					birthdt,
 					gndr_cd,
 					eml,
 					cphone_cnty_no,
 					cphone_no,
+					ci,
 					pin_no,
 					mmb_grd_cd,
 					prof_nft_crd_reg_id,
@@ -482,6 +489,8 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					inactdt,
 					gogl_otimp_ky,
 					chg_gogl_otimp_ky,
+					cphone_sef_cert_yn,
+					cphone_sef_certdt,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,

@@ -923,7 +923,7 @@ func SefCertReqNoIssuReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 회원 최근 알림 정보 조회
+		// 본인인증 요청번호 발급 요청
 		resultFlag, errCd, errMsg, resp := bizcomservice.SefCertReqNoIssu(db, mmbInfo, reqInfo.D.(*bmlcommon.SefCertReqNoIssuReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -974,7 +974,7 @@ func SefCertInfoRegReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 회원 최근 알림 정보 조회
+		// 본인인증 정보 등록 요청
 		resultFlag, errCd, errMsg := bizcomservice.SefCertInfoReg(db, mmbInfo, reqInfo.D.(*bmlcommon.SefCertInfoRegReq))
 
 		// 정상 처리 및 오류 정보 회신
