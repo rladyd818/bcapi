@@ -890,6 +890,9 @@ func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 	return
 }
 
+// 카르텔, 공개용(미가입자) 구독게시판 조회
+// 카르텔, 카르텔가입정보, 카르텔 구독게시판 조회
+
 // getCartNEntryNAdmnInfo
 // @Summary : 카르텔, 카르텔가입정보, 운영자정보 조회 후 특정 관리권한 체크
 // @Description :
@@ -1338,6 +1341,17 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, s3 *file.S3Info
 
 	return
 }
+
+// 카르텔 홈 통합 검색 : CART-02-001	카르텔  통합  검색
+// 검색어
+// 카르텔 홈의 게시물 목록 : CART-03-001	카르텔  메인  정보  조회
+// 카르텔 가입자, 즐겨찾기 게시판
+// 카르텔 메인 검색 : CART-02-003	카르텔  게시물  검색
+// 검색어
+// 카르텔 메인의 게시물 목록 :
+// CART-04-001	카르텔  정보  조회 : 공지사항목록조회, 공지사항외목록조회
+// CART-04-002	게시물  목록  조회 : 공지사항외목록조회
+// 게시판 게시물 목록 : CART-17-008 게시판 게시물 목록 조회, CART-19-001	공지사항  목록  조회
 
 // CartMainUnfySrch_v2
 // @Summary : CART-01-001	카르텔  메인  통합  검색
