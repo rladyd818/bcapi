@@ -1,0 +1,54 @@
+version: "3.5"
+services:
+  bcapi-bnd:
+    container_name: bcapi-${SERVICE_NAME}-${IMAGE_TAG:-stage}
+    image: ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG:-stage}
+    working_dir: /app
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: 'localhost:24224'
+        fluentd-async: 'true'
+        fluentd-retry-wait: '5s' # r * 1.5 ^(N-1) . r: this value, N : the number of retries. See https://github.com/fluent/fluent-logger-golang/tree/master#bufferlimit
+        fluentd-max-retries: '13'
+        fluentd-buffer-limit: '8192'
+        tag: 'service.bcapi-bnd-stg'
+    entrypoint: ["/app/main"]
+    command: MAFIAAPPAPI ${SERVICE_PROFILE:-REL}
+    restart: always
+    networks:
+      bcapi:
+    ports:
+      - "8081:8081"
+    depends_on:
+      - fluentd
+    links:
+      - fluentd
+    environment:
+      - TZ=Asia/Seoul
+
+
+  fluentd:
+    image: fluentd:v1.14-1
+    container_name: fluentd
+    user: root # TODO Create fluentd s3 output plugin image. After that, delete this phase for using fluentd user makes more secure.
+    ports:
+      - "24224:24224"
+    volumes:
+      - ./fluentd/fluent.conf:/fluentd/etc/fluent.conf
+      - ./fluentd/entrypoint.sh:/bin/entrypoint.sh
+    networks:
+      bcapi:
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: '500M'
+        reservations:
+          cpus: '0.25'
+          memory: '200M'
+    environment:
+      - TZ=Asia/Seoul
+
+networks:
+  bcapi:
