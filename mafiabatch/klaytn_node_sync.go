@@ -525,14 +525,13 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 	dbNftSrch = dbNftSrch.Limit(1).Find(&srchRslt)
 	if dbNftSrch.Error != nil {
 		return dbNftSrch.Error
-	}
-	if strings.Compare(srchRslt.NftCrdRegId, "") == 0 {
+	} else if dbNftSrch.RowsAffected < 1 {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
-		return errors.New("received NFT card is already in use")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "insertUnionNftTrscInfo->dbNftSrch", "received NFT card which is already in use... - trsnID:"+trsnId)
+		return errors.New("received NFT card which is already in use")
 	}
 
 	nftTrsc := dbmlmafianft.NftCrdTrscInfo{
@@ -655,14 +654,13 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 	dbCartNftSrch = dbCartNftSrch.Limit(1).Find(&srchRslt)
 	if dbCartNftSrch.Error != nil {
 		return dbCartNftSrch.Error
-	}
-	if strings.Compare(srchRslt.CartNftRegId, "") == 0 {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "failed to find NFT card - trsnID:"+trsnId)
+	} else if dbCartNftSrch.RowsAffected < 1 {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "insertCartNftTrscInfo->dbCartNftSrch", "failed to find NFT card - trsnID:"+trsnId)
 		return errors.New("failed to find NFT info")
 	} else if strings.Compare(srchRslt.CurOwnrMmbRegId, "") != 0 {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "insertCartNftTrscInfo->dbNftSrch", "received NFT card is already in use... - trsnID:"+trsnId)
-		return errors.New("received NFT card is already in use")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "insertCartNftTrscInfo->dbCartNftSrch", "received NFT card which is already in use... - trsnID:"+trsnId)
+		return errors.New("received NFT card which is already in use")
 	}
 
 	cartNftTrsc := dbmlmafiacart.CartNftTrscInfo{
