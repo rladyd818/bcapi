@@ -1451,12 +1451,12 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 	return true, "", "", mmbNrstNotcInfoReply
 }
 
-// MmbInfoInqV2 : 회원정보조회V2
+// MmbInfoInq110 : 회원정보조회110
 // @Summary : MAF_098, MAF_098-1
 // @Description : 타회원의 정보조회
 // @Param db *gorm.DB, pMmbInfoReq *bmlmafiacommon.MmbInfoReq
 // @Return bool, string, string
-func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
+func MmbInfoInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
 	var (
 		mmbInfoReply  bmlmafiacommon.MmbInfoReply // 회신정보
 		actInfoRlseYn string                      // 활동공개여부
@@ -1690,12 +1690,12 @@ func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmaf
 	return true, "", "", mmbInfoReply
 }
 
-// MmbNtryCartListInqV2 : 회원가입카르텔목록조회V2
+// MmbNtryCartListInq110 : 회원가입카르텔목록조회110
 // @Summary : MAF_099
 // @Description : 활동정보공개를 한 회원에 한해 그 회원이 가입한 카르텔목록조회 가능
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq
 // @Return bool, string, string, bmlmafiacommon.MmbNtryCartListReply
-func MmbNtryCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
+func MmbNtryCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
