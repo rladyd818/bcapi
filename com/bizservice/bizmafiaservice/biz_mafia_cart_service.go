@@ -1673,14 +1673,14 @@ func CartMmbGrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	return true, "", "", resp
 }
 
-// ApvWatgMmbListInqV2 : 승인대기회원목록조회V2
+// ApvWatgMmbListInq110 : 승인대기회원목록조회110
 // @Summary : MAF_091
 // @Description :카르텔 가입승인 대기회원 목록
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiacart.ApvWatgMmbListReq
 // @Return bool, string, string, bmlmafiacart.ApvWatgMmbListReply
-func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiacart.ApvWatgMmbListReq) (bool, string, string, bmlmafiacart.ApvWatgMmbListReplyV2) {
+func ApvWatgMmbListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbListReq *bmlmafiacart.ApvWatgMmbListReq) (bool, string, string, bmlmafiacart.ApvWatgMmbListReply110) {
 	var (
-		apvWatgMmbListReply bmlmafiacart.ApvWatgMmbListReplyV2 // 승인대기회원목록 회신
+		apvWatgMmbListReply bmlmafiacart.ApvWatgMmbListReply110 // 승인대기회원목록 회신
 	)
 
 	// 로그인한 회원의 권한체크
@@ -1713,15 +1713,15 @@ func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbL
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300001'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
 		dbApvWatgMmbList = dbApvWatgMmbList.Where("c.cart_no = ? AND mi.nick LIKE ?", pApvWatgMmbListReq.CartNo, "%"+strings.TrimSpace(pApvWatgMmbListReq.Srchw)+"%")
-		if err = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbListV2).Error; err != nil {
+		if err = dbApvWatgMmbList.Scan(&apvWatgMmbListReply.ApvWatgCartMmbList110).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbList", dbApvWatgMmbList.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205001, err.Error())
 			return false, bcnmafiacommon.E001205001, bcnmafiacommon.E001205001Msg, apvWatgMmbListReply
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-		if apvWatgMmbListReply.ApvWatgCartMmbListV2 == nil {
-			apvWatgMmbListReply.ApvWatgCartMmbListV2 = make([]bmlmafiacart.ApvWatgCartMmbListV2, 0)
+		if apvWatgMmbListReply.ApvWatgCartMmbList110 == nil {
+			apvWatgMmbListReply.ApvWatgCartMmbList110 = make([]bmlmafiacart.ApvWatgCartMmbList110, 0)
 		}
 
 	} else {
@@ -1732,15 +1732,15 @@ func ApvWatgMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMmbL
 	return true, "", "", apvWatgMmbListReply
 }
 
-// CartMmbListInqV2 : 카르텔회원목록조회V2
+// CartMmbListInq110 : 카르텔회원목록조회110
 // @Summary : MAF_091-7
 // @Description : 카르텔활동회원 목록
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.CartMmbListReq
 // @Return bool, string, string, bmlmafiacart.CartMmbListReply
-func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.CartMmbListReq) (bool, string, string, bmlmafiacart.CartMmbListReplyV2) {
+func CartMmbListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq *bmlmafiacart.CartMmbListReq) (bool, string, string, bmlmafiacart.CartMmbListReply110) {
 
 	var (
-		cartMmbListReply bmlmafiacart.CartMmbListReplyV2 // 카르텔회원목록회신
+		cartMmbListReply bmlmafiacart.CartMmbListReply110 // 카르텔회원목록회신
 	)
 	// 로그인한 회원의 권한체크
 	resp, err := cartAdminAuthInfo(db, pCartMmbListReq.CartNo, pMmbInfo)
@@ -1771,15 +1771,15 @@ func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
-		if err = dbCartMmbList.Scan(&cartMmbListReply.CartActMmbListV2).Error; err != nil {
+		if err = dbCartMmbList.Scan(&cartMmbListReply.CartActMmbList110).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbListInq-->cartMmbList", dbCartMmbList.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205003, err.Error())
 			return false, bcnmafiacommon.E001205003, bcnmafiacommon.E001205003Msg, cartMmbListReply
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-		if cartMmbListReply.CartActMmbListV2 == nil {
-			cartMmbListReply.CartActMmbListV2 = make([]bmlmafiacart.CartActMmbListV2, 0)
+		if cartMmbListReply.CartActMmbList110 == nil {
+			cartMmbListReply.CartActMmbList110 = make([]bmlmafiacart.CartActMmbList110, 0)
 		}
 
 	} else {
@@ -1790,12 +1790,12 @@ func CartMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListReq
 	return true, "", "", cartMmbListReply
 }
 
-// CartMmbApvV2 : 카르텔회원승인V2
+// CartMmbApv110 : 카르텔회원승인110
 // @Summary : MAF_091
 // @Description : 가입대기중인 회원을 가입승인
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq
 // @Return bool, string, string
-func CartMmbApvV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string, bmlmafiacart.MmbApvInfoReply) {
+func CartMmbApv110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bmlmafiacart.MmbApvInfoReq) (bool, string, string, bmlmafiacart.MmbApvInfoReply) {
 
 	var (
 		res               bmlmafiacart.MmbApvInfoReply // 회신정보
@@ -1863,12 +1863,12 @@ func CartMmbApvV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *bml
 	return true, "", "", res
 }
 
-// CartMmbApvDelV2 : 카르텔회원승인삭제V2
+// CartMmbApvDel110 : 카르텔회원승인삭제110
 // @Summary : MAF_091
 // @Description : 가입승인대기회원을 목록에서 삭제
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoReq *bmlmafiacart.MmbApvDelInfoReq
 // @Return bool, string, string
-func CartMmbApvDelV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoReq *bmlmafiacart.MmbApvDelInfoReq) (bool, string, string, bmlmafiacart.MmbApvDelInfoReply) {
+func CartMmbApvDel110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoReq *bmlmafiacart.MmbApvDelInfoReq) (bool, string, string, bmlmafiacart.MmbApvDelInfoReply) {
 	var (
 		res bmlmafiacart.MmbApvDelInfoReply // 회신정보
 	)
@@ -1901,12 +1901,12 @@ func CartMmbApvDelV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfoRe
 	return true, "", "", res
 }
 
-// CartMmbStopV2 : 카르텔회원정지V2
+// CartMmbStop110 : 카르텔회원정지110
 // @Summary : MAF_091-7, 092
 // @Description : 활동하는 회원중 선택한 회원 정지(정지기간 7,15,30 일)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq
 // @Return bool, string, string
-func CartMmbStopV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string, bmlmafiacart.MmbStopInfoReply) {
+func CartMmbStop110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *bmlmafiacart.MmbStopInfoReq) (bool, string, string, bmlmafiacart.MmbStopInfoReply) {
 
 	var (
 		res bmlmafiacart.MmbStopInfoReply // 회신정보
@@ -1990,12 +1990,12 @@ func CartMmbStopV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq *b
 	return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
 }
 
-// CartMmbCmplsWtddtV2 : 카르텔회원강제탈퇴V2
+// CartMmbCmplsWtddt110 : 카르텔회원강제탈퇴110
 // @Summary : MAF_091-7, 092-1
 // @Description : 활동하는 회원중 선택한 회원 강제탈퇴
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddtInfoReq *bmlmafiacart.MmbCmplsWtddtInfoReq
 // @Return bool, string, string
-func CartMmbCmplsWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddtInfoReq *bmlmafiacart.MmbCmplsWtddtInfoReq) (bool, string, string, bmlmafiacart.MmbCmplsWtddtInfoReply) {
+func CartMmbCmplsWtddt110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtddtInfoReq *bmlmafiacart.MmbCmplsWtddtInfoReq) (bool, string, string, bmlmafiacart.MmbCmplsWtddtInfoReply) {
 
 	var (
 		res        bmlmafiacart.MmbCmplsWtddtInfoReply // 회신정보
@@ -2073,12 +2073,12 @@ func CartMmbCmplsWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsWtd
 	return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
 }
 
-// CartStopMmbListInqV2 : 카르텔정지회원목록조회V2
+// CartStopMmbListInq110 : 카르텔정지회원목록조회110
 // @Summary : MAF_094
 // @Description : 해당 카르텔의 정지회원목록 - 남은 정지기간
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbListReq *bmlmafiacart.CartStopMmbListReq
 // @Return bool, string, string, bmlmafiacart.CartStopMmbListReply
-func CartStopMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbListReq *bmlmafiacart.CartStopMmbListReq) (bool, string, string, bmlmafiacart.CartStopMmbListReply) {
+func CartStopMmbListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMmbListReq *bmlmafiacart.CartStopMmbListReq) (bool, string, string, bmlmafiacart.CartStopMmbListReply) {
 	var cartStopMmbListReply bmlmafiacart.CartStopMmbListReply
 
 	// 로그인한 회원의 권한체크
@@ -2130,12 +2130,12 @@ func CartStopMmbListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStopMm
 	return true, "", "", cartStopMmbListReply
 }
 
-// CartStopMmbRlsV2 : 카르텔정지회원해제V2
+// CartStopMmbRls110 : 카르텔정지회원해제110
 // @Summary : MAF_094, MAF_095
 // @Description : 아직 정지기간이 남아있는 회원을 현시간부로 정지해제, 활동회원으로 변경
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsReq *bmlmafiacart.CartMmbStopRlsReq
 // @Return bool, string, string
-func CartStopMmbRlsV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsReq *bmlmafiacart.CartMmbStopRlsReq) (bool, string, string, bmlmafiacart.CartMmbStopRlsReply) {
+func CartStopMmbRls110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRlsReq *bmlmafiacart.CartMmbStopRlsReq) (bool, string, string, bmlmafiacart.CartMmbStopRlsReply) {
 
 	var (
 		res bmlmafiacart.CartMmbStopRlsReply
@@ -2179,12 +2179,12 @@ func CartStopMmbRlsV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopRls
 	return true, "", "", res
 }
 
-// CartWtddtV2 : 카르텔탈퇴V2
+// CartWtddt110 : 카르텔탈퇴110
 // @Summary : MAF_083
 // @Description : 가입한 카르텔 탈퇴
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq
 // @Return bool, string, string
-func CartWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq) (bool, string, string) {
+func CartWtddt110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *bmlmafiacart.CartWtddtInfoReq) (bool, string, string) {
 
 	var (
 		cartWtddtMmbInfo bmlmafiacart.CartWtddtMmbInfo // 카르텔탈퇴회원등급코드
@@ -2376,12 +2376,12 @@ func CartWtddtV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq *b
 	return true, "", ""
 }
 
-// CartClseV2 : 카르텔폐쇄V2
+// CartClse110 : 카르텔폐쇄110
 // @Summary : MAF_083-1,
 // @Description : 남은 회원이 1명일때만 폐쇄 가능(보스)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlmafiacart.CartClseInfoReq
 // @Return bool, string, string
-func CartClseV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlmafiacart.CartClseInfoReq) (bool, string, string) {
+func CartClse110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bmlmafiacart.CartClseInfoReq) (bool, string, string) {
 
 	var (
 		mmbStCd  string // 회원상태코드
@@ -2481,12 +2481,12 @@ func CartClseV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *bml
 	return true, "", ""
 }
 
-// CartChgV2 : 카르텔수정V2
+// CartChg110 : 카르텔수정110
 // @Summary : MAF_74(설정1, 설정2)
 // @Description : 카르텔 수정(카르텔명, 카르텔설명, 가입승인여부, 카르텔관심사)
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafiacart.CartChgInfoReq) (bool, string, string) {
+func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlmafiacart.CartChgInfoReq) (bool, string, string) {
 
 	var (
 		cartImgDBInfo bmlmafiacart.CartImgDBInfo
@@ -2734,12 +2734,12 @@ func CartChgV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlma
 	return true, "", ""
 }
 
-// CartNtryApvCnfmV2 : 카르텔가입승인확인V2
+// CartNtryApvCnfm110 : 카르텔가입승인확인110
 // @Summary : MAF_74(설정1)
 // @Description : MAF_091 승인대기회원이 있을경우 승인여부가 off 되지않음
 // @Param db *gorm.DB,
 // @Return bool, string, string
-func CartNtryApvCnfmV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfoReq *bmlmafiacart.CartNtryApvInfoReq) (bool, string, string, bmlmafiacart.CartNtryApvInfoReply) {
+func CartNtryApvCnfm110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvInfoReq *bmlmafiacart.CartNtryApvInfoReq) (bool, string, string, bmlmafiacart.CartNtryApvInfoReply) {
 	var (
 		cntApvWatgMmb int64
 		nowNtryApvYn  string
@@ -2834,17 +2834,17 @@ func CartNtryApvCnfmV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNtryApvIn
 	return false, "", "", bmlmafiacart.CartNtryApvInfoReply{}
 }
 
-// CartSettpInfoInqV2 : 카르텔설정정보조회V2
+// CartSettpInfoInq110 : 카르텔설정정보조회110
 // @Summary : MAF_074
 // @Description : 가입한 카르텔 별로 권한에 따른 설정 정보를 조회
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoReq *bmlmafiacart.CartSettpInfoReq
 // @Return bool, string, string, bmlmafiacart.CartSettpInfoReply
-func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoReq *bmlmafiacart.CartSettpInfoReq) (bool, string, string, bmlmafiacart.CartSettpInfoReplyV2) {
+func CartSettpInfoInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInfoReq *bmlmafiacart.CartSettpInfoReq) (bool, string, string, bmlmafiacart.CartSettpInfoReply110) {
 
 	var (
-		cartSettpInfoRep   bmlmafiacart.CartSettpInfoRepV2   // 카르텔설정정보회신
-		cartSettpInfoReply bmlmafiacart.CartSettpInfoReplyV2 // 카르텔설정정보회신
-		cartActSt          string                            // 카르텔활동상태코드
+		cartSettpInfoRep   bmlmafiacart.CartSettpInfoRep110   // 카르텔설정정보회신
+		cartSettpInfoReply bmlmafiacart.CartSettpInfoReply110 // 카르텔설정정보회신
+		cartActSt          string                             // 카르텔활동상태코드
 	)
 
 	// 카르텔 활동 상태
@@ -2854,7 +2854,7 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205021, err.Error())
-		return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReplyV2{}
+		return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply110{}
 	}
 
 	// 카르텔활동상태가 활동중일 경우만
@@ -2887,7 +2887,7 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 		if err := d1.Find(&cartSettpInfoRep).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205016, err.Error())
-			return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReplyV2{}
+			return false, bcnmafiacommon.E001205016, bcnmafiacommon.E001205016Msg, bmlmafiacart.CartSettpInfoReply110{}
 		}
 
 		cartSettpInfoReply.CartImgUrl = cartSettpInfoRep.CartImgUrl
@@ -2913,21 +2913,21 @@ func CartSettpInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpInf
 	} else {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205019Msg)
-		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, bmlmafiacart.CartSettpInfoReplyV2{}
+		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, bmlmafiacart.CartSettpInfoReply110{}
 	}
 
 	return true, "", "", cartSettpInfoReply
 }
 
-// CartAllMmbSrchV2 : 카르텔전체회원검색V2
+// CartAllMmbSrch110 : 카르텔전체회원검색110
 // @Summary : MAF_082
 // @Description : 가입한 카르텔에서 전체회원목록조회(검색최상단 본인)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq
 // @Return bool, string, string, bmlmafiacart.CartAllMmbSrchReply
-func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReplyV2) {
+func CartAllMmbSrch110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartAllMmbSrchInfoReq) (bool, string, string, bmlmafiacart.CartAllMmbSrchReply110) {
 
 	var (
-		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReplyV2
+		cartAllMmbSrchReply bmlmafiacart.CartAllMmbSrchReply110
 		cartActSt           string // 카르텔활동상태코드
 	)
 
@@ -2952,15 +2952,15 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 		dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ? ORDER BY FIELD(mmb_no, ?) DESC, cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC", pCartAllMmbSrchInfoReq.CartNo, "%"+strings.TrimSpace(pCartAllMmbSrchInfoReq.Srchw)+"%", pMmbInfo.MmbNo)
 
-		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbListV2).Error; err != nil {
+		if err := dbCartMmbList.Scan(&cartAllMmbSrchReply.CartMmbList110).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartAllMmbSrch-->CartAllMmbList", dbCartMmbList.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205017, err.Error())
 			return false, bcnmafiacommon.E001205017, bcnmafiacommon.E001205017Msg, cartAllMmbSrchReply
 		}
 
 		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-		if cartAllMmbSrchReply.CartMmbListV2 == nil {
-			cartAllMmbSrchReply.CartMmbListV2 = make([]bmlmafiacart.CartMmbListV2, 0)
+		if cartAllMmbSrchReply.CartMmbList110 == nil {
+			cartAllMmbSrchReply.CartMmbList110 = make([]bmlmafiacart.CartMmbList110, 0)
 		}
 		return true, "", "", cartAllMmbSrchReply
 	}
@@ -2969,16 +2969,16 @@ func CartAllMmbSrchV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrch
 	return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, cartAllMmbSrchReply
 }
 
-// CartNotcInqV2 : 카르텔알림조회V2
+// CartNotcInq110 : 카르텔알림조회110
 // @Summary : MAF_076
 // @Description : 개별카르텔에서의 알림(댓글, 공지) 확인
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartNotcInqInfoReq
 // @Return bool, string, string, bmlmafiacart.CartNotcInqInfoReply
-func CartNotcInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq *bmlmafiacart.CartNotcInqInfoReq) (bool, string, string, bmlmafiacart.CartNotcInqInfoReplyV2) {
+func CartNotcInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfoReq *bmlmafiacart.CartNotcInqInfoReq) (bool, string, string, bmlmafiacart.CartNotcInqInfoReply110) {
 
 	var (
-		cartNotcInqInfoReply bmlmafiacart.CartNotcInqInfoReplyV2
-		cartNotcInqInfoRep   bmlmafiacart.CartNotcInqInfoRepV2
+		cartNotcInqInfoReply bmlmafiacart.CartNotcInqInfoReply110
+		cartNotcInqInfoRep   bmlmafiacart.CartNotcInqInfoRep110
 		cartActSt            string // 카르텔활동상태코드
 	)
 
