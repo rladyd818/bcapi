@@ -2203,14 +2203,14 @@ func MmbMgntWltDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	return reply, true, "", ""
 }
 
-// MmbMgntWltDtlsInfoInq_v2 : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회 v110
+// MmbMgntWltDtlsInfoInqV110 : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회 v110
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2
-// @Return bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply_v2, bool, string, string
-func MmbMgntWltDtlsInfoInq_v2(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply_v2, bool, string, string) {
+// @Param db *gorm.DB, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReqV110
+// @Return bmlmafiamngmem.MmbMgntWltDtlsInfoInqReplyV110, bool, string, string
+func MmbMgntWltDtlsInfoInqV110(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntWltDtlsInfoInqReqV110) (bmlmafiamngmem.MmbMgntWltDtlsInfoInqReplyV110, bool, string, string) {
 	var (
-		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReply_v2
+		reply bmlmafiamngmem.MmbMgntWltDtlsInfoInqReplyV110
 
 		enc      *utility.ErrNCode
 		crdValid *gorm.DB
@@ -2247,7 +2247,7 @@ func MmbMgntWltDtlsInfoInq_v2(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pR
     				on mw.biz_wlt_reg_id = bw.biz_wlt_reg_id`)
 	err = crdValid.Limit(1).Find(&reply).Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntWltDtlsInfoInq_v2 --> Find(&reply)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
+		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntWltDtlsInfoInqV110 --> Find(&reply)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

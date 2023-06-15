@@ -154,28 +154,28 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return reply, true, "", ""
 }
 
-// MmbNtryCartPostListInq_v2 : COM-02-007	회원 가입 카르텔 게시물 목록 조회
+// MmbNtryCartPostListInqV110 : COM-02-007	회원 가입 카르텔 게시물 목록 조회
 // @Summary :
 // @Description : 회원이 등록한 모든 게시물을 확인할 수 있는 API
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
 // @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
-func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply_v2, bool, string, string) {
+func MmbNtryCartPostListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReplyV110, bool, string, string) {
 	var (
-		reply        bmlmafiacommon.MmbNtryCartPostListInqReply_v2
-		postNFiles   []bmlmafiacommon.PostNFilesForMmbNtryCartPostListInqReq
-		cartNEnty_v2 bmlmafiacart.CartNEnty_v2
-		err          error
-		enc          *utility.ErrNCode
+		reply         bmlmafiacommon.MmbNtryCartPostListInqReplyV110
+		postNFiles    []bmlmafiacommon.PostNFilesForMmbNtryCartPostListInqReq
+		cartNEntyV110 bmlmafiacart.CartNEntyV110
+		err           error
+		enc           *utility.ErrNCode
 	)
 
 	// 카르텔 맴버 여부 확인
-	cartNEnty_v2, enc = getCartNEntry_v2(db, pMmbInfo, pRequest.CartNo)
+	cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", cartNEnty_v2)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", cartNEntyV110)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc, pf.reg_seq asc`)).
@@ -203,12 +203,12 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 회원의 카르텔가입상태는 상관없음
 		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ?) mnci
 					on mnci.cart_reg_id = ?
-					and mnci.mmb_reg_id = mi.mmb_reg_id`, cartNEnty_v2.CartRegId, cartNEnty_v2.CartRegId).
+					and mnci.mmb_reg_id = mi.mmb_reg_id`, cartNEntyV110.CartRegId, cartNEntyV110.CartRegId).
 		// 카르텔 상태 운영중
-		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEnty_v2.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
+		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cb
-					on cb.cart_reg_id = c.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.CartBrdUsing).
+					on cb.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing).
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id
@@ -228,7 +228,7 @@ func MmbNtryCartPostListInq_v2(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
-					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEnty_v2.CartRegId, bcnmafiacart.FlagY).
+					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).

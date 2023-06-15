@@ -903,12 +903,12 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	return reply, true, "", ""
 }
 
-// LgnSocCertFk_v2 MEM-05-001 로그인 소셜 인증 요청
+// LgnSocCertFkV110 MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description :
 // @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
 // @Return bmlmafiamem.LgnSocCertReply, bool, string, string
-func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertFakeReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
+func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertFakeReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
 		tokenType string
@@ -972,7 +972,7 @@ func LgnSocCertFk_v2(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	defer rClient.Close()
 
 	// 가입 단계를 체크
-	enc = checkSignUpStep_v2(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
+	enc = checkSignUpStepV110(db, mmbInfo.MmbStCd, bcnmafiamem.StepAllCompl, mmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> checkSignUpStep", enc.Code(), enc.Msg())
 

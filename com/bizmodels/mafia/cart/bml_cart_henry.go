@@ -152,8 +152,8 @@ func (cne *CartNEnty) InitCartNEnty() {
 	cne.AdmnAuthYn = ""
 }
 
-// CartNBrdNEnty_v2 게시판 및 회원의 카르텔가입정보
-type CartNBrdNEnty_v2 struct {
+// CartNBrdNEntyV110 게시판 및 회원의 카르텔가입정보
+type CartNBrdNEntyV110 struct {
 	dbmlmafiacart.Cart
 
 	CartBrdRegId string `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
@@ -215,8 +215,8 @@ type CartNBrdNEnty_v2 struct {
 	MmbWtddt time.Time `json:"mmb_withddt" gorm:"column:mmb_wtddt"` //탈퇴일
 }
 
-// CartNEnty_v2 게시판 및 회원의 카르텔가입정보
-type CartNEnty_v2 struct {
+// CartNEntyV110 게시판 및 회원의 카르텔가입정보
+type CartNEntyV110 struct {
 	dbmlmafiacart.Cart
 
 	//CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`  //카르텔등록ID
@@ -407,11 +407,11 @@ type CartUnfySrchReply struct {
 	CartPostSrchRslt []CartPostSrchRsltForCartUnfySrch `json:"cartl_post_search_result"` // 카르텔게시물검색결과
 }
 
-// CartUnfySrchReply_v2 "CART-02-001	카르텔 통합 검색"
-type CartUnfySrchReply_v2 struct {
-	UsrSrchRslt       []UsrSrchRsltForCartUnfySrch         `json:"user_search_result"`          //사용자검색결과
-	CartPostSrchRslt  []CartPostSrchRsltForCartUnfySrch_v2 `json:"cartl_post_search_result"`    //카르텔게시물검색결과
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply               `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartUnfySrchReplyV110 "CART-02-001	카르텔 통합 검색"
+type CartUnfySrchReplyV110 struct {
+	UsrSrchRslt       []UsrSrchRsltForCartUnfySrch          `json:"user_search_result"`          //사용자검색결과
+	CartPostSrchRslt  []CartPostSrchRsltForCartUnfySrchV110 `json:"cartl_post_search_result"`    //카르텔게시물검색결과
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // UsrSrchRsltForCartUnfySrch 사용자검색결과
@@ -440,8 +440,8 @@ type CartPostSrchRsltForCartUnfySrch struct {
 	PostFileList     []PostFileForCartUnfySrch `json:"post_file_list"`          // 게시물파일목록
 }
 
-// CartPostSrchRsltForCartUnfySrch_v2 카르텔게시물검색결과
-type CartPostSrchRsltForCartUnfySrch_v2 struct {
+// CartPostSrchRsltForCartUnfySrchV110 카르텔게시물검색결과
+type CartPostSrchRsltForCartUnfySrchV110 struct {
 	BrdNo            string                    `json:"board_number"`            //게시판번호
 	BrdTypCd         string                    `json:"board_type_code"`         //게시판유형코드
 	PostMmbNo        string                    `json:"post_member_number"`      //게시물회원번호
@@ -490,8 +490,8 @@ type CartPostNFileForCartUnfySrch struct {
 	FileSeq          int    // 파일 순번
 }
 
-// CartPostNFileForCartUnfySrch_v2 카르텔 게시물과 첨부파일
-type CartPostNFileForCartUnfySrch_v2 struct {
+// CartPostNFileForCartUnfySrchV110 카르텔 게시물과 첨부파일
+type CartPostNFileForCartUnfySrchV110 struct {
 	CartPostRegId    string //게시물 등록아이디
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                //닉네임
@@ -527,10 +527,10 @@ type CartMmbSrchReply struct {
 	MmbList []MmbForCartMmbSrch `json:"member_list"` // 회원목록
 }
 
-// CartMmbSrchReply_v2 "CART-02-002	카르텔 회원 검색"
-type CartMmbSrchReply_v2 struct {
-	MmbList           []MmbForCartMmbSrch_v2 `json:"member_list"`                 //회원목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartMmbSrchReplyV110 "CART-02-002	카르텔 회원 검색"
+type CartMmbSrchReplyV110 struct {
+	MmbList           []MmbForCartMmbSrchV110 `json:"member_list"`                 //회원목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply  `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // MmbForCartMmbSrch 회원목록
@@ -542,8 +542,8 @@ type MmbForCartMmbSrch struct {
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"` // 카르텔회원등급명
 }
 
-// MmbForCartMmbSrch_v2 회원목록
-type MmbForCartMmbSrch_v2 struct {
+// MmbForCartMmbSrchV110 회원목록
+type MmbForCartMmbSrchV110 struct {
 	MmbNo            string `json:"member_number"`             //회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"`   //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                  //닉네임
@@ -563,10 +563,10 @@ type CartPostSrchReply struct {
 	PostList []PostForCartPostSrch `json:"post_list"` // 게시물목록
 }
 
-// CartPostSrchReply_v2 "CART-02-003	카르텔 게시물 검색"
-type CartPostSrchReply_v2 struct {
-	PostList          []PostForCartPostSrch_v2 `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartPostSrchReplyV110 "CART-02-003	카르텔 게시물 검색"
+type CartPostSrchReplyV110 struct {
+	PostList          []PostForCartPostSrchV110 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostForCartPostSrch 게시물목록
@@ -588,8 +588,8 @@ type PostForCartPostSrch struct {
 	PostFileList     []PostFileForCartPostSrch `json:"post_file_list"`          // 게시물파일목록
 }
 
-// PostForCartPostSrch_v2 게시물목록
-type PostForCartPostSrch_v2 struct {
+// PostForCartPostSrchV110 게시물목록
+type PostForCartPostSrchV110 struct {
 	BrdTypCd         string                    `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string                    `json:"board_number"`            //게시판번호
 	BltnNo           string                    `json:"bulletin_number"`         //게시번호
@@ -637,8 +637,8 @@ type PostNFileForCartPostSrch struct {
 	FileSeq          int    // 파일 순번
 }
 
-// PostNFileForCartPostSrch_v2 게시물과 파일
-type PostNFileForCartPostSrch_v2 struct {
+// PostNFileForCartPostSrchV110 게시물과 파일
+type PostNFileForCartPostSrchV110 struct {
 	CartPostRegId    string
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string `json:"board_number"`            //게시판번호
@@ -673,13 +673,13 @@ type CartMainInfoInqReply struct {
 	CartOpenPosbYn string                       `json:"cartl_open_possible_fg"` // 카르텔개설가능여부
 }
 
-// CartMainInfoInqReq_v2 "CART-03-001	카르텔 메인 정보 조회"
-type CartMainInfoInqReq_v2 struct {
+// CartMainInfoInqReqV110 "CART-03-001	카르텔 메인 정보 조회"
+type CartMainInfoInqReqV110 struct {
 	MmbNo            string  `json:"member_number" binding:"required"` //회원번호
 	CartListPage     PageReq `json:"cartl_list_page"`                  //카르텔목록페이지
 	NrstPostListPage PageReq `json:"nrt_post_list_page"`               //최근게시물목록페이지
 }
-type CartMainInfoInqReply_v2 struct {
+type CartMainInfoInqReplyV110 struct {
 	RcmdCartList         []RcmdCartForCartMainInfoInq         `json:"recom_cartl_list"`          //추천카르텔목록
 	MmbCartList          []MmbCartForCartMainInfoInq          `json:"member_cartl_list"`         //회원카르텔목록
 	NtryCartNrstPostList []NtryCartNrstPostForCartMainInfoInq `json:"entry_cartl_nrt_post_list"` //가입카르텔최근게시물목록
@@ -763,8 +763,8 @@ type RcmdCartListInqReply struct {
 	RcmdCartList []RcmdCartForRcmdCartListInq `json:"recom_cartl_list"` // 추천카르텔목록
 }
 
-// RcmdCartListInqReply_v2 "CART-03-002	추천 카르텔 목록 조회"
-type RcmdCartListInqReply_v2 struct {
+// RcmdCartListInqReplyV110 "CART-03-002	추천 카르텔 목록 조회"
+type RcmdCartListInqReplyV110 struct {
 	RcmdCartList []RcmdCartForRcmdCartListInq `json:"recom_cartl_list"` //추천카르텔목록
 }
 
@@ -800,12 +800,12 @@ type CartInfoInqReply struct {
 	PostList     []PostForCartInfoInq     `json:"post_list"`         // 게시물목록
 }
 
-// CartInfoInqReply_v2 "CART-04-001	카르텔 정보 조회"
-type CartInfoInqReply_v2 struct {
-	CartInfoForCartInfoInq_v2
-	NotiMttrList      []NotiMttrForCartInfoInq_v2 `json:"notice_mttrs_list"`           //공지사항목록
-	PostList          []PostForCartInfoInq_v2     `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartInfoInqReplyV110 "CART-04-001	카르텔 정보 조회"
+type CartInfoInqReplyV110 struct {
+	CartInfoForCartInfoInqV110
+	NotiMttrList      []NotiMttrForCartInfoInqV110 `json:"notice_mttrs_list"`           //공지사항목록
+	PostList          []PostForCartInfoInqV110     `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // CartInfoForCartInfoInq 카르텔 정보
@@ -823,8 +823,8 @@ type CartInfoForCartInfoInq struct {
 	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
 }
 
-// CartInfoForCartInfoInq_v2 카르텔 정보
-type CartInfoForCartInfoInq_v2 struct {
+// CartInfoForCartInfoInqV110 카르텔 정보
+type CartInfoForCartInfoInqV110 struct {
 	CartNm          string `json:"cartl_name"`                // 카르텔명
 	CartDestn       string `json:"cartl_desctn"`              // 카르텔설명
 	CartNtryStCd    string `json:"cartl_entry_state_code"`    // 카르텔가입상태코드
@@ -851,8 +851,8 @@ type NotiMttrForCartInfoInq struct {
 	VotYn         string `json:"vote_fg"`                 // 투표여부
 }
 
-// NotiMttrForCartInfoInq_v2 공지사항목록
-type NotiMttrForCartInfoInq_v2 struct {
+// NotiMttrForCartInfoInqV110 공지사항목록
+type NotiMttrForCartInfoInqV110 struct {
 	BrdTypCd        string `json:"board_type_code"`         //게시판유형코드
 	BrdNo           string `json:"board_number"`            //게시판번호
 	BltnNo          string `json:"bulletin_number"`         //게시번호
@@ -883,8 +883,8 @@ type PostForCartInfoInq struct {
 	PostFileList     []PostFileForCartInfoInq `json:"post_file_list"`          // 게시물파일목록
 }
 
-// PostForCartInfoInq_v2 게시물목록
-type PostForCartInfoInq_v2 struct {
+// PostForCartInfoInqV110 게시물목록
+type PostForCartInfoInqV110 struct {
 	BrdTypCd         string                   `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string                   `json:"board_number"`            //게시판번호
 	BltnNo           string                   `json:"bulletin_number"`         //게시번호
@@ -931,8 +931,8 @@ type PostNFilesForCartInfoInq struct {
 	FileSeq          int    // 파일 순번
 }
 
-// PostNFilesForCartInfoInq_v2 게시물과 첨부파일 목록
-type PostNFilesForCartInfoInq_v2 struct {
+// PostNFilesForCartInfoInqV110 게시물과 첨부파일 목록
+type PostNFilesForCartInfoInqV110 struct {
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BltnNo           string `json:"bulletin_number"`         //게시번호
@@ -965,10 +965,10 @@ type BltnAtclListInqReply struct {
 	PostList []PostForBltnAtclListInq `json:"post_list"` // 게시물목록
 }
 
-// BltnAtclListInqReply_v2 "CART-04-002	게시물 목록 조회"
-type BltnAtclListInqReply_v2 struct {
-	PostList          []PostForBltnAtclListInq_v2 `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// BltnAtclListInqReplyV110 "CART-04-002	게시물 목록 조회"
+type BltnAtclListInqReplyV110 struct {
+	PostList          []PostForBltnAtclListInqV110 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostForBltnAtclListInq 게시물목록
@@ -1018,8 +1018,8 @@ type PostFileForBltnAtclListInq struct {
 	FileUrl      string `json:"file_url"`               // 파일URL
 }
 
-// PostForBltnAtclListInq_v2 게시물목록
-type PostForBltnAtclListInq_v2 struct {
+// PostForBltnAtclListInqV110 게시물목록
+type PostForBltnAtclListInqV110 struct {
 	BrdNo           string                       `json:"board_number"`           //게시판번호
 	BrdTypCd        string                       `json:"board_type_code"`        //게시판유형코드
 	BltnNo          string                       `json:"bulletin_number"`        //게시번호
@@ -1036,8 +1036,8 @@ type PostForBltnAtclListInq_v2 struct {
 	PostFileList    []PostFileForBltnAtclListInq `json:"post_file_list"`
 }
 
-// PostNFileForBltnAtclListInq_v2 게시물 목록
-type PostNFileForBltnAtclListInq_v2 struct {
+// PostNFileForBltnAtclListInqV110 게시물 목록
+type PostNFileForBltnAtclListInqV110 struct {
 	PostRegId       string
 	BrdNo           string `json:"board_number"`           //게시판번호
 	BrdTypCd        string `json:"board_type_code"`        //게시판유형코드
@@ -1072,14 +1072,14 @@ type CartMenuInqReply struct {
 	BrdList          []BrdNAuthForCartMenuInq `json:"board_list"`              // 게시판목록
 }
 
-// CartMenuInqReply_v2 "CART-04-003	카르텔 메뉴 조회"
-type CartMenuInqReply_v2 struct {
-	ProfNftCrdImgUrl  string                      `json:"profle_nft_card_img_url"`     //프로필NFT카드이미지URL
-	Nick              string                      `json:"nickname"`                    //닉네임
-	CartMmbGrdNo      string                      `json:"cartl_member_grade_number"`   //카르텔회원등급번호
-	CartMmbGrdNm      string                      `json:"cartl_member_grade_name"`     //카르텔회원등급명
-	BrdList           []BrdNAuthForCartMenuInq_v2 `json:"board_list"`                  //게시판목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartMenuInqReplyV110 "CART-04-003	카르텔 메뉴 조회"
+type CartMenuInqReplyV110 struct {
+	ProfNftCrdImgUrl  string                       `json:"profle_nft_card_img_url"`     //프로필NFT카드이미지URL
+	Nick              string                       `json:"nickname"`                    //닉네임
+	CartMmbGrdNo      string                       `json:"cartl_member_grade_number"`   //카르텔회원등급번호
+	CartMmbGrdNm      string                       `json:"cartl_member_grade_name"`     //카르텔회원등급명
+	BrdList           []BrdNAuthForCartMenuInqV110 `json:"board_list"`                  //게시판목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // ProfileForCartMenuInq 프로필 정보
@@ -1126,18 +1126,18 @@ type BrdAuthForCartMenuInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`      // 관리자권한여부
 }
 
-// BrdNAuthForCartMenuInq_v2 게시판목록
-type BrdNAuthForCartMenuInq_v2 struct {
-	BrdNo     string                   `json:"board_number"`      //게시판번호
-	BrdTypCd  string                   `json:"board_type_code"`   //게시판유형코드
-	BrdStCd   string                   `json:"board_state_code"`  //게시판상태코드
-	BrdNm     string                   `json:"board_name"`        //게시판명
-	BrdBkmkYn string                   `json:"board_bookmark_fg"` //게시판즐겨찾기여부
-	BrdAuth   BrdAuthForCartMenuInq_v2 `json:"board_authority"`   //게시판권한
+// BrdNAuthForCartMenuInqV110 게시판목록
+type BrdNAuthForCartMenuInqV110 struct {
+	BrdNo     string                    `json:"board_number"`      //게시판번호
+	BrdTypCd  string                    `json:"board_type_code"`   //게시판유형코드
+	BrdStCd   string                    `json:"board_state_code"`  //게시판상태코드
+	BrdNm     string                    `json:"board_name"`        //게시판명
+	BrdBkmkYn string                    `json:"board_bookmark_fg"` //게시판즐겨찾기여부
+	BrdAuth   BrdAuthForCartMenuInqV110 `json:"board_authority"`   //게시판권한
 }
 
-// BrdInfoForCartMenuInq_v2 게시판목록
-type BrdInfoForCartMenuInq_v2 struct {
+// BrdInfoForCartMenuInqV110 게시판목록
+type BrdInfoForCartMenuInqV110 struct {
 	BrdNo        string `json:"board_number"`              //게시판번호
 	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
 	BrdStCd      string `json:"board_state_code"`          //게시판상태코드
@@ -1153,8 +1153,8 @@ type BrdInfoForCartMenuInq_v2 struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`        //관리자권한여부
 }
 
-// ProfileForCartMenuInq_v2 프로필 정보
-type ProfileForCartMenuInq_v2 struct {
+// ProfileForCartMenuInqV110 프로필 정보
+type ProfileForCartMenuInqV110 struct {
 	CartNtryStCd     string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"`                              //프로필NFT카드이미지URL
 	Nick             string `json:"nickname"`                                             //닉네임
@@ -1163,8 +1163,8 @@ type ProfileForCartMenuInq_v2 struct {
 	CartMmbGrdNm     string `json:"cartl_member_grade_name"`                              //카르텔회원등급명
 }
 
-// BrdAuthForCartMenuInq_v2 게시판권한
-type BrdAuthForCartMenuInq_v2 = BrdAuthForReply
+// BrdAuthForCartMenuInqV110 게시판권한
+type BrdAuthForCartMenuInqV110 = BrdAuthForReply
 
 // CartMenuBkmkRegReq "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
 type CartMenuBkmkRegReq struct {
@@ -1177,8 +1177,8 @@ type CartMenuBkmkRegReply struct {
 	// 응답 데이터가 없음
 }
 
-// CartMenuBkmkRegReply_v2 "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
-type CartMenuBkmkRegReply_v2 struct {
+// CartMenuBkmkRegReplyV110 "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
+type CartMenuBkmkRegReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1197,8 +1197,8 @@ type CartIvtnMmbListInqReply struct {
 	MmbList     []MmbForCartIvtnMmbListInq `json:"member_list"`       // 회원목록
 }
 
-// CartIvtnMmbListInqReply_v2 "CART-05-001	 카르텔 초대 회원 목록 조회"
-type CartIvtnMmbListInqReply_v2 struct {
+// CartIvtnMmbListInqReplyV110 "CART-05-001	 카르텔 초대 회원 목록 조회"
+type CartIvtnMmbListInqReplyV110 struct {
 	AllListCnt        string                     `json:"all_list_count"`              //전체목록수
 	FrndListCnt       string                     `json:"friend_list_count"`           //친구목록수
 	MmbListCnt        string                     `json:"member_list_count"`           //회원목록수
@@ -1225,8 +1225,8 @@ type CartIvtnReqReply struct {
 	// nothing
 }
 
-// CartIvtnReqReply_v2 "CART-05-002	 카르텔 초대 요청"
-type CartIvtnReqReply_v2 struct {
+// CartIvtnReqReplyV110 "CART-05-002	 카르텔 초대 요청"
+type CartIvtnReqReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1241,10 +1241,10 @@ type BrdListInqReply struct {
 	BrdList []BrdNAuthForBrdListInq `json:"board_list"` // 게시판목록
 }
 
-// BrdListInqReply_v2 "CART-10-001	게시판 목록 조회"
-type BrdListInqReply_v2 struct {
-	BrdList           []BrdNAuthForBrdListInq_v2 `json:"board_list"`                  //게시판목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply     `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// BrdListInqReplyV110 "CART-10-001	게시판 목록 조회"
+type BrdListInqReplyV110 struct {
+	BrdList           []BrdNAuthForBrdListInqV110 `json:"board_list"`                  //게시판목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // BrdForBrdListInq 게시판목록
@@ -1282,8 +1282,8 @@ type BrdAuthForBrdListInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`      // 관리자권한여부
 }
 
-// BrdForBrdListInq_v2 게시판목록
-type BrdForBrdListInq_v2 struct {
+// BrdForBrdListInqV110 게시판목록
+type BrdForBrdListInqV110 struct {
 	BrdNo        string `json:"board_number"`              //게시판번호
 	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
 	BrdTypNm     string `json:"board_type_name"`           //게시판유형명
@@ -1300,19 +1300,19 @@ type BrdForBrdListInq_v2 struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`        //관리자권한여부
 }
 
-// BrdNAuthForBrdListInq_v2 게시판목록
-type BrdNAuthForBrdListInq_v2 struct {
-	BrdNo    string                  `json:"board_number"`     //게시판번호
-	BrdTypCd string                  `json:"board_type_code"`  //게시판유형코드
-	BrdTypNm string                  `json:"board_type_name"`  //게시판유형명
-	BrdStCd  string                  `json:"board_state_code"` //게시판상태코드
-	BrdStNm  string                  `json:"board_state_name"` //게시판상태명
-	BrdNm    string                  `json:"board_name"`       //게시판명
-	BrdAuth  BrdAuthForBrdListInq_v2 `json:"board_authority"`  //게시판권한
+// BrdNAuthForBrdListInqV110 게시판목록
+type BrdNAuthForBrdListInqV110 struct {
+	BrdNo    string                   `json:"board_number"`     //게시판번호
+	BrdTypCd string                   `json:"board_type_code"`  //게시판유형코드
+	BrdTypNm string                   `json:"board_type_name"`  //게시판유형명
+	BrdStCd  string                   `json:"board_state_code"` //게시판상태코드
+	BrdStNm  string                   `json:"board_state_name"` //게시판상태명
+	BrdNm    string                   `json:"board_name"`       //게시판명
+	BrdAuth  BrdAuthForBrdListInqV110 `json:"board_authority"`  //게시판권한
 }
 
-// BrdAuthForBrdListInq_v2 게시판권한
-type BrdAuthForBrdListInq_v2 = BrdAuthForReply
+// BrdAuthForBrdListInqV110 게시판권한
+type BrdAuthForBrdListInqV110 = BrdAuthForReply
 
 // BrdRegReq "CART-10-002	게시판 등록 요청"
 type BrdRegReq struct {
@@ -1326,15 +1326,15 @@ type BrdRegReply struct {
 	// nothing
 }
 
-// BrdRegReq_v2 "CART-10-002	게시판 등록 요청"
-type BrdRegReq_v2 struct {
-	MmbNo     string                `json:"member_number" binding:"required"`    //회원번호
-	CartNo    string                `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNm     string                `json:"board_name" binding:"required"`       //게시판명
-	BrdRlseYn string                `json:"board_release_fg" binding:"required"` //게시판공개여부
-	BrdAuth   []BrdAuthForBrdReg_v2 `json:"board_authority" binding:"omitempty"` //게시판권한
+// BrdRegReqV110 "CART-10-002	게시판 등록 요청"
+type BrdRegReqV110 struct {
+	MmbNo     string                 `json:"member_number" binding:"required"`    //회원번호
+	CartNo    string                 `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNm     string                 `json:"board_name" binding:"required"`       //게시판명
+	BrdRlseYn string                 `json:"board_release_fg" binding:"required"` //게시판공개여부
+	BrdAuth   []BrdAuthForBrdRegV110 `json:"board_authority" binding:"omitempty"` //게시판권한
 }
-type BrdRegReply_v2 struct {
+type BrdRegReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1359,10 +1359,10 @@ func (ba *BrdAuthForBrdReg) InitBrdAuthForBrdReg() {
 	ba.AdmnAuthYn = ""
 }
 
-// BrdAuthForBrdReg_v2 게시판권한
-type BrdAuthForBrdReg_v2 = BrdAuthForReq
+// BrdAuthForBrdRegV110 게시판권한
+type BrdAuthForBrdRegV110 = BrdAuthForReq
 
-func (ba *BrdAuthForBrdReg_v2) InitBrdAuthForBrdReg_v2() {
+func (ba *BrdAuthForBrdRegV110) InitBrdAuthForBrdRegV110() {
 	ba.CartMmbGrdNo = ""
 	ba.RegYn = ""
 	ba.InqYn = ""
@@ -1385,16 +1385,16 @@ type BrdChgReply struct {
 	// nothing
 }
 
-// BrdChgReq_v2 "CART-10-003	게시판 수정 요청"
-type BrdChgReq_v2 struct {
-	MmbNo     string                `json:"member_number" binding:"required"`    //회원번호
-	CartNo    string                `json:"cartl_number" binding:"required"`     //카르텔번호
-	BrdNo     string                `json:"board_number" binding:"required"`     //게시판번호
-	BrdNm     string                `json:"board_name" binding:"required"`       //게시판명
-	BrdRlseYn string                `json:"board_release_fg" binding:"required"` //게시판공개여부
-	BrdAuth   []BrdAuthForBrdChg_v2 `json:"board_authority" binding:"omitempty"` //게시판권한
+// BrdChgReqV110 "CART-10-003	게시판 수정 요청"
+type BrdChgReqV110 struct {
+	MmbNo     string                 `json:"member_number" binding:"required"`    //회원번호
+	CartNo    string                 `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo     string                 `json:"board_number" binding:"required"`     //게시판번호
+	BrdNm     string                 `json:"board_name" binding:"required"`       //게시판명
+	BrdRlseYn string                 `json:"board_release_fg" binding:"required"` //게시판공개여부
+	BrdAuth   []BrdAuthForBrdChgV110 `json:"board_authority" binding:"omitempty"` //게시판권한
 }
-type BrdChgReply_v2 struct {
+type BrdChgReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1409,8 +1409,8 @@ type BrdAuthForBrdChg struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"omitempty"`      // 관리자권한여부
 }
 
-// BrdAuthForBrdChg_v2 게시판권한
-type BrdAuthForBrdChg_v2 = BrdAuthForReq
+// BrdAuthForBrdChgV110 게시판권한
+type BrdAuthForBrdChgV110 = BrdAuthForReq
 
 // BrdDelReq "CART-10-004	게시판 삭제 요청"
 type BrdDelReq struct {
@@ -1422,8 +1422,8 @@ type BrdDelReply struct {
 	// nothing
 }
 
-// BrdDelReply_v2 "CART-10-004	게시판 삭제 요청"
-type BrdDelReply_v2 struct {
+// BrdDelReplyV110 "CART-10-004	게시판 삭제 요청"
+type BrdDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1437,10 +1437,10 @@ type BrdAuthPlcyInqReply struct {
 	BrdAuth []BrdAuthForBrdAuthPlcyInq `json:"board_authority"` // 게시판권한
 }
 
-// BrdAuthPlcyInqReply_v2 "CART-10-005	게시판 권한 정책 조회"
-type BrdAuthPlcyInqReply_v2 struct {
-	BrdAuths          []BrdAuthForBrdAuthPlcyInq_v2 `json:"board_authority"`             //게시판권한
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply        `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// BrdAuthPlcyInqReplyV110 "CART-10-005	게시판 권한 정책 조회"
+type BrdAuthPlcyInqReplyV110 struct {
+	BrdAuths          []BrdAuthForBrdAuthPlcyInqV110 `json:"board_authority"`             //게시판권한
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply         `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 type BrdAuthForBrdAuthPlcyInq struct {
@@ -1453,7 +1453,7 @@ type BrdAuthForBrdAuthPlcyInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg" binding:"required"`      // 관리자권한여부
 }
 
-type BrdAuthForBrdAuthPlcyInq_v2 struct {
+type BrdAuthForBrdAuthPlcyInqV110 struct {
 	CartMmbDvCd string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"` //카르텔회원구분코드
 	BaseAuthYn  string `json:"base_authority_fg" gorm:"column:base_auth_yn"`       //기본권한여부
 	RowNum      int64  `json:"row_number"`                                         //순번
@@ -1471,8 +1471,8 @@ type BrdListIdxChgReply struct {
 	BrdList []BrdListForBrdListIdxChgReply `json:"board_list"`   // 게시판목록
 }
 
-// BrdListIdxChgReply_v2 "CART-10-006 게시판	목록	순번	수정	요청"
-type BrdListIdxChgReply_v2 struct {
+// BrdListIdxChgReplyV110 "CART-10-006 게시판	목록	순번	수정	요청"
+type BrdListIdxChgReplyV110 struct {
 	CartNo            string                         `json:"cartl_number"`                //카르텔번호
 	BrdList           []BrdListForBrdListIdxChgReply `json:"board_list"`                  //게시판목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply         `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
@@ -1512,8 +1512,8 @@ type PostComentListInqReply struct {
 	ComentList []ComentForPostComentListInq `json:"comment_list"` // 댓글목록
 }
 
-// PostComentListInqReply_v2 "CART-15-001	댓글 목록 조회"
-type PostComentListInqReply_v2 struct {
+// PostComentListInqReplyV110 "CART-15-001	댓글 목록 조회"
+type PostComentListInqReplyV110 struct {
 	ComentList        []ComentForPostComentListInq `json:"comment_list"`                //댓글목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -1548,8 +1548,8 @@ type PostComentRegReply struct {
 	ComentNo string `json:"comment_number"` // 댓글번호
 }
 
-// PostComentRegReply_v2 "CART-15-002	댓글 등록 요청"
-type PostComentRegReply_v2 struct {
+// PostComentRegReplyV110 "CART-15-002	댓글 등록 요청"
+type PostComentRegReplyV110 struct {
 	ComentNo          string                 `json:"comment_number"`              //댓글번호
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -1596,8 +1596,8 @@ type PostComentChgReply struct {
 	// nothing
 }
 
-// PostComentChgReply_v2 "CART-15-003	댓글 수정 요청"
-type PostComentChgReply_v2 struct {
+// PostComentChgReplyV110 "CART-15-003	댓글 수정 요청"
+type PostComentChgReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1613,8 +1613,8 @@ type PostComentDelReply struct {
 	// nothing
 }
 
-// PostComentDelReply_v2 "CART-15-004	댓글 삭제 요청"
-type PostComentDelReply_v2 struct {
+// PostComentDelReplyV110 "CART-15-004	댓글 삭제 요청"
+type PostComentDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1636,8 +1636,8 @@ type PostComentDclReply struct {
 	// nothing
 }
 
-// PostComentDclReply_v2 "CART-15-005	댓글 신고 요청"
-type PostComentDclReply_v2 struct {
+// PostComentDclReplyV110 "CART-15-005	댓글 신고 요청"
+type PostComentDclReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1664,8 +1664,8 @@ type PostComentInfoInqReply struct {
 	Regdt                     string `json:"registdate"`                             // 등록일
 }
 
-// PostComentInfoInqReply_v2 CART-15-006	댓글 정보 조회
-type PostComentInfoInqReply_v2 struct {
+// PostComentInfoInqReplyV110 CART-15-006	댓글 정보 조회
+type PostComentInfoInqReplyV110 struct {
 	PostComentInfoForPostComentInfoInq
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -1697,8 +1697,8 @@ type PostSymptyRegChgReply struct {
 	// nothing
 }
 
-// PostSymptyRegChgReply_v2 "CART-16-001	공감 등록/수정 요청"
-type PostSymptyRegChgReply_v2 struct {
+// PostSymptyRegChgReplyV110 "CART-16-001	공감 등록/수정 요청"
+type PostSymptyRegChgReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -1713,8 +1713,8 @@ type PostSymptyInqReply struct {
 	SymptyList []SymptyForPostSymptyInq `json:"sympaty_list"` // 공감목록
 }
 
-// PostSymptyInqReply_v2 "CART-16-002	공감 목록 조회"
-type PostSymptyInqReply_v2 struct {
+// PostSymptyInqReplyV110 "CART-16-002	공감 목록 조회"
+type PostSymptyInqReplyV110 struct {
 	SymptyList        []SymptyForPostSymptyInq `json:"sympaty_list"`                //공감목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -1736,8 +1736,8 @@ type RegBrdInqReply struct {
 	BrdList []BrdForRegBrdInq `json:"board_list"` // 게시판목록
 }
 
-// RegBrdInqReply_v2 "CART-17-001	등록용 게시판 목록 조회"
-type RegBrdInqReply_v2 struct {
+// RegBrdInqReplyV110 "CART-17-001	등록용 게시판 목록 조회"
+type RegBrdInqReplyV110 struct {
 	BrdList           []BrdForRegBrdInq      `json:"board_list"`                  //게시판목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -1800,8 +1800,8 @@ type PostInfoForPostInfoInq struct {
 	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`     // 투표참여인원수
 }
 
-// PostInfoInqReply_v2 "CART-17-002	게시물 정보 조회"
-type PostInfoInqReply_v2 struct {
+// PostInfoInqReplyV110 "CART-17-002	게시물 정보 조회"
+type PostInfoInqReplyV110 struct {
 	BrdNo                   string                   `json:"board_number"`                        //게시판번호
 	BrdTypCd                string                   `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                   `json:"bulletin_number"`                     //게시번호
@@ -1824,7 +1824,7 @@ type PostInfoInqReply_v2 struct {
 	ComentList              []ComentForPostInfoInq   `json:"comment_list"`                    //댓글목록
 	CartMmbGrdChgInfo       CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"`     //카르텔회원등급변경정보
 }
-type PostInfoForPostInfoInq_v2 struct {
+type PostInfoForPostInfoInqV110 struct {
 	CartPostRegId           string
 	CartPostStCd            string
 	BrdNo                   string `json:"board_number"`                        //게시판번호
@@ -1926,8 +1926,8 @@ type PostRegReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// PostRegReply_v2 "CART-17-003	게시물 등록 요청"
-type PostRegReply_v2 struct {
+// PostRegReplyV110 "CART-17-003	게시물 등록 요청"
+type PostRegReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
@@ -1969,8 +1969,8 @@ type PostChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// PostChgReply_v2 "CART-17-004	게시물 수정 요청"
-type PostChgReply_v2 struct {
+// PostChgReplyV110 "CART-17-004	게시물 수정 요청"
+type PostChgReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
@@ -2015,8 +2015,8 @@ type PostDelReply struct {
 	// nothing
 }
 
-// PostDelReply_v2 "CART-17-005	게시물 삭제 요청"
-type PostDelReply_v2 struct {
+// PostDelReplyV110 "CART-17-005	게시물 삭제 요청"
+type PostDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -2034,12 +2034,12 @@ type PostMvgReply struct {
 	BltnNo      string `json:"bulletin_number"`        // 게시번호
 }
 
-// PostMvgReply_v2 "CART-17-006	게시물 이동 요청"
-type PostMvgReply_v2 struct {
-	Post4PostMvgReply_v2
+// PostMvgReplyV110 "CART-17-006	게시물 이동 요청"
+type PostMvgReplyV110 struct {
+	Post4PostMvgReplyV110
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
-type Post4PostMvgReply_v2 struct {
+type Post4PostMvgReplyV110 struct {
 	MvgBrdNo    string `json:"moving_board_number"`    //이동게시판번호
 	MvgBrdTypCd string `json:"moving_board_type_code"` //이동게시판유형코드
 	BltnNo      string `json:"bulletin_number"`        //게시번호
@@ -2070,16 +2070,16 @@ type BrdInfoInqReply struct {
 	BrdAuth  BrdAuthForBrdInfoInq `json:"board_authority"`  // 게시판권한
 }
 
-// BrdInfoInqReply_v2 CART-17-007 게시판 정보 조회
-type BrdInfoInqReply_v2 struct {
-	BrdTypCd          string                  `json:"board_type_code"`             //게시판유형코드
-	BrdTypNm          string                  `json:"board_type_name"`             //게시판유형명
-	BrdNm             string                  `json:"board_name"`                  //게시판명
-	BrdStCd           string                  `json:"board_state_code"`            //게시판상태코드
-	BrdStNm           string                  `json:"board_state_name"`            //게시판상태명
-	RlseYn            string                  `json:"release_fg"`                  //공개여부
-	BrdAuth           BrdAuthForBrdInfoInq_v2 `json:"board_authority"`             //게시판권한
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply  `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// BrdInfoInqReplyV110 CART-17-007 게시판 정보 조회
+type BrdInfoInqReplyV110 struct {
+	BrdTypCd          string                   `json:"board_type_code"`             //게시판유형코드
+	BrdTypNm          string                   `json:"board_type_name"`             //게시판유형명
+	BrdNm             string                   `json:"board_name"`                  //게시판명
+	BrdStCd           string                   `json:"board_state_code"`            //게시판상태코드
+	BrdStNm           string                   `json:"board_state_name"`            //게시판상태명
+	RlseYn            string                   `json:"release_fg"`                  //공개여부
+	BrdAuth           BrdAuthForBrdInfoInqV110 `json:"board_authority"`             //게시판권한
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 type BrdForBrdInfoInq struct {
 	BrdTypCd string `json:"board_type_code"`  // 게시판유형코드
@@ -2101,8 +2101,8 @@ type BrdAuthForBrdInfoInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`      // 관리자권한여부
 }
 
-// BrdAuthForBrdInfoInq_v2 게시판권한
-type BrdAuthForBrdInfoInq_v2 = BrdAuthForReply
+// BrdAuthForBrdInfoInqV110 게시판권한
+type BrdAuthForBrdInfoInqV110 = BrdAuthForReply
 
 // BrdPostListInqReq CART-17-008 게시판 게시물 목록 조회
 type BrdPostListInqReq struct {
@@ -2117,10 +2117,10 @@ type BrdPostListInqReply struct {
 	PostList []PostForBrdPostListInq `json:"post_list"` // 게시물목록
 }
 
-// BrdPostListInqReply_v2 CART-17-008 게시판 게시물 목록 조회
-type BrdPostListInqReply_v2 struct {
-	PostList          []PostForBrdPostListInq_v2 `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply     `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// BrdPostListInqReplyV110 CART-17-008 게시판 게시물 목록 조회
+type BrdPostListInqReplyV110 struct {
+	PostList          []PostForBrdPostListInqV110 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostForBrdPostListInq 게시물목록
@@ -2172,8 +2172,8 @@ type PostFileForBrdPostListInq struct {
 	FileUrl      string `json:"file_url"`               // 파일URL
 }
 
-// PostForBrdPostListInq_v2 게시물목록
-type PostForBrdPostListInq_v2 struct {
+// PostForBrdPostListInqV110 게시물목록
+type PostForBrdPostListInqV110 struct {
 	BrdNo            string                      `json:"board_number"`            //게시판번호
 	BrdTypCd         string                      `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string                      `json:"bulletin_number"`         //게시번호
@@ -2191,8 +2191,8 @@ type PostForBrdPostListInq_v2 struct {
 	PostFileList     []PostFileForBrdPostListInq `json:"post_file_list"`
 }
 
-// PostNFileForBrdPostListInq_v2 게시물 목록
-type PostNFileForBrdPostListInq_v2 struct {
+// PostNFileForBrdPostListInqV110 게시물 목록
+type PostNFileForBrdPostListInqV110 struct {
 	PostRegId        string
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
@@ -2227,8 +2227,8 @@ type PostDclReply struct {
 	// nothing
 }
 
-// PostDclReply_v2 "CART-17-009	게시물 신고 요청"
-type PostDclReply_v2 struct {
+// PostDclReplyV110 "CART-17-009	게시물 신고 요청"
+type PostDclReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -2244,10 +2244,10 @@ type CartNotiMttrListInqReply struct {
 	PostList []PostForCartNotiMttrListInq `json:"post_list"` // 게시물목록
 }
 
-// CartNotiMttrListInqReply_v2 "CART-19-001	공지사항 목록 조회"
-type CartNotiMttrListInqReply_v2 struct {
-	PostList          []PostForCartNotiMttrListInq_v2 `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply          `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+// CartNotiMttrListInqReplyV110 "CART-19-001	공지사항 목록 조회"
+type CartNotiMttrListInqReplyV110 struct {
+	PostList          []PostForCartNotiMttrListInqV110 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply           `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostForCartNotiMttrListInq 게시물목록
@@ -2301,23 +2301,23 @@ type BrdAuthForCartNotiMttrListInq struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`      // 관리자권한여부
 }
 
-// PostForCartNotiMttrListInq_v2 게시물목록
-type PostForCartNotiMttrListInq_v2 struct {
-	BrdNo           string                           `json:"board_number"`       //게시판번호
-	BrdTypCd        string                           `json:"board_type_code"`    //게시판유형코드
-	BltnNo          string                           `json:"bulletin_number"`    //게시번호
-	PostMmbNo       string                           `json:"post_member_number"` //게시회원번호
-	PostTitle       string                           `json:"post_title"`         //게시물제목
-	PostCtt         string                           `json:"post_contents"`      //게시물내용
-	ComentCnt       int64                            `json:"comment_count"`      //댓글수
-	Regdt           string                           `json:"registdate"`         //등록일
-	PostListVotInfo                                  //카르텔게시물투표정보
-	PostFileList    []PostFileForCartNotiMttrListInq `json:"post_file_list"`  //게시물파일목록
-	BrdAuth         BrdAuthForCartNotiMttrListInq_v2 `json:"board_authority"` //게시판권한
+// PostForCartNotiMttrListInqV110 게시물목록
+type PostForCartNotiMttrListInqV110 struct {
+	BrdNo           string                            `json:"board_number"`       //게시판번호
+	BrdTypCd        string                            `json:"board_type_code"`    //게시판유형코드
+	BltnNo          string                            `json:"bulletin_number"`    //게시번호
+	PostMmbNo       string                            `json:"post_member_number"` //게시회원번호
+	PostTitle       string                            `json:"post_title"`         //게시물제목
+	PostCtt         string                            `json:"post_contents"`      //게시물내용
+	ComentCnt       int64                             `json:"comment_count"`      //댓글수
+	Regdt           string                            `json:"registdate"`         //등록일
+	PostListVotInfo                                   //카르텔게시물투표정보
+	PostFileList    []PostFileForCartNotiMttrListInq  `json:"post_file_list"`  //게시물파일목록
+	BrdAuth         BrdAuthForCartNotiMttrListInqV110 `json:"board_authority"` //게시판권한
 }
 
-// PostNFileForCartNotiMttrListInq_v2 게시물과 파일
-type PostNFileForCartNotiMttrListInq_v2 struct {
+// PostNFileForCartNotiMttrListInqV110 게시물과 파일
+type PostNFileForCartNotiMttrListInqV110 struct {
 	CartPostRegId   string
 	BrdNo           string `json:"board_number"`       //게시판번호
 	BrdTypCd        string `json:"board_type_code"`    //게시판유형코드
@@ -2329,14 +2329,14 @@ type PostNFileForCartNotiMttrListInq_v2 struct {
 	ComentCnt       int64  `json:"comment_count"`      //댓글수
 	Regdt           string `json:"registdate"`         //등록일
 	PostListVotInfo        //카르텔게시물투표정보
-	BrdAuthForCartNotiMttrListInq_v2
+	BrdAuthForCartNotiMttrListInqV110
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
 	FileUrl      string `json:"file_url"`               //파일URL
 	FileTotal    int    // 파일의 총 개수
 	FileSeq      int    // 파일 순번
 }
 
-type BrdAuthForCartNotiMttrListInq_v2 = BrdAuthForReply
+type BrdAuthForCartNotiMttrListInqV110 = BrdAuthForReply
 
 // CartNotiMttrInfoInqReq "CART-19-002	 공지사항 정보 조회"
 type CartNotiMttrInfoInqReq struct {
@@ -2388,8 +2388,8 @@ type NoticemttrsInfoForCartNotiMttrInfoInq struct {
 	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"`          // 투표참여인원수
 }
 
-// CartNotiMttrInfoInqReply_v2 "CART-19-002	 공지사항 정보 조회"
-type CartNotiMttrInfoInqReply_v2 struct {
+// CartNotiMttrInfoInqReplyV110 "CART-19-002	 공지사항 정보 조회"
+type CartNotiMttrInfoInqReplyV110 struct {
 	BrdNo                   string                           `json:"board_number"`                        //게시판번호
 	BrdTypCd                string                           `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                           `json:"bulletin_number"`                     //게시번호
@@ -2412,7 +2412,7 @@ type CartNotiMttrInfoInqReply_v2 struct {
 	ComentList              []ComentForCartNotiMttrInfoInq   `json:"comment_list"`                    //댓글목록
 	CartMmbGrdChgInfo       CartMmbGrdInfoInqReply           `json:"cartl_member_grade_chg_info"`     //카르텔회원등급변경정보
 }
-type NoticemttrsInfoForCartNotiMttrInfoInq_v2 struct {
+type NoticemttrsInfoForCartNotiMttrInfoInqV110 struct {
 	CartPostRegId           string
 	CartPostStCd            string
 	BrdNo                   string `json:"board_number"`                             //게시판번호
@@ -2512,8 +2512,8 @@ type CartNotiMttrRegReply struct {
 	BltnNo string `json:"bulletin_number"` // 게시번호
 }
 
-// CartNotiMttrRegReply_v2 "CART-19-003	 공지사항 등록 요청"
-type CartNotiMttrRegReply_v2 struct {
+// CartNotiMttrRegReplyV110 "CART-19-003	 공지사항 등록 요청"
+type CartNotiMttrRegReplyV110 struct {
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -2555,8 +2555,8 @@ type CartNotiMttrChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// CartNotiMttrChgReply_v2 "CART-19-004	 공지사항 수정 요청"
-type CartNotiMttrChgReply_v2 struct {
+// CartNotiMttrChgReplyV110 "CART-19-004	 공지사항 수정 요청"
+type CartNotiMttrChgReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
@@ -2588,8 +2588,8 @@ type CartNotiMttrDelReply struct {
 	// nothing
 }
 
-// CartNotiMttrDelReply_v2 "CART-19-005	 공지사항 삭제 요청"
-type CartNotiMttrDelReply_v2 struct {
+// CartNotiMttrDelReplyV110 "CART-19-005	 공지사항 삭제 요청"
+type CartNotiMttrDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -2605,8 +2605,8 @@ type OnlneCherListInqReply struct {
 	PostList []PostForOnlneCherListInq `json:"post_list"` // 게시물목록
 }
 
-// OnlneCherListInqReply_v2 "CART-20-001	한줄응원 목록 조회"
-type OnlneCherListInqReply_v2 struct {
+// OnlneCherListInqReplyV110 "CART-20-001	한줄응원 목록 조회"
+type OnlneCherListInqReplyV110 struct {
 	PostList          []PostForOnlneCherListInq `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
@@ -2650,8 +2650,8 @@ type OnlneCherInfoInqReply struct {
 	ComentList              []ComentForOnlneCherInfoInq `json:"comment_list"`                        // 댓글목록
 }
 
-// OnlneCherInfoInqReply_v2 "CART-20-002	한줄응원 정보 조회"
-type OnlneCherInfoInqReply_v2 struct {
+// OnlneCherInfoInqReplyV110 "CART-20-002	한줄응원 정보 조회"
+type OnlneCherInfoInqReplyV110 struct {
 	BrdNo                   string                      `json:"board_number"`                        //게시판번호
 	BrdTypCd                string                      `json:"board_type_code"`                     //게시판유형코드
 	BltnNo                  string                      `json:"bulletin_number"`                     //게시번호
@@ -2719,8 +2719,8 @@ type OnlneCherRegReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// OnlneCherRegReply_v2 "CART-20-003	한줄응원 등록 요청"
-type OnlneCherRegReply_v2 struct {
+// OnlneCherRegReplyV110 "CART-20-003	한줄응원 등록 요청"
+type OnlneCherRegReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
@@ -2741,8 +2741,8 @@ type OnlneCherChgReply struct {
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
 
-// OnlneCherChgReply_v2 "CART-20-004	한줄응원 수정 요청"
-type OnlneCherChgReply_v2 struct {
+// OnlneCherChgReplyV110 "CART-20-004	한줄응원 수정 요청"
+type OnlneCherChgReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
@@ -2760,8 +2760,8 @@ type OnlneCherDelReply struct {
 	// nothing
 }
 
-// OnlneCherDelReply_v2 "CART-20-005	한줄응원 삭제 요청"
-type OnlneCherDelReply_v2 struct {
+// OnlneCherDelReplyV110 "CART-20-005	한줄응원 삭제 요청"
+type OnlneCherDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
