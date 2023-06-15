@@ -25,13 +25,13 @@ const polygonMoniMaxRoutineNum = 64
 const polygonMoniRedisKeyPrefix = "P0x"
 const polygonMoniRedisKeyPrefixLen = len(polygonMoniRedisKeyPrefix)
 
-const polygonRetryTime1 = 5 * time.Second
-const polygonRetryTime2 = 30 * time.Second
+const polygonRetryTime1 = 1 * time.Minute
+const polygonRetryTime2 = 2 * time.Minute
 const polygonRetryTime3 = 5 * time.Minute
 const polygonRetryTime4 = 30 * time.Minute
-const polygonTrialMax1 = 6                     // 5sec x 6 = 30sec
-const polygonTrialMax2 = polygonTrialMax1 + 9  // 30sec + (30sec x 9) = 30sec + 270sec = 300sec = 5min
-const polygonTrialMax3 = polygonTrialMax2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
+const polygonTrialMax1 = 10                    // 1min x 10 = 10min
+const polygonTrialMax2 = polygonTrialMax1 + 10 // 10min + (2min x 10) = 10min + 20min = 30min
+const polygonTrialMax3 = polygonTrialMax2 + 6  // 30min + (5min x 6) = 30min + 30min = 1hour
 const polygonTrialMax4 = polygonTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
 
 const polygonTrialMax4NotFound = polygonTrialMax3
@@ -314,7 +314,7 @@ func polygonTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId stri
 			return statusError, nil, err
 		}
 
-		rslt = &trsnInfo{blkchnDvCd: account.blkchnDvCd}
+		rslt = &trsnInfo{blkchnDvCd: blkchnDvCdPolygon}
 
 		if tx.To == nil { // smart contract creation
 			rslt.from = (*blkchnAddr)(&receipt.From)
@@ -346,7 +346,7 @@ func polygonTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId stri
 				rslt.to = (*blkchnAddr)(tx.To)
 				rslt.smctrt = nil
 				rslt.amount = tx.Value
-				rslt.coinTknCd = blkchnCoinCd[account.blkchnDvCd]
+				rslt.coinTknCd = coinTknCdPolygon
 				rslt.trsnKindCd = trsnKindCdCoin
 			}
 		}

@@ -155,27 +155,39 @@ func getBachRedisKeyPrefix(blkchnDvCd string) string {
 		return ethBachRedisKeyPrefix
 
 	case blkchnDvCdPolygon:
-		return "temp_P0x"
+		return polygonBachRedisKeyPrefix
 
 	default:
 		return ""
 	}
 }
 
-func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account string, blockNumber *big.Int) (*big.Int, error) {
+func getBcClient(w *batch.Work, blkchnDvCd string) interface{} {
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn:
-		client := w.MustGet("klaytn").(web3.Client)
+		return w.MustGet("klaytn")
+
+	case blkchnDvCdEth:
+		return w.MustGet("eth")
+
+	case blkchnDvCdPolygon:
+		return w.MustGet("polygon")
+
+	default:
+		return nil
+	}
+}
+
+func bachCoinBalance(w *batch.Work, ctx context.Context, blkchnDvCd, account string, blockNumber *big.Int) (*big.Int, error) {
+	switch blkchnDvCd {
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
+		client := getBcClient(w, blkchnDvCd).(web3.Client)
 		return client.GetBalance(ctx, "0x"+account, blockNumber)
 
 	case blkchnDvCdEth:
 		client := w.MustGet("eth").(*ethclient.Client)
 		address := ethcommon.HexToAddress(account)
 		return client.BalanceAt(ctx, address, blockNumber)
-
-	case blkchnDvCdPolygon:
-		client := w.MustGet("polygon").(web3.Client)
-		return client.GetBalance(ctx, "0x"+account, blockNumber)
 
 	default:
 		return nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -241,7 +253,7 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 	}
 
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		msg := web3.CallMsg{
 			From:  &owner,
 			To:    &smctrt,
@@ -249,7 +261,7 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 			Data:  input,
 		}
 
-		client := w.MustGet("klaytn").(web3.Client)
+		client := getBcClient(w, blkchnDvCd).(web3.Client)
 		ret, err := client.Call(ctx, msg)
 		if err != nil {
 			return false, err
@@ -329,6 +341,20 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
+	case blkchnDvCdPolygon:
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
+
+		gasPrice, gasUsed, err := polygonEstimateGas(nil, w.MustGet("polygon_url").(string), ctx, fromAddr, toAddr, value, nil)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->polygonEstimateGas", err)
+			return nil, decimal.Zero, 0, 0, err
+		}
+
+		feeBig := new(big.Int).Mul(gasPrice, new(big.Int).SetUint64(gasUsed))
+		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
+
+		return feeBig, feeDec, gasPrice.Int64(), int64(gasUsed), nil
+
 	default:
 		return nil, decimal.Zero, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
@@ -336,7 +362,7 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 
 func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasLimit int64) (trsnId string, err error) {
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
 		if strings.Compare(errMsg, "") != 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachSendCoin->klaytn.GetPassword", errMsg)
@@ -351,7 +377,7 @@ func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big
 			Password: password,
 		}
 
-		return klaytnBachSendCoin(w, &sendCoinInfo, value, gasPrice, gasLimit)
+		return klaytnBachSendCoin(getBcClient(w, blkchnDvCd).(web3.Client), &sendCoinInfo, value, gasPrice, gasLimit)
 
 	case blkchnDvCdEth:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
@@ -457,6 +483,26 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
 
+	case blkchnDvCdPolygon:
+		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
+
+		// set address - 12bytes 0x00 + 20bytes address
+		spenderWlt := common.HexToAddress("0x" + bizWltAddr)
+		for i := 0; i < 20; i++ {
+			input[16+i] = spenderWlt[i]
+		}
+
+		gasPrice, gasUsed, err := polygonEstimateGas(nil, w.MustGet("polygon_url").(string), ctx, mmbWltAddr, smctrtAddr, big.NewInt(0), input)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->polygonEstimateGas", err)
+			return nil, decimal.Zero, 0, 0, err
+		}
+
+		feeBig := new(big.Int).Mul(gasPrice, new(big.Int).SetUint64(gasUsed))
+		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
+
+		return feeBig, feeDec, gasPrice.Int64(), int64(gasUsed), nil
+
 	default:
 		return nil, decimal.Zero, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 	}
@@ -494,7 +540,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 	}
 
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      mmbWltAddr,
 			To:           smctrtAddr,
@@ -505,7 +551,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 			//RegID:,
 		}
 
-		trsnId, err = klaytnSendApproveReq(w, &execTxInfo, bizWltAddr, smctrtCd, gasPrice, gasLimit)
+		trsnId, err = klaytnSendApproveReq(getBcClient(w, blkchnDvCd).(web3.Client), &execTxInfo, bizWltAddr, smctrtCd, gasPrice, gasLimit)
 		if err == nil {
 			return trsnId, wltInfo.SrvrTime, err
 		} else {
@@ -569,7 +615,7 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 	}
 
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      bizWltAddr,
 			To:           smctrtAddr,
@@ -579,7 +625,7 @@ func bachTransferFrom(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctrtA
 			Password:     password,
 		}
 
-		trsnId, err = klaytnBachTransferFrom(w, &execTxInfo, mmbWltAddr, bizWltAddr, smctrtCd, coinTknQnt, nftTknId)
+		trsnId, err = klaytnBachTransferFrom(getBcClient(w, blkchnDvCd).(web3.Client), &execTxInfo, mmbWltAddr, bizWltAddr, smctrtCd, coinTknQnt, nftTknId)
 		if err != nil {
 			return "", strdt, err
 		}
@@ -625,6 +671,9 @@ func bachTrackTrsnStatus(w *batch.Work, ctx context.Context, blkchnDvCd, trsnId 
 
 	case blkchnDvCdEth:
 		return ethTrackTrsnStatus(ctx, w.MustGet("eth").(*ethclient.Client), w.MustGet("eth_signer").(ethtypes.Signer), trsnId, need2Parse, account)
+
+	case blkchnDvCdPolygon:
+		return polygonTrackTrsnStatus(ctx, w.MustGet("polygon").(web3.Client), trsnId, need2Parse, account)
 
 	default:
 		return statusError, nil, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)

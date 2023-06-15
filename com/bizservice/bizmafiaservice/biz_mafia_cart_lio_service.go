@@ -46,12 +46,12 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		redisCartChat   bmlmafiacart.RedisCartChat
 	)
 
-	cartNEnty_v2, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	if ok, errCd, errMsg := checkValidOpen(db, cartNEnty_v2, pMmbInfo, pRequest); !ok {
+	if ok, errCd, errMsg := checkValidOpen(db, cartNEntyV110, pMmbInfo, pRequest); !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChatRoomOpen -> checkValidOpen")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, errCd, errMsg)
 		return reply, false, errCd, errMsg
@@ -158,7 +158,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		CartChatRoomNo:       cartChatRoomNo,
 		CartChatRoomRegId:    cartChatRoomRegId,
 		CartChatRoomRcgnId:   cartChatRoomRcgnId,
-		CartRegId:            cartNEnty_v2.CartRegId,
+		CartRegId:            cartNEntyV110.CartRegId,
 		CartChatRoomNm:       pRequest.CartChatRoomNm,
 		CartChatRoomStCd:     bcnmafiacart.CartChatUsing,
 		CartChatRoomDvCd:     pRequest.CartChatRoomDvCd,
@@ -229,10 +229,10 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 			continue
 		}
 
-		_, enc = getCartNEntryWithCheckMember_v2(db, &ivtnMmbInfo, pRequest.CartNo)
+		_, enc = getCartNEntryWithCheckMemberV110(db, &ivtnMmbInfo, pRequest.CartNo)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMember_v2", "MmbNo=", ivtnMmb.IvtnMmbNo, "CartNo=", pRequest.CartNo)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMember_v2", enc.Code(), enc.Msg())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", "MmbNo=", ivtnMmb.IvtnMmbNo, "CartNo=", pRequest.CartNo)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", enc.Code(), enc.Msg())
 			continue
 		}
 
@@ -273,7 +273,7 @@ func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	var reply bmlmafiacart.CartChatRoomInfoInqReply
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -319,7 +319,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cartChat dbmlmafiacart.CartChat
 	)
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -444,9 +444,9 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 func CartChatRoomListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomListInqReq) (bmlmafiacart.CartChatRoomListInqReply, bool, string, string) {
 	var reply bmlmafiacart.CartChatRoomListInqReply
 
-	cartNEnty_v2, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomListInq->getCartNEntryWithCheckMember_v2", enc.Code(), enc.Msg())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomListInq->getCartNEntryWithCheckMemberV110", enc.Code(), enc.Msg())
 		return bmlmafiacart.CartChatRoomListInqReply{}, false, enc.Code(), enc.Msg()
 	}
 
@@ -460,7 +460,7 @@ func CartChatRoomListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cc.cart_chat_room_st_cd) AS CartChatRoomStNm,
 		(SELECT img_logic_path FROM cart_chat_img WHERE cart_chat_room_reg_id = cc.cart_chat_room_reg_id) AS CartChatImgUrl`)
 	dbCartChatInfo = dbCartChatInfo.Table("cart_chat cc")
-	dbCartChatInfo = dbCartChatInfo.Where("cc.cart_reg_id = ? AND cc.cart_chat_room_st_cd = ?", cartNEnty_v2.CartRegId, bcnmafiacart.CartChatUsing)
+	dbCartChatInfo = dbCartChatInfo.Where("cc.cart_reg_id = ? AND cc.cart_chat_room_st_cd = ?", cartNEntyV110.CartRegId, bcnmafiacart.CartChatUsing)
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartChatInfo, pRequest.PageNo, pRequest.Pagerecnum, &reply.CartChatRoomList)
 	if err != nil {
@@ -561,7 +561,7 @@ func StrmAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		cartChatRoomRegId string
 	)
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -580,7 +580,7 @@ func StrmAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	_, enc = getCartNEntryWithCheckMember_v2(db, &chgMmbInfo, pRequest.CartNo)
+	_, enc = getCartNEntryWithCheckMemberV110(db, &chgMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -656,7 +656,7 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		redisCartChat bmlmafiacart.RedisCartChat
 	)
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -667,7 +667,7 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	_, enc = getCartNEntryWithCheckMember_v2(db, &chgMmbInfo, pRequest.CartNo)
+	_, enc = getCartNEntryWithCheckMemberV110(db, &chgMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -838,7 +838,7 @@ func CartChatRoomIvtn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 			return false, bcnmafiacommon.E001203016, bcnmafiacommon.E001203016Msg
 		}
 
-		_, enc := getCartNEntryWithCheckMember_v2(db, &ivtnMmbInfo, pRequest.CartNo)
+		_, enc := getCartNEntryWithCheckMemberV110(db, &ivtnMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return false, bcnmafiacommon.E001203016, bcnmafiacommon.E001203016Msg
 		}
@@ -876,7 +876,7 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		redisCartChat bmlmafiacart.RedisCartChat
 	)
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -976,7 +976,7 @@ func CartChatRoomExit(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		cartChat dbmlmafiacart.CartChat
 	)
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, pRequest.CartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
 	}
@@ -1225,14 +1225,14 @@ func stagePtcnAuthWthd(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 // checkValidOpen
 // @Summary : 채팅방 개설 전 검증
 // @Description :
-// @Param db *gorm.DB, cartNEnty_v2 bmlmafiacart.CartNEnty_v2, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq
+// @Param db *gorm.DB, cartNEntyV110 bmlmafiacart.CartNEntyV110, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq
 // @Return bool, string, string
-func checkValidOpen(db *gorm.DB, cartNEnty_v2 bmlmafiacart.CartNEnty_v2, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq) (bool, string, string) {
+func checkValidOpen(db *gorm.DB, cartNEntyV110 bmlmafiacart.CartNEntyV110, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq) (bool, string, string) {
 
 	switch pRequest.CartChatRoomDvCd {
 	case bcnmafiacart.CartChatDvCdOpen:
 		// 오픈채팅방 - 카르텔 개설자와 카르텔 운영자만 개설 가능
-		if !(cartNEnty_v2.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || cartNEnty_v2.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
+		if !(cartNEntyV110.CartMmbDvCd == bcnmafiacart.CartMmbDvMaster || cartNEntyV110.CartMmbDvCd == bcnmafiacart.CartMmbDvAdmin) {
 			return false, bcnmafiacommon.E001203001, bcnmafiacommon.E001203001Msg
 		}
 		return true, "", ""
@@ -1280,7 +1280,7 @@ func checkValidPtcn(db *gorm.DB, cartChat dbmlmafiacart.CartChat, pMmbInfo bmlma
 
 	var cartChatUsr dbmlmafiacart.CartChatUsr
 
-	_, enc := getCartNEntryWithCheckMember_v2(db, &pMmbInfo, cartNo)
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, cartNo)
 	if enc != nil {
 		return false, dbmlmafiacart.CartChatUsr{}
 	}
