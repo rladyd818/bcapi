@@ -70,7 +70,7 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInq_v2(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInqV110(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{

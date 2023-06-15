@@ -182,7 +182,7 @@ func lgnSocCertFakeReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCertFk_v2(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertFakeReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCertFkV110(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertFakeReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

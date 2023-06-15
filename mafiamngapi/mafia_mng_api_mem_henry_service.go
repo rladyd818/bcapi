@@ -1114,7 +1114,7 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 	case bcncommon.V110:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntWltDtlsInfoInqReqV110)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, err.Error())
 			c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -1122,7 +1122,7 @@ func mmbMgntWltDtlsInfoInq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInq_v2(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReq_v2))
+		reply, resultFlag, errCd, errMsg := bizmafiamngservice.MmbMgntWltDtlsInfoInqV110(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntWltDtlsInfoInqReqV110))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
