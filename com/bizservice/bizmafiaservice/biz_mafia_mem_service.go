@@ -3397,7 +3397,38 @@ func verifySMSSimpleCert(srvrTime time.Time, pTokenKey string, pMmbInfo bmlmafia
 	return
 }
 
-// ChkNAutoWltCre 지갑 자동생성 - 클레이튼 및 이더
+// ChkNAutoMmbWltsCreAfterJoin 회원가입 후 지갑일괄생성. 생성 오류는 무시함. 지갑을 필요로 하는 기능에서 생성할 수 있기 때문.
+func ChkNAutoMmbWltsCreAfterJoin(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
+	var (
+		comCdInfo  dbmlcommon.ComCdInfo
+		comCdInfos []dbmlcommon.ComCdInfo
+		enc        *utility.ErrNCode
+		err        error
+	)
+
+	// 블록체인 종류 조회
+	comCdInfo.ComCdGrpCd = bcnmafiamem.BlkchnDvGrp
+	err = db.Find(&comCdInfos, &comCdInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "ChkNAutoMmbWltsCreAfterJoin --> Find(&comCdInfos, &comCdInfo)", err.Error())
+	}
+
+	// 각 블록체인별 지갑 생성
+	for _, v := range comCdInfos {
+		_, enc = ChkNAutoWltCre(db, v.ComCd, pMmbInfo)
+		if enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "ChkNAutoMmbWltsCreAfterJoin --> ChkNAutoWltCre(db, v.ComCd, pMmbInfo)", enc.Error())
+			enc = nil
+		}
+	}
+
+	//// 클레이튼 지갑 생성
+	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
+	//// 이더리움 지갑 생성
+	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
+}
+
+// ChkNAutoWltCre 지갑 자동생성 - 지갑생성 공통함수임
 func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo) (resultFlag bool, enc *utility.ErrNCode) {
 	var (
 		klytWltCre    bmlmafiawlt.KlytWltCre

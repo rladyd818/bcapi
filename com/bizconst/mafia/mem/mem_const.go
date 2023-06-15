@@ -31,6 +31,7 @@ const (
 	CntnDvMblWeb = "CM00500003"
 
 	// 블록체인 구분 코드
+	BlkchnDvGrp    = "BC001"
 	BlkchnKlaytn   = "BC00100001"
 	BlkchnEthereum = "BC00100002"
 
