@@ -30,10 +30,10 @@ type CheckTokenReply struct {
 }
 
 type ChangeSessionExpireTimeReq struct {
-	ExpireTimeSecond string `json:"expire_time_second"`
+	ExpireTimeSecond string `json:"expire_time_hours"`
 }
 type ChangeSessionExpireTimeReply struct {
-	ExpireTimeSecond string `json:"expire_time_second"`
+	ExpireTimeHours string `json:"expire_time_hours"`
 }
 
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
