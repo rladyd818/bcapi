@@ -2,7 +2,6 @@ package mafiaapi
 
 import (
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"net/http"
 	"strings"
 
@@ -534,10 +533,8 @@ func pin_NoSaveReq(c *gin.Context) {
 
 		reply, resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 		if resultFlag {
-			// 클레이튼 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
-			// 이더리움 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+			// 가입 회원의 지갑 자동생성
+			bizmafiaservice.ChkNAutoMmbWltsCreAfterJoin(db, mmbInfo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
