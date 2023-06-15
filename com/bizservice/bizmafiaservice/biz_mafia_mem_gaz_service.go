@@ -1279,12 +1279,12 @@ func MmbNotcListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNotcListReq *
 	return true, "", "", mmbNotcListReply
 }
 
-// NotiNotcCartListInqV2 : 공지글알림카르텔목록조회V2
+// NotiNotcCartListInq110 : 공지글알림카르텔목록조회110
 // @Summary : Mafia_105 카르텔 알림 - Mafia_107
 // @Description : 해당회원이 가입한 카르텔목록
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq
 // @Return bool, string, string, bmlmafiamem.NotiNotcCartListReply
-func NotiNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
+func NotiNotcCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.NotiNotcCartListReq) (bool, string, string, bmlmafiamem.NotiNotcCartListReply) {
 
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 
@@ -1311,12 +1311,12 @@ func NotiNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcC
 	return true, "", "", notiNotcCartListReply
 }
 
-// NotiAtclNotcSettpV2 : 공지글알림설정/해제V2
+// NotiAtclNotcSettp110 : 공지글알림설정/해제110
 // @Summary : Mafia_107
 // @Description : 가입한 카르텔별 공지사항알림 on/off
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcReq *bmlmafiamem.NotiAtclNotcReq
 // @Return bool, string, string
-func NotiAtclNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
+func NotiAtclNotcSettp110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcReq *bmlmafiamem.NotiAtclNotcReq) (bool, string, string) {
 
 	// 알림여부
 	notiNotcYn := strings.ToUpper(strings.TrimSpace(pNotiAtclNotcReq.NotiNotcYn))
@@ -1346,12 +1346,12 @@ func NotiAtclNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNot
 	return true, "", ""
 }
 
-// ComentNotcCartListInqV2 : 댓글알림카르텔목록조회V2
+// ComentNotcCartListInq110 : 댓글알림카르텔목록조회110
 // @Summary : Mafia_105 댓글알림
 // @Description : 해당회원이 가입한 카르텔목록
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq
 // @Return bool, string, string, bmlmafiamem.ComentNotcCartListReply
-func ComentNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq) (bool, string, string, bmlmafiamem.ComentNotcCartListReply) {
+func ComentNotcCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcCartListReq *bmlmafiamem.ComentNotcCartListReq) (bool, string, string, bmlmafiamem.ComentNotcCartListReply) {
 
 	var comentNotcCartListReply bmlmafiamem.ComentNotcCartListReply
 
@@ -1378,12 +1378,12 @@ func ComentNotcCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentN
 	return true, "", "", comentNotcCartListReply
 }
 
-// ComentNotcSettpV2 : 댓글알림설정/해제V2
+// ComentNotcSettp110 : 댓글알림설정/해제110
 // @Summary : Mafia_107(댓글알림)
 // @Description : 가입한 카르텔별 댓글아림 on/off
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq
 // @Return bool, string, string
-func ComentNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
+func ComentNotcSettp110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq *bmlmafiamem.ComentNotcReq) (bool, string, string) {
 
 	// 알림여부
 	comentNotcYn := strings.ToUpper(strings.TrimSpace(pComentNotcReq.ComentNotcYn))
@@ -1413,17 +1413,17 @@ func ComentNotcSettpV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcReq
 	return true, "", ""
 }
 
-// MmbWtddtV2 : 회원탈퇴V2
+// MmbWtddt110 : 회원탈퇴110
 // @Summary : MAF_111-2
 // @Description : MAF_111-2(체크전),(체크후)
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pHttp bmlmafiamem.HttpReqNRes
 // @Return bool, string, string
-func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
+func MmbWtddt110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo, pWtddtReqInfo *bmlmafiamem.WtddtReqInfo, pHttp bmlmafiamem.HttpReqNRes, pTokenKey string) (bool, string, string) {
 
 	var (
-		wtddtMmbNtryCartInfosV2 []bmlmafiamem.WtddtMmbNtryCartInfosV2     // 탈퇴회원가입카르텔정보
-		cntNtryCart             int64                                 = 0 // 가입한카르텔수
-		mmbStCd                 string                                    // 회원상태코드
+		wtddtMmbNtryCartInfos110 []bmlmafiamem.WtddtMmbNtryCartInfos110     // 탈퇴회원가입카르텔정보
+		cntNtryCart              int64                                  = 0 // 가입한카르텔수
+		mmbStCd                  string                                     // 회원상태코드
 	)
 
 	// 마피아 가입 상태 조회
@@ -1472,12 +1472,12 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnci.mmb_reg_id = ? AND mnci.cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 
-			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfosV2).Error; err != nil {
+			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos110).Error; err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
-			for _, wtddtMmbNtryCartInfo := range wtddtMmbNtryCartInfosV2 {
+			for _, wtddtMmbNtryCartInfo := range wtddtMmbNtryCartInfos110 {
 
 				// 마피아 탈퇴자가 운영자인 경우 카르텔탈퇴 선행
 				if strings.Compare(wtddtMmbNtryCartInfo.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(wtddtMmbNtryCartInfo.AdminAppottStCd, "CA00500001") == 0 {
@@ -1678,12 +1678,12 @@ func MmbWtddtV2(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.Web
 	return true, "", ""
 }
 
-// ProfInfoSaveV2 : 프로필정보저장V2
+// ProfInfoSave110 : 프로필정보저장110
 // @Summary : Mafia_101에서 세팅한 대로 프로필정보를 저장 Mafia_101의 저장
 // @Description : 변경된 프로필 저장
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReq
 // @Return bool, string, string
-func ProfInfoSaveV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReqV2) (bool, string, string) {
+func ProfInfoSave110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReq110) (bool, string, string) {
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
@@ -1783,12 +1783,12 @@ func ProfInfoSaveV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 	return true, "", ""
 }
 
-// ProfInfoSaveV3 : 프로필정보저장V3
+// ProfInfoSave120 : 프로필정보저장120
 // @Summary : Mafia_101에서 세팅한 대로 프로필정보를 저장 Mafia_101의 저장
 // @Description : 변경된 프로필 저장
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReq
 // @Return bool, string, string
-func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReqV3) (bool, string, string) {
+func ProfInfoSave120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq *bmlmafiamem.ProfInfoSaveReqV3) (bool, string, string) {
 
 	var (
 		profImgDBinfo bmlmafiamem.ProfImgDBinfo
@@ -1947,14 +1947,14 @@ func ProfInfoSaveV3(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq 
 	return true, "", ""
 }
 
-// NftCrdListInqV2 : NFT카드 목록 정보 조회V2
+// NftCrdListInq110 : NFT카드 목록 정보 조회110
 // @Summary : 해당 회원의 현재 보유중인 NFT 카드 목록 조회 Mafia_101-1
 // @Description : 보유중인 카드의 이미지 목록
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq
 // @Return bool, string, string, bmlmafiamem.NftCrdListReply
-func NftCrdListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReqV2) (bool, string, string, bmlmafiamem.NftCrdListReplyV2) {
+func NftCrdListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq *bmlmafiamem.NftCrdListReq110) (bool, string, string, bmlmafiamem.NftCrdListReply110) {
 
-	var resp bmlmafiamem.NftCrdListReplyV2
+	var resp bmlmafiamem.NftCrdListReply110
 
 	//dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
 	// 마피아 카드 정보
@@ -2534,8 +2534,132 @@ func SendEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
 		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
 	}
-
+	//var (
+	//	recipients       []string
+	//	customRecipients []string
+	//)
+	//
+	//if len(pRequest.RecipientList) > 0 {
+	//	recipients = make([]string, len(pRequest.RecipientList))
+	//	for idx, value := range pRequest.RecipientList {
+	//		recipients[idx] = value.Recipient
+	//	}
+	//
+	//	if len(pRequest.CustomRecipientList) > 0 {
+	//		customRecipients = make([]string, len(pRequest.CustomRecipientList))
+	//		for i, value := range pRequest.CustomRecipientList {
+	//			customRecipients[i] = value.CustomRecipient
+	//		}
+	//	}
+	//
+	//	result, err := utility.SendBulkEmail(pRequest.Sender, recipients, customRecipients, pRequest.Subject, pRequest.Html, pRequest.Text)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+	//		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
+	//	}
 	resp.ReplyInfo = result
 
 	return true, "", "", resp
 }
+
+//// SendBEmail : 이메일 전송
+//// @Summary :
+//// @Description :
+//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+//// @Return bool, string, string
+//func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SendEmailReqInfo11) (bool, string, string) {
+//
+//	resp, err := utility.SendBulkEmail()
+//	if err != nil {
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+//		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+//	}
+//
+//	fmt.Println(resp)
+
+//var (
+//	resp             bmlmafiamem.SendEmailReply11
+//	recipients       []string
+//	customRecipients []string
+//)
+//
+//if len(pRequest.RecipientList) > 0 {
+//	recipients = make([]string, len(pRequest.RecipientList))
+//	for idx, value := range pRequest.RecipientList {
+//		recipients[idx] = value.Recipient
+//	}
+//
+//	if len(pRequest.CustomRecipientList) > 0 {
+//		customRecipients = make([]string, len(pRequest.CustomRecipientList))
+//		for i, value := range pRequest.CustomRecipientList {
+//			customRecipients[i] = value.CustomRecipient
+//		}
+//	}
+//
+//	result, err := utility.SendBulkEmail(pRequest.Sender, recipients, customRecipients, pRequest.Subject, pRequest.Html, pRequest.Text)
+//	if err != nil {
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+//		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
+//	}
+//
+//	resp.ReplyInfo = result
+//}
+
+//	return true, "", ""
+//}
+//
+//// CreateEmailTemplate : 이메일템플릿생성
+//// @Summary :
+//// @Description :
+//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+//// @Return bool, string, string
+//func CreateEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CreEmlTempReqInfo) (bool, string, string) {
+//
+//	_, err := utility.CreateEmailTemplate(pRequest.TempNm, pRequest.Subject, pRequest.Text, pRequest.Html)
+//	if err != nil {
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+//		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+//	}
+//
+//	return true, "", ""
+//}
+//
+//// DeleteEmailTemplate : 이메일템플릿삭제
+//// @Summary :
+//// @Description :
+//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+//// @Return bool, string, string
+//func DeleteEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.DelEmlTempReqInfo) (bool, string, string) {
+//
+//	_, err := utility.DeleteEmailTemplate(pRequest.TempNm)
+//	if err != nil {
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+//		return false, bcnmafiacommon.E000700053, "이메일 템플릿 삭제 실패"
+//	}
+//
+//	return true, "", ""
+//}
+//
+//// EmailTemplateList : 이메일템플릿목록조회
+//// @Summary :
+//// @Description :
+//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+//// @Return bool, string, string
+//func EmailTemplateList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.EmlTempListReqInfo) (bool, string, string, *sesv2.ListEmailTemplatesOutput) {
+//
+//	var resp *sesv2.ListEmailTemplatesOutput
+//
+//	_, err := utility.EmailTemplateList(pRequest.NextToken, pRequest.PageSize)
+//	if err != nil {
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+//		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
+//	}
+//
+//	return true, "", "", resp
+// }
