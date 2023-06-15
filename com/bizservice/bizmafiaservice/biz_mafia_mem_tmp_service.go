@@ -2185,9 +2185,20 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 		return reply, false, errCd, errMsg
 	}
 
-	err := utility.RecastStruct(tokenInfoTmp, &reply)
+	err := utility.RecastStruct(tokenInfoTmp, &reply.WebAppTokenInfo)
 	if err != nil {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->RecastStruct", "토큰 응답 오류")
+		return reply, false, err.Error(), ""
+	}
+
+	// Redis 보안토큰 조회
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	err = rClient.GetKey(pRequest.Token, &reply.RedisTokenInfo)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->GetKey(pRequest.Token, reply.RedisTokenInfo)", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", pRequest.Token)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", reply.RedisTokenInfo)
 		return reply, false, err.Error(), ""
 	}
 

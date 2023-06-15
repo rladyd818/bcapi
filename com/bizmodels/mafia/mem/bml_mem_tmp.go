@@ -26,7 +26,8 @@ type CheckTokenReq struct {
 }
 
 type CheckTokenReply struct {
-	bmlcommon.WebAppTokenInfo
+	WebAppTokenInfo bmlcommon.WebAppTokenInfo
+	RedisTokenInfo  bmlcommon.RedisTokenInfo
 }
 
 type ChangeSessionExpireTimeReq struct {
