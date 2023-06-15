@@ -21,6 +21,7 @@ import (
 	"log"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -2199,5 +2200,16 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 	//return bmlmafiamem.ChangeSessionExpireTimeReply{
 	//	ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
 	//}, true, "", ""
-	return bmlmafiamem.ChangeSessionExpireTimeReply{}, true, "", ""
+	var (
+		err   error
+		reply bmlmafiamem.ChangeSessionExpireTimeReply
+	)
+	utility.SessionExpireHoursTime, err = strconv.ParseInt(pRequest.ExpireTimeSecond, 0, 64)
+	if err != nil {
+		return bmlmafiamem.ChangeSessionExpireTimeReply{}, false, "", err.Error()
+	}
+
+	reply.ExpireTimeHours = strconv.FormatInt(utility.SessionExpireHoursTime, 10)
+
+	return reply, true, "", ""
 }

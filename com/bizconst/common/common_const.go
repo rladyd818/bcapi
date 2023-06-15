@@ -31,6 +31,8 @@ const (
 	SystemLogPanic       SystemLogMode = "P"
 	SystemLogHookMSTeams SystemLogMode = "HMST" // 팀즈 웹후킹용
 
+	SessionExpireHoursTime int64 = 24
+
 	PageLimit = 10
 
 	SystemEthKeyStorePwd = "5uper53cr3t"
