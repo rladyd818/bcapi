@@ -54,7 +54,7 @@ func mmbStplListReq(c *gin.Context) {
 			return
 		}
 	case bcncommon.V110:
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList_v2(db, mmbInfo)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
