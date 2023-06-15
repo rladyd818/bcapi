@@ -148,6 +148,7 @@ func SefCertReqNoIssu(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlco
 	}
 
 	reply.SefCertReqNo = sefCertReqNoIssuInfo.SefCertReqNo
+	reply.CrypData = sefCertReqNoIssuInfo.CrypData
 
 	return true, "", "", reply
 }

@@ -77,7 +77,7 @@ func init() {
 // @Description :
 // @Param ingredients ...string
 // @Return bool, string, accounts.Account, string
-func CreateAccount(ingredients ...string) (bool, string, accounts.Account, string) {
+func CreateAccount(localKeystorePath string, ingredients ...string) (bool, string, accounts.Account, string) {
 	if ingredients == nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "CreateAccount->ingredients", ingredients)
 		return false, "", accounts.Account{}, ""
@@ -88,7 +88,7 @@ func CreateAccount(ingredients ...string) (bool, string, accounts.Account, strin
 	ingredientsBuf := bytes.NewBuffer(make([]byte, 0))
 	ingredientsBuf.WriteString(ingredient)
 
-	localKeystorePath := useConfig.KeyFileKlayKeyStore + ingredient
+	localKeystorePath += ingredient
 	hashed, errMsg := klaytnsdkutility.MakeHash(ingredient)
 	if strings.Compare(errMsg, "") != 0 {
 		return false, errMsg, accounts.Account{}, ""
@@ -240,6 +240,7 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 // @Param txHash common.Hash
 // @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
+	rClientHost := useConfig.PolygonServer[0]
 	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTransactionReceiptNew->Dial", err.Error())
@@ -362,6 +363,7 @@ func SendCoinWithFixedFee(sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *b
 // @Return string, int64, int64, error
 func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, int64, int64, error) {
 	var emptyRet string
+	rClientHost := useConfig.PolygonServer[0]
 	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
@@ -389,6 +391,59 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, int
 
 	var gasUsedHexStr string
 	callError := rClient.CallContext(context.TODO(), &gasUsedHexStr, "eth_estimateGas", msg)
+	if callError != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError.Error())
+		return emptyRet, 0, 0, callError
+	}
+
+	gasUsedInt64, err := strconv.ParseInt(gasUsedHexStr, 0, 64)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
+		return emptyRet, 0, 0, err
+	}
+
+	var feeHistory klaytnmodel.FeeHistory
+	historyError := rClient.CallContext(context.TODO(), &feeHistory, "eth_feeHistory", []interface{}{"0x1", "latest", make([]float64, 0)}...)
+	if historyError != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_feeHistory", historyError.Error())
+		return emptyRet, 0, 0, historyError
+	}
+
+	if feeHistory.BaseFeePerGas == nil || len(feeHistory.BaseFeePerGas) == 0 {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->length check", callError.Error())
+		return emptyRet, 0, 0, errors.New("length error")
+	}
+
+	gasInt64, err := strconv.ParseInt(feeHistory.BaseFeePerGas[0].String(), 0, 64)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->ParseInt", err.Error())
+		return emptyRet, 0, 0, err
+	}
+
+	ret := klaytnsdkutility.GetTxFee(gasInt64, gasUsedInt64)
+
+	return ret, gasInt64, gasUsedInt64, nil
+}
+
+// GetEstimateGas2 : 트랜잭션 실행 가스를 예측하여 반환하는 함수
+// @Summary :
+// @Description :
+// @Param msg map[string]interface{}, client web3.Client
+// @Return string, int64, int64, error
+func GetEstimateGas2(msg map[string]interface{}, rClient *rpc.Client) (string, int64, int64, error) {
+	var emptyRet string
+	var gasPriceStr string
+	callError := rClient.CallContext(context.TODO(), &gasPriceStr, "eth_gasPrice")
+	if callError != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError.Error())
+		return emptyRet, 0, 0, callError
+	}
+
+	msg["GasPrice"] = gasPriceStr
+	msg["Gas"] = hexutil.EncodeUint64(GasLimit)
+
+	var gasUsedHexStr string
+	callError = rClient.CallContext(context.TODO(), &gasUsedHexStr, "eth_estimateGas", msg)
 	if callError != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->CallContext.eth_estimateGas", callError.Error())
 		return emptyRet, 0, 0, callError
@@ -578,6 +633,7 @@ func GetLatestAbiMap(db *gorm.DB) {
 		}
 
 		abiPath := filepath.Join(info.SmctrtAddr, info.Path)
+		abiPath = strings.ReplaceAll(abiPath, "\\", "/")
 		abi, err := klaytnsdkutility.GetAbi(abiPath)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "getLatestAbiMap-->GetAbi", err.Error())
@@ -632,7 +688,7 @@ func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []kl
 		}
 
 		params := make([]klaytnsdkbmlcommon.Param, 0, len(event.Inputs))
-		topicIndex := 1 //indexed value are put in topic
+		topicIndex := 1 // indexed value are put in topic
 		dataIndex := 0  // no indexed value are put in data
 		for _, input := range event.Inputs {
 			param := klaytnsdkbmlcommon.Param{}
