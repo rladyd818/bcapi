@@ -38,6 +38,7 @@ const (
 	// 블록체인구분
 	ChainKlaytn   = "BC00100001" // Klaytn
 	ChainEthereum = "BC00100002" // Ethereum
+	ChainPolygon  = "BC00100003" // Polygon
 
 	// 카드구분
 	CardS  = "NF00100001" // S카드
@@ -62,6 +63,7 @@ const (
 	CoinTknKlayMafi = "BC00200003" // Mafi
 	CoinTknEthMafi  = "BC00200004" // Mafi - 사용안함
 	CoinTknEthReap  = "BC00200005" // Reap
+	CoinTknMatic    = "BC00200006" // Matic
 
 	// 지갑상태
 	WltStatusUse     = "WL00100001" // 사용
@@ -627,6 +629,8 @@ const (
 	E000900013Msg = "시스템오류가 발생했습니다."
 	E000900014    = "E000900014"
 	E000900014Msg = "전송자 회원 지갑주소와 수령자 회원 지갑주소가 동일합니다."
+	E000900015    = "E000900015"
+	E000900015Msg = "해당 체인의 토큰을 조회할 수 없습니다."
 
 	// 스테이킹 오류
 	E001000001    = "E001000001"

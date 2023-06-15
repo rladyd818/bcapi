@@ -124,6 +124,7 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.KeyFileFirebaseServiceAuthKey = service.KeyFile.FirebaseServiceAuthKey
 	useConfig.KeyFileEthKeyStore = service.KeyFile.EthKeyStore
 	useConfig.KeyFileKlayKeyStore = service.KeyFile.KlayKeystore
+	useConfig.KeyFilePolygonKeyStore = service.KeyFile.PolygonKeystore
 
 	useConfig.SmsLibDirectory = service.SmsInfo.SmsLibDirectory
 	useConfig.SmsSvcSiteCode = service.SmsInfo.SmsSvcSiteCode

@@ -61,6 +61,7 @@ type SysUseConfig struct {
 	KeyFileFirebaseServiceAuthKey string
 	KeyFileEthKeyStore            string
 	KeyFileKlayKeyStore           string
+	KeyFilePolygonKeyStore        string
 
 	SmsLibDirectory string
 	SmsSvcSiteCode  string
@@ -195,6 +196,7 @@ type KeyFile struct {
 	FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
 	EthKeyStore            string `yaml:"eth_keystore"`
 	KlayKeystore           string `yaml:"klay_keystore"`
+	PolygonKeystore        string `yaml:"polygon_keystore"`
 }
 type SmsInfo struct {
 	SmsLibDirectory string `yaml:"sms_lib_directory"`
@@ -249,9 +251,9 @@ type Prvd struct {
 	Ky       string `yaml:"ky"`
 	Secrt    string `yaml:"secrt"`
 	RdrtPath string `yaml:"rdrt_path"`
-	Tid      string `yaml:"tid"`     //apple team id (=apple id prefix, appId)
-	BidApp   string `yaml:"bid_app"` //apple app bundle id (=client_id)
-	BidWeb   string `yaml:"bid_web"` //apple web bundle id (=client_id)
+	Tid      string `yaml:"tid"`     // apple team id (=apple id prefix, appId)
+	BidApp   string `yaml:"bid_app"` // apple app bundle id (=client_id)
+	BidWeb   string `yaml:"bid_web"` // apple web bundle id (=client_id)
 }
 type AutoNtryCart struct {
 	CartRegIds []string `yaml:"cart_reg_ids"`

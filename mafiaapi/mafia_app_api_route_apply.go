@@ -91,6 +91,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
 		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007 회원 가입 카르텔 게시물 목록 조회
 		rgAppApiCom.POST("/membernrtnoteinquiry", MmbNrstNotcInqReq)                    // COM-02-008 회원 최근 알림 조회
+		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq)   // COM-02-009 본인 인증 요청 번호 발급 요청
+		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)                // COM-02-010 본인 인증 정보 등록 요청
 		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
 		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
 		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
@@ -98,9 +100,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
 		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
 
-		// SMS 본인인증
-		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq) // COM-06-001 본인 인증 요청 번호 발급 요청
-		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)              // COM-06-002 본인 인증 정보 등록 요청
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
@@ -207,7 +206,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 이메일 발송
 		rgAppApiMem.POST("/sendemail", SendEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
-		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
+		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
 	}
 
 	// 지갑
