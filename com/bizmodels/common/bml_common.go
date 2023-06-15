@@ -96,9 +96,10 @@ type SefCertReqNoIssuReq struct {
 // SefCertReqNoIssuReply : 본인인증요청번호 발급 회신
 type SefCertReqNoIssuReply struct {
 	SefCertReqNo string `json:"self_certfc_request_number"` // 본인인증요청번호
+	CrypData     string `json:"crypto_data"`                // 암호화데이터
 }
 
-// SefCertReqNoIssuInfo : 본인인증요청번호 발급 정보
+// SefCertReqNoIssuInfo : 본인인증요청번호 발급 정보 ----------- #변수명: 마피아 용어사전 기반, #JSON태그: 립페이 측의 json 응답 바인딩용
 type SefCertReqNoIssuInfo struct {
 	ScssYn       bool   `json:"success" binding:"required"`      // 성공여부
 	RspsCd       string `json:"resp_code" binding:"required"`    // 응답코드
