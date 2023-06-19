@@ -6,6 +6,8 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility/page"
+	"fmt"
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"net/url"
 	"path"
 	"strings"
@@ -102,7 +104,8 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			mi.act_info_rlse_yn,
 			(SELECT COUNT(mb.blk_mmb_reg_id) FROM mmb_blk mb INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.blk_mmb_reg_id AND mi2.mmb_st_cd != 'MB00500007' WHERE mb.mmb_reg_id = ?) as blk_cnt,
 			mi.gogl_otimp_reg_yn,
-			mi.cphone_no
+			mi.cphone_no,
+			mi.cphone_sef_cert_yn
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd IN ('MB00500005') AND mpi.img_resol_cd = 'CM00300001'")
@@ -2563,103 +2566,139 @@ func SendEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.
 	return true, "", "", resp
 }
 
-//// SendBEmail : 이메일 전송
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
-//// @Return bool, string, string
-//func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SendEmailReqInfo11) (bool, string, string) {
-//
-//	resp, err := utility.SendBulkEmail()
-//	if err != nil {
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
-//		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
-//	}
-//
-//	fmt.Println(resp)
+// SendBEmail : 이메일 전송
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SendEmailReqInfo11) (bool, string, string) {
+	var (
+		sendEmailInfo []bmlmafiamem.SendEmailInfo
+	)
 
-//var (
-//	resp             bmlmafiamem.SendEmailReply11
-//	recipients       []string
-//	customRecipients []string
-//)
-//
-//if len(pRequest.RecipientList) > 0 {
-//	recipients = make([]string, len(pRequest.RecipientList))
-//	for idx, value := range pRequest.RecipientList {
-//		recipients[idx] = value.Recipient
-//	}
-//
-//	if len(pRequest.CustomRecipientList) > 0 {
-//		customRecipients = make([]string, len(pRequest.CustomRecipientList))
-//		for i, value := range pRequest.CustomRecipientList {
-//			customRecipients[i] = value.CustomRecipient
-//		}
-//	}
-//
-//	result, err := utility.SendBulkEmail(pRequest.Sender, recipients, customRecipients, pRequest.Subject, pRequest.Html, pRequest.Text)
-//	if err != nil {
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
-//		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
-//	}
-//
-//	resp.ReplyInfo = result
-//}
+	d1 := db.Select(`
+		mi.nick AS nick, 
+		mi.eml AS eml
+		`)
+	d1 = d1.Table("mmb_info mi")
+	d1 = d1.Where("mi.korn_nm = '나재철'")
+	err := d1.Scan(&sendEmailInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+	}
 
-//	return true, "", ""
-//}
-//
-//// CreateEmailTemplate : 이메일템플릿생성
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
-//// @Return bool, string, string
-//func CreateEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CreEmlTempReqInfo) (bool, string, string) {
-//
-//	_, err := utility.CreateEmailTemplate(pRequest.TempNm, pRequest.Subject, pRequest.Text, pRequest.Html)
-//	if err != nil {
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
-//		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
-//	}
-//
-//	return true, "", ""
-//}
-//
-//// DeleteEmailTemplate : 이메일템플릿삭제
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
-//// @Return bool, string, string
-//func DeleteEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.DelEmlTempReqInfo) (bool, string, string) {
-//
-//	_, err := utility.DeleteEmailTemplate(pRequest.TempNm)
-//	if err != nil {
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
-//		return false, bcnmafiacommon.E000700053, "이메일 템플릿 삭제 실패"
-//	}
-//
-//	return true, "", ""
-//}
-//
-//// EmailTemplateList : 이메일템플릿목록조회
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
-//// @Return bool, string, string
-//func EmailTemplateList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.EmlTempListReqInfo) (bool, string, string, *sesv2.ListEmailTemplatesOutput) {
-//
-//	var resp *sesv2.ListEmailTemplatesOutput
-//
-//	_, err := utility.EmailTemplateList(pRequest.NextToken, pRequest.PageSize)
-//	if err != nil {
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
-//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
-//		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
-//	}
-//
-//	return true, "", "", resp
-// }
+	resp, err := utility.SendBulkEmail(sendEmailInfo)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+	}
+
+	fmt.Println(resp)
+
+	//var (
+	//	resp             bmlmafiamem.SendEmailReply11
+	//	recipients       []string
+	//	customRecipients []string
+	//)
+	//
+	//if len(pRequest.RecipientList) > 0 {
+	//	recipients = make([]string, len(pRequest.RecipientList))
+	//	for idx, value := range pRequest.RecipientList {
+	//		recipients[idx] = value.Recipient
+	//	}
+	//
+	//	if len(pRequest.CustomRecipientList) > 0 {
+	//		customRecipients = make([]string, len(pRequest.CustomRecipientList))
+	//		for i, value := range pRequest.CustomRecipientList {
+	//			customRecipients[i] = value.CustomRecipient
+	//		}
+	//	}
+	//
+	//	result, err := utility.SendBulkEmail(pRequest.Sender, recipients, customRecipients, pRequest.Subject, pRequest.Html, pRequest.Text)
+	//	if err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+	//		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
+	//	}
+	//
+	//	resp.ReplyInfo = result
+	//}
+
+	return true, "", ""
+}
+
+// CreateEmailTemplate : 이메일템플릿생성
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func CreateEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CreEmlTempReqInfo) (bool, string, string) {
+
+	resp, err := utility.CreateEmailTemplate(pRequest.TempNm, pRequest.Subject, pRequest.Text, pRequest.Html)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+	}
+	fmt.Print("머냐고 : ", resp.ResultMetadata)
+
+	return true, "", ""
+}
+
+// DeleteEmailTemplate : 이메일템플릿삭제
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func DeleteEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.DelEmlTempReqInfo) (bool, string, string) {
+
+	_, err := utility.DeleteEmailTemplate(pRequest.TempNm)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일 템플릿 삭제 실패"
+	}
+
+	return true, "", ""
+}
+
+// EmailTemplateList : 이메일템플릿목록조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func EmailTemplateList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.EmlTempListReqInfo) (bool, string, string, *sesv2.ListEmailTemplatesOutput) {
+
+	var resp *sesv2.ListEmailTemplatesOutput
+
+	resp, err := utility.EmailTemplateList(pRequest.NextToken, pRequest.PageSize)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
+	}
+
+	return true, "", "", resp
+}
+
+// EmailTemplateCheck : 이메일템플릿확인
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenChgReqInfo
+// @Return bool, string, string
+func EmailTemplateCheck(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.EmlTempCheckReqInfo) (bool, string, string, *sesv2.GetEmailTemplateOutput) {
+
+	var resp *sesv2.GetEmailTemplateOutput
+
+	resp, err := utility.CheckEmailTemplate(pRequest.EmlTempNm)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
+		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
+	}
+
+	return true, "", "", resp
+}

@@ -205,8 +205,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
 
 		// 이메일 발송
-		//rgAppApiMem.POST("/sendemail", SendEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
-		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq) // MEM-27-001 UI 색상 설정/변경 요청
+		//rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
+		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
+		//rgAppApiMem.POST("/createemailtemplate", CreateEmailTemplateReq) // 이메일 템플릿 생성 요청
+		//rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
+		//rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
+		//rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
 	}
 
 	// 지갑
