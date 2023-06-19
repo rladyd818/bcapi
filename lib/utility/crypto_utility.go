@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/md5"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
@@ -256,6 +257,25 @@ func PKCS5Trimming(encrypt []byte) []byte {
 	return encrypt[:len(encrypt)-int(padding)]
 }
 
+func DeriveKeyAndIv(passphrase []byte, salt []byte) ([]byte, []byte) {
+	passSalt := append(passphrase, salt...)
+
+	var di = make([]byte, 0)
+	var dx = make([]byte, 0)
+
+	for i := 0; i < 3; i++ {
+		md5 := md5.New()
+		di = append(di, passSalt...)
+		_, err := md5.Write(di)
+		if err != nil {
+			fmt.Println(err)
+		}
+		di = md5.Sum(nil)
+		dx = append(dx, di...)
+	}
+	return dx[:32], dx[32:48]
+}
+
 // // Ase256gcmEnc :
 // func Ase256gcmEnc(plaintext string, key string, iv string, blockSize int) string {
 // 	// The key argument should be the AES key, either 16 or 32 bytes
@@ -474,7 +494,7 @@ func PKCS5Trimming(encrypt []byte) []byte {
 // 	return origData[:(length - unpadding)]
 // }
 
-//return ciphertext, nil
+// return ciphertext, nil
 
 // bKey := []byte(pKey)
 
