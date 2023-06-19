@@ -16877,7 +16877,6 @@ func CartNotiMttrRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				return reply, false, enc.Code(), enc.Msg()
 			}
 
-			postFile.FileLogicPath = v.PostFileUrl
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			// 게시물 첨부파일 등록
