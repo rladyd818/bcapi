@@ -6,15 +6,20 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"gorm.io/gorm"
 	"net/http"
+	"strings"
 )
 
 var (
 	useConfig = utility.GetConfig()
 )
+
+const EncSefCertInfoPrefix string = "Salted__"
 
 func init() {
 }
@@ -177,20 +182,27 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 		}
 	}()
 
+	// 동일한 세션에서 생성된 본인인증 요청이 아닌 경우 오류 반환
 	if pRequest.SefCertReqNo != redisSefCertReqNo {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SefCertInfoReg", bcncommon.E000100022Msg)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
+	decodedData, err := base64.StdEncoding.DecodeString(pRequest.SefCertInfo)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->DecodeString", bcncommon.E000100020Msg)
+		return false, bcncommon.E000100020, bcncommon.E000100020Msg
+	}
+
 	// NICE 본인인증 정보 복호화
-	strAesDecVal, aesErr := utility.Ase256cbcDec(pRequest.SefCertInfo, useConfig.SmsSvcSitePwd)
-	if len(aesErr) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", aesErr)
+	aesDecVal, err := SefCertDec(decodedData, []byte(useConfig.SmsSvcSitePwd))
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec->SefCertDec", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
 	var sefCertInfo bmlcommon.SefCertInfo
-	if err := json.Unmarshal([]byte(strAesDecVal), &sefCertInfo); err != nil {
+	if err := json.Unmarshal(aesDecVal, &sefCertInfo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Unmarshal", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
@@ -238,6 +250,7 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 		"ci":                 utility.MakeHash(sefCertInfo.Ci), // CI(hash)
 		"gndr_cd":            sefCertInfo.GndrCd,               // 성별코드
 		"birthdt":            sefCertInfo.Birthdt,              // 생년월일
+		"korn_nm":            sefCertInfo.Nm,                   // 성명
 		"domfgr_dv_cd":       sefCertInfo.DomfgrDvCd,           // 내외국인구분코드
 		"cphone_sef_cert_yn": "Y",                              // 휴대폰본인인증여부
 		"cphone_sef_certdt":  sql.NullTime{Time: srvrTime, Valid: true},
@@ -274,14 +287,14 @@ func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, s
 	}
 
 	// NICE 본인인증 정보 복호화
-	strAesDecVal, aesErr := utility.Ase256cbcDec(pSefCertInfo, useConfig.SmsSvcSitePwd)
-	if len(aesErr) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", aesErr)
+	aesDecVal, err := SefCertDec([]byte(pSefCertInfo), []byte(useConfig.SmsSvcSitePwd))
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
 
 	var sefCertInfo bmlcommon.SefCertInfo
-	if err := json.Unmarshal([]byte(strAesDecVal), &sefCertInfo); err != nil {
+	if err := json.Unmarshal(aesDecVal, &sefCertInfo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Unmarshal", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
 	}
@@ -325,4 +338,28 @@ func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, s
 	}
 
 	return true, "", ""
+}
+
+func SefCertDec(data []byte, passphrase []byte) ([]byte, error) {
+	// 암호화된 본인인증 정보가 "Salted__"로 시작하는지 확인
+	if !strings.HasPrefix(string(data), EncSefCertInfoPrefix) {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SefCertDec")
+		return []byte{}, errors.New("invalid encrypted data")
+	}
+
+	// Salted__ 이후 8자리를 salt 값으로 할당
+	var salt = data[8:16]
+
+	// passphrase와 salt로 key와 iv 추출
+	key, iv := utility.DeriveKeyAndIv(passphrase, salt)
+	// fmt.Printf("derived key --------------------------------> %v\n", string(key))
+	// fmt.Printf("derived iv ---------------------------------> %v\n", string(iv))
+	// fmt.Printf("passphrase ---------------------------------> %v\n", string(passphrase))
+	// fmt.Printf("passphrase[:16] ----------------------------> %v\n", string(passphrase[:16]))
+
+	// AES256CBC, PKCS5 패딩방식으로 복호화
+	slicedData := string(data)[16:]
+	res := utility.AESCBCPKCS5Decrypt([]byte(slicedData), key, string(iv))
+
+	return res, nil
 }

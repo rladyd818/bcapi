@@ -5806,7 +5806,7 @@ func PostChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Updates(&cartPost)", cartPost)
@@ -5924,7 +5924,7 @@ func PostDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	// 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
@@ -6063,7 +6063,7 @@ func PostMvg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.P
 	crdValid = tx.Model(&post).Where("cart_post_reg_id", regIds.CartPostRegId).UpdateColumns(dbmlmafiacart.CartPost{
 		CartBrdRegId: regIds.MvgBrdRegId,
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId},
+		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
 	})
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> UpdateColumns(post) regIds.MvgBrdRegId", regIds.MvgBrdRegId)
 	err = crdValid.Error
@@ -7528,7 +7528,7 @@ func CartNotiMttrChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Updates(&cartPost)", cartPost)
 
@@ -7661,7 +7661,7 @@ func CartNotiMttrDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
@@ -8292,7 +8292,7 @@ func OnlneCherChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherChg --> Updates(&cartPost)", cartPost)
 
@@ -8384,7 +8384,7 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	// 한줄응원 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
@@ -15098,7 +15098,7 @@ func PostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostChg --> Updates(&cartPost)", cartPost)
@@ -15206,7 +15206,7 @@ func PostDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	// 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
@@ -15345,7 +15345,7 @@ func PostMvgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	crdValid = tx.Model(&post).Where("cart_post_reg_id", regIds.CartPostRegId).UpdateColumns(dbmlmafiacart.CartPost{
 		CartBrdRegId: regIds.MvgBrdRegId,
 		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId},
+		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
 	})
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostMvg --> UpdateColumns(post) regIds.MvgBrdRegId", regIds.MvgBrdRegId)
 	err = crdValid.Error
@@ -17007,7 +17007,7 @@ func CartNotiMttrChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	cartPost.ComentWrtgYn = pRequest.ComentWrtgYn
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrChg --> Updates(&cartPost)", cartPost)
 
@@ -17129,7 +17129,7 @@ func CartNotiMttrDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	// 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
@@ -17766,7 +17766,7 @@ func OnlneCherChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	//cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 수단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherChg --> Updates(&cartPost)", cartPost)
 
@@ -17862,7 +17862,7 @@ func OnlneCherDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 한줄응원 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherDel --> Updates(&cartPost)", cartPost)
 	crdValid = db.Updates(&cartPost)
 	err = crdValid.Error
