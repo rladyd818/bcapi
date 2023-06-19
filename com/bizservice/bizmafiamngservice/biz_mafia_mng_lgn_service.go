@@ -2,14 +2,19 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
 	"bcapi/lib/utility"
+	"database/sql"
+	"github.com/pquerna/otp"
+	"github.com/pquerna/otp/totp"
 	"gorm.io/gorm"
 	"strings"
+	"time"
 )
 
 func init() {
@@ -272,4 +277,112 @@ func AdmnLgout(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo
 	}
 
 	return true, "", ""
+}
+
+// AdmnGoglOtimpKyInq : W-MNG-LGI-01-004 관리자 Google OTP 키 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
+// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
+func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo) (bmlmafiamnglgn.AdmnGoglOtimpKyInqReply, bool, string, string) {
+	var (
+		enc      *utility.ErrNCode
+		err      error
+		srvrTime time.Time
+		crdValid *gorm.DB
+		key      *otp.Key
+
+		reply    bmlmafiamnglgn.AdmnGoglOtimpKyInqReply
+		admnInfo dbmlmafiamng.AdmnInfo
+	)
+
+	// 3. OTP 키 생성
+	key, err = totp.Generate(totp.GenerateOpts{
+		Issuer:      bcnmafiamem.MafiaDomain,
+		AccountName: pAdmnInfo.Eml,
+		Algorithm:   otp.AlgorithmSHA512,
+	})
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnGoglOtimpKyInq --> totp.Generate() pAdmnInfo.Eml", pAdmnInfo.Eml)
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200009, bcnmafiamngcommon.ME000200009Caus, bcnmafiamngcommon.ME000200009Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 5. key를 해당 사용자의 데이터베이스에 저장
+	admnInfo.ChgGoglOtimpKy = key.Secret()
+	admnInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	admnInfo.Modifr = sql.NullString{String: pAppTokenInfo.TokenAdmnRegId, Valid: true}
+	crdValid = db.Updates(&admnInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnGoglOtimpKyInq --> Updates(&admnInfo) admnInfo", admnInfo)
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiamngcommon.ME000200007, bcnmafiamngcommon.ME000200007Caus, bcnmafiamngcommon.ME000200007Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> Updates(&mmbInfo)", bcnmafiamngcommon.ME000200008, bcnmafiamngcommon.ME000200008Caus, bcnmafiamngcommon.ME000200008Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 8. 키 반환
+	reply.GoglOtimpKy = key.Secret()
+	reply.AdmnNo = pAdmnInfo.AdmnNo
+
+	return reply, true, "", ""
+}
+
+// AdmnOtimpCert : W-MNG-LGI-01-005 관리자 Google OTP 인증
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
+// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
+func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo, pRequest *bmlmafiamnglgn.AdmnOtimpCertReq) (bool, string, string) {
+	var (
+		enc      *utility.ErrNCode
+		err      error
+		srvrTime time.Time
+		crdValid *gorm.DB
+		valid    bool
+
+		admnInfo dbmlmafiamng.AdmnInfo
+	)
+
+	// 1. 디비에 저장된 키를 다시 꺼내옴
+	// 2. 패스코드 검증
+	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.ChgGoglOtimpKy)
+	if !valid {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnOtimpCert --> totp.Validate()", bcnmafiamngcommon.ME000200010, bcnmafiamngcommon.ME000200010Caus, bcnmafiamngcommon.ME000200010Msg, nil)
+		return false, enc.Code(), enc.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// OTP 키 조회시 임시컬럼에 저장 후 인증완료되면 본래의 컬럼에 복제
+	admnInfo.GoglOtimpKy = pAdmnInfo.ChgGoglOtimpKy
+	// -------------4. 회원상태 변경 저장
+	admnInfo.AdmnStCd = bcnmafiamem.Smscompl
+	admnInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	admnInfo.Modifr = sql.NullString{String: pAppTokenInfo.TokenAdmnRegId, Valid: true}
+	crdValid = db.Updates(&admnInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> Updates(&mmbInfo) mmbInfo", admnInfo)
+		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200011, bcnmafiamngcommon.ME000200011Caus, bcnmafiamngcommon.ME000200011Msg, err)
+		return false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200012, bcnmafiamngcommon.ME000200012Caus, bcnmafiamngcommon.ME000200012Msg, nil)
+		return false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	return false, enc.Code(), enc.Msg()
 }
