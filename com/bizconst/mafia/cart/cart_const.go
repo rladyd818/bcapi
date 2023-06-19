@@ -11,6 +11,10 @@ const (
 	FlagY = "Y"
 	FlagN = "N"
 
+	// 게시물 수정시 백업 디렉토리명
+	BackupDirName = "backup"
+	DeleteDirName = "deltarget"
+
 	// rules : RegId
 	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
 	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID
