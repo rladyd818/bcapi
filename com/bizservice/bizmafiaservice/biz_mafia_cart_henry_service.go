@@ -10783,35 +10783,42 @@ func CartMainInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	// 나의 카르텔의 점수를 위한 서브쿼리
-	subQ = db.Select(`cart.cart_reg_id
-							, sah.mmb_reg_id
-							, sah.scor`).
-		// 중단, 폐쇄가 아닌 카르텔
-		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
-		// 각 카르텔의 회원점수
-		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
-					on sah.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId)
-	// 카르텔 목록 및 나의 카르텔과 점수
-	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명 ---> 마피아 오피셜 카르텔의 카르텔 번호 하드코딩
-	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.CartListPage.PageNo), int(pRequest.CartListPage.Pagerecnum), `field(cart_no, "6438789573547059417e") desc, mcsah.scor desc, mnci.vist_tcnt desc, mnci.ntry_reqdt desc, c.cart_nm asc`)).
-		// 가입상태가 탈퇴, 강제탈퇴인 경우는 가입을 할 수 있도록 상태코드를 빈값으로 반환하도록 예외처리함
-		Select(`c.cart_no 																		CartNo
-					, ci.img_logic_path 																CartImgUrl
-					, c.cart_nm 																		CartNm
-					, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, "", mnci.cart_ntry_st_cd)	CartNtryStCd
-					, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, "", (SELECT com_cd_nm FROM com_cd_info WHERE com_cd =  mnci.cart_ntry_st_cd)) 			CartNtryStNm
-					, mcsah.scor                                                                        scor
-					`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
+	subQ = db.Select(`c.cart_reg_id
+                          , c.cart_no
+                          , c.cart_nm
+                          , ci.img_logic_path
+                          , sah.mmb_reg_id
+                          , sum(sah.acqs_scor) scor`).
 		// 중단, 폐쇄가 아닌 카르텔
 		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+		// 카르텔 이미지
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
 					on ci.cart_reg_id = c.cart_reg_id`,
 			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
-		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd in (?, ?)) mnci
-					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined, bcnmafiacart.CartNtryStSuspended).
-		Joins(`left join (?) mcsah
-					on mcsah.cart_reg_id = c.cart_reg_id
-					  and mcsah.mmb_reg_id = mnci.mmb_reg_id`, subQ)
+		// 각 카르텔의 회원점수
+		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
+					on sah.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Group(`c.cart_reg_id`)
+	// 카르텔 목록 및 나의 카르텔과 점수
+	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 개설한 카르텔 > 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명 ---> 마피아 오피셜 카르텔의 카르텔 번호 하드코딩
+	crdValid = db.Select(`c.cart_no 																		CartNo
+							, c.img_logic_path 																CartImgUrl
+							, c.cart_nm 																		CartNm
+							, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, '', mnci.cart_ntry_st_cd)	CartNtryStCd
+							, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, '', (SELECT com_cd_nm FROM com_cd_info WHERE com_cd =  mnci.cart_ntry_st_cd)) 			CartNtryStNm
+							`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
+		// 가입카르텔 : 활동중, 정지
+		Table(`(select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd in (?, ?)) mnci`,
+			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined, bcnmafiacart.CartNtryStSuspended).
+		// 나의 카르텔의 점수를 위한 서브쿼리
+		Joins(`inner join (?) c on mnci.cart_reg_id = c.cart_reg_id`, subQ).
+		// 카르텔 회원 등급 조회 - 개설한 카르텔 우선순위로 정렬을 위함
+		Joins(`inner join (select * from cart_mmb_grd where use_yn = ?) cmg
+                    on cmg.cart_reg_id = c.cart_reg_id
+                        and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
+		// 운영의 마피아 카르텔 하드코딩
+		Order(`field(cart_no, '6438789573547059417e') desc, cmg.cart_mmb_dv_cd asc, c.scor desc, mnci.vist_tcnt desc,
+         mnci.ntry_reqdt desc, c.cart_nm asc`)
 	err = crdValid.Scan(&mmbCartLists).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
