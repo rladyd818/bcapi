@@ -11329,12 +11329,14 @@ func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Return bmlmafiacart.CartInfoInqReply, bool, string, string
 func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartInfoInqReq) (bmlmafiacart.CartInfoInqReplyV110, bool, string, string) {
 	var (
-		reply         bmlmafiacart.CartInfoInqReplyV110
-		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		cartInfo      bmlmafiacart.CartInfoForCartInfoInqV110
-		notiMttrs     []bmlmafiacart.NotiMttrForCartInfoInqV110
-		postNFiles    []bmlmafiacart.PostNFilesForCartInfoInqV110
-		ntryCart      dbmlmafiacart.MmbNtryCartInfo
+		reply              bmlmafiacart.CartInfoInqReplyV110
+		cartNEntyV110      bmlmafiacart.CartNEntyV110
+		cartInfo           bmlmafiacart.CartInfoForCartInfoInqV110
+		cartChatRoom       bmlmafiacart.CartChatRoom
+		cartInfoNChatRooms []bmlmafiacart.CartInfoForCartInfoNChatRoomInqV110
+		notiMttrs          []bmlmafiacart.NotiMttrForCartInfoInqV110
+		postNFiles         []bmlmafiacart.PostNFilesForCartInfoInqV110
+		ntryCart           dbmlmafiacart.MmbNtryCartInfo
 		//cart               dbmlmafiacart.Cart
 		err                error
 		txErr              error
@@ -11370,11 +11372,15 @@ func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cim.img_logic_path 	CartMbleImgUrl
 						, cip.img_logic_path 	CartProfImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
+						, cc.cart_chat_room_no  CartChatRoomNo
 						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId, pMmbInfo.MmbRegId).
+		// 카르텔 채팅방 : 오픈 채팅방, 카르텔 채팅방 상태 사용중
+		Joins(`left join (select * from cart_chat where cart_reg_id = ? and cart_chat_room_dv_cd = ? and cart_chat_room_st_cd = ?) cc
+					on cc.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.CartChatDvCdOpen, bcnmafiacart.CartChatUsing).
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) ciw
 					on ciw.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId,
 			string(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
@@ -11388,19 +11394,25 @@ func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					on ccicnsc.com_cd = mnci.cart_ntry_st_cd`).
 		Joins(`left join com_cd_info ccilvl
 					on ccilvl.com_cd = c.cart_lvl_cd`).
-		Order(`c.cart_nm asc`).
-		Limit(1).Find(&cartInfo).Error
+		Order(`cc.srt_seq asc`).
+		Find(&cartInfoNChatRooms).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Find(&cartInfo)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&cartInfo)", cartInfo)
 
-	if len(cartInfo.CartNm) < 1 {
+	if len(cartInfoNChatRooms) < 1 {
 		return reply, true, "", ""
 	}
 
-	reply.CartInfoForCartInfoInqV110 = cartInfo
+	for i, u := range cartInfoNChatRooms {
+		if i == 0 {
+			utility.RecastStruct(u, &reply.CartInfoForCartInfoInqV110)
+		}
+		cartChatRoom.CartChatRoomNo = u.CartChatRoomNo
+		reply.CartChatRoomList = append(reply.CartChatRoomList, cartChatRoom)
+	}
 
 	// 카르텔 공지사항 목록 조회 + 카르텔 정보. 카르텔상태 : 운영중, 게시판종류 : 공지사항, 게시물상태 : 게시중
 	crdValid = db.
