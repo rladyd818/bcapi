@@ -214,22 +214,24 @@ func (MmbPostComentDcl) TableName() string {
 
 // Cart : 카르텔
 type Cart struct {
-	CartRegId        string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          // 카르텔등록ID
-	CartNo           string         `json:"cartl_number" gorm:"column:cart_no"`                           // 카르텔번호
-	CartNm           string         `json:"cartl_name" gorm:"column:cart_nm"`                             // 카르텔명
-	CartStCd         string         `json:"cartl_state_code" gorm:"column:cart_st_cd"`                    // 카르텔상태코드
-	CartCredt        time.Time      `json:"cartl_creatdate" gorm:"column:cart_credt"`                     // 카르텔생성일
-	CurMmbCnt        int64          `json:"current_member_count" gorm:"column:cur_mmb_cnt"`               // 현재회원수
-	CartDestn        string         `json:"cartl_desctn" gorm:"column:cart_destn"`                        // 카르텔설명
-	CncrnSphrCd      string         `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`              // 관심분야코드
-	CartLvlCd        string         `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                   // 카르텔레벨코드
-	NtryApvYn        string         `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                  // 가입승인여부
-	NftCrdRegId      string         `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                 // NFT카드등록ID
-	CartOpenReqRegId string         `json:"cartl_open_request_reg_id" gorm:"column:cart_open_req_reg_id"` //카르텔개설요청등록ID
-	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                               // 등록일
-	Regr             string         `json:"regusr" gorm:"column:regr"`                                    // 등록자
-	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                  // 수정일
-	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                  // 수정자
+	CartRegId        string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          // 카르텔등록ID
+	CartNo           string          `json:"cartl_number" gorm:"column:cart_no"`                           // 카르텔번호
+	CartNm           string          `json:"cartl_name" gorm:"column:cart_nm"`                             // 카르텔명
+	CartStCd         string          `json:"cartl_state_code" gorm:"column:cart_st_cd"`                    // 카르텔상태코드
+	CartCredt        time.Time       `json:"cartl_creatdate" gorm:"column:cart_credt"`                     // 카르텔생성일
+	CurMmbCnt        int64           `json:"current_member_count" gorm:"column:cur_mmb_cnt"`               // 현재회원수
+	CartDestn        string          `json:"cartl_desctn" gorm:"column:cart_destn"`                        // 카르텔설명
+	CncrnSphrCd      string          `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`              // 관심분야코드
+	CartLvlCd        string          `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                   // 카르텔레벨코드
+	NtryApvYn        string          `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                  // 가입승인여부
+	NftCrdRegId      string          `json:"nft_card_reg_id" gorm:"column:nft_crd_reg_id"`                 // NFT카드등록ID
+	CartOpenReqRegId string          `json:"cartl_open_request_reg_id" gorm:"column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	SscrpPlanCommRt  decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`    //구독플랜수수료율
+	PintWdrwCommRt   decimal.Decimal `json:"point_withdrawal_commis_rate" gorm:"column:pint_wdrw_comm_rt"` //포인트출금수수료율
+	Regdt            time.Time       `json:"registdate" gorm:"column:regdt"`                               // 등록일
+	Regr             string          `json:"regusr" gorm:"column:regr"`                                    // 등록자
+	Moddt            sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                  // 수정일
+	Modifr           sql.NullString  `json:"modusr" gorm:"column:modifr"`                                  // 수정자
 }
 
 // TableName : cart
@@ -1054,25 +1056,27 @@ func (CartSmctrtInfo) TableName() string {
 
 // CartOpenReq : 카르텔개설요청
 type CartOpenReq struct {
-	CartOpenReqRegId       string       `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
-	CartOpenReqNo          string       `json:"cartl_open_request_number" gorm:"column:cart_open_req_no"`                  //카르텔개설요청번호
-	CartNm                 string       `json:"cartl_name" gorm:"column:cart_nm"`                                          //카르텔명
-	CartOpenReqStCd        string       `json:"cartl_open_request_state_code" gorm:"column:cart_open_req_st_cd"`           //카르텔개설요청상태코드
-	CartOpenReqdt          time.Time    `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
-	CartDestn              string       `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
-	CncrnSphrCd            string       `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
-	NtryApvYn              string       `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
-	CartImgFilePath        string       `json:"cartl_img_file_path" gorm:"column:cart_img_file_path"`                      //카르텔이미지파일경로
-	OpenReqReply           string       `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
-	MmbRegId               string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
-	CartProfImgFilePath    string       `json:"cartl_profle_img_file_path" gorm:"column:cart_prof_img_file_path"`          //카르텔프로필이미지파일경로
-	CartCvrImgFilePath     string       `json:"cartl_cver_img_file_path" gorm:"column:cart_cvr_img_file_path"`             //카르텔커버이미지파일경로
-	CartMbleCvrImgFilePath string       `json:"cartl_mobile_cver_img_file_path" gorm:"column:cart_mble_cvr_img_file_path"` //카르텔모바일커버이미지파일경로
-	SocUrl                 string       `json:"social_url" gorm:"column:soc_url"`                                          //소셜URL
-	Regdt                  time.Time    `json:"registdate" gorm:"column:regdt"`                                            // 등록일
-	Regr                   string       `json:"regusr" gorm:"column:regr"`                                                 // 등록자
-	Moddt                  sql.NullTime `json:"moddate" gorm:"column:moddt"`                                               // 수정일
-	Modifr                 string       `json:"modusr" gorm:"column:modifr"`                                               // 수정자
+	CartOpenReqRegId       string          `json:"cartl_open_request_reg_id" gorm:"primary_key; column:cart_open_req_reg_id"` //카르텔개설요청등록ID
+	CartOpenReqNo          string          `json:"cartl_open_request_number" gorm:"column:cart_open_req_no"`                  //카르텔개설요청번호
+	CartNm                 string          `json:"cartl_name" gorm:"column:cart_nm"`                                          //카르텔명
+	CartOpenReqStCd        string          `json:"cartl_open_request_state_code" gorm:"column:cart_open_req_st_cd"`           //카르텔개설요청상태코드
+	CartOpenReqdt          time.Time       `json:"cartl_open_requestdate" gorm:"column:cart_open_reqdt"`                      //카르텔개설요청일
+	CartDestn              string          `json:"cartl_desctn" gorm:"column:cart_destn"`                                     //카르텔설명
+	CncrnSphrCd            string          `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                           //관심분야코드
+	NtryApvYn              string          `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                               //가입승인여부
+	CartImgFilePath        string          `json:"cartl_img_file_path" gorm:"column:cart_img_file_path"`                      //카르텔이미지파일경로
+	OpenReqReply           string          `json:"open_request_reply" gorm:"column:open_req_reply"`                           //개설요청회신
+	MmbRegId               string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	CartProfImgFilePath    string          `json:"cartl_profle_img_file_path" gorm:"column:cart_prof_img_file_path"`          //카르텔프로필이미지파일경로
+	CartCvrImgFilePath     string          `json:"cartl_cver_img_file_path" gorm:"column:cart_cvr_img_file_path"`             //카르텔커버이미지파일경로
+	CartMbleCvrImgFilePath string          `json:"cartl_mobile_cver_img_file_path" gorm:"column:cart_mble_cvr_img_file_path"` //카르텔모바일커버이미지파일경로
+	SocUrl                 string          `json:"social_url" gorm:"column:soc_url"`                                          //소셜URL
+	SscrpPlanCommRt        decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`                 //구독플랜수수료율
+	PintWdrwCommRt         decimal.Decimal `json:"point_withdrawal_commis_rate" gorm:"column:pint_wdrw_comm_rt"`              //포인트출금수수료율
+	Regdt                  time.Time       `json:"registdate" gorm:"column:regdt"`                                            // 등록일
+	Regr                   string          `json:"regusr" gorm:"column:regr"`                                                 // 등록자
+	Moddt                  sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                               // 수정일
+	Modifr                 string          `json:"modusr" gorm:"column:modifr"`                                               // 수정자
 }
 
 // TableName : cart_open_req
