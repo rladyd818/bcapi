@@ -2563,7 +2563,7 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize60, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl, 60, 0)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3CopyDeleteFile")
@@ -2602,13 +2602,6 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 			}
 
-			if len(cartImgDBInfo.CartProfImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
-				if !rslt {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3DeleteFile")
-					return true, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-				}
-			}
 		}
 
 		// 카르텔커버이미지 변경
@@ -2616,7 +2609,7 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 
 			ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl, 1920, 0)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
@@ -2654,15 +2647,6 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 			}
-
-			if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
-				if !rslt {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-					return true, "", ""
-				}
-			}
 		}
 
 		// 카르텔모바일커버이미지 변경
@@ -2670,7 +2654,7 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3ResizeUploadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl, 375, 0)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3CopyDeleteFile")
@@ -2707,14 +2691,6 @@ func CartChg110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bmlm
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
 				tx.Rollback()
 				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
-			}
-
-			if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
-				if !rslt {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3DeleteFile")
-					return true, "", ""
-				}
 			}
 		}
 
