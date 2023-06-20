@@ -49,10 +49,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 로그인
 	rgMngApiLgn := r.Group("/lgn").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
-		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
-		rgMngApiLgn.POST("/adminlogout", admnGoglOtimpKyInq)          // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
-		rgMngApiLgn.POST("/adminlogout", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
+		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq)    // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                   // W-MNG-LGI-01-003	관리자 로그아웃 요청
+		rgMngApiLgn.POST("/admingogleotpkeyinquiry", admnGoglOtimpKyInq) // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
+		rgMngApiLgn.POST("/adminotpcertfc", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
 	}
 
 	// 공통
@@ -363,7 +363,14 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 			admn_st_cd, 
 			eml, 
 			cphone_no, 
-			nrst_condt
+			nrst_condt,
+			gogl_otimp_reg_yn,
+			gogl_otimp_ky,
+			chg_gogl_otimp_ky,
+			regdt,
+			regr,
+			moddt,
+			modifr
 			`)
 	// 'MG00200001' as auth_grp_cd	`)
 	dAdmnInfo = dAdmnInfo.Table(`(SELECT
@@ -375,7 +382,14 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 					admn_st_cd, 
 					eml, 
 					cphone_no, 
-					nrst_condt
+					nrst_condt,
+					gogl_otimp_reg_yn,
+					gogl_otimp_ky,
+					chg_gogl_otimp_ky,
+					regdt,
+					regr,
+					moddt,
+					modifr
 		FROM admn_info
 		WHERE admn_reg_id = ?
 		AND admn_st_cd in('MG00100002', 'MG00100003')) ai`, pTokenAdmnRegID)

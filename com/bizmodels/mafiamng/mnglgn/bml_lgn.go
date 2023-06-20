@@ -73,7 +73,6 @@ type AdmnLgoutReqInfo struct {
 // AdmnGoglOtimpKyInqReply : W-MNG-LGI-01-004 관리자 Google OTP 키 조회
 type AdmnGoglOtimpKyInqReply struct {
 	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
-	AdmnNo      string `json:"admin_number"`  //관리자번호
 }
 
 // AdmnOtimpCertReq : W-MNG-LGI-01-005 관리자 Google OTP 인증
