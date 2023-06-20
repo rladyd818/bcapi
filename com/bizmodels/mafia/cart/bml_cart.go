@@ -427,7 +427,7 @@ type CartChatRoomOpenReq struct {
 	CartChatRoomDvCd  string    `json:"cartl_chttg_room_div_code" binding:"required"` // 카르텔채팅방구분코드
 	StrmYn            string    `json:"stremg_fg" binding:"required"`                 // 스트리밍여부
 	CartChatImgUrl    string    `json:"cartl_chttg_img_url" binding:"omitempty"`      // 카르텔채팅이미지URL
-	IvtnMmbList       []IvtnMmb `json:"invitation_member_list" binding:"required"`    // 초대회원목록
+	IvtnMmbList       []IvtnMmb `json:"invitation_member_list" binding:"omitempty"`   // 초대회원목록
 }
 
 type IvtnMmb struct {
