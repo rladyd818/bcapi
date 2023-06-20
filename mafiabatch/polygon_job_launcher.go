@@ -18,9 +18,10 @@ import (
 	"github.com/gochain/gochain/v3/rpc"
 )
 
-const polygonJobLauncherPeriod = 2 * time.Second
+const polygonJobLauncherPeriod = 3 * time.Second
 const polygonJobLauncherCyc4Redis = 3
-const polygonJobLauncherMaxRoutineNum = 8
+const polygonJobLauncherMaxQueueNum = 128
+const polygonJobLauncherMaxRoutineNum = 4
 const polygonJobLauncherMaxTxErrNum = 3
 
 const polygonBachRedisKeyPrefix = "Bach_P0x"
@@ -44,7 +45,7 @@ func setWork4PolygonJobLauncher(b *batch.Batch, workName, bachExecCd string, wor
 		}
 	}()
 
-	workCtx := polygonJobLauncherCtx{jobList: make([]interface{}, 0, 2*polygonJobLauncherMaxRoutineNum)}
+	workCtx := polygonJobLauncherCtx{jobList: make([]interface{}, 0, polygonJobLauncherMaxQueueNum)}
 
 	rClient := utility.RedisInit()
 	if rClient == nil {
@@ -126,99 +127,99 @@ func polygonJobLauncherListFunc(w *batch.Work, availNum int) (argList []interfac
 		}
 	}()
 
+	now := time.Now()
+
+	if workCtx.cycCnt <= 0 {
+		workCtx.cycCnt = polygonJobLauncherCyc4Redis - 1
+
+		if len(workCtx.jobList) < polygonJobLauncherMaxQueueNum { // if there is some room for new jobItems from redis
+			rClient := utility.RedisInit()
+			if rClient != nil {
+				defer rClient.Close()
+
+				keys, rErr := rClient.Keys(polygonBachRedisKeyPrefix + "*") // adding * as wildcard
+				if rErr == nil {
+					var jobCtx jobItemCtx
+					for _, key := range keys {
+						if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
+							workCtx.mu.Lock()
+							exist, _ := findMmbWltAddr(jobCtx.MmbWltAddr, workCtx.jobList)
+							workCtx.mu.Unlock()
+							if exist {
+								continue
+							}
+
+							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+								newJob := jobItem{
+									key:        key,
+									trsnId:     key[polygonBachRedisKeyPrefixLen:],
+									blkchnDvCd: blkchnDvCdPolygon,
+									bachJobNm:  jobCtx.BachJobNm,
+									gathday:    jobCtx.Gathday,
+									mmbWltAddr: jobCtx.MmbWltAddr,
+									bizWltAddr: jobCtx.BizWltAddr,
+									smctrtAddr: jobCtx.SmctrtAddr,
+									smctrtNo:   jobCtx.SmctrtNo,
+									smctrtCd:   jobCtx.SmctrtCd,
+									coinTknCd:  jobCtx.CoinTknCd,
+									trsnKindCd: jobCtx.TrsnKindCd,
+									coinTknQnt: jobCtx.CoinTknQnt,
+									nftTknId:   jobCtx.NftTknId,
+									execJobCd:  jobCtx.ExecJobCd,
+									procTrsnId: jobCtx.ProcTrsnId,
+									gasPrice:   jobCtx.GasPrice,
+									gasUsed:    jobCtx.GasUsed,
+									state:      jobCtx.State,
+									nextTm:     now,
+									isWorking:  false,
+								}
+
+								if newJob.state != jobStateTrack {
+									newJob.state = jobStateRun
+								}
+
+								workCtx.mu.Lock()
+								workCtx.jobList = append(workCtx.jobList, &newJob)
+								workCtx.mu.Unlock()
+
+								if len(workCtx.jobList) >= polygonJobLauncherMaxQueueNum {
+									break
+								}
+							} else {
+								utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call rename function", rErr)
+							}
+						} else {
+							utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call getKey function", rErr)
+						}
+					}
+				} else {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call keys function", rErr)
+				}
+			} else {
+				utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to init redis")
+			}
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonJobLauncherListFunc", "job queue is full... BC-Node or DB is abnormal? Or, network is slow?")
+		}
+	} else {
+		workCtx.cycCnt--
+	}
+
 	if availNum <= 0 {
-		//utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonJobLauncherListFunc", "availNum is zero... BC-Node or DB is abnormal? Or, network is slow?")
 		return nil, nil
 	}
 
 	argList = make([]interface{}, 0, availNum) // max arguments num should be equal or less than with availNum
-	now := time.Now()
 
 	workCtx.mu.Lock()
 	for idx := 0; idx < len(workCtx.jobList) && len(argList) < availNum; idx++ {
 		item := workCtx.jobList[idx].(*jobItem)
-		if item.isWorking == false && item.nextTm.Before(now) {
+		if item.isWorking == false && !item.nextTm.After(now) {
 			item.isWorking = true
 			argList = append(argList, workCtx.jobList[idx])
 		}
 	}
 	workCtx.mu.Unlock()
-
-	workCtx.cycCnt++
-	if workCtx.cycCnt == polygonJobLauncherCyc4Redis {
-		workCtx.cycCnt = 0
-
-		if len(argList) < availNum { // if there is room to add new jobItem from redis
-			rClient := utility.RedisInit()
-			if rClient == nil {
-				if len(argList) > 0 {
-					return argList, nil // ignore redis error because it has to pass argList to batch/work
-				} else {
-					return nil, errors.New("failed to initialize redis")
-				}
-			}
-			defer rClient.Close()
-
-			keys, rErr := rClient.Keys(polygonBachRedisKeyPrefix + "*") // adding * as wildcard
-			if rErr == nil {
-				if len(keys) > 10*polygonJobLauncherMaxRoutineNum {
-					utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonJobLauncherListFunc", "System is slow or too many transaction occurred. redis key num:", len(keys))
-				}
-
-				var jobCtx jobItemCtx
-				for _, key := range keys {
-					if rErr = rClient.GetKey(key, &jobCtx); rErr == nil {
-
-						workCtx.mu.Lock()
-						exist, _ := findMmbWltAddr(jobCtx.MmbWltAddr, workCtx.jobList)
-						workCtx.mu.Unlock()
-						if exist {
-							continue
-						}
-
-						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newJob := jobItem{
-								key:        key,
-								trsnId:     key[polygonBachRedisKeyPrefixLen:],
-								blkchnDvCd: blkchnDvCdPolygon,
-								bachJobNm:  jobCtx.BachJobNm,
-								gathday:    jobCtx.Gathday,
-								mmbWltAddr: jobCtx.MmbWltAddr,
-								bizWltAddr: jobCtx.BizWltAddr,
-								smctrtAddr: jobCtx.SmctrtAddr,
-								smctrtNo:   jobCtx.SmctrtNo,
-								smctrtCd:   jobCtx.SmctrtCd,
-								coinTknCd:  jobCtx.CoinTknCd,
-								trsnKindCd: jobCtx.TrsnKindCd,
-								coinTknQnt: jobCtx.CoinTknQnt,
-								nftTknId:   jobCtx.NftTknId,
-								execJobCd:  jobCtx.ExecJobCd,
-								procTrsnId: jobCtx.ProcTrsnId,
-								gasPrice:   jobCtx.GasPrice,
-								gasUsed:    jobCtx.GasUsed,
-								state:      jobCtx.State,
-								nextTm:     now,
-								isWorking:  true,
-							}
-
-							if newJob.state != jobStateTrack {
-								newJob.state = jobStateRun
-							}
-
-							workCtx.mu.Lock()
-							workCtx.jobList = append(workCtx.jobList, &newJob)
-							workCtx.mu.Unlock()
-
-							argList = append(argList, &newJob)
-							if len(argList) >= availNum {
-								break
-							}
-						}
-					}
-				}
-			}
-		}
-	}
 
 	return argList, err
 }
