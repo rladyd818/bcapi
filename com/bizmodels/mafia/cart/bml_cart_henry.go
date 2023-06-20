@@ -683,7 +683,6 @@ type CartMainInfoInqReplyV110 struct {
 	RcmdCartList         []RcmdCartForCartMainInfoInq         `json:"recom_cartl_list"`          //추천카르텔목록
 	MmbCartList          []MmbCartForCartMainInfoInq          `json:"member_cartl_list"`         //회원카르텔목록
 	NtryCartNrstPostList []NtryCartNrstPostForCartMainInfoInq `json:"entry_cartl_nrt_post_list"` //가입카르텔최근게시물목록
-
 }
 
 // RcmdCartForCartMainInfoInq 추천카르텔목록
@@ -806,6 +805,7 @@ type CartInfoInqReplyV110 struct {
 	CartInfoForCartInfoInqV110
 	NotiMttrList      []NotiMttrForCartInfoInqV110 `json:"notice_mttrs_list"`           //공지사항목록
 	PostList          []PostForCartInfoInqV110     `json:"post_list"`                   //게시물목록
+	CartChatRoomList  []CartChatRoom               `json:"cartl_chttg_room_list"`       //카르텔채팅방목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
@@ -837,6 +837,22 @@ type CartInfoForCartInfoInqV110 struct {
 	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
 	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
 	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
+}
+
+// CartInfoForCartInfoNChatRoomInqV110 카르텔 정보
+type CartInfoForCartInfoNChatRoomInqV110 struct {
+	CartNm          string `json:"cartl_name"`                // 카르텔명
+	CartDestn       string `json:"cartl_desctn"`              // 카르텔설명
+	CartNtryStCd    string `json:"cartl_entry_state_code"`    // 카르텔가입상태코드
+	CartNtryStNm    string `json:"cartl_entry_state_name"`    // 카르텔가입상태명
+	CartLvlNm       string `json:"cartl_level_name"`          // 카르텔레벨명
+	CurMmbCnt       string `json:"current_member_count"`      // 현재회원수
+	CartCncrnSphrCd string `json:"cartl_concern_sphere_code"` // 카르텔관심분야코드
+	CartWebImgUrl   string `json:"cartl_web_img_url"`         // 카르텔웹이미지URL
+	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
+	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
+	NtryApvYn       string `json:"entry_approval_fg"`         // 가입승인여부
+	CartChatRoomNo  string `json:"cartl_chttg_room_number"`   //카르텔채팅방번호
 }
 
 // NotiMttrForCartInfoInq 공지사항목록
@@ -953,6 +969,11 @@ type PostNFilesForCartInfoInqV110 struct {
 	FileUrl          string `json:"file_url"`               //파일URL
 	FileTotal        int    // 파일의 총 개수
 	FileSeq          int    // 파일 순번
+}
+
+// CartChatRoom
+type CartChatRoom struct {
+	CartChatRoomNo string `json:"cartl_chttg_room_number"` //카르텔채팅방번호
 }
 
 // BltnAtclListInqReq "CART-04-002	게시물 목록 조회"
