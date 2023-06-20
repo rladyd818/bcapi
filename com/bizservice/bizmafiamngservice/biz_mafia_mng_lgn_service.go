@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamnglgn "bcapi/com/bizconst/mafiamng/mnglgn"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -188,10 +189,10 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 				// 현재 비밀번호와 같다면 비밀번호 변경
 				pwdChg := db.Table(`admn_info`).Where(`admn_no = ?`, pFstLgnPwdChgReqInfo.AdmnNo)
 				err = pwdChg.Updates(map[string]interface{}{
-					"lgn_pwd":    utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
-					"admn_st_cd": "MG00100003",
-					"moddt":      srvrTime,
-					"modifr":     pMngTokenInfo.TokenAdmnRegId,
+					"lgn_pwd": utility.MakeHash(pFstLgnPwdChgReqInfo.ChgPwd),
+					//"admn_st_cd": "MG00100003", // OTP 추가로 인하여 OTP 설정 후 회원상태코드 사용으로 변경됨
+					"moddt":  srvrTime,
+					"modifr": pMngTokenInfo.TokenAdmnRegId,
 				}).Error
 				if err != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "FstLgnPwdChg-->Update", err.Error())
@@ -296,6 +297,24 @@ func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppToke
 		admnInfo dbmlmafiamng.AdmnInfo
 	)
 
+	if strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) != 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200015, bcnmafiamngcommon.ME000200015Caus, bcnmafiamngcommon.ME000200015Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	err = utility.RecastStruct(pAdmnInfo, &admnInfo)
+	if err != nil {
+		crdValid = db.Find(&admnInfo)
+		if err = crdValid.Error; err != nil {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected != 1 {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
 	// 3. OTP 키 생성
 	key, err = totp.Generate(totp.GenerateOpts{
 		Issuer:      bcnmafiamem.MafiaDomain,
@@ -330,7 +349,6 @@ func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppToke
 
 	// 8. 키 반환
 	reply.GoglOtimpKy = key.Secret()
-	reply.AdmnNo = pAdmnInfo.AdmnNo
 
 	return reply, true, "", ""
 }
@@ -351,10 +369,30 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 		admnInfo dbmlmafiamng.AdmnInfo
 	)
 
+	if strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) != 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200015, bcnmafiamngcommon.ME000200015Caus, bcnmafiamngcommon.ME000200015Msg, err)
+		return false, enc.Code(), enc.Msg()
+	}
+
+	err = utility.RecastStruct(pAdmnInfo, &admnInfo)
+	if err != nil {
+		crdValid = db.Find(&admnInfo)
+		if err = crdValid.Error; err != nil {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
+			return false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected != 1 {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
+			return false, enc.Code(), enc.Msg()
+		}
+	}
+
 	// 1. 디비에 저장된 키를 다시 꺼내옴
 	// 2. 패스코드 검증
 	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.ChgGoglOtimpKy)
 	if !valid {
+		code, _ := totp.GenerateCode(pAdmnInfo.ChgGoglOtimpKy, time.Now().UTC())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() GenerateCode", code)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
@@ -368,7 +406,7 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	// OTP 키 조회시 임시컬럼에 저장 후 인증완료되면 본래의 컬럼에 복제
 	admnInfo.GoglOtimpKy = pAdmnInfo.ChgGoglOtimpKy
 	// -------------4. 회원상태 변경 저장
-	admnInfo.AdmnStCd = bcnmafiamem.Smscompl
+	admnInfo.AdmnStCd = bcnmafiamnglgn.AdmnStUse
 	admnInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	admnInfo.Modifr = sql.NullString{String: pAppTokenInfo.TokenAdmnRegId, Valid: true}
 	crdValid = db.Updates(&admnInfo)
@@ -384,5 +422,5 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	}
 	crdValid = nil
 
-	return false, enc.Code(), enc.Msg()
+	return true, "", ""
 }
