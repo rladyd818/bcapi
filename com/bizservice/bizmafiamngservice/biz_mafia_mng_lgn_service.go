@@ -369,8 +369,8 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 		admnInfo dbmlmafiamng.AdmnInfo
 	)
 
-	if strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) != 0 ||
-		strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStUse) != 0 {
+	if !(strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) == 0 ||
+		strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStUse) == 0) {
 		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200015, bcnmafiamngcommon.ME000200015Caus, bcnmafiamngcommon.ME000200015Msg, err)
 		return false, enc.Code(), enc.Msg()
 	}
