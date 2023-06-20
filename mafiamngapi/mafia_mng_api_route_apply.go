@@ -51,6 +51,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq) // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                // W-MNG-LGI-01-003	관리자 로그아웃 요청
+		rgMngApiLgn.POST("/adminlogout", admnGoglOtimpKyInq)          // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
+		rgMngApiLgn.POST("/adminlogout", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
 	}
 
 	// 공통

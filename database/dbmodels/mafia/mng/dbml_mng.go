@@ -7,19 +7,22 @@ import (
 
 // AdmnInfo : 관리자정보
 type AdmnInfo struct {
-	AdmnRegId string         `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
-	AdmnNo    string         `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
-	AdmnNm    string         `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명
-	LgnId     string         `json:"login_id" gorm:"column:lgn_id"`                       //로그인ID
-	LgnPwd    string         `json:"login_paswd" gorm:"column:lgn_pwd"`                   //로그인비밀번호
-	AdmnStCd  string         `json:"admin_state_code" gorm:"column:admn_st_cd"`           //관리자상태코드
-	Eml       string         `json:"email" gorm:"column:eml"`                             //이메일
-	CphoneNo  string         `json:"mphone_number" gorm:"column:cphone_no"`               //휴대폰번호
-	NrstCondt string         `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
-	Regdt     time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Regr      string         `json:"regusr" gorm:"column:regr"`                           //등록자
-	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
-	Modifr    sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+	AdmnRegId      string         `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
+	AdmnNo         string         `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
+	AdmnNm         string         `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명
+	LgnId          string         `json:"login_id" gorm:"column:lgn_id"`                       //로그인ID
+	LgnPwd         string         `json:"login_paswd" gorm:"column:lgn_pwd"`                   //로그인비밀번호
+	AdmnStCd       string         `json:"admin_state_code" gorm:"column:admn_st_cd"`           //관리자상태코드
+	Eml            string         `json:"email" gorm:"column:eml"`                             //이메일
+	CphoneNo       string         `json:"mphone_number" gorm:"column:cphone_no"`               //휴대폰번호
+	NrstCondt      string         `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
+	GoglOtimpRegYn string         `json:"gogle_otp_reg_fg" gorm:"column:gogl_otimp_reg_yn"`    //구글OTP등록여부
+	GoglOtimpKy    string         `json:"gogle_otp_key" gorm:"column:gogl_otimp_ky"`           //구글OTP키
+	ChgGoglOtimpKy string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`   //변경구글OTP키
+	Regdt          time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr           string         `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt          sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr         sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
 }
 
 // TableName : admn_info
