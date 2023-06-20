@@ -17,12 +17,12 @@ import (
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
-	// token
-	rgAthctknAPIs := r.Group("/tkn").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	{
-		rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
-		rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
-	}
+	//// token
+	//rgAthctknAPIs := r.Group("/tkn").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	//{
+	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
+	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
+	//}
 
 	//// 로그인, 인증
 	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
@@ -48,11 +48,11 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
 	//}
-
-	rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	{
-		rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
-	}
+	//
+	//rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	//{
+	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
+	//}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
