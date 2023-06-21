@@ -71,13 +71,13 @@ func PushTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	var mmbNo string = "202206022"
 	var mmbRegId string = "M20210525010203aBc2d"
-	//var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
+	// var pushId string = "ccen6eabTP6zwm31n21aSk:APA91bH-qzqlvg1_WAn8tJE6TEEUQHgn6f_W5JjLYl7Z_cew-2-IhnPDqcjRC3wqWBy2CD6zN69VgmT1iCfwWgxa-pjRrFE-GGJ2pqKzHTf9mR0gFIOcJcCg5x4f_ZRqc6WXa0Pu1dSw"
 
 	// 마피아 공지 알림 전송 정보 생성
 	pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
-		NotcTitle: "테스트",        //알림제목
-		NotcCtt:   "메시지내용테스트",   //알림내용
-		NotiNo:    "CM00200002", //공지번호
+		NotcTitle: "테스트",        // 알림제목
+		NotcCtt:   "메시지내용테스트",   // 알림내용
+		NotiNo:    "CM00200002", // 공지번호
 	}
 
 	// Push Data 생성
@@ -108,8 +108,8 @@ func PushModuleTest(c *gin.Context) {
 	var mmbNo string = "M1748206799241988172"
 	var sndgMmbRegId string = "M20221011002643RAsgc"
 	var mmbRegId string = "M20221011002643RAsgc"
-	//var pushIdList []string
-	//pushIdList = []string{
+	// var pushIdList []string
+	// pushIdList = []string{
 	//	"3844dc74-aa8b-4b42-841d-6772808fc492",
 	//	"fee4hZKYRmGkYWafIwJk5t:APA91bEzrlhEArEQNllog9aqMYMLpWh9xRkBandI9PfvCbly1naX2_Zqk70gxfS4Ciw1KqNCg1Vdow1C4LYZo0btvUpCMor0lt9hURLimJH6p0g3GzvMVBr4tmixk6o2fTYWYk32QWaH",
 	//	"dfPPl_9GRv-2YCDevLud7Q:APA91bFUsCW4hSTbnF9wN4BMFjsZzzG2EAYqpsL5-7MsjrtrPMH8QZoj2dePmOuPt1gGaJm_-gwPLWtSe3ze0DvSvj7mRCkn1RsSMEmu2DwcIPKXY9guEvakc55hpI_Ik9tkKVzoADe4",
@@ -158,20 +158,20 @@ func PushModuleTest(c *gin.Context) {
 	//	"daxBRYp0RTiSimp6Mv_bfF:APA91bEppcc9KF9vQaU2QQ82viHNd4eLEPhMK4opcyM-J7bfXs8dzsbVQUfawbMldICQ8Pn0hzdSpVfaH4X_KATkuYVzfkpEu4ohwbz-ISnePdKrd6cSKuGxPdDttLsG1bMf-jrp1gyC"}
 
 	// 마피아 공지 알림 전송 정보 생성
-	//pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
+	// pushAL00100001 := bmlmafiacommon.PushMsgAL00100001{
 	//	NotcTitle: "전체 푸시 테스트",  //알림제목
 	//	NotcCtt:   "메시지내용테스트",   //알림내용
 	//	NotiNo:    "CM00200002", //공지번호
-	//}
+	// }
 
 	pushAL00100002 := bmlmafiacommon.PushMsgAL00100002{
-		FrndNick:      "테스트가재",                //친구닉네임
-		CartNm:        "구글 카르텔",               //카르텔명
-		BrdNm:         "공지사항",                 //게시판명
-		BltnatclTitle: "테스트용",                 //게시글제목
-		CartNo:        "31238667920b24d",      //카르텔번호
-		BrdNo:         "7006576074aad76",      //게시판번호
-		BltnNo:        "83614014483697016814", //게시번호
+		FrndNick:      "테스트가재",                // 친구닉네임
+		CartNm:        "구글 카르텔",               // 카르텔명
+		BrdNm:         "공지사항",                 // 게시판명
+		BltnatclTitle: "테스트용",                 // 게시글제목
+		CartNo:        "31238667920b24d",      // 카르텔번호
+		BrdNo:         "7006576074aad76",      // 게시판번호
+		BltnNo:        "83614014483697016814", // 게시번호
 	}
 
 	resultFlag, errPushMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushAL00100002)
@@ -210,7 +210,7 @@ func PushModuleTest(c *gin.Context) {
 }
 
 //
-//func EvntInq(c *gin.Context) {
+// func EvntInq(c *gin.Context) {
 //
 //	db := c.MustGet("db").(*gorm.DB)
 //
@@ -248,10 +248,10 @@ func PushModuleTest(c *gin.Context) {
 //		})
 //		return
 //	}
-//}
+// }
 
 //
-//func PSUpLoad(c *gin.Context) {
+// func PSUpLoad(c *gin.Context) {
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {
 //	case bcncommon.V100:
@@ -297,9 +297,9 @@ func PushModuleTest(c *gin.Context) {
 //		return
 //
 //	}
-//}
+// }
 //
-//func PSDownLoad(c *gin.Context) {
+// func PSDownLoad(c *gin.Context) {
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {
 //	case bcncommon.V100:
@@ -345,9 +345,9 @@ func PushModuleTest(c *gin.Context) {
 //		return
 //
 //	}
-//}
+// }
 //
-//func UpLoad(c *gin.Context) {
+// func UpLoad(c *gin.Context) {
 //
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -376,9 +376,9 @@ func PushModuleTest(c *gin.Context) {
 //		return
 //
 //	}
-//}
+// }
 //
-//func DownLoad(c *gin.Context) {
+// func DownLoad(c *gin.Context) {
 //
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -426,10 +426,10 @@ func PushModuleTest(c *gin.Context) {
 //		return
 //
 //	}
-//}
+// }
 //
-//// CoinPrice : 코인 가격 확인
-//func CoinPrice(c *gin.Context) {
+// // CoinPrice : 코인 가격 확인
+// func CoinPrice(c *gin.Context) {
 //
 //	db := c.MustGet("db").(*gorm.DB) // db 연결
 //
@@ -460,7 +460,7 @@ func PushModuleTest(c *gin.Context) {
 //		return
 //
 //	}
-//}
+// }
 
 // BizWltCreReq : 업무 지갑 생성
 // @Summary

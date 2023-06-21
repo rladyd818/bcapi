@@ -16,18 +16,26 @@ type LgnReplyInfo struct {
 
 // AdmnInfo : 관리자정보
 type AdmnInfo struct {
-	ReqId        string `json:"request_id"`                                          // gin request id
-	SessionToken string `json:"session_token"`                                       // session token
-	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
-	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
-	AdmnNm       string `json:"admin_name" gorm:"column:admn_nm"`                    //관리자성명
-	LgnId        string `json:"login_id" gorm:"column:lgn_id"`                       //로그인ID
-	LgnPwd       string `json:"login_paswd" gorm:"column:lgn_pwd"`                   //로그인비밀번호
-	AdmnStCd     string `json:"admin_state_code" gorm:"column:admn_st_cd"`           //관리자상태코드
-	Eml          string `json:"email" gorm:"column:eml"`                             //이메일
-	CphoneNo     string `json:"mphone_number" gorm:"column:cphone_no"`               //휴대폰번호
-	NrstCondt    string `json:"nrt_conndate" gorm:"column:nrst_condt"`               //최근접속일
-	AuthGrpCd    string `json:"authority_group_code" gorm:"column:auth_grp_cd"`      //권한그룹코드
+	ReqPathTail    string `json:"request_path_tail"`    // gin request path tail - 첨부파일 이미지 종류 구분용도
+	ReqId          string `json:"request_id"`           // gin request id
+	SessionToken   string `json:"session_token"`        // session token
+	AdmnRegId      string `json:"admin_reg_id"`         //관리자등록ID
+	AdmnNo         string `json:"admin_number"`         //관리자번호
+	AdmnNm         string `json:"admin_name"`           //관리자성명
+	LgnId          string `json:"login_id"`             //로그인ID
+	LgnPwd         string `json:"login_paswd"`          //로그인비밀번호
+	AdmnStCd       string `json:"admin_state_code"`     //관리자상태코드
+	Eml            string `json:"email"`                //이메일
+	CphoneNo       string `json:"mphone_number"`        //휴대폰번호
+	NrstCondt      string `json:"nrt_conndate"`         //최근접속일
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"`     //구글OTP등록여부
+	GoglOtimpKy    string `json:"gogle_otp_key"`        //구글OTP키
+	ChgGoglOtimpKy string `json:"chg_gogle_otp_key"`    //변경구글OTP키
+	Regdt          string `json:"registdate"`           //등록일
+	Regr           string `json:"regusr"`               //등록자
+	Moddt          string `json:"moddate"`              //수정일
+	Modifr         string `json:"modusr"`               //수정자
+	AuthGrpCd      string `json:"authority_group_code"` //권한그룹코드
 }
 
 func (ai *AdmnInfo) InitAdmnInfo() {
@@ -60,4 +68,14 @@ type FstLgnPwdChgReplyInfo struct {
 // AdmnLgoutReqInfo : 관리자로그아웃요청정보
 type AdmnLgoutReqInfo struct {
 	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+
+// AdmnGoglOtimpKyInqReply : W-MNG-LGI-01-004 관리자 Google OTP 키 조회
+type AdmnGoglOtimpKyInqReply struct {
+	GoglOtimpKy string `json:"gogle_otp_key"` //구글OTP키
+}
+
+// AdmnOtimpCertReq : W-MNG-LGI-01-005 관리자 Google OTP 인증
+type AdmnOtimpCertReq struct {
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }

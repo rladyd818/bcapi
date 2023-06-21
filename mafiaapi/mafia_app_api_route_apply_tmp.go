@@ -23,7 +23,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
 	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
 	//}
-	//
+
 	//// 로그인, 인증
 	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
 	//{
@@ -47,6 +47,11 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
+	//}
+	//
+	//rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	//{
+	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
 	//}
 }
 

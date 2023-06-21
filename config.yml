@@ -71,9 +71,9 @@ real_service:
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
   sms_info:
-    sms_lib_directory: "./extlib/CPClient"
-    sms_svc_site_code: "BS891"
-    sms_svc_site_pwd: "zDjFu2OVZNAE"
+    sms_lib_directory: ""
+    sms_svc_site_code: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -109,6 +109,10 @@ real_service:
     klaytn_server:
       - "http://3.35.71.210:8551"
       - "http://3.35.69.25:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://polygon-rpc.com"
   auth_config:
     svc_url: "https://appapi.mafinft.com"
     prvds:
@@ -222,7 +226,7 @@ dev_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -258,6 +262,10 @@ dev_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://rpc-mumbai.maticvigil.com"
   auth_config:
     svc_url: "https://devappapi.mafinft.com"
     prvds:
@@ -371,10 +379,11 @@ local_service:
     firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
+    polygon_keystore: "./keys/polygonkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: ""
+    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -410,6 +419,10 @@ local_service:
     klaytn_server:
       - "https://api.baobab.klaytn.net:8651"
       - "http://3.35.71.210:8551"
+  polygon:
+    polygon_use_yn: "Y"
+    polygon_server:
+      - "https://rpc-mumbai.maticvigil.com"
   auth_config:
     svc_url: "http://localhost:8081"
     prvds:

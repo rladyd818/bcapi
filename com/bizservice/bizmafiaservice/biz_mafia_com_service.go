@@ -54,19 +54,19 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		lgnMainSettp        dbmlmafiacommon.LgnMainSettp
 	)
 
-	//sqlDB, err := db.DB()
-	//if err != nil {
+	// sqlDB, err := db.DB()
+	// if err != nil {
 	//	log.Println("Database sqlDB  Error :", err)
 	//	panic(err)
-	//}
+	// }
 	//
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
+	// utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
 
 	// 예전에 '앱'(1)에서 사용하지만 '모바일 웹'(3)으로 구분코드로 요청하는 경우가 있었어서 저 예외처리가 있었는데 앱, 웹, 모바일웹 구분하는게 보장된다면 저 예외처리를 제거
-	//// UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
-	//if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
+	// // UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
+	// if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
 	//	pAppSessTknReqInfo.CntnDvCd = "CM00500003"
-	//}
+	// }
 
 	// 앱 접속 시 디바이스 정보 처리
 	if strings.Compare(pAppSessTknReqInfo.CntnDvCd, "CM00500001") == 0 {
@@ -105,8 +105,8 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			}
 
 			// 앱 버전 정보 없을 경우 수집
-			//srvrTime, _ = utility.GetSrvrTime(db)
-			//if len(mmbDvic.AppVer) <= 0 {
+			// srvrTime, _ = utility.GetSrvrTime(db)
+			// if len(mmbDvic.AppVer) <= 0 {
 			//	dMmbDvic := db.Table("mmb_dvic").Where("mmb_reg_id = ?", mmbDvic.MmbRegId).Where("udid = ?", mmbDvic.Udid)
 			//	err = dMmbDvic.Updates(map[string]interface{}{
 			//		"os_ver":   pAppSessTknReqInfo.OsVer,
@@ -116,7 +116,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			//		utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->update mmb_dvic", err.Error())
 			//		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 			//	}
-			//}
+			// }
 
 		}
 
@@ -144,7 +144,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken("b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
+	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
@@ -163,7 +163,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		SessionAesKey:   "",
 		CurCntnHr:       sessHr,
 	}
-	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
@@ -974,7 +974,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 		case "Y":
 			// 카르텔정보가 있을경우
 			if strings.Compare(pMmbInfoReq.CartNo, "") != 0 {
-				//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지, 방문자수, 작성글수 조회
+				// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지, 방문자수, 작성글수 조회
 				subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 				subQuery2 := db.Select("COUNT(cp.cart_post_reg_id)").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) as c", pMmbInfoReq.CartNo)
 				subQuery2 = subQuery2.Joins("INNER JOIN cart_brd cb ON c.cart_reg_id = cb.cart_reg_id")
@@ -1031,9 +1031,9 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 					}
 				}
 
-				//카르텔정보가 없을경우
+				// 카르텔정보가 없을경우
 			} else if strings.Compare(pMmbInfoReq.CartNo, "") == 0 {
-				//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
+				// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 				subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 				dbMmbInfo := db.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
 				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id AND mi.mmb_reg_id = (?)", subQuery1)
@@ -1088,7 +1088,7 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 
 		// 활동정보공개가 OFF인 경우
 		case "N":
-			//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
+			// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 			subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 			dbMmbInfo := db.Select("mi.mmb_no, IFNULL(nci.img_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
 			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN nft_crd nc ON mi.prof_nft_crd_reg_id = nc.nft_crd_reg_id AND mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
@@ -1430,9 +1430,9 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 // @Return bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply
 func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *bmlmafiacommon.MmbNrstNotcReq) (bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply) {
 
-	var mmbNrstNotcInfoReply bmlmafiacommon.MmbNrstNotcInfoReply //회신정보
+	var mmbNrstNotcInfoReply bmlmafiacommon.MmbNrstNotcInfoReply // 회신정보
 
-	//토큰에서 꺼낸 멤버정보에 대해 rd_yn = 'N'인 알림 카운트
+	// 토큰에서 꺼낸 멤버정보에 대해 rd_yn = 'N'인 알림 카운트
 	d1 := db.Table(`mmb_notc`).Where(`mmb_reg_id = ? AND rd_yn = 'N'`, pMmbInfo.MmbRegId)
 	err := d1.Count(&mmbNrstNotcInfoReply.SymptyCnt).Error
 	if err != nil {
@@ -1441,7 +1441,7 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 		return false, bcnmafiacommon.E000700029, bcnmafiacommon.E000700029Msg, bmlmafiacommon.MmbNrstNotcInfoReply{}
 	}
 
-	//rd_yn = 'N'인 알림 존재 확인
+	// rd_yn = 'N'인 알림 존재 확인
 	if mmbNrstNotcInfoReply.SymptyCnt > 0 {
 		mmbNrstNotcInfoReply.Ctt = "Y"
 	} else if mmbNrstNotcInfoReply.SymptyCnt == 0 {
@@ -1451,12 +1451,12 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 	return true, "", "", mmbNrstNotcInfoReply
 }
 
-// MmbInfoInqV2 : 회원정보조회V2
+// MmbInfoInq110 : 회원정보조회110
 // @Summary : MAF_098, MAF_098-1
 // @Description : 타회원의 정보조회
 // @Param db *gorm.DB, pMmbInfoReq *bmlmafiacommon.MmbInfoReq
 // @Return bool, string, string
-func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
+func MmbInfoInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
 	var (
 		mmbInfoReply  bmlmafiacommon.MmbInfoReply // 회신정보
 		actInfoRlseYn string                      // 활동공개여부
@@ -1512,7 +1512,7 @@ func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmaf
 		case "Y":
 			// 카르텔정보가 있을경우
 			if strings.Compare(pMmbInfoReq.CartNo, "") != 0 {
-				//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지, 방문자수, 작성글수 조회
+				// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지, 방문자수, 작성글수 조회
 				subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 				subQuery2 := db.Select("COUNT(cp.cart_post_reg_id)").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) as c", pMmbInfoReq.CartNo)
 				subQuery2 = subQuery2.Joins("INNER JOIN cart_brd cb ON c.cart_reg_id = cb.cart_reg_id")
@@ -1568,9 +1568,9 @@ func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmaf
 					}
 				}
 
-				//카르텔정보가 없을경우
+				// 카르텔정보가 없을경우
 			} else if strings.Compare(pMmbInfoReq.CartNo, "") == 0 {
-				//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
+				// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 				subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 				dbMmbInfo := db.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
 				dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
@@ -1624,7 +1624,7 @@ func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmaf
 
 		// 활동정보공개가 OFF인 경우
 		case "N":
-			//회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
+			// 회원번호, 프로필NFT카드이미지, 닉네임, 상태메시지 조회
 			subQuery1 := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbInfoReq.InqMmbNo)
 			dbMmbInfo := db.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg").Table("mmb_info mi")
 			dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
@@ -1690,12 +1690,12 @@ func MmbInfoInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmaf
 	return true, "", "", mmbInfoReply
 }
 
-// MmbNtryCartListInqV2 : 회원가입카르텔목록조회V2
+// MmbNtryCartListInq110 : 회원가입카르텔목록조회110
 // @Summary : MAF_099
 // @Description : 활동정보공개를 한 회원에 한해 그 회원이 가입한 카르텔목록조회 가능
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq
 // @Return bool, string, string, bmlmafiacommon.MmbNtryCartListReply
-func MmbNtryCartListInqV2(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
+func MmbNtryCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply

@@ -44,6 +44,9 @@ const (
 	trsnKindCdCoin  = "BT00700001"
 	trsnKindCdNft   = "BT00700002"
 	trsnKindCdERC20 = "BT00700003"
+	trsnKindCdMint  = "intMint"
+	trsnKindCdBurn  = "intBurn"
+	trsnKindCdOther = "intOther"
 
 	trmsStCdTransmitting = "WL00300001"
 	trmsStCdSuc          = "WL00300002"
@@ -132,6 +135,9 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
 			{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
 			{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
+			{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
+			{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
+			{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
 		}
 
 	//case bcncommon.SystemRunModeMafiaBatchKlaytn:

@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
@@ -354,7 +355,7 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken("p", pAppSessTknReqInfo.CntnDvCd, pAppSessTknReqInfo.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
+	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "p", pAppSessTknReqInfo.CntnDvCd, pAppSessTknReqInfo.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -372,7 +373,7 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 		SessionAesKey:   "",
 		CurCntnHr:       sessHr,
 	}
-	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
@@ -393,9 +394,33 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 // @Param db *gorm.DB
 // @Return bool, string, string
 func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, string, string) {
-	bizWltRegID := utility.MakeBizID("BW", 4)
 
-	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pBizWltCre.BlkchnDvCd, bizWltRegID)
+	var (
+		localKeystorePath string
+		wltNm             string
+	)
+
+	// 생성하고자 하는 업무지갑의 체인에 따른 분기
+	switch pBizWltCre.BlkchnDvCd {
+	case "BC00100001":
+		localKeystorePath = useConfig.KeyFileEthKeyStore
+		wltNm = "Klaytn"
+
+	case "BC00100002":
+		localKeystorePath = useConfig.KeyFileKlayKeyStore
+		wltNm = "Eth"
+
+	case "BC00100003":
+		localKeystorePath = useConfig.KeyFilePolygonKeyStore
+		wltNm = "Polygon"
+
+	default:
+		utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo", fmt.Sprintf("invalid BlkchnDvCd= %s\n", pBizWltCre.BlkchnDvCd))
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	bizWltRegID := utility.MakeBizID("BW", 4)
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(localKeystorePath, pBizWltCre.BlkchnDvCd, bizWltRegID)
 	if !isOk {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo-->CreateBizAccount")
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E000900001, isOk, errMsg)
@@ -426,14 +451,6 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 
-	var wltNm string
-	switch pBizWltCre.BlkchnDvCd {
-	case "BC00100001":
-		wltNm = "Klaytn"
-	case "BC00100002":
-		wltNm = "Eth"
-	}
-
 	srvrTime, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo-->GetSrvrTime")
@@ -449,6 +466,7 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	bizWltData := dbmlmafiacommon.BizWlt{
 		BizWltRegId: bizWltRegID,
 		BlkchnDvCd:  pBizWltCre.BlkchnDvCd,
+		UtlzDvCd:    pBizWltCre.UtlzDvCd,
 		WltNm:       wltNm,
 		WltStCd:     "WL00100001",
 		WltAddr:     address[2:],
@@ -458,11 +476,69 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 		Regdt:       srvrTime,
 	}
 
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
 	// 업무지갑 생성
-	if err := db.Create(&bizWltData).Error; err != nil {
+	if err := tx.Create(&bizWltData).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo-->Create")
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
 		klaytnsdkutility.DeleteRemoteKeyFile(LocalkeyPath, address, address, bcnmafiacommon.MafiaBucketBwKeyFile) // 버킷에 생성된 지갑키 삭제
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// 토큰 사용을 포함하는 이용구분코드 목록으로 이에 해당할 시 토큰지갑 생성
+	tknIclsUtlzDvCds := []string{"BC00700002", "BC00700004", "BC00700006", "BC00700007"}
+	for _, utlzDvCd := range tknIclsUtlzDvCds {
+		if pBizWltCre.UtlzDvCd == utlzDvCd {
+
+			var coinTknCd string
+			dbTknComCd := tx.Select("com_cd").Table("com_cd_info").Where("prts_com_cd = ? AND use_yn = 'Y'", pBizWltCre.BlkchnDvCd).Find(&coinTknCd)
+			if err := dbTknComCd.Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo-->Take(&coinTknCd)")
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+				return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+			}
+
+			if dbTknComCd.RowsAffected < 1 {
+				tx.Rollback()
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E000900015, err.Error())
+				return false, bcnmafiacommon.E000900015, bcnmafiacommon.E000900015Msg
+			}
+
+			bizWltTknData := dbmlmafiacommon.BizWltTkn{
+				BizWltRegId: bizWltRegID,
+				CoinTknCd:   coinTknCd,
+				UseYn:       "Y",
+				HoldTknQnt:  decimal.Zero,
+				Regdt:       srvrTime,
+			}
+
+			// 토큰지갑 생성
+			if err := tx.Create(&bizWltTknData).Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(nil, bcncommon.SystemLogError, "BizWltCreReqInfo-->Create")
+				utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+				return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+			}
+
+			break
+		}
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, txErr.Error())
 		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
 	}
 

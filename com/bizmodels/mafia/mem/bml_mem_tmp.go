@@ -26,14 +26,15 @@ type CheckTokenReq struct {
 }
 
 type CheckTokenReply struct {
-	bmlcommon.WebAppTokenInfo
+	WebAppTokenInfo bmlcommon.WebAppTokenInfo
+	RedisTokenInfo  bmlcommon.RedisTokenInfo
 }
 
 type ChangeSessionExpireTimeReq struct {
-	ExpireTimeSecond string `json:"expire_time_second"`
+	ExpireTimeSecond string `json:"expire_time_hours"`
 }
 type ChangeSessionExpireTimeReply struct {
-	ExpireTimeSecond string `json:"expire_time_second"`
+	ExpireTimeHours string `json:"expire_time_hours"`
 }
 
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
@@ -89,6 +90,10 @@ type SymptyInfo struct {
 type PanicReq struct {
 	MmbNo     string `json:"member_number" binding:"omitempty"` //회원번호
 	PanicBool bool   `json:"panic_bool" binding:"required"`     //panic 여부
+}
+
+type TestHttpStatusReq struct {
+	HttpStatusCode string `json:"http_status_code" binding:"required"` //회원번호
 }
 
 // Cart : 카르텔

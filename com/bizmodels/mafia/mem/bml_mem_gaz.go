@@ -44,7 +44,8 @@ type BasicInfo struct {
 	ActInfoRlseYn    string `json:"activity_info_release_fg" gorm:"column:act_info_rlse_yn"` //활동정보공개여부
 	BlkCnt           int64  `json:"blok_member_count" gorm:"blk_cnt"`                        //차단회원수
 	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg" gorm:"gogl_otimp_reg_yn"`               //구글OTP등록여부
-	CphoneNo         string `json:"mphone_number" gorm:"blk_cnt"`                            //휴대폰번호
+	CphoneNo         string `json:"mphone_number" gorm:"cphone_no"`                          //휴대폰번호
+	CphoneSefCertYn  string `json:"mphone_self_certfc_fg" gorm:"cphone_sef_cert_yn"`         //휴대폰본인인증여부
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
@@ -74,8 +75,8 @@ type NftCrdListReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
-// NftCrdListReqV2 : NFT카드목록요청V2
-type NftCrdListReqV2 struct {
+// NftCrdListReq110 : NFT카드목록요청110
+type NftCrdListReq110 struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 	//PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	//Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
@@ -107,8 +108,8 @@ type HoldCartNftList struct {
 	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
 }
 
-// NftCrdListReplyV2 : NFT카드목록회신V2
-type NftCrdListReplyV2 struct {
+// NftCrdListReply110 : NFT카드목록회신110
+type NftCrdListReply110 struct {
 	HoldMafCrdList  []HoldMafCrdList  `json:"holding_mafi_card_list"` //보유마피아카드목록
 	HoldCartNftList []HoldCartNftList `json:"holding_cartl_nft_list"` //보유카르텔NFT목록
 }
@@ -126,8 +127,8 @@ type ProfInfoSaveReq struct {
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
 
-// ProfInfoSaveReqV2 : 프로필정보 저장요청V2
-type ProfInfoSaveReqV2 struct {
+// ProfInfoSaveReq110 : 프로필정보 저장요청110
+type ProfInfoSaveReq110 struct {
 	MmbNo           string            `json:"member_number" binding:"required"`  //회원번호
 	ImgUrl          string            `json:"img_url" binding:"omitempty"`       //이미지URL
 	StMsg           string            `json:"state_message" binding:"omitempty"` //상태메시지
@@ -369,8 +370,8 @@ type WtddtMmbNtryCartInfos struct {
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
 }
 
-// WtddtMmbNtryCartInfoV2 : 탈퇴회원가입카르텔정보V2
-type WtddtMmbNtryCartInfosV2 struct {
+// WtddtMmbNtryCartInfo110 : 탈퇴회원가입카르텔정보110
+type WtddtMmbNtryCartInfos110 struct {
 	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       //카르텔등록ID
 	CartNo          string `json:"cartl_number" gorm:"column:cart_no"`                        //카르텔번호
 	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        //카르텔회원구분코드
@@ -512,11 +513,26 @@ type UIColrSettpReqInfo struct {
 	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
 }
 
+// RecipientsList : UI색상설정요청정보
+type RecipientsList struct {
+	Recipient string `json:"recipient" binding:"required"` //수신자
+}
+
+// CustomRecipientList : UI색상설정요청정보
+type CustomRecipientList struct {
+	CustomRecipient string `json:"custom_recipient" binding:"required"` //수신자
+}
+
+// SendEmailReqInfo : 전송이메일요청정보
+type SendEmailReqInfo11 struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
 // SendEmailReqInfo : 전송이메일요청정보
 type SendEmailReqInfo struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
 	Sender     string `json:"sender" binding:"required"`        //발신자
-	Recipients string `json:"recipients" binding:"required"`    //수신자
+	Recipients string `json:"recipients"`                       //받는사람들
 	Subject    string `json:"subject" binding:"required"`
 	Text       string `json:"text" binding:"required"`
 	Html       string `json:"html" binding:"omitempty"`
@@ -525,4 +541,43 @@ type SendEmailReqInfo struct {
 // SendEmailReply : 전송이메일회신
 type SendEmailReply struct {
 	ReplyInfo *sesv2.SendEmailOutput `json:"reply_info"` //회신정보
+}
+
+// SendEmailReply11 : 대량전송이메일회신
+type SendEmailReply11 struct {
+	ReplyInfo *sesv2.SendBulkEmailOutput `json:"reply_info"` //회신정보
+}
+
+// CreEmlTempReqInfo : 전송이메일요청정보
+type CreEmlTempReqInfo struct {
+	MmbNo   string `json:"member_number" binding:"required"` //회원번호
+	TempNm  string `json:"template_name" binding:"required"` //발신자
+	Subject string `json:"subject" binding:"required"`
+	Text    string `json:"text" binding:"omitempty"`
+	Html    string `json:"html" binding:"required"`
+}
+
+// DelEmlTempReqInfo : 삭제이메일템플릿요청정보
+type DelEmlTempReqInfo struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	TempNm string `json:"template_name" binding:"required"` //발신자
+}
+
+// EmlTempListReqInfo : 이메일템플릿목록요청정
+type EmlTempListReqInfo struct {
+	MmbNo     string `json:"member_number" binding:"required"` //회원번호
+	NextToken string `json:"next_token" binding:"omitempty"`   //발신자
+	PageSize  int    `json:"page_size" binding:"required"`
+}
+
+// EmlTempCheckReqInfo : 이메일템플릿목록요청정
+type EmlTempCheckReqInfo struct {
+	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
+	EmlTempNm string `json:"eml_template_name" binding:"required"` //회원번호
+}
+
+// SendEmailInfo : 수신자이메일정보
+type SendEmailInfo struct {
+	Nick string `json:"nickname" gorm:"column:nick"` //닉네임
+	Eml  string `json:"email" gorm:"column:eml"`     //이메일
 }

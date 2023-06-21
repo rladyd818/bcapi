@@ -134,12 +134,12 @@ func main() {
 			if err != nil {
 				lfile, _ = os.Create(logFilePath)
 			}
-			//defer lfile.Close()
+			// defer lfile.Close()
 			mw := io.MultiWriter(lfile, os.Stdout)
 			logrus.SetOutput(mw)
 			logrus.SetFormatter(&logrus.JSONFormatter{})
 			// logrus.SetLevel(logrus.TraceLevel)
-			//gin.DefaultWriter = mw
+			// gin.DefaultWriter = mw
 
 			// Logging to a file.
 			f, _ := os.Create("gin.log")
@@ -188,7 +188,7 @@ func main() {
 
 		ginEngine.Delims("{{", "}}")
 		ginEngine.Static("/webresource", "./webresource")
-		//ginEngine.LoadHTMLGlob("templates/html/**/*")
+		// ginEngine.LoadHTMLGlob("templates/html/**/*")
 		ginEngine.LoadHTMLGlob("view/*")
 		ginEngine.Use(gin.Recovery())
 		web.ApplyRoutes(ginEngine)
@@ -198,9 +198,9 @@ func main() {
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
-		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
 		//	log.Fatalf("listen: %s\n", err)
-		//}
+		// }
 
 		srvWeb := &http.Server{
 			Addr:    ":" + useConfig.ServiceNetworkPort,
@@ -291,6 +291,18 @@ func main() {
 			ginEngine.Use(klaytnClient(klaytnclient))
 		}
 
+		// polygon sdk list 생성
+		var polygonclient web3.Client
+		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
+			// switch useConfig.SystemMode {
+			// case bcncommon.SystemModeReal:
+			// 	polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 메인넷
+			// default:
+			polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 테스트넷
+			// }
+			ginEngine.Use(polygonClient(polygonclient))
+		}
+
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(&gormManager))
@@ -300,9 +312,9 @@ func main() {
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
-		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
 		//	log.Fatalf("listen: %s\n", err)
-		//}
+		// }
 
 		srvAPI := &http.Server{
 			Addr:    ":" + useConfig.ServiceNetworkPort,
@@ -388,6 +400,18 @@ func main() {
 		}
 		ginEngine.Use(klaytnClient(klaytnclient))
 
+		// polygon sdk list 생성
+		var polygonclient web3.Client
+		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
+			// switch useConfig.SystemMode {
+			// case bcncommon.SystemModeReal:
+			// 	polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 메인넷
+			// default:
+			polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 테스트넷
+			// }
+			ginEngine.Use(polygonClient(polygonclient))
+		}
+
 		ginEngine.Use(corsHeader())
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(&gormManager))
@@ -396,9 +420,9 @@ func main() {
 		ginEngine.Run(":" + useConfig.ServiceNetworkPort)
 
 		// trust proxie off
-		//if err := ginEngine.SetTrustedProxies(nil); err != nil {
+		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
 		//	log.Fatalf("listen: %s\n", err)
-		//}
+		// }
 
 		srvAPI := &http.Server{
 			Addr:    ":" + useConfig.ServiceNetworkPort,
@@ -502,6 +526,14 @@ func main() {
 			b.Use("klaytn", klaytnclient)
 		}
 
+		// polygon
+		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
+			client, _ := web3.Dial(useConfig.PolygonServer[0])
+
+			b.Use("polygon_url", useConfig.PolygonServer[0])
+			b.Use("polygon", client)
+		}
+
 		printSystemInfo()
 
 		if mafiabatch.SetWorks(b) != nil {
@@ -531,7 +563,7 @@ func requestBodyLog() gin.HandlerFunc {
 		tee := io.TeeReader(c.Request.Body, &buf)
 		body, _ := io.ReadAll(tee)
 		c.Request.Body = io.NopCloser(&buf)
-		//log.Println("{\"requestbody\": " + string(body) + "}")
+		// log.Println("{\"requestbody\": " + string(body) + "}")
 		fmt.Println("{\"requestbody\": " + string(body) + "}")
 		c.Next()
 	}
@@ -554,7 +586,7 @@ func responseBodyLog(c *gin.Context) {
 	w := &responseBodyWriter{body: &bytes.Buffer{}, ResponseWriter: c.Writer}
 	c.Writer = w
 	c.Next()
-	//log.Println("{\"responsebody\": " + w.body.String() + "}")
+	// log.Println("{\"responsebody\": " + w.body.String() + "}")
 	fmt.Println("{\"responsebody\": " + w.body.String() + "}")
 }
 
@@ -574,12 +606,20 @@ func klaytnClient(wc web3.Client) gin.HandlerFunc {
 	}
 }
 
+// polygonClient :
+func polygonClient(wc web3.Client) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Set("polygon", wc)
+		c.Next()
+	}
+}
+
 // corsHeader :
 func corsHeader() gin.HandlerFunc {
 	return func(c *gin.Context) {
 
-		//allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
-		//allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
+		// allowURLList := []string{"https://mafinft.com/", "http://localhost:8081/", "http://localhost:8080/"}
+		// allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
 		contentType := c.Request.Header.Get("Content-Type")
 		requestMehtod := c.Request.Header.Get("Access-Control-Request-Method")
 		accessOrigin := c.Request.Header.Get("Access-Origin")
@@ -587,12 +627,12 @@ func corsHeader() gin.HandlerFunc {
 		domainParts := strings.Split(c.Request.Host, ".")
 		isACRH := c.Request.Header.Get("Access-Control-Request-Headers")
 
-		//fmt.Println("c.Request.Header Content-Type:", contentType)
-		//fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
-		//fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
-		//fmt.Println("c.Request.Header Referer:", referer)
-		//fmt.Println("c.Request.Header Request.Host:", domainParts)
-		//fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
+		// fmt.Println("c.Request.Header Content-Type:", contentType)
+		// fmt.Println("c.Request.Header Access-Control-Request-Method:", requestMehtod)
+		// fmt.Println("c.Request.Header Access-Origin:", accessOrigin)
+		// fmt.Println("c.Request.Header Referer:", referer)
+		// fmt.Println("c.Request.Header Request.Host:", domainParts)
+		// fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
 		logEvt := utility.Logger.Info().
 			Str("Content-Type", contentType).
 			Str("Access-Control-Request-Method", requestMehtod).
@@ -601,17 +641,17 @@ func corsHeader() gin.HandlerFunc {
 			Strs("Request.Host", domainParts).
 			Str("Access-Control-Request-Headers", isACRH)
 
-		//var allowURL string = ""
-		//for _, url := range allowURLList {
+		// var allowURL string = ""
+		// for _, url := range allowURLList {
 		//	if strings.Compare(url, accessOrigin) == 0 {
 		//		allowURL = url
 		//		fmt.Println("{\"allowURL set\": " + allowURL + "}")
 		//		break
 		//	}
-		//}
+		// }
 		//
-		//urlLen := len(allowURL) - 1
-		//fmt.Println("allowURL Final:", allowURL[:urlLen])
+		// urlLen := len(allowURL) - 1
+		// fmt.Println("allowURL Final:", allowURL[:urlLen])
 
 		c.Header("Access-Control-Allow-Origin", "*")
 
@@ -621,13 +661,13 @@ func corsHeader() gin.HandlerFunc {
 				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
 				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "multipart/form-data")
-				//fmt.Println("OPTIONS multipart/form-data Set")
+				// fmt.Println("OPTIONS multipart/form-data Set")
 				logEvt.Str("Content-Type", "OPTIONS multipart/form-data Set")
 			} else {
 				c.Header("Access-Control-Allow-Methods", "*")
 				c.Header("Access-Control-Allow-Headers", "*")
 				c.Header("Content-Type", "application/json")
-				//fmt.Println("OPTIONS application/json Set")
+				// fmt.Println("OPTIONS application/json Set")
 				logEvt.Str("Content-Type", "OPTIONS application/json Set")
 			}
 			fmt.Println("OPTIONS Set")
@@ -637,13 +677,13 @@ func corsHeader() gin.HandlerFunc {
 				c.Header("Access-Control-Allow-Headers", "Access-Origin,Content-Type,v,a")
 				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "multipart/form-data")
-				//fmt.Println("multipart/form-data Set")
+				// fmt.Println("multipart/form-data Set")
 				logEvt.Str("Content-Type", "multipart/form-data Set")
 			} else {
 				c.Header("Access-Control-Allow-Methods", "*")
 				c.Header("Access-Control-Allow-Headers", "*")
 				c.Header("Content-Type", "application/json")
-				//fmt.Println("application/json Set")
+				// fmt.Println("application/json Set")
 				logEvt.Str("Content-Type", "application/json Set")
 			}
 		}
@@ -661,14 +701,14 @@ func corsHeader() gin.HandlerFunc {
 	}
 }
 
-//log.Println("{\"c.Request.Referer\": " + c.Request.Referer() + "}log")
-//fmt.Println("{\"c.Request.Referer\": " + c.Request.Referer() + "}")
-//log.Println("{\"accessOrigin\": " + accessOrigin + "}")
-//fmt.Println("{\"accessOrigin\": " + accessOrigin + "}")
-//log.Println("{\"referer\": " + referer + "}")
-//fmt.Println("{\"referer\": " + referer + "}")
-//log.Println("{\"domainParts\": " + domainParts[0] + "}")
-//fmt.Println("{\"domainParts\": " + domainParts[0] + "}")
+// log.Println("{\"c.Request.Referer\": " + c.Request.Referer() + "}log")
+// fmt.Println("{\"c.Request.Referer\": " + c.Request.Referer() + "}")
+// log.Println("{\"accessOrigin\": " + accessOrigin + "}")
+// fmt.Println("{\"accessOrigin\": " + accessOrigin + "}")
+// log.Println("{\"referer\": " + referer + "}")
+// fmt.Println("{\"referer\": " + referer + "}")
+// log.Println("{\"domainParts\": " + domainParts[0] + "}")
+// fmt.Println("{\"domainParts\": " + domainParts[0] + "}")
 // var allowHeader string = ""
 // for _, url := range allowHeadersList {
 // 	if strings.Compare(url, referer) == 0 {
@@ -678,7 +718,7 @@ func corsHeader() gin.HandlerFunc {
 // 	}
 // }
 
-//func redisExample() error {
+// func redisExample() error {
 //	// create a new client connected to the default socket path for containerd
 //	client, err := containerd.New("/run/containerd/containerd.sock")
 //	if err != nil {
@@ -744,7 +784,7 @@ func corsHeader() gin.HandlerFunc {
 //	fmt.Printf("redis-server exited with status: %d\n", code)
 //
 //	return nil
-//}
+// }
 
 // setBizWltRedisKeys : 업무 지갑 회원 지갑 생성용 라우팅키 & 엄무 지갑 트랜잭션용 라우팅키 초기화
 func setBizWltRedisKeys() {
@@ -780,7 +820,22 @@ func setBizWltRedisKeys() {
 		"BWTXBC00100002BC00700004",
 		"BWTXBC00100002BC00700005",
 		"BWTXBC00100002BC00700006",
-		"BWTXBC00100002BC00700007"}
+		"BWTXBC00100002BC00700007",
+		"BWMWBC00100003BC00700001",
+		"BWMWBC00100003BC00700002",
+		"BWMWBC00100003BC00700003",
+		"BWMWBC00100003BC00700004",
+		"BWMWBC00100003BC00700005",
+		"BWMWBC00100003BC00700006",
+		"BWMWBC00100003BC00700007",
+		"BWTXBC00100003BC00700001",
+		"BWTXBC00100003BC00700002",
+		"BWTXBC00100003BC00700003",
+		"BWTXBC00100003BC00700004",
+		"BWTXBC00100003BC00700005",
+		"BWTXBC00100003BC00700006",
+		"BWTXBC00100003BC00700007",
+	}
 
 	for _, key := range bizWltKeyList {
 
@@ -790,11 +845,11 @@ func setBizWltRedisKeys() {
 			setKeyErr := rClient.SetKey(key, 0, 0)
 			if setKeyErr != nil {
 				utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 SetKey 오류", setKeyErr)
-				//panic(setKeyErr)
+				// panic(setKeyErr)
 			}
 		} else if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "업무 지갑 회원 지갑 생성용 라우팅키 GetKey 오류", err)
-			//panic(err)
+			// panic(err)
 		}
 	}
 }

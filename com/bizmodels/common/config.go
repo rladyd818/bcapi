@@ -61,6 +61,7 @@ type SysUseConfig struct {
 	KeyFileFirebaseServiceAuthKey string
 	KeyFileEthKeyStore            string
 	KeyFileKlayKeyStore           string
+	KeyFilePolygonKeyStore        string
 
 	SmsLibDirectory string
 	SmsSvcSiteCode  string
@@ -74,11 +75,13 @@ type SysUseConfig struct {
 	HlfMspUsr       []string
 	HlfCntnPeer     []string
 
-	EthUseYn     string
-	EthServer    []string
-	EthOrign     string
-	KlaytnUseYn  string
-	KlaytnServer []string
+	EthUseYn      string
+	EthServer     []string
+	EthOrign      string
+	KlaytnUseYn   string
+	KlaytnServer  []string
+	PolygonUseYn  string
+	PolygonServer []string
 
 	AuthConfig AuthConfig
 
@@ -126,6 +129,7 @@ type Service struct {
 	Hlf                Hlf                `yaml:"hlf"`
 	Eth                Eth                `yaml:"eth"`
 	Klaytn             Klaytn             `yaml:"klaytn"`
+	Polygon            Polygon            `yaml:"polygon"`
 	AuthConfig         AuthConfig         `yaml:"auth_config"`
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
@@ -192,6 +196,7 @@ type KeyFile struct {
 	FirebaseServiceAuthKey string `yaml:"firebase_service_auth_key"`
 	EthKeyStore            string `yaml:"eth_keystore"`
 	KlayKeystore           string `yaml:"klay_keystore"`
+	PolygonKeystore        string `yaml:"polygon_keystore"`
 }
 type SmsInfo struct {
 	SmsLibDirectory string `yaml:"sms_lib_directory"`
@@ -223,6 +228,10 @@ type Klaytn struct {
 	KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
 	KlaytnServer []string `yaml:"klaytn_server"`
 }
+type Polygon struct {
+	PolygonUseYn  string   `yaml:"polygon_use_yn"`
+	PolygonServer []string `yaml:"polygon_server"`
+}
 
 // 인증 구성
 type AuthConfig struct {
@@ -242,9 +251,9 @@ type Prvd struct {
 	Ky       string `yaml:"ky"`
 	Secrt    string `yaml:"secrt"`
 	RdrtPath string `yaml:"rdrt_path"`
-	Tid      string `yaml:"tid"`     //apple team id (=apple id prefix, appId)
-	BidApp   string `yaml:"bid_app"` //apple app bundle id (=client_id)
-	BidWeb   string `yaml:"bid_web"` //apple web bundle id (=client_id)
+	Tid      string `yaml:"tid"`     // apple team id (=apple id prefix, appId)
+	BidApp   string `yaml:"bid_app"` // apple app bundle id (=client_id)
+	BidWeb   string `yaml:"bid_web"` // apple web bundle id (=client_id)
 }
 type AutoNtryCart struct {
 	CartRegIds []string `yaml:"cart_reg_ids"`

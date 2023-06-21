@@ -2,12 +2,18 @@ package cart
 
 // 공통코드
 const (
+	DBDateTimeFormat = "%Y-%m-%d %H:%i:%S"
+
 	// 검색 escape 문자열
 	EscStr = "#"
 
 	// YN flag
 	FlagY = "Y"
 	FlagN = "N"
+
+	// 게시물 수정시 백업 디렉토리명
+	BackupDirName = "backup"
+	DeleteDirName = "deltarget"
 
 	// rules : RegId
 	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
@@ -129,15 +135,18 @@ const (
 	MsgDvRoomEnd        = "CT00100008" // 채팅방 종료 메시지
 
 	// 채팅 메시지 액션 코드
-	MsgActCd001 = "CT00200401" // 스테이지에 스트림 게시
-	MsgActCd002 = "CT00200402" // 채널에 스트림 송출
-	MsgActCd003 = "CT00200403" // 채널로부터 스트림 수신
-	MsgActCd004 = "CT00200501" // 스트리밍 미사용
-	MsgActCd005 = "CT00200502" // 스트리밍 사용
-	MsgActCd006 = "CT00200601" // 진행자 권한 상실
-	MsgActCd007 = "CT00200602" // 진행자 권한 획득
-	MsgActCd008 = "CT00200701" // 스트리밍 송출 가능
-	MsgActCd009 = "CT00200702" // 스트리밍 송출 불가능
+	MsgActCd001 = "CT00200001" // 스테이지에 스트림 게시
+	MsgActCd002 = "CT00200002" // 채널에 스트림 송출
+	MsgActCd003 = "CT00200003" // 채널로부터 스트림 수신
+	MsgActCd004 = "CT00200004" // 스트리밍 미사용
+	MsgActCd005 = "CT00200005" // 스트리밍 사용
+	MsgActCd006 = "CT00200006" // 진행자 권한 상실
+	MsgActCd007 = "CT00200007" // 진행자 권한 획득
+	MsgActCd008 = "CT00200008" // 스트리밍 송출 가능
+	MsgActCd009 = "CT00200009" // 스트리밍 송출 불가능
+	MsgActCd010 = "CT00200010" // 진행자 권한
+	MsgActCd011 = "CT00200011" // 관리자 권한
+	MsgActCd012 = "CT00200012" // 일반 사용자 권한
 
 	// request path
 	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"

@@ -65,6 +65,9 @@ type CartDtlsInfoForCartDtlsInfoInqReq struct {
 	CartLvl         int64  `json:"cartl_level"`               //카르텔레벨
 	NtryApvYn       string `json:"entry_approval_fg"`         //가입승인여부
 	CartImgUrl      string `json:"cartl_img_url"`             //카르텔이미지URL
+	CartWebImgUrl   string `json:"cartl_web_img_url"`         // 카르텔웹이미지URL
+	CartMbleImgUrl  string `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
+	CartProfImgUrl  string `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
 	Moddt           string `json:"moddate"`                   //수정일
 	Regdt           string `json:"registdate"`                //등록일
 }

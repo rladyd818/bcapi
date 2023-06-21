@@ -452,7 +452,8 @@ type NewNoInfo struct {
 
 // BizWltCre : 업무지갑생성
 type BizWltCre struct {
-	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
+	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"`  //블록체인구분코드
+	UtlzDvCd   string `json:"utilization_div_code" binding:"required"` // 이용구분코드
 }
 
 // MmbNrstNotcReq : 회원최근알림요청

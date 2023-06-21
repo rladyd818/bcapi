@@ -1,5 +1,7 @@
 package common
 
+import bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
 type MmbNtryCartPostListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
@@ -10,6 +12,12 @@ type MmbNtryCartPostListInqReq struct {
 }
 type MmbNtryCartPostListInqReply struct {
 	PostList []PostListForMmbNtryCartPostListInqReq `json:"post_list"` //게시물목록
+}
+
+// MmbNtryCartPostListInqReplyV110 COM-02-007	회원 가입 카르텔 게시물 목록 조회
+type MmbNtryCartPostListInqReplyV110 struct {
+	PostList          []PostListForMmbNtryCartPostListInqReq `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostListForMmbNtryCartPostListInqReq 게시물목록

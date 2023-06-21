@@ -618,15 +618,15 @@ type MmbMgntWltDtlsInfoInqReply struct {
 	Moddt                string `json:"moddate"`                                //수정일
 }
 
-// MmbMgntWltDtlsInfoInqReq_v2 : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회 v110
-type MmbMgntWltDtlsInfoInqReq_v2 struct {
+// MmbMgntWltDtlsInfoInqReqV110 : W-MNG-MEM-06-002 회원 관리 지갑 상세 정보 조회 v110
+type MmbMgntWltDtlsInfoInqReqV110 struct {
 	AdmnNo     string `json:"admin_number" binding:"required"`        //관리자번호
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
 	WltAddr    string `json:"wallet_address" binding:"required"`      //지갑주소
 }
-type MmbMgntWltDtlsInfoInqReply_v2 struct {
+type MmbMgntWltDtlsInfoInqReplyV110 struct {
 	BlkchnDvNm           string `json:"blockchain_div_name"`                    //블록체인구분명
 	CoinTknDvNm          string `json:"coin_token_div_name"`                    //코인토큰구분명
 	WltNm                string `json:"wallet_name"`                            //지갑명

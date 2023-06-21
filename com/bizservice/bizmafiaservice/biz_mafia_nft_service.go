@@ -8,6 +8,7 @@ import (
 	bmlmafianft "bcapi/com/bizmodels/mafia/nft"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
@@ -2760,6 +2761,67 @@ func CartNftGftReqJob_v2(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq_
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartNftGftReqJob_v2-->Commit", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800008, err.Error())
 		return false, bcnmafiacommon.E000800008, bcnmafiacommon.E000800008Msg
+	}
+
+	return true, "", ""
+}
+
+// RpsNftSettp : NFT-11-001 대표 NFT 설정
+// @Summary : 다른 이용자에게 카르텔 NFT를 선물한다.
+// @Description :
+// @Param db *gorm.DB, pCartNftGftReq *bmlmafianft.RpsNftSettpReq, pMmbInfo bmlmafiamem.MmbInfo
+// @Return bool, string, string, string
+func RpsNftSettp(db *gorm.DB, pRequest *bmlmafianft.RpsNftSettpReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+
+	var nftCrdImgUrl string // NFT카드이미지URL
+
+	// 구분코드 여부에 따른 카르텔NFT, 유니온인지 확인
+	if len(pRequest.NftCrdDvCd) > 0 {
+		d1 := db.Select(`nci.img_logic_path`).
+			Table(`nft_crd nc`).
+			Joins(`INNER JOIN nft_crd_img nci ON nci.nft_crd_reg_id = nc.nft_crd_reg_id AND nc.cur_ownr_mmb_reg_id = ? AND nc.nft_crd_st_cd IN('NF00300004', 'NF00300005')`, pMmbInfo.MmbRegId).
+			Where(`nc.nft_crd_no = ? AND nc.nft_crd_dv_cd = ?`, pRequest.NftCrdNo, pRequest.NftCrdDvCd)
+		err := d1.Find(&nftCrdImgUrl).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RpsNftSettp-->nftCrdImgUrl(Union)-->Find", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800019, err.Error())
+			return false, bcnmafiacommon.E000800019, bcnmafiacommon.E000800018Msg
+		}
+	} else {
+		d2 := db.Select(`cni.file_logic_path`).
+			Table(`cart_nft cn`).
+			Joins(`INNER JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id AND cn.cur_ownr_mmb_reg_id = ? AND cn.cart_nft_st_cd IN('NF00300004', 'NF00300005')`, pMmbInfo.MmbRegId).
+			Where(`cn.cart_nft_no = ?`, pRequest.NftCrdNo)
+		err := d2.Find(&nftCrdImgUrl).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RpsNftSettp-->nftCrdImgUrl(CartNft)-->Find", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800020, err.Error())
+			return false, bcnmafiacommon.E000800020, bcnmafiacommon.E000800018Msg
+		}
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 카르텔 커버 이미지 업데이트
+	rpsNftImg := dbmlmafiamem.MmbRpsNftImg{
+		MmbRegId:  pMmbInfo.MmbRegId,
+		NftDvCd:   pRequest.NftCrdDvCd,
+		NftNo:     pRequest.NftCrdNo,
+		NftImgUrl: nftCrdImgUrl,
+		Regdt:     srvrTime,
+		Regr:      pMmbInfo.MmbRegId,
+		Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:    sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+	}
+	err := db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "mmb_reg_id"}},
+		DoUpdates: clause.AssignmentColumns([]string{"nft_dv_cd", "nft_no", "nft_img_url", "moddt", "modifr"}),
+	}).Create(&rpsNftImg).Error
+
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "RpsNftSettp-->rpsNftImg-->Upsert", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800018, err.Error())
+		return false, bcnmafiacommon.E000800018, bcnmafiacommon.E000800018Msg
 	}
 
 	return true, "", ""

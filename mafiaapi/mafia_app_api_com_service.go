@@ -189,7 +189,7 @@ func MmbInfoInqReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			//회신
+			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
@@ -221,14 +221,14 @@ func MmbInfoInqReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			//회신
+			// 회신
 			c.AbortWithStatus(400)
 			return
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원정보조회
-		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInq110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -307,7 +307,7 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원가입카르텔목록조회
-		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInqV2(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInq110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -584,7 +584,7 @@ func ApndFileRegUrlReq(c *gin.Context) {
 // @Success 200 {object}
 // @Failure 400 {string}
 func ApndFileReg(c *gin.Context) {
-	//db := c.MustGet("db").(*gorm.DB)
+	// db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
@@ -607,31 +607,31 @@ func ApndFileReg(c *gin.Context) {
 			fileExtension := filepath.Ext(upldFileHeadr.Filename)
 			upldFileHeadr.Filename = phyFileName + fileExtension
 
-			//// 이미지 리사이징, 블러 처리 코드 (임시 주석 처리)
-			//imageData, err := ioutil.ReadAll(upldFile)
-			//if err != nil {
+			// // 이미지 리사이징, 블러 처리 코드 (임시 주석 처리)
+			// imageData, err := ioutil.ReadAll(upldFile)
+			// if err != nil {
 			//	return
-			//}
+			// }
 			//
-			//var img image.Image
+			// var img image.Image
 			//
-			//switch fileExtension {
-			//case "jpg", "jpeg":
+			// switch fileExtension {
+			// case "jpg", "jpeg":
 			//	img, err = jpeg.Decode(bytes.NewReader(imageData))
 			//
-			//case "png":
+			// case "png":
 			//	img, err = png.Decode(bytes.NewReader(imageData))
-			//default:
+			// default:
 			//	return
-			//}
+			// }
 			//
-			//blurredImage := imaging.Blur(img, 10.0)
+			// blurredImage := imaging.Blur(img, 10.0)
 			//
-			//buf := new(bytes.Buffer)
-			//err = imaging.Encode(buf, blurredImage, imaging.JPEG)
-			//if err != nil {
+			// buf := new(bytes.Buffer)
+			// err = imaging.Encode(buf, blurredImage, imaging.JPEG)
+			// if err != nil {
 			//
-			//}
+			// }
 
 			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
@@ -846,14 +846,14 @@ func MmbNrstNotcInqReq(c *gin.Context) {
 	}
 }
 
-//LgnMainPoupInfoInqReq : 로그인 메인 팝업 정보 조회 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// LgnMainPoupInfoInqReq : 로그인 메인 팝업 정보 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
 func LgnMainPoupInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -881,6 +881,107 @@ func LgnMainPoupInfoInqReq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 				bcncommon.CommonResultD:   lgnMainPoupInfoReplyInfo,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SefCertReqNoIssuReq : 본인 인증 요청 번호 발급 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func SefCertReqNoIssuReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlcommon.SefCertReqNoIssuReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 본인인증 요청번호 발급 요청
+		resultFlag, errCd, errMsg, resp := bizcomservice.SefCertReqNoIssu(db, mmbInfo, reqInfo.D.(*bmlcommon.SefCertReqNoIssuReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SefCertInfoRegReq : 본인 인증 정보 등록 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param db *gorm.DB,
+// @Success 200 {object}
+// @Failure 400 {string}
+func SefCertInfoRegReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlcommon.SefCertInfoRegReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 본인인증 정보 등록 요청
+		resultFlag, errCd, errMsg := bizcomservice.SefCertInfoReg(db, mmbInfo, reqInfo.D.(*bmlcommon.SefCertInfoRegReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
 			})
 			return
 		} else {

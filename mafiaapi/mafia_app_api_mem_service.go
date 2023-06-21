@@ -2,7 +2,6 @@ package mafiaapi
 
 import (
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"net/http"
 	"strings"
 
@@ -54,7 +53,7 @@ func mmbStplListReq(c *gin.Context) {
 			return
 		}
 	case bcncommon.V110:
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList_v2(db, mmbInfo)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplList(db, mmbInfo)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -158,7 +157,7 @@ func socCertReq(c *gin.Context) {
 		}
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SocCertV110(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.SocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -367,7 +366,7 @@ func cncrnSphrSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSave_v2(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CncrnSphrSaveV110(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CncrnSphrSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -446,7 +445,7 @@ func nickSaveReq(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq_v2)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReqV110)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -466,7 +465,7 @@ func nickSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSave_v2(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReq_v2))
+		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSaveV110(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReqV110))
 		if resultFlag {
 			// 가입 후 일괄 처리되어야 하는 서비스 호출
 			bizmafiaservice.ExeAfterJoined(db, mmbInfo)
@@ -534,10 +533,8 @@ func pin_NoSaveReq(c *gin.Context) {
 
 		reply, resultFlag, errCd, errMsg, mmbInfo := bizmafiaservice.Pin_NoSave(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 		if resultFlag {
-			// 클레이튼 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, mmbInfo)
-			// 이더리움 지갑 생성
-			_, _ = bizmafiaservice.ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, mmbInfo)
+			// 가입 회원의 지갑 자동생성
+			bizmafiaservice.ChkNAutoMmbWltsCreAfterJoin(db, mmbInfo)
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -579,7 +576,7 @@ func pin_NoSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSave_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSaveV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -680,7 +677,7 @@ func cphoneCertNoReq(c *gin.Context) {
 		}
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNo_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -783,7 +780,7 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoCnfm_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CphoneCertNoCnfmV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.CphoneCertNoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -893,7 +890,7 @@ func lgnSocCertReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCert_v2(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCertV110(tokenKey, &mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -996,7 +993,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfm_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfmV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1153,7 +1150,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCertV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1256,7 +1253,7 @@ func pinNoChgSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgSave_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgSaveV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1359,7 +1356,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfm_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgSocCertCnfmV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgSocCertCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1458,7 +1455,7 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfm_v2(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglPtimpChgPinNoCnfmV110(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglPtimpChgPinNoCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1557,7 +1554,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInq_v2(mmbInfo, appTokenInfo, db)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgKyInqV110(mmbInfo, appTokenInfo, db)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1656,7 +1653,7 @@ func goglOtimpChgCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCert_v2(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.GoglOtimpChgCertV110(mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.GoglOtimpChgCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1759,7 +1756,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegSocCertV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegSocCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1862,7 +1859,7 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCert_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostRegGoglOtimpCertV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostRegGoglOtimpCertReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1965,7 +1962,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSave_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostSaveV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostSaveReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -2068,7 +2065,7 @@ func pinNoLostCphoneCertNoReq(c *gin.Context) {
 
 		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostCphoneCertNo_v2(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostCphoneCertNoReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoLostCphoneCertNoV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoLostCphoneCertNoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
