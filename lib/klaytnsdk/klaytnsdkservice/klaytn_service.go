@@ -89,6 +89,7 @@ func CreateAccount(localKeystorePath string, ingredients ...string) (bool, strin
 	ingredientsBuf.WriteString(ingredient)
 
 	localKeystorePath += ingredient
+
 	hashed, errMsg := klaytnsdkutility.MakeHash(ingredient)
 	if strings.Compare(errMsg, "") != 0 {
 		return false, errMsg, accounts.Account{}, ""
@@ -423,12 +424,12 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, int
 	return ret, gasInt64, gasUsedInt64, nil
 }
 
-// GetEstimateGas2 : 트랜잭션 실행 가스를 예측하여 반환하는 함수
+// GetEstimateGasWithRpcClient : rpc 클라이언트를 파라미터로 받아 트랜잭션 실행 가스를 예측하여 반환하는 함수
 // @Summary :
 // @Description :
-// @Param msg map[string]interface{}, client web3.Client
+// @Param msg map[string]interface{}, rClient *rpc.Client
 // @Return string, int64, int64, error
-func GetEstimateGas2(msg map[string]interface{}, rClient *rpc.Client) (string, int64, int64, error) {
+func GetEstimateGasWithRpcClient(msg map[string]interface{}, rClient *rpc.Client) (string, int64, int64, error) {
 	var emptyRet string
 	var gasPriceStr string
 	callError := rClient.CallContext(context.TODO(), &gasPriceStr, "eth_gasPrice")
