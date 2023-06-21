@@ -1356,33 +1356,14 @@ func (SscrpPlanPmtMetdBascInfo) TableName() string {
 	return "sscrp_plan_pmt_metd_basc_info"
 }
 
-// SscrpPlanPmtMetdSettpBascInfo : 구독플랜결제수단설정기준정보
-type SscrpPlanPmtMetdSettpBascInfo struct {
-	SscrpPlanPmtMetdRegId string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
-	Regdt                 time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
-	Regr                  string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
-}
-
-// TableName : sscrp_plan_pmt_metd_settp_basc_info
-func (SscrpPlanPmtMetdSettpBascInfo) TableName() string {
-	return "sscrp_plan_pmt_metd_settp_basc_info"
-}
-
 // SscrpPlanPmtMetdSettpInfo : 구독플랜결제수단설정정보
 type SscrpPlanPmtMetdSettpInfo struct {
-	SscrpPlanPmtMetdRegId string       `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
-	CartRegId             string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                                 //카르텔등록ID
-	SscrpPlanRegId        string       `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                                    //구독플랜등록ID
-	PmtMetdNm             string       `json:"payment_mthd_name" gorm:"column:pmt_metd_nm"`                                            //결제수단명
-	SscrpPlanPmtMetdNo    string       `json:"subscrp_plan_payment_mthd_number" gorm:"column:sscrp_plan_pmt_metd_no"`                  //구독플랜결제수단번호
-	PmtTypCd              string       `json:"payment_type_code" gorm:"column:pmt_typ_cd"`                                             //결제유형코드
-	BlkchnDvCd            string       `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                                         //블록체인구분코드
-	CoinTknCd             string       `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                                              //코인토큰코드
-	SscrpPlanPmtMetdStCd  string       `json:"subscrp_plan_payment_mthd_state_code" gorm:"column:sscrp_plan_pmt_metd_st_cd"`           //구독플랜결제수단상태코드
-	Regdt                 time.Time    `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
-	Regr                  string       `json:"regusr" gorm:"column:regr"`                                                              // 등록자
-	Moddt                 sql.NullTime `json:"moddate" gorm:"column:moddt"`                                                            // 수정일
-	Modifr                string       `json:"modusr" gorm:"column:modifr"`                                                            // 수정자
+	SscrpPlanPmtMetdRegId     string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
+	SscrpPlanPmtMetdBascRegId string    `json:"subscrp_plan_payment_mthd_basic_reg_id" gorm:"column:sscrp_plan_pmt_metd_basc_reg_id"`   //구독플랜결제수단기준등록ID
+	CartRegId                 string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                                 //카르텔등록ID
+	SscrpPlanRegId            string    `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                                    //구독플랜등록ID
+	Regdt                     time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
+	Regr                      string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
 }
 
 // TableName : sscrp_plan_pmt_metd_settp_info
