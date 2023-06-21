@@ -175,9 +175,15 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 			}
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc->GetBlockByNumber", err)
-			workCtx.bcNodeCumErrNum++
-			delay = polygonSyncPeriodError
-			break
+
+			if strings.Compare(err.Error(), "server returned non-empty transaction list but block header indicates no transactions") == 0 {
+				// ignore this issue since this is polygon internal issue
+				workCtx.blockNum++
+			} else {
+				workCtx.bcNodeCumErrNum++
+				delay = polygonSyncPeriodError
+				break
+			}
 		}
 	}
 
