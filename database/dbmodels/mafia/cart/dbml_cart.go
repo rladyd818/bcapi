@@ -1356,18 +1356,6 @@ func (SscrpPlanPmtMetdBascInfo) TableName() string {
 	return "sscrp_plan_pmt_metd_basc_info"
 }
 
-// SscrpPlanPmtMetdSettpBascInfo : 구독플랜결제수단설정기준정보
-type SscrpPlanPmtMetdSettpBascInfo struct {
-	SscrpPlanPmtMetdRegId string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
-	Regdt                 time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
-	Regr                  string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
-}
-
-// TableName : sscrp_plan_pmt_metd_settp_basc_info
-func (SscrpPlanPmtMetdSettpBascInfo) TableName() string {
-	return "sscrp_plan_pmt_metd_settp_basc_info"
-}
-
 // SscrpPlanPmtMetdSettpInfo : 구독플랜결제수단설정정보
 type SscrpPlanPmtMetdSettpInfo struct {
 	SscrpPlanPmtMetdRegId string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
