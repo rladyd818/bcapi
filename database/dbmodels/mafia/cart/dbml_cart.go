@@ -1358,11 +1358,12 @@ func (SscrpPlanPmtMetdBascInfo) TableName() string {
 
 // SscrpPlanPmtMetdSettpInfo : 구독플랜결제수단설정정보
 type SscrpPlanPmtMetdSettpInfo struct {
-	SscrpPlanPmtMetdRegId string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
-	CartRegId             string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                                 //카르텔등록ID
-	SscrpPlanRegId        string    `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                                    //구독플랜등록ID
-	Regdt                 time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
-	Regr                  string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
+	SscrpPlanPmtMetdRegId     string    `json:"subscrp_plan_payment_mthd_reg_id" gorm:"primary_key; column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
+	SscrpPlanPmtMetdBascRegId string    `json:"subscrp_plan_payment_mthd_basic_reg_id" gorm:"column:sscrp_plan_pmt_metd_basc_reg_id"`   //구독플랜결제수단기준등록ID
+	CartRegId                 string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                                 //카르텔등록ID
+	SscrpPlanRegId            string    `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                                    //구독플랜등록ID
+	Regdt                     time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
+	Regr                      string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
 }
 
 // TableName : sscrp_plan_pmt_metd_settp_info
