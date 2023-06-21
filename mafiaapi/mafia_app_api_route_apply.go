@@ -417,6 +417,26 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	}
 
+	// 카르텔
+	rgAppApiSsc := r.Group("/ssc").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiSsc.POST("/subscrpboardreg", sscrpBrdReg)    // SSC-01-001 구독 게시판 등록 요청
+		rgAppApiSsc.POST("/subscrpboardchange", sscrpBrdChg) // SSC-01-002 구독 게시판 수정 요청
+		rgAppApiSsc.POST("/subscrpboarddelete", sscrpBrdDel) // SSC-01-003 구독 게시판 삭제 요청
+
+		rgAppApiSsc.POST("/subscrppostinfoinquiry", sscrpPostInfoInq)                                              // SSC-02-001	구독 게시물 정보 조회
+		rgAppApiSsc.POST("/subscrppostreg", sscrpPostReg)                                                          // SSC-02-002	구독 게시물 등록 요청
+		rgAppApiSsc.POST("/subscrppostchange", sscrpPostChg)                                                       // SSC-02-003	구독 게시물 수정 요청
+		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
+		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
+		rgAppApiSsc.POST("/subscrppostcopy", sscrpPostCpy)                                                         // SSC-02-006	구독 게시물 복사 요청
+		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
+		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
+
+		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq) // SSC-03-001	구독 게시물 댓글 목록 조회
+		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq) // SSC-03-002	구독 게시물 댓글 정보 조회
+	}
+
 	// 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
