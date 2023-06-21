@@ -465,6 +465,11 @@ func MmbWltDtlsInfoInqReqInfo_v2(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		}
 		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "REAP"}, " ")
 		ret.BizWltHoldCoinTknQnt = strings.Join([]string{ret.BizWltHoldCoinTknQnt, "REAP"}, " ")
+
+	case bcnmafiacommon.CoinTknMatic:
+		// MATIC
+		ret.HoldCoinTknQnt = strings.Join([]string{ret.HoldCoinTknQnt, "MATIC"}, " ")
+		ret.BizWltHoldCoinTknQnt = strings.Join([]string{bizWlt.HoldCoinQnt.String(), "MATIC"}, " ")
 	}
 
 	return true, "", "", ret
@@ -883,7 +888,7 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 // @Description :
 // @Param db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc
 // @Return bool, string, string, string
-func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc, pAdmnInfo bmlmafiamnglgn.AdmnInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string) {
+func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngwlt.MmbWltDptwdlWdrwProc, pAdmnInfo bmlmafiamnglgn.AdmnInfo, client web3.Client, ethsdk *ethclient.Client, polygon web3.Client) (bool, string, string) {
 
 	// 회원 지갑 거래 정보에서 해당 거래건 조회
 	var trscInfo dbmlmafiawlt.MmbWltTrscInfo
@@ -1097,6 +1102,26 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		if !transEthReapOk {
 			return false, errCd, errMsg
 		}
+
+	case bcnmafiacommon.CoinTknMatic:
+		// Coin
+		funcName = "coinTransfer"
+		sendCoinInfo := klaytnsdkbmlcommon.SendCoinInfo{
+			Account:  bizWltAddr,
+			To:       trscInfo.RcvWltAddr,
+			RegID:    trscInfo.WdrwMmbRegId,
+			Path:     keyPath,
+			Value:    trscInfo.TrmsCoin.String(),
+			Bucket:   bcnmafiacommon.MafiaBucketBwKeyFile,
+			Password: password,
+		}
+
+		// 코인전송
+		var transKlayOk bool
+		transKlayOk, errCd, errMsg, tx, _ = transferKlay(pAdmnInfo, trscInfo.TrmsCoin, trscInfo.TrmsCoinComm, bizWlt.HoldCoinQnt, sendCoinInfo, polygon)
+		if !transKlayOk {
+			return false, errCd, errMsg
+		}
 	}
 
 	// 트랜잭션 상태 확인
@@ -1115,6 +1140,9 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 
 		case bcnmafiacommon.ChainKlaytn:
 			_, receipt, hashStr = blockchainsdkservice.CheckTxStatus(tx, client, &txStatus)
+
+		case bcnmafiacommon.ChainPolygon:
+			_, receipt, hashStr = blockchainsdkservice.CheckTxStatus(tx, polygon, &txStatus)
 		}
 
 		// 성공 혹은 실패일 때는 루프 탈출
@@ -1151,6 +1179,8 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 			keyName = "K" + hashString
 		case bcnmafiacommon.ChainEthereum:
 			keyName = "E" + hashString
+		case bcnmafiacommon.ChainPolygon:
+			keyName = "P" + hashString
 		}
 
 		if err := rClient.SetKey(keyName, redisValue, 0); err != nil {
@@ -1315,6 +1345,21 @@ func MmbWltDptwdlWdrwProcReqJob(db *gorm.DB, pMmbWltDptwdlWdrwProc *bmlmafiamngw
 		// 보유 코인 토큰
 		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
 		bizTknUpdateMap["hold_tkn_qnt"] = holdTkn
+
+	case bcnmafiacommon.CoinTknMatic:
+		// 체인상 코인 가져온 후 Decimal로 변환
+		coinBalance, err := client.GetBalance(context.TODO(), bizWltAddr, nil)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDptwdlWdrwProcReqJob-->GetBalance", "bizWltAddr: ", bizWltAddr)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500009, err.Error())
+			return false, bcnmafiamngcommon.ME000500009, bcnmafiamngcommon.ME000500009Msg
+		}
+
+		holdCoin := decimal.NewFromBigInt(coinBalance, -18)
+
+		// 보유 코인
+		bizCoinUpdateMap["hold_coin_qnt"] = holdCoin
+
 	}
 
 	switch trscInfo.CoinTknCd {
