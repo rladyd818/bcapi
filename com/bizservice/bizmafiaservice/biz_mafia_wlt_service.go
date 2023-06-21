@@ -44,10 +44,16 @@ import (
 )
 
 var (
-	useConfig = utility.GetConfig()
+	useConfig            = utility.GetConfig()
+	localKeystorePathMap map[string]string
 )
 
 func init() {
+	localKeystorePathMap = map[string]string{
+		bcnmafiacommon.ChainEthereum: useConfig.KeyFileEthKeyStore,
+		bcnmafiacommon.ChainKlaytn:   useConfig.KeyFileKlayKeyStore,
+		bcnmafiacommon.ChainPolygon:  useConfig.KeyFilePolygonKeyStore,
+	}
 }
 
 // function name :
@@ -82,9 +88,18 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		return false, bcnmafiacommon.E000900003, bcnmafiacommon.E000900003Msg
 	}
 
-	// db에서 지갑SEQ 가져옴
+	// 생성되어야 하는 지갑의 블록체인 구분코드에 해당하는 공통코드 조회
+	var comCdInfo []dbmlcommon.ComCdInfo
+	dbComCdInfo := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ? AND use_yn = 'y'", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
+	if err := dbComCdInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbComCdInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
+		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
+	}
+
+	// 생성되어야 하는 수 만큼의 지갑 seq를 미리 조회하여 저장
 	var wltRegSeq []int64
-	for i := 0; i < 2; i++ {
+	for i := 0; i < len(comCdInfo); i++ {
 		var seq int64
 		dbWltRegSeq := db.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
 		if err := dbWltRegSeq.Error; err != nil {
@@ -96,9 +111,32 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		wltRegSeq = append(wltRegSeq, seq)
 	}
 
-	seqStr := strconv.FormatInt(wltRegSeq[0], 10)
-	// 회원등록ID로 지갑 생성(현재 ci없음)
-	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(pMmbInfo.MmbRegId, seqStr, pKlytWltCre.BlkchnDvCd, pMmbInfo.Ci)
+	// Klaytn 지갑을 생성하는 경우, 새 reg_seq 할당
+	var seqStr = strconv.FormatInt(wltRegSeq[0], 10)
+
+	// Klaytn이 아닌 지갑을 생성하는 경우, seqStr의 값을 Klaytn 지갑의 reg_seq 값으로 할당
+	if strings.Compare(pKlytWltCre.BlkchnDvCd, bcnmafiacommon.ChainKlaytn) != 0 {
+
+		var klytnWltRegSeq int64
+		dbKlynWltRegSeq := db.Select("wlt_reg_seq").Table("mmb_wlt").Where("mmb_reg_id = ? AND coin_tkn_cd = ? AND wlt_st_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.CoinTknKlay, bcnmafiacommon.WltStatusUse)
+		if err := dbKlynWltRegSeq.Find(&klytnWltRegSeq).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbKlynWltInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900003, err.Error())
+			return false, bcnmafiacommon.E000900003, bcnmafiacommon.E000900003Msg
+		}
+
+		// 클레이튼 지갑이 존재하지 않는 경우 오류 반환
+		if dbKlynWltRegSeq.RowsAffected == 0 || klytnWltRegSeq < 1 {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbKlynWltInfo.Find result")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900016, dbKlynWltRegSeq.RowsAffected)
+			return false, bcnmafiacommon.E000900016, bcnmafiacommon.E000900016Msg
+		}
+
+		seqStr = strconv.FormatInt(klytnWltRegSeq, 10)
+	}
+
+	// 코인토큰에 무관하게 CreateAccount 함수에서 사용되는 ingredient가 동일함 -> 모든 코인토큰 지갑을 Klaytn 1개의 주소로 관리하기 위함
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(localKeystorePathMap[pKlytWltCre.BlkchnDvCd], pMmbInfo.MmbRegId, seqStr, bcnmafiacommon.ChainKlaytn, pMmbInfo.Ci)
 	if !isOk {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
@@ -143,6 +181,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 
+	// 생성될 개인지갑을 몇 번째 업무지갑에 맵핑할지 결정하는 로직
 	var idx int
 	bizWltRedisKey := "BWMW" + pKlytWltCre.BlkchnDvCd + "BC00700004"
 	getKeyErr := rClient.GetKey(bizWltRedisKey, &idx) // 업무 지갑 회원 지갑 생성용 라우팅키
@@ -172,23 +211,6 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	bizWltRegID := bizWlts[idx].BizWltRegId
-
-	// 트랜잭션 생성
-	dbTxInfo := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			dbTxInfo.Rollback()
-		}
-	}()
-
-	var comCdInfo []dbmlcommon.ComCdInfo
-	dbComCdInfo := dbTxInfo.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = ? AND use_yn = 'y'", pKlytWltCre.BlkchnDvCd).Scan(&comCdInfo)
-	if err := dbComCdInfo.Error; err != nil {
-		dbTxInfo.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbComCdInfo.Scan")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-		return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-	}
 
 	// mmb_wlt 테이블에 쓸 데이터 작성
 	var mmbWltData []dbmlmafiawlt.MmbWlt
@@ -226,6 +248,14 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 			Regr:        "",
 		})
 	}
+
+	// 트랜잭션 생성
+	dbTxInfo := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			dbTxInfo.Rollback()
+		}
+	}()
 
 	// 생성한 지갑을 mmb_wlt 테이블에 삽입
 	if tx := dbTxInfo.Create(&mmbWltData); tx.Error != nil {
