@@ -22,16 +22,6 @@ func init() {
 
 }
 
-func MafiaMngAPIApplyRoutesTmp(r *gin.RouterGroup) {
-
-	// 로그인
-	rgMngApiLgn := r.Group("/lgn").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	{
-		rgMngApiLgn.POST("/modadminst", modAdminSt) // 관리자 상태 변경
-		rgMngApiLgn.POST("/getadminst", getAdminSt) // 관리자 상태 변경
-	}
-}
-
 // MafiaMngAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
