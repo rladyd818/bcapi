@@ -241,7 +241,6 @@ func GetTransactionReceipt(client web3.Client, hashHex string, ctx context.Conte
 // @Param txHash common.Hash
 // @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, error) {
-	rClientHost := useConfig.PolygonServer[0]
 	rClient, err := rpc.Dial(rClientHost)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTransactionReceiptNew->Dial", err.Error())
