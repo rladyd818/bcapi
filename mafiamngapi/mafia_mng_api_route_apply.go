@@ -53,6 +53,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                   // W-MNG-LGI-01-003	관리자 로그아웃 요청
 		rgMngApiLgn.POST("/admingogleotpkeyinquiry", admnGoglOtimpKyInq) // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
 		rgMngApiLgn.POST("/adminotpcertfc", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
+		rgMngApiLgn.POST("/adminloginotpcertfc", admnLgnOtimpCert)       // W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
 	}
 
 	// 공통

@@ -5,12 +5,14 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamnglgn "bcapi/com/bizconst/mafiamng/mnglgn"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiamng "bcapi/database/dbmodels/mafia/mng"
 	"bcapi/lib/utility"
 	"database/sql"
+	"errors"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 	"gorm.io/gorm"
@@ -358,8 +360,11 @@ func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppToke
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
 // @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
-func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo, pRequest *bmlmafiamnglgn.AdmnOtimpCertReq) (bool, string, string) {
+func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo,
+	pRequest *bmlmafiamnglgn.AdmnOtimpCertReq) (bmlmafiamnglgn.AdmnOtimpCertReply, bool, string, string) {
 	var (
+		reply bmlmafiamnglgn.AdmnOtimpCertReply
+
 		enc      *utility.ErrNCode
 		err      error
 		srvrTime time.Time
@@ -371,20 +376,20 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 
 	if !(strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) == 0 ||
 		strings.Compare(pAdmnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStUse) == 0) {
-		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200015, bcnmafiamngcommon.ME000200015Caus, bcnmafiamngcommon.ME000200015Msg, err)
-		return false, enc.Code(), enc.Msg()
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> pAdmnInfo.AdmnStCd", bcnmafiamngcommon.ME000200015, bcnmafiamngcommon.ME000200015Caus, bcnmafiamngcommon.ME000200015Msg, errors.New(pAdmnInfo.AdmnStCd))
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	err = utility.RecastStruct(pAdmnInfo, &admnInfo)
 	if err != nil {
 		crdValid = db.Find(&admnInfo)
 		if err = crdValid.Error; err != nil {
-			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
-			return false, enc.Code(), enc.Msg()
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 		if crdValid.RowsAffected != 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> totp.Generate()", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
-			return false, enc.Code(), enc.Msg()
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnGoglOtimpKyInq --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
 
@@ -398,7 +403,7 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
 		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnOtimpCert --> totp.Validate()", bcnmafiamngcommon.ME000200010, bcnmafiamngcommon.ME000200010Caus, bcnmafiamngcommon.ME000200010Msg, nil)
-		return false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// DB 시간 조회
@@ -406,6 +411,7 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 
 	// OTP 키 조회시 임시컬럼에 저장 후 인증완료되면 본래의 컬럼에 복제
 	admnInfo.GoglOtimpKy = pAdmnInfo.ChgGoglOtimpKy
+	admnInfo.GoglOtimpRegYn = bcnmafiamngmem.FlagY
 	// -------------4. 회원상태 변경 저장
 	admnInfo.AdmnStCd = bcnmafiamnglgn.AdmnStUse
 	admnInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -415,13 +421,126 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> Updates(&mmbInfo) mmbInfo", admnInfo)
 		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200011, bcnmafiamngcommon.ME000200011Caus, bcnmafiamngcommon.ME000200011Msg, err)
-		return false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200012, bcnmafiamngcommon.ME000200012Caus, bcnmafiamngcommon.ME000200012Msg, nil)
-		return false, enc.Code(), enc.Msg()
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
 
-	return true, "", ""
+	// 토큰 생성
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+	// 토큰 저장
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+	}
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	if err != nil {
+		return reply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	reply.SessTkn = encToken
+
+	return reply, true, "", ""
+}
+
+// AdmnLgnOtimpCert : W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
+// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
+func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo,
+	pRequest *bmlmafiamnglgn.AdmnLgnOtimpCertReq) (bmlmafiamnglgn.AdmnLgnOtimpCertReply, bool, string, string) {
+	var (
+		reply bmlmafiamnglgn.AdmnLgnOtimpCertReply
+
+		enc      *utility.ErrNCode
+		err      error
+		crdValid *gorm.DB
+		valid    bool
+
+		admnInfo dbmlmafiamng.AdmnInfo
+	)
+
+	switch pAdmnInfo.AdmnStCd {
+	case bcnmafiamnglgn.AdmnStReg:
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> pAdmnInfo.AdmnStCd", bcnmafiamngcommon.ME000200016, bcnmafiamngcommon.ME000200016Caus, bcnmafiamngcommon.ME000200016Msg, errors.New(pAdmnInfo.AdmnStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	case bcnmafiamnglgn.AdmnStPwdSettp:
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> pAdmnInfo.AdmnStCd", bcnmafiamngcommon.ME000200017, bcnmafiamngcommon.ME000200017Caus, bcnmafiamngcommon.ME000200017Msg, errors.New(pAdmnInfo.AdmnStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	case bcnmafiamnglgn.AdmnStUse:
+	case bcnmafiamnglgn.AdmnStStop:
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> pAdmnInfo.AdmnStCd", bcnmafiamngcommon.ME000200018, bcnmafiamngcommon.ME000200018Caus, bcnmafiamngcommon.ME000200018Msg, errors.New(pAdmnInfo.AdmnStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	case bcnmafiamnglgn.AdmnStDel:
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> pAdmnInfo.AdmnStCd", bcnmafiamngcommon.ME000200019, bcnmafiamngcommon.ME000200019Caus, bcnmafiamngcommon.ME000200019Msg, errors.New(pAdmnInfo.AdmnStCd))
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	err = utility.RecastStruct(pAdmnInfo, &admnInfo)
+	if err != nil {
+		crdValid = db.Find(&admnInfo)
+		if err = crdValid.Error; err != nil {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected != 1 {
+			enc = enc.NewTxSuccess(pAdmnInfo, "AdmnLgnOtimpCert --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
+	// 1. 디비에 저장된 키를 다시 꺼내옴
+	// 2. 패스코드 검증
+	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.ChgGoglOtimpKy)
+	if !valid {
+		code, _ := totp.GenerateCode(pAdmnInfo.ChgGoglOtimpKy, time.Now().UTC())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() GenerateCode", code)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
+		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnOtimpCert --> totp.Validate()", bcnmafiamngcommon.ME000200010, bcnmafiamngcommon.ME000200010Caus, bcnmafiamngcommon.ME000200010Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 토큰 생성
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+	// 토큰 저장
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+	}
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	if err != nil {
+		return reply, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	reply.SessTkn = encToken
+
+	return reply, true, "", ""
 }

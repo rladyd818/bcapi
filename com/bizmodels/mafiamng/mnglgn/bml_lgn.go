@@ -79,3 +79,29 @@ type AdmnGoglOtimpKyInqReply struct {
 type AdmnOtimpCertReq struct {
 	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
 }
+type AdmnOtimpCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+// AdmnLgnOtimpCertReq : W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
+type AdmnLgnOtimpCertReq struct {
+	GoglOtimpCertNo string `json:"gogle_otp_certfc_number" binding:"required"` //구글OTP인증번호
+}
+type AdmnLgnOtimpCertReply struct {
+	SessTkn string `json:"session_token"` //세션토큰
+}
+
+type ModAdminStReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+	AdmnSt string `json:"admin_status_code" binding:"required"`
+}
+type ModAdminStReply struct {
+	AdmnSt string `json:"admin_state_code"`
+}
+
+type GetAdminStReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+type GetAdminStReply struct {
+	AdmnSt string `json:"admin_state_code"`
+}
