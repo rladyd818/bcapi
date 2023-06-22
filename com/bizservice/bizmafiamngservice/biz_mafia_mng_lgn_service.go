@@ -576,6 +576,11 @@ func ModAdminSt(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bm
 		}
 	}
 
+	if strings.Compare(admnInfo.AdmnStCd, pRequest.AdmnSt) == 0 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "ModAdminSt --> strings.Compare(admnInfo.AdmnStCd, pRequest.AdmnSt)", bcnmafiamngcommon.ME000200014, "", "변경된 사항이 없어서 업데이트 하지 못하였습니다.", err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
@@ -585,6 +590,55 @@ func ModAdminSt(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bm
 	admnInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	admnInfo.Modifr = sql.NullString{String: pAppTokenInfo.TokenAdmnRegId, Valid: true}
 	crdValid = db.Updates(&admnInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> Updates(&mmbInfo) mmbInfo", admnInfo)
+		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200011, bcnmafiamngcommon.ME000200011Caus, bcnmafiamngcommon.ME000200011Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pAdmnInfo, "Updates(&mmbInfo)", bcnmafiamngcommon.ME000200012, bcnmafiamngcommon.ME000200012Caus, bcnmafiamngcommon.ME000200012Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	reply.AdmnSt = admnInfo.AdmnStCd
+
+	return reply, true, "", ""
+}
+
+// GetAdminSt :
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
+// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
+func GetAdminSt(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo,
+	pRequest *bmlmafiamnglgn.GetAdminStReq) (bmlmafiamnglgn.GetAdminStReply, bool, string, string) {
+	var (
+		reply bmlmafiamnglgn.GetAdminStReply
+
+		enc      *utility.ErrNCode
+		err      error
+		crdValid *gorm.DB
+
+		admnInfo dbmlmafiamng.AdmnInfo
+	)
+
+	err = utility.RecastStruct(pAdmnInfo, &admnInfo)
+	if err != nil {
+		crdValid = db.Find(&admnInfo)
+		if err = crdValid.Error; err != nil {
+			enc = enc.NewTxSuccess(pAdmnInfo, "ModAdminSt --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200013, bcnmafiamngcommon.ME000200013Caus, bcnmafiamngcommon.ME000200013Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		if crdValid.RowsAffected != 1 {
+			enc = enc.NewTxSuccess(pAdmnInfo, "ModAdminSt --> RecastStruct(pAdmnInfo, &admnInfo)", bcnmafiamngcommon.ME000200014, bcnmafiamngcommon.ME000200014Caus, bcnmafiamngcommon.ME000200014Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+	}
+
+	admnInfo.AdmnNo = pRequest.AdmnNo
+	crdValid = db.Find(&admnInfo)
 	err = crdValid.Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> Updates(&mmbInfo) mmbInfo", admnInfo)

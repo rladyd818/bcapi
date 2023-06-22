@@ -28,6 +28,7 @@ func MafiaMngAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	rgMngApiLgn := r.Group("/lgn").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/modadminst", modAdminSt) // 관리자 상태 변경
+		rgMngApiLgn.POST("/getadminst", getAdminSt) // 관리자 상태 변경
 	}
 }
 

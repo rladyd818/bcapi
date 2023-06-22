@@ -98,3 +98,10 @@ type ModAdminStReq struct {
 type ModAdminStReply struct {
 	AdmnSt string `json:"admin_state_code"`
 }
+
+type GetAdminStReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` //관리자번호
+}
+type GetAdminStReply struct {
+	AdmnSt string `json:"admin_state_code"`
+}
