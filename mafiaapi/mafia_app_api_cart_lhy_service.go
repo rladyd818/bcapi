@@ -524,7 +524,7 @@ func CartAdminAuthPlcyInqReq(c *gin.Context) {
 	}
 }
 
-// CartAdminAuthSaveReq : CART-09-005	카르텔 운영자 권한 저장
+// CartAdminAuthSaveReq : CART-09-013	카르텔 운영자 권한 저장
 // @Summary :
 // @Description
 // @Accept  json
