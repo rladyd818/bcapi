@@ -645,6 +645,51 @@ type SscrpPlanSscrpEndMmbListReply struct {
 	SscrpEndMmbList []SscrpEndMmbList `json:"subscrp_end_member_list"`  //구독종료멤버목록
 }
 
+// SscrpPlanPmtPtclListReq : 구독플랜결제내역목록요청
+type SscrpPlanPmtPtclListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`          //카르텔번호
+	SscrpMmbNo string `json:"subscrp_member_number" binding:"required"` //구독회원번호
+	SscrpYr    string `json:"subscrp_year" binding:"required"`          //구독년도
+}
+
+// 구독플랜결제내역목록회신 : 결제내역목록
+type PmtPtclList struct {
+	PmtNo      string `json:"payment_number"`        //결제번호
+	PmtTypCd   string `json:"payment_type_code"`     //결제유형코드
+	PmtTypNm   string `json:"payment_type_name"`     //결제유형명
+	PmtCoinQnt int64  `json:"payment_coin_quantity"` //결제코인수량
+	PmtAmt     int64  `json:"payment_amount"`        //결제금액
+	PmtDay     string `json:"payment_day"`           //결제일
+}
+
+// SscrpPlanPmtPtclListReply : 구독플랜결제내역목록회신
+type SscrpPlanPmtPtclListReply struct {
+	PmtPtclList []PmtPtclList `json:"payment_particulars_list"` //결제내역목록
+}
+
+// SscrpPlanPmtDtlsPtclReq : 구독플랜결제상세내역요청
+type SscrpPlanPmtDtlsPtclReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
+	SscrpMmbNo  string `json:"subscrp_member_number" binding:"required"` //구독회원번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"`   //구독플랜번호
+	PmtNo       string `json:"payment_number" binding:"required"`        //결제번호
+}
+
+// SscrpPlanPmtDtlsPtclReply : 구독플랜결제상세내역회신
+type SscrpPlanPmtDtlsPtclReply struct {
+	SscrpPlanNm string `json:"subscrp_plan_name"`        //구독플랜명
+	PmtNoNm     string `json:"payment_number_name"`      //결제번호명
+	PmtMetdNm   string `json:"payment_mthd_name"`        //결제수단명
+	PmtApvNo    int64  `json:"payment_approval_number"`  //결제승인번호
+	ItlmMmsCnt  string `json:"installment_months_count"` //할부개월수
+	CoinTknCd   int64  `json:"coin_token_code"`          //코인토큰코드
+	PmtCoinQnt  int64  `json:"payment_coin_quantity"`    //결제코인수량
+	PmtAmt      string `json:"payment_amount"`           //결제금액
+	Pmtdt       string `json:"pmtdate"`                  //결제일
+}
+
 // CartSscrpPtclReqInfo : 카르텔구독내역요청정보
 type CartSscrpPtclReqInfo struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
