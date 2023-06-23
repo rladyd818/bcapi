@@ -279,18 +279,28 @@ func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	dbCartChatInfo := db.Select(`
-		cart_chat_room_nm AS CartChatRoomNm,
-		cart_chat_room_destn AS CartChatRoomDestn,
-		cart_chat_room_dv_cd AS CartChatRoomDvCd,
-		cart_chat_room_st_cd AS CartChatRoomStCd,
-		strm_yn AS StrmYn,
+		cc.cart_chat_room_nm AS CartChatRoomNm,
+		cc.cart_chat_room_destn AS CartChatRoomDestn,
+		cc.cart_chat_room_dv_cd AS CartChatRoomDvCd,
+		cc.cart_chat_room_st_cd AS CartChatRoomStCd,
+		cc.strm_yn AS StrmYn,
+		mi.mmb_no AS ChatRoomPrgrMmbNo,
+		mi.nick AS ChatRoomPrgrMmbNick,
+		mpi.file_logic_path AS ProfNftCrdImgUrl,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = cc.cart_chat_room_st_cd) AS CartChatRoomStNm,
 		(SELECT img_logic_path FROM cart_chat_img WHERE cart_chat_room_reg_id = cc.cart_chat_room_reg_id) AS CartChatImgUrl`)
 	dbCartChatInfo = dbCartChatInfo.Table("cart_chat cc")
-	dbCartChatInfo = dbCartChatInfo.Where("cc.cart_chat_room_no = ? AND cc.cart_chat_room_st_cd = ?", pRequest.CartChatRoomNo, bcnmafiacart.CartChatUsing)
-	if err := dbCartChatInfo.Take(&reply).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq->Take(&reply)", err)
+	dbCartChatInfo = dbCartChatInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cc.chat_room_prgr_mmb_reg_id")
+	dbCartChatInfo = dbCartChatInfo.Joins("JOIN mmb_prof_img mpi ON mi.mmb_reg_id = mpi.mmb_reg_id")
+	dbCartChatInfo = dbCartChatInfo.Where("cc.cart_chat_room_no = ? AND cc.cart_chat_room_st_cd = ? AND mi.mmb_st_cd ='MB00500005'", pRequest.CartChatRoomNo, bcnmafiacart.CartChatUsing)
+	if err := dbCartChatInfo.Find(&reply).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq->Find(&reply)", err)
 		return reply, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if dbCartChatInfo.RowsAffected == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoInq", "dbCartChatInfo.RowsAffected == 0")
+		return reply, false, bcnmafiacommon.E001203005, bcnmafiacommon.E001203005Msg
 	}
 
 	rClient := utility.RedisInit()
@@ -623,18 +633,12 @@ func StrmAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 
 	chatMsg := bmlmafiacart.ChatMsg{
-		Command:      "s",
-		MsgType:      bcnmafiacart.MsgDvStrmAuthChg,
-		ActionCd:     []string{},
-		From:         "",
-		To:           chgMmbInfo.Nick,
-		Ctt:          "",
-		Urls:         []string{},
-		StrmKy:       "",
-		StrmUrl:      "",
-		StrmRecvUrl:  "",
-		StrmRecvTkn:  "",
-		StagePtcnTkn: "",
+		Command:     "s",
+		MsgType:     bcnmafiacart.MsgDvStrmAuthChg,
+		ActionCd:    []string{},
+		RecvMmbNo:   chgMmbInfo.MmbNo,
+		RecvMmbNick: chgMmbInfo.Nick,
+		Urls:        []string{},
 	}
 
 	if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, chatMsg); err != nil {
@@ -753,18 +757,12 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		}
 
 		chatMsg := bmlmafiacart.ChatMsg{
-			Command:      "s",
-			MsgType:      bcnmafiacart.MsgDvChatUsrAuthChg,
-			ActionCd:     []string{},
-			From:         "",
-			To:           pMmbInfo.Nick,
-			Ctt:          "",
-			Urls:         []string{},
-			StrmKy:       "",
-			StrmUrl:      "",
-			StrmRecvUrl:  "",
-			StrmRecvTkn:  "",
-			StagePtcnTkn: "",
+			Command:     "s",
+			MsgType:     bcnmafiacart.MsgDvChatUsrAuthChg,
+			ActionCd:    []string{},
+			RecvMmbNo:   pMmbInfo.MmbNo,
+			RecvMmbNick: pMmbInfo.Nick,
+			Urls:        []string{},
 		}
 
 		if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, chatMsg); err != nil {
@@ -789,18 +787,12 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	chatMsg := bmlmafiacart.ChatMsg{
-		Command:      "s",
-		MsgType:      bcnmafiacart.MsgDvChatUsrAuthChg,
-		ActionCd:     []string{},
-		From:         "",
-		To:           chgMmbInfo.Nick,
-		Ctt:          "",
-		Urls:         []string{},
-		StrmKy:       "",
-		StrmUrl:      "",
-		StrmRecvUrl:  "",
-		StrmRecvTkn:  "",
-		StagePtcnTkn: "",
+		Command:     "s",
+		MsgType:     bcnmafiacart.MsgDvChatUsrAuthChg,
+		ActionCd:    []string{},
+		RecvMmbNo:   chgMmbInfo.MmbNo,
+		RecvMmbNick: chgMmbInfo.Nick,
+		Urls:        []string{},
 	}
 
 	if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, chatMsg); err != nil {
@@ -953,8 +945,10 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	// 카프카 메시지 발행
 	msg := bmlmafiacart.ChatMsg{
-		Command: "s",
-		MsgType: "CT00100008",
+		Command:  "s",
+		MsgType:  bcnmafiacart.MsgDvRoomEnd,
+		ActionCd: []string{},
+		Urls:     []string{},
 	}
 
 	if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, msg); err != nil {
