@@ -90,7 +90,7 @@ func sscrpBrdChg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdChg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdChg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -140,7 +140,7 @@ func sscrpBrdDel(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdDel(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdDelReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdDel(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -190,7 +190,7 @@ func sscrpPostInfoInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -240,7 +240,7 @@ func sscrpPostReg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostReg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostReg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -290,7 +290,7 @@ func sscrpPostChg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -340,7 +340,7 @@ func sscrpPostDel(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostDel(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostDelReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostDel(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -390,7 +390,7 @@ func sscrpPostMvg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostMvg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostMvgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostMvg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostMvgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -440,7 +440,7 @@ func sscrpPostCpy(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpy(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpyReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpy(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpyReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -490,7 +490,7 @@ func sscrpBltnatclMvgSscrpBrdListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBltnatclMvgSscrpBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBltnatclMvgSscrpBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -540,7 +540,7 @@ func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpySscrpBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpySscrpBrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpySscrpBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpySscrpBrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -590,7 +590,7 @@ func sscrpPostComentListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -640,7 +640,7 @@ func sscrpPostComentInfoInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
