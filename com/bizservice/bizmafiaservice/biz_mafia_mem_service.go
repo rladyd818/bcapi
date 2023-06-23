@@ -245,6 +245,10 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		usr.Email = fmt.Sprintf("%v", email)
 	// 구글
 	case strings.Compare(usr.Provider, "google") == 0:
+		// reference
+		// https://developers.google.com/identity/protocols/oauth2/web-server?hl=ko#httprest_2
+		// https://developers.google.com/identity/protocols/oauth2/scopes?hl=ko
+		// REFRESH TOKEN - https://hyeonic.github.io/woowacourse/dallog/google-refresh-token.html#%E1%84%8B%E1%85%A5%E1%86%B7%E1%84%80%E1%85%A7%E1%86%A8%E1%84%92%E1%85%A1%E1%86%AB-google
 
 		type googleUser struct {
 			ID        string `json:"id"`

@@ -40,7 +40,7 @@ func sscrpBrdReg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdReg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdReg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

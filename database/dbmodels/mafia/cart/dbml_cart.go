@@ -102,7 +102,6 @@ func (mnci *MmbNtryCartInfo) InitMmbNtryCartInfo() {
 	mnci.Wtddt = &sql.NullTime{}
 	mnci.CartAcqsScor = int64(0)
 	mnci.NotiNotcYn = ""
-	mnci.NotiNotcYn = ""
 	mnci.ComentNotcYn = ""
 	mnci.VistTcnt = int64(0)
 	mnci.NrstVistdt = &sql.NullTime{}
@@ -592,15 +591,17 @@ func (CartBaseBrdAuthSettp) TableName() string {
 
 // CartBaseBrd : 카르텔기본게시판
 type CartBaseBrd struct {
-	BrdNm            string       `json:"board_name" gorm:"primary_key; column:brd_nm"`                // 게시판명
-	ApndImgFileCnt   int64        `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     // 첨부이미지파일수
-	ApndVideoFileCnt int64        `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` // 첨부동영상파일수
-	SrtSeq           int64        `json:"sort_seqen" gorm:"column:srt_seq"`                            // 정렬순서
-	RlseYn           string       `json:"release_fg" gorm:"column:rlse_yn"`                            // 공개여부
-	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                              // 등록일
-	Regr             string       `json:"regusr" gorm:"column:regr"`                                   // 등록자
-	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                 // 수정일
-	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                 // 수정자
+	BrdTypCd         string    `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"`       //게시판유형코드
+	RegSeq           int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                  //등록SEQ
+	BrdNm            string    `json:"board_name" gorm:"column:brd_nm"`                             //게시판명
+	ApndImgFileCnt   int64     `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     //첨부이미지파일수
+	ApndVideoFileCnt int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` //첨부동영상파일수
+	SrtSeq           int64     `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
+	RlseYn           string    `json:"release_fg" gorm:"column:rlse_yn"`                            //공개여부
+	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                              //등록일
+	Regr             string    `json:"regusr" gorm:"column:regr"`                                   //등록자
+	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                 //수정자
 }
 
 // TableName : cart_base_brd
@@ -1121,7 +1122,7 @@ func (SscrpPlanBascInfo) TableName() string {
 // SscrpPlan : 구독플랜
 type SscrpPlan struct {
 	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
-	CartRegId      int64        `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
+	CartRegId      string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
 	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                  //구독플랜번호
 	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                    //구독플랜명
 	SscrpPlanDestn string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`               //구독플랜설명

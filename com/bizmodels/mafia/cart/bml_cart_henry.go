@@ -3,6 +3,7 @@ package cart
 import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
+	"github.com/shopspring/decimal"
 	"time"
 )
 
@@ -166,6 +167,7 @@ type CartNBrdNEntyV110 struct {
 	ApndVideoFileCnt int64  `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` //첨부동영상파일수
 	SrtSeq           int64  `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
 	RlseYn           string `json:"release_fg" gorm:"column:rlse_yn"`                            //공개여부
+	AutoRegYn        string `json:"automation_reg_fg" gorm:"column:auto_reg_yn"`                 // 자동등록여부
 
 	//CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`  //카르텔등록ID
 	MmbRegId        string        `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                      //회원등록ID
@@ -190,6 +192,7 @@ type CartNBrdNEntyV110 struct {
 	BaseAuthYn   string `json:"base_authority_fg" gorm:"column:base_auth_yn"`            //기본권한여부
 	AuthSeq      int64  `json:"authority_seqen" gorm:"column:auth_seq"`                  //권한순서
 	NftHoldQnt   int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`         //NFT보유수량
+	Scor         int64  `json:"score" gorm:"column:scor"`                                // 점수
 
 	//CartBrdRegId    string       `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"`            //카르텔게시판등록ID
 	//CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` //카르텔회원등급등록ID
@@ -213,6 +216,54 @@ type CartNBrdNEntyV110 struct {
 	MmbNo    string    `json:"member_number" gorm:"column:mmb_no"` //회원번호
 	MmbStCd  string    `json:"member_state_code" gorm:"column:mmb_st_cd"`
 	MmbWtddt time.Time `json:"mmb_withddt" gorm:"column:mmb_wtddt"` //탈퇴일
+
+	SscrpPlanRegId string `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
+	//CartRegId      int64  `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
+	SscrpPlanNo    string `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`        //구독플랜번호
+	SscrpPlanNm    string `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`          //구독플랜명
+	SscrpPlanDestn string `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`     //구독플랜설명
+	SscrpPlanLvl   int64  `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`        //구독플랜레벨
+	SscrpPlanStCd  string `json:"subscrp_plan_state_code" gorm:"column:sscrp_plan_st_cd"` //구독플랜상태코드
+	SscrpMmsCnt    int64  `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`       //구독개월수
+	SscrpAmt       int64  `json:"subscrp_amount" gorm:"column:sscrp_amt"`                 //구독금액
+
+	SscrpPmtRegId string `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
+	//MmbRegId              string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	//SscrpPlanRegId        string          `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                       //구독플랜등록ID
+	//SscrpPlanNm           string          `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                             //구독플랜명
+	//SscrpPlanLvl          int64           `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                           //구독플랜레벨
+	//SscrpMmsCnt           int64           `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                          //구독개월수
+	//SscrpAmt              int64           `json:"subscrp_amount" gorm:"column:sscrp_amt"`                                    //구독금액
+	SscrpAmtAdtx          int64           `json:"subscrp_amount_additional tax" gorm:"column:sscrp_amt_adtx"`                //구독금액부가세
+	SscrpStrdt            time.Time       `json:"subscrp_startdt" gorm:"column:sscrp_strdt"`                                 //구독시작일
+	SscrpEnddt            time.Time       `json:"subscrp_enddate" gorm:"column:sscrp_enddt"`                                 //구독종료일
+	PmtTypCd              string          `json:"payment_type_code" gorm:"column:pmt_typ_cd"`                                //결제유형코드
+	PmtNo                 string          `json:"payment_number" gorm:"column:pmt_no"`                                       //결제번호
+	Pmtdt                 time.Time       `json:"pmtdate" gorm:"column:pmtdt"`                                               //결제일
+	PmtStCd               string          `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                //결제상태코드
+	SscrpPlanPmtMetdRegId string          `json:"subscrp_plan_payment_mthd_reg_id" gorm:"column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
+	BlkchnDvCd            string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                            //블록체인구분코드
+	CoinTknCd             string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                                 //코인토큰코드
+	CoinQnt               decimal.Decimal `json:"coin_quantity" gorm:"column:coin_qnt"`                                      //코인수량
+	PmtMetdRegId          string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                         //결제수단등록ID
+	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                      //결제금액
+	LegtPmtApvNo          string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`             //법정화폐결제승인번호
+	ItlmMmsCnt            int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                       //할부개월수
+	LegtTrsnNo            string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                     //법정화폐트랜잭션번호
+	PgTrscNo              string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                            //PG거래번호
+	PgOrdrNo              string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                  //PG주문번호
+	PmtCancldt            time.Time       `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                              //결제취소일
+	LegtCanTrsnNo         string          `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`             //법정화폐취소트랜잭션번호
+	SllCoinMrkpAmt        decimal.Decimal `json:"sell_coin_markp_amount" gorm:"column:sll_coin_mrkp_amt"`                    //매도코인시세금액
+	SllPmtAmt             decimal.Decimal `json:"sell_payment_amount" gorm:"column:sll_pmt_amt"`                             //매도결제금액
+	SllKy                 string          `json:"sell_key" gorm:"column:sll_ky"`                                             //매도키
+	SllStCd               string          `json:"sell_state_code" gorm:"column:sll_st_cd"`                                   //매도상태코드
+	PintUseId             string          `json:"point_use_id" gorm:"column:pint_use_id"`                                    //포인트사용ID
+	PmtPint               int64           `json:"payment_point" gorm:"column:pmt_pint"`                                      //결제포인트
+	SttlPmtAmt            decimal.Decimal `json:"settle_payment_amount" gorm:"column:sttl_pmt_amt"`                          //정산결제금액
+	SscrpPlanCommRt       decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`                 //구독플랜수수료율
+	SysSttlAmt            decimal.Decimal `json:"system_settle_amount" gorm:"column:sys_sttl_amt"`                           //시스템정산금액
+	CartSttlAmt           decimal.Decimal `json:"cartl_settle_amount" gorm:"column:cart_sttl_amt"`                           //카르텔정산금액
 }
 
 // CartNEntyV110 게시판 및 회원의 카르텔가입정보
@@ -242,6 +293,7 @@ type CartNEntyV110 struct {
 	BaseAuthYn   string `json:"base_authority_fg" gorm:"column:base_auth_yn"`            //기본권한여부
 	AuthSeq      int64  `json:"authority_seqen" gorm:"column:auth_seq"`                  //권한순서
 	NftHoldQnt   int64  `json:"nft_holding_quantity" gorm:"column:nft_hold_qnt"`         //NFT보유수량
+	Scor         int64  `json:"score" gorm:"column:scor"`                                // 점수
 
 	AdminAppottStCd   string    `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"`          //운영자임명상태코드
 	AdminAuthRegdt    time.Time `json:"admin_authority_registdate" gorm:"column:admin_auth_regdt"`          //운영자권한등록일
@@ -256,6 +308,54 @@ type CartNEntyV110 struct {
 	MmbNo    string    `json:"member_number" gorm:"column:mmb_no"`        //회원번호
 	MmbStCd  string    `json:"member_state_code" gorm:"column:mmb_st_cd"` //회원상태코드
 	MmbWtddt time.Time `json:"mmb_withddt" gorm:"column:mmb_wtddt"`       //탈퇴일
+
+	SscrpPlanRegId string `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
+	//CartRegId      int64  `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
+	SscrpPlanNo    string `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`        //구독플랜번호
+	SscrpPlanNm    string `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`          //구독플랜명
+	SscrpPlanDestn string `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`     //구독플랜설명
+	SscrpPlanLvl   int64  `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`        //구독플랜레벨
+	SscrpPlanStCd  string `json:"subscrp_plan_state_code" gorm:"column:sscrp_plan_st_cd"` //구독플랜상태코드
+	SscrpMmsCnt    int64  `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`       //구독개월수
+	SscrpAmt       int64  `json:"subscrp_amount" gorm:"column:sscrp_amt"`                 //구독금액
+
+	SscrpPmtRegId string `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
+	//MmbRegId              string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	//SscrpPlanRegId        string          `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                       //구독플랜등록ID
+	//SscrpPlanNm           string          `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                             //구독플랜명
+	//SscrpPlanLvl          int64           `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                           //구독플랜레벨
+	//SscrpMmsCnt           int64           `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                          //구독개월수
+	//SscrpAmt              int64           `json:"subscrp_amount" gorm:"column:sscrp_amt"`                                    //구독금액
+	SscrpAmtAdtx          int64           `json:"subscrp_amount_additional tax" gorm:"column:sscrp_amt_adtx"`                //구독금액부가세
+	SscrpStrdt            time.Time       `json:"subscrp_startdt" gorm:"column:sscrp_strdt"`                                 //구독시작일
+	SscrpEnddt            time.Time       `json:"subscrp_enddate" gorm:"column:sscrp_enddt"`                                 //구독종료일
+	PmtTypCd              string          `json:"payment_type_code" gorm:"column:pmt_typ_cd"`                                //결제유형코드
+	PmtNo                 string          `json:"payment_number" gorm:"column:pmt_no"`                                       //결제번호
+	Pmtdt                 time.Time       `json:"pmtdate" gorm:"column:pmtdt"`                                               //결제일
+	PmtStCd               string          `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                //결제상태코드
+	SscrpPlanPmtMetdRegId string          `json:"subscrp_plan_payment_mthd_reg_id" gorm:"column:sscrp_plan_pmt_metd_reg_id"` //구독플랜결제수단등록ID
+	BlkchnDvCd            string          `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                            //블록체인구분코드
+	CoinTknCd             string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                                 //코인토큰코드
+	CoinQnt               decimal.Decimal `json:"coin_quantity" gorm:"column:coin_qnt"`                                      //코인수량
+	PmtMetdRegId          string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                         //결제수단등록ID
+	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                      //결제금액
+	LegtPmtApvNo          string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`             //법정화폐결제승인번호
+	ItlmMmsCnt            int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                       //할부개월수
+	LegtTrsnNo            string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                     //법정화폐트랜잭션번호
+	PgTrscNo              string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                            //PG거래번호
+	PgOrdrNo              string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                  //PG주문번호
+	PmtCancldt            time.Time       `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                              //결제취소일
+	LegtCanTrsnNo         string          `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`             //법정화폐취소트랜잭션번호
+	SllCoinMrkpAmt        decimal.Decimal `json:"sell_coin_markp_amount" gorm:"column:sll_coin_mrkp_amt"`                    //매도코인시세금액
+	SllPmtAmt             decimal.Decimal `json:"sell_payment_amount" gorm:"column:sll_pmt_amt"`                             //매도결제금액
+	SllKy                 string          `json:"sell_key" gorm:"column:sll_ky"`                                             //매도키
+	SllStCd               string          `json:"sell_state_code" gorm:"column:sll_st_cd"`                                   //매도상태코드
+	PintUseId             string          `json:"point_use_id" gorm:"column:pint_use_id"`                                    //포인트사용ID
+	PmtPint               int64           `json:"payment_point" gorm:"column:pmt_pint"`                                      //결제포인트
+	SttlPmtAmt            decimal.Decimal `json:"settle_payment_amount" gorm:"column:sttl_pmt_amt"`                          //정산결제금액
+	SscrpPlanCommRt       decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`                 //구독플랜수수료율
+	SysSttlAmt            decimal.Decimal `json:"system_settle_amount" gorm:"column:sys_sttl_amt"`                           //시스템정산금액
+	CartSttlAmt           decimal.Decimal `json:"cartl_settle_amount" gorm:"column:cart_sttl_amt"`                           //카르텔정산금액
 }
 
 type PageReq struct {
