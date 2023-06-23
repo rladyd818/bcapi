@@ -75,8 +75,8 @@ type NftCrdListReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
 
-// NftCrdListReq110 : NFT카드목록요청110
-type NftCrdListReq110 struct {
+// NftCrdListReqV110 : NFT카드목록요청V110
+type NftCrdListReqV110 struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
 	//PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	//Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
@@ -108,8 +108,8 @@ type HoldCartNftList struct {
 	CartNftCtgrImgUrl string `json:"cartl_nft_catgy_img_url"` //카르텔NFT카테고리이미지URL
 }
 
-// NftCrdListReply110 : NFT카드목록회신110
-type NftCrdListReply110 struct {
+// NftCrdListReplyV110 : NFT카드목록회신V110
+type NftCrdListReplyV110 struct {
 	HoldMafCrdList  []HoldMafCrdList  `json:"holding_mafi_card_list"` //보유마피아카드목록
 	HoldCartNftList []HoldCartNftList `json:"holding_cartl_nft_list"` //보유카르텔NFT목록
 }
@@ -127,16 +127,16 @@ type ProfInfoSaveReq struct {
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`                 //관심분야목록
 }
 
-// ProfInfoSaveReq110 : 프로필정보 저장요청110
-type ProfInfoSaveReq110 struct {
+// ProfInfoSaveReqV110 : 프로필정보 저장요청V110
+type ProfInfoSaveReqV110 struct {
 	MmbNo           string            `json:"member_number" binding:"required"`  //회원번호
 	ImgUrl          string            `json:"img_url" binding:"omitempty"`       //이미지URL
 	StMsg           string            `json:"state_message" binding:"omitempty"` //상태메시지
 	PrCncrnSphrList []PrCncrnSphrList `json:"concern_sphere_list"`               //관심분야목록
 }
 
-// ProfInfoSaveReqV3 : 프로필정보 저장요청V3
-type ProfInfoSaveReqV3 struct {
+// ProfInfoSaveReqV120 : 프로필정보 저장요청V3
+type ProfInfoSaveReqV120 struct {
 	MmbNo           string            `json:"member_number" binding:"required"`               //회원번호
 	ProfImgUpldDvCd string            `json:"profle_img_upload_div_code" binding:"omitempty"` //프로필이미지업로드구분코드
 	ImgUrl          string            `json:"img_url" binding:"omitempty"`                    //이미지URL
@@ -370,8 +370,8 @@ type WtddtMmbNtryCartInfos struct {
 	UndbosNftCrdRegId string `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`  //언더보스NFT카드등록ID
 }
 
-// WtddtMmbNtryCartInfo110 : 탈퇴회원가입카르텔정보110
-type WtddtMmbNtryCartInfos110 struct {
+// WtddtMmbNtryCartInfoV110 : 탈퇴회원가입카르텔정보V110
+type WtddtMmbNtryCartInfosV110 struct {
 	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       //카르텔등록ID
 	CartNo          string `json:"cartl_number" gorm:"column:cart_no"`                        //카르텔번호
 	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        //카르텔회원구분코드
@@ -511,6 +511,26 @@ type UIColrSettpReqInfo struct {
 	MmbNo     string `json:"member_number" binding:"required"`  //회원번호
 	UiDvCd    string `json:"ui_div_code" binding:"required"`    //UI구분코드
 	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
+}
+
+// SscrpUnfyPtclReqInfo : 구독통합내역요청정보
+type SscrpUnfyPtclReqInfo struct {
+	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
+	SscrpStCd string `json:"subscrp_state_code" binding:"required"` //구독상태코드
+}
+
+// 구독통합내역회신 : 구독통합내역목록
+type SscrpUnfyPtclList struct {
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
+	CartNo          string `json:"cartl_number"`         //카르텔번호
+	CartNm          string `json:"cartl_name"`           //카르텔명
+	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
+	SscrpEnddt      string `json:"subscrp_enddate"`      //구독종료일
+}
+
+// SscrpUnfyPtclReply : 구독통합내역회신
+type SscrpUnfyPtclReply struct {
+	SscrpUnfyPtclList []SscrpUnfyPtclList `json:"subscrp_unify_particulars_list"` //구독통합내역목록
 }
 
 // RecipientsList : UI색상설정요청정보
