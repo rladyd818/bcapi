@@ -3670,7 +3670,7 @@ func BrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.Br
 	}
 
 	// 게시판 스키마에 삭제코드 적용
-	cartBrd.BrdStCd = bcnmafiacart.CartBrdUnused
+	cartBrd.BrdStCd = bcnmafiacart.CartBrdDeleted
 	crdValid = db.Updates(&cartBrd)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdDel --> Updates(&cartBrd)", cartBrd)
 	err = crdValid.Error
@@ -8968,6 +8968,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		cart     dbmlmafiacart.Cart
 		cartBrd  dbmlmafiacart.CartBrd
 		crdValid *gorm.DB
+		srvrTime time.Time
 	)
 
 	// 회원가입상태 확인
@@ -8976,6 +8977,9 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkJoined()", enc.Error())
 		return cartNBrdNEntyV110, enc
 	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
 
 	crdValid = db.Select(`c.cart_reg_id
 							, c.cart_no
@@ -8996,6 +9000,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 							, cb.apnd_video_file_cnt
 							, cb.srt_seq
 							, cb.rlse_yn
+							, cb.auto_reg_yn
 							, mnci.mmb_reg_id
 							, mnci.cart_mmb_grd_reg_id
 							, mnci.cart_ntry_st_cd
@@ -9017,6 +9022,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 							, cmg.base_auth_yn
 							, cmg.auth_seq
 							, cmg.nft_hold_qnt
+							, cmg.scor
 							, cbai.reg
 							, cbai.inq
 							, cbai.chg
@@ -9035,6 +9041,45 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 							, mi.mmb_no
 							, mi.mmb_st_cd
 							, mi.wtddt						MmbWtddt
+							, sscrp.sscrp_plan_reg_id
+							, sscrp.sscrp_plan_no
+							, sscrp.sscrp_plan_nm
+							, sscrp.sscrp_plan_destn
+							, sscrp.sscrp_plan_lvl
+							, sscrp.sscrp_plan_st_cd
+							, sscrp.sscrp_mms_cnt
+							, sscrp.sscrp_amt
+							, sscrp.sscrp_pmt_reg_id
+							, sscrp.sscrp_amt_adtx
+							, sscrp.sscrp_strdt
+							, sscrp.sscrp_enddt
+							, sscrp.pmt_typ_cd
+							, sscrp.pmt_no
+							, sscrp.pmtdt
+							, sscrp.pmt_st_cd
+							, sscrp.sscrp_plan_pmt_metd_reg_id
+							, sscrp.blkchn_dv_cd
+							, sscrp.coin_tkn_cd
+							, sscrp.coin_qnt
+							, sscrp.pmt_metd_reg_id
+							, sscrp.pmt_amt
+							, sscrp.legt_pmt_apv_no
+							, sscrp.itlm_mms_cnt
+							, sscrp.legt_trsn_no
+							, sscrp.pg_trsc_no
+							, sscrp.pg_ordr_no
+							, sscrp.pmt_cancldt
+							, sscrp.legt_can_trsn_no
+							, sscrp.sll_coin_mrkp_amt
+							, sscrp.sll_pmt_amt
+							, sscrp.sll_ky
+							, sscrp.sll_st_cd
+							, sscrp.pint_use_id
+							, sscrp.pmt_pint
+							, sscrp.sttl_pmt_amt
+							, sscrp.sscrp_plan_comm_rt
+							, sscrp.sys_sttl_amt
+							, sscrp.cart_sttl_amt
 							`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
@@ -9058,9 +9103,64 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? and mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
 					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.StepAllCompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Order(`ntry_aprdt desc`).
-		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ?) mncai
+		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
-					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY).
+		Joins(`left join (select
+								c.cart_reg_id
+								, spi.mmb_reg_id
+								, sp.sscrp_plan_reg_id
+								, sp.sscrp_plan_no
+								, sp.sscrp_plan_nm
+								, sp.sscrp_plan_destn
+								, sp.sscrp_plan_lvl
+								, sp.sscrp_plan_st_cd
+								, sp.sscrp_mms_cnt
+								, sp.sscrp_amt
+								, spi.sscrp_pmt_reg_id
+								, spi.sscrp_amt_adtx
+								, spi.sscrp_strdt
+								, spi.sscrp_enddt
+								, spi.pmt_typ_cd
+								, spi.pmt_no
+								, spi.pmtdt
+								, spi.pmt_st_cd
+								, spi.sscrp_plan_pmt_metd_reg_id
+								, spi.blkchn_dv_cd
+								, spi.coin_tkn_cd
+								, spi.coin_qnt
+								, spi.pmt_metd_reg_id
+								, spi.pmt_amt
+								, spi.legt_pmt_apv_no
+								, spi.itlm_mms_cnt
+								, spi.legt_trsn_no
+								, spi.pg_trsc_no
+								, spi.pg_ordr_no
+								, spi.pmt_cancldt
+								, spi.legt_can_trsn_no
+								, spi.sll_coin_mrkp_amt
+								, spi.sll_pmt_amt
+								, spi.sll_ky
+								, spi.sll_st_cd
+								, spi.pint_use_id
+								, spi.pmt_pint
+								, spi.sttl_pmt_amt
+								, spi.sscrp_plan_comm_rt
+								, spi.sys_sttl_amt
+								, spi.cart_sttl_amt
+								from (select * from cart where cart_no = ?) c
+								inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
+										on sp.cart_reg_id = c.cart_reg_id
+								inner join (select * from sscrp_pmt_info
+												where mmb_reg_id = ? and pmt_st_cd = ? and
+                                              			(date_format(sscrp_strdt, ?) < date_format(?, ?) and
+														date_format(sscrp_enddt, ?) > date_format(?, ?))) spi
+										on spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) sscrp
+					on sscrp.mmb_reg_id = mi.mmb_reg_id
+						and sscrp.cart_reg_id = c.cart_reg_id`,
+			pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.PmtStCompletePayment,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat).
 		Limit(1).Find(&cartNBrdNEntyV110)
 	err = crdValid.Error
 	if err != nil {
@@ -9068,6 +9168,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		return cartNBrdNEntyV110, enc
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> Find(&cartNBrdNEntyV110)", cartNBrdNEntyV110)
+
 	if len(cartNBrdNEntyV110.CartRegId) < 1 {
 		// 카르텔 정보조회
 		cart.CartNo = pCartNo
@@ -9280,9 +9381,6 @@ func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 	return
 }
 
-// 카르텔, 공개용(미가입자) 구독게시판 조회
-// 카르텔, 카르텔가입정보, 카르텔 구독게시판 조회
-
 // getCartNEntryNAdmnInfo
 // @Summary : 카르텔, 카르텔가입정보, 운영자정보 조회 후 특정 관리권한 체크
 // @Description :
@@ -9380,6 +9478,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 
 		cart     dbmlmafiacart.Cart
 		crdValid *gorm.DB
+		srvrTime time.Time
 	)
 
 	// 회원의 가입상태 확인
@@ -9388,6 +9487,9 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkJoined()", enc.Error())
 		return cartNEntyV110, enc
 	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
 
 	crdValid = db.Select(`c.cart_reg_id
 							, c.cart_no
@@ -9421,6 +9523,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 							, cmg.base_auth_yn
 							, cmg.auth_seq
 							, cmg.nft_hold_qnt
+							, cmg.scor
 							, mncai.admin_appott_st_cd
 							, mncai.admin_auth_regdt
 							, mncai.admin_auth_dtdissl
@@ -9433,6 +9536,45 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 							, mi.mmb_no
 							, mi.mmb_st_cd
 							, mi.wtddt						MmbWtddt
+							, sscrp.sscrp_plan_reg_id
+							, sscrp.sscrp_plan_no
+							, sscrp.sscrp_plan_nm
+							, sscrp.sscrp_plan_destn
+							, sscrp.sscrp_plan_lvl
+							, sscrp.sscrp_plan_st_cd
+							, sscrp.sscrp_mms_cnt
+							, sscrp.sscrp_amt
+							, sscrp.sscrp_pmt_reg_id
+							, sscrp.sscrp_amt_adtx
+							, sscrp.sscrp_strdt
+							, sscrp.sscrp_enddt
+							, sscrp.pmt_typ_cd
+							, sscrp.pmt_no
+							, sscrp.pmtdt
+							, sscrp.pmt_st_cd
+							, sscrp.sscrp_plan_pmt_metd_reg_id
+							, sscrp.blkchn_dv_cd
+							, sscrp.coin_tkn_cd
+							, sscrp.coin_qnt
+							, sscrp.pmt_metd_reg_id
+							, sscrp.pmt_amt
+							, sscrp.legt_pmt_apv_no
+							, sscrp.itlm_mms_cnt
+							, sscrp.legt_trsn_no
+							, sscrp.pg_trsc_no
+							, sscrp.pg_ordr_no
+							, sscrp.pmt_cancldt
+							, sscrp.legt_can_trsn_no
+							, sscrp.sll_coin_mrkp_amt
+							, sscrp.sll_pmt_amt
+							, sscrp.sll_ky
+							, sscrp.sll_st_cd
+							, sscrp.pint_use_id
+							, sscrp.pmt_pint
+							, sscrp.sttl_pmt_amt
+							, sscrp.sscrp_plan_comm_rt
+							, sscrp.sys_sttl_amt
+							, sscrp.cart_sttl_amt
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
@@ -9442,9 +9584,64 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
 					on mi.mmb_reg_id = mnci.mmb_reg_id`,
 			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.StepAllCompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
-		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ?) mncai
+		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
-					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY).
+		Joins(`left join (select
+								c.cart_reg_id
+								, spi.mmb_reg_id
+								, sp.sscrp_plan_reg_id
+								, sp.sscrp_plan_no
+								, sp.sscrp_plan_nm
+								, sp.sscrp_plan_destn
+								, sp.sscrp_plan_lvl
+								, sp.sscrp_plan_st_cd
+								, sp.sscrp_mms_cnt
+								, sp.sscrp_amt
+								, spi.sscrp_pmt_reg_id
+								, spi.sscrp_amt_adtx
+								, spi.sscrp_strdt
+								, spi.sscrp_enddt
+								, spi.pmt_typ_cd
+								, spi.pmt_no
+								, spi.pmtdt
+								, spi.pmt_st_cd
+								, spi.sscrp_plan_pmt_metd_reg_id
+								, spi.blkchn_dv_cd
+								, spi.coin_tkn_cd
+								, spi.coin_qnt
+								, spi.pmt_metd_reg_id
+								, spi.pmt_amt
+								, spi.legt_pmt_apv_no
+								, spi.itlm_mms_cnt
+								, spi.legt_trsn_no
+								, spi.pg_trsc_no
+								, spi.pg_ordr_no
+								, spi.pmt_cancldt
+								, spi.legt_can_trsn_no
+								, spi.sll_coin_mrkp_amt
+								, spi.sll_pmt_amt
+								, spi.sll_ky
+								, spi.sll_st_cd
+								, spi.pint_use_id
+								, spi.pmt_pint
+								, spi.sttl_pmt_amt
+								, spi.sscrp_plan_comm_rt
+								, spi.sys_sttl_amt
+								, spi.cart_sttl_amt
+								from (select * from cart where cart_no = ?) c
+								inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
+										on sp.cart_reg_id = c.cart_reg_id
+								inner join (select * from sscrp_pmt_info
+												where mmb_reg_id = ? and pmt_st_cd = ? and
+                                              			(date_format(sscrp_strdt, ?) < date_format(?, ?) and
+														date_format(sscrp_enddt, ?) > date_format(?, ?))) spi
+										on spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) sscrp
+					on sscrp.mmb_reg_id = mi.mmb_reg_id
+						and sscrp.cart_reg_id = c.cart_reg_id`,
+			pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.PmtStCompletePayment,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat).
 		Find(&cartNEntyV110)
 	err = crdValid.Error
 	if err != nil {
@@ -12671,8 +12868,11 @@ func BrdRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cart)", cart)
 
-	// 카르텔의 게시판 개수
-	err = db.Model(&cart).Count(&brdCount).Error
+	// 카르텔의 게시판 마지막 번호
+	err = db.Select(`cb.srt_seq`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing).
+		Order(`cb.srt_seq desc`).Limit(1).Find(&brdCount).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Count(&brdCount)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -12889,7 +13089,7 @@ func BrdChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	if strings.Compare(cartNBrdNEntyV110.BrdTypCd, bcnmafiacart.CartBrdTypeStory) == 0 {
 		if !strings.Contains(pRequest.BrdNm, bcnmafiacart.CartBrdNmTailStory) {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> pRequest.BrdNm", pRequest.BrdNm)
-			enc = utility.NewEnc(bcncommon.SystemLogDebug).PrintLog(pMmbInfo, "BrdChg --> pRequest.BrdNm", bcnmafiacommon.E001201154, bcnmafiacommon.E001201154Caus, bcnmafiacommon.E001201154Msg)
+			enc = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("BrdChg --> pRequest.BrdNm").SetErrCode(bcnmafiacommon.E001201154, bcnmafiacommon.E001201154Caus, bcnmafiacommon.E001201154Msg).Log()
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}

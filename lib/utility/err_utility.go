@@ -33,16 +33,20 @@ type HasCode interface {
 
 // ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
 type ErrNCode struct {
-	mode             bcncommon.SystemLogMode
-	txSuccess        bool // false 이면 tx.rollback()
-	err              error
-	msg, cause, code string
-	stack            []any
-	info             interface{}
+	mode                  bcncommon.SystemLogMode
+	txSuccess             bool // false 이면 tx.rollback()
+	err                   error
+	tag, msg, cause, code string
+	stack                 []any
+	info                  interface{}
 }
 
-func NewEnc(mode bcncommon.SystemLogMode) *ErrNCode {
-	return &ErrNCode{mode: bcncommon.SystemLogDebug}
+func NewEnc(info interface{}, mode bcncommon.SystemLogMode) *ErrNCode {
+	return &ErrNCode{
+		info:  info,
+		mode:  mode,
+		stack: []any{},
+	}
 }
 
 func (e *ErrNCode) Error() string {
@@ -76,6 +80,18 @@ func (e *ErrNCode) Name() string {
 	return e.cause
 }
 
+//type IInfo interface {
+//	*bmlmafiamem.MmbInfo | *dbmlmafiamem.MmbInfo | *bmlmafiamng.AdmnInfo | *dbmlmafiamngmem.AdmnInfo
+//}
+
+func (e *ErrNCode) Info() interface{} {
+	return e.info
+}
+
+func (e *ErrNCode) InitErr() {
+	e.err = nil
+}
+
 // SetStack stack 에 쌓아 두었다가 Print()시 tag 앞에 함께 출력
 func (e *ErrNCode) SetStack(anything ...any) *ErrNCode {
 	if len(e.stack) < 1 {
@@ -86,27 +102,50 @@ func (e *ErrNCode) SetStack(anything ...any) *ErrNCode {
 	return e
 }
 
-//type IInfo interface {
-//	*bmlmafiamem.MmbInfo | *dbmlmafiamem.MmbInfo | *bmlmafiamng.AdmnInfo | *dbmlmafiamngmem.AdmnInfo
-//}
-
-func (e *ErrNCode) Info() interface{} {
-	return e.info
-}
-
 // SetTxCommitYn 트랜잭션 성공여부를 강제로 설정하기 위함. NewTxSuccess() 마지막 파라미터인 err 에 값이 있기 때문에 에러로 판단되어 defer에서 롤백을 막기 위해 여기서 true로 설정하는 것이 필요했음.
 func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
 	e.SetTxSucess(yn)
 	return e
 }
 
-func (e *ErrNCode) PrintLog(info interface{}, tag, code, cause, msg string) *ErrNCode {
+func (e *ErrNCode) SetMode(mode bcncommon.SystemLogMode) *ErrNCode {
+	e.mode = mode
+	return e
+}
+
+func (e *ErrNCode) SetInfo(info interface{}) *ErrNCode {
 	e.info = info
+	return e
+}
+
+func (e *ErrNCode) SetErr(err error) *ErrNCode {
+	e.err = err
+	return e
+}
+
+func (e *ErrNCode) SetTag(tag string) *ErrNCode {
+	e.tag = fmt.Sprint(e.stack) + tag
+	return e
+}
+
+func (e *ErrNCode) SetErrCode(code, cause, msg string) *ErrNCode {
 	e.code = code
 	e.cause = cause
 	e.msg = msg
-	tag = fmt.Sprint(e.stack) + tag
-	PrintLog(e.info, e.mode, tag, e.code, e.cause, e.msg)
+	return e
+}
+
+func (e *ErrNCode) Logs(args ...any) {
+	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args))
+}
+
+func (e *ErrNCode) Log() *ErrNCode {
+	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
+	return e
+}
+
+func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, err.Error())
 	return e
 }
 

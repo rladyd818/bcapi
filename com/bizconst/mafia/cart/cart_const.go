@@ -23,7 +23,9 @@ const (
 	PrefixRegIdVot         = "V"  // 게시물투표등록ID
 	PrefixRegIdVotItem     = "VC" // 투포항목등록ID
 	PrefixRegIdCartChat    = "CI" // 카르텔채팅방등록ID
+	PrefixRegIdSscrpPlan   = "SD" // 구독플랜등록ID
 
+	SuffixRegId4           = 4
 	SuffixRegIdNoticemttrs = 4 // 공지사항등록ID
 	SuffixRegIdCarBrd      = 4 // 카르텔게시판등록ID
 	SuffixRegIdPost        = 4 // 카르텔게시물등록ID
@@ -38,9 +40,11 @@ const (
 	PrefixRcgnIdChatRoom = "CCR"   // 카르텔채팅방식별ID
 	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
 	PrefixChatMmbList    = "CCRML" // 채팅회원목록
+	PrefixSscrpPlan      = "SP"    // 구독플랜
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
+	SuffixNo18       = 18
 
 	// 스트리밍 채널 스테이지명
 	PrefixIvsChannel = "mafia-channel-"
@@ -73,6 +77,7 @@ const (
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
 	CartBrdTypeStory       = "CA00700004" // 스토리
+	CartBrdTypeSscrp       = "CA00700005" // 구독
 	CartBrdNmTailStory     = " 스토리"
 
 	// 게시판 상태코드
@@ -258,6 +263,83 @@ const (
 	CdGrpIdComentDclRsn   = "CA013" // 	게시물댓글신고사유 그룹코드
 	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
 	CdGrpCartChat         = "CA026" //  카르텔채팅방 그룹코드
+
+	// 결제	유형	코드				PmtTypCd
+	PmtTypCreditCard = "PM00300001" // 신용카드
+	PmtTypCoin       = "PM00300002" // 코인
+	PmtTypPoint      = "PM00300003" // 포인트
+	PmtTypInApp      = "PM00300004" // 인앱
+
+	// 결제	상태	코드				PmtStCd
+	PmtStShoppingBasket  = "PM00400001" // 장바구니
+	PmtStPaying          = "PM00400002" // 결제중
+	PmtStCompletePayment = "PM00400003" // 결제완료
+
+	// 매도	상태	코드				SllStCd
+	SllStOnSale  = "PM00500001" // 매도중
+	SllStSoldOut = "PM00500002" // 매도완료
+
+	// 포인트	상태	코드				PintStCd
+	PintStRegistration = "PT00100001" // 등록
+	PintStUse          = "PT00100002" // 사용
+	PintStUnused       = "PT00100003" // 미사용
+	PintStStop         = "PT00100004" // 중지
+
+	// 포인트	출금	상태	코드			PintWdrwStCd
+	PintWdrwStRequest    = "PT00200001" // 요청
+	PintWdrwStInProgress = "PT00200002" // 처리중
+	PintWdrwStComplete   = "PT00200003" // 완료
+	PintWdrwStRefusal    = "PT00200004" // 거부
+
+	// 정산	대상	코드				SttlTgtCd
+	SttlTgtMafiaSystem = "SE00100001" // 마피아시스템
+	SttlTgtFounder     = "SE00100002" // 개설자
+	SttlTgtOperator    = "SE00100003" // 운영자
+	SttlTgtMember      = "SE00100004" // 회원
+
+	// 정산	반영	상태	코드			SttlRflcStCd
+	SttlRflcStUnbalanced             = "SE00200001" // 미반
+	SttlRflcStNormalSettlement       = "SE00200002" // 정상정산
+	SttlRflcStAmountChangeSettlement = "SE00200003" // 금액변경정산
+
+	// 정산	상태	코드				SttlStCd
+	SttlStRegistration = "SE00300001" // 등록
+	SttlStRunning      = "SE00300002" // 실행중
+	SttlStComplete     = "SE00300003" // 완료
+	SttlStFailure      = "SE00300004" // 실패
+
+	// 정산	배분율	적용	상태	코드		SttlAptnmrtApclStCd
+	SttlAptnmrtApclStRegistration = "SE00400001" // 등록
+	SttlAptnmrtApclStApply        = "SE00400002" // 적용
+	SttlAptnmrtApclStUnapplied    = "SE00400003" // 미적용
+
+	// 정산	대상	상태	코드			SttlTgtStCd
+	SttlTgtStRegistration = "SE00500001" // 등록
+	SttlTgtStApply        = "SE00500002" // 적용
+	SttlTgtStUnapplied    = "SE00500003" // 미적용
+
+	// 정산	출금	상태	코드			SttlWdrwStCd
+	SttlWdrwStRequest            = "SE00600001" // 요청
+	SttlWdrwStWithdrawalComplete = "SE00600002" // 출금완료
+	SttlWdrwStWithdrawalRefusal  = "SE00600003" // 출금거부
+
+	// 구독	플랜	결제	수단	상태	코드	SscrpPlanPmtMetdStCd
+	SscrpPlanPmtMetdStRegistration = "SS00100001" // 등록
+	SscrpPlanPmtMetdStUse          = "SS00100002" // 사용
+	SscrpPlanPmtMetdStUnused       = "SS00100003" // 미사용
+
+	// 구독	플랜	상태	코드			SscrpPlanStCd
+	SscrpPlanStRegistration = "SS00200001" // 등록
+	SscrpPlanStSale         = "SS00200002" // 판매
+	SscrpPlanStUnsold       = "SS00200003" // 미판매
+
+	// 구독	플랜	변경	코드			SscrpPlanChgCd
+	SscrpPlanChgPlanUpgrade = "SS00300001" // 플랜 업그레이드
+	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
+
+	// 구독	상태	코드				SscrpStCd
+	SscrpStSubscribing = "SS00400001" // 구독 중
+	SscrpStPitchEnd    = "SS00400002" // 구종 종료
 )
 
 type (
