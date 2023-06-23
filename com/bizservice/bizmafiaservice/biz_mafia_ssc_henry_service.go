@@ -8,6 +8,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"errors"
 	"gorm.io/gorm"
@@ -23,7 +24,7 @@ func init() {
 func getCartNEntryNAdmnInfoNGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string,
 	pCart *dbmlmafiacart.Cart, pMmbNtryCartInfo *dbmlmafiacart.MmbNtryCartInfo,
 	pMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo, pCartMmbGrd *dbmlmafiacart.CartMmbGrd,
-	pSscrpPlan *dbmlmafiacart.SscrpPlan, pSscrpPmtInfo *dbmlmafiacart.SscrpPmtInfo) (enc *utility.ErrNCode) {
+	pSscrpPlan *dbmlmafiassc.SscrpPlan, pSscrpPmtInfo *dbmlmafiassc.SscrpPmtInfo) (enc *utility.ErrNCode) {
 
 	var cartNEntryV110 bmlmafiacart.CartNEntyV110
 
@@ -48,7 +49,7 @@ func getCartNEntryNAdmnInfoNGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 func getCartNBrdNBrdAuthNEntryNAdmnInfoNGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string,
 	pCart *dbmlmafiacart.Cart, pMmbNtryCartInfo *dbmlmafiacart.MmbNtryCartInfo, pCartBrd *dbmlmafiacart.CartBrd,
 	pMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo, pCartMmbGrd *dbmlmafiacart.CartMmbGrd, pCartBrdAuthInfo *dbmlmafiacart.CartBrdAuthInfo,
-	pSscrpPlan *dbmlmafiacart.SscrpPlan, pSscrpPmtInfo *dbmlmafiacart.SscrpPmtInfo) (enc *utility.ErrNCode) {
+	pSscrpPlan *dbmlmafiassc.SscrpPlan, pSscrpPmtInfo *dbmlmafiassc.SscrpPmtInfo) (enc *utility.ErrNCode) {
 
 	var cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
 
@@ -84,8 +85,8 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
 		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
 		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-		myDbmlSscrpPlan            dbmlmafiacart.SscrpPlan
-		myDbmlSscrpPmtInfo         dbmlmafiacart.SscrpPmtInfo
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlSscrpPmtInfo         dbmlmafiassc.SscrpPmtInfo
 
 		cartBrd     dbmlmafiacart.CartBrd
 		cartBaseBrd dbmlmafiacart.CartBaseBrd
@@ -97,9 +98,9 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		cartBaseBrdAuth  dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		cartBaseBrdAuths []dbmlmafiacart.CartBaseBrdAuthSettpInfo
 
-		cartSscrpPlan          dbmlmafiacart.SscrpPlan
-		cartSscrpPlans         []dbmlmafiacart.SscrpPlan
-		cartSscrpPlanBascInfos []dbmlmafiacart.SscrpPlanBascInfo
+		cartSscrpPlan          dbmlmafiassc.SscrpPlan
+		cartSscrpPlans         []dbmlmafiassc.SscrpPlan
+		cartSscrpPlanBascInfos []dbmlmafiassc.SscrpPlanBascInfo
 
 		tx                  *gorm.DB
 		srvrTime            time.Time

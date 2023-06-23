@@ -29,7 +29,7 @@ func (SscrpPlanBascInfo) TableName() string {
 // SscrpPlan : 구독플랜
 type SscrpPlan struct {
 	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
-	CartRegId      int64        `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
+	CartRegId      string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
 	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                  //구독플랜번호
 	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                    //구독플랜명
 	SscrpPlanDestn string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`               //구독플랜설명
