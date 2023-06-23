@@ -28,18 +28,18 @@ type ApvWatgMmbListReply struct {
 	ApvWatgCartMmbList []ApvWatgCartMmbList `json:"approval_waiting_cartl_member_list"` // 승인대기카르텔회원목록
 }
 
-// 승인대기회원목록회신110 : 승인대기카르텔회원목록110
-type ApvWatgCartMmbList110 struct {
+// 승인대기회원목록회신V110 : 승인대기카르텔회원목록V110
+type ApvWatgCartMmbListV110 struct {
 	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                   // 회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"` // 프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                          // 닉네임
 }
 
-// ApvWatgMmbListReply110 : 승인대기회원목록회신
-type ApvWatgMmbListReply110 struct {
-	TotMmbCnt             int64                   `json:"tot_member_count"`                   // 총회원수
-	ApvWatgCartMmbList110 []ApvWatgCartMmbList110 `json:"approval_waiting_cartl_member_list"` // 승인대기카르텔회원목록
-	CartMmbGrdChgInfo     CartMmbGrdInfoInqReply  `json:"cartl_member_grade_chg_info"`        // 카르텔회원등급변경정보
+// ApvWatgMmbListReplyV110 : 승인대기회원목록회신
+type ApvWatgMmbListReplyV110 struct {
+	TotMmbCnt              int64                    `json:"tot_member_count"`                   // 총회원수
+	ApvWatgCartMmbListV110 []ApvWatgCartMmbListV110 `json:"approval_waiting_cartl_member_list"` // 승인대기카르텔회원목록
+	CartMmbGrdChgInfo      CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"`        // 카르텔회원등급변경정보
 }
 
 // CartMmbListReq : 카르텔회원목록요청
@@ -66,8 +66,8 @@ type CartMmbListReply struct {
 	CartActMmbList []CartActMmbList `json:"cartl_member_list"` // 카르텔활동회원목록
 }
 
-// 카르텔회원목록회신110 - 카르텔활동회원목록110
-type CartActMmbList110 struct {
+// 카르텔회원목록회신V110 - 카르텔활동회원목록V110
+type CartActMmbListV110 struct {
 	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    // 회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  // 프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                           // 닉네임
@@ -75,11 +75,11 @@ type CartActMmbList110 struct {
 	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` // 카르텔회원등급명
 }
 
-// CartMmbListReply110 : 카르텔회원목록회신110
-type CartMmbListReply110 struct {
-	TotMmbCnt         int64                  `json:"tot_member_count"`            // 총회원수
-	CartActMmbList110 []CartActMmbList110    `json:"cartl_member_list"`           // 카르텔활동회원목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
+// CartMmbListReplyV110 : 카르텔회원목록회신V110
+type CartMmbListReplyV110 struct {
+	TotMmbCnt          int64                  `json:"tot_member_count"`            // 총회원수
+	CartActMmbListV110 []CartActMmbListV110   `json:"cartl_member_list"`           // 카르텔활동회원목록
+	CartMmbGrdChgInfo  CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
 // MmbApvInfoReq : 카르텔회원승인정보요청
@@ -252,8 +252,8 @@ type CartSettpInfoReply struct {
 	MmbMgntYn       string `json:"member_mangement_fg" gorm:"column:mmb_mgnt_yn"`         // 회원관리여부
 }
 
-// 카르텔설정정보회신110 - 카르텔설정정회신구조체
-type CartSettpInfoRep110 struct {
+// 카르텔설정정보회신V110 - 카르텔설정정회신구조체
+type CartSettpInfoRepV110 struct {
 	CartImgUrl             string `json:"cartl_img_url" gorm:"column:img_logic_path"`                         // 카르텔이미지URL
 	CartNm                 string `json:"cartl_name" gorm:"column:cart_nm"`                                   // 카르텔명
 	CartLvlNm              string `json:"cartl_level_name" gorm:"column:com_cd_nm"`                           // 카르텔레벨명
@@ -272,8 +272,8 @@ type CartSettpInfoRep110 struct {
 	CartMmbGrdInfoInqReply        // 카르텔회원등급변경정보
 }
 
-// CartSettpInfoReply110 : 카르텔설정정보회신110
-type CartSettpInfoReply110 struct {
+// CartSettpInfoReplyV110 : 카르텔설정정보회신V110
+type CartSettpInfoReplyV110 struct {
 	CartImgUrl        string                 `json:"cartl_img_url" gorm:"column:img_logic_path"`                         // 카르텔이미지URL
 	CartNm            string                 `json:"cartl_name" gorm:"column:cart_nm"`                                   // 카르텔명
 	CartLvlNm         string                 `json:"cartl_level_name" gorm:"column:com_cd_nm"`                           // 카르텔레벨명
@@ -315,17 +315,17 @@ type CartAllMmbSrchReply struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
-// 카르텔전체회원검색회신110 - 카르텔회원목록110
-type CartMmbList110 struct {
+// 카르텔전체회원검색회신V110 - 카르텔회원목록V110
+type CartMmbListV110 struct {
 	MmbNo            string `json:"member_number" gorm:"column:mmb_no"`                    // 회원번호
 	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url" gorm:"column:img_logic_path"`  // 프로필NFT카드이미지URL
 	Nick             string `json:"nickname" gorm:"column:nick"`                           // 닉네임
 	CartMmbGrdNm     string `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"` // 카르텔회원등급명
 }
 
-// CartAllMmbSrchReply110 : 카르텔전체회원검색회신110
-type CartAllMmbSrchReply110 struct {
-	CartMmbList110    []CartMmbList110       `json:"cartl_member_list"`           // 카르텔회원목록
+// CartAllMmbSrchReplyV110 : 카르텔전체회원검색회신V110
+type CartAllMmbSrchReplyV110 struct {
+	CartMmbListV110   []CartMmbListV110      `json:"cartl_member_list"`           // 카르텔회원목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
@@ -342,8 +342,8 @@ type CartNotcInqInfoReply struct {
 	ComentNotcYn string `json:"comment_note_fg" gorm:"column:coment_notc_yn"` // 댓글알림여부
 }
 
-// CartNotcInqInfoReply110 : 카르텔알림조회정보회신110
-type CartNotcInqInfoReply110 struct {
+// CartNotcInqInfoReplyV110 : 카르텔알림조회정보회신V110
+type CartNotcInqInfoReplyV110 struct {
 	CartNm            string                 `json:"cartl_name" gorm:"column:cart_nm"`             // 카르텔명
 	NotiNotcYn        string                 `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    // 공지알림여부
 	ComentNotcYn      string                 `json:"comment_note_fg" gorm:"column:coment_notc_yn"` // 댓글알림여부
@@ -351,7 +351,7 @@ type CartNotcInqInfoReply110 struct {
 }
 
 // 카르텔알림조회정보회신 - 회신 구조체
-type CartNotcInqInfoRep110 struct {
+type CartNotcInqInfoRepV110 struct {
 	CartNm                 string `json:"cartl_name" gorm:"column:cart_nm"`             // 카르텔명
 	NotiNotcYn             string `json:"notice_note_fg" gorm:"column:noti_notc_yn"`    // 공지알림여부
 	ComentNotcYn           string `json:"comment_note_fg" gorm:"column:coment_notc_yn"` // 댓글알림여부
@@ -448,14 +448,17 @@ type CartChatRoomInfoInqReq struct {
 
 // CartChatRoomInfoInqReply : 카르텔채팅방정보조회회신
 type CartChatRoomInfoInqReply struct {
-	CartChatRoomNm    string `json:"cartl_chttg_room_name"`       // 카르텔채팅방명
-	CartChatRoomDestn string `json:"cartl_chttg_room_desctn"`     // 카르텔채팅방설명
-	CartChatRoomDvCd  string `json:"cartl_chttg_room_div_code"`   // 카르텔채팅방구분코드
-	CartChatRoomStCd  string `json:"cartl_chttg_room_state_code"` // 카르텔채팅방상태코드
-	CartChatRoomStNm  string `json:"cartl_chttg_room_state_name"` // 카르텔채팅방상태명
-	CartChatImgUrl    string `json:"cartl_chttg_img_url"`         // 카르텔채팅이미지URL
-	StrmYn            string `json:"stremg_fg"`                   // 스트리밍여부
-	PtcnMmbCnt        int64  `json:"participation_member_count"`  // 참여회원수
+	CartChatRoomNm      string `json:"cartl_chttg_room_name"`               // 카르텔채팅방명
+	CartChatRoomDestn   string `json:"cartl_chttg_room_desctn"`             // 카르텔채팅방설명
+	CartChatRoomDvCd    string `json:"cartl_chttg_room_div_code"`           // 카르텔채팅방구분코드
+	CartChatRoomStCd    string `json:"cartl_chttg_room_state_code"`         // 카르텔채팅방상태코드
+	CartChatRoomStNm    string `json:"cartl_chttg_room_state_name"`         // 카르텔채팅방상태명
+	CartChatImgUrl      string `json:"cartl_chttg_img_url"`                 // 카르텔채팅이미지URL
+	ChatRoomPrgrMmbNo   string `json:"chttg_room_progress_member_number"`   // 채팅방진행회원번호
+	ChatRoomPrgrMmbNick string `json:"chttg_room_progress_member_nickname"` // 채팅방진행회원닉네임
+	ProfNftCrdImgUrl    string `json:"profle_nft_card_img_url"`             // 프로필NFT카드이미지URL
+	StrmYn              string `json:"stremg_fg"`                           // 스트리밍여부
+	PtcnMmbCnt          int64  `json:"participation_member_count"`          // 참여회원수
 }
 
 // CartChatRoomInfoChgReq : 카르텔채팅방정보수정요청
@@ -586,8 +589,12 @@ type ChatMsg struct {
 	Command      string   `json:"cmm"`
 	MsgType      string   `json:"mt"`
 	ActionCd     []string `json:"ac"`
-	From         string   `json:"from"`
-	To           string   `json:"to"`
+	ErrCd        string   `json:"ec"`
+	ErrMsg       string   `json:"emsg"`
+	TrmsMmbNo    string   `json:"sno"`
+	TrmsMmbNick  string   `json:"snick"`
+	RecvMmbNo    string   `json:"rno"`
+	RecvMmbNick  string   `json:"rnick"`
 	Ctt          string   `json:"ctt"`
 	Urls         []string `json:"urls"`
 	StrmKy       string   `json:"sk"`
@@ -595,4 +602,150 @@ type ChatMsg struct {
 	StrmRecvUrl  string   `json:"srurl"`
 	StrmRecvTkn  string   `json:"srt"`
 	StagePtcnTkn string   `json:"spt"`
+}
+
+// SscrpPlanSscrpMmbListReq : 구독플랜구독멤버목록요청
+type SscrpPlanSscrpMmbListReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`        // 회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`         // 카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` // 구독플랜번호
+	Nick        string `json:"nickname" binding:"omitempty"`            // 닉네임
+}
+
+// 구독플랜구독멤버목록회신 : 구독멤버목록
+type SscrpMmbList struct {
+	SscrpMmbNo      string `json:"subscrp_member_number"` // 구독회원번호
+	Nick            string `json:"nickname"`              // 닉네임
+	SscrpPlanNo     string `json:"subscrp_plan_number"`   // 구독플랜번호
+	SscrpPlanNm     string `json:"subscrp_plan_name"`     // 구독플랜명
+	SscrpEnddt      string `json:"subscrp_enddate"`       // 구독종료일
+	ProfImgFilePath string `json:"profle_img_file_path"`  // 프로필이미지파일경로
+}
+
+// SscrpPlanSscrpMmbListReply : 구독플랜구독멤버목록회신
+type SscrpPlanSscrpMmbListReply struct {
+	TotSscrpMmbCnt int64          `json:"tot_subscrp_member_count"` // 총구독멤버수
+	SscrpMmbList   []SscrpMmbList `json:"subscrp_member_list"`      // 구독멤버목록
+}
+
+// SscrpPlanSscrpEndMmbListReq : 구독플랜구독종료멤버목록요청
+type SscrpPlanSscrpEndMmbListReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`        // 회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`         // 카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` // 구독플랜번호
+	Nick        string `json:"nickname" binding:"omitempty"`            // 닉네임
+}
+
+// 구독플랜구독종료멤버목록회신 : 구독종료멤버목록
+type SscrpEndMmbList struct {
+	SscrpMmbNo      string `json:"subscrp_member_number"` // 구독회원번호
+	Nick            string `json:"nickname"`              // 닉네임
+	SscrpPlanNo     string `json:"subscrp_plan_number"`   // 구독플랜번호
+	SscrpPlanNm     string `json:"subscrp_plan_name"`     // 구독플랜명
+	SscrpEnddt      string `json:"subscrp_enddate"`       // 구독종료일
+	ProfImgFilePath string `json:"profle_img_file_path"`  // 프로필이미지파일경로
+}
+
+// SscrpPlanSscrpEndMmbListReply : 구독플랜구독종료멤버목록회신
+type SscrpPlanSscrpEndMmbListReply struct {
+	TotSscrpMmbCnt  int64             `json:"tot_subscrp_member_count"` // 총구독멤버수
+	SscrpEndMmbList []SscrpEndMmbList `json:"subscrp_end_member_list"`  // 구독종료멤버목록
+}
+
+// SscrpPlanPmtPtclListReq : 구독플랜결제내역목록요청
+type SscrpPlanPmtPtclListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`          //카르텔번호
+	SscrpMmbNo string `json:"subscrp_member_number" binding:"required"` //구독회원번호
+	SscrpYr    string `json:"subscrp_year" binding:"required"`          //구독년도
+}
+
+// 구독플랜결제내역목록회신 : 결제내역목록
+type PmtPtclList struct {
+	PmtNo      string `json:"payment_number"`        //결제번호
+	PmtTypCd   string `json:"payment_type_code"`     //결제유형코드
+	PmtTypNm   string `json:"payment_type_name"`     //결제유형명
+	PmtCoinQnt int64  `json:"payment_coin_quantity"` //결제코인수량
+	PmtAmt     int64  `json:"payment_amount"`        //결제금액
+	PmtDay     string `json:"payment_day"`           //결제일
+}
+
+// SscrpPlanPmtPtclListReply : 구독플랜결제내역목록회신
+type SscrpPlanPmtPtclListReply struct {
+	PmtPtclList []PmtPtclList `json:"payment_particulars_list"` //결제내역목록
+}
+
+// SscrpPlanPmtDtlsPtclReq : 구독플랜결제상세내역요청
+type SscrpPlanPmtDtlsPtclReq struct {
+	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
+	SscrpMmbNo  string `json:"subscrp_member_number" binding:"required"` //구독회원번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"`   //구독플랜번호
+	PmtNo       string `json:"payment_number" binding:"required"`        //결제번호
+}
+
+// SscrpPlanPmtDtlsPtclReply : 구독플랜결제상세내역회신
+type SscrpPlanPmtDtlsPtclReply struct {
+	SscrpPlanNm string `json:"subscrp_plan_name"`        //구독플랜명
+	PmtNoNm     string `json:"payment_number_name"`      //결제번호명
+	PmtMetdNm   string `json:"payment_mthd_name"`        //결제수단명
+	PmtApvNo    int64  `json:"payment_approval_number"`  //결제승인번호
+	ItlmMmsCnt  string `json:"installment_months_count"` //할부개월수
+	CoinTknCd   int64  `json:"coin_token_code"`          //코인토큰코드
+	PmtCoinQnt  int64  `json:"payment_coin_quantity"`    //결제코인수량
+	PmtAmt      string `json:"payment_amount"`           //결제금액
+	Pmtdt       string `json:"pmtdate"`                  //결제일
+}
+
+// CartSscrpPtclReqInfo : 카르텔구독내역요청정보
+type CartSscrpPtclReqInfo struct {
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+}
+
+// 카르텔구독내역회신 : 현재구독플랜
+type CurSscrpPlan struct {
+	PmtSscrpPlanNo     string `json:"payment_subscrp_plan_number"`  // 결제구독플랜번호
+	PmtSscrpPlanNm     string `json:"payment_subscrp_plan_name"`    // 결제구독플랜명
+	PmtSscrpPlanPrice  string `json:"payment_subscrp_plan_price"`   // 결제구독플랜가격
+	PmtSscrpEnddt      string `json:"payment_subscrp_enddate"`      // 결제구독종료일
+	PmtSscrpPlanImgUrl string `json:"payment_subscrp_plan_img_url"` // 결제구독플랜이미지URL
+}
+
+// 카르텔구독내역회신 : 카르텔회원구독플랜목록
+type CartMmbSscrpPlanList struct {
+	SscrpPlanNo     string `json:"subscrp_plan_number"`     // 구독플랜번호
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`    // 구독플랜이미지URL
+	SscrpPlanStCd   string `json:"subscrp_plan_state_code"` // 구독플랜상태코드
+	SscrpPlanPrice  string `json:"subscrp_plan_price"`      // 구독플랜가격
+	SscrpPlanNm     string `json:"subscrp_plan_name"`       // 구독플랜명
+	SscrpPtclYn     string `json:"subscrp_particulars_fg"`  // 구독내역유무
+}
+
+// CartSscrpPtclReply : 카르텔구독내역회신
+type CartSscrpPtclReply struct {
+	CurSscrpPlan         CurSscrpPlan           `json:"current_subscrp_plan"`           // 현재구독플랜
+	CartMmbSscrpPlanList []CartMmbSscrpPlanList `json:"cartl_member_subscrp_plan_list"` // 카르텔회원구독플랜목록
+}
+
+// SscrpPtclReqInfo : 구독내역요청정보
+type SscrpPtclReqInfo struct {
+	MmbNo       string `json:"member_number" binding:"required"`       // 회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        // 카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` // 구독플랜번호
+	SrchYr      string `json:"search_year" binding:"required"`         // 검색연도
+}
+
+// 구독내역회신 : 구독플랜구독내역목록
+type SscrpPlanSscrpPtclList struct {
+	SscrpPlanNm string `json:"subscrp_plan_name"`     // 구독플랜명
+	PmtMetdNm   string `json:"payment_mthd_name"`     // 결제수단명
+	PmtCoinQnt  string `json:"payment_coin_quantity"` // 결제코인수량
+	PmtAmt      string `json:"payment_amount"`        // 결제금액
+	Pmtdt       string `json:"pmtdate"`               // 결제일
+}
+
+// SscrpPtclReply : 구독내역회신
+type SscrpPtclReply struct {
+	SscrpPlanSscrpPtclList []SscrpPlanSscrpPtclList `json:"subscrp_plan_subscrp_particulars_list"` // 구독플랜구독내역목록
 }

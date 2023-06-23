@@ -228,7 +228,7 @@ func MmbInfoInqReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원정보조회
-		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInq110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbInfoInqV110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -307,7 +307,7 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 		// 회원가입카르텔목록조회
-		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInq110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.MmbNtryCartListInqV110(db, mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartListReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
