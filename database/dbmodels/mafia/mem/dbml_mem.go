@@ -70,6 +70,7 @@ type MmbInfo struct {
 	SysNotiNotcYn    string         `json:"system_notice_note_fg" gorm:"column:sys_noti_notc_yn"`              // 시스템공지알림여부
 	StkNotcYn        string         `json:"stakg_note_fg" gorm:"column:stk_notc_yn"`                           // 스테이킹알림여부
 	SmsCphoneCertDay time.Time      `json:"sms_mphone_certfc_day" gorm:"column:sms_cphone_cert_day"`           // SMS휴대폰인증일
+	SmsCphoneNo      string         `json:"sms_mphone_number" gorm:"column:sms_cphone_no"`                     // SMS휴대폰번호
 	Ntrydt           time.Time      `json:"entrydate" gorm:"column:ntrydt"`                                    // 가입일
 	Wtddt            sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                       // 탈퇴일
 	Inactdt          sql.NullTime   `json:"inatvtdt" gorm:"column:inactdt"`                                    // 휴면일
