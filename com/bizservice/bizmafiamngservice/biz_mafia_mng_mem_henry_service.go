@@ -2027,6 +2027,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							, mncai.cart_noti_mttr_reg_yn	CartNotiMttrRegYn
 							, mncai.cart_brd_cre_yn			CartBrdCreYn
 							, mncai.cart_mmb_grd_mgnt_yn	CartMmbGrdMgntYn
+							, mncai.cart_sscrp_brd_cre_yn	CartSscrpBrdCreYn
 							, mncai.regdt					Regdt
 							, mncai.moddt					Moddt
 							`).
@@ -2087,6 +2088,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	reply.CartNotiMttrRegYn = cartAdmnAuthInfo.CartNotiMttrRegYn
 	reply.CartBrdCreYn = cartAdmnAuthInfo.CartBrdCreYn
 	reply.CartMmbGrdMgntYn = cartAdmnAuthInfo.CartMmbGrdMgntYn
+	reply.CartSscrpBrdCreYn = cartAdmnAuthInfo.CartSscrpBrdCreYn
 	reply.Regdt = cartAdmnAuthInfo.Regdt
 	reply.Moddt = cartAdmnAuthInfo.Moddt
 	reply.CartBrdAuthList = cartBrdAuthList

@@ -900,6 +900,7 @@ func CartAdminDtlsNAuthInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 								, mncai.cart_noti_mttr_reg_yn 	CartNotiMttrRegYn
 								, mncai.cart_brd_cre_yn 		CartBrdCreYn
 								, mncai.cart_mmb_grd_mgnt_yn 	CartMmbGrdMgntYn
+								, mncai.cart_sscrp_brd_cre_yn 	CartSscrpBrdCreYn
 								, mncai.regdt					Regdt
 								, mncai.moddt					Moddt
 								`).
@@ -1038,6 +1039,7 @@ func CartAdminAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	mmbNtryCartAdminInfo.CartNotiMttrRegYn = pRequest.CartNotiMttrRegYn
 	mmbNtryCartAdminInfo.CartBrdCreYn = pRequest.CartBrdCreYn
 	mmbNtryCartAdminInfo.CartMmbGrdMgntYn = pRequest.CartMmbGrdMgntYn
+	mmbNtryCartAdminInfo.CartSscrpBrdCreYn = pRequest.CartSscrpBrdCreYn
 	mmbNtryCartAdminInfo.Modifr = pAdmnInfo.AdmnRegId
 	srvrTime, _ := utility.GetSrvrTime(db)
 	mmbNtryCartAdminInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}

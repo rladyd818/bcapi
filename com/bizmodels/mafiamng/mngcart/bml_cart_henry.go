@@ -275,16 +275,17 @@ type CartAdminDtlsInfoForCartAdminDtlsNAuthInfoInqReq struct {
 	MmbGrdAgCalcYn string `json:"member_grade_again_calculation_fg"` //회원등급재계산여부
 }
 type CartAdminAuthInfoForCartAdminDtlsNAuthInfoInqReq struct {
-	AdminAppottStCd   string `json:"admin_appoitm_state_code"`        //운영자임명상태코드
-	CartAuthRegdt     string `json:"cartl_authority_registdate"`      //카르텔권한등록일
-	CartAllAuthYn     string `json:"cartl_all_authority_fg"`          //카르텔전체권한여부
-	CartAdminMgntYn   string `json:"cartl_admin_mangement_fg"`        //카르텔운영자관리여부
-	CartMmbMgntYn     string `json:"cartl_member_mangement_fg"`       //카르텔회원관리여부
-	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg"`       //카르텔공지사항등록여부
-	CartBrdCreYn      string `json:"cartl_board_creation_fg"`         //카르텔게시판생성여부
-	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg"` //카르텔회원등급관리여부
-	Regdt             string `json:"registdate"`                      //등록일
-	Moddt             string `json:"moddate"`                         //수정일
+	AdminAppottStCd   string `json:"admin_appoitm_state_code"`                                            //운영자임명상태코드
+	CartAuthRegdt     string `json:"cartl_authority_registdate"`                                          //카르텔권한등록일
+	CartAllAuthYn     string `json:"cartl_all_authority_fg"`                                              //카르텔전체권한여부
+	CartAdminMgntYn   string `json:"cartl_admin_mangement_fg"`                                            //카르텔운영자관리여부
+	CartMmbMgntYn     string `json:"cartl_member_mangement_fg"`                                           //카르텔회원관리여부
+	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg"`                                           //카르텔공지사항등록여부
+	CartBrdCreYn      string `json:"cartl_board_creation_fg"`                                             //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg"`                                     //카르텔회원등급관리여부
+	CartSscrpBrdCreYn string `json:"cartl_subscrp_board_creation_fg" gorm:"column:cart_sscrp_brd_cre_yn"` // 카르텔구독게시판생성여부
+	Regdt             string `json:"registdate"`                                                          //등록일
+	Moddt             string `json:"moddate"`                                                             //수정일
 }
 
 // CartAdminDtlsInfoSaveReq W-MNG-CART-06-012	카르텔 운영자 상세 정보 저장
@@ -301,16 +302,17 @@ type CartAdminDtlsInfoSaveReply struct {
 
 // CartAdminAuthInfoSaveReq W-MNG-CART-06-013	카르텔 운영자 권한 정보 저장
 type CartAdminAuthInfoSaveReq struct {
-	AdmnNo            string `json:"admin_number" binding:"required"`                    //관리자번호
-	CartNo            string `json:"cartl_number" binding:"required"`                    //카르텔번호
-	MmbNo             string `json:"member_number" binding:"required"`                   //회원번호
-	AdminAppottStCd   string `json:"admin_appoitm_state_code" binding:"required"`        //운영자임명상태코드
-	CartAllAuthYn     string `json:"cartl_all_authority_fg" binding:"required"`          //카르텔전체권한여부
-	CartAdminMgntYn   string `json:"cartl_admin_mangement_fg" binding:"required"`        //카르텔운영자관리여부
-	CartMmbMgntYn     string `json:"cartl_member_mangement_fg" binding:"required"`       //카르텔회원관리여부
-	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg" binding:"required"`       //카르텔공지사항등록여부
-	CartBrdCreYn      string `json:"cartl_board_creation_fg" binding:"required"`         //카르텔게시판생성여부
-	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg" binding:"required"` //카르텔회원등급관리여부
+	AdmnNo            string `json:"admin_number" binding:"required"`                                     //관리자번호
+	CartNo            string `json:"cartl_number" binding:"required"`                                     //카르텔번호
+	MmbNo             string `json:"member_number" binding:"required"`                                    //회원번호
+	AdminAppottStCd   string `json:"admin_appoitm_state_code" binding:"required"`                         //운영자임명상태코드
+	CartAllAuthYn     string `json:"cartl_all_authority_fg" binding:"required"`                           //카르텔전체권한여부
+	CartAdminMgntYn   string `json:"cartl_admin_mangement_fg" binding:"required"`                         //카르텔운영자관리여부
+	CartMmbMgntYn     string `json:"cartl_member_mangement_fg" binding:"required"`                        //카르텔회원관리여부
+	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg" binding:"required"`                        //카르텔공지사항등록여부
+	CartBrdCreYn      string `json:"cartl_board_creation_fg" binding:"required"`                          //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg" binding:"required"`                  //카르텔회원등급관리여부
+	CartSscrpBrdCreYn string `json:"cartl_subscrp_board_creation_fg" gorm:"column:cart_sscrp_brd_cre_yn"` // 카르텔구독게시판생성여부
 }
 type CartAdminAuthInfoSaveReply struct {
 }

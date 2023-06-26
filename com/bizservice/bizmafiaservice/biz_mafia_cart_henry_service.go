@@ -9376,6 +9376,11 @@ func getCartNBrdNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCar
 			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 맴버 등급 관리 권한 없음"))
 			return
 		}
+	case bcnmafiacart.CartMngAuthTySscrpBrdCre:
+		if strings.Compare(cartNBrdNEntyV110.CartSscrpBrdCreYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 구독 게시판 생성 권한 없음"))
+			return
+		}
 	}
 
 	return
@@ -9435,6 +9440,11 @@ func getCartNEntryNAdmnInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo 
 	case bcnmafiacart.CartMngAuthTyMmbGrd:
 		if strings.Compare(cartNEntyV110.CartMmbGrdMgntYn, bcnmafiacart.FlagN) == 0 {
 			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 맴버 등급 관리 권한 없음"))
+			return
+		}
+	case bcnmafiacart.CartMngAuthTySscrpBrdCre:
+		if strings.Compare(cartNEntyV110.CartSscrpBrdCreYn, bcnmafiacart.FlagN) == 0 {
+			enc = enc.NewTxSuccess(pMmbInfo, "checkCartMngAuth", bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg, errors.New("카르텔 구독 게시판 생성 권한 없음"))
 			return
 		}
 	}

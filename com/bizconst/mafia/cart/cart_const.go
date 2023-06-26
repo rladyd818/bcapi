@@ -210,12 +210,13 @@ const (
 	AdminAppottStN = "CA00500002"
 
 	// 운영자 관리 권한 분류
-	CartMngAuthTyAll      = "all"
-	CartMngAuthTyAdmn     = "admn"
-	CartMngAuthTyMmb      = "mmb"
-	CartMngAuthTyNotiMttr = "notice"
-	CartMngAuthTyBrdCre   = "brdCre"
-	CartMngAuthTyMmbGrd   = "mmbGrd"
+	CartMngAuthTyAll         = "all"
+	CartMngAuthTyAdmn        = "admn"
+	CartMngAuthTyMmb         = "mmb"
+	CartMngAuthTyNotiMttr    = "notice"
+	CartMngAuthTyBrdCre      = "brdCre"
+	CartMngAuthTyMmbGrd      = "mmbGrd"
+	CartMngAuthTySscrpBrdCre = "sscrpBrdCre"
 
 	// 이용권한의 분류
 	AuthTyReg = "reg"          // 등록
