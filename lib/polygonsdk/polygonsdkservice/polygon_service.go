@@ -32,8 +32,9 @@ const (
 )
 
 var (
-	useConfig   bmlcommon.SysUseConfig // 환경설정
-	rClientHost string
+	useConfig    bmlcommon.SysUseConfig // 환경설정
+	rClientHost  string
+	rClientOrign string
 )
 
 type PSFileInfo struct {
@@ -46,6 +47,7 @@ func init() {
 
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
 	rClientHost = useConfig.PolygonServer[0]
+	rClientOrign = useConfig.PolygonOrign
 }
 
 // CreateAccount : go-ethereum의 keystore를 이용하여 지갑을 생성하여 반환하는 함수
@@ -223,6 +225,10 @@ func GetTransactionReceiptNew(txHash common.Hash) (*klaytnmodel.ReceiptNew, erro
 		return &klaytnmodel.ReceiptNew{}, err
 	}
 
+	if len(rClientOrign) > 0 {
+		rClient.SetHeader("Origin", rClientOrign)
+	}
+
 	var receipt *klaytnmodel.ReceiptNew
 	callError := rClient.CallContext(context.TODO(), &receipt, "eth_getTransactionReceipt", txHash)
 	if err == nil {
@@ -245,6 +251,10 @@ func BlockNumber() (uint64, error) {
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "BlockNumber->Dial", err.Error())
 		return emptyRet, err
+	}
+
+	if len(rClientOrign) > 0 {
+		rClient.SetHeader("Origin", rClientOrign)
 	}
 
 	var blockNumber string
@@ -342,6 +352,10 @@ func GetEstimateGas(msg map[string]interface{}, client web3.Client) (string, int
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
 		return "", 0, 0, err
+	}
+
+	if len(rClientOrign) > 0 {
+		rClient.SetHeader("Origin", rClientOrign)
 	}
 
 	var gasPrice *big.Int
@@ -616,6 +630,10 @@ func GetLogs(rClient *rpc.Client, ctx context.Context, fromBlock, toBlock uint64
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "GetLogs->Dial", err)
 			return nil, err
+		}
+
+		if len(rClientOrign) > 0 {
+			rClient.SetHeader("Origin", rClientOrign)
 		}
 	}
 
