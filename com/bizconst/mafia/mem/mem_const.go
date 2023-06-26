@@ -2,6 +2,8 @@ package mem
 
 const MafiaDomain = "mafianft.com"
 
+type CntnDv string
+
 // 공통코드
 const (
 	RevokeAplUri = "https://appleid.apple.com/auth/revoke"
@@ -20,6 +22,10 @@ const (
 	// SmsSendMsg         = "[MAFIA] This is the mobile phone verification number when registering as a member. Valid time is 3 minutes. verification number is "
 	SmsSendMsg = "[MAFIA] Valid time is 3 minutes. The verification number is "
 
+	// 로그인상태코드
+	LgnStSucceed = "MB00300001" //	로그인성공
+	LgnStFailed  = "MB00300002" //	소셜인증오류
+
 	// 소셜구분코드
 	Kko = "MB00400001"
 	Apl = "MB00400002"
@@ -29,6 +35,11 @@ const (
 	CntnDvApp    = "CM00500001"
 	CntnDvWeb    = "CM00500002"
 	CntnDvMblWeb = "CM00500003"
+
+	// 접속구분코드 - 세션만료시간 확인을 위한 상수
+	SessionCntnDvApp    CntnDv = "CM00500001"
+	SessionCntnDvWeb    CntnDv = "CM00500002"
+	SessionCntnDvMblWeb CntnDv = "CM00500003"
 
 	// 블록체인 구분 코드
 	BlkchnDvGrp    = "BC001"
@@ -89,12 +100,9 @@ const (
 	MblOsApl = "AP00100002" //	iOS
 
 	// 로그인구분코드
-	LgnDvAppKko    = "MB00200001" //	APP 카카오 로그인
-	LgnDvAppApl    = "MB00200002" //	APP 애플 로그인
-	LgnDvAppGgl    = "MB00200003" //	APP 구글 로그인
-	LgnDvMblWebKko = "MB00200004" //	모바일웹 카카오 로그인
-	LgnDvMblWebApl = "MB00200005" //	모바일웹 애플 로그인
-	LgnDvMblWebGgl = "MB00200006" //	모바일웹 구글 로그인
+	LgnDvApp   = "MB00200001" //	APP 로그인
+	LgnDvMblWb = "MB00200002" //	모바일웹 로그인
+	LgnDvPcWb  = "MB00200003" //	웹 로그인
 
 	// 회원 UI 설정구분코드그룹
 	MmbUiSettpCdGrpId = "CA030"

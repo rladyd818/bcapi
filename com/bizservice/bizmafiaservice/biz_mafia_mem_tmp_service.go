@@ -2212,15 +2212,20 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 	//	ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
 	//}, true, "", ""
 	var (
-		err   error
-		reply bmlmafiamem.ChangeSessionExpireTimeReply
+		err               error
+		sessionExpireTime int64
+		reply             bmlmafiamem.ChangeSessionExpireTimeReply
 	)
-	utility.SessionExpireHoursTime, err = strconv.ParseInt(pRequest.ExpireTimeSecond, 0, 64)
+	sessionExpireTime, err = strconv.ParseInt(pRequest.ExpireTimeSecond, 0, 64)
 	if err != nil {
 		return bmlmafiamem.ChangeSessionExpireTimeReply{}, false, "", err.Error()
 	}
 
-	reply.ExpireTimeHours = strconv.FormatInt(utility.SessionExpireHoursTime, 10)
+	utility.SessionExpireTime[bcnmafiamem.CntnDvApp] = sessionExpireTime
+	utility.SessionExpireTime[bcnmafiamem.CntnDvWeb] = sessionExpireTime
+	utility.SessionExpireTime[bcnmafiamem.CntnDvMblWeb] = sessionExpireTime
+
+	reply.ExpireTimeHours = strconv.FormatInt(sessionExpireTime, 10)
 
 	return reply, true, "", ""
 }
