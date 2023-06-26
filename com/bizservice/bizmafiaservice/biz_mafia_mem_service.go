@@ -57,34 +57,34 @@ import (
 var (
 	// 토큰의 접속구분코드를 회원유형가입코드로 변환
 	cntnToMmbNtryDvCd = map[string]string{
-		"CM00500001": "MB00800001", // APP(CM00500001) : 앱회원가입(MB00800001)
-		"CM00500002": "MB00800002", // Web(CM00500002) : 모바일웹회원가입(MB00800002)
-		"CM00500003": "MB00800003", // Mobile Web(CM00500003) : 웹회원가입(MB00800003)
+		bcnmafiamem.CntnDvApp:    bcnmafiamem.MmbNtryTpApp,   // APP(CM00500001) : 앱회원가입(MB00800001)
+		bcnmafiamem.CntnDvWeb:    bcnmafiamem.MmbNtryTpMblWb, // Web(CM00500002) : 모바일웹회원가입(MB00800002)
+		bcnmafiamem.CntnDvMblWeb: bcnmafiamem.MmbNtryTpPcWb,  // Mobile Web(CM00500003) : 웹회원가입(MB00800003)
 	}
 
 	// 토큰의 접속구분코드를 로그인구분코드로 변환
 	cntnToLgnDvCd = map[string]string{
-		"CM00500001": "MB00200001", // APP(CM00500001) : APP 로그인(MB00200001)
-		"CM00500002": "MB00200003", // Web(CM00500002) : 모바일웹 로그인(MB00200003)
-		"CM00500003": "MB00200002", // Mobile Web(CM00500003) : 웹 로그인(MB00200002)
+		bcnmafiamem.CntnDvApp:    bcnmafiamem.LgnDvApp,   // APP(CM00500001) : APP 로그인(MB00200001)
+		bcnmafiamem.CntnDvWeb:    bcnmafiamem.LgnDvPcWb,  // Web(CM00500002) : 웹 로그인(MB00200003)
+		bcnmafiamem.CntnDvMblWeb: bcnmafiamem.LgnDvMblWb, // Mobile Web(CM00500003) : 모바일웹 로그인(MB00200002)
 	}
 
 	// 소셜 인증 공급자의 공통코드와 공급자명
 	providersName = map[string]string{
-		"MB00400001": "kakao",
-		"MB00400002": "apple",
-		"MB00400003": "google",
+		bcnmafiamem.Kko: "kakao",
+		bcnmafiamem.Apl: "apple",
+		bcnmafiamem.Ggl: "google",
 	}
 	// 소셜 인증 공급자별 로그인 구분 코드
 	providerLoginDvCd = map[string]string{
-		"kakao":  "MB00400001",
-		"apple":  "MB00400002",
-		"google": "MB00400003",
+		"kakao":  bcnmafiamem.Kko,
+		"apple":  bcnmafiamem.Apl,
+		"google": bcnmafiamem.Ggl,
 	}
 	// 소셜 로그인 성공여부의 코드
 	stLoginSocial = map[string]string{
-		"Y": "MB00300001",
-		"N": "MB00300002",
+		"Y": bcnmafiamem.LgnStSucceed,
+		"N": bcnmafiamem.LgnStFailed,
 	}
 
 	authCnfgrn bmlcommon.SysUseConfig
