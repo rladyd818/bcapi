@@ -18,8 +18,8 @@ import (
 // SessionExpireTime 세션 만료시간 - 앱 30일, 그 외 1일
 var SessionExpireTime = map[bcnmafiamem.CntnDv]int64{
 	bcnmafiamem.CntnDvApp:    30 * bcncommon.SessionExpireHoursPerDay,
-	bcnmafiamem.CntnDvWeb:    1 * bcncommon.SessionExpireHoursPerDay,
-	bcnmafiamem.CntnDvMblWeb: 1 * bcncommon.SessionExpireHoursPerDay,
+	bcnmafiamem.CntnDvWeb:    1,
+	bcnmafiamem.CntnDvMblWeb: 1,
 }
 
 // SessionAdminExpireTime 세션 만료시간 - 앱 30일, 그 외 1일
