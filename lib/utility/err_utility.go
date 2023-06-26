@@ -7,10 +7,9 @@ import (
 )
 
 // example
-//enc = utility.NewEnc(bcncommon.SystemLogDebug).
-//			PrintLog(pMmbInfo, "PostReg --> Create(&cartPost)", bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
-//			SetTxCommitYn(false)
-//return reply, false, enc.Code(), enc.Msg()
+//encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+//encNew = encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
+//return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
 //enc = enc.SetStack("111").SetStack(pMmbInfo)
@@ -20,32 +19,24 @@ import (
 //
 //fmt.Sprint(",,,,,", enc)
 
-type HasCode interface {
-	Error() string
-	SetTxSucess(s bool)
-	TxSucess() bool
-	Err() error
-	Code() string
-	Msg() string
-	Name() string
-	Info() interface{}
-}
-
 // ErrNCode : 에러를 에러 코드와 에러 메시지를 함께 처리하기 위한 구조체
 type ErrNCode struct {
-	mode                  bcncommon.SystemLogMode
-	txSuccess             bool // false 이면 tx.rollback()
-	err                   error
-	tag, msg, cause, code string
-	stack                 []any
-	info                  interface{}
+	mode                  bcncommon.SystemLogMode // enc 전체에 설정되는 로그모드
+	loggingMode           bcncommon.SystemLogMode // Logging() 함수에서만 로그모드 적용되어 출력
+	txSuccess             bool                    // false 이면 tx.rollback()
+	err                   error                   // 에러
+	tag, msg, cause, code string                  // code 가 있으면 txSuccess 참이되어 오류롤백처리됨
+	stack                 []any                   // 서브 함수가 있는 경우 stack에 쌓아서 출력
+	info                  interface{}             // 로깅 주체자 회원 정보
 }
 
 func NewEnc(info interface{}, mode bcncommon.SystemLogMode) *ErrNCode {
 	return &ErrNCode{
-		info:  info,
-		mode:  mode,
-		stack: []any{},
+		info:        info,
+		mode:        mode,
+		loggingMode: bcncommon.SystemLogDebug,
+		stack:       []any{},
+		txSuccess:   false,
 	}
 }
 
@@ -65,6 +56,9 @@ func (e *ErrNCode) TxSucess() bool {
 }
 
 func (e *ErrNCode) Err() error {
+	if e.err == nil {
+		return nil
+	}
 	return e.err
 }
 
@@ -108,42 +102,65 @@ func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
 	return e
 }
 
+// SetLoggingMode enc 로그모드 설정
 func (e *ErrNCode) SetMode(mode bcncommon.SystemLogMode) *ErrNCode {
 	e.mode = mode
 	return e
 }
 
+// SetLoggingMode 단발성 로깅시 로그모드를 설정 - enc 설정에 영향 없음
+func (e *ErrNCode) SetLoggingMode(loggingMode bcncommon.SystemLogMode) *ErrNCode {
+	e.loggingMode = loggingMode
+	return e
+}
+
+// SetInfo 로깅 주체회원정보 설정
 func (e *ErrNCode) SetInfo(info interface{}) *ErrNCode {
 	e.info = info
 	return e
 }
 
+// SetErr 에러 설정
 func (e *ErrNCode) SetErr(err error) *ErrNCode {
 	e.err = err
 	return e
 }
 
+// SetTag 테그 설정
 func (e *ErrNCode) SetTag(tag string) *ErrNCode {
 	e.tag = fmt.Sprint(e.stack) + tag
 	return e
 }
 
+// SetErrCode 에러코드를 설정하며, 에러코드가 있는 경우 트랜잭션에 영향이 있음을 설정
 func (e *ErrNCode) SetErrCode(code, cause, msg string) *ErrNCode {
 	e.code = code
 	e.cause = cause
 	e.msg = msg
+	if len(code) > 0 {
+		e.txSuccess = true
+	}
 	return e
 }
 
-func (e *ErrNCode) Logs(args ...any) {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args))
+// Logging enc 설정에 영향을 주지않고 단발성 로깅
+func (e *ErrNCode) Logging(tag string, args ...any) {
+	PrintLog(e.info, e.loggingMode, tag, args)
 }
 
+// Logs 파라미터 들을 로깅
+func (e *ErrNCode) Logs(args ...any) *ErrNCode {
+	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args))
+	return e
+}
+
+// Log 단순 오류코드만 로깅
 func (e *ErrNCode) Log() *ErrNCode {
 	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
 	return e
 }
 
+// ErrorLog 단순 에러와 함께 로깅
 func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
 	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, err.Error())
 	return e

@@ -245,13 +245,14 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	dbMmbSefCertInfoUpdate := db.Table("mmb_info").Where("mmb_no = ? AND cphone_no = ?", pRequest.MmbNo, sefCertInfo.CphoneNo)
+	dbMmbSefCertInfoUpdate := db.Table("mmb_info").Where("mmb_no = ?", pRequest.MmbNo)
 	dbMmbSefCertInfoUpdate = dbMmbSefCertInfoUpdate.UpdateColumns(map[string]interface{}{
 		"ci":                 utility.MakeHash(sefCertInfo.Ci), // CI(hash)
 		"gndr_cd":            sefCertInfo.GndrCd,               // 성별코드
 		"birthdt":            sefCertInfo.Birthdt,              // 생년월일
 		"korn_nm":            sefCertInfo.Nm,                   // 성명
 		"domfgr_dv_cd":       sefCertInfo.DomfgrDvCd,           // 내외국인구분코드
+		"sms_cphone_no":      sefCertInfo.CphoneNo,             // 휴대폰번호
 		"cphone_sef_cert_yn": "Y",                              // 휴대폰본인인증여부
 		"cphone_sef_certdt":  sql.NullTime{Time: srvrTime, Valid: true},
 	})
