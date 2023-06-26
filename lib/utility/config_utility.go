@@ -184,5 +184,7 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.AwsSesInfoAccessKey = service.AwsSesInfo.AwsAccessKey
 	useConfig.AwsSesInfoSecretKey = service.AwsSesInfo.AwsSecretKey
 
+	useConfig.MafiChatDomain = service.MafiChat.Domain
+	useConfig.MafiChatProtocol = service.MafiChat.Protocol
 	return *useConfig
 }

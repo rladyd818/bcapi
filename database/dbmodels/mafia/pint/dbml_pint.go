@@ -64,7 +64,7 @@ type PintChagPmtInfo struct {
 	PmtStCd           string    `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 //결제상태코드
 	PmtMetdRegId      string    `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          //결제수단등록ID
 	PmtAmt            int64     `json:"payment_amount" gorm:"column:pmt_amt"`                                       //결제금액
-	PmtApvNo          string    `json:"payment_approval_number" gorm:"column:pmt_apv_no"`                           //결제승인번호
+	LegtPmtApvNo      string    `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`              //법정화폐결제승인번호
 	ItlmMmsCnt        int64     `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                        //할부개월수
 	LegtTrsnNo        string    `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                      //법정화폐트랜잭션번호
 	PgTrscNo          string    `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                             //PG거래번호
