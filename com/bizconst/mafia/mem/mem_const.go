@@ -37,9 +37,9 @@ const (
 	CntnDvMblWeb = "CM00500003"
 
 	// 접속구분코드 - 세션만료시간 확인을 위한 상수
-	SessionCntnDvApp    CntnDv = "CM00500001"
-	SessionCntnDvWeb    CntnDv = "CM00500002"
-	SessionCntnDvMblWeb CntnDv = "CM00500003"
+	SessionCntnDvApp    CntnDv = CntnDvApp
+	SessionCntnDvWeb    CntnDv = CntnDvWeb
+	SessionCntnDvMblWeb CntnDv = CntnDvMblWeb
 
 	// 블록체인 구분 코드
 	BlkchnDvGrp    = "BC001"
