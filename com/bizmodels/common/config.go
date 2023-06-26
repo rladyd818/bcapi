@@ -106,6 +106,9 @@ type SysUseConfig struct {
 	AwsSesInfoRegion    string
 	AwsSesInfoAccessKey string
 	AwsSesInfoSecretKey string
+
+	MafiChatDomain   string
+	MafiChatProtocol string
 }
 
 type Service struct {
@@ -139,6 +142,7 @@ type Service struct {
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	IvsInfo            IvsInfo            `yaml:"ivs_info"`
 	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
+	MafiChat           MafiChat           `yaml:"mafi_chat"`
 }
 
 type ServiceNetwork struct {
@@ -288,4 +292,9 @@ type AwsSesInfo struct {
 	AwsRegion    string `yaml:"aws_region"`
 	AwsAccessKey string `yaml:"aws_access_key"`
 	AwsSecretKey string `yaml:"aws_secret_key"`
+}
+
+type MafiChat struct {
+	Domain   string `yaml:"domain"`
+	Protocol string `yaml:"protocol"`
 }
