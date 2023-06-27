@@ -8,6 +8,7 @@ import (
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"encoding/hex"
@@ -300,7 +301,7 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 
 func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (*big.Int, decimal.Decimal, int64, int64, error) {
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
 
 		msg := map[string]interface{}{
@@ -310,7 +311,14 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 			"Data":  "",
 		}
 
-		feeString, gasPrice, gasUsed, err := klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+		var feeString string
+		var gasPrice, gasUsed int64
+		var err error
+		if strings.Compare(blkchnDvCd, blkchnDvCdKlaytn) == 0 {
+			feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+		} else {
+			feeString, gasPrice, gasUsed, err = polygonsdkservice.GetEstimateGas(msg, w.MustGet("polygon").(web3.Client))
+		}
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->GetEstimateGas", err)
 			return nil, decimal.Zero, 0, 0, err
@@ -340,20 +348,6 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
-
-	case blkchnDvCdPolygon:
-		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
-
-		gasPrice, gasUsed, err := polygonEstimateGas(nil, w.MustGet("polygon_url").(string), ctx, fromAddr, toAddr, value, nil)
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2SendCoin->polygonEstimateGas", err)
-			return nil, decimal.Zero, 0, 0, err
-		}
-
-		feeBig := new(big.Int).Mul(gasPrice, new(big.Int).SetUint64(gasUsed))
-		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
-
-		return feeBig, feeDec, gasPrice.Int64(), int64(gasUsed), nil
 
 	default:
 		return nil, decimal.Zero, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
@@ -427,27 +421,45 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 	}
 
 	switch blkchnDvCd {
-	case blkchnDvCdKlaytn:
+	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		var feeString string
 		var gasPrice, gasUsed int64
 		var feeDec decimal.Decimal
 		var err error
 		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
 
-		// set address - 12bytes 0x00 + 20bytes address
-		spenderWlt := common.HexToAddress("0x" + mmbWltAddr) // switching 'mmb' and 'spender' addresses to avoid insufficient balance
-		for i := 0; i < 20; i++ {
-			input[16+i] = spenderWlt[i]
+		if strings.Compare(blkchnDvCd, blkchnDvCdKlaytn) == 0 {
+			// set address - 12bytes 0x00 + 20bytes address
+			spenderWlt := common.HexToAddress("0x" + mmbWltAddr) // switching 'mmb' and 'spender' addresses to avoid insufficient balance
+			for i := 0; i < 20; i++ {
+				input[16+i] = spenderWlt[i]
+			}
+
+			msg := map[string]interface{}{
+				"From":  common.HexToAddress(bizWltAddr), // switching 'from' and 'spender' addresses to avoid insufficient balance
+				"To":    common.HexToAddress(smctrtAddr),
+				"Value": hexutil.EncodeUint64(0),
+				"Data":  hexutil.Encode(input),
+			}
+
+			feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
+		} else {
+			// set address - 12bytes 0x00 + 20bytes address
+			spenderWlt := common.HexToAddress("0x" + bizWltAddr)
+			for i := 0; i < 20; i++ {
+				input[16+i] = spenderWlt[i]
+			}
+
+			msg := map[string]interface{}{
+				"From":  common.HexToAddress(mmbWltAddr),
+				"To":    common.HexToAddress(smctrtAddr),
+				"Value": hexutil.EncodeUint64(0),
+				"Data":  hexutil.Encode(input),
+			}
+
+			feeString, gasPrice, gasUsed, err = polygonsdkservice.GetEstimateGas(msg, w.MustGet("polygon").(web3.Client))
 		}
 
-		msg := map[string]interface{}{
-			"From":  common.HexToAddress(bizWltAddr), // switching 'from' and 'spender' addresses to avoid insufficient balance
-			"To":    common.HexToAddress(smctrtAddr),
-			"Value": hexutil.EncodeUint64(0),
-			"Data":  hexutil.Encode(input),
-		}
-
-		feeString, gasPrice, gasUsed, err = klaytnsdkservice.GetEstimateGas(msg, w.MustGet("klaytn").(web3.Client))
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->GetEstimateGas", err)
 			return nil, decimal.Zero, 0, 0, err
@@ -482,26 +494,6 @@ func bachCalcTrsnFee2Approve(w *batch.Work, ctx context.Context, blkchnDvCd, mmb
 		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
 
 		return feeBig, feeDec, gasPrice, gasUsed, nil
-
-	case blkchnDvCdPolygon:
-		coinDecimals := coinTknDecimals[blkchnCoinCd[blkchnDvCd]]
-
-		// set address - 12bytes 0x00 + 20bytes address
-		spenderWlt := common.HexToAddress("0x" + bizWltAddr)
-		for i := 0; i < 20; i++ {
-			input[16+i] = spenderWlt[i]
-		}
-
-		gasPrice, gasUsed, err := polygonEstimateGas(nil, w.MustGet("polygon_url").(string), ctx, mmbWltAddr, smctrtAddr, big.NewInt(0), input)
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "bachCalcTrsnFee2Approve-->polygonEstimateGas", err)
-			return nil, decimal.Zero, 0, 0, err
-		}
-
-		feeBig := new(big.Int).Mul(gasPrice, new(big.Int).SetUint64(gasUsed))
-		feeDec := decimal.NewFromBigInt(feeBig, -coinDecimals)
-
-		return feeBig, feeDec, gasPrice.Int64(), int64(gasUsed), nil
 
 	default:
 		return nil, decimal.Zero, 0, 0, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
