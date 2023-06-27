@@ -15,11 +15,11 @@ import (
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
 	"fmt"
-	"github.com/gochain/gochain/v3/rpc"
 	"math/big"
 	"path/filepath"
 	"strconv"
@@ -2002,7 +2002,7 @@ func ProfNftCrdSaveReqInfo(db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftC
 // @Description :
 // @Param db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
 // @Return bool, string, string, bmlmafianft.CartNftTrscReqReply
-func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, pKlaytnClient web3.Client, pPloygonClient web3.Client) (bool, string, string, bmlmafianft.CartNftTrscReqReply) {
+func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, pKlaytnClient web3.Client, pPolygonClient web3.Client) (bool, string, string, bmlmafianft.CartNftTrscReqReply) {
 	var ret bmlmafianft.CartNftTrscReqReply
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftTrscReq.Pin_No)
@@ -2033,12 +2033,6 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	ok, errCd, errMsg := checkRcvWlt(db, pMmbInfo, targetWltAddr[2:], bcnmafiacommon.CoinTknKlay)
-	if !ok {
-		return ok, errCd, errMsg, bmlmafianft.CartNftTrscReqReply{}
-	}
-
 	var cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
 	dbCartSmctrtInfo := db.Select("smctrt_addr, smctrt_no, abi_file_path")
 	dbCartSmctrtInfo = dbCartSmctrtInfo.Table("cart_smctrt_info")
@@ -2053,31 +2047,15 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 	var (
 		trscCoinTknCd string
 		client        web3.Client // 대상 카드의 체인에 따라 web3 클라이언트가 할당 됨
-		rpcClient     *rpc.Client // 가스비 예측 시 klaytnsdk의 GetEstimateGasWithRpcClient 함수에 전달됨 -> web3.Client에
-		err           error
 	)
 
 	switch nftCrdInfo.BlkchnDvCd {
 	case bcnmafiacommon.ChainKlaytn:
 		trscCoinTknCd = bcnmafiacommon.CoinTknKlay // Klay
-
 		client = pKlaytnClient
-		rpcClient, err = rpc.Dial(useConfig.KlaytnServer[0])
-		defer rpcClient.Close()
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
-		}
 	case bcnmafiacommon.ChainPolygon:
 		trscCoinTknCd = bcnmafiacommon.CoinTknMatic // Matic
-
-		client = pPloygonClient
-		rpcClient, err = rpc.Dial(useConfig.PolygonServer[0])
-		defer rpcClient.Close()
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
-		}
+		client = pPolygonClient
 	default:
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "invalid card info", "nftCrdInfo.BlkchnDvCd ", nftCrdInfo.BlkchnDvCd)
 		return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
@@ -2185,6 +2163,7 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 
 	// 회원->회원 거래 / 회원->외부 거래 2가지 케이스에서 공통으로 사용하는 거래내역을 먼저 생성
 	if err := dbTx.Create(&crdTrscData).Error; err != nil {
+
 		dbTx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->Create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800011)
@@ -2193,6 +2172,13 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 
 	var nftCrdStCd string
 	if strings.Compare(targetRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		ok, errCd, errMsg := checkRcvWlt(db, pMmbInfo, targetWltAddr[2:], trscCoinTknCd)
+		if !ok {
+			return ok, errCd, errMsg, bmlmafianft.CartNftTrscReqReply{}
+		}
+
 		// 내부 -> 내부
 		crdTrscData.NftTrscStCd = "NF00700008"                            // 보유중
 		nftCrdStCd = "NF00300004"                                         // 보유중
@@ -2313,7 +2299,18 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 			"Data":  data,
 		}
 
-		out, _, _, err := klaytnsdkservice.GetEstimateGasWithRpcClient(msg, rpcClient)
+		var out string
+		var err error
+
+		switch nftCrdInfo.BlkchnDvCd {
+		case bcnmafiacommon.ChainKlaytn:
+			out, _, _, err = klaytnsdkservice.GetEstimateGas(msg, client)
+		case bcnmafiacommon.ChainPolygon:
+			out, _, _, err = polygonsdkservice.GetEstimateGas(msg, client)
+		default:
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "invalid card info", "nftCrdInfo.BlkchnDvCd ", nftCrdInfo.BlkchnDvCd)
+			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+		}
 		if err != nil {
 			dbTx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
@@ -2379,9 +2376,17 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 
 			isChecked, _ := klaytnsdkservice.CheckTxHash(tx, client)
 			if isChecked {
-				receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
-				txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
+				switch nftCrdInfo.BlkchnDvCd {
+				case bcnmafiacommon.ChainKlaytn:
+					receipt, err = klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
+				case bcnmafiacommon.ChainPolygon:
+					receipt, err = polygonsdkservice.GetTransactionReceiptNew(tx.Hash)
+				default:
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "invalid card info", "nftCrdInfo.BlkchnDvCd ", nftCrdInfo.BlkchnDvCd)
+					return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+				}
 
+				txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
 			}
 
 			// 성공 혹은 실패일 때는 루프 탈출
@@ -2433,6 +2438,39 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 			}
 
 		case bcnmafiacommon.TxStatusS:
+
+			// 폴리곤 NFT 카드는 성공인 경우에도 배치에서 처리(reorg 고려)
+			if strings.Compare(nftCrdInfo.BlkchnDvCd, bcnmafiacommon.ChainPolygon) == 0 {
+				// pending상태일 때 redis로 코인 혹은 토큰 거래에 대한 transaction hash를 남김
+				crdTrscData.NftTrscStCd = "NF00700007" // 소유권이전중 : 양수자 결재 및 구매 처리
+				nftCrdStCd = "NF00300011"              // 출금중
+				hashString := tx.Hash.Hex()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartNftTrscReqJob-->polygon job ", hashString+"  succeeded, but passed to batch")
+
+				rClient := utility.RedisInit()
+				defer rClient.Close()
+
+				redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+					NftCrdRegId: nftCrdInfo.CartNftRegId,
+					Function:    "safeTransferFrom",
+				}
+
+				keyName := "P" + hashString
+
+				if err := rClient.SetKey(keyName, redisValue, 0); err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->SetKey", err.Error())
+				}
+
+				// cart_nft테이블에 카드 상태 변경
+				dbGiftReqTx := db.Model(&dbmlmafiacart.CartNft{}).Where("cart_nft_reg_id = ?", nftCrdInfo.CartNftRegId).Updates(map[string]interface{}{"cart_nft_st_cd": nftCrdStCd, "moddt": srvrTime})
+				if err := dbGiftReqTx.Error; err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->Updates", "cart_nft_reg_id", nftCrdInfo.CartNftRegId)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800011, err.Error())
+					return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafianft.CartNftTrscReqReply{}
+				}
+			}
+
 			// 카드 거래 정보 테이블에 실제사용된 수수료 입력
 			realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
 			trscCommCoinQnt, err := decimal.NewFromString(realTxFee)

@@ -15,6 +15,7 @@ import (
 	"bcapi/lib/ethereumsdk/smartcontract/metamafia"
 	"bcapi/lib/ethereumsdk/smartcontract/reapchain"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
 	"io"
@@ -2509,7 +2510,7 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 			for i := 0; i < 3; i++ {
 				time.Sleep(1 * time.Second)
 
-				_, receipt, hashStr = blockchainsdkservice.CheckTxStatus(tx, client, &txStatus)
+				_, receipt, hashStr = polygonsdkservice.CheckTxStatus(tx, client, &txStatus)
 
 				// 성공 혹은 실패일 때는 루프 탈출
 				if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
@@ -2552,25 +2553,29 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 				passToBatch(pMmbInfo, hashStr, wdrwWltInfo.WltRegSeq, "coinTransfer", "P")
 
 			case bcnmafiacommon.TxStatusS:
-				// 지갑 거래 정보 테이블에 실제사용된 수수료 입력
-				realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
-				trmsCoinComm, err := decimal.NewFromString(realTxFee)
-				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PolygonWdrw-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
-					return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.WltWdrwReqReply{}
-				}
-
-				wltTrscInfo.TrmsCoinComm = trmsCoinComm
+				// // 지갑 거래 정보 테이블에 실제사용된 수수료 입력
+				// realTxFee := klaytnsdkutility.GetTxFee(int64(receipt.GasUsed), int64(receipt.EffectiveGasPrice))
+				// trmsCoinComm, err := decimal.NewFromString(realTxFee)
+				// if err != nil {
+				// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PolygonWdrw-->NewFromString", "gasUsed", receipt.GasUsed, "effectiveGasPrice", receipt.EffectiveGasPrice)
+				// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
+				// 	return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.WltWdrwReqReply{}
+				// }
+				//
+				// wltTrscInfo.TrmsCoinComm = trmsCoinComm
 
 				// 회원 지갑에서 실제 수수료 + 전송 수량만큼 차감
 				updateSenderCoin = updateSenderCoin.Sub(fixedFee)
 
-				// 회원 지갑의 외부 출금 정책 업데이트
-				ok, errCd, errMsg := updateWltExtn(db, pMmbInfo, srvrTime, wdrwWltInfo.BlkchnDvCd, pWltWdrwReq.CoinTknCd, pWltWdrwReq.RcvWltAddr[2:], wdrwWltInfo.WltRegSeq)
-				if !ok {
-					return ok, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-				}
+				// 전송성공인 경우에도 reorg를 고려해 배치에서 처리, 최종 거래상태는 배치에서 판단되므로 전송상태를 "전송중"으로 변경
+				wltTrscInfo.TrmsStCd = bcnmafiacommon.TxStatusP
+				passToBatch(pMmbInfo, hashStr, wdrwWltInfo.WltRegSeq, "coinTransfer", "P")
+
+				// // 회원 지갑의 외부 출금 정책 업데이트
+				// ok, errCd, errMsg := updateWltExtn(db, pMmbInfo, srvrTime, wdrwWltInfo.BlkchnDvCd, pWltWdrwReq.CoinTknCd, pWltWdrwReq.RcvWltAddr[2:], wdrwWltInfo.WltRegSeq)
+				// if !ok {
+				// 	return ok, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+				// }
 
 			case bcnmafiacommon.TxStatusF:
 				// 지갑 거래 정보 테이블에 실제사용된 수수료 입력
