@@ -821,3 +821,37 @@ func GetLogs(rClient *rpc.Client, ctx context.Context, fromBlock, toBlock uint64
 
 	return logs, nil
 }
+
+// CheckTxStatus : 해당되는 메인넷을 통해 transaction상태를 확인하고 receipt를 반환한다.
+// @Summary :
+// @Description :
+// @Param tx interface{}, client interface{}, status *string
+// @Return bool, *klaytnmodel.ReceiptNew, string
+func CheckTxStatus(tx interface{}, client web3.Client, status *string) (bool, *klaytnmodel.ReceiptNew, string) {
+	var (
+		receipt *klaytnmodel.ReceiptNew
+		hashStr string
+	)
+
+	web3Tx, txOk := tx.(*web3.Transaction)
+	if !txOk {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "CheckTxStatus-->tx.(*web3.Transaction)")
+		return false, receipt, hashStr
+	}
+
+	hashStr = web3Tx.Hash.Hex()
+
+	isChecked, _ := CheckTxHash(web3Tx, client)
+	if isChecked {
+		_receipt, err := GetTransactionReceiptNew(web3Tx.Hash)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "CheckTxStatus-->klaytnsdkservice.GetTransactionReceiptNew")
+			utility.PrintLog(nil, bcncommon.SystemLogError, err.Error())
+			return false, receipt, hashStr
+		}
+		*status = CheckReceiptStatus(web3Tx.Hash.String(), _receipt, err)
+		receipt = _receipt
+	}
+
+	return true, receipt, hashStr
+}
