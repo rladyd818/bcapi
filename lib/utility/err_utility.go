@@ -190,6 +190,10 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 		txYn = true
 	}
 
+	if e == nil {
+		e = NewEnc(info, bcncommon.SystemLogDebug)
+	}
+
 	e.SetTag(tag)
 	e.SetInfo(info)
 	e.SetTxSucess(txYn)
