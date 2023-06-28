@@ -2,10 +2,10 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
 	"errors"
-	"github.com/gochain/gochain/v3/rpc"
 	"math/big"
 	"strconv"
 	"strings"
@@ -648,8 +648,6 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		to      common.Address
 		wltAddr string
 		ret     bmlmafiacommon.TrsnTrmsCommInqReply
-
-		err error
 	)
 
 	// 회원 지갑에 맵핑된 업무지갑 가져옴
@@ -692,8 +690,6 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		return true, "", "", ret
 	}
 
-	var rpcClient *rpc.Client
-
 	switch pTrsnTrmsCommInq.CoinTknCd {
 	case bcnmafiacommon.CoinTknEth:
 		ok, errCd, errMsg, out := EthCoinTrsnTrmsCommInq(pMmbInfo, 0, ethsdk)
@@ -714,18 +710,28 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		return ok, errCd, errMsg, ret
 
 	case bcnmafiacommon.CoinTknKlay:
-		rpcClient, err = GetRpcClient(bcnmafiacommon.ChainKlaytn)
-		defer rpcClient.Close()
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->GetRpcClient", err.Error())
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-
 		// 코인전송 klay
 		value = hexutil.EncodeBig(big.NewInt(1))
 
 		// 코인 전송시 to
 		to = receiveAddr
+
+		msg := map[string]interface{}{
+			"From":  from,
+			"To":    to,
+			"Value": value,
+			"Data":  data,
+		}
+
+		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+		ret.TrmsComm = out
+
+		return true, "", "", ret
 
 	case bcnmafiacommon.CoinTknKlayMafi:
 		// 토큰전송 klaymafi
@@ -781,6 +787,23 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 
 		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
 		to = common.HexToAddress(smctrtAddr)
+
+		msg := map[string]interface{}{
+			"From":  from,
+			"To":    to,
+			"Value": value,
+			"Data":  data,
+		}
+
+		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+		ret.TrmsComm = out
+
+		return true, "", "", ret
 
 	case bcnmafiacommon.CoinTknEthReap:
 		// 토큰전송 ethreap
@@ -845,36 +868,31 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		return ok, errCd, errMsg, ret
 
 	case bcnmafiacommon.CoinTknMatic:
-		rpcClient, err = GetRpcClient(bcnmafiacommon.ChainPolygon)
-		defer rpcClient.Close()
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetEstimateGas->Dial", err.Error())
-			return false, bcnmafiacommon.E000800011, bcnmafiacommon.E000800011Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-
 		// 코인전송 Matic
 		value = hexutil.EncodeBig(big.NewInt(1))
 
 		// 코인 전송시 to
 		to = receiveAddr
+
+		msg := map[string]interface{}{
+			"From":  from,
+			"To":    to,
+			"Value": value,
+			"Data":  data,
+		}
+
+		out, _, _, err := polygonsdkservice.GetEstimateGas(msg, client)
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+		}
+		ret.TrmsComm = out
+
+		return true, "", "", ret
 	}
 
-	msg := map[string]interface{}{
-		"From":  from,
-		"To":    to,
-		"Value": value,
-		"Data":  data,
-	}
-
-	out, _, _, err := klaytnsdkservice.GetEstimateGasWithRpcClient(msg, rpcClient)
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-	}
-	ret.TrmsComm = out
-
-	return true, "", "", ret
+	return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
 }
 
 // TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다
@@ -1782,52 +1800,4 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 	}
 
 	return lgnMainPoupInfoReplyInfo, true, "", ""
-}
-
-// GetRpcClient
-// @Summary : 블록체인 구분코드에 따른 rpc 클라이언트를 반환
-// @Description :
-// @Param pCoinTknDvCd string
-// @Return *rpc.Client, error
-func GetRpcClient(pCoinTknDvCd string) (*rpc.Client, error) {
-
-	switch pCoinTknDvCd {
-	case bcnmafiacommon.ChainKlaytn:
-		var klaytnUrl string
-		switch useConfig.SystemMode {
-		case bcncommon.SystemModeReal:
-			klaytnUrl = useConfig.KlaytnServer[1]
-		default:
-			klaytnUrl = useConfig.KlaytnServer[0]
-		}
-
-		rpcClient, err := rpc.Dial(klaytnUrl)
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetRpcClient->Dial", err.Error())
-			return nil, err
-		}
-
-		return rpcClient, nil
-
-	case bcnmafiacommon.ChainPolygon:
-
-		var polygonUrl string
-		switch useConfig.SystemMode {
-		case bcncommon.SystemModeReal:
-			polygonUrl = useConfig.PolygonServer[0]
-		default:
-			polygonUrl = useConfig.PolygonServer[0]
-		}
-
-		rpcClient, err := rpc.Dial(polygonUrl)
-		if err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "GetRpcClient->Dial", err.Error())
-			return nil, err
-		}
-
-		return rpcClient, nil
-
-	default:
-		return nil, errors.New("invalid coinTknDvCd")
-	}
 }

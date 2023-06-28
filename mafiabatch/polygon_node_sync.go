@@ -3,7 +3,7 @@ package mafiabatch
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/batch"
-	polygonsdkservice "bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"errors"
