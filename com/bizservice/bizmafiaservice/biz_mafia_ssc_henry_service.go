@@ -4,13 +4,16 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/file"
 	"database/sql"
 	"gorm.io/gorm"
 	"strings"
@@ -1230,6 +1233,318 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 // @Return reply, bool, string, string
 func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReq) (
 	reply bmlmafiassc.SscrpPostRegReply, yn bool, errCd string, errMsg string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlSscrpPmtInfo         dbmlmafiassc.SscrpPmtInfo
+
+		cartPost       dbmlmafiacart.CartPost
+		ntryCart       dbmlmafiacart.MmbNtryCartInfo
+		sscrpPlan      dbmlmafiassc.SscrpPlan
+		postSscrpPlans []dbmlmafiassc.SscrpPlan
+
+		tx         *gorm.DB
+		srvrTime   time.Time
+		err, txErr error
+		encNew     *utility.ErrNCode
+		crdValid   *gorm.DB
+
+		s3 *file.S3InfoForUpdateSingleDir
+
+		pushMsgData      bmlmafiacommon.PushMsgAL00100002
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+		pushMsgReqInfo   map[string]string
+		resultFlag       bool
+	)
+
+	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
+	pRequest.BdyRlseYn = strings.ToUpper(pRequest.BdyRlseYn)
+	pRequest.ComentRlseYn = strings.ToUpper(pRequest.ComentRlseYn)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	encNew = getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
+	if encNew.Err() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && strings.Compare(myDbmlCartBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+		encNew = encNew.SetTag("SscrpPostReg --> RlseYn").
+			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
+			Logs(myDbmlMmbNtryCartInfo, myDbmlCartBrd).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 요청정보 검사
+	if !(strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagN) == 0) ||
+		!(strings.Compare(pRequest.BdyRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BdyRlseYn, bcnmafiacart.FlagN) == 0) ||
+		!(strings.Compare(pRequest.ComentRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.ComentRlseYn, bcnmafiacart.FlagN) == 0) {
+		encNew = encNew.SetTag("SscrpPostReg --> pRequest.FileApndYn").
+			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
+			Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+			Logs("pRequest.BdyRlseYn", pRequest.BdyRlseYn).
+			Logs("pRequest.ComentRlseYn", pRequest.ComentRlseYn)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 첨부파일 누락
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
+		if len(pRequest.PostFileList) < 1 {
+			encNew = encNew.SetTag("SscrpPostReg --> len(pRequest.PostFileList)").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+				Logs("pRequest.PostFileList", pRequest.PostFileList)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+	}
+
+	// 플랜 누락
+	if len(pRequest.PostSscrpPlanList) < 1 {
+		encNew = encNew.SetTag("SscrpPostReg --> len(pRequest.PostSscrpPlanList)").
+			SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+			Logs("pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 플랜조회
+	for _, v := range pRequest.PostSscrpPlanList {
+		sscrpPlan.SscrpPlanNo = v.SscrpPlanNo
+		postSscrpPlans = append(postSscrpPlans, sscrpPlan)
+	}
+	crdValid = db.Find(&postSscrpPlans)
+	err = crdValid.Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostReg --> Find(&postSscrpPlans)").
+			SetErrCode(bcnmafiacommon.E001701101, bcnmafiacommon.E001701101Caus, bcnmafiacommon.E001701101Msg).
+			Logs("sscrpPlan", sscrpPlan).
+			Logs("postSscrpPlans", postSscrpPlans).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew = encNew.SetTag("SscrpPostReg --> Find(&postSscrpPlans)").
+			SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).
+			Logs("sscrpPlan", sscrpPlan).
+			Logs("postSscrpPlans", postSscrpPlans).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.Err() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			encNew = encNew.SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew = encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	//-- 게시물 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
+	cartPost.CartBrdRegId = myDbmlCartBrd.CartBrdRegId
+	cartPost.PrtsCartPostRegId = ""
+	cartPost.PostLvl = 0
+	cartPost.MmbRegId = pMmbInfo.MmbRegId
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+	cartPost.Title = &sql.NullString{}
+	cartPost.Ctt = pRequest.PostCtt
+	cartPost.PostStCd = bcnmafiacart.CartPosting
+	cartPost.FileApndYn = pRequest.FileApndYn
+	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
+	cartPost.ComentTotCnt = 0
+	cartPost.Regdt = srvrTime
+	cartPost.Regr = pMmbInfo.MmbRegId
+	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> Create(&cartPost)", cartPost)
+
+	crdValid = tx.Create(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostReg --> Create(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+			Logs(cartPost).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew = encNew.SetTag("SscrpPostReg --> Create(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+			Logs(cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
+	//-- 첨부파일 여부에 따른 첨부파일 등록
+	if strings.Compare(pRequest.FileApndYn, bcnmafiacart.FlagY) == 0 {
+
+		var postFile dbmlmafiacart.PostFile
+		for i, v := range pRequest.PostFileList {
+			// 게시물 첨부파일 정보
+			postFile.InitPostFile()
+			postFile.CartPostRegId = cartPost.CartPostRegId
+			postFile.RegSeq = int64(i)
+			// 첨부파일구분코드 검사
+			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !b {
+				encNew = encNew.SetTag("SscrpPostReg --> v.PostApndFileDvCd").
+					SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg).
+					ErrorLog(e)
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+			postFile.ApndFileDvCd = v.PostApndFileDvCd
+
+			// upload file
+			postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
+			if err != nil {
+				encNew = encNew.SetTag("SscrpPostReg --> os.Open").
+					SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
+					ErrorLog(err)
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+
+			postFile.Regdt = srvrTime
+			postFile.Regr = pMmbInfo.MmbRegId
+			// 게시물 첨부파일 등록
+			crdValid = tx.Create(&postFile)
+			err = crdValid.Error
+			if err != nil {
+				encNew = encNew.SetTag("SscrpPostReg --> Create(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+					Logs(postFile).
+					ErrorLog(err)
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+			if crdValid.RowsAffected < 1 {
+				encNew = encNew.SetTag("SscrpPostReg --> Create(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+					Logs(postFile).
+					Logs("게시물 등록시 첨부파일 등록 실패")
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+			crdValid = nil
+		}
+	}
+
+	var (
+		scoreInt int64 // 카르텔 점수
+		enc      *utility.ErrNCode
+	)
+	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, myDbmlCart.CartRegId, srvrTime)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPostReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+		//return reply, false, enc.Code(), enc.Msg()
+	}
+
+	ntryCart.CartRegId = myDbmlMmbNtryCartInfo.CartRegId
+	ntryCart.MmbRegId = pMmbInfo.MmbRegId
+	// 점수
+	ntryCart.CartAcqsScor = myDbmlMmbNtryCartInfo.CartAcqsScor + scoreInt
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> Updates(&ntryCart)", ntryCart)
+	crdValid = tx.Updates(&ntryCart)
+	err = crdValid.Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostReg --> Updates(&ntryCart)").
+			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+			Logs(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew = encNew.SetTag("SscrpPostReg --> Updates(&ntryCart)").
+			SetErrCode(bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg).
+			Logs("서버 오류 - 회원의 카르텔 방문에 따른 방문수 업데이트 실패")
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 플랜 게시물 연결
+
+	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+	pushMsgData.FrndNick = pMmbInfo.Nick
+	pushMsgData.CartNm = myDbmlCart.CartNm
+	pushMsgData.BrdNm = myDbmlCartBrd.BrdNm
+	pushMsgData.BltnatclTitle = getPushTitle(cartPost.Title.String, cartPost.Ctt)
+	pushMsgData.CartNo = myDbmlCart.CartNo
+	pushMsgData.BrdNo = myDbmlCartBrd.BrdNo
+	pushMsgData.BrdTypCd = myDbmlCartBrd.BrdTypCd
+	pushMsgData.BltnNo = cartPost.BltnNo
+
+	// 새글 등록자의 친구목록 조회
+	err = db.Select(`receiver_mi.mmb_reg_id 	MmbRegId
+							, sender_mi.mmb_reg_id 	SndgMmbRegId
+     						, receiver_md.push_id   PushId
+							`).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
+		// 나를 친구로 등록하고 알림 받기를 설정한 회원조회
+		Joins(`inner join (select * from mmb_frnd where mmb_frnd_reg_id = ? and notc_yn = ?) receiver_mf
+					on sender_mi.mmb_reg_id = receiver_mf.mmb_frnd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
+		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
+					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.StepAllCompl).
+		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
+		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
+					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
+		Scan(&pushMsgTrmsInfos).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> Scan(&pushIds)", bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg)
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
+
+	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> ConvertStructToMap(pushMsgData)", errMsg)
+	}
+
+	// Push 대량 발송
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> MsgMassTrms", errCd, errMsg)
+	}
+
+	reply.BrdNo = myDbmlCartBrd.BrdNo
+	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
+	reply.BltnNo = cartPost.BltnNo
 
 	return reply, true, "", ""
 }
