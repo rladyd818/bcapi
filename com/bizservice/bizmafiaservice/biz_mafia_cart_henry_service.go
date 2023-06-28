@@ -9158,7 +9158,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 			// 회원구독플랜
 			Joins(`left join (select
 								c.cart_reg_id
-								, spi.mmb_reg_id
+								, msp.mmb_reg_id
 								, sp.sscrp_plan_reg_id
 								, sp.sscrp_plan_no
 								, sp.sscrp_plan_nm
@@ -9178,7 +9178,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 												where mmb_reg_id = ? and mmb_sscrp_st_cd = ? and
                                               			(date_format(strdt, ?) < date_format(?, ?) and
 														date_format(enddt, ?) > date_format(?, ?))) msp
-										on spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
+										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
 				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
@@ -9658,7 +9658,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 			// 회원구독플랜
 			Joins(`left join (select
 								c.cart_reg_id
-								, spi.mmb_reg_id
+								, msp.mmb_reg_id
 								, sp.sscrp_plan_reg_id
 								, sp.sscrp_plan_no
 								, sp.sscrp_plan_nm
@@ -9678,7 +9678,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 												where mmb_reg_id = ? and mmb_sscrp_st_cd = ? and
                                               			(date_format(strdt, ?) < date_format(?, ?) and
 														date_format(enddt, ?) > date_format(?, ?))) msp
-										on spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
+										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
 				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
