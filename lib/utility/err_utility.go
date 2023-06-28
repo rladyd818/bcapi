@@ -162,7 +162,10 @@ func (e *ErrNCode) Log() *ErrNCode {
 
 // ErrorLog 단순 에러와 함께 로깅
 func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, err.Error())
+	if err != nil {
+		e.SetErr(err)
+	}
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, e.Err().Error())
 	return e
 }
 
@@ -182,18 +185,31 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 		txYn    = false
 	)
 
-	errMode = bcncommon.SystemLogDebug
-	if err != nil {
-		errMsg = err.Error()
-		errMode = bcncommon.SystemLogError
-	}
-
-	PrintLog(info, errMode, tag, code, cause, msg, errMsg)
-
 	// 에러코드가 없으면 트렌잭션 성공
 	if len(code) < 1 {
 		txYn = true
 	}
 
-	return &ErrNCode{info: info, txSuccess: txYn, code: code, cause: cause, msg: msg, err: err}
+	e.SetTag(tag)
+	e.SetInfo(info)
+	e.SetTxSucess(txYn)
+	e.code = code
+	e.cause = cause
+	e.msg = msg
+	e.err = err
+
+	// 로그 모드가 없다면 디버그 모드로
+	if len(e.mode) < 1 {
+		errMode = bcncommon.SystemLogDebug
+	}
+
+	// 에러가 있으면 에러로그로
+	if err != nil {
+		errMsg = err.Error()
+		errMode = bcncommon.SystemLogError
+	}
+
+	PrintLog(info, errMode, e.tag, e.code, e.cause, e.msg, errMsg)
+
+	return e
 }
