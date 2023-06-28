@@ -175,6 +175,145 @@ func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, 
 	return
 }
 
+//// InqPostInfo 게시물 정보 조회
+//func InqPostInfo(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo, pCartRegId, pBrdNo, pBltnNo, pRlseYn, pCartNtryStCd string) (post bmlmafiacart.PostInfoForPostInfoInqV110, enc *utility.ErrNCode) {
+//	var (
+//		crdValid *gorm.DB
+//	)
+//
+//	if enc == nil {
+//		enc = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+//	}
+//
+//	crdValid = db.
+//		Select(`cart_post.cart_post_reg_id
+//						, cart_post.post_st_cd 												CartPostStCd
+//						, cart_brd.brd_no 													BrdNo
+//						, cart_brd.brd_typ_cd 												BrdTypCd
+//						, cart_post.bltn_no 												BltnNo
+//						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
+//						, mmb_info.mmb_no 													PostMmbNo
+//						, mmb_info.mmb_st_cd 												PostMmbStCd
+//						, mmb_prof_img.file_logic_path 										PostMmbProfNftCrdImgUrl
+//						, mmb_info.nick 													PostMmbNick
+//						, cart_post.regdt													PostRegdt
+//						, cart_post.file_apnd_yn 											FileApndYn
+//						, cart_post.vot_yn 													VotYn
+//						, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
+//						, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
+//						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+//						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
+//						, cart_post.file_tot_cnt 											FileTotCnt
+//						, cart_post.coment_tot_cnt 											ComentTotCnt
+//						, cart_post.coment_wrtg_yn 											ComentWrtgYn
+//						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) 				BlkMmbYn
+//						`,
+//			// 회원투표상태코드 : 투표전
+//			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
+//			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
+//			// 투표상태 : 종료
+//			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
+//			// 차단회원
+//			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+//		).
+//		Table(`(select * from cart_post where bltn_no = ?) cart_post`, pBltnNo).
+//		// 게시판 상태 : 사용중
+//		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
+//					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`,
+//			pBrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(pRlseYn, "")).
+//		// 카르텔 상태 운영중
+//		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
+//					on cart.cart_reg_id = cart_brd.cart_reg_id`, pCartNo, bcnmafiacart.CartUsing).
+//		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
+//		Joins(`left join (select * from post_vot) pv
+//					on pv.cart_post_reg_id = cart_post.cart_post_reg_id`).
+//		// 회원의 게시물 투표 : 투표함
+//		Joins(`left join (select * from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ? and mmb_vot_st_cd = ?) mpv
+//					on mpv.cart_reg_id = cart.cart_reg_id
+//					and mpv.post_vot_reg_id = pv.post_vot_reg_id`, pCartRegId, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
+//		// 회원 투표 상태
+//		Joins(`left join com_cd_info ccimvsc
+//          			on mpv.mmb_vot_st_cd = ccimvsc.com_cd`).
+//		// 투표 상태
+//		Joins(`left join com_cd_info ccivsc
+//          			on pv.vot_st_cd = ccivsc.com_cd`).
+//		// 회원의 상태는 필터링 하지 않음
+//		Joins(`inner join mmb_info
+//					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+//		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+//         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+//		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+//                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
+//			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
+//		Joins(`left join post_vot
+//					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
+//	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
+//	if getJoinedYNCart(pCartNtryStCd) {
+//		// 요청자의 카르텔 가입상태 참여중
+//		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
+//					on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
+//			// 요청자의 게시판 읽기 권한
+//			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
+//					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+//					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
+//	}
+//	enc.SetErr(crdValid.Find(&post).Error)
+//	if enc.Err() != nil {
+//		enc = enc.SetTag("InqPostInfo --> Find(&post)").
+//			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
+//			ErrorLog(enc.Err())
+//		return
+//	}
+//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Find(&post)", post)
+//	crdValid = nil
+//
+//	// 게시물 상태에 따른 오류 처리
+//	if enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd); enc != nil {
+//		enc = enc.SetTag("InqPostInfo --> getErrorMsgForCartPostStV110()").
+//			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
+//			ErrorLog(enc.Err())
+//		return
+//	}
+//	// 차단회원의 게시물은 조회 불가
+//	if strings.Compare(post.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
+//		enc = enc.SetTag("InqPostInfo --> Compare(post.BlkMmbYn, bcnmafiacart.FlagY)").
+//			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg)
+//		return
+//	}
+//
+//}
+//
+//func InqPostFiles() {
+//	// 게시물 첨부파일목록
+//	postFile.CartPostRegId = post.CartPostRegId
+//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFile)
+//	err = db.Select(`pf.apnd_file_dv_cd 														PostApndFileDvCd
+//							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	PostFileUrl
+//							, pf.file_nm 															PostFileNm
+//							`).
+//		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
+//		// 게시물 상태 게시중
+//		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
+//					on cp.cart_post_reg_id = pf.cart_post_reg_id`, post.CartPostRegId, bcnmafiacart.CartPosting).
+//		Joins(`inner join (select * from mmb_info) mmb_info
+//					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+//		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+//         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+//		Order(`pf.reg_seq`).
+//		Find(&postFiles).Error
+//	if err != nil {
+//		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Scan(&postFiles)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+//		return reply, false, enc.Code(), enc.Msg()
+//	}
+//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
+//
+//	reply.PostFileList = postFiles
+//
+//	if len(reply.PostFileList) < 1 || reply.PostFileList == nil {
+//		reply.PostFileList = make([]bmlmafiacart.PostFileForPostInfoInq, 0)
+//	}
+//}
+
 // SscrpBrdReg : SSC-01-001 구독 게시판 등록 요청
 // @Summary :
 // @Description :
@@ -217,7 +356,7 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	pRequest.SscrpBrdRlseYn = strings.ToUpper(pRequest.SscrpBrdRlseYn)
+	pRequest.BrdRlseYn = strings.ToUpper(pRequest.BrdRlseYn)
 	pRequest.AdminSscrpBrdMgntAuthYn = strings.ToUpper(pRequest.AdminSscrpBrdMgntAuthYn)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시판 생성 권한을 확인
@@ -364,13 +503,13 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) //카르텔게시판등록ID
 	cartBrd.CartRegId = myDbmlCart.CartRegId                                                                 //카르텔등록ID
 	cartBrd.BrdTypCd = bcnmafiacart.CartBrdTypeSscrp                                                         //게시판유형코드
-	cartBrd.BrdNm = pRequest.SscrpBrdNm                                                                      //게시판명
+	cartBrd.BrdNm = pRequest.BrdNm                                                                           //게시판명
 	cartBrd.BrdNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)              //게시판번호
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing                                                              //게시판상태코드
 	cartBrd.ApndImgFileCnt = cartBaseBrd.ApndImgFileCnt                                                      //첨부이미지파일수
 	cartBrd.ApndVideoFileCnt = cartBaseBrd.ApndVideoFileCnt                                                  //첨부동영상파일수
 	cartBrd.SrtSeq = brdCount + 1                                                                            //정렬순서 - 해당 카르텔 게시판의 수를 1만큼 증가시켜 등록함
-	cartBrd.RlseYn = pRequest.SscrpBrdRlseYn                                                                 //공개여부
+	cartBrd.RlseYn = pRequest.BrdRlseYn                                                                      //공개여부
 	cartBrd.AutoRegYn = bcnmafiacart.FlagN                                                                   // 자동등록여부
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpBrdReg --> Create(&cartBrd)", cartBrd)
 
@@ -469,7 +608,7 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	}
 
 	// 응답데이터
-	reply.SscrpBrdNo = cartBrd.BrdNo
+	reply.BrdNo = cartBrd.BrdNo
 
 	return reply, true, "", ""
 }
@@ -506,18 +645,18 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	pRequest.SscrpBrdRlseYn = strings.ToUpper(pRequest.SscrpBrdRlseYn)
+	pRequest.BrdRlseYn = strings.ToUpper(pRequest.BrdRlseYn)
 	pRequest.AdminSscrpBrdMgntAuthYn = strings.ToUpper(pRequest.AdminSscrpBrdMgntAuthYn)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회
-	encNew = getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, pRequest.CartNo, pRequest.SscrpBrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
+	encNew = getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
 	if encNew.Err() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 게시판 정보의 변경사항이 있는지 여부 확인
-	if !(strings.Compare(pRequest.SscrpBrdNm, myDbmlCartBrd.BrdNm) == 0 && strings.Compare(pRequest.SscrpBrdRlseYn, myDbmlCartBrd.RlseYn) == 0) {
+	if !(strings.Compare(pRequest.BrdNm, myDbmlCartBrd.BrdNm) == 0 && strings.Compare(pRequest.BrdRlseYn, myDbmlCartBrd.RlseYn) == 0) {
 		cartBrdDoUpdate = true
 	}
 
@@ -621,9 +760,9 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	// 게시판 업데이트 여부에 따라 실행
 	if cartBrdDoUpdate {
 		// 게시판 정보
-		myDbmlCartBrd.BrdNm = pRequest.SscrpBrdNm
+		myDbmlCartBrd.BrdNm = pRequest.BrdNm
 		// 공개설정
-		myDbmlCartBrd.RlseYn = pRequest.SscrpBrdRlseYn
+		myDbmlCartBrd.RlseYn = pRequest.BrdRlseYn
 
 		// 카르텔 보드 생성
 		crdValid = tx.Model(&myDbmlCartBrd).Updates(myDbmlCartBrd)
@@ -672,7 +811,7 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		crdValid = nil
 	}
 
-	reply.SscrpBrdNo = myDbmlCartBrd.BrdNo
+	reply.BrdNo = myDbmlCartBrd.BrdNo
 
 	return reply, true, "", ""
 }
@@ -703,7 +842,7 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회
-	encNew = getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, pRequest.CartNo, pRequest.SscrpBrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
+	encNew = getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
 	if encNew.Err() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -749,6 +888,337 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 // @Return reply, bool, string, string
 func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
 	reply bmlmafiassc.SscrpPostInfoInqReply, yn bool, errCd string, errMsg string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlSscrpPmtInfo         dbmlmafiassc.SscrpPmtInfo
+
+		postFile   dbmlmafiacart.PostFile
+		postComent dbmlmafiacart.PostComent
+
+		post       bmlmafiacart.PostInfoForPostInfoInqV110
+		postFiles  []bmlmafiacart.PostFileForPostInfoInq
+		symptyList []bmlmafiacart.SymptyForPostInfoInq
+		comments   []bmlmafiacart.ComentForPostInfoInq
+
+		err        error
+		encNew     *utility.ErrNCode
+		crdValid   *gorm.DB
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	encNew = getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
+	if encNew.Err() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && strings.Compare(myDbmlCartBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> RlseYn").
+			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
+			Logs(myDbmlMmbNtryCartInfo).
+			Logs(myDbmlCartBrd).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	crdValid = db.
+		Select(`cart_post.cart_post_reg_id
+						, cart_post.post_st_cd 												CartPostStCd
+						, cart_brd.brd_no 													BrdNo
+						, cart_brd.brd_typ_cd 												BrdTypCd
+						, cart_post.bltn_no 												BltnNo
+						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
+						, mmb_info.mmb_no 													PostMmbNo
+						, mmb_info.mmb_st_cd 												PostMmbStCd
+						, mmb_prof_img.file_logic_path 										PostMmbProfNftCrdImgUrl
+						, mmb_info.nick 													PostMmbNick
+						, cart_post.regdt													PostRegdt
+						, cart_post.file_apnd_yn 											FileApndYn
+						, cart_post.vot_yn 													VotYn
+						, if(cart_post.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
+						, if(cart_post.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)				VotStCd
+						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)			VotStNm
+						, cart_post.file_tot_cnt 											FileTotCnt
+						, cart_post.coment_tot_cnt 											ComentTotCnt
+						, cart_post.coment_wrtg_yn 											ComentWrtgYn
+						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) 				BlkMmbYn
+						`,
+			// 회원투표상태코드 : 투표전
+			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
+			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
+			// 투표상태 : 종료
+			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
+			// 차단회원
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+		).
+		Table(`(select * from cart_post where bltn_no = ?) cart_post`, pRequest.BltnNo).
+		// 게시판 상태 : 사용중
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
+					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`,
+			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
+		// 카르텔 상태 운영중
+		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
+		Joins(`left join (select * from post_vot) pv
+					on pv.cart_post_reg_id = cart_post.cart_post_reg_id`).
+		// 회원의 게시물 투표 : 투표함
+		Joins(`left join (select * from mmb_post_vot where cart_reg_id = ? and mmb_reg_id = ? and mmb_vot_st_cd = ?) mpv
+					on mpv.cart_reg_id = cart.cart_reg_id
+					and mpv.post_vot_reg_id = pv.post_vot_reg_id`, myDbmlCart.CartRegId, pMmbInfo.MmbRegId, bcnmafiacart.MmbVotStVoted).
+		// 회원 투표 상태
+		Joins(`left join com_cd_info ccimvsc
+          			on mpv.mmb_vot_st_cd = ccimvsc.com_cd`).
+		// 투표 상태
+		Joins(`left join com_cd_info ccivsc
+          			on pv.vot_st_cd = ccivsc.com_cd`).
+		// 회원의 상태는 필터링 하지 않음
+		Joins(`inner join mmb_info
+					on mmb_info.mmb_reg_id = cart_post.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
+		Joins(`left join post_vot
+					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
+	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
+	if getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) {
+		// 요청자의 카르텔 가입상태 참여중
+		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
+					on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
+			// 요청자의 게시판 읽기 권한
+			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
+					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
+					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
+	}
+	err = crdValid.Find(&post).Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Find(&post)").
+			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Find(&post)", post)
+	crdValid = nil
+
+	// 게시물 상태에 따른 오류 처리
+	if encNew = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd); encNew.Err() != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> getErrorMsgForCartPostStV110()", encNew.Err().Error())
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	// 차단회원의 게시물은 조회 불가
+	if strings.Compare(post.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Compare(post.BlkMmbYn, bcnmafiacart.FlagY)").
+			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	reply.BrdNo = post.BrdNo                                     //게시판번호
+	reply.BrdTypCd = post.BrdTypCd                               //게시판유형코드
+	reply.BltnNo = post.BltnNo                                   //게시번호
+	reply.PostCtt = post.PostCtt                                 //게시물내용
+	reply.PostMmbNo = post.PostMmbNo                             //게시물회원번호
+	reply.PostMmbStCd = post.PostMmbStCd                         //게시물회원상태코드
+	reply.PostMmbProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
+	reply.PostMmbNick = post.PostMmbNick                         //게시물회원닉네임
+	reply.PostRegdt = post.PostRegdt                             //게시물등록일
+	reply.FileApndYn = post.FileApndYn                           //파일첨부여부
+	reply.FileTotCnt = post.FileTotCnt                           //파일총수
+	reply.ComentTotCnt = post.ComentTotCnt                       //댓글총수
+	reply.ComentWrtgYn = post.ComentWrtgYn                       //댓글작성여부
+
+	// 게시물 첨부파일목록
+	postFile.CartPostRegId = post.CartPostRegId
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
+	err = db.Select(`pf.apnd_file_dv_cd 														PostApndFileDvCd
+							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	PostFileUrl
+							, pf.file_nm 															PostFileNm
+							`).
+		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
+		// 게시물 상태 게시중
+		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
+					on cp.cart_post_reg_id = pf.cart_post_reg_id`, post.CartPostRegId, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from mmb_info) mmb_info
+					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Order(`pf.reg_seq`).
+		Find(&postFiles).Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Find(&postFiles)").
+			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
+
+	reply.PostFileList = postFiles
+
+	if len(reply.PostFileList) < 1 || reply.PostFileList == nil {
+		reply.PostFileList = make([]bmlmafiacart.PostFileForPostInfoInq, 0)
+	}
+
+	// 공감목록 조회
+	err = db.Select(`mmb_info.mmb_no 					SymptyMmbNo
+						, mmb_prof_img.file_logic_path 		SymptyMmbProfNftCrdImgUrl
+						, mmb_post_sympty.sympty_icon_cd 	SymptyIconCd
+						`).
+		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, post.CartPostRegId). // 게시물등록아이디
+		Joins(`inner join mmb_info
+					on mmb_info.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostSympaty])).
+		Order(`mmb_post_sympty.regdt desc`).
+		Scan(&symptyList).Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Scan(&symptyList)").
+			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Scan(&symptyList)", symptyList)
+
+	reply.SymptyList = symptyList
+
+	if len(reply.SymptyList) < 1 || reply.SymptyList == nil {
+		reply.SymptyList = make([]bmlmafiacart.SymptyForPostInfoInq, 0)
+	}
+
+	if post.ComentTotCnt > 0 {
+		subQFrom = db.Select(`post_coment.coment_no      ComentNo
+                     , post_coment.coment_reg_id
+                     , post_coment.prts_coment_reg_id
+                     , pc.coment_no               				UprComentNo
+                     , mmb_info.mmb_no            				ComentMmbNo
+                     , mmb_info.mmb_st_cd          				ComentMmbStCd
+                     , mmb_info.nick              				ComentMmbNick
+                     , post_coment.coment_lvl     				ComentLvl
+                     , mmb_prof_img.file_logic_path 				ComentMmbProfNftCrdImgUrl
+                     , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment)         Coment
+                     , if(post_coment.del_yn = 'Y' or !isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), '', post_coment.coment_img_url) ComentImgUrl
+					 , post_coment.del_yn 		  				ComentDelYn
+					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn
+                     , post_coment.regdt          				Regdt
+					 `).
+			Model(&postComent).
+			Joins(`left join post_coment pc
+						on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+			Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 						on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+			Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+			Joins(`inner join (select * from cart where cart_no = ?) cart
+						on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+			Joins(`inner join mmb_info
+						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
+			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         				on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+			Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
+				string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent]))
+
+		subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbStCd
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+			   , a.ComentDelYn
+               , a.BlkMmbYn
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt asc) AS ordstr`).
+			Table(`(?) a`, subQFrom).
+			Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+		subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbStCd
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+			   , p.ComentDelYn
+               , p.BlkMmbYn
+               , p.Regdt
+               , c.ordstr`).
+			Table(`cte c`).
+			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+		err = db.Scopes(utility.MblePaginate(1, 10, `ordstr, ComentLvl, Regdt`)).
+			Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbStCd
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, BlkMmbYn
+					, Regdt
+					, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt`, subQParent, subQChild).
+			Scan(&comments).Error
+		if err != nil {
+			encNew = encNew.SetTag("SscrpPostInfoInq --> Scan(&comments)").
+				SetErrCode(bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg).ErrorLog(err)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&comments)", comments)
+	}
+
+	reply.ComentList = comments
+
+	if len(reply.ComentList) < 1 || reply.ComentList == nil {
+		reply.ComentList = make([]bmlmafiacart.ComentForPostInfoInq, 0)
+	}
+
+	crdValid = db.Select(`sp.sscrp_plan_no SscrpPlanNo`).
+		Table(`(select * from cart_post where cart_post_reg_id = ? and post_st_cd = ) cp`, post.CartPostRegId, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from post_sscrp_plan where cart_post_reg_id = ?) psp
+						on cp.cart_post_reg_id = psp.cart_post_reg_id`, post.CartPostRegId).
+		Joins(`inner join (select * from sscrp_plan where cart_reg_id = ?) sp
+						on sp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, myDbmlCart.CartRegId).
+		Find(&reply.PostSscrpPlanList)
+	err = crdValid.Error
+	if err != nil {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Find(&reply.PostSscrpPlanList)").
+			SetErrCode(bcnmafiacommon.E001701101, bcnmafiacommon.E001701101Caus, bcnmafiacommon.E001701101Msg).ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew = encNew.SetTag("SscrpPostInfoInq --> Find(&reply.PostSscrpPlanList)").
+			SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).Logs("post.CartPostStCd", post.CartPostStCd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
 
 	return reply, true, "", ""
 }
