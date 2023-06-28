@@ -334,13 +334,18 @@ const (
 	SscrpPlanStSale         = "SS00200002" // 판매
 	SscrpPlanStUnsold       = "SS00200003" // 미판매
 
-	// 구독	플랜	변경	코드			SscrpPlanChgCd
-	SscrpPlanChgPlanUpgrade = "SS00300001" // 플랜 업그레이드
-	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
-
 	// 구독	상태	코드				SscrpStCd
 	SscrpStSubscribing = "SS00400001" // 구독 중
 	SscrpStPitchEnd    = "SS00400002" // 구종 종료
+
+	// 구독	플랜	변경	코드			SscrpPlanChgCd
+	SscrpPlanChgNew         = "SS00300001" // 신규
+	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
+	SscrpPlanChgPlanUpgrade = "SS00300003" // 플랜 업그레이드
+
+	// 회원구독상태코드
+	MmbSscrpStSubscribing     = "SS00400001" //	구독 중
+	MmbSscrpStEndSubscription = "SS00400002" //	구독 종료
 )
 
 type (
