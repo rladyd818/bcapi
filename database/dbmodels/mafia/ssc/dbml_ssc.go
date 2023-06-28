@@ -143,7 +143,6 @@ type SscrpPmtInfo struct {
 	SscrpPlanLvl          int64           `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                           //구독플랜레벨
 	SscrpMmsCnt           int64           `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                          //구독개월수
 	SscrpAmt              int64           `json:"subscrp_amount" gorm:"column:sscrp_amt"`                                    //구독금액
-	SscrpAmtAdtx          int64           `json:"subscrp_amount_additional tax" gorm:"column:sscrp_amt_adtx"`                //구독금액부가세
 	SscrpStrdt            time.Time       `json:"subscrp_startdt" gorm:"column:sscrp_strdt"`                                 //구독시작일
 	SscrpEnddt            time.Time       `json:"subscrp_enddate" gorm:"column:sscrp_enddt"`                                 //구독종료일
 	PmtTypCd              string          `json:"payment_type_code" gorm:"column:pmt_typ_cd"`                                //결제유형코드
@@ -189,7 +188,6 @@ type SttlSscrpPmtInfo struct {
 	SscrpPlanLvl          int64           `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                           //구독플랜레벨
 	SscrpMmsCnt           int64           `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                          //구독개월수
 	SscrpAmt              int64           `json:"subscrp_amount" gorm:"column:sscrp_amt"`                                    //구독금액
-	SscrpAmtAdtx          int64           `json:"subscrp_amount_additional tax" gorm:"column:sscrp_amt_adtx"`                //구독금액부가세
 	SscrpStrdt            time.Time       `json:"subscrp_startdt" gorm:"column:sscrp_strdt"`                                 //구독시작일
 	SscrpEnddt            time.Time       `json:"subscrp_enddate" gorm:"column:sscrp_enddt"`                                 //구독종료일
 	PmtTypCd              string          `json:"payment_type_code" gorm:"column:pmt_typ_cd"`                                //결제유형코드

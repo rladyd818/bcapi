@@ -9050,7 +9050,6 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 							, sscrp.sscrp_mms_cnt
 							, sscrp.sscrp_amt
 							, sscrp.sscrp_pmt_reg_id
-							, sscrp.sscrp_amt_adtx
 							, sscrp.sscrp_strdt
 							, sscrp.sscrp_enddt
 							, sscrp.pmt_typ_cd
@@ -9118,7 +9117,6 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 								, sp.sscrp_mms_cnt
 								, sp.sscrp_amt
 								, spi.sscrp_pmt_reg_id
-								, spi.sscrp_amt_adtx
 								, spi.sscrp_strdt
 								, spi.sscrp_enddt
 								, spi.pmt_typ_cd
@@ -9555,7 +9553,6 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 							, sscrp.sscrp_mms_cnt
 							, sscrp.sscrp_amt
 							, sscrp.sscrp_pmt_reg_id
-							, sscrp.sscrp_amt_adtx
 							, sscrp.sscrp_strdt
 							, sscrp.sscrp_enddt
 							, sscrp.pmt_typ_cd
@@ -9609,7 +9606,6 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 								, sp.sscrp_mms_cnt
 								, sp.sscrp_amt
 								, spi.sscrp_pmt_reg_id
-								, spi.sscrp_amt_adtx
 								, spi.sscrp_strdt
 								, spi.sscrp_enddt
 								, spi.pmt_typ_cd
