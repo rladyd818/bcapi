@@ -137,7 +137,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	// 코인토큰에 무관하게 CreateAccount 함수에서 사용되는 ingredient가 동일함 -> 모든 코인토큰 지갑을 Klaytn 1개의 주소로 관리하기 위함
-	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(localKeystorePathMap[pKlytWltCre.BlkchnDvCd], pMmbInfo.MmbRegId, seqStr, bcnmafiacommon.ChainKlaytn, pMmbInfo.Ci)
+	isOk, errMsg, account, hashed := klaytnsdkservice.CreateAccount(localKeystorePathMap[pKlytWltCre.BlkchnDvCd], pMmbInfo.MmbRegId, seqStr, bcnmafiacommon.ChainKlaytn)
 	if !isOk {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->CreateAccount")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
