@@ -106,21 +106,14 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "Recovering Eth connection...")
 
-		var newClient *ethclient.Client
-		var rpcClient *rpc.Client
-		var err error
-		url := w.MustGet("eth_url").(string)
-		useConfig := utility.GetConfig()
-		if len(useConfig.EthOrign) > 0 {
-			rpcClient, err = rpc.Dial(url)
-			if err == nil {
-				rpcClient.SetHeader("Origin", useConfig.EthOrign)
-				newClient = ethclient.NewClient(rpcClient)
-			}
-		} else {
-			newClient, err = ethclient.Dial(url)
-		}
+		rpcClient, err := rpc.Dial(w.MustGet("eth_url").(string))
 		if err == nil {
+			if len(w.MustGet("eth_origin").(string)) > 0 {
+				rpcClient.SetHeader("Origin", w.MustGet("eth_origin").(string))
+			}
+
+			newClient := ethclient.NewClient(rpcClient)
+
 			chainID, nodeErr := newClient.ChainID(ctx)
 			if nodeErr == nil {
 				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "Connection RECOVERED!")

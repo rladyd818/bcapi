@@ -3,7 +3,7 @@ package mafiabatch
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/lib/batch"
-	polygonsdkservice "bcapi/lib/klaytnsdk/klaytnsdkservice"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"errors"
@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
 	"gorm.io/gorm"
 )
@@ -99,9 +100,14 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 
 		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "Recovering Polygon connection...")
 
-		url := w.MustGet("polygon_url").(string)
-		newClient, err := web3.Dial(url)
+		rpcClient, err := rpc.Dial(w.MustGet("polygon_url").(string))
 		if err == nil {
+			if len(w.MustGet("polygon_origin").(string)) > 0 {
+				rpcClient.SetHeader("Origin", w.MustGet("polygon_origin").(string))
+			}
+
+			newClient := web3.NewClient(rpcClient)
+
 			var num uint64
 			num, err = polygonsdkservice.GetLatestBlockNumber(newClient, nil)
 			if err == nil && num > workCtx.blockNum {

@@ -437,10 +437,11 @@ func MmbWltDptwdlWdrwProcReq(c *gin.Context) {
 		}
 		client := c.MustGet("client").(web3.Client)
 		ethsdk := c.MustGet("ethsdk").(*ethclient.Client)
+		polygon := c.MustGet("polygon").(web3.Client)
 
 		adminInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), adminInfo, client, ethsdk)
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbWltDptwdlWdrwProcReqJob(db, reqInfo.D.(*bmlmafiamngwlt.MmbWltDptwdlWdrwProc), adminInfo, client, ethsdk, polygon)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
