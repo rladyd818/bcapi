@@ -70,7 +70,6 @@ real_service:
     firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
-    polygon_keystore: "./keys/polygonkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
@@ -104,7 +103,7 @@ real_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "https://mainnet.infura.io/v3/0e30d6bbf487491d86db3387733c9ba3"
-    eth_orign: "3.36.143.70"
+    orign: "3.36.143.70"
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
@@ -113,8 +112,7 @@ real_service:
   polygon:
     polygon_use_yn: "Y"
     polygon_server:
-      - "https://polygon-mainnet.infura.io/v3/0e30d6bbf487491d86db3387733c9ba3"
-    polygon_orign: "3.36.143.70"
+      - "https://polygon-rpc.com"
   auth_config:
     svc_url: "https://appapi.mafinft.com"
     prvds:
@@ -225,7 +223,6 @@ dev_service:
     firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
     eth_keystore: "./keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
-    polygon_keystore: "./keys/polygonkeystore/"
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
@@ -259,7 +256,7 @@ dev_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
-    eth_orign: ""
+    orign: ""
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:
@@ -380,7 +377,7 @@ local_service:
   key_file:
     gcloud_service_auth_key: ""
     firebase_service_auth_key: "./keys/mafia-be5be-firebase-adminsdk-7lonk-73d1019f7b.json"
-    eth_keystore: "./keys/ethereumkeystore/"
+    eth_keystore: "D:/developmentsource/golang/application/go/src/bcapi/keys/ethkeystore/"
     klay_keystore: "./keys/klaykeystore/"
     polygon_keystore: "./keys/polygonkeystore/"
   sms_info:
@@ -416,7 +413,7 @@ local_service:
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
       - "http://116.126.85.25:8545"
-    eth_orign: ""
+    orign: ""
   klaytn:
     klaytn_use_yn: "Y"
     klaytn_server:

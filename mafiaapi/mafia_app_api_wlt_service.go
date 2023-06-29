@@ -233,7 +233,6 @@ func WltWdrwReq(c *gin.Context) {
 
 		client := c.MustGet("client").(web3.Client)
 		ethsdk := c.MustGet("ethsdk").(*ethclient.Client)
-		polygon := c.MustGet("polygon").(web3.Client)
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -261,10 +260,6 @@ func WltWdrwReq(c *gin.Context) {
 
 		case bcnmafiacommon.CoinTknEthReap:
 			resultFlag, errCd, errMsg, ret = bizmafiaservice.EthReapWdrw(db, wdrwReqInfo, mmbInfo, ethsdk)
-
-		case bcnmafiacommon.CoinTknMatic:
-			resultFlag, errCd, errMsg, ret = bizmafiaservice.PolygonWdrw(db, wdrwReqInfo, mmbInfo, polygon)
-
 		}
 
 		// resultFlag, errCd, errMsg, ret := bizmafiaservice.KlytWltWdrwReqJob(db, reqInfo.D.(*bmlmafiawlt.KlytWltWdrwReq), mmbInfo, client, ethsdk)

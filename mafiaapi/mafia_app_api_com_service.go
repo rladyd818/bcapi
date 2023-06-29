@@ -721,6 +721,7 @@ func TrsnTrmsCommInqReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		resultFlag, errCd, errMsg, ret := bizmafiaservice.TrsnTrmsCommInqReqInfo(db, reqInfo.D.(*bmlmafiacommon.TrsnTrmsCommInq), mmbInfo, client, ethsdk)
+
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신

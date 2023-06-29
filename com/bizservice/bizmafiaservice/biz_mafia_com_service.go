@@ -2,7 +2,6 @@ package bizmafiaservice
 
 import (
 	dbmlcommon "bcapi/database/dbmodels/common"
-	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
 	"errors"
@@ -635,7 +634,7 @@ func EthTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, from string, to string, va
 	return true, "", "", out
 }
 
-// TrsnTrmsCommInqReq : 가스수수료를 예측한다
+// TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다
 // @Summary : 가스수수료를 예측한다(체인o)
 // @Description :
 // @Param db *gorm.DB, client web3.Client
@@ -716,23 +715,6 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		// 코인 전송시 to
 		to = receiveAddr
 
-		msg := map[string]interface{}{
-			"From":  from,
-			"To":    to,
-			"Value": value,
-			"Data":  data,
-		}
-
-		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-		ret.TrmsComm = out
-
-		return true, "", "", ret
-
 	case bcnmafiacommon.CoinTknKlayMafi:
 		// 토큰전송 klaymafi
 
@@ -787,23 +769,6 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 
 		// 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
 		to = common.HexToAddress(smctrtAddr)
-
-		msg := map[string]interface{}{
-			"From":  from,
-			"To":    to,
-			"Value": value,
-			"Data":  data,
-		}
-
-		out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-		ret.TrmsComm = out
-
-		return true, "", "", ret
 
 	case bcnmafiacommon.CoinTknEthReap:
 		// 토큰전송 ethreap
@@ -866,33 +831,24 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		ret.TrmsComm = gasFee
 
 		return ok, errCd, errMsg, ret
-
-	case bcnmafiacommon.CoinTknMatic:
-		// 코인전송 Matic
-		value = hexutil.EncodeBig(big.NewInt(1))
-
-		// 코인 전송시 to
-		to = receiveAddr
-
-		msg := map[string]interface{}{
-			"From":  from,
-			"To":    to,
-			"Value": value,
-			"Data":  data,
-		}
-
-		out, _, _, err := polygonsdkservice.GetEstimateGas(msg, client)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
-			return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
-		}
-		ret.TrmsComm = out
-
-		return true, "", "", ret
 	}
 
-	return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	msg := map[string]interface{}{
+		"From":  from,
+		"To":    to,
+		"Value": value,
+		"Data":  data,
+	}
+
+	out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err.Error())
+		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, bmlmafiacommon.TrsnTrmsCommInqReply{}
+	}
+	ret.TrmsComm = out
+
+	return true, "", "", ret
 }
 
 // TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다

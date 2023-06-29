@@ -82,7 +82,6 @@ type SysUseConfig struct {
 	KlaytnServer  []string
 	PolygonUseYn  string
 	PolygonServer []string
-	PolygonOrign  string
 
 	AuthConfig AuthConfig
 
@@ -223,7 +222,7 @@ type Hlf struct {
 type Eth struct {
 	EthUseYn  string   `yaml:"eth_use_yn"`
 	EthServer []string `yaml:"eth_server"`
-	EthOrign  string   `yaml:"eth_orign"`
+	EthOrign  string   `yaml:"orign"`
 }
 type Klaytn struct {
 	KlaytnUseYn  string   `yaml:"klaytn_use_yn"`
@@ -232,7 +231,6 @@ type Klaytn struct {
 type Polygon struct {
 	PolygonUseYn  string   `yaml:"polygon_use_yn"`
 	PolygonServer []string `yaml:"polygon_server"`
-	PolygonOrign  string   `yaml:"polygon_orign"`
 }
 
 // 인증 구성

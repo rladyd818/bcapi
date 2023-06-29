@@ -987,11 +987,10 @@ func CartNftTrscReq(c *gin.Context) {
 			return
 		}
 		client := c.MustGet("client").(web3.Client)
-		polygon := c.MustGet("polygon").(web3.Client)
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftTrscReqJob(db, reqInfo.D.(*bmlmafianft.CartNftTrscReq), mmbInfo, client, polygon)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartNftTrscReqJob(db, reqInfo.D.(*bmlmafianft.CartNftTrscReq), mmbInfo, client)
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

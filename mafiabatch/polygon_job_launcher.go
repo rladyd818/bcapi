@@ -6,9 +6,16 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
+	"github.com/gochain/gochain/v3/common"
+	"github.com/gochain/gochain/v3/common/hexutil"
+	"github.com/gochain/web3"
+	"math/big"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gochain/gochain/v3/rpc"
 )
 
 const polygonJobLauncherPeriod = 3 * time.Second
@@ -304,4 +311,44 @@ func polygonJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inte
 	}
 
 	return err
+}
+
+func polygonEstimateGas(client *rpc.Client, url string, ctx context.Context, fromAddr, toAddr string, value *big.Int, data []byte) (gasPrice *big.Int, gasUsed uint64, err error) {
+	if client == nil {
+		if url == "" {
+			return nil, 0, errors.New("wrong args in polygonEstimateGas")
+		}
+
+		if client, err = rpc.Dial(url); err != nil {
+			return nil, 0, err
+		}
+	}
+
+	gasPrice, err = web3.NewClient(client).GetGasPrice(ctx)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonEstimateGas->GetGasPrice", err)
+		return nil, 0, err
+	}
+
+	msg := map[string]interface{}{
+		"From":  common.HexToAddress(fromAddr),
+		"To":    common.HexToAddress(toAddr),
+		"Value": hexutil.EncodeBig(value),
+		"Data":  hexutil.Encode(data),
+	}
+
+	var ret string
+	err = client.CallContext(ctx, &ret, "eth_estimateGas", msg)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonEstimateGas->CallContext", err)
+		return nil, 0, err
+	}
+
+	gasUsed, err = strconv.ParseUint(ret, 0, 64)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonEstimateGas->ParseUint", err)
+		return nil, 0, err
+	}
+
+	return gasPrice, gasUsed, nil
 }

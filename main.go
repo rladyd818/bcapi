@@ -21,7 +21,6 @@ import (
 	"github.com/gin-contrib/requestid"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis"
-	web3rpc "github.com/gochain/gochain/v3/rpc"
 	"github.com/gochain/web3"
 	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
 	"github.com/sirupsen/logrus"
@@ -293,18 +292,15 @@ func main() {
 		}
 
 		// polygon sdk list 생성
+		var polygonclient web3.Client
 		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
-			var client web3.Client
-			rpc, rErr := web3rpc.Dial(useConfig.PolygonServer[0])
-			if rErr == nil {
-				if len(useConfig.PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", useConfig.PolygonOrign)
-				}
-
-				client = web3.NewClient(rpc)
-			}
-
-			ginEngine.Use(polygonClient(client))
+			// switch useConfig.SystemMode {
+			// case bcncommon.SystemModeReal:
+			// 	polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 메인넷
+			// default:
+			polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 테스트넷
+			// }
+			ginEngine.Use(polygonClient(polygonclient))
 		}
 
 		ginEngine.Use(corsHeader())
@@ -405,18 +401,15 @@ func main() {
 		ginEngine.Use(klaytnClient(klaytnclient))
 
 		// polygon sdk list 생성
+		var polygonclient web3.Client
 		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
-			var client web3.Client
-			rpc, rErr := web3rpc.Dial(useConfig.PolygonServer[0])
-			if rErr == nil {
-				if len(useConfig.PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", useConfig.PolygonOrign)
-				}
-
-				client = web3.NewClient(rpc)
-			}
-
-			ginEngine.Use(polygonClient(client))
+			// switch useConfig.SystemMode {
+			// case bcncommon.SystemModeReal:
+			// 	polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 메인넷
+			// default:
+			polygonclient, err = web3.Dial(useConfig.PolygonServer[0]) // config->real->PolygonServer[0] = 테스트넷
+			// }
+			ginEngine.Use(polygonClient(polygonclient))
 		}
 
 		ginEngine.Use(corsHeader())
@@ -504,7 +497,6 @@ func main() {
 
 			b.Use("eth", ethsdk)
 			b.Use("eth_url", ethUrl)
-			b.Use("eth_origin", useConfig.EthOrign)
 
 			chainID, nodeErr := ethsdk.ChainID(context.TODO())
 			if nodeErr == nil {
@@ -536,19 +528,10 @@ func main() {
 
 		// polygon
 		if strings.Compare(useConfig.PolygonUseYn, "Y") == 0 {
-			var client web3.Client
-			rpc, rErr := web3rpc.Dial(useConfig.PolygonServer[0])
-			if rErr == nil {
-				if len(useConfig.PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", useConfig.PolygonOrign)
-				}
+			client, _ := web3.Dial(useConfig.PolygonServer[0])
 
-				client = web3.NewClient(rpc)
-			}
-
-			b.Use("polygon", client)
 			b.Use("polygon_url", useConfig.PolygonServer[0])
-			b.Use("polygon_origin", useConfig.PolygonOrign)
+			b.Use("polygon", client)
 		}
 
 		printSystemInfo()
