@@ -69,7 +69,7 @@ func (SscrpPlanImg) TableName() string {
 type SscrpPlanChgPtcl struct {
 	Chgdt          time.Time    `json:"chgdate" gorm:"primary_key; column:chgdt"`                         //변경일
 	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
-	CartRegId      int64        `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
+	CartRegId      string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
 	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                  //구독플랜번호
 	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                    //구독플랜명
 	SscrpPlanDestn string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`               //구독플랜설명
@@ -92,7 +92,7 @@ func (SscrpPlanChgPtcl) TableName() string {
 // PostSscrpPlan : 게시물구독플랜
 type PostSscrpPlan struct {
 	CartPostRegId  string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"`    //카르텔게시물등록ID
-	SscrpPlanRegId int64     `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
+	SscrpPlanRegId string    `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
 	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                                   //등록일
 	Regr           string    `json:"regusr" gorm:"column:regr"`                                        //등록자
 }

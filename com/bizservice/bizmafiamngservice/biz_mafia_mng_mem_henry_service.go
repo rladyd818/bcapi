@@ -1445,6 +1445,8 @@ func MmbMgntBltnatclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 								, cp.file_apnd_yn 					FileApndYn
 								, cp.vot_yn VotYn
 								, cp.coment_wrtg_yn 				ComentWrtgYn
+								, cp.sscrp_post_inq_yn 				SscrpPostInqYn
+								, cp.sscrp_coment_inq_yn 			SscrpComentInqYn
 								, cp.file_tot_cnt 					FileTotCnt
 								, cp.coment_tot_cnt 				ComentTotCnt
 								, date_format(cp.regdt, '%Y-%m-%d') Regdt

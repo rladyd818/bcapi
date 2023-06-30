@@ -69,6 +69,11 @@ type SscrpPostInfoInqReply struct {
 type PostSscrpPlanList4SscrpPostInfoInqReply struct {
 	SscrpPlanNo string `json:"subscrp_plan_number"` //구독플랜번호
 }
+type SscrpPostInfo4SscrpPostInfoInq struct {
+	bmlmafiacart.PostInfoForPostInfoInqV110
+	SscrpPostInqYn   string `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`      //구독게시물조회여부
+	SscrpComentInqYn string `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"` //구독댓글조회여부
+}
 
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
 type SscrpPostRegReq struct {
@@ -103,7 +108,7 @@ type SscrpPostChgReq struct {
 	BltnNo            string                                    `json:"bulletin_number" binding:"required"`        //게시번호
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          //게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       //파일첨부여부
-	PostFileList      []PostFileList4SscrpPostRegReq            `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` //게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         //본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     //댓글공개여부

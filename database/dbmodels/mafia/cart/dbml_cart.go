@@ -371,6 +371,8 @@ type CartPost struct {
 	FileTotCnt        int64           `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     // 파일총수
 	ComentTotCnt      int64           `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                // 댓글총수
 	ComentWrtgYn      string          `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               // 댓글작성여부
+	SscrpPostInqYn    string          `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`       //구독게시물조회여부
+	SscrpComentInqYn  string          `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"`  //구독댓글조회여부
 	Regdt             time.Time       `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr              string          `json:"regusr" gorm:"column:regr"`                                     // 등록자
 	Moddt             sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   // 수정일
@@ -393,6 +395,8 @@ func (cp *CartPost) InitCartPost() {
 	cp.FileTotCnt = int64(0)     // 파일총수
 	cp.ComentTotCnt = int64(0)   // 댓글총수
 	cp.ComentWrtgYn = ""         // 댓글작성여부
+	cp.SscrpPostInqYn = ""       // 구독게시물조회여부
+	cp.SscrpComentInqYn = ""     // 구독댓글조회여부
 	cp.Regdt = time.Time{}       // 등록일
 	cp.Regr = ""                 // 등록자
 	cp.Moddt = sql.NullTime{}    // 수정일

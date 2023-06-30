@@ -9920,17 +9920,20 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 
 	// 5. 최종파일목록을 디비에 저장
 	// 5-1. 디비에서 파일목록 삭제
-	crdValid = tx.Delete(&postFiles)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg, err)
-		return
+	if len(postFiles) > 0 {
+		crdValid = tx.Delete(&postFiles)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg, err)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg, nil)
+			return
+		}
+		crdValid = nil
 	}
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg, nil)
-		return
-	}
-	crdValid = nil
+
 	// 5-2. 디비 파일목록 저장
 	crdValid = tx.Create(&destPostFiles)
 	err = crdValid.Error
