@@ -205,12 +205,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
 
 		// 이메일 발송
-		//rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
-		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
-		//rgAppApiMem.POST("/createemailtemplate", CreateEmailTemplateReq) // 이메일 템플릿 생성 요청
-		//rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
-		//rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
-		//rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
+		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
+		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
+		// rgAppApiMem.POST("/createemailtemplate", CreateEmailTemplateReq) // 이메일 템플릿 생성 요청
+		// rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
+		// rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
+		// rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
 	}
 
 	// 지갑
@@ -414,6 +414,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)     // CART-28-008 카르텔 채팅 방 초대 요청
 		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)             // CART-28-009 카르텔 채팅 방 종료 요청
 		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
+		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
+		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
 
 	}
 
