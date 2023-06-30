@@ -1031,6 +1031,139 @@ func CartChatRoomExit(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	return true, "", ""
 }
 
+// StrmStr
+// @Summary : 스트리밍시작
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmStrReq
+// @Return bool, string, string
+func StrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmStrReq) (bool, string, string) {
+
+	var cartChat dbmlmafiacart.CartChat
+
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg()
+	}
+
+	dbCartChat := db.Table("cart_chat cc")
+	dbCartChat = dbCartChat.Joins("JOIN cart_chat_usr ccu ON ccu.cart_chat_room_reg_id = cc.cart_chat_room_reg_id")
+	dbCartChat = dbCartChat.Where("cc.cart_chat_room_no = ? AND cc.cart_chat_room_st_cd = ? AND ccu.mmb_reg_id = ?", pRequest.CartChatRoomNo, bcnmafiacart.CartChatUsing, pMmbInfo.MmbRegId)
+	if err := dbCartChat.Scan(&cartChat).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr->Scan(&cartChat)", err)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if dbCartChat.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr", "dbCartChat.RowsAffected != 1")
+		return false, bcnmafiacommon.E001203015, bcnmafiacommon.E001203015Msg
+	}
+
+	// 채팅 진행자가 아닌 경우 오류 반환
+	if strings.Compare(cartChat.ChatRoomPrgrMmbRegId, pMmbInfo.MmbRegId) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr", "cartChat.ChatRoomPrgrMmbRegId: ", cartChat.ChatRoomPrgrMmbRegId, ", pMmbInfo.MmbRegId: ", pMmbInfo.MmbRegId)
+		return false, bcnmafiacommon.E001203019, bcnmafiacommon.E001203019Msg
+	}
+
+	// 스트리밍 기능을 사용하지 않는 채팅방인 경우 오류 반환
+	if strings.Compare(cartChat.StrmYn, "Y") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr", "CartChatNo: ", cartChat.CartChatRoomNo, ", StrmYn: ", cartChat.StrmYn)
+		return false, bcnmafiacommon.E001203008, bcnmafiacommon.E001203008Msg
+	}
+
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	redisChatMmbListKey := bcnmafiacart.PrefixChatMmbList + pRequest.CartNo + pRequest.CartChatRoomNo
+	ok, err := rClient.HExists(redisChatMmbListKey, pMmbInfo.MmbNo)
+	if !ok {
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr->HExists", err)
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr->HExists", "key: ", redisChatMmbListKey, ", field: ", pMmbInfo.MmbNo)
+		return false, bcnmafiacommon.E001203018, bcnmafiacommon.E001203018Msg
+	}
+
+	// 스트리밍 시작 메시지 발행
+	strmStrMsg := bmlmafiacart.ChatMsg{
+		Command: "s",
+		MsgType: bcnmafiacart.MsgDvStrmStr,
+	}
+
+	if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, strmStrMsg); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmStr->ProduceOnce", err)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	return true, "", ""
+}
+
+// StrmEnd
+// @Summary : 스트리밍종료
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmEndReq
+// @Return bool, string, string
+func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmEndReq) (bool, string, string) {
+	var cartChat dbmlmafiacart.CartChat
+
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg()
+	}
+
+	dbCartChat := db.Table("cart_chat cc")
+	dbCartChat = dbCartChat.Joins("JOIN cart_chat_usr ccu ON ccu.cart_chat_room_reg_id = cc.cart_chat_room_reg_id")
+	dbCartChat = dbCartChat.Where("cc.cart_chat_room_no = ? AND cc.cart_chat_room_st_cd = ? AND ccu.mmb_reg_id = ?", pRequest.CartChatRoomNo, bcnmafiacart.CartChatUsing, pMmbInfo.MmbRegId)
+	if err := dbCartChat.Scan(&cartChat).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->Scan(&cartChat)", err)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if dbCartChat.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd", "dbCartChat.RowsAffected != 1")
+		return false, bcnmafiacommon.E001203015, bcnmafiacommon.E001203015Msg
+	}
+
+	// 채팅 진행자가 아닌 경우 오류 반환
+	if strings.Compare(cartChat.ChatRoomPrgrMmbRegId, pMmbInfo.MmbRegId) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd", "cartChat.ChatRoomPrgrMmbRegId: ", cartChat.ChatRoomPrgrMmbRegId, ", pMmbInfo.MmbRegId: ", pMmbInfo.MmbRegId)
+		return false, bcnmafiacommon.E001203019, bcnmafiacommon.E001203019Msg
+	}
+
+	// 스트리밍 기능을 사용하지 않는 채팅방인 경우 오류 반환
+	if strings.Compare(cartChat.StrmYn, "Y") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd", "CartChatNo: ", cartChat.CartChatRoomNo, ", StrmYn: ", cartChat.StrmYn)
+		return false, bcnmafiacommon.E001203008, bcnmafiacommon.E001203008Msg
+	}
+
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	redisChatMmbListKey := bcnmafiacart.PrefixChatMmbList + pRequest.CartNo + pRequest.CartChatRoomNo
+	ok, err := rClient.HExists(redisChatMmbListKey, pMmbInfo.MmbNo)
+	if !ok {
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->HExists", err)
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->HExists", "key: ", redisChatMmbListKey, ", field: ", pMmbInfo.MmbNo)
+		return false, bcnmafiacommon.E001203018, bcnmafiacommon.E001203018Msg
+	}
+
+	// 스트리밍 종료 메시지 발행
+	strmEndMsg := bmlmafiacart.ChatMsg{
+		Command: "s",
+		MsgType: bcnmafiacart.MsgDvStrmEnd,
+	}
+
+	if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, strmEndMsg); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->ProduceOnce", err)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	return true, "", ""
+}
+
 // strmEnvrCre
 // @Summary : 스트리밍환경생성
 // @Description : 스트리밍을 지원하는 채팅방으로 변경
