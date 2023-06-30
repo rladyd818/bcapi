@@ -347,20 +347,22 @@ type MmbMgntBltnatclDtlsInfoInqReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type MmbMgntBltnatclDtlsInfoInqReply struct {
-	BrdNo        string `json:"board_number"`       //게시판번호
-	BltnNo       string `json:"bulletin_number"`    //게시번호
-	RegrNm       string `json:"regusr_name"`        //등록자명
-	ModifrNm     string `json:"modusr_name"`        //수정자명
-	Title        string `json:"title"`              //제목
-	Ctt          string `json:"contents"`           //내용
-	PostStCd     string `json:"post_state_code"`    //게시물상태코드
-	FileApndYn   string `json:"file_appendix_fg"`   //파일첨부여부
-	VotYn        string `json:"vote_fg"`            //투표여부
-	ComentWrtgYn string `json:"comment_writing_fg"` //댓글작성여부
-	FileTotCnt   string `json:"file_tot_count"`     //파일총수
-	ComentTotCnt string `json:"comment_tot_count"`  //댓글총수
-	Regdt        string `json:"registdate"`         //등록일
-	Moddt        string `json:"moddate"`            //수정일
+	BrdNo            string `json:"board_number"`                                                 //게시판번호
+	BltnNo           string `json:"bulletin_number"`                                              //게시번호
+	RegrNm           string `json:"regusr_name"`                                                  //등록자명
+	ModifrNm         string `json:"modusr_name"`                                                  //수정자명
+	Title            string `json:"title"`                                                        //제목
+	Ctt              string `json:"contents"`                                                     //내용
+	PostStCd         string `json:"post_state_code"`                                              //게시물상태코드
+	FileApndYn       string `json:"file_appendix_fg"`                                             //파일첨부여부
+	VotYn            string `json:"vote_fg"`                                                      //투표여부
+	ComentWrtgYn     string `json:"comment_writing_fg"`                                           //댓글작성여부
+	SscrpPostInqYn   string `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`      //구독게시물조회여부
+	SscrpComentInqYn string `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"` //구독댓글조회여부
+	FileTotCnt       string `json:"file_tot_count"`                                               //파일총수
+	ComentTotCnt     string `json:"comment_tot_count"`                                            //댓글총수
+	Regdt            string `json:"registdate"`                                                   //등록일
+	Moddt            string `json:"moddate"`                                                      //수정일
 }
 
 // MmbMgntBltnatclInfoSaveReq : W-MNG-MEM-04-003 회원 관리 게시글 정보 저장
