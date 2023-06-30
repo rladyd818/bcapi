@@ -2503,7 +2503,7 @@ func SendToken(pMmbInfo bmlmafiamem.MmbInfo, execTxInfo klaytnsdkbmlcommon.ExecT
 // @Return bool, string, string
 func checkRcvWlt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, rcvWltAddr string, coinTknCd string) (bool, string, string) {
 	var targetWlt dbmlmafiawlt.MmbWlt
-	dbWltCheck := db.Select("mmb_reg_id, coin_tkn_cd, blkchn_dv_cd").Table("mmb_wlt").Where("wlt_addr = ? AND coin_tkn_cd != ? AND blkchn_dv_cd != (SELECT prts_com_cd FROM com_cd_info WHERE com_cd = ?)", rcvWltAddr, coinTknCd, coinTknCd).Find(&targetWlt)
+	dbWltCheck := db.Select("mmb_reg_id, coin_tkn_cd, blkchn_dv_cd").Table("mmb_wlt").Where("wlt_addr = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = (SELECT prts_com_cd FROM com_cd_info WHERE com_cd = ?)", rcvWltAddr, coinTknCd, coinTknCd).Find(&targetWlt)
 	if err := dbWltCheck.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkRcvWlt-->Find", "coin_token_code", coinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
@@ -2511,7 +2511,7 @@ func checkRcvWlt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, rcvWltAddr string, c
 	}
 
 	// 전체 회원중에 다른 메인넷의 지갑주소가 들어온 경우
-	if dbWltCheck.RowsAffected != 0 {
+	if dbWltCheck.RowsAffected == 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkRcvWlt-->Find result", dbWltCheck.RowsAffected)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkRcvWlt-->target wlt info", "mmb_reg_id", targetWlt.MmbRegId, "coin_tkn_cd", targetWlt.CoinTknCd, "blkchn_dv_cd", targetWlt.BlkchnDvCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900008)
