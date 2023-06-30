@@ -133,6 +133,10 @@ const (
 	MsgDvChatUsrAuthChg = "CT00100006" // 채팅 사용자 권한 변경 메시지
 	MsgDvStrmAuthChg    = "CT00100007" // 스트리밍 권한 변경 메시지
 	MsgDvRoomEnd        = "CT00100008" // 채팅방 종료 메시지
+	MsgDvEnter          = "CT00100009" // 채팅방 입장 메시지
+	MsgDvExit           = "CT00100010" // 채팅방 퇴장 메시지
+	MsgDvStrmStr        = "CT00100011" // 스트리밍 시작 메시지
+	MsgDvStrmEnd        = "CT00100012" // 스트리밍 종료 메시지
 
 	// 채팅 메시지 액션 코드
 	MsgActCd001 = "CT00200001" // 스테이지에 스트림 게시
