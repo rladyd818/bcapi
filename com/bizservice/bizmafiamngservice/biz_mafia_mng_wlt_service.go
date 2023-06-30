@@ -2296,19 +2296,20 @@ func WltValidCheck(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 // Polygon지갑 전체회원 일괄 생성 임시 코드
 func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 	type tempWltInfo struct {
-		MmbRegId    string
-		WltRegSeq   int64
-		BlkchnDvCd  string
-		Ci          string
-		WltAddr     string
-		WltPsw      string
-		BizWltRegId string
-		CoinTknCd   string
+		MmbRegId      string
+		WltRegSeq     int64
+		BlkchnDvCd    string
+		Ci            string
+		WltAddr       string
+		WltPsw        string
+		BizWltRegId   string
+		CoinTknCd     string
+		WltPswVrfcVer int64
 		// Cnt         int64
 	}
 
 	var mmbWltsInfo []tempWltInfo
-	dbMmbWltInfo := db.Select("mw.mmb_reg_id, wlt_reg_seq, blkchn_dv_cd, mi.ci, wlt_addr, wlt_psw, biz_wlt_reg_id, coin_tkn_cd")
+	dbMmbWltInfo := db.Select("mw.mmb_reg_id, wlt_reg_seq, blkchn_dv_cd, mi.ci, wlt_addr, wlt_psw, biz_wlt_reg_id, coin_tkn_cd, wlt_psw_vrfc_ver")
 	dbMmbWltInfo = dbMmbWltInfo.Table("mmb_wlt mw")
 	dbMmbWltInfo = dbMmbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
 	dbMmbWltInfo = dbMmbWltInfo.Where("coin_tkn_cd = ?", bcnmafiacommon.CoinTknKlay)
@@ -2343,7 +2344,8 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 	}()
 
 	var comCdInfo dbmlcommon.ComCdInfo
-	dbComCdInfo := tx.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = 'BC00100003' AND use_yn = 'y' AND com_cd = 'BC00200006'").Take(&comCdInfo)
+	// dbComCdInfo := tx.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = 'BC00100003' AND use_yn = 'y' AND com_cd = 'BC00200006'").Take(&comCdInfo)
+	dbComCdInfo := tx.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("prts_com_cd = 'BC00100003' AND com_cd = 'BC00200006'").Take(&comCdInfo)
 	if err := dbComCdInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->dbComCdInfo.Take")
@@ -2353,6 +2355,8 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 
 	var mmbWltData []dbmlmafiawlt.MmbWlt
 	for wltIdx, wltInfo := range mmbWltsInfo {
+		fmt.Println(wltIdx)
+
 		rClient := utility.RedisInit()
 		defer rClient.Close()
 
@@ -2396,50 +2400,86 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 		}
 
-		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
-
-		targetBuffer := bytes.NewBuffer(make([]byte, 0))
-		_, err := targetBuffer.WriteString(ingredients)
-		if err != nil {
-			tx.Rollback()
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-		}
-
-		fmt.Println(wltIdx)
-
-		hashedByte := sha512.Sum512(targetBuffer.Bytes())
-		hashed := hex.EncodeToString(hashedByte[:])
-
-		// 암호화된 비밀번호
-		password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
-
-		// 같은 비밀번호인지 확인
+		// 기존 지갑의 패스워드
 		passwordCoin, errMsg := klaytnsdkutility.GetPassword(wltInfo.WltPsw, bcnmafiacommon.MWk)
 		if strings.Compare(errMsg, "") != 0 {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 		}
 
-		passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
-		if strings.Compare(errMsg, "") != 0 {
-			tx.Rollback()
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-		}
+		var wltPsw string
+		switch wltInfo.WltPswVrfcVer {
+		case 1:
+			ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
 
-		// 같은 비밀번호인지 확인
-		if strings.Compare(passwordCoin, passwordTkn) != 0 {
-			tx.Rollback()
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-		} else {
-			fmt.Println("통과")
+			targetBuffer := bytes.NewBuffer(make([]byte, 0))
+			_, err := targetBuffer.WriteString(ingredients)
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+			}
+
+			hashedByte := sha512.Sum512(targetBuffer.Bytes())
+			hashed := hex.EncodeToString(hashedByte[:])
+
+			// 암호화된 비밀번호
+			password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+			passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+			if strings.Compare(errMsg, "") != 0 {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+			}
+
+			// 같은 비밀번호인지 확인
+			if strings.Compare(passwordCoin, passwordTkn) != 0 {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+			} else {
+				fmt.Println("통과")
+				fmt.Println(wltInfo.MmbRegId)
+				wltPsw = password
+			}
+
+		case 2:
+			ingredients := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
+
+			targetBuffer := bytes.NewBuffer(make([]byte, 0))
+			targetBuffer.WriteString(ingredients)
+
+			hashedByte := sha512.Sum512(targetBuffer.Bytes())
+			hashed := hex.EncodeToString(hashedByte[:])
+
+			// 암호화된 비밀번호
+			password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+			passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+			if strings.Compare(errMsg, "") != 0 {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+			}
+
+			// 같은 비밀번호인지 확인
+			if strings.Compare(passwordCoin, passwordTkn) != 0 {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+			} else {
+				fmt.Println("통과")
+				fmt.Println(wltInfo.MmbRegId)
+				wltPsw = password
+			}
 		}
 
 		// 기존 클레이튼 지갑 주소 위치
@@ -2464,7 +2504,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 			WltNm:       comCdInfo.ComCdNm,
 			WltStCd:     bcnmafiacommon.WltStatusUse,
 			WltAddr:     wltInfo.WltAddr,
-			WltPsw:      password,
+			WltPsw:      wltPsw,
 			HoldCoinQnt: decimal.Zero,
 			BizWltRegId: bizWltRegID,
 			Regdt:       srvrTime,
