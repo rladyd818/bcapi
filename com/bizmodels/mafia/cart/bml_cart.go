@@ -600,22 +600,24 @@ type RedisChatPtcnTkn struct {
 
 // ChatMsg : 채팅방에 사용되는 메시지
 type ChatMsg struct {
-	Command      string   `json:"cmm"`
-	MsgType      string   `json:"mt"`
-	ActionCd     []string `json:"ac"`
-	ErrCd        string   `json:"ec"`
-	ErrMsg       string   `json:"emsg"`
-	TrmsMmbNo    string   `json:"sno"`
-	TrmsMmbNick  string   `json:"snick"`
-	RecvMmbNo    string   `json:"rno"`
-	RecvMmbNick  string   `json:"rnick"`
-	Ctt          string   `json:"ctt"`
-	Urls         []string `json:"urls"`
-	StrmKy       string   `json:"sk"`
-	StrmUrl      string   `json:"surl"`
-	StrmRecvUrl  string   `json:"srurl"`
-	StrmRecvTkn  string   `json:"srt"`
-	StagePtcnTkn string   `json:"spt"`
+	Command        string   `json:"cmm"`
+	MsgType        string   `json:"mt"`
+	ActionCd       []string `json:"ac"`
+	ErrCd          string   `json:"ec"`
+	ErrMsg         string   `json:"emsg"`
+	CartChatRoomNm string   `json:"ccrn"`
+	CartChatImgUrl string   `json:"cciurl"`
+	TrmsMmbNo      string   `json:"sno"`
+	TrmsMmbNick    string   `json:"snick"`
+	RecvMmbNo      string   `json:"rno"`
+	RecvMmbNick    string   `json:"rnick"`
+	Ctt            string   `json:"ctt"`
+	Urls           []string `json:"urls"`
+	StrmKy         string   `json:"sk"`
+	StrmUrl        string   `json:"surl"`
+	StrmRecvUrl    string   `json:"srurl"`
+	StrmRecvTkn    string   `json:"srt"`
+	StagePtcnTkn   string   `json:"spt"`
 }
 
 // SscrpPlanSscrpMmbListReq : 구독플랜구독멤버목록요청
