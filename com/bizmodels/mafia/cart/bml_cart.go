@@ -2,6 +2,7 @@ package cart
 
 import (
 	"bcapi/lib/utility/page"
+	"github.com/shopspring/decimal"
 	"time"
 )
 
@@ -632,7 +633,6 @@ type SscrpPlanSscrpMmbListReq struct {
 type SscrpMmbList struct {
 	SscrpMmbNo      string `json:"subscrp_member_number"` // 구독회원번호
 	Nick            string `json:"nickname"`              // 닉네임
-	SscrpPlanNo     string `json:"subscrp_plan_number"`   // 구독플랜번호
 	SscrpPlanNm     string `json:"subscrp_plan_name"`     // 구독플랜명
 	SscrpEnddt      string `json:"subscrp_enddate"`       // 구독종료일
 	ProfImgFilePath string `json:"profle_img_file_path"`  // 프로필이미지파일경로
@@ -646,17 +646,15 @@ type SscrpPlanSscrpMmbListReply struct {
 
 // SscrpPlanSscrpEndMmbListReq : 구독플랜구독종료멤버목록요청
 type SscrpPlanSscrpEndMmbListReq struct {
-	MmbNo       string `json:"member_number" binding:"required"`        // 회원번호
-	CartNo      string `json:"cartl_number" binding:"required"`         // 카르텔번호
-	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` // 구독플랜번호
-	Nick        string `json:"nickname" binding:"omitempty"`            // 닉네임
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Nick   string `json:"nickname" binding:"omitempty"`     // 닉네임
 }
 
 // 구독플랜구독종료멤버목록회신 : 구독종료멤버목록
 type SscrpEndMmbList struct {
 	SscrpMmbNo      string `json:"subscrp_member_number"` // 구독회원번호
 	Nick            string `json:"nickname"`              // 닉네임
-	SscrpPlanNo     string `json:"subscrp_plan_number"`   // 구독플랜번호
 	SscrpPlanNm     string `json:"subscrp_plan_name"`     // 구독플랜명
 	SscrpEnddt      string `json:"subscrp_enddate"`       // 구독종료일
 	ProfImgFilePath string `json:"profle_img_file_path"`  // 프로필이미지파일경로
@@ -673,17 +671,18 @@ type SscrpPlanPmtPtclListReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`         // 회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`          // 카르텔번호
 	SscrpMmbNo string `json:"subscrp_member_number" binding:"required"` // 구독회원번호
-	SscrpYr    string `json:"subscrp_year" binding:"required"`          // 구독년도
+	SscrpYr    string `json:"subscrp_year" binding:"omitempty"`         // 구독년도
 }
 
 // 구독플랜결제내역목록회신 : 결제내역목록
 type PmtPtclList struct {
-	PmtNo      string `json:"payment_number"`        // 결제번호
-	PmtTypCd   string `json:"payment_type_code"`     // 결제유형코드
-	PmtTypNm   string `json:"payment_type_name"`     // 결제유형명
-	PmtCoinQnt int64  `json:"payment_coin_quantity"` // 결제코인수량
-	PmtAmt     int64  `json:"payment_amount"`        // 결제금액
-	PmtDay     string `json:"payment_day"`           // 결제일
+	Nick        string          `json:"nickname"`              //닉네임
+	PmtNo       string          `json:"payment_number"`        //결제번호
+	SscrpPlanNm string          `json:"subscrp_plan_name"`     //구독플랜명
+	PmtMetdNm   string          `json:"payment_mthd_name"`     //결제수단명
+	PmtCoinQnt  decimal.Decimal `json:"payment_coin_quantity"` //결제코인수량
+	PmtAmt      int64           `json:"payment_amount"`        //결제금액
+	Pmtdt       string          `json:"pmtdate"`               //결제일
 }
 
 // SscrpPlanPmtPtclListReply : 구독플랜결제내역목록회신
@@ -693,24 +692,25 @@ type SscrpPlanPmtPtclListReply struct {
 
 // SscrpPlanPmtDtlsPtclReq : 구독플랜결제상세내역요청
 type SscrpPlanPmtDtlsPtclReq struct {
-	MmbNo       string `json:"member_number" binding:"required"`         // 회원번호
-	CartNo      string `json:"cartl_number" binding:"required"`          // 카르텔번호
-	SscrpMmbNo  string `json:"subscrp_member_number" binding:"required"` // 구독회원번호
-	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"`   // 구독플랜번호
-	PmtNo       string `json:"payment_number" binding:"required"`        // 결제번호
+	MmbNo      string `json:"member_number" binding:"required"`         // 회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`          // 카르텔번호
+	SscrpMmbNo string `json:"subscrp_member_number" binding:"required"` // 구독회원번호
+	PmtNo      string `json:"payment_number" binding:"required"`        // 결제번호
 }
 
 // SscrpPlanPmtDtlsPtclReply : 구독플랜결제상세내역회신
 type SscrpPlanPmtDtlsPtclReply struct {
-	SscrpPlanNm string `json:"subscrp_plan_name"`        // 구독플랜명
-	PmtNoNm     string `json:"payment_number_name"`      // 결제번호명
-	PmtMetdNm   string `json:"payment_mthd_name"`        // 결제수단명
-	PmtApvNo    int64  `json:"payment_approval_number"`  // 결제승인번호
-	ItlmMmsCnt  string `json:"installment_months_count"` // 할부개월수
-	CoinTknCd   int64  `json:"coin_token_code"`          // 코인토큰코드
-	PmtCoinQnt  int64  `json:"payment_coin_quantity"`    // 결제코인수량
-	PmtAmt      string `json:"payment_amount"`           // 결제금액
-	Pmtdt       string `json:"pmtdate"`                  // 결제일
+	Nick         string `json:"nickname"`                 //닉네임
+	SscrpPlanNm  string `json:"subscrp_plan_name"`        //구독플랜명
+	PmtNo        string `json:"payment_number"`           //결제번호
+	PmtMetdNm    string `json:"payment_mthd_name"`        //결제수단명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`  //결제수단등록번호
+	PmtApvNo     string `json:"payment_approval_number"`  //결제승인번호
+	ItlmMmsCnt   int64  `json:"installment_months_count"` //할부개월수
+	CoinTknCd    string `json:"coin_token_code"`          //코인토큰코드
+	PmtCoinQnt   string `json:"payment_coin_quantity"`    //결제코인수량
+	PmtAmt       string `json:"payment_amount"`           //결제금액
+	Pmtdt        string `json:"pmtdate"`                  //결제일
 }
 
 // CartSscrpPtclReqInfo : 카르텔구독내역요청정보
@@ -744,15 +744,15 @@ type CartSscrpPtclReply struct {
 	CartMmbSscrpPlanList []CartMmbSscrpPlanList `json:"cartl_member_subscrp_plan_list"` // 카르텔회원구독플랜목록
 }
 
-// SscrpPtclReqInfo : 구독내역요청정보
-type SscrpPtclReqInfo struct {
+// CartSscrpPlanSscrpPtclReqInfo : 카르텔구독플랜구독내역요청정보
+type CartSscrpPlanSscrpPtclReqInfo struct {
 	MmbNo       string `json:"member_number" binding:"required"`       // 회원번호
 	CartNo      string `json:"cartl_number" binding:"required"`        // 카르텔번호
 	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` // 구독플랜번호
 	SrchYr      string `json:"search_year" binding:"required"`         // 검색연도
 }
 
-// 구독내역회신 : 구독플랜구독내역목록
+// 카르텔구독플랜구독내역회신 : 구독플랜구독내역목록
 type SscrpPlanSscrpPtclList struct {
 	SscrpPlanNm string `json:"subscrp_plan_name"`     // 구독플랜명
 	PmtMetdNm   string `json:"payment_mthd_name"`     // 결제수단명
@@ -761,7 +761,7 @@ type SscrpPlanSscrpPtclList struct {
 	Pmtdt       string `json:"pmtdate"`               // 결제일
 }
 
-// SscrpPtclReply : 구독내역회신
-type SscrpPtclReply struct {
+// CartSscrpPlanSscrpPtclReply : 카르텔구독플랜구독내역회신
+type CartSscrpPlanSscrpPtclReply struct {
 	SscrpPlanSscrpPtclList []SscrpPlanSscrpPtclList `json:"subscrp_plan_subscrp_particulars_list"` // 구독플랜구독내역목록
 }

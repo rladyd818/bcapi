@@ -1761,6 +1761,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					CartNotiMttrRegYn: "Y",              //공지사항등록여부
 					CartBrdCreYn:      "Y",              //게시판생성여부
 					CartMmbGrdMgntYn:  "Y",              //멤버등급관리여부
+					CartSscrpBrdCreYn: "Y",              //구독게시판생성여부
 					Regdt:             srvrTime,         //등록일
 					Regr:              cartOpenMmbRegId, //등록자
 				}
