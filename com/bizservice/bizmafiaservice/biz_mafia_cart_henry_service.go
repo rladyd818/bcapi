@@ -9935,19 +9935,22 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 	}
 
 	// 5-2. 디비 파일목록 저장
-	crdValid = tx.Create(&destPostFiles)
-	err = crdValid.Error
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "changePostFiles --> Create(&destPostFile)", destPostFile)
-		enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201158, bcnmafiacommon.E001201158Caus, bcnmafiacommon.E001201158Msg, err)
-		return
+	if len(destPostFiles) > 0 {
+		crdValid = tx.Create(&destPostFiles)
+		err = crdValid.Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "changePostFiles --> Create(&destPostFile)", destPostFile)
+			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201158, bcnmafiacommon.E001201158Caus, bcnmafiacommon.E001201158Msg, err)
+			return
+		}
+		if crdValid.RowsAffected < int64(len(destPostFiles)) {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "changePostFiles --> Create(&destPostFile)", destPostFile)
+			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
+			return
+		}
+		crdValid = nil
 	}
-	if crdValid.RowsAffected < int64(len(destPostFiles)) {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "changePostFiles --> Create(&destPostFile)", destPostFile)
-		enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
-		return
-	}
-	crdValid = nil
+
 	// 오류시 디비 롤백
 	// 6. 2번 태깅된 파일들 삭제
 	// 오류시 첨부파일 모두 삭제하고 백업파일로 복구, 디비 롤백
