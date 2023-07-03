@@ -9819,7 +9819,7 @@ type tmpPostFileUrl struct {
 }
 
 func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3InfoForUpdateSingleDir,*/
-	cartPost dbmlmafiacart.CartPost, postFiles []dbmlmafiacart.PostFile, pRequestPostFiles []bmlmafiacart.PostFileForPostChg, isMovedFiles *bool) (enc *utility.ErrNCode) {
+	cartPost dbmlmafiacart.CartPost, postFiles []dbmlmafiacart.PostFile, pRequestFileApndYn string, pRequestPostFiles []bmlmafiacart.PostFileForPostChg, isMovedFiles *bool) (enc *utility.ErrNCode) {
 	// 요청파일목록에 신규로 추가된 파일들 처리를 위한 구조체
 	var (
 		s3Info                    *utility.S3Info
@@ -9841,6 +9841,41 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 	srvrTime, _ = utility.GetSrvrTime(tx)
 
 	s3Info = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
+	// 첨부파일여부 확인
+	if strings.Compare(pRequestFileApndYn, bcnmafiacart.FlagN) == 0 {
+		// 첨부파일을 모두 삭제
+
+		// 첨부파일 목록에서 삭제할 파일목록 생성
+		for _, v := range postFiles {
+			deletePostFileUrls = append(deletePostFileUrls, v.FileLogicPath)
+		}
+
+		// 삭제
+		if len(deletePostFileUrls) > 0 {
+			// DB에서 파일경로
+			crdValid = tx.Delete(&postFiles)
+			err = crdValid.Error
+			if err != nil {
+				enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg, err)
+				return
+			}
+			if crdValid.RowsAffected != int64(len(deletePostFileUrls)) {
+				enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg, nil)
+				return
+			}
+			crdValid = nil
+
+			// 파일삭제
+			s3Info.DeleteObjects(deletePostFileUrls)
+		}
+		return
+	} else if strings.Compare(pRequestFileApndYn, bcnmafiacart.FlagY) == 0 {
+		// 아래 첨부파일 처리 진행
+	} else {
+		enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> pRequestFileApndYn", bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg, errors.New("첨부파일여부 : "+pRequestFileApndYn))
+		return
+	}
 
 	// 1. 모든 파일 백업
 	// 원본 디렉토리
@@ -9927,7 +9962,7 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg, err)
 			return
 		}
-		if crdValid.RowsAffected < 1 {
+		if crdValid.RowsAffected != int64(len(deletePostFileUrls)) {
 			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Delete(&postFiles)", bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg, nil)
 			return
 		}
@@ -9943,7 +9978,7 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201158, bcnmafiacommon.E001201158Caus, bcnmafiacommon.E001201158Msg, err)
 			return
 		}
-		if crdValid.RowsAffected < int64(len(destPostFiles)) {
+		if crdValid.RowsAffected != int64(len(destPostFiles)) {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "changePostFiles --> Create(&destPostFile)", destPostFile)
 			enc = enc.NewTxSuccess(pMmbInfo, "changePostFiles --> Create(&destPostFile)", bcnmafiacommon.E001201085, bcnmafiacommon.E001201085Caus, bcnmafiacommon.E001201085Msg, errors.New("공지사항 수정시 첨부파일 등록 실패"))
 			return
@@ -15641,7 +15676,7 @@ func PostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.PostFileList, &isMovedFiles)
+	enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.FileApndYn, pRequest.PostFileList, &isMovedFiles)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -17565,7 +17600,7 @@ func CartNotiMttrChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.PostFileList, &isMovedFiles)
+	enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.FileApndYn, pRequest.PostFileList, &isMovedFiles)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
