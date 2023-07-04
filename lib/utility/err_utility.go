@@ -2,13 +2,14 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	"errors"
 	"fmt"
 	"gorm.io/gorm"
 )
 
 // example
 //encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-//encNew = encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
+//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
 //return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
@@ -76,6 +77,13 @@ func (e *ErrNCode) Err() error {
 		return nil
 	}
 	return e.err
+}
+
+func (e *ErrNCode) ErrCode() error {
+	if len(e.code) < 1 {
+		return nil
+	}
+	return errors.New(e.code)
 }
 
 func (e *ErrNCode) Code() string {
