@@ -67,6 +67,39 @@ type EvntProcReqInfo struct {
 	EvntCd   string `json:"event_code"`    //이벤트코드
 }
 
+// 외부 이벤트조회요청정보
+type ExtnEvntInqReqInfo struct {
+	MmbRegId string `json:"member_reg_id"`                   //회원등록ID
+	EvntNo   string `json:"event_number" binding:"required"` //이벤트번호
+}
+
+// 외부 이벤트조회회신정보
+type ExtnEvntInqReplyInfo struct {
+	EvntInfo ExtnEvntInfo `json:"event_info"` //이벤트정보
+}
+
+// 외부 이벤트정보
+type ExtnEvntInfo struct {
+	VotEvntInfo ExtnVotEvntInfo `json:"vote_event_info"` //투표이벤트정보
+}
+
+// 외부 투표이벤트정보
+type ExtnVotEvntInfo struct {
+	VotEvntNo        string                `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
+	VotEvntTypCd     string                `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
+	VotEvntOptoTypCd string                `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
+	VotEvntItemCnt   int64                 `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+	VotEvntOptoList  []ExtnVotEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표선택지목록
+}
+
+// 외부 투표이벤트선택지정보
+type ExtnVotEvntOptoInfo struct {
+	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
+	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
+	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
+	VotRt     int64  `json:"vote_rate"`                                  //투표율
+}
+
 //// 이벤트처리회신정보
 //type EvntProcReplyInfo struct {
 //	AirdpRsltList        []airdpRsltInfo        `json:"airdrp_result_list"`                 //에어드롭결과목록
@@ -98,4 +131,11 @@ type VotEvntProcReqInfo struct {
 type votPtcnInfo struct {
 	VotOptoNo   string `json:"vote_optiop_number" binding:"required"` //투표선택지번호
 	VotChoValue string `json:"vote_choice_value" binding:"required"`  //투표선택값
+}
+
+// 외부투표이벤트처리요청정보
+type ExtnVotEvntProcReqInfo struct {
+	MmbNo       string        `json:"member_number" binding:"required"` //회원번호
+	EvntNo      string        `json:"event_number" binding:"required"`  //이벤트번호
+	VotPtcnList []votPtcnInfo `json:"vote_participation_list"`          //투표참여목록
 }

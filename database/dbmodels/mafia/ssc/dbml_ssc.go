@@ -146,6 +146,7 @@ func (MmbSscrpPlanChgHist) TableName() string {
 type SscrpPmtInfo struct {
 	SscrpPmtRegId         string          `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"`        //구독결제등록ID
 	MmbRegId              string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                    //회원등록ID
+	SscrpPlanChgCd        string          `json:"subscrp_plan_chg_code" gorm:"column:sscrp_plan_chg_cd"`                     //구독플랜변경코드
 	SscrpPlanRegId        string          `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                       //구독플랜등록ID
 	SscrpPlanNm           string          `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                             //구독플랜명
 	SscrpPlanLvl          int64           `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                           //구독플랜레벨
@@ -162,7 +163,6 @@ type SscrpPmtInfo struct {
 	CoinTknCd             string          `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                                 //코인토큰코드
 	CoinQnt               decimal.Decimal `json:"coin_quantity" gorm:"column:coin_qnt"`                                      //코인수량
 	PmtMetdRegId          string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                         //결제수단등록ID
-	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                      //결제금액
 	LegtPmtApvNo          string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`             //법정화폐결제승인번호
 	ItlmMmsCnt            int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                       //할부개월수
 	LegtTrsnNo            string          `json:"leglter_transaction_number" gorm:"column:legt_trsn_no"`                     //법정화폐트랜잭션번호
@@ -176,6 +176,11 @@ type SscrpPmtInfo struct {
 	SllStCd               string          `json:"sell_state_code" gorm:"column:sll_st_cd"`                                   //매도상태코드
 	PintUseId             string          `json:"point_use_id" gorm:"column:pint_use_id"`                                    //포인트사용ID
 	PmtPint               int64           `json:"payment_point" gorm:"column:pmt_pint"`                                      //결제포인트
+	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                      //결제금액
+	TotDcAmt              int64           `json:"tot_dc_amount" gorm:"column:tot_dc_amt"`                                    //총할인금액
+	DcApclPmtAmt          int64           `json:"dc_apply_payment_amount" gorm:"column:dc_apcl_pmt_amt"`                     //할인적용결제금액
+	DcApclPmtAmtAdtx      int64           `json:"dc_apply_payment_amount_additional tax" gorm:"column:dc_apcl_pmt_amt_adtx"` //할인적용결제금액부가세
+	LstPmtAmt             int64           `json:"last_payment_amount" gorm:"column:lst_pmt_amt"`                             //최종결제금액
 	SttlPmtAmt            decimal.Decimal `json:"settle_payment_amount" gorm:"column:sttl_pmt_amt"`                          //정산결제금액
 	SscrpPlanCommRt       decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`                 //구독플랜수수료율
 	SysSttlAmt            decimal.Decimal `json:"system_settle_amount" gorm:"column:sys_sttl_amt"`                           //시스템정산금액
