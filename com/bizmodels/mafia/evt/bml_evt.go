@@ -59,6 +59,7 @@ type VotEvntOptoInfo struct {
 	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
 	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
 	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
+	VotRt     string `json:"vote_rate"`                                  //투표율
 }
 
 // 이벤트처리요청정보
