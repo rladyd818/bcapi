@@ -514,8 +514,8 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 
 				// 회원 지갑 보유 수량 변경
 				dbWltInfoUpdateTransfer := db.Exec(`
-			update mmb_wlt set hold_coin_qnt = hold_coin_qnt + ?, moddt = now() where mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?
-		`, airdpEvnt.AirdpQnt, mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd)
+				update mmb_wlt set hold_coin_qnt = hold_coin_qnt + ?, moddt = now() where mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?
+				`, airdpEvnt.AirdpQnt, mmbInfo.MmbRegId, airdpEvnt.BlkchnDvCd, airdpEvnt.CoinTknCd)
 				if err := dbWltInfoUpdateTransfer.Error; err != nil {
 					tx.Rollback()
 					utility.PrintLog("", bcncommon.SystemLogError, "EvntProc-->dbWltInfoUpdateTransfer", err.Error())
@@ -620,6 +620,201 @@ func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo 
 				utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
 				utility.PrintLog("", bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 				tx.Rollback()
+				return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
+			}
+
+			cntVot++
+		}
+
+		// 회원 이벤트 참여 정보 생성
+		srvrTime, _ = utility.GetSrvrTime(db)
+		mmbEvntPtcnInfo := dbmlmafiaevt.MmbEvntPtcnInfo{
+			MmbRegId:  pMmbInfo.MmbRegId,  //회원등록ID
+			EvntRegId: evntInfo.EvntRegId, //이벤트등록ID
+			Regdt:     srvrTime,           //등록일
+		}
+
+		// 회원 이벤트 참여 정보 저장
+		if err := tx.Create(&mmbEvntPtcnInfo).Error; err != nil {
+			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", err.Error())
+			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbEvntPtcnInfo", mmbEvntPtcnInfo)
+			tx.Rollback()
+			return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
+		}
+
+		// 트랜잭션 COMMIT or 오류시 Rollback
+		txErr := tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->tx.Commit()", txErr.Error())
+			return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
+		}
+
+	default:
+		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->evntInfo.EvntTypCd not found")
+		return false, bcnmafiacommon.E001500011, bcnmafiacommon.E001500011Msg
+	}
+
+	return true, "", ""
+}
+
+// ExtnEvntInq : 외부 이벤트 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB
+// @Return bool, string, string
+func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafiaevt.ExtnEvntInqReqInfo) (bmlmafiaevt.ExtnEvntInqReplyInfo, bool, string, string) {
+	var (
+		evntInqReplyInfo bmlmafiaevt.ExtnEvntInqReplyInfo  // 이벤트 조회 회신 정보
+		evntInfo         dbmlmafiaevt.EvntInfo             // 이벤트 정보
+		votEvntInfoTmp   bmlmafiaevt.VotEvntInfoTmp        // 임시 투표 이벤트 정보
+		votEvntInfo      bmlmafiaevt.ExtnVotEvntInfo       // 투표 이벤트 정보
+		votEvntOptoList  []bmlmafiaevt.ExtnVotEvntOptoInfo // 임시 투표 선택지 목록
+	)
+
+	// 이벤트 조회
+	d1 := db.Select(`
+	ei.evnt_reg_id,
+	ei.evnt_no,
+	ei.evnt_title,
+	ei.evnt_destn,
+	ei.evnt_cd,
+	ei.evnt_typ_cd,
+	ei.evnt_st_cd,
+	ei.evnt_strdt,
+	ei.evnt_enddt,
+	ei.evnt_prn_typ_cd,
+	ei.evnt_page_url,
+	ei.evnt_ctt
+	`)
+	d1 = d1.Table(`evnt_info ei`)
+	d1 = d1.Where(`ei.evnt_st_cd = 'EV00300002'`)
+	d1 = d1.Where(`now() BETWEEN ei.evnt_strdt AND ei.evnt_enddt`)
+	d1 = d1.Where(`ei.evnt_no = ?`, pEvntInqReqInfo.EvntNo)
+	err := d1.Scan(&evntInfo).Error
+	if err != nil {
+		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->evntInfo", err.Error())
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 투표 정보
+	dVotEvntInfo := db.Select("ve.vot_evnt_no, ve.vot_evnt_typ_cd, ve.vot_evnt_opto_typ_cd, ve.vot_evnt_item_cnt")
+	dVotEvntInfo = dVotEvntInfo.Table("vot_evnt ve")
+	dVotEvntInfo = dVotEvntInfo.Where("ve.evnt_reg_id = ?", evntInfo.EvntRegId)
+	if err := dVotEvntInfo.Find(&votEvntInfoTmp).Error; err != nil {
+		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp", err.Error())
+		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->votEvntInfoTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 투표 선택지 정보
+	dVotEvntOptoList := db.Select("veo.opto_no, veo.item_nm, veo.rcgn_value")
+	dVotEvntOptoList = dVotEvntOptoList.Table("vot_evnt_opto veo")
+	dVotEvntOptoList = dVotEvntOptoList.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
+	dVotEvntOptoList = dVotEvntOptoList.Order("reg_seq")
+	if err := dVotEvntOptoList.Scan(&votEvntOptoList).Error; err != nil {
+		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
+		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp:evntInfo.EvntRegId", evntInfo.EvntRegId)
+		return evntInqReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	if len(votEvntOptoList) == 0 {
+		var votEvntOptoInfoEmpty bmlmafiaevt.ExtnVotEvntOptoInfo
+		votEvntOptoList = append(votEvntOptoList, votEvntOptoInfoEmpty)
+	}
+
+	votEvntInfo.VotEvntNo = votEvntInfoTmp.VotEvntNo
+	votEvntInfo.VotEvntTypCd = votEvntInfoTmp.VotEvntTypCd
+	votEvntInfo.VotEvntOptoTypCd = votEvntInfoTmp.VotEvntOptoTypCd
+	votEvntInfo.VotEvntItemCnt = votEvntInfoTmp.VotEvntItemCnt
+	votEvntInfo.VotEvntOptoList = votEvntOptoList
+
+	// 이벤트 회신 정보
+	evntInfoTmp := bmlmafiaevt.ExtnEvntInfo{
+		VotEvntInfo: votEvntInfo, //투표이벤트정보
+	}
+	evntInqReplyInfo.EvntInfo = evntInfoTmp
+
+	return evntInqReplyInfo, true, "", ""
+}
+
+// ExtnVotEvntProc : 외부 투표 이벤트 처리
+// @Summary :
+// @Description :
+// @Param db *gorm.DB
+// @Return bool, string, string
+func ExtnVotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo *bmlmafiaevt.ExtnVotEvntProcReqInfo) (bool, string, string) {
+	var (
+		evntInfo dbmlmafiaevt.EvntInfo
+	)
+
+	// 이벤트 조회
+	d1 := db.Select(`
+	ei.evnt_reg_id,
+	ei.evnt_no,
+	ei.evnt_title,
+	ei.evnt_destn,
+	ei.evnt_cd,
+	ei.evnt_typ_cd,
+	ei.evnt_st_cd,
+	ei.evnt_strdt,
+	ei.evnt_enddt,
+	ei.evnt_prn_typ_cd,
+	ei.evnt_page_url,
+	ei.evnt_ctt
+	`)
+	d1 = d1.Table(`evnt_info ei`)
+	d1 = d1.Where(`ei.evnt_st_cd = 'EV00300002'`)
+	d1 = d1.Where(`now() BETWEEN ei.evnt_strdt AND ei.evnt_enddt`)
+	d1 = d1.Where(`ei.evnt_no = ?`, pVotEvntProcReqInfo.EvntNo)
+	err := d1.Scan(&evntInfo).Error
+	if err != nil {
+		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->evntInfo", err.Error())
+		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
+	}
+
+	//EV00200001		0	카르텔 회원 자동 가입
+	//EV00200002		0	투표 + 카르텔 회원 자동 가입
+	switch evntInfo.EvntTypCd {
+	case "EV00200002":
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		// 트랜잭션 Start
+		tx := db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		var cntVot int64 = 1
+		for _, votPtcnInfo := range pVotEvntProcReqInfo.VotPtcnList {
+
+			mmbVotEvntPtcnRsltInfo := dbmlmafiaevt.MmbVotEvntPtcnRslt{
+				MmbRegId:    pMmbInfo.MmbRegId,       //회원등록ID
+				EvntRegId:   evntInfo.EvntRegId,      //이벤트등록ID
+				RegSeq:      cntVot,                  //등록SEQ
+				Votday:      srvrTime,                //투표일
+				VotChoValue: votPtcnInfo.VotChoValue, //투표선택값
+			}
+
+			if err := tx.Create(&mmbVotEvntPtcnRsltInfo).Error; err != nil {
+				utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbVotEvntPtcnRsltInfo", mmbVotEvntPtcnRsltInfo)
+				utility.PrintLog("", bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+				tx.Rollback()
+				return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
+			}
+
+			// 투표 수 업데이트
+			err := tx.Exec(`
+			UPDATE cnft.vot_evnt_opto SET 
+            vot_cnt=vot_cnt+1, moddt=now(), modifr=?
+			WHERE evnt_reg_id=? AND opto_no=?
+			`, pMmbInfo.MmbRegId, evntInfo.EvntRegId, votPtcnInfo.VotOptoNo).Error
+
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
 				return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
 			}
 
