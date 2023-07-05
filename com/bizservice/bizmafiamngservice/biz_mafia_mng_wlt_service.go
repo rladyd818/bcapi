@@ -2497,18 +2497,19 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 
 		// mmb_wlt 테이블에 생성될 데이터셋
 		mmbWltData = append(mmbWltData, dbmlmafiawlt.MmbWlt{
-			MmbRegId:    wltInfo.MmbRegId,
-			WltRegSeq:   wltRegSeq[wltIdx],
-			BlkchnDvCd:  "BC00100003",
-			CoinTknCd:   comCdInfo.ComCd,
-			WltNm:       comCdInfo.ComCdNm,
-			WltStCd:     bcnmafiacommon.WltStatusUse,
-			WltAddr:     wltInfo.WltAddr,
-			WltPsw:      wltPsw,
-			HoldCoinQnt: decimal.Zero,
-			BizWltRegId: bizWltRegID,
-			Regdt:       srvrTime,
-			Regr:        pAdmnInfo.AdmnNm,
+			MmbRegId:      wltInfo.MmbRegId,
+			WltRegSeq:     wltRegSeq[wltIdx],
+			BlkchnDvCd:    "BC00100003",
+			CoinTknCd:     comCdInfo.ComCd,
+			WltNm:         comCdInfo.ComCdNm,
+			WltStCd:       bcnmafiacommon.WltStatusUse,
+			WltAddr:       wltInfo.WltAddr,
+			WltPsw:        wltPsw,
+			HoldCoinQnt:   decimal.Zero,
+			BizWltRegId:   bizWltRegID,
+			WltPswVrfcVer: wltInfo.WltPswVrfcVer,
+			Regdt:         srvrTime,
+			Regr:          pAdmnInfo.AdmnNm,
 		})
 
 		// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
