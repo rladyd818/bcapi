@@ -420,12 +420,6 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
-	if !targetWltOk {
-		return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	}
-
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -524,6 +518,12 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 
 	var wltTrscInfo dbmlmafiawlt.MmbWltTrscInfo
 	if strings.Compare(targetInfo.MmbRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
+		if !targetWltOk {
+			return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+		}
 
 		// 회원이 전송할 코인토큰수량 이상을 보유하고 있는지 확인
 		totalCoinAmount := wdrwWltInfo.HoldCoinQnt.Sub(rcvCoinQnt).Sub(decimal.NewFromInt(0))
@@ -844,12 +844,6 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
-	if !targetWltOk {
-		return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	}
-
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -948,6 +942,12 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 
 	var wltTrscInfo dbmlmafiawlt.MmbWltTrscInfo
 	if strings.Compare(targetInfo.MmbRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
+		if !targetWltOk {
+			return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+		}
 
 		// 회원이 전송할 코인토큰수량 이상을 보유하고 있는지 확인
 		totalCoinAmount := wdrwWltInfo.HoldCoinQnt.Sub(rcvCoinQnt).Sub(decimal.NewFromInt(0))
@@ -1268,12 +1268,6 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
-	if !targetWltOk {
-		return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	}
-
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -1380,6 +1374,12 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 
 	var wltTrscInfo dbmlmafiawlt.MmbWltTrscInfo
 	if strings.Compare(targetInfo.MmbRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
+		if !targetWltOk {
+			return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+		}
 
 		// 회원이 전송할 코인토큰수량 이상을 보유하고 있는지 확인
 		totalCoinAmount := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt).Sub(decimal.NewFromInt(0))
@@ -1753,12 +1753,6 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
-	if !targetWltOk {
-		return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	}
-
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -1865,6 +1859,12 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 
 	var wltTrscInfo dbmlmafiawlt.MmbWltTrscInfo
 	if strings.Compare(targetInfo.MmbRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
+		if !targetWltOk {
+			return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+		}
 
 		// 회원이 전송할 코인토큰수량 이상을 보유하고 있는지 확인
 		totalCoinAmount := wdrwTknWlt.HoldCoinQnt.Sub(rcvCoinQnt).Sub(decimal.NewFromInt(0))
@@ -2244,12 +2244,6 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
-	// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
-	targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
-	if !targetWltOk {
-		return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	}
-
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -2314,11 +2308,12 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900013, err.Error())
 		return false, bcnmafiacommon.E000900013, bcnmafiacommon.E000900013Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
-	//
-	// // otp체크
-	// isOtpOk, errCd, errMsg := checkOtp(pMmbInfo, pWltWdrwReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
-	// 	return isOtpOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
-	// }
+
+	// otp체크
+	isOtpOk, errCd, errMsg := checkOtp(pMmbInfo, pWltWdrwReq.GoglOtimpCertNo, pMmbInfo.GoglOtimpKy)
+	if !isOtpOk {
+		return isOtpOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
 
 	// 출금자 회원 지갑 이력 생성
 	mmbWltHist := dbmlmafiawlt.MmbWltHist{
@@ -2347,6 +2342,12 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 
 	var wltTrscInfo dbmlmafiawlt.MmbWltTrscInfo
 	if strings.Compare(targetInfo.MmbRegId, "") != 0 {
+
+		// 수령주소가 회원이 가진 다른 메인넷의 지갑 주소인지 확인
+		targetWltOk, errCd, errMsg := checkRcvWlt(db, pMmbInfo, pWltWdrwReq.RcvWltAddr[2:], pWltWdrwReq.CoinTknCd)
+		if !targetWltOk {
+			return targetWltOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+		}
 
 		// 회원이 전송할 코인토큰수량 이상을 보유하고 있는지 확인
 		totalCoinAmount := wdrwWltInfo.HoldCoinQnt.Sub(rcvCoinQnt).Sub(decimal.NewFromInt(0))
