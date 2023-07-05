@@ -68,6 +68,22 @@ type EvntProcReqInfo struct {
 	EvntCd   string `json:"event_code"`    //이벤트코드
 }
 
+// 외부 이벤트조회요청정보
+type ExtnEvntInqReqInfo struct {
+	MmbRegId string `json:"member_reg_id"`                   //회원등록ID
+	EvntNo   string `json:"event_number" binding:"required"` //이벤트번호
+}
+
+// 이벤트조회회신정보
+type ExtnEvntInqReplyInfo struct {
+	EvntInfo ExtnEvntInfo `json:"event_info"` //이벤트정보
+}
+
+// 이벤트정보
+type ExtnEvntInfo struct {
+	VotEvntInfo VotEvntInfo `json:"vote_event_info"` //투표이벤트정보
+}
+
 //// 이벤트처리회신정보
 //type EvntProcReplyInfo struct {
 //	AirdpRsltList        []airdpRsltInfo        `json:"airdrp_result_list"`                 //에어드롭결과목록
@@ -99,4 +115,11 @@ type VotEvntProcReqInfo struct {
 type votPtcnInfo struct {
 	VotOptoNo   string `json:"vote_optiop_number" binding:"required"` //투표선택지번호
 	VotChoValue string `json:"vote_choice_value" binding:"required"`  //투표선택값
+}
+
+// 외부투표이벤트처리요청정보
+type ExtnVotEvntProcReqInfo struct {
+	MmbNo       string        `json:"member_number" binding:"required"` //회원번호
+	EvntNo      string        `json:"event_number" binding:"required"`  //이벤트번호
+	VotPtcnList []votPtcnInfo `json:"vote_participation_list"`          //투표참여목록
 }
