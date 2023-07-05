@@ -59,7 +59,6 @@ type VotEvntOptoInfo struct {
 	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
 	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
 	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
-	VotRt     int64  `json:"vote_rate"`                                  //투표율
 }
 
 // 이벤트처리요청정보
@@ -74,14 +73,31 @@ type ExtnEvntInqReqInfo struct {
 	EvntNo   string `json:"event_number" binding:"required"` //이벤트번호
 }
 
-// 이벤트조회회신정보
+// 외부 이벤트조회회신정보
 type ExtnEvntInqReplyInfo struct {
 	EvntInfo ExtnEvntInfo `json:"event_info"` //이벤트정보
 }
 
-// 이벤트정보
+// 외부 이벤트정보
 type ExtnEvntInfo struct {
-	VotEvntInfo VotEvntInfo `json:"vote_event_info"` //투표이벤트정보
+	VotEvntInfo ExtnVotEvntInfo `json:"vote_event_info"` //투표이벤트정보
+}
+
+// 외부 투표이벤트정보
+type ExtnVotEvntInfo struct {
+	VotEvntNo        string                `json:"vote_event_number" gorm:"column:vot_evnt_no"`                    //투표이벤트번호
+	VotEvntTypCd     string                `json:"vote_event_type_code" gorm:"column:vot_evnt_typ_cd"`             //투표이벤트유형코드
+	VotEvntOptoTypCd string                `json:"vote_event_optiop_type_code" gorm:"column:vot_evnt_opto_typ_cd"` //투표이벤트선택지유형코드
+	VotEvntItemCnt   int64                 `json:"vote_event_item_count" gorm:"column:vot_evnt_item_cnt"`          //투표이벤트항목수
+	VotEvntOptoList  []ExtnVotEvntOptoInfo `json:"vote_event_optiop_list"`                                         //투표선택지목록
+}
+
+// 외부 투표이벤트선택지정보
+type ExtnVotEvntOptoInfo struct {
+	OptoNo    string `json:"optiop_number" gorm:"column:opto_no"`        //선택지번호
+	ItemNm    string `json:"item_name" gorm:"column:item_nm"`            //항목명
+	RcgnValue string `json:"recognition_value" gorm:"column:rcgn_value"` //식별값
+	VotRt     int64  `json:"vote_rate"`                                  //투표율
 }
 
 //// 이벤트처리회신정보
