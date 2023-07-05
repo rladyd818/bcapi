@@ -416,7 +416,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
 		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
 		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
-
 	}
 
 	// 카르텔
@@ -447,6 +446,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
 		rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)         // SSC-07-001 구독 통합 구독 내역 조회
 		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
+
+		// 구독 플랜 관리
+		rgAppApiCart.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
+		rgAppApiCart.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
+		rgAppApiCart.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
+		rgAppApiCart.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
 	}
 
 	// 테스트용
