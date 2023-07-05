@@ -1,6 +1,10 @@
 package ssc
 
-import bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+import (
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
+)
 
 // SscrpBrdRegReq SSC-01-001 구독 게시판 등록 요청
 type SscrpBrdRegReq struct {
@@ -71,8 +75,43 @@ type PostSscrpPlanList4SscrpPostInfoInqReply struct {
 }
 type SscrpPostInfo4SscrpPostInfoInq struct {
 	bmlmafiacart.PostInfoForPostInfoInqV110
-	SscrpPostInqYn   string `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`      //구독게시물조회여부
-	SscrpComentInqYn string `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"` //구독댓글조회여부
+	VotInfo          bmlmafiacart.VotInfoForPostInfoInq   `json:"vote_info"`                                                    //투표정보
+	VotList          []bmlmafiacart.VotItemForPostInfoInq `json:"vote_list"`                                                    //투표목록
+	SscrpPostInqYn   string                               `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`      //구독게시물조회여부
+	SscrpComentInqYn string                               `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"` //구독댓글조회여부
+}
+
+// PostRegistrationReq 게시물 등록 요청
+type PostRegistrationReq struct {
+	MmbNo             string                                    `json:"member_number" binding:"required"`          //회원번호
+	CartNo            string                                    `json:"cartl_number" binding:"required"`           //카르텔번호
+	BrdNo             string                                    `json:"board_number" binding:"required"`           //게시판번호
+	PostTitle         string                                    `json:"post_title" binding:"required"`             // 게시물제목
+	PostCtt           string                                    `json:"post_contents" binding:"required"`          //게시물내용
+	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       //파일첨부여부
+	VotYn             string                                    `json:"vote_fg" binding:"required"`                // 투표여부
+	VotInfo           bmlmafiacart.VotInfoForPostReg            `json:"vote_info" binding:"omitempty"`             // 투표정보
+	VotList           []bmlmafiacart.VotForPostReg              `json:"vote_list" binding:"omitempty"`             // 투표목록
+	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
+	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` //게시물구독플랜목록
+	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         //본문공개여부
+	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     //댓글공개여부
+	ComentWrtgYn      string                                    `json:"comment_writing_fg" binding:"required"`     // 댓글작성여부
+}
+type PostRegistrationReply struct {
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
+
+	DbmlCart                 *dbmlmafiacart.Cart
+	DbmlCartBrd              *dbmlmafiacart.CartBrd
+	DbmlCartBrdAuthInfo      *dbmlmafiacart.CartBrdAuthInfo
+	DbmlCartPost             *dbmlmafiacart.CartPost
+	DbmlMmbNtryCartInfo      *dbmlmafiacart.MmbNtryCartInfo
+	DbmlMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo
+	DbmlCartMmbGrd           *dbmlmafiacart.CartMmbGrd
+	DbmlSscrpPlan            *dbmlmafiassc.SscrpPlan
+	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
 }
 
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
@@ -82,7 +121,7 @@ type SscrpPostRegReq struct {
 	BrdNo             string                                    `json:"board_number" binding:"required"`           //게시판번호
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          //게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       //파일첨부여부
-	PostFileList      []PostFileList4SscrpPostRegReq            `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` //게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         //본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     //댓글공개여부
@@ -91,10 +130,6 @@ type SscrpPostRegReply struct {
 	BrdNo    string `json:"board_number"`    //게시판번호
 	BrdTypCd string `json:"board_type_code"` //게시판유형코드
 	BltnNo   string `json:"bulletin_number"` //게시번호
-}
-type PostFileList4SscrpPostRegReq struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"required"` //게시물첨부파일구분코드
-	PostFileUrl      string `json:"post_file_url" binding:"required"`               //게시물파일URL
 }
 type PostSscrpPlanList4SscrpPostRegReq struct {
 	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
