@@ -12,6 +12,7 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
 	"database/sql"
+	"math"
 	"strings"
 
 	"github.com/shopspring/decimal"
@@ -665,11 +666,12 @@ func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo 
 // @Return bool, string, string
 func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafiaevt.ExtnEvntInqReqInfo) (bmlmafiaevt.ExtnEvntInqReplyInfo, bool, string, string) {
 	var (
-		evntInqReplyInfo bmlmafiaevt.ExtnEvntInqReplyInfo  // 이벤트 조회 회신 정보
-		evntInfo         dbmlmafiaevt.EvntInfo             // 이벤트 정보
-		votEvntInfoTmp   bmlmafiaevt.VotEvntInfoTmp        // 임시 투표 이벤트 정보
-		votEvntInfo      bmlmafiaevt.ExtnVotEvntInfo       // 투표 이벤트 정보
-		votEvntOptoList  []bmlmafiaevt.ExtnVotEvntOptoInfo // 임시 투표 선택지 목록
+		evntInqReplyInfo   bmlmafiaevt.ExtnEvntInqReplyInfo  // 이벤트 조회 회신 정보
+		evntInfo           dbmlmafiaevt.EvntInfo             // 이벤트 정보
+		votEvntInfoTmp     bmlmafiaevt.VotEvntInfoTmp        // 임시 투표 이벤트 정보
+		votEvntInfo        bmlmafiaevt.ExtnVotEvntInfo       // 투표 이벤트 정보
+		votEvntOptoList    []dbmlmafiaevt.VotEvntOpto        // DB 투표 선택지 목록
+		votEvntOptoRetList []bmlmafiaevt.ExtnVotEvntOptoInfo // 임시 투표 선택지 목록
 	)
 
 	// 이벤트 조회
@@ -708,9 +710,9 @@ func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bml
 	}
 
 	// 투표 선택지 정보
-	dVotEvntOptoList := db.Select("veo.opto_no, veo.item_nm, veo.rcgn_value")
-	dVotEvntOptoList = dVotEvntOptoList.Table("vot_evnt_opto veo")
-	dVotEvntOptoList = dVotEvntOptoList.Where("veo.evnt_reg_id = ?", evntInfo.EvntRegId)
+	dVotEvntOptoList := db.Select("evnt_reg_id, reg_seq, opto_no, item_nm, rcgn_value, srt_seq, vot_cnt")
+	dVotEvntOptoList = dVotEvntOptoList.Table("vot_evnt_opto")
+	dVotEvntOptoList = dVotEvntOptoList.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
 	dVotEvntOptoList = dVotEvntOptoList.Order("reg_seq")
 	if err := dVotEvntOptoList.Scan(&votEvntOptoList).Error; err != nil {
 		utility.PrintLog("", bcncommon.SystemLogError, "EvntInq-->votEvntOptoListTmp", err.Error())
@@ -719,15 +721,40 @@ func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bml
 	}
 
 	if len(votEvntOptoList) == 0 {
-		var votEvntOptoInfoEmpty bmlmafiaevt.ExtnVotEvntOptoInfo
-		votEvntOptoList = append(votEvntOptoList, votEvntOptoInfoEmpty)
+	}
+
+	// 총 투표 수 계산
+	var totVotCnt int64 = 0
+	for _, votEvntOptoInfo := range votEvntOptoList {
+		totVotCnt = totVotCnt + votEvntOptoInfo.VotCnt
+	}
+
+	for _, votEvntOptoInfo := range votEvntOptoList {
+
+		var votRt int64 = 0
+
+		if votEvntOptoInfo.VotCnt > 0 {
+			votRtTmp := (float64(votEvntOptoInfo.VotCnt) / float64(totVotCnt)) * 100
+			votRt = int64(math.Round(votRtTmp))
+		} else {
+			votRt = 0
+		}
+
+		extnVotEvntOptoInfo := bmlmafiaevt.ExtnVotEvntOptoInfo{
+			OptoNo:    pMmbInfo.MmbRegId,         //선택지번호
+			ItemNm:    evntInfo.EvntRegId,        //항목명
+			RcgnValue: votEvntOptoInfo.RcgnValue, //식별값
+			VotRt:     votRt,                     //투표율
+		}
+
+		votEvntOptoRetList = append(votEvntOptoRetList, extnVotEvntOptoInfo)
 	}
 
 	votEvntInfo.VotEvntNo = votEvntInfoTmp.VotEvntNo
 	votEvntInfo.VotEvntTypCd = votEvntInfoTmp.VotEvntTypCd
 	votEvntInfo.VotEvntOptoTypCd = votEvntInfoTmp.VotEvntOptoTypCd
 	votEvntInfo.VotEvntItemCnt = votEvntInfoTmp.VotEvntItemCnt
-	votEvntInfo.VotEvntOptoList = votEvntOptoList
+	votEvntInfo.VotEvntOptoList = votEvntOptoRetList
 
 	// 이벤트 회신 정보
 	evntInfoTmp := bmlmafiaevt.ExtnEvntInfo{
