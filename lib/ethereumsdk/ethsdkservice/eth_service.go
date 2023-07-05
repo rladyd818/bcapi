@@ -7,6 +7,7 @@ import (
 	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
 	Test1155 "bcapi/lib/ethereumsdk/test1155"
+	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"crypto/ecdsa"
@@ -652,4 +653,43 @@ func SendCoinNew(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *eth
 	}
 
 	return ethsdkutility.SendNewTx(txData, 0, 0)
+}
+
+// CheckTxStatus : 해당되는 메인넷을 통해 transaction상태를 확인하고 receipt를 반환한다.
+// @Summary :
+// @Description :
+// @Param tx interface{}, client interface{}, status *string
+// @Return bool, *klaytnmodel.ReceiptNew, string
+func CheckTxStatus(tx interface{}, ethClient *ethclient.Client, status *string) (bool, *klaytnmodel.ReceiptNew, string) {
+	var (
+		receipt *klaytnmodel.ReceiptNew
+		hashStr string
+	)
+
+	ethTx, txOk := tx.(*ethTypes.Transaction)
+	if !txOk {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "CheckTxStatus-->tx.(*ethTypes.Transaction)")
+		return false, receipt, hashStr
+	}
+
+	hashStr = ethTx.Hash().Hex()
+
+	isChecked, txByHash := CheckTxHash(ethTx, ethClient, context.TODO())
+	if isChecked {
+		_receipt, _ := GetTransactionReceiptNew(ethTx.Hash(), ethClient, context.TODO())
+		// receipt.From = common.HexToAddress(pKlytWltWdrwReq.RcvWltAddr)
+		// receipt.To = (*common.Address)(txByHash.To())
+		effectiveGasPrice, err := txByHash.EffectiveGasTip(nil)
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "CheckTxStatus-->EffectiveGasTip")
+			utility.PrintLog(nil, bcncommon.SystemLogError, err.Error())
+			return false, &klaytnmodel.ReceiptNew{}, hashStr
+		}
+		_receipt.EffectiveGasPrice = effectiveGasPrice.Uint64()
+		*status = klaytnsdkservice.CheckReceiptStatus(ethTx.Hash().String(), _receipt, err)
+
+		receipt = _receipt
+	}
+
+	return true, receipt, hashStr
 }

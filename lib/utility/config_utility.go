@@ -147,6 +147,7 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.KlaytnServer = service.Klaytn.KlaytnServer
 	useConfig.PolygonUseYn = service.Polygon.PolygonUseYn
 	useConfig.PolygonServer = service.Polygon.PolygonServer
+	useConfig.PolygonOrign = service.Polygon.PolygonOrign
 
 	useConfig.AuthConfig.SvcURL = service.AuthConfig.SvcURL
 	useConfig.AuthConfig.AuthPrvds.Kakao.Ky = service.AuthConfig.AuthPrvds.Kakao.Ky
