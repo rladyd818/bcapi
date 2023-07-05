@@ -2,6 +2,8 @@ package ssc
 
 import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 )
 
 // SscrpBrdRegReq SSC-01-001 구독 게시판 등록 요청
@@ -95,6 +97,21 @@ type PostRegistrationReq struct {
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         //본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     //댓글공개여부
 	ComentWrtgYn      string                                    `json:"comment_writing_fg" binding:"required"`     // 댓글작성여부
+}
+type PostRegistrationReply struct {
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
+
+	DbmlCart                 *dbmlmafiacart.Cart
+	DbmlCartBrd              *dbmlmafiacart.CartBrd
+	DbmlCartBrdAuthInfo      *dbmlmafiacart.CartBrdAuthInfo
+	DbmlCartPost             *dbmlmafiacart.CartPost
+	DbmlMmbNtryCartInfo      *dbmlmafiacart.MmbNtryCartInfo
+	DbmlMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo
+	DbmlCartMmbGrd           *dbmlmafiacart.CartMmbGrd
+	DbmlSscrpPlan            *dbmlmafiassc.SscrpPlan
+	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
 }
 
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
