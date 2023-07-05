@@ -416,7 +416,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
 		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
 		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
-
 	}
 
 	// 카르텔
@@ -439,14 +438,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq) // SSC-03-002	구독 게시물 댓글 정보 조회
 
 		// 구독 관리
-		rgAppApiSsc.POST("/subscrpplansubscrpmemberlistinquiry", SscrpPlanSscrpMmbListInqReq)       // SSC-05-001 구독 플랜 구독 멤버 목록 조회
-		rgAppApiSsc.POST("/subscrpplansubscrpendmemberlistinquiry", SscrpPlanSscrpEndMmbListInqReq) // SSC-05-002 구독 플랜 구독 종료 멤버 목록 조회
-		rgAppApiSsc.POST("/subscrpplanpaymentparticularslistinquiry", SscrpPlanPmtPtclListInqReq)   // SSC-05-003 구독 플랜 결제 내역 목록 조회
-		rgAppApiSsc.POST("/subscrpplanpaymentdetilparticularsinquiry", SscrpPlanPmtDtlsPtclInqReq)  // SSC-05-004 구독 플랜 결제 상세 내역 목록 조회
-		//rgAppApiSsc.POST("/cartlsubscrpparticularsinquiry", CartSscrpPtclInqReq)                     // SSC-06-001 카르텔 구독 내역 조회
-		//rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
-		//rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)         // SSC-07-001 구독 통합 구독 내역 조회
-		//rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
+		rgAppApiSsc.POST("/subscrpplansubscrpmemberlistinquiry", SscrpPlanSscrpMmbListInqReq)        // SSC-05-001 구독 플랜 구독 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplansubscrpendmemberlistinquiry", SscrpPlanSscrpEndMmbListInqReq)  // SSC-05-002 구독 플랜 구독 종료 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentparticularslistinquiry", SscrpPlanPmtPtclListInqReq)    // SSC-05-003 구독 플랜 결제 내역 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentdetilparticularsinquiry", SscrpPlanPmtDtlsPtclInqReq)   // SSC-05-004 구독 플랜 결제 상세 내역 목록 조회
+		rgAppApiSsc.POST("/cartlsubscrpparticularsinquiry", CartSscrpPtclInqReq)                     // SSC-06-001 카르텔 구독 내역 조회
+		rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)         // SSC-07-001 구독 통합 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
+
+		// 구독 플랜 관리
+		rgAppApiCart.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
+		rgAppApiCart.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
+		rgAppApiCart.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
+		rgAppApiCart.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
 	}
 
 	// 테스트용
