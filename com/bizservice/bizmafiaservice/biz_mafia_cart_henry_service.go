@@ -2,6 +2,8 @@ package bizmafiaservice
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility/file"
 	"database/sql"
 	"errors"
@@ -15136,6 +15138,70 @@ func PostInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	return reply, true, "", ""
 }
 
+// PostInfoInqV120 : CART-17-002	게시물  정보  조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq
+// @Return bmlmafiacart.PostInfoInqReply, bool, string, string
+func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReplyV110, bool, string, string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.PostInfoInqReplyV110
+
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlSscrpPmtInfo         dbmlmafiassc.SscrpPmtInfo
+
+		postInfo       bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq
+		postFiles      []bmlmafiacart.PostFileForPostInfoInq
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	encNew = getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 구독 게시판 확인
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) != 0 {
+		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+			SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
+			Logs(myDbmlCartBrd.BrdTypCd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, &postInfo, &votInfo, &myDbmlCart, &myDbmlCartBrd)
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	utility.RecastStruct(postInfo, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
 // PostRegV110 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
@@ -17037,6 +17103,70 @@ func CartNotiMttrInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	return reply, true, "", ""
 }
 
+// CartNotiMttrInfoInqV120 : CART-19-002	공지사항  정보  조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq
+// @Return bmlmafiacart.CartNotiMttrInfoInqReply, bool, string, string
+func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq) (
+	bmlmafiacart.CartNotiMttrInfoInqReplyV120, bool, string, string) {
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.CartNotiMttrInfoInqReplyV120
+
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlSscrpPmtInfo         dbmlmafiassc.SscrpPmtInfo
+
+		postInfo       bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq
+		postFiles      []bmlmafiacart.PostFileForPostInfoInq
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	encNew = getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlSscrpPmtInfo)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 공지사항 게시판 확인
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
+		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+			SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
+			Logs(myDbmlCartBrd.BrdTypCd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, &postInfo, &votInfo, &myDbmlCart, &myDbmlCartBrd)
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	utility.RecastStruct(postInfo, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
 // CartNotiMttrRegV110 : CART-19-003	공지사항  등록  요청
 // @Summary :
 // @Description :
@@ -17411,6 +17541,18 @@ func CartNotiMttrRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	reply.BltnNo = cartPost.BltnNo
+
+	return reply, true, "", ""
+}
+
+// CartNotiMttrRegV120 : CART-19-003	공지사항  등록  요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq
+// @Return bmlmafiacart.CartNotiMttrRegReply, bool, string, string
+func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq) (
+	bmlmafiacart.CartNotiMttrRegReplyV110, bool, string, string) {
+	var reply bmlmafiacart.CartNotiMttrRegReplyV110
 
 	return reply, true, "", ""
 }
