@@ -821,7 +821,8 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	return reply, true, "", ""
 }
 
-// PostInquiry: 게시물 조회 통합
+// PostInquiry 게시물 조회 통합
+// Description : encNew가 nil 이면 오류 발생함에 유의.
 func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode,
 	pCartNo, pBrdNo, pBltnNo string,
 	postInfo *bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq,
@@ -848,10 +849,6 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		subQChild           *gorm.DB
 		votPtcnPpleCnt      int64 = 0 // 투표참여수
 	)
-
-	if encNew == nil {
-		encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-	}
 
 	// TODO 구독 게시판인 경우에만 이미지 처리
 	crdValid = db.
@@ -1376,6 +1373,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 }
 
 // PostRegistration 게시물 등록 통합
+// Description : encNew가 nil 이면 오류 발생함에 유의
 func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiassc.PostRegistrationReq) (reply bmlmafiassc.PostRegistrationReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
@@ -1425,10 +1423,6 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			Logs("pRequest.ComentRlseYn", pRequest.VotYn).
 			Logs("pRequest.ComentRlseYn", pRequest.ComentWrtgYn)
 		return
-	}
-
-	if encNew == nil {
-		encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	}
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
@@ -1497,7 +1491,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 	// 투표 누락
 	if existsVot {
-		if len(pRequest.VotInfo.VotTitle) < 1 || len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1 {
+		if len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1 {
 			encNew.SetTag("SscrpPostReg --> len(pRequest.PostFileList)").
 				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
 				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
@@ -1923,7 +1917,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, commonReq)
+	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -1974,6 +1968,10 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	reply.BltnNo = commonReply.BltnNo
 
 	return reply, true, "", ""
+}
+
+func PostEdit() {
+
 }
 
 // SscrpPostChg : "SSC-02-003	구독 게시물 수정 요청"
