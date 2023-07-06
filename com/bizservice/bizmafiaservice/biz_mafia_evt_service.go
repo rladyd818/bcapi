@@ -742,7 +742,7 @@ func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bml
 
 		extnVotEvntOptoInfo := bmlmafiaevt.ExtnVotEvntOptoInfo{
 			OptoNo:    votEvntOptoInfo.OptoNo,    //선택지번호
-			ItemNm:    evntInfo.EvntRegId,        //항목명
+			ItemNm:    votEvntOptoInfo.ItemNm,    //항목명
 			RcgnValue: votEvntOptoInfo.RcgnValue, //식별값
 			VotRt:     votRt,                     //투표율
 		}
