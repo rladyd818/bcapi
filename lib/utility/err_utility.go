@@ -164,6 +164,9 @@ func (e *ErrNCode) SetErrCode(code, cause, msg string) *ErrNCode {
 
 // Logging enc 설정에 영향을 주지않고 단발성 로깅
 func (e *ErrNCode) Logging(tag string, args ...any) {
+	if e == nil {
+		e = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
 	PrintLog(e.info, e.loggingMode, tag, args)
 }
 
@@ -181,10 +184,14 @@ func (e *ErrNCode) Log() *ErrNCode {
 
 // ErrorLog 단순 에러와 함께 로깅
 func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+	var errMsg string
 	if err != nil {
 		e.SetErr(err)
+		errMsg = e.Err().Error()
+	} else {
+		errMsg = ""
 	}
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, e.Err().Error())
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg)
 	return e
 }
 
