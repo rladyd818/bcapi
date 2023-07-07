@@ -454,6 +454,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
 		rgAppApiCart.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
 		rgAppApiCart.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
+		rgAppApiCart.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)
 	}
 
 	// 테스트용
