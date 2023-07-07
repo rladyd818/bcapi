@@ -1,4 +1,4 @@
-package cart
+package ssc
 
 // 카르텔구독플랜목록조회 요청
 type CartSscrpPlanListInq struct {
@@ -134,4 +134,33 @@ type CartSscrpPlanSave struct {
 	SscrpPlanDestn string                     `json:"subscrp_plan_desctn" binding:"required"` //구독플랜설명
 	SscrpPlanPrice int64                      `json:"subscrp_plan_price" binding:"required"`  //구독플랜가격
 	PmtMetdList    []CartSscrpPlanSavePmtMetd `json:"payment_mthd_list" binding:"required"`   //결제수단목록
+}
+
+// 카르텔구독가능플랜목록조회 요청
+type CartSscrpPosbPlanListInq struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+}
+
+type CartSscrpPosbPlan struct {
+	SscrpPlanNo   string `json:"subscrp_plan_number"`     //구독플랜번호
+	SscrpPlanNm   string `json:"subscrp_plan_name"`       //구독플랜명
+	SscrpPlanStCd string `json:"subscrp_plan_state_code"` //구독플랜상태코드
+	SscrpPlanStNm string `json:"subscrp_plan_state_name"` //구독플랜상태명
+	SscrpPlanLvl  int64  `json:"subscrp_plan_level"`      //구독플랜레벨
+	ImgPhycPath   string `json:"img_physl_path"`          //이미지물리경로
+	SscrpAmt      int64  `json:"subscrp_amount"`          //구독금액
+}
+
+// 카르텔구독가능플랜목록조회 요청
+type CartSscrpPosbPlanListInqReply struct {
+	CartNo             string              `json:"cartl_number"`                 //카르텔번호
+	CurSscrpPlanNo     string              `json:"current_subscrp_plan_number"`  //현재구독플랜번호
+	CurSscrpPlanNm     string              `json:"current_subscrp_plan_name"`    //현재구독플랜명
+	CurSscrpPlanPrice  int64               `json:"current_subscrp_plan_price"`   //현재구독플랜가격
+	CurSscrpPlanLvl    int64               `json:"current_subscrp_plan_level"`   //현재구독플랜레벨
+	CurSscrpEnddt      string              `json:"current_subscrp_enddate"`      //현재구독종료일
+	CurSscrpPlanImgUrl string              `json:"current_subscrp_plan_img_url"` //현재구독플랜이미지URL
+	SscrpPlanList      []CartSscrpPosbPlan `json:"subscrp_plan_list" gorm:"-"`   //구독플랜목록
 }

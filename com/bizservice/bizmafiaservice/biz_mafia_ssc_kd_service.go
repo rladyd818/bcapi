@@ -3,8 +3,8 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"database/sql"
@@ -19,18 +19,18 @@ import (
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, bmlmafiacart.CartSscrpPlanListInqReply
-func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanListInq *bmlmafiacart.CartSscrpPlanListInq) (bool, string, string, bmlmafiacart.CartSscrpPlanListInqReply) {
-	var ret bmlmafiacart.CartSscrpPlanListInqReply
+func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanListInq *bmlmafiassc.CartSscrpPlanListInq) (bool, string, string, bmlmafiassc.CartSscrpPlanListInqReply) {
+	var ret bmlmafiassc.CartSscrpPlanListInqReply
 
 	if authInfo, err := cartAdminAuthInfo(db, pCartSscrpPlanListInq.CartNo, pMmbInfo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->cartAdminAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanListInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanListInqReply{}
 	} else {
 		if strings.Compare(authInfo.CartMmbDvCd, "CA02500001") != 0 {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->Scan")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanListInqReply{}
+			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanListInqReply{}
 		}
 	}
 
@@ -53,14 +53,14 @@ func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 	if err := dbSscrpPlanInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanListInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanListInqReply{}
 	}
 
 	ret.CartNo = pCartSscrpPlanListInq.CartNo
 
 	// null 반환 방지 코드
 	if ret.SscrpPlanList == nil {
-		ret.SscrpPlanList = make([]bmlmafiacart.SscrpPlan, 0)
+		ret.SscrpPlanList = make([]bmlmafiassc.SscrpPlan, 0)
 	}
 
 	return true, "", "", ret
@@ -71,18 +71,18 @@ func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, bmlmafiacart.CartSscrpPlanListInqReply
-func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanDtlsInfoInq *bmlmafiacart.CartSscrpPlanDtlsInfoInq) (bool, string, string, bmlmafiacart.CartSscrpPlanDtlsInfoInqReply) {
-	var ret bmlmafiacart.CartSscrpPlanDtlsInfoInqReply
+func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanDtlsInfoInq *bmlmafiassc.CartSscrpPlanDtlsInfoInq) (bool, string, string, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply) {
+	var ret bmlmafiassc.CartSscrpPlanDtlsInfoInqReply
 
 	if authInfo, err := cartAdminAuthInfo(db, pCartSscrpPlanDtlsInfoInq.CartNo, pMmbInfo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->cartAdminAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 	} else {
 		if strings.Compare(authInfo.CartMmbDvCd, "CA02500001") != 0 {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->Scan")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanDtlsInfoInqReply{}
+			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 		}
 	}
 
@@ -107,7 +107,7 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 	if err := dbSscrpPlanInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->dbSscrpPlanInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 	}
 
 	dbSscrpPlanPmtInfo := db.Select(`
@@ -124,7 +124,7 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanDtlsInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 	}
 
 	return true, "", "", ret
@@ -135,18 +135,18 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 // @Description :
 // @Param db *gorm.DB,
 // @Return bool, string, string, bmlmafiacart.CartSscrpPlanCreBascInfoInqReqInfoReply
-func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanCreBascInfoInq *bmlmafiacart.CartSscrpPlanCreBascInfoInq) (bool, string, string, bmlmafiacart.CartSscrpPlanCreBascInfoInqReply) {
-	var ret bmlmafiacart.CartSscrpPlanCreBascInfoInqReply
+func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanCreBascInfoInq *bmlmafiassc.CartSscrpPlanCreBascInfoInq) (bool, string, string, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply) {
+	var ret bmlmafiassc.CartSscrpPlanCreBascInfoInqReply
 
 	if authInfo, err := cartAdminAuthInfo(db, pCartSscrpPlanCreBascInfoInq.CartNo, pMmbInfo); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->cartAdminAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanCreBascInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply{}
 	} else {
 		if strings.Compare(authInfo.CartMmbDvCd, "CA02500001") != 0 {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->Scan")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanCreBascInfoInqReply{}
+			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply{}
 		}
 	}
 
@@ -157,7 +157,7 @@ func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	if err := dbCartInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->dbSscrpPlanInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanCreBascInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply{}
 	}
 
 	dbSscrpPlanPmtInfo := db.Select(`
@@ -175,7 +175,7 @@ func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
-		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiacart.CartSscrpPlanCreBascInfoInqReply{}
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply{}
 	}
 
 	return true, "", "", ret
@@ -186,7 +186,7 @@ func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSave *bmlmafiacart.CartSscrpPlanSave
 // @Return bool, string, string
-func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSave *bmlmafiacart.CartSscrpPlanSave) (bool, string, string) {
+func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSave *bmlmafiassc.CartSscrpPlanSave) (bool, string, string) {
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartSscrpPlanSave.Pin_No)
 
@@ -369,4 +369,127 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	}
 
 	return true, "", ""
+}
+
+// CartSscrpPosbPlanListInqReqInfo : 카르텔 구독 가능 플랜 목록 조회
+// @Summary : 카르텔 구독 가능 플랜 목록을 반환한다.
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPosbPlanListInq *bmlmafiacart.CartSscrpPosbPlanListInq
+// @Return bool, string, string, bmlmafiassc.CartSscrpPosbPlanListInqReply
+func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPosbPlanListInq *bmlmafiassc.CartSscrpPosbPlanListInq) (bool, string, string, bmlmafiassc.CartSscrpPosbPlanListInqReply) {
+	var ret bmlmafiassc.CartSscrpPosbPlanListInqReply
+
+	if authInfo, err := cartAdminAuthInfo(db, pCartSscrpPosbPlanListInq.CartNo, pMmbInfo); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->cartAdminAuthInfo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	} else {
+		if strings.Compare(authInfo.CartMmbDvCd, "CA02500001") != 0 {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->Scan")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+			return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+		}
+	}
+
+	// 구독 플랜 존재여부 확인
+	var isExists bool
+	dbExistSscrpPlan := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1 
+			FROM sscrp_plan sp 
+			JOIN cart c ON c.cart_reg_id = sp.cart_reg_id 
+			WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
+		)`, pCartSscrpPosbPlanListInq.SscrpPlanNo, pCartSscrpPosbPlanListInq.CartNo)
+	if err := dbExistSscrpPlan.Take(&isExists).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->dbExistSscrpPlan.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	if !isExists {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->isExists")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, isExists)
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	// 카르텔 번호 검증
+	var isExistsCartNo bool
+	dbIsExistsCartNo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pCartSscrpPosbPlanListInq.CartNo)
+	if err := dbIsExistsCartNo.Take(&isExistsCartNo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->dbIsExistsCartNo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	if !isExistsCartNo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPosbPlanListInqReqInfo-->isExistsCartNo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800005, isExistsCartNo)
+		return false, bcnmafiacommon.E001800005, bcnmafiacommon.E001800005Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	ret.CartNo = pCartSscrpPosbPlanListInq.CartNo
+
+	// 기존에 구독중인 플랜정보 쿼리
+	dbCurSscrpPlanInfo := db.Select(`
+		sp.sscrp_plan_no as cur_sscrp_plan_no,
+		sp.sscrp_plan_nm as cur_sscrp_plan_nm,
+		cc1.com_cd_nm as cur_sscrp_plan_st_nm,
+		sp.sscrp_plan_lvl as cur_sscrp_plan_lvl,
+		spi.img_phyc_path as cur_sscrp_plan_img_url,
+		msp.enddt as cur_sscrp_enddt,
+		sp.sscrp_amt as cur_sscrp_plan_price
+	`)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Table("sscrp_plan sp")
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPosbPlanListInq.CartNo)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sp.sscrp_plan_st_cd")
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001'", pCartSscrpPosbPlanListInq.CartNo, pMmbInfo.MmbRegId)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Limit(1).Find(&ret)
+	if err := dbCurSscrpPlanInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->dbCurSscrpPlanInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	// 목록으로 보여줄 구독 플랜 쿼리
+	dbSscrpPlanInfo := db.Select(`
+		sp.sscrp_plan_no,
+		sp.sscrp_plan_nm,
+		sp.sscrp_plan_st_cd,
+		cc1.com_cd_nm as sscrp_plan_st_nm,
+		sp.sscrp_plan_lvl,
+		spi.img_phyc_path,
+		sp.sscrp_amt
+	`)
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPosbPlanListInq.CartNo)
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sp.sscrp_plan_st_cd")
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Where("cart_no = ?", pCartSscrpPosbPlanListInq.CartNo)
+
+	// 기존에 구독중인 플랜이 있을 때, 구독중인 플랜보다 높은 등급만 쿼리
+	if strings.Compare(ret.CurSscrpPlanNo, "") != 0 {
+		dbSscrpPlanInfo = dbSscrpPlanInfo.Where("sp.sscrp_plan_lvl < ?", ret.CurSscrpPlanLvl)
+	}
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Order("sscrp_plan_lvl ASC")
+	dbSscrpPlanInfo = dbSscrpPlanInfo.Scan(&ret.SscrpPlanList)
+	if err := dbSscrpPlanInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->dbSscrpPlanInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPosbPlanListInqReply{}
+	}
+
+	// null 방지 코드
+	if ret.SscrpPlanList == nil {
+		ret.SscrpPlanList = make([]bmlmafiassc.CartSscrpPosbPlan, 0)
+	}
+
+	return true, "", "", ret
 }

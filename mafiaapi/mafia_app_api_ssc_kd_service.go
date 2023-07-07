@@ -3,8 +3,8 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"net/http"
@@ -29,14 +29,14 @@ func CartSscrpPlanListInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartSscrpPlanListInq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.CartSscrpPlanListInq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartSscrpPlanListInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiassc.CartSscrpPlanListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -76,14 +76,14 @@ func CartSscrpPlanDtlsInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartSscrpPlanDtlsInfoInq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.CartSscrpPlanDtlsInfoInq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanDtlsInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartSscrpPlanDtlsInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanDtlsInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiassc.CartSscrpPlanDtlsInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -123,14 +123,14 @@ func CartSscrpPlanCreBascInfoInqReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartSscrpPlanCreBascInfoInq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.CartSscrpPlanCreBascInfoInq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanCreBascInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartSscrpPlanCreBascInfoInq))
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPlanCreBascInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiassc.CartSscrpPlanCreBascInfoInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -170,20 +170,67 @@ func CartSscrpPlanSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartSscrpPlanSave)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.CartSscrpPlanSave)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
 			return
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		resultFlag, errCd, errMsg := bizmafiaservice.CartSscrpPlanSaveReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartSscrpPlanSave))
+		resultFlag, errCd, errMsg := bizmafiaservice.CartSscrpPlanSaveReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiassc.CartSscrpPlanSave))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartSscrpPosbPlanListInqReq : 카르텔 구독 가능 플랜 목록 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param c *gin.Context
+// @Success 200 {object}
+// @Failure 400 {string}
+func CartSscrpPosbPlanListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.CartSscrpPosbPlanListInq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 카르텔  언더보스  대상자  조회
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.CartSscrpPosbPlanListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiassc.CartSscrpPosbPlanListInq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
 			})
 			return
 		} else {
