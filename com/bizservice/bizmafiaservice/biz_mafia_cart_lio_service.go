@@ -1146,6 +1146,42 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 		return false, bcnmafiacommon.E001203018, bcnmafiacommon.E001203018Msg
 	}
 
+	var redisCartChat bmlmafiacart.RedisCartChat
+	if err := rClient.GetKey(cartChat.CartChatRoomRcgnId, &redisCartChat); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->GetKey", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->GetKey", "key: ", cartChat.CartChatRoomRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	ivsClient := utility.IvsInit()
+	if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteStreamKey", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteStreamKey", "redisCartChat.StrmKyRcgnId: ", redisCartChat.StrmKyRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+
+	}
+
+	strmKy, err := ivsClient.CreateStreamKey(redisCartChat.ChnlRcgnId)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->CreateStreamKey", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->CreateStreamKey", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+	redisCartChat.StrmKy = strmKy.Value
+	redisCartChat.StrmKyRcgnId = strmKy.StreamKeyArn
+
+	if err := rClient.SetKey(cartChat.CartChatRoomRcgnId, &redisCartChat, 0); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", "key: ", cartChat.CartChatRoomRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
 	// 스트리밍 종료 메시지 발행
 	strmEndMsg := bmlmafiacart.ChatMsg{
 		Command: "s",
