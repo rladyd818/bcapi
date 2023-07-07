@@ -9,6 +9,7 @@ import (
 	"math/rand"
 	"net/url"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -955,4 +956,19 @@ func PathUnescape(pathStr string) (escapeKey string, err error) {
 	}
 	escapeKey = strings.Join(escapeKeySlice, "/")
 	return
+}
+
+// GetFilePathFromURL 함수는 파일 URL을 받아 파일명을 제외한 디렉토리 경로를 반환합니다.
+func GetFilePathFromURL(fileURL string) (string, error) {
+	// URL 파싱
+	parsedURL, err := url.Parse(fileURL)
+	if err != nil {
+		return "", err
+	}
+
+	// 파일 경로 추출
+	filePath := parsedURL.Path
+	dirPath := filepath.Dir(filePath)
+
+	return dirPath, nil
 }
