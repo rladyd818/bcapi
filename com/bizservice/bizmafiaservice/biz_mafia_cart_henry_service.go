@@ -9882,9 +9882,11 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 	// 1. 모든 파일 백업
 	// 원본 디렉토리
 	orgDir = []string{bcnmafiamem.FileUploadPostFile, cartPost.BltnNo}
+	// TODO 마지막에 / 슬러시를 조인해야하는 것이 과연 맞나? 확인 필요
 	orgDirPath = strings.Join(orgDir, "/")
 	// 백업 디렉토리
 	backupDir = append(orgDir, bcnmafiacart.BackupDirName)
+	// TODO 마지막에 / 슬러시를 조인해야하는 것이 과연 맞나? 확인 필요
 	backupDirPath = strings.Join(backupDir, "/")
 
 	// 원본 파일을 백업
@@ -10062,7 +10064,7 @@ func changePostFilesRollback(cartPost dbmlmafiacart.CartPost) (enc *utility.ErrN
 	orgDirPath = strings.Join(orgDir, "/")
 
 	filesInTargets, err = s3Info.GetItems(orgDirPath + "/")
-	if err != nil {
+	if filesInTargets == nil || err != nil {
 		return
 	}
 
@@ -15585,15 +15587,24 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		err   error
 		tx    *gorm.DB
 		txErr error
+
+		postRegistRollbackData bmlmafiassc.PostRegistRollbackData
+		s3                     *file.S3InfoForUpdateSingleDir
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
+			if postRegistRollbackData.IsMovedFiles {
+				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -15601,6 +15612,9 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
+				if postRegistRollbackData.IsMovedFiles {
+					PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+				}
 				return
 			}
 		}
@@ -15608,6 +15622,9 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
+			if postRegistRollbackData.IsMovedFiles {
+				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+			}
 			encNew.SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -15623,7 +15640,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	}
 
 	utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, commonReq)
+	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3, commonReq, &postRegistRollbackData)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -15868,6 +15885,87 @@ func PostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdNo = cartNBrdNEntyV110.BrdNo
 	reply.BrdTypCd = cartNBrdNEntyV110.BrdTypCd
 	reply.BltnNo = cartPost.BltnNo
+
+	return reply, true, "", ""
+}
+
+// PostChgV120 : CART-17-004	게시물  수정  요청
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq
+// @Return bmlmafiacart.PostChgReply, bool, string, string
+func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
+	var (
+		reply bmlmafiacart.PostChgReplyV110
+
+		cartPost dbmlmafiacart.CartPost
+
+		commonReq   bmlmafiassc.PostEditReq
+		commonReply bmlmafiassc.PostEditReply
+		encNew      *utility.ErrNCode
+
+		isMovedFiles bool
+
+		err   error
+		tx    *gorm.DB
+		txErr error
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			if isMovedFiles {
+				changePostFilesRollback(cartPost)
+			}
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				if isMovedFiles {
+					changePostFilesRollback(cartPost)
+				}
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			if isMovedFiles {
+				changePostFilesRollback(cartPost)
+			}
+			encNew.SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			ErrorLog(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	utility.RecastStruct(pRequest, &commonReq)
+	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, commonReq)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	cartPost = *commonReply.DbmlCartPost
+
+	reply.BrdNo = commonReply.BrdNo
+	reply.BrdTypCd = commonReply.BrdTypCd
+	reply.BltnNo = commonReply.BltnNo
 
 	return reply, true, "", ""
 }
@@ -17683,15 +17781,24 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		err   error
 		tx    *gorm.DB
 		txErr error
+
+		postRegistRollbackData bmlmafiassc.PostRegistRollbackData
+		s3                     *file.S3InfoForUpdateSingleDir
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
+			if postRegistRollbackData.IsMovedFiles {
+				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -17699,6 +17806,9 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
+				if postRegistRollbackData.IsMovedFiles {
+					PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+				}
 				return
 			}
 		}
@@ -17706,6 +17816,9 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
+			if postRegistRollbackData.IsMovedFiles {
+				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
+			}
 			encNew.SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -17721,7 +17834,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, commonReq)
+	commonReply = PostRegistration(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, s3, commonReq, &postRegistRollbackData)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

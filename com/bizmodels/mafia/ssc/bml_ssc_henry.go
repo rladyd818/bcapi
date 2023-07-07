@@ -114,6 +114,45 @@ type PostRegistrationReply struct {
 	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
 }
 
+// PostRegistRollbackData 롤백시 IsMovedFiles 참일 때, 이미 최종 목적 디렉토리에 옮겨진 것을 임시 디렉토리로 옮겨야 함. PostDestFilePaths -> PostTempFilePaths
+type PostRegistRollbackData struct {
+	IsMovedFiles     bool              // 파일이 이동됨. 그러므로 롤백시 참이면 파일을 롤백해야 함.
+	FileRollbackDirs map[string]string // 게시물 첨부파일, 투표 첨부파일 등의 롤백시 필요한 원본/목적 디렉토리 목록. 키=임시디렉토리, 값=목적디렉토리
+}
+
+// PostEditReq 게시물 등록 요청
+type PostEditReq struct {
+	MmbNo             string                                    `json:"member_number" binding:"required"`          //회원번호
+	CartNo            string                                    `json:"cartl_number" binding:"required"`           //카르텔번호
+	BrdNo             string                                    `json:"board_number" binding:"required"`           //게시판번호
+	BltnNo            string                                    `json:"bulletin_number" binding:"required"`        // 게시번호
+	PostTitle         string                                    `json:"post_title" binding:"required"`             // 게시물제목
+	PostCtt           string                                    `json:"post_contents" binding:"required"`          //게시물내용
+	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       //파일첨부여부
+	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        //게시물파일목록
+	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` //게시물구독플랜목록
+	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         //본문공개여부
+	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     //댓글공개여부
+	ComentWrtgYn      string                                    `json:"comment_writing_fg" binding:"required"`     // 댓글작성여부
+}
+type PostEditReply struct {
+	BrdNo    string `json:"board_number"`    //게시판번호
+	BrdTypCd string `json:"board_type_code"` //게시판유형코드
+	BltnNo   string `json:"bulletin_number"` //게시번호
+
+	IsMovedFiles bool
+
+	DbmlCart                 *dbmlmafiacart.Cart
+	DbmlCartBrd              *dbmlmafiacart.CartBrd
+	DbmlCartBrdAuthInfo      *dbmlmafiacart.CartBrdAuthInfo
+	DbmlCartPost             *dbmlmafiacart.CartPost
+	DbmlMmbNtryCartInfo      *dbmlmafiacart.MmbNtryCartInfo
+	DbmlMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo
+	DbmlCartMmbGrd           *dbmlmafiacart.CartMmbGrd
+	DbmlSscrpPlan            *dbmlmafiassc.SscrpPlan
+	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
+}
+
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
 type SscrpPostRegReq struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          //회원번호

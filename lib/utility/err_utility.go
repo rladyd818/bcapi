@@ -37,7 +37,7 @@ func NewEnc(info interface{}, mode bcncommon.SystemLogMode) *ErrNCode {
 		mode:        mode,
 		loggingMode: bcncommon.SystemLogDebug,
 		stack:       []any{},
-		txSuccess:   false,
+		txSuccess:   true, // 오류(e.code)가 있을 때, false 로 전환되므로 기본갑은 true
 	}
 }
 
@@ -50,7 +50,7 @@ func EncConverter(enc *ErrNCode, encNew *ErrNCode) {
 		encNew.SetInfo(enc.Info())
 		encNew.SetErr(enc.Err())
 		encNew.SetMode(enc.mode)
-		encNew.SetTxSucess(enc.TxSucess())
+		encNew.txSuccess = enc.TxSucess()
 		encNew.SetTag(enc.tag)
 		encNew.msg = enc.Msg()
 		encNew.cause = enc.cause
@@ -62,10 +62,6 @@ func (e *ErrNCode) Error() string {
 		return ""
 	}
 	return e.err.Error()
-}
-
-func (e *ErrNCode) SetTxSucess(s bool) {
-	e.txSuccess = s
 }
 
 func (e *ErrNCode) TxSucess() bool {
@@ -122,11 +118,11 @@ func (e *ErrNCode) SetStack(anything ...any) *ErrNCode {
 
 // SetTxCommitYn 트랜잭션 성공여부를 강제로 설정하기 위함. NewTxSuccess() 마지막 파라미터인 err 에 값이 있기 때문에 에러로 판단되어 defer에서 롤백을 막기 위해 여기서 true로 설정하는 것이 필요했음.
 func (e *ErrNCode) SetTxCommitYn(yn bool) *ErrNCode {
-	e.SetTxSucess(yn)
+	e.txSuccess = yn
 	return e
 }
 
-// SetLoggingMode enc 로그모드 설정
+// SetMode enc 로그모드 설정
 func (e *ErrNCode) SetMode(mode bcncommon.SystemLogMode) *ErrNCode {
 	e.mode = mode
 	return e
@@ -161,14 +157,16 @@ func (e *ErrNCode) SetErrCode(code, cause, msg string) *ErrNCode {
 	e.code = code
 	e.cause = cause
 	e.msg = msg
-	if len(code) > 0 {
-		e.txSuccess = true
-	}
+	// 에러코드가 있다는 것은 트랜잭션 실패
+	e.txSuccess = false
 	return e
 }
 
 // Logging enc 설정에 영향을 주지않고 단발성 로깅
 func (e *ErrNCode) Logging(tag string, args ...any) {
+	if e == nil {
+		e = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
 	PrintLog(e.info, e.loggingMode, tag, args)
 }
 
@@ -186,10 +184,14 @@ func (e *ErrNCode) Log() *ErrNCode {
 
 // ErrorLog 단순 에러와 함께 로깅
 func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+	var errMsg string
 	if err != nil {
 		e.SetErr(err)
+		errMsg = e.Err().Error()
+	} else {
+		errMsg = ""
 	}
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, e.Err().Error())
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg)
 	return e
 }
 
@@ -220,7 +222,7 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 
 	e.SetTag(tag)
 	e.SetInfo(info)
-	e.SetTxSucess(txYn)
+	e.txSuccess = txYn
 	e.code = code
 	e.cause = cause
 	e.msg = msg
