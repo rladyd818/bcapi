@@ -8,6 +8,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
+	"strconv"
 	"strings"
 )
 
@@ -201,6 +202,121 @@ func SscrpPlanPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPmtDtlsPtclInq-->SscrpPlanPmtDtlsPtcl-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700006, err.Error())
 		return false, bcnmafiacommon.E001700006, bcnmafiacommon.E001700006Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// CartSscrpSttcInq : 카르텔구독통계조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
+// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
+func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartSscrpSttcReqInfo) (bool, string, string, bmlmafiacart.CartSscrpSttcReply) {
+	var (
+		resp bmlmafiacart.CartSscrpSttcReply // 회신정보
+
+		basePlanSttcList []bmlmafiacart.SscrpPlanSttcList // 베이스플랜통계
+		zeroPlanSttcList []bmlmafiacart.SscrpPlanSttcList // 제로플랜통계
+	)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 플랜 누적 결제 건수 조회
+	d1 := db.Select(`
+						t1.cmlt_sscrp_plan_pmt_cnt AS cmlt_sscrp_plan_pmt_cnt,
+						DATE_FORMAT(?, '%Y-%m') AS cur_yy_mm,
+						t2.cur_mm_pmt_cnt AS cur_mm_pmt_cnt
+					`, pRequest.SrchMm+"-1").
+		Table(`
+				(SELECT COUNT(spi.sscrp_pmt_reg_id) AS cmlt_sscrp_plan_pmt_cnt
+				FROM sscrp_pmt_info spi 
+				INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id AND sp.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE cart_no = ?)
+				WHERE sp.sscrp_plan_no LIKE ? AND DATE_FORMAT(spi.pmtdt, '%Y-%m') <= DATE_FORMAT(?, '%Y-%m')) t1,
+				(SELECT COUNT(spi.sscrp_pmt_reg_id) AS cur_mm_pmt_cnt
+				FROM sscrp_pmt_info spi
+				INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id AND sp.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE cart_no = ?)
+				WHERE sp.sscrp_plan_no LIKE ? AND DATE_FORMAT(spi.pmtdt, '%Y-%m') = DATE_FORMAT(?, '%Y-%m')) t2
+				`, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", srvrTime, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", pRequest.SrchMm+"-01")
+
+	err := d1.Find(&resp.CmltSscrpPlanPmtInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpSttcInq-->CmltSscrpPlanPmtInfo-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700016, err.Error())
+		return false, bcnmafiacommon.E001700016, bcnmafiacommon.E001700015Msg, resp
+	}
+
+	// 플랜 월별 통계
+	d2 := db.Select(`
+				YEAR(spi.pmtdt) AS pmt_yr,
+				MONTH(spi.pmtdt) AS pmt_mm,
+				COUNT(*) AS mm_pmt_cnt
+					`)
+	d2 = d2.Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
+	d2 = d2.Joins("INNER JOIN sscrp_pmt_info spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id")
+	d2 = d2.Group("DATE_FORMAT(spi.pmtdt, '%Y-%m')")
+	d2 = d2.Order("DATE_FORMAT(spi.pmtdt, '%Y-%m')")
+
+	if len(pRequest.SrchMm) > 0 {
+		d2 = d2.Where("DATE_FORMAT(spi.pmtdt, '%Y-%m') BETWEEN DATE_FORMAT(DATE_SUB(? , INTERVAL 7 MONTH), '%Y-%m') AND DATE_FORMAT(?, '%Y-%m')", pRequest.SrchMm+"-01", pRequest.SrchMm+"-01")
+	} else {
+		d2 = d2.Where("DATE_FORMAT(spi.pmtdt, '%Y-%m') BETWEEN DATE_FORMAT(DATE_SUB(? , INTERVAL 7 MONTH), '%Y-%m') AND DATE_FORMAT(?, '%Y-%m')", srvrTime, srvrTime)
+	}
+
+	err = d2.Scan(&basePlanSttcList).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpSttcInq-->basePlanSttcList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700017, err.Error())
+		return false, bcnmafiacommon.E001700017, bcnmafiacommon.E001700015Msg, resp
+	}
+
+	split := strings.Split(pRequest.SrchMm, "-")
+	curYear, _ := strconv.ParseInt(split[0], 10, 64)
+	curMonth, _ := strconv.ParseInt(split[1], 10, 64)
+
+	startYear := curYear       // 시작년도
+	startMonth := curMonth - 7 // 시작월(요청월보다 7개월전부터)
+
+	// 시작월이 0보다 적을경우
+	if startMonth <= 0 {
+		startYear -= 1
+		startMonth += 12
+	}
+
+	// 요청한 연월을 기준으로 7개월전부터 결제건수 0 생성
+	for year := startYear; year <= curYear; year++ {
+		start := int64(1)
+		if year == startYear {
+			start = startMonth
+		}
+		end := int64(12)
+		if year == curYear {
+			end = curMonth
+		}
+
+		for month := start; month <= end; month++ {
+			payment := bmlmafiacart.SscrpPlanSttcList{
+				PmtYr:    year,
+				PmtMm:    month,
+				MmPmtCnt: int64(0),
+			}
+			zeroPlanSttcList = append(zeroPlanSttcList, payment)
+		}
+	}
+
+	// 결제건이 있던 연월과 비교하여 없는 월에는 해당월과 함께 0건 삽입
+	for _, baseSttcData := range basePlanSttcList {
+		pmtYear := baseSttcData.PmtYr
+		pmtMonth := baseSttcData.PmtMm
+		pmtCount := baseSttcData.MmPmtCnt
+
+		for i, zeroSttcDate := range zeroPlanSttcList {
+			if zeroSttcDate.PmtYr == pmtYear && zeroSttcDate.PmtMm == pmtMonth {
+				zeroPlanSttcList[i].MmPmtCnt = pmtCount
+
+				resp.SscrpPlanSttcList = zeroPlanSttcList
+			}
+		}
 	}
 
 	return true, "", "", resp

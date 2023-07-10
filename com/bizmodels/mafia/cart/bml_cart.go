@@ -713,6 +713,34 @@ type SscrpPlanPmtDtlsPtclReply struct {
 	Pmtdt        string `json:"pmtdate"`                  //결제일
 }
 
+// CartSscrpSttcReqInfo : 카르텔구독통계요청정보
+type CartSscrpSttcReqInfo struct {
+	MmbNo       string `json:"member_number" binding:"required"`        //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
+	SrchMm      string `json:"search_year_mm" binding:"required"`       //검색월
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` //구독플랜번호
+}
+
+//  카르텔구독통계회신 : 누적구독플랜결제정보
+type CmltSscrpPlanPmtInfo struct {
+	CmltSscrpPlanPmtCnt int64  `json:"accumulation_subscrp_plan_payment_count"` //누적구독플랜결제수
+	CurYyMm             string `json:"current_year_mm"`                         //현재연월
+	CurMmPmtCnt         int64  `json:"current_mm_payment_count"`                //현재월결제수
+}
+
+// 카르텔구독통계회신 : 구독플랜통계목록
+type SscrpPlanSttcList struct {
+	PmtYr    int64 `json:"payment_year"`     //결제년도
+	PmtMm    int64 `json:"payment_mm"`       //결제월
+	MmPmtCnt int64 `json:"mm_payment_count"` //월결제수
+}
+
+// CartSscrpSttcReply : 카르텔구독통계회신
+type CartSscrpSttcReply struct {
+	CmltSscrpPlanPmtInfo CmltSscrpPlanPmtInfo `json:"accumulation_subscrp_plan_payment_info" gorm:"column:cmlt_sscrp_plan_pmt_info"` //누적구독플랜결제정보
+	SscrpPlanSttcList    []SscrpPlanSttcList  `json:"subscrp_plan_statistics_list"`                                                  //구독플랜통계목록
+}
+
 // CartSscrpPtclReqInfo : 카르텔구독내역요청정보
 type CartSscrpPtclReqInfo struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
