@@ -227,7 +227,7 @@ func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 						t1.cmlt_sscrp_plan_pmt_cnt AS cmlt_sscrp_plan_pmt_cnt,
 						DATE_FORMAT(?, '%Y-%m') AS cur_yy_mm,
 						t2.cur_mm_pmt_cnt AS cur_mm_pmt_cnt
-					`, pRequest.SrchMm+"-1").
+					`, pRequest.SrchYyMm+"-1").
 		Table(`
 				(SELECT COUNT(spi.sscrp_pmt_reg_id) AS cmlt_sscrp_plan_pmt_cnt
 				FROM sscrp_pmt_info spi 
@@ -237,7 +237,7 @@ func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 				FROM sscrp_pmt_info spi
 				INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id AND sp.cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE cart_no = ?)
 				WHERE sp.sscrp_plan_no LIKE ? AND DATE_FORMAT(spi.pmtdt, '%Y-%m') = DATE_FORMAT(?, '%Y-%m')) t2
-				`, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", srvrTime, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", pRequest.SrchMm+"-01")
+				`, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", srvrTime, pRequest.CartNo, "%"+pRequest.SscrpPlanNo+"%", pRequest.SrchYyMm+"-01")
 
 	err := d1.Find(&resp.CmltSscrpPlanPmtInfo).Error
 	if err != nil {
@@ -257,8 +257,8 @@ func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	d2 = d2.Group("DATE_FORMAT(spi.pmtdt, '%Y-%m')")
 	d2 = d2.Order("DATE_FORMAT(spi.pmtdt, '%Y-%m')")
 
-	if len(pRequest.SrchMm) > 0 {
-		d2 = d2.Where("DATE_FORMAT(spi.pmtdt, '%Y-%m') BETWEEN DATE_FORMAT(DATE_SUB(? , INTERVAL 7 MONTH), '%Y-%m') AND DATE_FORMAT(?, '%Y-%m')", pRequest.SrchMm+"-01", pRequest.SrchMm+"-01")
+	if len(pRequest.SrchYyMm) > 0 {
+		d2 = d2.Where("DATE_FORMAT(spi.pmtdt, '%Y-%m') BETWEEN DATE_FORMAT(DATE_SUB(? , INTERVAL 7 MONTH), '%Y-%m') AND DATE_FORMAT(?, '%Y-%m')", pRequest.SrchYyMm+"-01", pRequest.SrchYyMm+"-01")
 	} else {
 		d2 = d2.Where("DATE_FORMAT(spi.pmtdt, '%Y-%m') BETWEEN DATE_FORMAT(DATE_SUB(? , INTERVAL 7 MONTH), '%Y-%m') AND DATE_FORMAT(?, '%Y-%m')", srvrTime, srvrTime)
 	}
@@ -270,7 +270,7 @@ func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return false, bcnmafiacommon.E001700017, bcnmafiacommon.E001700015Msg, resp
 	}
 
-	split := strings.Split(pRequest.SrchMm, "-")
+	split := strings.Split(pRequest.SrchYyMm, "-")
 	curYear, _ := strconv.ParseInt(split[0], 10, 64)
 	curMonth, _ := strconv.ParseInt(split[1], 10, 64)
 

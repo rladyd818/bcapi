@@ -717,7 +717,7 @@ type SscrpPlanPmtDtlsPtclReply struct {
 type CartSscrpSttcReqInfo struct {
 	MmbNo       string `json:"member_number" binding:"required"`        //회원번호
 	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
-	SrchMm      string `json:"search_year_mm" binding:"required"`       //검색월
+	SrchYyMm    string `json:"search_year_mm" binding:"required"`       //검색연월
 	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` //구독플랜번호
 }
 
