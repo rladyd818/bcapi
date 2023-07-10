@@ -9,7 +9,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ivs"
 	"github.com/aws/aws-sdk-go-v2/service/ivs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ivsrealtime"
+	"github.com/aws/smithy-go"
 	"log"
+	"strings"
+	"time"
 )
 
 type IvsInfo struct {
@@ -29,6 +32,14 @@ type IvsChannelInfo struct {
 	StreamKey      string
 	StreamKeyArn   string
 	PlaybackUrl    string
+}
+
+type Stream struct {
+	Health      types.StreamHealth
+	State       types.StreamState
+	PlaybackUrl string
+	StartTime   time.Time
+	StreamId    string
 }
 
 type StreamKey struct {
@@ -261,4 +272,33 @@ func (i *IvsClient) DisconnectParticipant(stageArn string, participantId string,
 	}
 
 	return nil
+}
+
+func (i *IvsClient) GetStream(channelArn string) (bool, Stream, error) {
+
+	getStreamInput := &ivs.GetStreamInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	errChannelNotBroadcasting := types.ChannelNotBroadcasting{}
+
+	getStreamOutput, err := i.IClient.GetStream(context.Background(), getStreamInput)
+	if err != nil {
+		if oppErr, ok := err.(*smithy.OperationError); ok {
+			if strings.Contains(oppErr.Err.Error(), errChannelNotBroadcasting.ErrorCode()) {
+				return false, Stream{}, nil
+			}
+			return false, Stream{}, oppErr
+		}
+	}
+
+	stream := Stream{
+		Health:      getStreamOutput.Stream.Health,
+		State:       getStreamOutput.Stream.State,
+		PlaybackUrl: *getStreamOutput.Stream.PlaybackUrl,
+		StartTime:   *getStreamOutput.Stream.StartTime,
+		StreamId:    *getStreamOutput.Stream.StreamId,
+	}
+
+	return true, stream, nil
 }
