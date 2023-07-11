@@ -3240,6 +3240,9 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 
 	// 게시물 조회
 	reply = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
 
 	return reply, true, "", ""
 }
