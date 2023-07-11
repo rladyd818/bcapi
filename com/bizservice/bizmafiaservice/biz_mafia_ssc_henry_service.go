@@ -3258,6 +3258,59 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	return reply, true, "", ""
 }
 
+func PostCommentInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq,
+	encNew *utility.ErrNCode) (reply bmlmafiacart.PostComentInfoInqReply) {
+	var (
+		err error
+	)
+
+	err = db.Select(`post_coment.coment_no 									ComentNo
+						, pc.coment_no 												UprComentNo
+						, mmb_info.mmb_no 											ComentMmbNo
+						, mmb_info.mmb_st_cd 										ComentMmbStCd
+						, mmb_info.nick 											ComentMmbNick
+						, post_coment.coment_lvl 									ComentLvl
+						, post_coment.coment 										Coment
+						, mmb_prof_img.file_logic_path 								ComentMmbProfNftCrdImgUrl
+						, post_coment.coment_img_url 								ComentImgUrl
+						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), 'N', 'Y') 	BlkMmbYn
+						, post_coment.regdt 										Regdt
+						`).
+		Table(`(select * from post_coment where coment_no = ?) post_coment`, pRequest.ComentNo).
+		Joins(`left join post_coment pc
+					on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
+ 					on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
+    				on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) cart
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info
+					on cart_brd.cart_reg_id = mmb_ntry_cart_info.cart_reg_id
+					and mmb_ntry_cart_info.mmb_reg_id = post_coment.mmb_reg_id`).
+		Joins(`inner join mmb_info
+					on mmb_info.mmb_reg_id = mmb_ntry_cart_info.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
+         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
+                		on mmb_prof_img.mmb_reg_id = mmb_info.mmb_reg_id`,
+			string(ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent])).
+		Limit(1).Find(&reply).Error
+	if err != nil {
+		encNew.SetTag("PostComentInfoInq --> Find(&postComentInfo)").
+			SetErrCode(bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg).
+			ErrorLog(err)
+		return
+	}
+	// 차단회원의 게시물은 조회 불가
+	if strings.Compare(reply.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
+		encNew.SetTag("PostComentInfoInq --> Compare(reply.BlkMmbYn, bcnmafiacart.FlagY)").
+			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg).Log()
+		return
+	}
+	return
+}
+
 // SscrpPostComentInfoInq : "SSC-03-002	구독 게시물 댓글 정보 조회"
 // @Summary :
 // @Description :
@@ -3265,6 +3318,63 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 // @Return reply, bool, string, string
 func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostComentInfoInqReq) (
 	reply bmlmafiassc.SscrpPostComentInfoInqReply, yn bool, errCd string, errMsg string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		postSscrpPlans   *[]dbmlmafiassc.PostSscrpPlan
+		sscrpPlansOfPost *[]dbmlmafiassc.SscrpPlan
+		cartPost         *dbmlmafiacart.CartPost
+
+		encNew *utility.ErrNCode
+		joined bool
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	//getCartNEntryV110() 로 가입체크 없이 조회
+	getCartNEntryNonAuthCheck(db, pMmbInfo, encNew, pRequest.CartNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 나의 플랜이 게시글의 플랜정책과 동일여부 체크 후 컨텐츠 잠김 여부 확인
+	postSscrpPlans = new([]dbmlmafiassc.PostSscrpPlan)
+	sscrpPlansOfPost = new([]dbmlmafiassc.SscrpPlan)
+	joined = checkPostPlanJoinedWithMySscrpPlan(db, pMmbInfo, encNew, cartPost, postSscrpPlans, sscrpPlansOfPost, myDbmlCart.CartRegId, pRequest.BltnNo,
+		myDbmlMmbSscrpPlan.SscrpPlanRegId, IsTrue(myDbmlCartBrd.RlseYn), IsExists(myDbmlMmbNtryCartInfo.CartRegId))
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 비구독자
+	if !joined {
+		// 공개게시판이 아니면
+		if !IsTrue(myDbmlCartBrd.RlseYn) {
+			// 블러처리
+		} else {
+			// 게시글의 댓글 잠김이면 블러처리
+			if IsTrue(cartPost.SscrpComentInqYn) {
+				// 블러처리
+			}
+		}
+	}
+
+	// TODO PostCommentsInquiry 파라미터로 블러 여부 받아서 처리
+
+	// 게시물 조회
+	reply = PostCommentInquiry(db, pMmbInfo, pRequest, encNew)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
 
 	return reply, true, "", ""
 }

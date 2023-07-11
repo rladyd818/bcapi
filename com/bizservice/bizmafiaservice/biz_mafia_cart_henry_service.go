@@ -14456,6 +14456,64 @@ func PostComentInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 	return reply, true, "", ""
 }
 
+// PostComentInfoInqV120 : CART-15-006	댓글 정보 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq
+// @Return bmlmafiacart.PostComentInfoInqReply, bool, string, string
+func PostComentInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentInfoInqReq) (bmlmafiacart.PostComentInfoInqReplyV110, bool, string, string) {
+	var (
+		reply             bmlmafiacart.PostComentInfoInqReplyV110
+		postComentInfo    bmlmafiacart.PostComentInfoInqReply
+		cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
+		post              dbmlmafiacart.CartPost
+		err               error
+		enc               *utility.ErrNCode
+		encNew            *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	cartNBrdNEntyV110, enc = /*CART-15-006	댓글 정보 조회*/ getCartNBrdNEntryAfterCheckPostAuthV110(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
+
+	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
+		Limit(1).Find(&post).Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> Find(&post)", post)
+	if len(post.CartPostRegId) < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostComentInfoInq --> Find(&post)", bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 게시물 상태에 따른 오류 처리
+	if enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> getErrorMsgForCartPostStV110()", enc.Error())
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// 게시물 조회
+	postComentInfo = PostCommentInquiry(db, pMmbInfo, pRequest, encNew)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	utility.RecastStruct(postComentInfo, &reply.PostComentInfoForPostComentInfoInq)
+
+	return reply, true, "", ""
+}
+
 // PostSymptyRegChgV110 : CART-16-001	공감  등록/수정  요청
 // @Summary :
 // @Description :

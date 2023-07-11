@@ -265,7 +265,7 @@ type SscrpPostComentListInqReply = bmlmafiacart.PostComentListInqReplyV110
 
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
 type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
-type SscrpPostComentInfoInqReply = bmlmafiacart.ComentForPostInfoInq
+type SscrpPostComentInfoInqReply = bmlmafiacart.PostComentInfoInqReply
 
 type PostSscrpPlans struct {
 	CartPostRegId     string          `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
