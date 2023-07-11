@@ -2,7 +2,6 @@ package cart
 
 import (
 	"bcapi/lib/utility/page"
-	"github.com/shopspring/decimal"
 	"time"
 )
 
@@ -676,13 +675,13 @@ type SscrpPlanPmtPtclListReq struct {
 
 // 구독플랜결제내역목록회신 : 결제내역목록
 type PmtPtclList struct {
-	Nick        string          `json:"nickname"`              //닉네임
-	PmtNo       string          `json:"payment_number"`        //결제번호
-	SscrpPlanNm string          `json:"subscrp_plan_name"`     //구독플랜명
-	PmtMetdNm   string          `json:"payment_mthd_name"`     //결제수단명
-	PmtCoinQnt  decimal.Decimal `json:"payment_coin_quantity"` //결제코인수량
-	PmtAmt      int64           `json:"payment_amount"`        //결제금액
-	Pmtdt       string          `json:"pmtdate"`               //결제일
+	Nick        string `json:"nickname"`              //닉네임
+	PmtNo       string `json:"payment_number"`        //결제번호
+	SscrpPlanNm string `json:"subscrp_plan_name"`     //구독플랜명
+	PmtMetdNm   string `json:"payment_mthd_name"`     //결제수단명
+	PmtCoinQnt  string `json:"payment_coin_quantity"` //결제코인수량
+	LstPmtAmt   int64  `json:"last_payment_amount"`   //최종결제금액
+	Pmtdt       string `json:"pmtdate"`               //결제일
 }
 
 // SscrpPlanPmtPtclListReply : 구독플랜결제내역목록회신
@@ -709,7 +708,7 @@ type SscrpPlanPmtDtlsPtclReply struct {
 	ItlmMmsCnt   int64  `json:"installment_months_count"` //할부개월수
 	CoinTknCd    string `json:"coin_token_code"`          //코인토큰코드
 	PmtCoinQnt   string `json:"payment_coin_quantity"`    //결제코인수량
-	PmtAmt       string `json:"payment_amount"`           //결제금액
+	LstPmtAmt    int64  `json:"last_payment_amount"`      //최종결제금액
 	Pmtdt        string `json:"pmtdate"`                  //결제일
 }
 
@@ -717,7 +716,7 @@ type SscrpPlanPmtDtlsPtclReply struct {
 type CartSscrpSttcReqInfo struct {
 	MmbNo       string `json:"member_number" binding:"required"`        //회원번호
 	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
-	SrchMm      string `json:"search_year_mm" binding:"required"`       //검색월
+	SrchYyMm    string `json:"search_year_mm" binding:"required"`       //검색연월
 	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` //구독플랜번호
 }
 
