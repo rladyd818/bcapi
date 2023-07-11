@@ -309,11 +309,14 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 	dbWltInfo = dbWltInfo.Select(`
 		blkchn_dv_cd,
 		cc1.com_cd_nm as blkchn_dv_nm,
+		wlt_st_cd,
+		cc2.com_cd_nm as wlt_st_nm,
 		coin_tkn_cd,
 		hold_coin_qnt
 	`)
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mmb_wlt.mmb_reg_id")
 	dbWltInfo = dbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = blkchn_dv_cd")
+	dbWltInfo = dbWltInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL001' AND use_yn = 'Y') cc2 ON cc2.com_cd = wlt_st_cd")
 	dbWltInfo = dbWltInfo.Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	rows, err := dbWltInfo.Rows()
 	if err != nil {
