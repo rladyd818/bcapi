@@ -10,6 +10,8 @@ type KlytWltCre struct {
 type WltList struct {
 	BlkchnDvCd    string `json:"blockchain_div_code"`   //블록체인구분코드
 	BlkchnDvNm    string `json:"blockchain_div_name"`   //블록체인구분명
+	WltStCd       string `json:"wallet_state_code"`     //지갑상태코드
+	WltStNm       string `json:"wallet_state_name"`     //지갑상태명
 	CoinTknCd     string `json:"coin_token_code"`       //코인토큰코드
 	CoinTknNm     string `json:"coin_token_name"`       //코인토큰명
 	CoinTknImgUrl string `json:"coin_token_img_url"`    //코인토큰이미지url

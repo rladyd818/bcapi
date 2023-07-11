@@ -6,9 +6,11 @@ import (
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
+	dbmlmafiaadp "bcapi/database/dbmodels/mafia/adp"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
+	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -1495,6 +1497,274 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pN
 	imgHash := hex.EncodeToString(fileHasher.Sum(nil))
 
 	return true, "", "", curImgFileNmCreTmp, imgHash
+}
+
+// UninCrdAirdp : 유니온카드 에어드롭
+// @Summary :
+// @Description :
+// @Param
+// @Return
+func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
+	// mmbUninCrdHoldStatInfo : 회원유니온카드보유현황
+	type mmbUninCrdHoldStatInfo struct {
+		MmbRegId    string `json:"member_reg_id" gorm:"column:mmb_reg_id"`           //회원등록ID
+		AirdpDvCd   string `json:"airdrp_div_code" gorm:"column:airdp_dv_cd"`        //에어드롭구분코드
+		NftCrdGrdCd string `json:"nft_card_grade_code" gorm:"column:nft_crd_grd_cd"` //NFT카드등급코드
+		NftCrdGrdNm string `json:"nft_card_grade_name" gorm:"column:nft_crd_grd_nm"` //NFT카드등급명
+		BlkchnDvCd  string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`   //블록체인구분코드
+		CoinTknCd   string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`        //코인토큰코드
+		HoldQnt     int    `json:"holding_quantity" gorm:"column:hold_qnt"`          //보유수량
+		CoinQnt     int    `json:"coin_quantity" gorm:"column:coin_qnt"`             //코인수량
+	}
+
+	// mmbAirdp : 회원에어드롭
+	type mmbAirdp struct {
+		MmbRegId        string `json:"member_reg_id" gorm:"column:mmb_reg_id"`                    //회원등록ID
+		WltRegSeq       int64  `json:"wallet_reg_seq" gorm:"column:wlt_reg_seq"`                  //지갑등록SEQ
+		WltAddr         string `json:"wallet_address" gorm:"column:wlt_addr"`                     //지갑주소
+		AirdpDvCd       string `json:"airdrp_div_code" gorm:"column:airdp_dv_cd"`                 //에어드롭구분코드
+		BlkchnDvCd      string `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`            //블록체인구분코드
+		CoinTknCd       string `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                 //코인토큰코드
+		TotAirdpCoinQnt int    `json:"tot_airdrp_coin_quantity" gorm:"column:tot_airdp_coin_qnt"` //총에어드롭코인수량
+	}
+
+	var (
+		mmbUninCrdHoldStatList []mmbUninCrdHoldStatInfo // 회원유니온카드보유현황목록
+		mmbAirdpList           []mmbAirdp               // 회원에어드롭목록
+	)
+
+	// 에어드롭 대상 회원 정보와 회원 보유중인 유니온 카드 갯수, 유니온 카드 에어드롭 수량 정보 조회
+	dHoldStat := db.Select("MI.mmb_reg_id, ucai.airdp_dv_cd, nc.nft_crd_grd_cd, cci.com_cd_nm as nft_crd_grd_nm, ucai.blkchn_dv_cd, ucai.coin_tkn_cd, count(*) as hold_qnt, ucai.coin_qnt")
+	dHoldStat = dHoldStat.Table("nft_crd nc")
+	dHoldStat = dHoldStat.Joins("inner join com_cd_info cci on nc.nft_crd_grd_cd = cci.com_cd")
+	dHoldStat = dHoldStat.Joins("inner join mmb_info mi on mi.mmb_reg_id = nc.cur_ownr_mmb_reg_id")
+	dHoldStat = dHoldStat.Joins("inner join unin_crd_airdp_info ucai on nc.nft_crd_grd_cd = ucai.nft_crd_grd_cd")
+	dHoldStat = dHoldStat.Where("nc.nft_crd_st_cd in ('NF00300004', 'NF00300005', 'NF00300012')")
+	//dHoldStat = dHoldStat.Where("mi.mmb_reg_id in ('M202212270221554fTsv','M2022122702562148Pf3')")
+	dHoldStat = dHoldStat.Where("nc.nft_crd_dv_cd = 'NF00100005'")
+	dHoldStat = dHoldStat.Group("MI.mmb_reg_id, ucai.airdp_dv_cd, nc.nft_crd_grd_cd")
+	dHoldStat = dHoldStat.Order("MI.mmb_reg_id, ucai.airdp_dv_cd, nc.nft_crd_grd_cd")
+	if err := dHoldStat.Scan(&mmbUninCrdHoldStatList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbUninCrdHoldStatList-", mmbUninCrdHoldStatList)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 생성
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	for _, mmbUninCrdHoldStatInfoTmp := range mmbUninCrdHoldStatList {
+
+		// DB 시간 조회
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		// 회원 유니온 카드 에어드롭 정보 생성
+		mmbUninCrdAirdp := dbmlmafiaadp.MmbUninCrdAirdp{
+			AirdpDvCd:    mmbUninCrdHoldStatInfoTmp.AirdpDvCd,                                   //에어드롭구분코드
+			NftCrdGrdCd:  mmbUninCrdHoldStatInfoTmp.NftCrdGrdCd,                                 //NFT카드등급코드
+			BlkchnDvCd:   mmbUninCrdHoldStatInfoTmp.BlkchnDvCd,                                  //블록체인구분코드
+			CoinTknCd:    mmbUninCrdHoldStatInfoTmp.CoinTknCd,                                   //코인토큰코드
+			MmbRegId:     mmbUninCrdHoldStatInfoTmp.MmbRegId,                                    //회원등록ID
+			HoldCnt:      mmbUninCrdHoldStatInfoTmp.HoldQnt,                                     //보유수
+			CoinQnt:      mmbUninCrdHoldStatInfoTmp.CoinQnt,                                     //코인수량
+			AirdpCoinQnt: mmbUninCrdHoldStatInfoTmp.CoinQnt * mmbUninCrdHoldStatInfoTmp.HoldQnt, //에어드롭코인수량
+			Regdt:        srvrTime,
+		}
+		if err := tx.Create(&mmbUninCrdAirdp).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbUninCrdAirdp create err", mmbUninCrdAirdp)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+	}
+
+	// 커밋
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	// 트랜잭션 생성1
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	dMmbAirdp := db.Select("mw.mmb_reg_id, mw.wlt_reg_seq, mw.wlt_addr, muca.airdp_dv_cd, mw.blkchn_dv_cd, mw.coin_tkn_cd, sum(muca.airdp_coin_qnt) tot_airdp_coin_qnt")
+	dMmbAirdp = dMmbAirdp.Table("mmb_wlt mw")
+	dMmbAirdp = dMmbAirdp.Joins("inner join  mmb_info mi on mi.mmb_reg_id = mw.mmb_reg_id")
+	dMmbAirdp = dMmbAirdp.Joins("inner join cnft.mmb_unin_crd_airdp muca on muca.mmb_reg_id = mw.mmb_reg_id and muca.blkchn_dv_cd = mw.blkchn_dv_cd and muca.coin_tkn_cd = mw.coin_tkn_cd")
+	dMmbAirdp = dMmbAirdp.Group("mw.mmb_reg_id")
+	dMmbAirdp = dMmbAirdp.Order("mw.mmb_reg_id")
+	if err := dMmbAirdp.Scan(&mmbAirdpList).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbAirdpList-", mmbAirdpList)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+
+	for _, mmbAirdpTmp := range mmbAirdpList {
+
+		// DB 시간 조회
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		// 회원 에어드롭 정보 생성
+		mmbAirdp := dbmlmafiaadp.MmbAirdp{
+			MmbRegId:  mmbAirdpTmp.MmbRegId,        //회원등록ID
+			WltRegSeq: mmbAirdpTmp.WltRegSeq,       //지갑등록SEQ
+			Paydt:     srvrTime,                    //지급일
+			AirdpDvCd: mmbAirdpTmp.AirdpDvCd,       //에어드롭구분코드
+			CoinQnt:   mmbAirdpTmp.TotAirdpCoinQnt, //코인수량
+			Regdt:     srvrTime,                    //등록일
+		}
+		if err := tx.Create(&mmbAirdp).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbAirdp create err", mmbAirdp)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 구매자 회원 지갑 이력 생성
+		err := tx.Exec(`
+		INSERT INTO mmb_wlt_hist
+		(
+		mmb_reg_id, 
+		wlt_reg_seq, 
+		log_credt, 
+		wlt_hist_dv_cd, 
+		blkchn_dv_cd, 
+		coin_tkn_cd, 
+		wlt_nm, 
+		wlt_st_cd, 
+		prvkey_file_path, 
+		wlt_addr, 
+		wlt_psw, 
+		hold_coin_qnt, 
+		biz_wlt_reg_id, 
+		extn_wdrw_tcnt, 
+		extn_wdrw_proc_st_cd, 
+		extn_wdrw_proc_st_chgday, 
+		regdt, 
+		regr, 
+		moddt, 
+		modifr
+		)
+		SELECT mmb_reg_id, 
+		wlt_reg_seq, 
+		NOW(),
+		'WL00800006',
+		blkchn_dv_cd, 
+		coin_tkn_cd, 
+		wlt_nm, 
+		wlt_st_cd, 
+		prvkey_file_path, 
+		wlt_addr, 
+		wlt_psw, 
+		hold_coin_qnt, 
+		biz_wlt_reg_id, 
+		extn_wdrw_tcnt, 
+		extn_wdrw_proc_st_cd, 
+		extn_wdrw_proc_st_chgday, 
+		regdt, 
+		regr, 
+		moddt, 
+		modifr
+		FROM mmb_wlt 
+		where mmb_reg_id = ?
+		and wlt_reg_seq = ?
+		`, mmbAirdpTmp.MmbRegId, mmbAirdpTmp.WltRegSeq).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbWltHist create err", mmbAirdpTmp.WltRegSeq)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		wei := new(big.Int)
+		wei.SetString(strconv.Itoa(mmbAirdpTmp.TotAirdpCoinQnt), 10)
+		rtnVal := DToDecimal(wei, 18)
+
+		// 회원 지갑 거래 정보 생성
+		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
+			TrscRegId:     utility.MakeBizID("T", 5),
+			BlkchnDvCd:    mmbAirdpTmp.BlkchnDvCd,
+			CoinTknCd:     mmbAirdpTmp.CoinTknCd,
+			WltTrscDvCd:   "WL00700004",
+			TrmsDvCd:      "WL00200002",
+			TrmsStCd:      bcnmafiacommon.TxStatusS,
+			WdrwMmbRegId:  "",
+			WdrwWltAddr:   "",
+			RcvMmbRegId:   mmbAirdpTmp.MmbRegId,
+			RcvWltAddr:    mmbAirdpTmp.WltAddr,
+			SmctrtAddr:    "",
+			TrmsCoin:      rtnVal,
+			TrmsCoinComm:  decimal.Zero,
+			TrsnId:        "",
+			MmbRegId:      mmbAirdpTmp.MmbRegId,
+			WltTrscNo:     utility.MakeBizNumber("W", 19),
+			WltRegSeq:     mmbAirdpTmp.WltRegSeq,
+			InoutDvCd:     "CM00600001",
+			TrmsReqdt:     sql.NullTime{Time: srvrTime, Valid: true},
+			Trmsdt:        sql.NullTime{Time: srvrTime, Valid: true},
+			PlfrmTrmsComm: decimal.Zero,
+		}
+		if err := tx.Create(&wltTrscInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->wltTrscInfo create err", wltTrscInfo)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 회원 지갑 보유 수량 업데이트
+		err = tx.Exec(`
+		update mmb_wlt set
+		hold_coin_qnt = hold_coin_qnt + ?,
+		moddt = now(),
+		modifr = ?
+		where mmb_reg_id = ?
+		and wlt_reg_seq = ?
+		`, mmbAirdpTmp.TotAirdpCoinQnt, "SYS", mmbAirdpTmp.MmbRegId, mmbAirdpTmp.WltRegSeq).Error
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmb_wlt update err", mmbAirdpTmp.WltRegSeq)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+	}
+
+	// 커밋
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
+	return true, "", ""
+}
+
+// DToDecimal wei to decimals
+func DToDecimal(ivalue interface{}, decimals int) decimal.Decimal {
+	value := new(big.Int)
+	switch v := ivalue.(type) {
+	case string:
+		value.SetString(v, 10)
+	case *big.Int:
+		value = v
+	}
+
+	mul := decimal.NewFromFloat(float64(10)).Pow(decimal.NewFromFloat(float64(decimals)))
+	num, _ := decimal.NewFromString(value.String())
+	result := num.Div(mul)
+
+	return result
 }
 
 //rslt, errCd, errMsg = utility.AwsS3CopyFile("mafia-d-file", "CM00700001/C0001478121353590218/personalinfo.htm", "testmove/11111.html")
