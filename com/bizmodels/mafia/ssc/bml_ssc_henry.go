@@ -258,24 +258,9 @@ type SscrpPostCpySscrpBrdListInqReply struct {
 }
 
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"
-type SscrpPostComentListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`    //카르텔번호
-	BrdNo      string `json:"board_number" binding:"required"`    //게시판번호
-	BltnNo     string `json:"bulletin_number" binding:"required"` //게시번호
-	PageNo     int64  `json:"page_number" binding:"required"`     //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
-}
-type SscrpPostComentListInqReply struct {
-	ComentList []bmlmafiacart.ComentForPostInfoInq `json:"comment_list"` //댓글목록
-}
+type SscrpPostComentListInqReq = bmlmafiacart.PostComentListInqReq
+type SscrpPostComentListInqReply = bmlmafiacart.PostComentListInqReplyV110
 
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
-type SscrpPostComentInfoInqReq struct {
-	MmbNo    string `json:"member_number" binding:"required"`   //회원번호
-	CartNo   string `json:"cartl_number" binding:"required"`    //카르텔번호
-	BrdNo    string `json:"board_number" binding:"required"`    //게시판번호
-	BltnNo   string `json:"bulletin_number" binding:"required"` //게시번호
-	ComentNo string `json:"comment_number" binding:"required"`  //댓글번호
-}
+type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
 type SscrpPostComentInfoInqReply = bmlmafiacart.ComentForPostInfoInq
