@@ -4,6 +4,8 @@ import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
+	"database/sql"
+	"time"
 )
 
 // SscrpBrdRegReq SSC-01-001 구독 게시판 등록 요청
@@ -111,7 +113,7 @@ type PostRegistrationReply struct {
 	DbmlMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo
 	DbmlCartMmbGrd           *dbmlmafiacart.CartMmbGrd
 	DbmlSscrpPlan            *dbmlmafiassc.SscrpPlan
-	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
+	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
 // PostRegistRollbackData 롤백시 IsMovedFiles 참일 때, 이미 최종 목적 디렉토리에 옮겨진 것을 임시 디렉토리로 옮겨야 함. PostDestFilePaths -> PostTempFilePaths
@@ -150,7 +152,7 @@ type PostEditReply struct {
 	DbmlMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo
 	DbmlCartMmbGrd           *dbmlmafiacart.CartMmbGrd
 	DbmlSscrpPlan            *dbmlmafiassc.SscrpPlan
-	DbmlSscrpPmtInfo         *dbmlmafiassc.SscrpPmtInfo
+	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
@@ -264,3 +266,45 @@ type SscrpPostComentListInqReply = bmlmafiacart.PostComentListInqReplyV110
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
 type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
 type SscrpPostComentInfoInqReply = bmlmafiacart.ComentForPostInfoInq
+
+type PostSscrpPlans struct {
+	CartPostRegId     string          `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
+	CartBrdRegId      string          `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` // 카르텔게시판등록ID
+	PrtsCartPostRegId string          `json:"parents_cartl_post_reg_id" gorm:"column:prts_cart_post_reg_id"` // 부모카르텔게시물등록ID
+	PostLvl           int64           `json:"post_level" gorm:"column:post_lvl"`                             // 게시물레벨
+	MmbRegId          string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                        // 회원등록ID
+	BltnNo            string          `json:"bulletin_number" gorm:"column:bltn_no"`                         // 게시번호
+	Title             *sql.NullString `json:"title" gorm:"column:title"`                                     // 제목
+	Ctt               string          `json:"contents" gorm:"column:ctt"`                                    // 내용
+	PostStCd          string          `json:"post_state_code" gorm:"column:post_st_cd"`                      // 게시물상태코드
+	FileApndYn        string          `json:"file_appendix_fg" gorm:"column:file_apnd_yn"`                   // 파일첨부여부
+	VotYn             string          `json:"vote_fg" gorm:"column:vot_yn"`                                  // 투표여부
+	FileTotCnt        int64           `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     // 파일총수
+	ComentTotCnt      int64           `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                // 댓글총수
+	ComentWrtgYn      string          `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               // 댓글작성여부
+	SscrpPostInqYn    string          `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`       //구독게시물조회여부
+	SscrpComentInqYn  string          `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"`  //구독댓글조회여부
+	Regdt             time.Time       `json:"registdate" gorm:"column:regdt"`                                // 등록일
+	Regr              string          `json:"regusr" gorm:"column:regr"`                                     // 등록자
+	Moddt             sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   // 수정일
+	Modifr            sql.NullString  `json:"modusr" gorm:"column:modifr"`                                   // 수정자
+
+	//CartPostRegId  string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"`    //카르텔게시물등록ID
+	SscrpPlanRegId string    `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
+	PostPlanRegdt  time.Time `json:"registdate" gorm:"column:regdt"`                                   //등록일
+	PostPlanRegr   string    `json:"regusr" gorm:"column:regr"`                                        //등록자
+
+	//SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
+	CartRegId      string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                 //카르텔등록ID
+	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`        //구독플랜번호
+	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`          //구독플랜명
+	SscrpPlanDestn string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`     //구독플랜설명
+	SscrpPlanLvl   int64        `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`        //구독플랜레벨
+	SscrpPlanStCd  string       `json:"subscrp_plan_state_code" gorm:"column:sscrp_plan_st_cd"` //구독플랜상태코드
+	SscrpMmsCnt    int64        `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`       //구독개월수
+	SscrpAmt       int64        `json:"subscrp_amount" gorm:"column:sscrp_amt"`                 //구독금액
+	PlanRegdt      time.Time    `json:"registdate" gorm:"column:regdt"`                         // 등록일
+	PlanRegr       string       `json:"regusr" gorm:"column:regr"`                              // 등록자
+	PlanModdt      sql.NullTime `json:"moddate" gorm:"column:moddt"`                            // 수정일
+	PlanModifr     string       `json:"modusr" gorm:"column:modifr"`                            // 수정자
+}
