@@ -138,7 +138,7 @@ func SscrpPlanPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 				spi.sscrp_plan_nm AS sscrp_plan_nm,
 				sppmbi.pmt_metd_nm AS pmt_metd_nm,
 				spi.coin_qnt AS pmt_coin_qnt,
-				spi.pmt_amt AS pmt_amt,
+				spi.lst_pmt_amt AS pmt_amt,
 				spi.pmtdt AS pmtdt
 					`)
 	d1 = d1.Table("(SELECT * FROM mmb_info WHERE mmb_no = ?) mi", pRequest.SscrpMmbNo)
@@ -188,7 +188,7 @@ func SscrpPlanPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 				spi.itlm_mms_cnt AS itlm_mms_cnt,
 				spi.coin_tkn_cd AS coin_tkn_cd,
 				spi.coin_qnt AS pmt_coin_qnt,
-				spi.pmt_amt AS pmt_amt,
+				spi.lst_pmt_amt AS lst_pmt_amt,
 				spi.pmtdt AS pmtdt
 					`)
 	d1 = d1.Table("(SELECT * FROM mmb_info WHERE mmb_no = ?) mi", pRequest.SscrpMmbNo)

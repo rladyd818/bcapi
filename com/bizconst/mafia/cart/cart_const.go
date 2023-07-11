@@ -80,6 +80,12 @@ const (
 	CartBrdTypeSscrp       = "CA00700005" // 구독
 	CartBrdNmTailStory     = " 스토리"
 
+	CartBrdTypesNoticemttrs BrdTypes = CartBrdTypeNoticemttrs // 공지사항
+	CartBrdTypesSingleLine  BrdTypes = CartBrdTypeSingleLine  // 한줄응원
+	CartBrdTypesNormal      BrdTypes = CartBrdTypeNormal      // 일반
+	CartBrdTypesStory       BrdTypes = CartBrdTypeStory       // 스토리
+	CartBrdTypesSscrp       BrdTypes = CartBrdTypeSscrp       // 구독
+
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록
 	CartBrdUsing   = "CA00800002" // 사용
@@ -356,4 +362,5 @@ type (
 	PathTail string // request path
 	ImgApply string // 화면별 이미지 적용
 	ImgType  string // 이미지 종류
+	BrdTypes string // 게시판 유형
 )

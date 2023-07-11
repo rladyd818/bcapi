@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"net/http"
 	"strings"
 
@@ -591,6 +592,13 @@ func sscrpPostComentListInq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentListInqReq))
+		// 등급 갱신
+		if resultFlag {
+			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.PostComentListInqReq).CartNo,
+			})
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
