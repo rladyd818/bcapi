@@ -54,23 +54,45 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
 // @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
-
 	var ret bmlmafianft.KlytAddrInfoInqReply
-	dbWltAddrtx := db.Select("wlt_addr")
+
+	var wltsInfo []dbmlmafiawlt.MmbWlt
+	dbWltAddrtx := db.Select("wlt_addr, wlt_st_cd")
 	dbWltAddrtx = dbWltAddrtx.Table("mmb_wlt")
-	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ? AND wlt_st_cd = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd, bcnmafiacommon.WltStatusUse)
-	if tx := dbWltAddrtx.Find(&ret); tx.Error != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find", tx.Error.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, tx.Error.Error())
+	dbWltAddrtx = dbWltAddrtx.Where(`mmb_reg_id = ? AND blkchn_dv_cd = ?`, pMmbInfo.MmbRegId, pKlytAddrInfoInq.BlkchnDvCd)
+	dbWltAddrtx = dbWltAddrtx.Find(&wltsInfo)
+	if err := dbWltAddrtx.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafianft.KlytAddrInfoInqReply{}
-	} else if tx.RowsAffected == 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "KlytAddrInfoInqReqInfo-->Find result", "cannot found wlt_addr")
-		return true, "", "", bmlmafianft.KlytAddrInfoInqReply{}
 	}
 
-	ret.WltAddr = "0x" + ret.WltAddr
+	// 지갑을 못 찾았을 때
+	if dbWltAddrtx.RowsAffected == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytAddrInfoInqReqInfo-->Find result 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900009, dbWltAddrtx.RowsAffected)
+		return false, bcnmafiacommon.E000900009, bcnmafiacommon.E000900009Msg, bmlmafianft.KlytAddrInfoInqReply{}
+	}
 
-	return true, "", "", ret
+	// 지갑 상태 코드에 따른 분기
+	var (
+		resultFlag    = true
+		errCd, errMsg string
+	)
+
+	for _, wltInfo := range wltsInfo {
+		switch wltInfo.WltStCd {
+		case bcnmafiacommon.WltStatusUse:
+			ret.WltAddr = "0x" + wltInfo.WltAddr
+
+		case bcnmafiacommon.WltStatusNotUse, bcnmafiacommon.WltStatusBlocked:
+			resultFlag = false
+			errCd = bcnmafiacommon.E000900005
+			errMsg = bcnmafiacommon.E000900005Msg
+		}
+	}
+
+	return resultFlag, errCd, errMsg, ret
 }
 
 // AddrInfoInqReqInfo : 주소 정보 조회 요청 정보
