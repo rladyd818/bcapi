@@ -271,7 +271,7 @@ type SecretManagerInfo struct {
 
 type PgInfo struct {
 	PgBaseUrl string `yaml:"pg_base_url"`
-	PgTestYn  string
+	PgTestYn  string `yaml:"pg_test_yn"`
 }
 
 type KafkaInfo struct {
