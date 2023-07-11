@@ -104,6 +104,14 @@ func getPostNPlans(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.E
 		encNew.SetTag("getPostNPlans --> Find(&postSscrpPlanInfos)").
 			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
 			ErrorLog(err)
+		return
+	}
+
+	// 조회 결과 없음
+	if len(postSscrpPlanInfos) < 1 {
+		encNew.SetTag("getPostNPlans --> Find(&postSscrpPlanInfos)").
+			SetErrCode(bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg).Log()
+		return
 	}
 
 	for i, v := range postSscrpPlanInfos {
@@ -173,6 +181,9 @@ func checkPostPlanJoinedWithMySscrpPlan(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbIn
 
 	// 게시물구독플랜 조회
 	getPostNPlans(db, pMmbInfo, encNew, pCartRegId, pBltnNo, cartPost, postSscrpPlans, sscrpPlansOfPost)
+	if encNew.ErrCode() != nil {
+		return
+	}
 
 	// 내 플랜이 게시물의 구독플랜과 일치하는지 확인
 	if len(pMyPlanRegId) > 0 && len(*postSscrpPlans) > 0 {
