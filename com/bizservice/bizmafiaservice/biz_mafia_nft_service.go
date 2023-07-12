@@ -1130,6 +1130,12 @@ func GftReqJob_v2(db *gorm.DB, pGftReq *bmlmafianft.GftReq_v2, pMmbInfo bmlmafia
 // @Param db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq
 // @Return bool, string, string, string, bmlmafianft.NftTrscReqReply
 func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.NftTrscReqReply) {
+	// 임시 출금 불가 코드
+	var wdrwBlock bool
+	if !wdrwBlock {
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, bmlmafianft.NftTrscReqReply{}
+	}
+
 	var ret bmlmafianft.NftTrscReqReply
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pNftTrscReq.Pin_No)
