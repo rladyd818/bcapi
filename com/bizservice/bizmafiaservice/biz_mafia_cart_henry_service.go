@@ -13781,7 +13781,7 @@ func PostComentListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
 	// 게시물 조회
-	reply = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
+	reply.ComentList = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
