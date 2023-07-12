@@ -423,6 +423,12 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
+	// 핀번호 확인
+	checkOk, errCd, errMsg := checkPinNo(db, pMmbInfo, hashPinNo)
+	if !checkOk {
+		return checkOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -463,12 +469,18 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 	`)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mi.pin_no = ? AND mw.coin_tkn_cd = ? AND mw.wlt_st_cd = 'WL00100001'", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mw.coin_tkn_cd = ?", pWltWdrwReq.MmbNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwWltInfo)
 	if err := dbWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayWdrw-->dbWltInfo.Take", "member_number", pWltWdrwReq.MmbNo, "coin_token_code", pWltWdrwReq.CoinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
+	if strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusNotUse) == 0 || strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusBlocked) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayWdrw-->wlt_st_cd check", wdrwWltInfo.WltStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900005)
+		return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
 	wdrwWltInfo.WltAddr = "0x" + wdrwWltInfo.WltAddr
@@ -847,6 +859,12 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
+	// 핀번호 확인
+	checkOk, errCd, errMsg := checkPinNo(db, pMmbInfo, hashPinNo)
+	if !checkOk {
+		return checkOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -887,12 +905,18 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 	`)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mi.pin_no = ? AND mw.coin_tkn_cd = ? AND mw.wlt_st_cd = 'WL00100001'", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mw.coin_tkn_cd = ?", pWltWdrwReq.MmbNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwWltInfo)
 	if err := dbWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EthWdrw-->dbWltInfo.Take", "member_number", pWltWdrwReq.MmbNo, "coin_token_code", pWltWdrwReq.CoinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
+	if strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusNotUse) == 0 || strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusBlocked) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EthWdrw-->wlt_st_cd check", wdrwWltInfo.WltStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900005)
+		return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
 	wdrwWltInfo.WltAddr = "0x" + wdrwWltInfo.WltAddr
@@ -1271,6 +1295,12 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
+	// 핀번호 확인
+	checkOk, errCd, errMsg := checkPinNo(db, pMmbInfo, hashPinNo)
+	if !checkOk {
+		return checkOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -1311,12 +1341,18 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 	`)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ? AND mi.pin_no = ? AND coin_tkn_cd = ? AND mw.wlt_st_cd = 'WL00100001'", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mw.coin_tkn_cd = ?", pWltWdrwReq.MmbNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwTknWlt)
 	if err := dbRcvWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayMafiWdrw-->dbRcvWltInfo.Take", "rcv_wlt_addr", pWltWdrwReq.RcvWltAddr[2:], "coin_token_code", pWltWdrwReq.CoinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
+	if strings.Compare(wdrwTknWlt.WltStCd, bcnmafiacommon.WltStatusNotUse) == 0 || strings.Compare(wdrwTknWlt.WltStCd, bcnmafiacommon.WltStatusBlocked) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayMafiWdrw-->wlt_st_cd check", wdrwTknWlt.WltStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900005)
+		return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
 	var smctrtAddr string
@@ -1756,6 +1792,12 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
+	// 핀번호 확인
+	checkOk, errCd, errMsg := checkPinNo(db, pMmbInfo, hashPinNo)
+	if !checkOk {
+		return checkOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -1796,12 +1838,18 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 	`)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mmb_no = ? AND mi.pin_no = ? AND coin_tkn_cd = ? AND mw.wlt_st_cd = 'WL00100001'", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mw.coin_tkn_cd = ?", pWltWdrwReq.MmbNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwTknWlt)
 	if err := dbRcvWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EthReapWdrw-->dbRcvWltInfo.Take", "rcv_wlt_addr", pWltWdrwReq.RcvWltAddr[2:], "coin_token_code", pWltWdrwReq.CoinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
+	if strings.Compare(wdrwTknWlt.WltStCd, bcnmafiacommon.WltStatusNotUse) == 0 || strings.Compare(wdrwTknWlt.WltStCd, bcnmafiacommon.WltStatusBlocked) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EthReapWdrw-->wlt_st_cd check", wdrwTknWlt.WltStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900005)
+		return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
 	var smctrtAddr string
@@ -2247,6 +2295,12 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 		return isDiff, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
+	// 핀번호 확인
+	checkOk, errCd, errMsg := checkPinNo(db, pMmbInfo, hashPinNo)
+	if !checkOk {
+		return checkOk, errCd, errMsg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
 	// 입금대상자 정보 조회
 	var targetInfo dbmlmafiawlt.MmbWlt
 	dbRcvWltInfo := db.Select(`
@@ -2287,12 +2341,18 @@ func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 	`)
 	dbWltInfo = dbWltInfo.Table("mmb_wlt mw")
 	dbWltInfo = dbWltInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
-	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mi.pin_no = ? AND mw.coin_tkn_cd = ? AND mw.wlt_st_cd = 'WL00100001'", pWltWdrwReq.MmbNo, hashPinNo, pWltWdrwReq.CoinTknCd)
+	dbWltInfo = dbWltInfo.Where("mi.mmb_no = ? AND mw.coin_tkn_cd = ?", pWltWdrwReq.MmbNo, pWltWdrwReq.CoinTknCd)
 	dbWltInfo = dbWltInfo.Take(&wdrwWltInfo)
 	if err := dbWltInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PolygonWdrw-->dbWltInfo.Take", "member_number", pWltWdrwReq.MmbNo, "coin_token_code", pWltWdrwReq.CoinTknCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg, bmlmafiawlt.WltWdrwReqReply{}
+	}
+
+	if strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusNotUse) == 0 || strings.Compare(wdrwWltInfo.WltStCd, bcnmafiacommon.WltStatusBlocked) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PolygonWdrw-->wlt_st_cd check", wdrwWltInfo.WltStCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900005)
+		return false, bcnmafiacommon.E000900005, bcnmafiacommon.E000900005Msg, bmlmafiawlt.WltWdrwReqReply{}
 	}
 
 	wdrwWltInfo.WltAddr = "0x" + wdrwWltInfo.WltAddr
@@ -3768,6 +3828,31 @@ func checkDestWlt(db *gorm.DB, mmbRegId string, wltAddr string, coinTknCd string
 	dbWltCheck = dbWltCheck.Take(&_wltAddr)
 	if err := dbWltCheck.Error; err != nil {
 		return false, bcnmafiacommon.E000900014, bcnmafiacommon.E000900014Msg
+	}
+
+	return true, "", ""
+}
+
+func checkPinNo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, hashPinNo string) (bool, string, string) {
+	// 출금자 핀번호 확인
+	var isValidPin bool
+	dbPinCheck := db.Raw(`
+			SELECT EXISTS(
+				SELECT 1
+				FROM mmb_info
+				WHERE mmb_reg_id = ? AND pin_no = ?
+			)
+		`, pMmbInfo.MmbRegId, hashPinNo)
+	if err := dbPinCheck.Take(&isValidPin).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkPinNo-->dbPinCheck.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+	}
+
+	if !isValidPin {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkPinNo-->isValidPin")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900017, isValidPin)
+		return false, bcnmafiacommon.E000900017, bcnmafiacommon.E000900017Msg
 	}
 
 	return true, "", ""
