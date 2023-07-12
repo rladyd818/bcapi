@@ -1590,7 +1590,7 @@ func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string,
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
-	// 트랜잭션 생성1
+	// 트랜잭션 생성
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
@@ -1635,48 +1635,48 @@ func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string,
 		err := tx.Exec(`
 		INSERT INTO mmb_wlt_hist
 		(
-		mmb_reg_id, 
-		wlt_reg_seq, 
-		log_credt, 
-		wlt_hist_dv_cd, 
-		blkchn_dv_cd, 
-		coin_tkn_cd, 
-		wlt_nm, 
-		wlt_st_cd, 
-		prvkey_file_path, 
-		wlt_addr, 
-		wlt_psw, 
-		hold_coin_qnt, 
-		biz_wlt_reg_id, 
-		extn_wdrw_tcnt, 
-		extn_wdrw_proc_st_cd, 
-		extn_wdrw_proc_st_chgday, 
-		regdt, 
-		regr, 
-		moddt, 
+		mmb_reg_id,
+		wlt_reg_seq,
+		log_credt,
+		wlt_hist_dv_cd,
+		blkchn_dv_cd,
+		coin_tkn_cd,
+		wlt_nm,
+		wlt_st_cd,
+		prvkey_file_path,
+		wlt_addr,
+		wlt_psw,
+		hold_coin_qnt,
+		biz_wlt_reg_id,
+		extn_wdrw_tcnt,
+		extn_wdrw_proc_st_cd,
+		extn_wdrw_proc_st_chgday,
+		regdt,
+		regr,
+		moddt,
 		modifr
 		)
-		SELECT mmb_reg_id, 
-		wlt_reg_seq, 
+		SELECT mmb_reg_id,
+		wlt_reg_seq,
 		NOW(),
 		'WL00800006',
-		blkchn_dv_cd, 
-		coin_tkn_cd, 
-		wlt_nm, 
-		wlt_st_cd, 
-		prvkey_file_path, 
-		wlt_addr, 
-		wlt_psw, 
-		hold_coin_qnt, 
-		biz_wlt_reg_id, 
-		extn_wdrw_tcnt, 
-		extn_wdrw_proc_st_cd, 
-		extn_wdrw_proc_st_chgday, 
-		regdt, 
-		regr, 
-		moddt, 
+		blkchn_dv_cd,
+		coin_tkn_cd,
+		wlt_nm,
+		wlt_st_cd,
+		prvkey_file_path,
+		wlt_addr,
+		wlt_psw,
+		hold_coin_qnt,
+		biz_wlt_reg_id,
+		extn_wdrw_tcnt,
+		extn_wdrw_proc_st_cd,
+		extn_wdrw_proc_st_chgday,
+		regdt,
+		regr,
+		moddt,
 		modifr
-		FROM mmb_wlt 
+		FROM mmb_wlt
 		where mmb_reg_id = ?
 		and wlt_reg_seq = ?
 		`, mmbAirdpTmp.MmbRegId, mmbAirdpTmp.WltRegSeq).Error
@@ -1687,9 +1687,13 @@ func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string,
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		wei := new(big.Int)
-		wei.SetString(strconv.Itoa(mmbAirdpTmp.TotAirdpCoinQnt), 10)
-		rtnVal := DToDecimal(wei, 18)
+		val, err := decimal.NewFromString(strconv.Itoa(mmbAirdpTmp.TotAirdpCoinQnt))
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "UninCrdAirdp-->mmbWltHist create err", mmbAirdpTmp.WltRegSeq)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
 
 		// 회원 지갑 거래 정보 생성
 		wltTrscInfo := dbmlmafiawlt.MmbWltTrscInfo{
@@ -1704,7 +1708,7 @@ func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string,
 			RcvMmbRegId:   mmbAirdpTmp.MmbRegId,
 			RcvWltAddr:    mmbAirdpTmp.WltAddr,
 			SmctrtAddr:    "",
-			TrmsCoin:      rtnVal,
+			TrmsCoin:      val,
 			TrmsCoinComm:  decimal.Zero,
 			TrsnId:        "",
 			MmbRegId:      mmbAirdpTmp.MmbRegId,
