@@ -261,11 +261,17 @@ type SscrpPostCpySscrpBrdListInqReply struct {
 
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"
 type SscrpPostComentListInqReq = bmlmafiacart.PostComentListInqReq
-type SscrpPostComentListInqReply = bmlmafiacart.PostComentListInqReplyV110
+type SscrpPostComentListInqReply struct {
+	ComentList  []bmlmafiacart.ComentForPostComentListInq `json:"comment_list"`    //댓글목록
+	PostSscrpYn string                                    `json:"post_subscrp_fg"` //게시물구독여부
+}
 
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
 type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
-type SscrpPostComentInfoInqReply = bmlmafiacart.PostComentInfoInqReply
+type SscrpPostComentInfoInqReply struct {
+	bmlmafiacart.PostComentInfoInqReply
+	PostSscrpYn string `json:"post_subscrp_fg"` //게시물구독여부
+}
 
 type PostSscrpPlans struct {
 	CartPostRegId     string          `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID

@@ -70,7 +70,7 @@ func IsThatBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *uti
 
 // getPostNPlans 게시물을 조회 후 게시물의 구독플랜 목록 가져오기
 func getPostNPlans(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartRegId, pBltnNo string,
-	cartPost *dbmlmafiacart.CartPost, postSscrpPlans *[]dbmlmafiassc.PostSscrpPlan, sscrpPlansOfPost *[]dbmlmafiassc.SscrpPlan) {
+	cartPost *dbmlmafiacart.CartPost, postSscrpPlans *[]dbmlmafiassc.PostSscrpPlan, sscrpPlanInfos *[]dbmlmafiassc.SscrpPlan) {
 	var (
 		postSscrpPlan dbmlmafiassc.PostSscrpPlan
 		postPlans     []dbmlmafiassc.PostSscrpPlan
@@ -154,17 +154,17 @@ func getPostNPlans(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.E
 	}
 	*postSscrpPlans = postPlans
 	// 구독플랜상세 목록
-	if sscrpPlansOfPost == nil {
-		sscrpPlansOfPost = new([]dbmlmafiassc.SscrpPlan)
+	if sscrpPlanInfos == nil {
+		sscrpPlanInfos = new([]dbmlmafiassc.SscrpPlan)
 	}
-	*sscrpPlansOfPost = sscrpPlans
+	*sscrpPlanInfos = sscrpPlans
 }
 
 // checkPostPlanJoinedWithMySscrpPlan
 // @Summary 나의 플랜으로 게시글의 구독 여부 확인 - 볼수 없는 경우도 함께 반환. 구독 플랜이 없는 것도 고려함
 // @Description 게시물, 댓글, 이미지의 잠김여부는 각 서비스에서 처리
 func checkPostPlanJoinedWithMySscrpPlan(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, cartPost *dbmlmafiacart.CartPost,
-	postSscrpPlans *[]dbmlmafiassc.PostSscrpPlan, sscrpPlansOfPost *[]dbmlmafiassc.SscrpPlan,
+	postSscrpPlans *[]dbmlmafiassc.PostSscrpPlan, postSscrpPlanInfos *[]dbmlmafiassc.SscrpPlan,
 	pCartRegId, pBltnNo, pMyPlanRegId string, pBrdRlseYn, pNtryCartYn bool) (joined bool) {
 
 	// 비공개게시판
@@ -180,7 +180,7 @@ func checkPostPlanJoinedWithMySscrpPlan(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbIn
 	}
 
 	// 게시물구독플랜 조회
-	getPostNPlans(db, pMmbInfo, encNew, pCartRegId, pBltnNo, cartPost, postSscrpPlans, sscrpPlansOfPost)
+	getPostNPlans(db, pMmbInfo, encNew, pCartRegId, pBltnNo, cartPost, postSscrpPlans, postSscrpPlanInfos)
 	if encNew.ErrCode() != nil {
 		return
 	}
@@ -2867,7 +2867,14 @@ func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//	myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 	//	myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 	//
+	//	cartPost                dbmlmafiacart.CartPost
+	//	postSscrpPlans          []dbmlmafiassc.PostSscrpPlan
+	//	postSscrpPlanInfos      []dbmlmafiassc.SscrpPlan
 	//	cartBrdAdminGrdAuthInfo dbmlmafiacart.CartBrdAuthInfo
+	//
+	//	sscrpPostRegReq bmlmafiassc.SscrpPostRegReq
+	//	sscrpPostRegReply bmlmafiassc.SscrpPostRegReply
+	//	sscrpPostRegYn    bool
 	//
 	//	cartBrdDoUpdate     bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
 	//	cartBrdAuthDoUpdate bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
@@ -2877,6 +2884,7 @@ func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//	err, txErr error
 	//	encNew     *utility.ErrNCode
 	//	crdValid   *gorm.DB
+	//	s3         *file.S3InfoForUpdateSingleDir
 	//)
 	//
 	//encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -2884,16 +2892,39 @@ func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	//// 요청정보 등 조회
 	//
 	//// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회
-	//encNew = getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
+	//getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
 	//	&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
 	//if encNew.ErrCode() != nil {
 	//	return reply, false, encNew.Code(), encNew.Msg()
 	//}
+	//
 	//// 구독게시판 관리 권한 확인
+	//if !IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn) {
+	//	encNew.SetTag("SscrpPostMvg --> IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn)").
+	//		SetErrCode(bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg).
+	//		Logs(myDbmlCartBrdAuthInfo.AdmnAuthYn)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//
 	//// 대상 게시물 조회
-	//// 요청정보의 구독 관련 정보 조회
-	//// 게시물 생성
-	//// 파일 복제
+	//getPostNPlans(db, pMmbInfo, encNew, myDbmlCart.CartRegId, pRequest.BltnNo, &cartPost, &postSscrpPlans, &postSscrpPlanInfos)
+	//if encNew.ErrCode() != nil {
+	//	return
+	//}
+	//
+	//// 구독 게시물로 정보 전환
+	//sscrpPostRegReq.
+	//sscrpPostRegReply, sscrpPostRegYn, errCd, errMsg = SscrpPostReg(db,pMmbInfo, pRequest)
+	//
+	//// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	//s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	//
+	//commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3, commonReq, &postRegistRollbackData)
+	//if encNew.ErrCode() != nil {
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//
+	//// 구독 게시물 생성
 
 	return reply, true, "", ""
 }
@@ -3066,7 +3097,7 @@ func SscrpPostCpySscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRe
 
 // PostCommentsInquiry 게시물 댓글 목록 조회
 func PostCommentsInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostComentListInqReq,
-	encNew *utility.ErrNCode) (reply bmlmafiacart.PostComentListInqReplyV110) {
+	encNew *utility.ErrNCode) (reply []bmlmafiacart.ComentForPostComentListInq) {
 	var (
 		comments   []bmlmafiacart.ComentForPostComentListInq
 		postComent dbmlmafiacart.PostComent
@@ -3181,10 +3212,10 @@ func PostCommentsInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		return
 	}
 
-	reply.ComentList = comments
+	reply = comments
 
-	if len(reply.ComentList) < 1 || reply.ComentList == nil {
-		reply.ComentList = make([]bmlmafiacart.ComentForPostComentListInq, 0)
+	if len(reply) < 1 || reply == nil {
+		reply = make([]bmlmafiacart.ComentForPostComentListInq, 0)
 	}
 
 	return
@@ -3208,9 +3239,9 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
-		postSscrpPlans   *[]dbmlmafiassc.PostSscrpPlan
-		sscrpPlansOfPost *[]dbmlmafiassc.SscrpPlan
-		cartPost         *dbmlmafiacart.CartPost
+		postSscrpPlans     []dbmlmafiassc.PostSscrpPlan
+		postSscrpPlanInfos []dbmlmafiassc.SscrpPlan
+		cartPost           dbmlmafiacart.CartPost
 
 		encNew *utility.ErrNCode
 		joined bool
@@ -3226,9 +3257,7 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	}
 
 	// 나의 플랜이 게시글의 플랜정책과 동일여부 체크 후 컨텐츠 잠김 여부 확인
-	postSscrpPlans = new([]dbmlmafiassc.PostSscrpPlan)
-	sscrpPlansOfPost = new([]dbmlmafiassc.SscrpPlan)
-	joined = checkPostPlanJoinedWithMySscrpPlan(db, pMmbInfo, encNew, cartPost, postSscrpPlans, sscrpPlansOfPost, myDbmlCart.CartRegId, pRequest.BltnNo,
+	joined = checkPostPlanJoinedWithMySscrpPlan(db, pMmbInfo, encNew, &cartPost, &postSscrpPlans, &postSscrpPlanInfos, myDbmlCart.CartRegId, pRequest.BltnNo,
 		myDbmlMmbSscrpPlan.SscrpPlanRegId, IsTrue(myDbmlCartBrd.RlseYn), IsExists(myDbmlMmbNtryCartInfo.CartRegId))
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -3250,9 +3279,21 @@ func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	// TODO PostCommentsInquiry 파라미터로 블러 여부 받아서 처리
 
 	// 게시물 조회
-	reply = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
+	reply.ComentList = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시물 구독 여부
+	reply.PostSscrpYn = bcnmafiacart.FlagN
+	// 게시물 구독 플랜들 중
+	if len(postSscrpPlanInfos) > 0 {
+		for _, v := range postSscrpPlanInfos {
+			// 동일하거나 높은 플랜이 있다면 구독 중
+			if myDbmlSscrpPlan.SscrpPlanLvl >= v.SscrpPlanLvl {
+				reply.PostSscrpYn = bcnmafiacart.FlagY
+			}
+		}
 	}
 
 	return reply, true, "", ""
@@ -3329,9 +3370,10 @@ func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
-		postSscrpPlans   *[]dbmlmafiassc.PostSscrpPlan
-		sscrpPlansOfPost *[]dbmlmafiassc.SscrpPlan
-		cartPost         *dbmlmafiacart.CartPost
+		postSscrpPlans     []dbmlmafiassc.PostSscrpPlan
+		postSscrpPlanInfos []dbmlmafiassc.SscrpPlan
+		cartPost           dbmlmafiacart.CartPost
+		postSscrpPlanInfo  bmlmafiacart.PostComentInfoInqReply
 
 		encNew *utility.ErrNCode
 		joined bool
@@ -3347,9 +3389,7 @@ func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	}
 
 	// 나의 플랜이 게시글의 플랜정책과 동일여부 체크 후 컨텐츠 잠김 여부 확인
-	postSscrpPlans = new([]dbmlmafiassc.PostSscrpPlan)
-	sscrpPlansOfPost = new([]dbmlmafiassc.SscrpPlan)
-	joined = checkPostPlanJoinedWithMySscrpPlan(db, pMmbInfo, encNew, cartPost, postSscrpPlans, sscrpPlansOfPost, myDbmlCart.CartRegId, pRequest.BltnNo,
+	joined = checkPostPlanJoinedWithMySscrpPlan(db, pMmbInfo, encNew, &cartPost, &postSscrpPlans, &postSscrpPlanInfos, myDbmlCart.CartRegId, pRequest.BltnNo,
 		myDbmlMmbSscrpPlan.SscrpPlanRegId, IsTrue(myDbmlCartBrd.RlseYn), IsExists(myDbmlMmbNtryCartInfo.CartRegId))
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -3371,9 +3411,22 @@ func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	// TODO PostCommentsInquiry 파라미터로 블러 여부 받아서 처리
 
 	// 게시물 조회
-	reply = PostCommentInquiry(db, pMmbInfo, pRequest, encNew)
+	postSscrpPlanInfo = PostCommentInquiry(db, pMmbInfo, pRequest, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	utility.RecastStruct(postSscrpPlanInfo, &reply)
+
+	// 게시물 구독 여부
+	reply.PostSscrpYn = bcnmafiacart.FlagN
+	// 게시물 구독 플랜들 중
+	if len(postSscrpPlanInfos) > 0 {
+		for _, v := range postSscrpPlanInfos {
+			// 동일하거나 높은 플랜이 있다면 구독 중
+			if myDbmlSscrpPlan.SscrpPlanLvl >= v.SscrpPlanLvl {
+				reply.PostSscrpYn = bcnmafiacart.FlagY
+			}
+		}
 	}
 
 	return reply, true, "", ""
