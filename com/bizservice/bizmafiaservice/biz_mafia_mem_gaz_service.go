@@ -1795,6 +1795,7 @@ func ProfInfoSave120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq
 
 	var (
 		profImgDBinfo bmlmafiamem.ProfImgDBinfo
+		profImgDvCd   string // 프로플이미지구분코드
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -1810,7 +1811,9 @@ func ProfInfoSave120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveReq
 		return false, bcnmafiacommon.E000700062, bcnmafiacommon.E000700003Msg
 	}
 
-	profImgDvCd := strings.Split(profImgDBinfo.MmbProfImgUrl, "/")[3]
+	if len(profImgDBinfo.MmbProfImgUrl) > 0 {
+		profImgDvCd = strings.Split(profImgDBinfo.MmbProfImgUrl, "/")[3]
+	}
 
 	// 트랜잭션 Start
 	tx := db.Begin()
