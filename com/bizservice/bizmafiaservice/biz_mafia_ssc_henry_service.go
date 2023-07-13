@@ -37,6 +37,10 @@ func IsTrue(val string) bool {
 	return strings.Compare(val, bcnmafiacart.FlagY) == 0
 }
 
+func IsSame(val1, val2 string) bool {
+	return strings.Compare(val1, val2) == 0
+}
+
 func IsFalse(val string) bool {
 	return strings.Compare(val, bcnmafiacart.FlagN) == 0
 }
