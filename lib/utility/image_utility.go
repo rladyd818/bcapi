@@ -271,26 +271,32 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, pWidth, pHeig
 		return false, "", err.Error()
 	}
 
-	ByteBody, _ := io.ReadAll(resp.Body)
-	resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
-
-	//// 원본 이미지의 회전도 확인
-	//_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
-
-	// 이미지 데이터 변환
-	imageData, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		return false, "", err.Error()
-	}
-
-	readImage := bytes.NewReader(imageData)
+	// 이미지 재사용시 핑료함
+	//ByteBody, _ := io.ReadAll(resp.Body)
+	//resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+	//
+	////// 원본 이미지의 회전도 확인
+	////_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
+	//
+	//// 이미지 데이터 변환
+	//imageData, err := io.ReadAll(resp.Body)
+	//if err != nil {
+	//	return false, "", err.Error()
+	//}
+	//
+	//readImage := bytes.NewReader(imageData)
+	//
+	//// 이미지 디코딩
+	//img, _, err := image.Decode(readImage)
+	//if err != nil {
+	//	return false, "", err.Error()
+	//}
 
 	// 이미지 디코딩
-	img, _, err := image.Decode(readImage)
+	img, _, err := image.Decode(resp.Body)
 	if err != nil {
 		return false, "", err.Error()
 	}
-
 	//// 원본이미지의 회전비에 따라 정상회전
 	//switch orientaion {
 	//case 180:
@@ -304,8 +310,9 @@ func AwsS3ResizeUploadFile(pBckNm string, pOrgUrl, pTgtUrl string, pWidth, pHeig
 	//// 이미지 리사이징
 	//resizedImg := imaging.Resize(img, width, height, imaging.Lanczos)
 
+	// 리사이징
 	resizedImg := resize.Resize(uint(pWidth), uint(pHeight), img, resize.Lanczos3)
-	//blurResized := BlurImages(img)
+	//blurResized := BlurImages(img, 10)
 
 	// 리사이즈된 이미지를 버퍼에 인코딩합니다.
 	buf := new(bytes.Buffer)
