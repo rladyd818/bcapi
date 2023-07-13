@@ -514,3 +514,353 @@ func LegtPmtPtclListInqReq(c *gin.Context) {
 		return
 	}
 }
+
+//// MmbMgntCartSscrpPlanListInqReq : 회원 관리 카르텔 구독 플랜 목록 조회
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanListInqReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanDtlsInqReq : 회원 관리 카르렡 구독 플랜 상세 조회
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanDtlsInqReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanDtlsInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanSaveReq : 회원 관리 카르텔 구독 플랜 저장
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanSaveReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanSave(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanPmtPtclReq : 회원 관리 카르텔 구독 플랜 결제 내역
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanPmtPtclReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtPtcl(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanPmtInfoReq : 회원 관리 카르텔 구독 플랜 결제 정보
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanPmtInfoReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanPmtDcReq : 회원 관리 카르텔 구독 플랜 결제 할인
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtDc(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}
+//
+//// MmbMgntCartSscrpPlanPmtCalcReq : 회원 관리 카르텔 구독 플랜 결제 게산
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param db *gorm.DB,
+//// @Success 200 {object}
+//// @Failure 400 {string}
+//func MmbMgntCartSscrpPlanPmtCalcReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.LegtPmtPtclListInq)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtCalc(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.LegtPmtPtclListInq))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//				bcncommon.CommonResultD:   ret,
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}

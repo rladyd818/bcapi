@@ -20,6 +20,8 @@ import (
 func SscrpPlanSscrpMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanSscrpMmbListReq) (bool, string, string, bmlmafiacart.SscrpPlanSscrpMmbListReply) {
 	var resp bmlmafiacart.SscrpPlanSscrpMmbListReply
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 구독중인원 Cnt
 	d1 := db.Select("msp.mmb_reg_id").Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo).
 		Joins("INNER JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id").
@@ -77,6 +79,8 @@ func SscrpPlanSscrpMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 func SscrpPlanSscrpEndMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanSscrpEndMmbListReq) (bool, string, string, bmlmafiacart.SscrpPlanSscrpEndMmbListReply) {
 	var resp bmlmafiacart.SscrpPlanSscrpEndMmbListReply
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 구독종료인원 Cnt
 	d1 := db.Select("msp.mmb_reg_id").Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
 	d1 = d1.Joins("INNER JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
@@ -131,6 +135,8 @@ func SscrpPlanPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 구독 플랜 결제 내역 목록 조회
 	d1 := db.Select(`
 				mi.nick AS nick,
@@ -425,6 +431,8 @@ func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReque
 		return false, bcnmafiacommon.E001700009, bcnmafiacommon.E001700009Msg, resp
 	}
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 플랜별 구독 내역
 	d2 := db.Select(`
 				spi.sscrp_plan_nm AS sscrp_plan_nm,
@@ -472,6 +480,8 @@ func SscrpUnfySscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		resp bmlmafiacart.SscrpUnfySscrpPtclReply //회신정보
 	)
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 통합 구독 목록 조회
 	d2 := db.Select(`
 				spi.img_logic_path AS sscrp_plan_img_url,
@@ -509,6 +519,8 @@ func SscrpUnfySscrpEndPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		resp bmlmafiacart.SscrpUnfySscrpEndPtclReply //회신정보
 	)
 
+	// 페이징 필요?
+	//dbApvWatgMmbList := db.Scopes(utility.MblePaginate(int(pApvWatgMmbListReq.PageNo), int(pApvWatgMmbListReq.Pagerecnum), "mnc.cart_mmb_grd_cd ASC, mnc.ntry_reqdt ASC"))
 	// 통합 구독 종료 목록 조회
 	d2 := db.Select(`
 				spi.img_logic_path AS sscrp_plan_img_url,
