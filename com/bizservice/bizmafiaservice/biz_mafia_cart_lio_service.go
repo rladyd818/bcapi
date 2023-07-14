@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
+	"fmt"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -1012,11 +1013,11 @@ func CartChatRoomExit(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	dbCartChatExit := db.Where("cart_chat_room_reg_id = ? AND mmb_reg_id = ?", cartChat.CartChatRoomRegId, pMmbInfo.MmbRegId).Delete(&dbmlmafiacart.CartChatUsr{})
-	if err := dbCartChatExit.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomExit->Delete", err)
-		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
-	}
+	// dbCartChatExit := db.Where("cart_chat_room_reg_id = ? AND mmb_reg_id = ?", cartChat.CartChatRoomRegId, pMmbInfo.MmbRegId).Delete(&dbmlmafiacart.CartChatUsr{})
+	// if err := dbCartChatExit.Error; err != nil {
+	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomExit->Delete", err)
+	// 	return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	// }
 
 	return true, "", ""
 }
@@ -1152,36 +1153,33 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->IsOnAirStream", err)
 		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
-	} else if err == nil && !isOnAir {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->IsOnAirStream", redisCartChat.ChnlRcgnId, "'s stream is OFF")
-		return false, bcnmafiacommon.E001203021, bcnmafiacommon.E001203021Msg
-	} else {
-		ivsClient := utility.IvsInit()
-		if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteStreamKey", err)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteStreamKey", "redisCartChat.StrmKyRcgnId: ", redisCartChat.StrmKyRcgnId)
-			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if isOnAir {
+		strmKyArn, err := GetStreamKeyArn(redisCartChat.ChnlRcgnId)
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->GetStreamKeyArn", err)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->GetStreamKeyArn", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
 		}
 
-		strmKy, err := ivsClient.CreateStreamKey(redisCartChat.ChnlRcgnId)
+		newStrmKy, newStrmKyArn, err := DeleteAndCreateStreamKey(redisCartChat.ChnlRcgnId, strmKyArn)
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->CreateStreamKey", err)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->CreateStreamKey", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
-			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteAndCreateStreamKey", err)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteAndCreateStreamKey", "redisCartChat.ChnlRcgnId", redisCartChat.ChnlRcgnId, " strmKyArn: ", strmKyArn)
 		}
-		redisCartChat.StrmKy = strmKy.Value
-		redisCartChat.StrmKyRcgnId = strmKy.StreamKeyArn
+
+		redisCartChat.StrmKy = newStrmKy
+		redisCartChat.StrmKyRcgnId = newStrmKyArn
 
 		if err := rClient.SetKey(cartChat.CartChatRoomRcgnId, &redisCartChat, 0); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", err)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", "key: ", cartChat.CartChatRoomRcgnId)
-			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 		}
 
+		ivsClient := utility.IvsInit()
 		if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
-			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 		}
 
 		// 스트리밍 종료 메시지 발행
@@ -1192,8 +1190,11 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 
 		if err := kafkasdkservice.ProduceOnce(cartChat.CartChatRoomNo, strmEndMsg); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->ProduceOnce", err)
-			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 		}
+
+	} else if !isOnAir {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "StrmEnd->IsOnAirStream", redisCartChat.ChnlRcgnId, "'s stream is OFF")
+		return true, "", ""
 	}
 
 	return true, "", ""
@@ -1567,7 +1568,6 @@ func changeChatUsrDvCd(db *gorm.DB, cartChatRoomRegId string, mmbRegId string, c
 }
 
 func IsOnAirStream(channelArn string) (bool, error) {
-
 	ivsClient := utility.IvsInit()
 	isOnAir, _, err := ivsClient.GetStream(channelArn)
 	if !isOnAir {
@@ -1577,4 +1577,32 @@ func IsOnAirStream(channelArn string) (bool, error) {
 		return false, nil // stream off
 	}
 	return true, nil // stream on
+}
+
+func GetStreamKeyArn(channelArn string) (string, error) {
+	ivsClient := utility.IvsInit()
+	streamKeyList, err := ivsClient.ListStreamKeys(channelArn)
+	if err != nil {
+		return "", err
+	}
+
+	if len(streamKeyList) != 1 {
+		return "", fmt.Errorf("channel[%s] StreamKey cnt: %d", channelArn, len(streamKeyList))
+	}
+
+	return streamKeyList[0].StreamKeyArn, nil
+
+}
+
+func DeleteAndCreateStreamKey(channelArn string, orgStreamKeyArn string) (string, string, error) {
+	ivsClient := utility.IvsInit()
+	if err := ivsClient.DeleteStreamKey(orgStreamKeyArn); err != nil {
+		return "", "", err
+	}
+
+	strmKy, err := ivsClient.CreateStreamKey(channelArn)
+	if err != nil {
+		return "", "", err
+	}
+	return strmKy.Value, strmKy.StreamKeyArn, nil
 }
