@@ -44,6 +44,7 @@ type Stream struct {
 
 type StreamKey struct {
 	StreamKeyArn string
+	ChannelArn   string
 	Value        string
 }
 
@@ -171,6 +172,7 @@ func (i *IvsClient) CreateStreamKey(channelArn string) (StreamKey, error) {
 
 	streamKeyInfo := StreamKey{
 		StreamKeyArn: *createStreamKeyOutput.StreamKey.Arn,
+		ChannelArn:   *createStreamKeyOutput.StreamKey.ChannelArn,
 		Value:        *createStreamKeyOutput.StreamKey.Value,
 	}
 
@@ -301,4 +303,43 @@ func (i *IvsClient) GetStream(channelArn string) (bool, Stream, error) {
 	}
 
 	return true, stream, nil
+}
+
+func (i *IvsClient) GetStreamKey(streamKeyArn string) (string, error) {
+
+	getStreamKeyInput := ivs.GetStreamKeyInput{
+		Arn: aws.String(streamKeyArn),
+	}
+
+	getStreamKeyOutput, err := i.IClient.GetStreamKey(context.Background(), &getStreamKeyInput)
+	if err != nil {
+		return "", err
+	}
+
+	return *getStreamKeyOutput.StreamKey.Value, nil
+
+}
+
+func (i *IvsClient) ListStreamKeys(channelArn string) ([]StreamKey, error) {
+
+	var streamKeyList = make([]StreamKey, 0)
+
+	listStreamKeysInput := ivs.ListStreamKeysInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	listStreamKeysOutput, err := i.IClient.ListStreamKeys(context.Background(), &listStreamKeysInput)
+	if err != nil {
+		return []StreamKey{}, err
+	}
+
+	for _, streamKey := range listStreamKeysOutput.StreamKeys {
+		streamKeyList = append(streamKeyList, StreamKey{
+			StreamKeyArn: *streamKey.Arn,
+			ChannelArn:   *streamKey.ChannelArn,
+			Value:        "", // List 조회만으로 스트림키의 Value를 알 수 없으므로 조회된 streamKeyArn으로 GetStreamKey 호출하여 획득 가능
+		})
+	}
+
+	return streamKeyList, nil
 }
