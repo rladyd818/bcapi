@@ -77,7 +77,6 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 		mw.wlt_addr,
 		DATE_FORMAT(mw.regdt, '%Y.%m.%d %T') as wlt_regdt,
 		mw.extn_wdrw_tcnt,
-		cc3.com_cd_nm as extn_wdrw_st_nm,
 		IFNULL(mi.mmb_no, "") as mmb_no,
 		IFNULL(mi.nick, "미존재") as nick,
 		cc4.com_cd_nm as mmb_st_nm
@@ -86,7 +85,6 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 	dbNftCrdInfo = dbNftCrdInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = mw.mmb_reg_id")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = mw.blkchn_dv_cd")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL001' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw.wlt_st_cd")
-	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw.extn_wdrw_proc_st_cd")
 	dbNftCrdInfo = dbNftCrdInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc4 ON cc4.com_cd = mi.mmb_st_cd")
 
 	// 회원번호 확인
@@ -117,16 +115,6 @@ func MmbWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbWl
 	// 블록체인 구분 코드 확인
 	if strings.Compare(pMmbWltListInq.BlkchnDvCd, "") != 0 {
 		dbNftCrdInfo = dbNftCrdInfo.Where("mw.blkchn_dv_cd = ?", pMmbWltListInq.BlkchnDvCd)
-	}
-
-	// 외부 출금 횟수 확인
-	if pMmbWltListInq.ExtnWdrwTcnt != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mw.extn_wdrw_tcnt = ?", pMmbWltListInq.ExtnWdrwTcnt)
-	}
-
-	// 외부 출금 처리 상태 코드 확인
-	if strings.Compare(pMmbWltListInq.ExtnWdrwStCd, "") != 0 {
-		dbNftCrdInfo = dbNftCrdInfo.Where("mw.extn_wdrw_proc_st_cd = ?", pMmbWltListInq.ExtnWdrwStCd)
 	}
 
 	// 지갑 주소 확인
@@ -712,8 +700,9 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Table("mmb_wlt_trsc_info mwti")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN mmb_wlt mw1 ON mw1.wlt_addr = mwti.wdrw_wlt_addr")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN mmb_wlt mw2 ON mw2.wlt_addr = mwti.rcv_wlt_addr")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("LEFT OUTER JOIN extn_wdrw_wlt_addr ewwa ON ewwa.wdrw_wlt_addr = mwti.rcv_wlt_addr AND ewwa.mmb_reg_id = mw1.mmb_reg_id AND ewwa.wlt_reg_seq = mw1.wlt_reg_seq")
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc2 ON cc2.com_cd = ewwa.extn_wdrw_proc_st_cd")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_2 FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = mwti.coin_tkn_cd")
-	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw1.extn_wdrw_proc_st_cd")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc3 ON cc3.com_cd = mwti.blkchn_dv_cd")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL002' AND use_yn = 'Y') cc4 ON cc4.com_cd = mwti.trms_dv_cd")
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND use_yn = 'Y') cc5 ON cc5.com_cd = mwti.trms_st_cd")
