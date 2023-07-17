@@ -223,3 +223,19 @@ type SscrpPlanCoinTknPriceInfoInqReply struct {
 	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
 	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
 }
+
+// 구독플랜포인트가격정보조회 요청
+type SscrpPlanPintPriceInfoInq struct {
+	MmbNo              string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo             string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	SscrpPlanPmtMetdNo string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	SscrpPlanNo        string `json:"subscrp_plan_number" binding:"required"`              //구독플랜번호
+	SscrpPlanPrice     int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+}
+
+// 구독플랜포인트가격정보조회 회신
+type SscrpPlanPintPriceInfoInqReply struct {
+	Pint      int64  `json:"point"`            //포인트
+	PintRegNo string `json:"point_reg_number"` //포인트등록번호
+	PintNm    string `json:"point_name"`       //포인트명
+}
