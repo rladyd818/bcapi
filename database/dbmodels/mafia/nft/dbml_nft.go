@@ -632,9 +632,10 @@ func (UninCrdJobNftInfo) TableName() string {
 
 // ExtnMingNftReg : 외부민팅NFT등록
 type ExtnMingNftReg struct {
-	TknId  string `json:"token_id" gorm:"column:tkn_id"`        //토큰ID
-	TrsnId string `json:"transaction_id" gorm:"column:trsn_id"` //트랜잭션ID
-	Url    string `json:"url" gorm:"column:url"`                //URL
+	CartRegId string `json:"cartl_reg_id" gorm:"column:cart_reg_id"` //카르텔등록ID
+	TknId     int64  `json:"token_id" gorm:"column:tkn_id"`          //토큰ID
+	TrsnId    string `json:"transaction_id" gorm:"column:trsn_id"`   //트랜잭션ID
+	Url       string `json:"url" gorm:"column:url"`                  //URL
 }
 
 // TableName : extn_ming_nft_reg
