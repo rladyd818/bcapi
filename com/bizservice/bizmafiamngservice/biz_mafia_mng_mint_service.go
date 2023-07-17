@@ -31,8 +31,11 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"image/png"
+	"io"
+	"io/ioutil"
 	"math"
 	"math/big"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -1809,42 +1812,188 @@ func loadABI() (abi.ABI, error) {
 // @Description :
 // @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
 // @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
-func PolygonNft(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
+func PolygonNft(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, errCd string, errMsg string) {
 
-	//contractAbi, err := loadABI()
-	//if err != nil {
-	//}
-	//
-	//// Example: Retrieve the total supply of NFTs
-	//contractAddress := common.HexToAddress("0x123456789...")
-	//client, err := connectToEthereum()
-	//if err != nil {
-	//}
-	//
-	//callOpts := &ethereum.CallMsg{To: &contractAddress}
-	//totalSupplyFunc, found := contractAbi.Methods["totalSupply"]
-	//if !found {
-	//}
-	//
-	//result, err := client.CallContract(context.Background(), *callOpts, totalSupplyFunc.ID, nil)
-	//if err != nil {
-	//}
+	// Attribute : Json Attribute
+	type Attribute struct {
+		TraitType string `json:"trait_type"`
+		AttValue  string `json:"value"`
+	}
 
-	//// 대상 NFT 조회
-	//// 1~1100 NFT 조회
-	//for i := 1; i <= 10; i++ {
-	//	sum += i
-	//	// 폴리곤 NFT 조회
-	//
-	//}
+	// NftJsonInfo : Json
+	type NftJsonInfo struct {
+		NftName     string      `json:"name"`
+		Description string      `json:"description"`
+		ImageURL    string      `json:"image"`
+		Attributes  []Attribute `json:"attributes"`
+	}
 
-	// 카르텔 NFT DB 생성
+	var (
+		extnMingNftRegList []dbmlmafianft.ExtnMingNftReg
+	)
 
-	// 카르텔 NFT Image 생성
+	// 외부민팅NFT등록 조회
+	dExtnMingNftReg := db.Select("cart_reg_id, tkn_id, trsn_id, url")
+	dExtnMingNftReg = dExtnMingNftReg.Table("extn_ming_nft_reg")
+	dExtnMingNftReg = dExtnMingNftReg.Order("tkn_id")
+	if err := dExtnMingNftReg.Scan(&extnMingNftRegList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNft-->extnMingNftRegList", extnMingNftRegList)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
-	//
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	for _, extnMingNftRegInfo := range extnMingNftRegList {
+		var nftJsonInfo NftJsonInfo
+		err := json.Unmarshal(httpGet(extnMingNftRegInfo.Url), &nftJsonInfo)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNft-->nftJsonInfo Unmarshal", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 카르텔 NFT DB 생성
+
+		// 등록ID 생성
+		nftCrdRegId := utility.MakeBizID("CN", 4)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->nftCrdRegId=", nftCrdRegId)
+
+		// 카르텔NFT번호 생성
+		cartNftNo := utility.MakeBizNumber("CN", 18)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->cartNftNo=", cartNftNo)
+
+		// DB 시간 조회
+		srvrTime, _ := utility.GetSrvrTime(db)
+
+		// 카르텔 NFT 생성
+		cartNft := dbmlmafiacart.CartNft{
+			CartNftRegId:     nftCrdRegId,                         //카르텔NFT등록ID
+			CartRegId:        extnMingNftRegInfo.CartRegId,        //카르텔등록ID
+			CartMingNftRegId: "",                                  //카르텔민팅NFT등록ID
+			CartNftKindRegId: extnMingNftRegInfo.CartNftKindRegId, //카르텔NFT종류등록ID
+			SaleNftCrdRegId:  "",                                  //판매NFT카드등록ID
+			CartNftNo:        cartNftNo,                           //카르텔NFT번호
+			CartNftIssNo:     "",                                  //카르텔NFT발행번호
+			CartNftIssSeq:    0,                                   //카르텔NFT발행SEQ
+			CartNftNm:        nftJsonInfo.NftName,                 //카르텔NFT명
+			CartNftDestn:     nftJsonInfo.Description,             //카르텔NFT설명
+			CartNftStCd:      "NF00300012",                        //카르텔NFT상태코드
+			BizWltRegId:      extnMingNftRegInfo.BizWltRegId,      //업무지갑등록ID
+			BlkchnDvCd:       "BC00100003",                        //블록체인구분코드
+			SmctrtRegId:      extnMingNftRegInfo.SmctrtRegId,      //스마트컨트랙트등록ID
+			TrsnId:           extnMingNftRegInfo.TrsnId,           //트랜잭션ID
+			NftTknId:         extnMingNftRegInfo.TknId,            //NFT토큰ID
+			CurOwnrMmbRegId:  "",                                  //현재소유자회원등록ID
+			CmbnRcgnValue:    "",                                  //조합식별값
+			Regdt:            srvrTime,                            //등록일
+			Regr:             "",                                  //등록자
+			LrgqRegSeq:       0,                                   //대량등록SEQ
+			DupCunt:          0,                                   //중복개수
+		}
+		if err := tx.Create(&cartNft).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNft-->cartNft create err", cartNft)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 카르텔 NFT Image DB 생성
+		// 카르텔 NFT 이미지 정보 생성
+		cartNftImg := dbmlmafiacart.CartNftImg{
+			CartNftRegId:  nftCrdRegId,          //카르텔NFT등록ID
+			ImgResolCd:    "CM00300001",         //이미지해상도코드
+			FilePhycPath:  "",                   //파일물리경로
+			FileLogicPath: nftJsonInfo.ImageURL, //파일논리경로
+			Regdt:         srvrTime,             //등록일
+			Regr:          "",                   //등록자
+		}
+		if err := db.Create(&cartNftImg).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->cartNftImg create err", cartNftImg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		// 카르텔 NFT 카테고리 맵핑 정보 생성
+		cartNftCtgrMapp := dbmlmafiacart.CartNftCtgrMapp{
+			CartNftRegId:     nftCrdRegId,                         //카르텔NFT등록ID
+			CartNftCtgrRegId: extnMingNftRegInfo.CartNftCtgrRegId, //카르텔nft카테고리등록id
+			Regdt:            srvrTime,                            //등록일
+			Regr:             "",                                  //등록자
+		}
+		if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->cartNftCtgrMapp create err", cartNftCtgrMapp)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		//// 이미지 파일 생성
+		//var filePath string = "./tempfile/ynft/" + strconv.Itoa(int(extnMingNftRegInfo.TknId)) + ".png"
+		//if !httpFileGetSave(nftJsonInfo.ImageURL, filePath) {
+		//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNft-->nftJsonInfo Unmarshal", err.Error())
+		//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		//}
+		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNft-->filePath", filePath)
+		//
+		//// 이미지 파일 S3 업로드
+	}
+
+	// 커밋
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMing-->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001Msg, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+	}
 
 	return true, "", ""
+}
+
+// ttp URL 경로의 Json 파일을 가져와서 리턴
+func httpGet(pUrl string) []byte {
+
+	// Json 파싱
+	response, err := http.Get(pUrl)
+	if err != nil {
+		return nil
+	}
+	defer response.Body.Close()
+
+	body, err := ioutil.ReadAll(response.Body)
+	if err != nil {
+		return nil
+	}
+	return body
+}
+
+//  http URL 경로의 파일을 가져와서 로컬에 저장
+func httpFileGetSave(pUrl string, pFilePath string) bool {
+
+	// Send an HTTP GET request to the URL
+	fileResponse, fileResponseerr := http.Get(pUrl)
+	if fileResponseerr != nil {
+		return false
+	}
+	defer fileResponse.Body.Close()
+
+	// Create a new file to save the image
+	file, fileErr := os.Create(pFilePath)
+	if fileErr != nil {
+		return false
+	}
+	defer file.Close()
+
+	// Copy the image data from the response body to the file
+	_, err := io.Copy(file, fileResponse.Body)
+	if err != nil {
+		return false
+	}
+
+	return true
 }
 
 // PolygonMinttMing : 폴리곤 민팅

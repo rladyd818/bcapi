@@ -259,7 +259,7 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		}
 		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd = ? AND pci.pmt_typ_cd = ?", pRequest.MbleOsCd, pRequest.PmtTypCd)
 	default:
-		return false, "", "", reply
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
 	if err := dbPintChagInfo.Scan(&reply.PintChagInfoList).Error; err != nil {
@@ -514,11 +514,11 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		SET hold_pint = hold_pint + ?,
 		    moddt = NOW(),
 		    modifr = ?
-		WHERE pint_reg_id = ? AND hold_pint = ?`, pintChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pint.PintRegId, mmbHoldPint)
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, pintChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pMmbInfo.MmbRegId, pint.PintRegId, mmbHoldPint)
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exed", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -526,7 +526,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	if txMmbHoldPintUpdate.RowsAffected != 1 {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exed", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -664,7 +664,7 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	dbPintChagPmtInfo = dbPintChagPmtInfo.Where("pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ? AND pmt_st_cd = ?", pMmbInfo.MmbRegId, pRequest.ChagPmtNo, bcnmafiacart.PmtStCompletePayment)
 	if err := dbPintChagPmtInfo.Take(&cpltChagPmtInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err)
-		return false, "", ""
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
 	var mmbLegtPmtMetdInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
@@ -672,13 +672,13 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mlpmi.mmb_reg_id = ? AND mlpmi.pmt_metd_reg_id = ? AND mlpmi.pmt_metd_st_cd = ?", pMmbInfo.MmbRegId, cpltChagPmtInfo.PmtMetdRegId, bcnmafiacommon.PmtMetdStCdUsing)
 	if err := dbMmbLegtPmtMetdInfo.Take(&mmbLegtPmtMetdInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err)
-		return false, "", ""
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
 	payAcsTkn, err := GetPGAcsTkn(pMmbInfo)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err)
-		return false, "", ""
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
 	// 성공된 결제건을 바탕으로 결제취소 로직에 사용될 payResForCancel 생성
