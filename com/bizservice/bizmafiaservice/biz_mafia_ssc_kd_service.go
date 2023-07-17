@@ -693,7 +693,6 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 
 	// 결제 수단 정보 쿼리
 	dbSscrpPlanPmtInfo := db.Select(`
-		sppmbi.sscrp_plan_pmt_metd_no,
 		sppmbi.blkchn_dv_cd,
 		sppmbi.coin_tkn_cd,
 		cc1.com_cd_nm as coin_tkn_nm
@@ -720,6 +719,98 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 	}
 
 	ret.CoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice)).String()
+
+	return true, "", "", ret
+}
+
+// SscrpPlanPintPriceInfoInqReqInfo : 구독 플랜 포인트 가격 정보 조회
+// @Summary : 구독 플랜의 포인트 가격 정보를 조회한다
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanPintPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq
+// @Return bool, string, string, bmlmafiassc.SscrpPlanPintPriceInfoInqReply
+func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanPintPriceInfoInq *bmlmafiassc.SscrpPlanPintPriceInfoInq) (bool, string, string, bmlmafiassc.SscrpPlanPintPriceInfoInqReply) {
+	var ret bmlmafiassc.SscrpPlanPintPriceInfoInqReply
+
+	// 구독 플랜 존재여부 확인
+	var isExists bool
+	dbExistSscrpPlan := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM sscrp_plan sp
+			JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+			WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
+		)
+	`, pSscrpPlanPintPriceInfoInq.SscrpPlanNo, pSscrpPlanPintPriceInfoInq.CartNo)
+	if err := dbExistSscrpPlan.Take(&isExists).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbExistSscrpPlan.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	if !isExists {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->isExists")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, isExists)
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	// 카르텔 번호 검증
+	var isExistsCartNo bool
+	dbIsExistsCartNo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pSscrpPlanPintPriceInfoInq.CartNo)
+	if err := dbIsExistsCartNo.Take(&isExistsCartNo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbIsExistsCartNo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	if !isExistsCartNo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->isExistsCartNo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800005, isExistsCartNo)
+		return false, bcnmafiacommon.E001800005, bcnmafiacommon.E001800005Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	// 결제 수단 정보 검증
+	var isExistsPmt bool
+	dbExistsPmtInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM sscrp_plan_pmt_metd_settp_info sppmsi
+			JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id
+			JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id
+			WHERE sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ? AND sp.sscrp_amt = ? AND sppmbi.pmt_typ_cd = 'PM00300003' 
+		)
+	`, pSscrpPlanPintPriceInfoInq.SscrpPlanNo, pSscrpPlanPintPriceInfoInq.SscrpPlanPmtMetdNo, pSscrpPlanPintPriceInfoInq.SscrpPlanPrice)
+	if err := dbExistsPmtInfo.Take(&isExistsPmt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbExistsPmtInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, err.Error())
+		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	if !isExistsPmt {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->isExistsPmt")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, isExistsPmt)
+		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
+
+	// 포인트 정보 쿼리
+	dbPointInfo := db.Select(`
+		pint_reg_no,
+		? DIV pint_cvs_amt as pint,
+		pint_nm
+	`, pSscrpPlanPintPriceInfoInq.SscrpPlanPrice)
+	dbPointInfo = dbPointInfo.Table("pint")
+	dbPointInfo = dbPointInfo.Where("pint_nm = '하트'")
+	dbPointInfo = dbPointInfo.Take(&ret)
+	if err := dbPointInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbPointInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, err.Error())
+		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
+	}
 
 	return true, "", "", ret
 }
