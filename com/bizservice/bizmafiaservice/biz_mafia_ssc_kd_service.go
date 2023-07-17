@@ -640,3 +640,86 @@ func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 
 	return true, "", "", ret
 }
+
+// SscrpPlanCoinTknPriceInfoInqReqInfo : 구독 플랜 코인 토큰 가격 정보 조회
+// @Summary : 구독 플랜의 코인or토큰 가격 정보를 조회한다
+// @Description :
+// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanCoinTknPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq
+// @Return bool, string, string, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply
+func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanCoinTknPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq) (bool, string, string, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply) {
+	var ret bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply
+
+	// 구독 플랜 존재여부 확인
+	var isExists bool
+	dbExistSscrpPlan := db.Raw(`
+			SELECT EXISTS(
+				SELECT 1
+				FROM sscrp_plan sp
+				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+				WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
+			)`, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanNo, pSscrpPlanCoinTknPriceInfoInq.CartNo)
+	if err := dbExistSscrpPlan.Take(&isExists).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->dbExistSscrpPlan.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	if !isExists {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->isExists")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, isExists)
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	// 카르텔 번호 검증
+	var isExistsCartNo bool
+	dbIsExistsCartNo := db.Raw(`
+			SELECT EXISTS(
+				SELECT 1
+				FROM cart
+				WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+			)
+		`, pSscrpPlanCoinTknPriceInfoInq.CartNo)
+	if err := dbIsExistsCartNo.Take(&isExistsCartNo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->dbIsExistsCartNo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	if !isExistsCartNo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->isExistsCartNo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800005, isExistsCartNo)
+		return false, bcnmafiacommon.E001800005, bcnmafiacommon.E001800005Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	// 결제 수단 정보 쿼리
+	dbSscrpPlanPmtInfo := db.Select(`
+		sppmbi.sscrp_plan_pmt_metd_no,
+		sppmbi.blkchn_dv_cd,
+		sppmbi.coin_tkn_cd,
+		cc1.com_cd_nm as coin_tkn_nm
+	`)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sppmbi.coin_tkn_cd")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ? AND sp.sscrp_amt = ?", pSscrpPlanCoinTknPriceInfoInq.SscrpPlanNo, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPmtMetdNo, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Take(&ret)
+	if err := dbSscrpPlanPmtInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, err.Error())
+		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	// klay price
+	coinBasePrice, _, err := utility.GetCoinLegtPriceRatio(pSscrpPlanCoinTknPriceInfoInq.CoinTknCd, "BC00800001")
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->GetCoinLegtPriceRatio", "coinBasePrice", coinBasePrice.String())
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->GetCoinLegtPriceRatio")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, err.Error())
+		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
+	}
+
+	ret.CoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice)).String()
+
+	return true, "", "", ret
+}

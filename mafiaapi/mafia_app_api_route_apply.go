@@ -455,9 +455,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
 		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
 		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
-		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)       // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
-		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)         // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
-		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq) // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)         // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)           // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq)   // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
+		rgAppApiSsc.POST("/sscrpplancointknpriceinfoinq", SscrpPlanCoinTknPriceInfoInqReq) // SSC-06-006 구독 플랜 코인 토큰 가격 정보 조회
 	}
 
 	// 테스트용
