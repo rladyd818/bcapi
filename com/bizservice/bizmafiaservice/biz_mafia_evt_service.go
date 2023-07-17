@@ -871,102 +871,111 @@ func ExtnVotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqI
 				return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
 			}
 
-			//var mmbCartCnt int64 = 0 // 카르텔 가입 여부 체크용
-			//
-			//// 카르텔 등록 여부 체크
-			//var cartRegIdTmp string = "" // 카르텔 등록 ID
-			//db.Table("mmb_ntry_cart_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", cartRegIdTmp).Count(&mmbCartCnt)
-			//if mmbCartCnt == 0 {
-			//
-			//	var cartMmbGrd dbmlmafiacart.CartMmbGrd
-			//
-			//	d2 := db.Select(`
-			//			cart_mmb_grd_reg_id, cart_reg_id, cart_mmb_dv_cd, cart_mmb_grd_no, cart_mmb_grd_nm, use_yn, base_auth_yn, auth_seq, nft_hold_qnt, scor, regdt, regr, moddt, modifr
-			//	`)
-			//	d2 = d2.Table("`cart_mmb_grd")
-			//	d2 = d2.Where("cart_reg_id = ?", cartRegIdTmp)
-			//	d2 = d2.Where("use_yn = 'Y'")
-			//	d2 = d2.Where("base_auth_yn = 'Y'")
-			//	d2 = d2.Where("cart_mmb_dv_cd = ?", bcnmafiacart.CartMmbDvCommon)
-			//	err := d1.Find(&cartMmbGrd).Error
-			//	if err != nil {
-			//		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartMmbGrd", err.Error())
-			//		return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
-			//	}
-			//
-			//	// 카르텔 자동가입으로 인한 가입정보 등록
-			//	mmbNtryCarts := dbmlmafiacart.MmbNtryCartInfo{
-			//		MmbRegId:        pMmbInfo.MmbRegId,                          //회원등록ID
-			//		CartRegId:       cartRegIdTmp,                               //카르텔 등록 ID
-			//		CartNtryStCd:    "CA00300004",                               //카르텔 가입 상태 코드 - 참여중
-			//		NtryAprdt:       &sql.NullTime{Time: srvrTime, Valid: true}, //가입 승인일
-			//		NtryReqdt:       srvrTime,                                   //가입 요청일
-			//		CartAcqsScor:    0,                                          //카르텔 취득점수
-			//		NotiNotcYn:      bcnmafiacart.FlagY,                         //공지글 알림 여부
-			//		ComentNotcYn:    bcnmafiacart.FlagY,                         //댓글 알림 여부
-			//		CartMmbGrdRegId: cartMmbGrd.CartMmbGrdRegId,                 //카르텔 회원 등급 코드
-			//	}
-			//	if err := tx.Create(&mmbNtryCarts).Error; err != nil {
-			//		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbNtryCarts", err.Error())
-			//		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbNtryCarts", mmbNtryCarts)
-			//		tx.Rollback()
-			//		return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
-			//	}
-			//
-			//	// 자동가입에 따라 카르텔에 회원수를 증가시킴
-			//	err = tx.Exec(`
-			//		UPDATE cnft.cart SET
-			//		cur_mmb_cnt = cur_mmb_cnt+1, moddt=now(), modifr=?
-			//		WHERE cart_reg_id = ?
-			//		`, pMmbInfo.MmbRegId, cartRegIdTmp).Error
-			//	if err != nil {
-			//		tx.Rollback()
-			//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VotEvntProc->UPDATE cnft.cart cur_mmb_cnt", err)
-			//		return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
-			//	}
-			//
-			//	// 카르텔 게시판 즐겨찾기 등록
-			//	var cartBrds []dbmlmafiacart.CartBrd
-			//	var cartBrd dbmlmafiacart.CartBrd
-			//	var mmbCartBrdBkmks []dbmlmafiacart.MmbCartBrdBkmk
-			//	var mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
-			//
-			//	cartBrd.CartRegId = cartRegIdTmp
-			//	cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
-			//	cartBrd.AutoRegYn = bcnmafiacart.FlagY
-			//	if err = db.Find(&cartBrds, &cartBrd).Error; err != nil {
-			//		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd)", err.Error())
-			//		utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd):cartBrd", cartBrd)
-			//		return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
-			//	}
-			//	if len(cartBrds) > 0 {
-			//		for _, v := range cartBrds {
-			//			mmbCartBrdBkmk.InitMmbCartBrdBkmk()
-			//			mmbCartBrdBkmk.CartBrdRegId = v.CartBrdRegId
-			//			mmbCartBrdBkmk.MmbRegId = pMmbInfo.MmbRegId
-			//			mmbCartBrdBkmk.Regdt = srvrTime
-			//			mmbCartBrdBkmk.Regr = pMmbInfo.MmbRegId
-			//			// 카르텔 게시판 즐겨찾기 자동등록 목록
-			//			mmbCartBrdBkmks = append(mmbCartBrdBkmks, mmbCartBrdBkmk)
-			//		}
-			//	}
-			//
-			//	if len(mmbCartBrdBkmks) > 0 {
-			//		cartUpdateValid := tx.Create(&mmbCartBrdBkmks)
-			//		if err = cartUpdateValid.Error; err != nil {
-			//			tx.Rollback()
-			//			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Create(&mmbCartBrdBkmks)", err.Error())
-			//			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Create(&mmbCartBrdBkmks):mmbCartBrdBkmks", mmbCartBrdBkmks)
-			//			return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
-			//		}
-			//		if cartUpdateValid.RowsAffected < int64(len(mmbCartBrdBkmks)) {
-			//			tx.Rollback()
-			//			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartUpdateValid.RowsAffected", cartUpdateValid.RowsAffected)
-			//			utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartUpdateValid.RowsAffected:mmbCartBrdBkmks", mmbCartBrdBkmks)
-			//			return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
-			//		}
-			//	}
-			//}
+			// 카르텔 등록 여부 체크
+			var mmbCartCnt int64 = 0 // 카르텔 가입 여부 체크용
+			var cartMmbNtryEvntInfo dbmlmafiaevt.CartMmbNtryEvnt
+
+			dCartMmbNtryEvntInfo := db.Table("cart_mmb_ntry_evnt")
+			dCartMmbNtryEvntInfo = dCartMmbNtryEvntInfo.Where("evnt_reg_id = ?", evntInfo.EvntRegId)
+			if err := dCartMmbNtryEvntInfo.Scan(&cartMmbNtryEvntInfo).Error; err != nil {
+				utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartMmbNtryEvntInfo", err.Error())
+				utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartMmbNtryEvntInfo", cartMmbNtryEvntInfo)
+				return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
+			}
+
+			var cartRegIdTmp string = cartMmbNtryEvntInfo.CartRegId // 카르텔 등록 ID
+			db.Table("mmb_ntry_cart_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", cartRegIdTmp).Count(&mmbCartCnt)
+			if mmbCartCnt == 0 {
+
+				var cartMmbGrd dbmlmafiacart.CartMmbGrd
+
+				d2 := db.Select(`
+						cart_mmb_grd_reg_id, cart_reg_id, cart_mmb_dv_cd, cart_mmb_grd_no, cart_mmb_grd_nm, use_yn, base_auth_yn, auth_seq, nft_hold_qnt, scor, regdt, regr, moddt, modifr
+				`)
+				d2 = d2.Table("cart_mmb_grd")
+				d2 = d2.Where("cart_reg_id = ?", cartRegIdTmp)
+				d2 = d2.Where("use_yn = 'Y'")
+				d2 = d2.Where("base_auth_yn = 'Y'")
+				d2 = d2.Where("cart_mmb_dv_cd = ?", bcnmafiacart.CartMmbDvCommon)
+				err := d2.Find(&cartMmbGrd).Error
+				if err != nil {
+					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartMmbGrd", err.Error())
+					return false, bcnmafiacommon.E001500001, bcnmafiacommon.E001500001Msg
+				}
+
+				// 카르텔 자동가입으로 인한 가입정보 등록
+				mmbNtryCarts := dbmlmafiacart.MmbNtryCartInfo{
+					MmbRegId:        pMmbInfo.MmbRegId,                          //회원등록ID
+					CartRegId:       cartRegIdTmp,                               //카르텔 등록 ID
+					CartNtryStCd:    "CA00300004",                               //카르텔 가입 상태 코드 - 참여중
+					NtryAprdt:       &sql.NullTime{Time: srvrTime, Valid: true}, //가입 승인일
+					NtryReqdt:       srvrTime,                                   //가입 요청일
+					CartAcqsScor:    0,                                          //카르텔 취득점수
+					NotiNotcYn:      bcnmafiacart.FlagY,                         //공지글 알림 여부
+					ComentNotcYn:    bcnmafiacart.FlagY,                         //댓글 알림 여부
+					CartMmbGrdRegId: cartMmbGrd.CartMmbGrdRegId,                 //카르텔 회원 등급 코드
+				}
+				if err := tx.Create(&mmbNtryCarts).Error; err != nil {
+					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbNtryCarts", err.Error())
+					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbNtryCarts", mmbNtryCarts)
+					tx.Rollback()
+					return false, bcnmafiacommon.E001500009, bcnmafiacommon.E001500009Msg
+				}
+
+				// 자동가입에 따라 카르텔에 회원수를 증가시킴
+				err = tx.Exec(`
+					UPDATE cnft.cart SET
+					cur_mmb_cnt = cur_mmb_cnt+1, moddt=now(), modifr=?
+					WHERE cart_reg_id = ?
+					`, pMmbInfo.MmbRegId, cartRegIdTmp).Error
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VotEvntProc->UPDATE cnft.cart cur_mmb_cnt", err)
+					return false, bcnmafiacommon.E001500010, bcnmafiacommon.E001500010Msg
+				}
+
+				// 카르텔 게시판 즐겨찾기 등록
+				var cartBrds []dbmlmafiacart.CartBrd
+				var cartBrd dbmlmafiacart.CartBrd
+				var mmbCartBrdBkmks []dbmlmafiacart.MmbCartBrdBkmk
+				var mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
+
+				cartBrd.CartRegId = cartRegIdTmp
+				cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
+				cartBrd.AutoRegYn = bcnmafiacart.FlagY
+				if err = db.Find(&cartBrds, &cartBrd).Error; err != nil {
+					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd)", err.Error())
+					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd):cartBrd", cartBrd)
+					return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+				}
+				if len(cartBrds) > 0 {
+					for _, v := range cartBrds {
+						mmbCartBrdBkmk.InitMmbCartBrdBkmk()
+						mmbCartBrdBkmk.CartBrdRegId = v.CartBrdRegId
+						mmbCartBrdBkmk.MmbRegId = pMmbInfo.MmbRegId
+						mmbCartBrdBkmk.Regdt = srvrTime
+						mmbCartBrdBkmk.Regr = pMmbInfo.MmbRegId
+						// 카르텔 게시판 즐겨찾기 자동등록 목록
+						mmbCartBrdBkmks = append(mmbCartBrdBkmks, mmbCartBrdBkmk)
+					}
+				}
+
+				if len(mmbCartBrdBkmks) > 0 {
+					cartUpdateValid := tx.Create(&mmbCartBrdBkmks)
+					if err = cartUpdateValid.Error; err != nil {
+						tx.Rollback()
+						utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Create(&mmbCartBrdBkmks)", err.Error())
+						utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Create(&mmbCartBrdBkmks):mmbCartBrdBkmks", mmbCartBrdBkmks)
+						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+					}
+					if cartUpdateValid.RowsAffected < int64(len(mmbCartBrdBkmks)) {
+						tx.Rollback()
+						utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartUpdateValid.RowsAffected", cartUpdateValid.RowsAffected)
+						utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->cartUpdateValid.RowsAffected:mmbCartBrdBkmks", mmbCartBrdBkmks)
+						return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+					}
+				}
+			}
 
 			// 트랜잭션 COMMIT or 오류시 Rollback
 			txErr := tx.Commit().Error
