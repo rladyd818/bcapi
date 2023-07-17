@@ -58,6 +58,7 @@ const (
 	PintUseCdSpos         = "PT00500002" // 후원
 	PintUseCdEvntPtcn     = "PT00500003" // 이벤트 참여
 	PintUseCdSysAdj       = "PT00500004" // 시스템 조정
+	PintUseCdChagCan      = "PT00500005" // 충전 취소
 
 	// 포인트사용상태코드
 	PintUseStCdInProgress = "PT00600001" // 사용 중

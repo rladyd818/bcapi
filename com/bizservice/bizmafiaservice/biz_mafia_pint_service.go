@@ -535,7 +535,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	if txErr != nil {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -699,8 +699,32 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		canChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
 
 		if err := db.Create(&canChagPmtInfo).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001900010, err.Error())
 		}
+	}
+
+	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	var pint dbmlmafiapint.Pint
+	if err := db.Table("pint p").Where("p.pint_st_cd = ? AND p.apcl_strdt <= NOW() AND apcl_enddt >= NOW()", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err.Error())
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
+
+	}
+	useTime, _ := utility.GetSrvrTime(db)
+	pintUse := dbmlmafiapint.PintUse{
+		PintUseRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintUse, bcnmafiapint.SuffixRegId4),
+		PintRegId:    pint.PintRegId,
+		MmbRegId:     pMmbInfo.MmbRegId,
+		PintUseNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintUse, bcnmafiapint.SuffixNo18),
+		PintUseCd:    bcnmafiapint.PintUseCdChagCan,
+		PintUsedy:    useTime,
+		UsePint:      cpltChagPmtInfo.ChagPint,
+		PintUseStCd:  bcnmafiapint.PintUseStCdCplt,
+	}
+
+	if err := db.Create(&pintUse).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Create", err.Error())
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
 	return true, "", ""
