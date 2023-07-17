@@ -441,10 +441,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq) // SSC-03-002	구독 게시물 댓글 정보 조회
 	}
 
+	// 포인트
+	rgAppApiPint := r.Group("/pint").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiPint.POST("/memberholdingpointinquiryrequest", MmbHoldPintInqReq)                    // PINT-01-001 회원 보유 포인트 조회 요청
+		rgAppApiPint.POST("/pointunifyutilizationparticularsinquiryrequest", PintUnfyUtlzPtclInqReq) // PINT-01-002 포인트 통합 이용 내역 조회 요청
+		rgAppApiPint.POST("/pointpaymentparticularslistinquiryrequest", PintPmtPtclListInqReq)       // PINT-01-003 포인트 결제 내역 목록 조회 요청
+		rgAppApiPint.POST("/pointpaymentdetilparticularsinquiryrequest", PintPmtDtlsPtclInqReq)      // PINT-01-004 포인트 결제 상세 내역 조회 요청
+
+		// 포인트 충전
+		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq) // PINT-02-001 포인트 충전 정보 목록 조회 요청
+		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)              // PINT-02-002 포인트 법정화폐 구매 요청
+
+	}
+
 	// 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
-	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	// rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
 	// 	rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성

@@ -240,6 +240,7 @@ func (r *LoginRes) ResValid() bool {
 func (cc *BillKeyCommonContent) CommonContentValid() bool {
 	if strings.Compare(*cc.RespCode, "0000") != 0 {
 		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespCode", *cc.RespCode)
+		PrintLog(nil, bcncommon.SystemLogError, "CommonContentValid-->response err", "Content.RespMessage", *cc.RespMessage)
 		return false
 	}
 
