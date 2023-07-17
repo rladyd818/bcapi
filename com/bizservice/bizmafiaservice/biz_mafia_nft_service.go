@@ -318,7 +318,7 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 		(SELECT nft_ctgr_nm FROM cart_nft_ctgr cnc WHERE cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id) as cart_nft_ctgr_nm,
 		IFNULL((SELECT file_logic_path FROM cart_nft_ctgr_img_file cncif WHERE cncif.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id), "") as cart_nft_ctgr_img_url,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nick,
-		(SELECT smctrt_addr FROM smctrt_info WHERE smctrt_reg_id = cn.smctrt_reg_id) as smctrt_addr,
+		(SELECT smctrt_addr FROM cart_smctrt_info WHERE smctrt_reg_id = cn.smctrt_reg_id) as smctrt_addr,
 		cn.nft_tkn_id
 	`)
 	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
