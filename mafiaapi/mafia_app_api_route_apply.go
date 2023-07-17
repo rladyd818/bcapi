@@ -451,11 +451,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
 
 		// 구독 플랜 관리
-		rgAppApiCart.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
-		rgAppApiCart.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
-		rgAppApiCart.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
-		rgAppApiCart.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
-		rgAppApiCart.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)
+		rgAppApiSsc.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
+		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)       // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)         // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq) // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
 	}
 
 	// 테스트용
