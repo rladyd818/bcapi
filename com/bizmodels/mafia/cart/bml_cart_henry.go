@@ -1152,6 +1152,42 @@ type CartInfoForCartInfoNChatRoomInqV110 struct {
 	CartChatRoomNo  string `json:"cartl_chttg_room_number"`   //카르텔채팅방번호
 }
 
+// CartInfoForCartInfoNChatRoomInqV120 카르텔 정보
+type CartInfoForCartInfoNChatRoomInqV120 struct {
+	CartNm          string               `json:"cartl_name"`                     // 카르텔명
+	CartDestn       string               `json:"cartl_desctn"`                   // 카르텔설명
+	CartNtryStCd    string               `json:"cartl_entry_state_code"`         // 카르텔가입상태코드
+	CartNtryStNm    string               `json:"cartl_entry_state_name"`         // 카르텔가입상태명
+	CartLvlNm       string               `json:"cartl_level_name"`               // 카르텔레벨명
+	CurMmbCnt       string               `json:"current_member_count"`           // 현재회원수
+	CartCncrnSphrCd string               `json:"cartl_concern_sphere_code"`      // 카르텔관심분야코드
+	CartWebImgUrl   string               `json:"cartl_web_img_url"`              // 카르텔웹이미지URL
+	CartMbleImgUrl  string               `json:"cartl_mobile_img_url"`           // 카르텔모바일이미지URL
+	CartProfImgUrl  string               `json:"cartl_profle_img_url"`           // 카르텔프로필이미지URL
+	NtryApvYn       string               `json:"entry_approval_fg"`              // 가입승인여부
+	CartChatRoomNo  string               `json:"cartl_chttg_room_number"`        //카르텔채팅방번호
+	MmbCartSscrpYn  string               `json:"member_cartl_subscrp_fg"`        //회원카르텔구독여부
+	MySscrpPlanInfo MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
+}
+
+// CartInfoForCartInfoNPlanNChatRoomInqV120 카르텔 정보
+type CartInfoForCartInfoNPlanNChatRoomInqV120 struct {
+	CartNm               string                                  `json:"cartl_name"`                // 카르텔명
+	CartDestn            string                                  `json:"cartl_desctn"`              // 카르텔설명
+	CartNtryStCd         string                                  `json:"cartl_entry_state_code"`    // 카르텔가입상태코드
+	CartNtryStNm         string                                  `json:"cartl_entry_state_name"`    // 카르텔가입상태명
+	CartLvlNm            string                                  `json:"cartl_level_name"`          // 카르텔레벨명
+	CurMmbCnt            string                                  `json:"current_member_count"`      // 현재회원수
+	CartCncrnSphrCd      string                                  `json:"cartl_concern_sphere_code"` // 카르텔관심분야코드
+	CartWebImgUrl        string                                  `json:"cartl_web_img_url"`         // 카르텔웹이미지URL
+	CartMbleImgUrl       string                                  `json:"cartl_mobile_img_url"`      // 카르텔모바일이미지URL
+	CartProfImgUrl       string                                  `json:"cartl_profle_img_url"`      // 카르텔프로필이미지URL
+	NtryApvYn            string                                  `json:"entry_approval_fg"`         // 가입승인여부
+	CartChatRoomNo       string                                  `json:"cartl_chttg_room_number"`   //카르텔채팅방번호
+	MmbCartSscrpYn       string                                  `json:"member_cartl_subscrp_fg"`   //회원카르텔구독여부
+	MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
+}
+
 // NotiMttrForCartInfoInq 공지사항목록
 type NotiMttrForCartInfoInq struct {
 	BrdTypCd      string `json:"board_type_code"`         // 게시판유형코드
@@ -1235,6 +1271,26 @@ type PostForCartInfoInqV120 struct {
 	PostFileList     []PostFileForCartInfoInq `json:"post_file_list"`                //게시물파일목록
 	MmbPostSscrpYn   string                   `json:"member_post_subscrp_fg"`        //회원게시물구독여부
 	MySscrpPlanInfo  MmbPostSscrpPlanInfo     `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
+}
+
+func (p PostForCartInfoInqV120) InitPostForCartInfoInqV120() {
+	p.BrdTypCd = ""
+	p.BrdNo = ""
+	p.BltnNo = ""
+	p.PostMmbNo = ""
+	p.PostMmbStCd = ""
+	p.PostMmbNick = ""
+	p.BlkMmbYn = ""
+	p.ProfNftCrdImgUrl = ""
+	p.Ctt = ""
+	p.SymptyIconCd = ""
+	p.SymptyCnt = int64(0)
+	p.ComentCnt = int64(0)
+	p.Regdt = ""
+	p.PostListVotInfo = PostListVotInfo{}
+	p.PostFileList = []PostFileForCartInfoInq{}
+	p.MmbPostSscrpYn = ""
+	p.MySscrpPlanInfo = MmbPostSscrpPlanInfo{}
 }
 
 // PostFileForCartInfoInq 게시물파일목록

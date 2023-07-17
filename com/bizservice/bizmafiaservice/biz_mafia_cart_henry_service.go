@@ -13224,14 +13224,15 @@ func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // @Return bmlmafiacart.CartInfoInqReply, bool, string, string
 func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartInfoInqReq) (bmlmafiacart.CartInfoInqReplyV120, bool, string, string) {
 	var (
-		reply              bmlmafiacart.CartInfoInqReplyV120
-		cartNEntyV110      bmlmafiacart.CartNEntyV110
-		cartInfo           bmlmafiacart.CartInfoForCartInfoInqV110
-		cartChatRoom       bmlmafiacart.CartChatRoom
-		cartInfoNChatRooms []bmlmafiacart.CartInfoForCartInfoNChatRoomInqV110
-		notiMttrs          []bmlmafiacart.NotiMttrForCartInfoInqV110
-		postNFiles         []bmlmafiacart.PostNFilesForCartInfoInqV120
-		ntryCart           dbmlmafiacart.MmbNtryCartInfo
+		reply                  bmlmafiacart.CartInfoInqReplyV120
+		cartNEntyV110          bmlmafiacart.CartNEntyV110
+		cartInfo               bmlmafiacart.CartInfoForCartInfoInqV110
+		cartChatRoom           bmlmafiacart.CartChatRoom
+		cartInfoPlanNChatRooms []bmlmafiacart.CartInfoForCartInfoNPlanNChatRoomInqV120
+		notiMttrs              []bmlmafiacart.NotiMttrForCartInfoInqV110
+		postNFiles             []bmlmafiacart.PostNFilesForCartInfoInqV120
+		postList               bmlmafiacart.PostForCartInfoInqV120
+		ntryCart               dbmlmafiacart.MmbNtryCartInfo
 		//cart               dbmlmafiacart.Cart
 		err                        error
 		txErr                      error
@@ -13291,14 +13292,14 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cip.img_logic_path 	CartProfImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
 						, cc.cart_chat_room_no  CartChatRoomNo
-						, if(isnull(a.sscrp_plan_reg_id), ?, ?) MmbCartSscrpYn
-						, a.sscrp_plan_no                           SscrpPlanNo
-						, a.sscrp_plan_nm                           SscrpPlanNm
-						, a.sscrp_plan_lvl                          SscrpPlanLvl
-						, a.sscrp_plan_st_cd                        SscrpPlanStCd
-						, a.mmb_sscrp_st_cd                         MmbSscrpStCd
-						, a.strdt                                   MmbSscrpStrdt
-						, a.enddt                                   MmbSscrpEnddt
+						, if(isnull(pp.sscrp_plan_reg_id), ?, ?) MmbCartSscrpYn
+						, pp.sscrp_plan_no                           SscrpPlanNo
+						, pp.sscrp_plan_nm                           SscrpPlanNm
+						, pp.sscrp_plan_lvl                          SscrpPlanLvl
+						, pp.sscrp_plan_st_cd                        SscrpPlanStCd
+						, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
+						, pp.strdt                                   MmbSscrpStrdt
+						, pp.enddt                                   MmbSscrpEnddt
 						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned,
 		// 플랜유무
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
@@ -13326,18 +13327,18 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					on pp.mmb_reg_id = mnci.mmb_reg_id
                        and pp.cart_reg_id = mnci.cart_reg_id`, sscrpQ).
 		Order(`cc.srt_seq asc`).
-		Find(&cartInfoNChatRooms).Error
+		Find(&cartInfoPlanNChatRooms).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Find(&cartInfo)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Find(&cartInfo)", cartInfo)
 
-	if len(cartInfoNChatRooms) < 1 {
+	if len(cartInfoPlanNChatRooms) < 1 {
 		return reply, true, "", ""
 	}
 
-	for i, u := range cartInfoNChatRooms {
+	for i, u := range cartInfoPlanNChatRooms {
 		if i == 0 {
 			utility.RecastStruct(u, &reply)
 		}
@@ -13595,31 +13596,10 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		bltnNo  string = "" // 게시물이 변경되는 기준이 되는 게시물 번호
 	)
 	for _, v := range postNFiles {
+		postList.InitPostForCartInfoInqV120()
 		if strings.Compare(bltnNo, v.BltnNo) != 0 {
-			utility.RecastStruct(v, &reply.PostList)
-			//// 파일 순번이 1 일때만 게시물을 추가
-			//reply.PostList = append(reply.PostList, bmlmafiacart.PostForCartInfoInqV120{
-			//	BrdTypCd:         v.BrdTypCd,
-			//	BrdNo:            v.BrdNo,
-			//	BltnNo:           v.BltnNo,
-			//	PostMmbNo:        v.PostMmbNo,
-			//	PostMmbStCd:      v.PostMmbStCd,
-			//	PostMmbNick:      v.PostMmbNick,
-			//	BlkMmbYn:         v.BlkMmbYn,
-			//	ProfNftCrdImgUrl: v.ProfNftCrdImgUrl,
-			//	Ctt:              v.Ctt,
-			//	SymptyIconCd:     v.SymptyIconCd,
-			//	SymptyCnt:        v.SymptyCnt,
-			//	ComentCnt:        v.ComentCnt,
-			//	Regdt:            v.Regdt,
-			//	PostListVotInfo: bmlmafiacart.PostListVotInfo{
-			//		VotYn:      v.VotYn,
-			//		MmbVotStCd: v.MmbVotStCd,
-			//		MmbVotStNm: v.MmbVotStNm,
-			//		VotStCd:    v.VotStCd,
-			//		VotStNm:    v.VotStNm,
-			//	},
-			//})
+			utility.RecastStruct(v, &postList)
+			reply.PostList = append(reply.PostList, postList)
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
 		}
