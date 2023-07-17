@@ -204,3 +204,22 @@ type CartSscrpPlanPmtMetdPmtMetd struct {
 type CartSscrpPlanPmtMetdListInqReply struct {
 	PmtMetdList []CartSscrpPlanPmtMetdPmtMetd `json:"payment_mthd_list"` //결제수단목록
 }
+
+// 구독플랜코인토큰가격정보조회 요청
+type SscrpPlanCoinTknPriceInfoInq struct {
+	MmbNo              string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo             string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	SscrpPlanNo        string `json:"subscrp_plan_number" binding:"required"`              //구독플랜번호
+	SscrpPlanPmtMetdNo string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	SscrpPlanPrice     int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+	BlkchnDvCd         string `json:"blockchain_div_code" binding:"required"`              //블록체인구분코드
+	CoinTknCd          string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
+}
+
+// 구독플랜코인토큰가격정보조회 회신
+type SscrpPlanCoinTknPriceInfoInqReply struct {
+	CoinTknQnt string `json:"coin_token_quantity"` //코인토큰수량
+	BlkchnDvCd string `json:"blockchain_div_code"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
+	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
+}

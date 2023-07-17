@@ -5,8 +5,11 @@ import (
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -1800,4 +1803,32 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 	}
 
 	return lgnMainPoupInfoReplyInfo, true, "", ""
+}
+
+// GetPGAcsTkn : PG 액세스토큰 획득
+// @Summary : PG 로그인 후 액세스 토큰을 반환함
+// @Description :
+// @Param pMmbInfo bmlmafiamem.MmbInfo
+// @Return string, error
+func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
+	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
+	var secrets utility.Secrets
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
+		return "", err
+	}
+
+	// pg사의 계정정보로 로그인 후 토큰발급
+	err, loginRes := utility.Login(secrets)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->Login", "secrets: ", fmt.Sprintf("%#v", secrets))
+		return "", err
+	}
+
+	if loginRes.Status != http.StatusOK {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->Login response err", fmt.Sprintf("%#v", loginRes))
+		return "", err
+	}
+	return loginRes.Content.AccessToken, nil
 }
