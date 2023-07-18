@@ -2120,7 +2120,7 @@ func ReapWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (b
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 		}
 
-		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd, wltInfo.Ci)
+		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
 
 		targetBuffer := bytes.NewBuffer(make([]byte, 0))
 		_, err := targetBuffer.WriteString(ingredients)
@@ -2248,7 +2248,7 @@ func WltValidCheck(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 	for idx, wltInfo := range mmbWltsInfo {
 		seqStr := strconv.FormatInt(wltInfo.WltRegSeq, 10)
 
-		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd, wltInfo.Ci)
+		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
 
 		targetBuffer := bytes.NewBuffer(make([]byte, 0))
 		_, err := targetBuffer.WriteString(ingredients)
@@ -2397,7 +2397,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 		}
 
-		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd, wltInfo.Ci)
+		ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
 
 		targetBuffer := bytes.NewBuffer(make([]byte, 0))
 		_, err := targetBuffer.WriteString(ingredients)
