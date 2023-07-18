@@ -99,8 +99,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pcpi.pint_chag_pmt_reg_id = pa.pint_chag_pmt_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
 	dbPintAcmls = dbPintAcmls.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pa.pint_acml_cd")
-	dbPintAcmls = dbPintAcmls.Where("p.pint_reg_no = ? AND p.pint_st_cd = ?", pRequest.PintNo, bcnmafiapint.PintStUse)
-	dbPintAcmls = dbPintAcmls.Where("pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
+	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ? AND pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
 	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
 	if err := dbPintAcmls.Scan(&reply.PintAcmlPtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUnfyUtlzPtclInq->Scan", err.Error())
@@ -121,8 +120,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = pu.cart_reg_id")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.spos_reg_id = s.spos_reg_id")
 	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
-	dbPintUses = dbPintUses.Where("p.pint_reg_no = ? AND p.apcl_strdt <= NOW() AND apcl_enddt >= NOW() AND p.pint_st_cd = ?", pRequest.PintNo, bcnmafiapint.PintStUse)
-	dbPintUses = dbPintUses.Where("pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
+	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	if err := dbPintUses.Scan(&reply.PintUsePtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUnfyUtlzPtclInq->Scan", err.Error())
@@ -162,8 +160,7 @@ func PintPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_reg_no = ? AND p.pint_st_cd = ?", pRequest.PintNo, bcnmafiapint.PintStUse)
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?)", pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdInProgress, bcnmafiacart.PmtStRefdCplt, bcnmafiacart.PmtStPmtCan})
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?)", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdInProgress, bcnmafiacart.PmtStRefdCplt, bcnmafiacart.PmtStPmtCan})
 	dbPintPmtPtcl = dbPintPmtPtcl.Where("YEAR(pcpi.pmtdt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmtdt DESC, pcpi.pmt_cancldt DESC")
 	if err := dbPintPmtPtcl.Scan(&reply.PintPmtPtclList).Error; err != nil {
@@ -203,8 +200,7 @@ func PintPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_reg_no = ? AND p.pint_st_cd = ?", pRequest.PintNo, bcnmafiapint.PintStUse)
-	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ? AND pcpi.pmt_typ_cd = ?", pMmbInfo.MmbRegId, pRequest.ChagPmtNo, pRequest.PmtTypCd)
+	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ? AND pcpi.pmt_typ_cd = ?", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, pRequest.ChagPmtNo, pRequest.PmtTypCd)
 	if err := dbPintPmtDtlsPtcl.Take(&reply).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintPmtDtlsPtclInq->Take", err.Error())
 		return false, bcnmafiacommon.E001900005, bcnmafiacommon.E001900005Msg, reply
