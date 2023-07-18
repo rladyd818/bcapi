@@ -16,6 +16,7 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"strconv"
+	"strings"
 )
 
 // MmbHoldPintInq PINT-01-001 회원 보유 포인트 조회 요청
@@ -286,12 +287,8 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	var reply bmlmafiapint.PintLegtPchReply
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
-
-	// pin체크
-	var mmbRegId string
-	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_reg_id = ? AND pin_no = ?", pMmbInfo.MmbRegId, hashPinNo).Take(&mmbRegId)
-	if err := dbMmbInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->dbMmbInfo.Take", err.Error())
+	if strings.Compare(pMmbInfo.PinNo, hashPinNo) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", "incorrect pin number")
 		return false, bcnmafiacommon.E001900007, bcnmafiacommon.E001900007Msg, bmlmafiapint.PintLegtPchReply{}
 	}
 
@@ -328,7 +325,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 
 	/*
 		1. 결제 시도 시 mmbHoldPint를 미리 조회
-		2. 결제 성공 후 최종 UPDATE 조건에 mmbHoldPint를 추가
+		2. 결제 성공 후 최종 UPDATE 쿼리에 ("WHERE hold_pint = ?", mmbHoldPint)를 추가
 		3. 업데이트 이후 RowsAffected == 0 이면 부적절한 포인트 이용으로 판단
 		4. 트랜잭션 롤백 및 망취소 실행
 	*/
@@ -377,19 +374,22 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		cardCate = "1"
 	}
 
+	withVatPrice := decimal.NewFromInt(pintChagInfo.ChagPmtAmt)
+	vat := withVatPrice.Div(decimal.NewFromInt(11)).Floor() // VAT 소수점 버림
+
 	// 빌키결제 요청정보 생성
 	payInfo := utility.BillKeyPayReq{
-		BillingToken: mmbLegtPmtMetdInfo.PmtTkn,                      // 빌키
-		BuyerTel:     pMmbInfo.CphoneNo,                              // 휴대폰번호
-		CardCate:     cardCate,                                       // 개인 법인 구분
-		GoodsName:    pintChagInfo.PintChagNm,                        // 상품명 	 ex) 100 하트
-		Payload:      pintChagInfo.PintChagRegId,                     // 가맹점데이터 ex) PC20230102010203aBc1
-		Installment:  "0",                                            // 할부개월수
-		ProductType:  1,                                              // 1: 디지털컨텐츠
-		TestPay:      useConfig.PgTestYn,                             // Y인 경우 추후 결제 취소됨
-		TaxFlag:      "01",                                           // '01': 비과세
-		TotalAmount:  strconv.FormatInt(pintChagInfo.ChagPmtAmt, 10), // 결제금액
-		VatAmount:    "0",                                            // VAT 금액
+		BillingToken: mmbLegtPmtMetdInfo.PmtTkn,        // 빌키
+		BuyerTel:     pMmbInfo.CphoneNo,                // 휴대폰번호
+		CardCate:     cardCate,                         // 개인 법인 구분
+		GoodsName:    pintChagInfo.PintChagNm,          // 상품명 	 ex) 100 하트
+		Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
+		Installment:  "0",                              // 할부개월수
+		ProductType:  1,                                // 1: 디지털컨텐츠
+		TestPay:      useConfig.PgTestYn,               // Y인 경우 추후 결제 취소됨
+		TaxFlag:      "00",                             // '00': 과세
+		TotalAmount:  withVatPrice.String(),            // 결제금액
+		VatAmount:    vat.String(),                     // VAT 금액
 	}
 
 	err, payRes := utility.BillKeyApiRequest(payAcsTkn, "billkeypay", payInfo)
@@ -424,7 +424,19 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", fmt.Sprintf("payment failed, PintChagPmtRegId: %v", pintChagPmtInfo.PintChagPmtRegId))
 		return false, bcnmafiacommon.E001900009, bcnmafiacommon.E001900009Msg, reply
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintLegtPch->payInfo", "approvalNumber", *payRes.Content.ApprovalNumber, "transeq", *payRes.Content.Transeq)
+
+	// 결제성공 로그 transeq, ID로 승인 취소 가능
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintLegtPch->payInfo", fmt.Sprintf("payment success->PintChagPmtRegId: %v, approvalNumber: %v, transeq: %v, ID: %v", pintChagPmtInfo.PintChagPmtRegId, *payRes.Content.ApprovalNumber, *payRes.Content.Transeq, *payRes.Content.ID))
+
+	// 결제성공 시 상태코드를 제외한 PG정보를 먼저 업데이트함
+	pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: *payRes.Content.ApprovalNumber, Valid: true} // 법정화폐결제승인번호
+	pintChagPmtInfo.PgOrdrNo = sql.NullString{String: *payRes.Content.OrderNo, Valid: true}            // PG주문번호
+	pintChagPmtInfo.PgTrscNo = sql.NullString{String: *payRes.Content.ID, Valid: true}                 // PG트랜잭션번호
+	pintChagPmtInfo.LegtTrsnNo = sql.NullString{String: *payRes.Content.Transeq, Valid: true}          // 법정화폐거래번호
+	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates(&pintChagPmtInfo)", err.Error())
+		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
+	}
 
 	// 신용카드 결제 성공에 따른 트랜잭션 Start
 	tx := db.Begin()
@@ -444,10 +456,9 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 				canChagPmtInfo.PintChagPmtRegId = utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4)
 				canChagPmtInfo.PmtCancldt = sql.NullTime{Time: canclDt, Valid: true}
 				canChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
-
 				if err := db.Create(&canChagPmtInfo).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->payCancelRes", err.Error())
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->payCancelRes", "failed to create ChatPmtInfo about cancellation of ", pintChagPmtInfo.PintChagPmtRegId)
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->VoidTransaction->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->VoidTransaction->Create", "failed to create ChatPmtInfo about cancellation of ", pintChagPmtInfo.PintChagPmtRegId)
 				}
 			}
 		}
@@ -473,17 +484,12 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
-	// 2. pintChagPmtInfo '결제완료' 업데이트
-	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStCompletePayment                                        // 결제완료
-	pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: *payRes.Content.ApprovalNumber, Valid: true} // 법정화폐결제승인번호
-	pintChagPmtInfo.PgOrdrNo = sql.NullString{String: *payRes.Content.OrderNo, Valid: true}            // PG주문번호
-	pintChagPmtInfo.PgTrscNo = sql.NullString{String: *payRes.Content.ID, Valid: true}                 // PG트랜잭션번호
-	pintChagPmtInfo.LegtTrsnNo = sql.NullString{String: *payRes.Content.Transeq, Valid: true}          // 법정화폐거래번호
-
+	// 2. pintChagPmtInfo '결제완료' 업데이트, PG 정보는 결제성공 직후 업데이트됨
+	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStCompletePayment // 결제완료
 	if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Create(&pintAcml)", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Create(&pintChagPmtInfo)", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -504,7 +510,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	if txPintUpdate.RowsAffected != 1 {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", "txPintUpdate.RowsAffected != 1")
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -526,7 +532,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	if txMmbHoldPintUpdate.RowsAffected != 1 {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", "txMmbHoldPintUpdate.RowsAffected != 1")
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -535,7 +541,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	if txErr != nil {
 		isCompl = false
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Commit Error", txErr.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
