@@ -389,18 +389,18 @@ type MailHook struct {
 	HookInterface
 }
 
-func (t *MailHook) SetHookYn(yn bool) {
-	t.hookYn = yn
+func (m *MailHook) SetHookYn(yn bool) {
+	m.hookYn = yn
 }
 
-func (t *MailHook) SetTitle(m string) {
-	t.title = m
+func (m *MailHook) SetTitle(title string) {
+	m.title = title
 }
 
 // Run zerolog 이벤트를 통한 후킹 실행
-func (t *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
-	var title = t.title
-	if t.hookYn && len(message) > 0 {
+func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	var title = m.title
+	if m.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK TEST ..... " + title)
@@ -419,8 +419,8 @@ func (t *TeamsHook) SetHookYn(yn bool) {
 	t.hookYn = yn
 }
 
-func (t *TeamsHook) SetTitle(m string) {
-	t.title = m
+func (t *TeamsHook) SetTitle(title string) {
+	t.title = title
 }
 
 // Run zerolog 이벤트를 통한 후킹 실행
@@ -471,14 +471,14 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	// 후킹 기본값 설정
 	hook.SetHookYn(false)
 	// main 에서 설정한 후크레벨에 따라 후킹설정
-	if logModeToZeroLog[pLogMode] >= HookLvl {
+	if logModeToZeroLog[pLogMode] >= HookLvl || pLogMode == bcncommon.SystemLogHookMSTeams {
 		// 후킹 설정
 		hook.SetHookYn(true)
 	}
 	mailHook.SetHookYn(false)
 	if logModeToZeroLog[pLogMode] >= MailHookLvl {
 		// 후킹 설정
-		hook.SetHookYn(true)
+		mailHook.SetHookYn(true)
 	}
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
@@ -521,6 +521,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	targetUrl = webhookUrls[useConfig.SystemMode]
 	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
 	if pLogMode == bcncommon.SystemLogHookMSTeams {
+		targetUrl = webhookUrls[string(bcncommon.SystemLogHookMSTeams)]
 		lvlStr = "TEAMS"
 	}
 	hook.SetTitle(fmt.Sprint("[", lvlStr, "] ", mmbNo, " | ", st, " | ", reqId, " | ", pLogKey))
