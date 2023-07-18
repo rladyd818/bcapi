@@ -142,5 +142,6 @@ type PintLegtPchReply struct {
 // CrdtcrdPmtCanReq : 신용카드 결제 취소 요청(개발용)
 type CrdtcrdPmtCanReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
+	PmtMetdNo string `json:"payment_mthd_number"`                     // 결제수단번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
 }

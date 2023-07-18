@@ -90,8 +90,9 @@ type PintAcml struct {
 	PintAcmldt       time.Time      `json:"point_accumulatedate" gorm:"column:pint_acmldt"`                      // 포인트적립일
 	AcmlPint         int64          `json:"accumulate_point" gorm:"column:acml_pint"`                            // 적립포인트
 	PintAcmlStCd     string         `json:"point_accumulate_state_code" gorm:"column:pint_acml_st_cd"`           // 포인트적립상태코드
-	PintChagPmtRegId sql.NullString `json:"point_charg_payment_reg_id" gorm:"column:pint_chag_pmt_reg_id"`       // 포인트충전결제등록ID
-	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                              // 후원등록ID
+	PintChagPmtRegId sql.NullString `json:"point_charg_payment_reg_id" gorm:"column:pint_chag_pmt_reg_id"`       // 포인트충전결제등록ID -> 삭제 예정
+	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                              // 후원등록ID -> 삭제 예정
+	RelnKy           string         `json:"relation_key" gorm:"column:reln_ky"`                                  //관련키
 }
 
 // TableName : pint_acml
@@ -109,8 +110,9 @@ type PintUse struct {
 	PintUsedy        time.Time      `json:"point_useday" gorm:"column:pint_usedy"`                              // 포인트사용일
 	UsePint          int64          `json:"use_point" gorm:"column:use_pint"`                                   // 사용포인트
 	PintUseStCd      string         `json:"point_use_state_code" gorm:"column:pint_use_st_cd"`                  // 포인트사용상태코드
-	PintWdrwReqRegId sql.NullString `json:"point_withdrawal_request_reg_id" gorm:"column:pint_wdrw_req_reg_id"` // 포인트출금요청등록ID
-	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                             // 후원등록ID
+	PintWdrwReqRegId sql.NullString `json:"point_withdrawal_request_reg_id" gorm:"column:pint_wdrw_req_reg_id"` // 포인트출금요청등록ID -> 삭제 예정
+	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                             // 후원등록ID -> 삭제 예정
+	RelnKy           string         `json:"relation_key" gorm:"column:reln_ky"`                                 //관련키
 }
 
 // TableName : pint_use

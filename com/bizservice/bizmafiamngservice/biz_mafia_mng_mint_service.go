@@ -1833,7 +1833,7 @@ func PolygonNft(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, errC
 	)
 
 	// 외부민팅NFT등록 조회
-	dExtnMingNftReg := db.Select("cart_reg_id, tkn_id, trsn_id, url")
+	dExtnMingNftReg := db.Select("cart_reg_id, cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, biz_wlt_reg_id, smctrt_reg_id, tkn_id, trsn_id, url")
 	dExtnMingNftReg = dExtnMingNftReg.Table("extn_ming_nft_reg")
 	dExtnMingNftReg = dExtnMingNftReg.Order("tkn_id")
 	if err := dExtnMingNftReg.Scan(&extnMingNftRegList).Error; err != nil {
