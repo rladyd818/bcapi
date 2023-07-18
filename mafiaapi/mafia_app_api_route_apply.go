@@ -451,24 +451,43 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
 
 		// 구독 플랜 관리
-		rgAppApiCart.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
-		rgAppApiCart.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
-		rgAppApiCart.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
-		rgAppApiCart.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
-		rgAppApiCart.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)
+		rgAppApiSsc.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
+		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)         // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)           // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq)   // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
+		rgAppApiSsc.POST("/sscrpplancointknpriceinfoinq", SscrpPlanCoinTknPriceInfoInqReq) // SSC-06-006 구독 플랜 코인 토큰 가격 정보 조회
+		rgAppApiSsc.POST("/sscrpplanpintpriceinfoinq", SscrpPlanPintPriceInfoInqReq)       // SSC-06-007 구독 플랜 포인트 가격 정보 조회
+	}
+
+	// 포인트
+	rgAppApiPint := r.Group("/pint").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiPint.POST("/memberholdingpointinquiryrequest", MmbHoldPintInqReq)                    // PINT-01-001 회원 보유 포인트 조회 요청
+		rgAppApiPint.POST("/pointunifyutilizationparticularsinquiryrequest", PintUnfyUtlzPtclInqReq) // PINT-01-002 포인트 통합 이용 내역 조회 요청
+		rgAppApiPint.POST("/pointpaymentparticularslistinquiryrequest", PintPmtPtclListInqReq)       // PINT-01-003 포인트 결제 내역 목록 조회 요청
+		rgAppApiPint.POST("/pointpaymentdetilparticularsinquiryrequest", PintPmtDtlsPtclInqReq)      // PINT-01-004 포인트 결제 상세 내역 조회 요청
+
+		// 포인트 충전
+		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq) // PINT-02-001 포인트 충전 정보 목록 조회 요청
+		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)              // PINT-02-002 포인트 법정화폐 구매 요청
+
 	}
 
 	// 테스트용
-	//rgAppApiTest := r.Group("/test")
-	//{
-	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
-	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
-	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
-	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
-	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	//}
+	// rgAppApiTest := r.Group("/test")
+	// {
+	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	// rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	// rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+	// rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
+	// rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+	// rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
+	// rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
+	// rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
+	// }
 }
 
 // GetMmbInfo : 회원 정보 조회

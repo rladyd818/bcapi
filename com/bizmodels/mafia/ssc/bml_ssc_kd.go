@@ -153,7 +153,7 @@ type CartSscrpPosbPlan struct {
 	SscrpAmt      int64  `json:"subscrp_amount"`          //구독금액
 }
 
-// 카르텔구독가능플랜목록조회 요청
+// 카르텔구독가능플랜목록조회 회신
 type CartSscrpPosbPlanListInqReply struct {
 	CartNo             string              `json:"cartl_number"`                 //카르텔번호
 	CurSscrpPlanNo     string              `json:"current_subscrp_plan_number"`  //현재구독플랜번호
@@ -163,4 +163,79 @@ type CartSscrpPosbPlanListInqReply struct {
 	CurSscrpEnddt      string              `json:"current_subscrp_enddate"`      //현재구독종료일
 	CurSscrpPlanImgUrl string              `json:"current_subscrp_plan_img_url"` //현재구독플랜이미지URL
 	SscrpPlanList      []CartSscrpPosbPlan `json:"subscrp_plan_list" gorm:"-"`   //구독플랜목록
+}
+
+// 카르텔구독플랜구매정보조회 요청
+type CartSscrpPlanPchInfoInq struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+}
+
+// 카르텔구독플랜구매정보조회 회신
+type CartSscrpPlanPchInfoInqReply struct {
+	CartNo          string `json:"cartl_number"` //카르텔번호
+	SscrpPlanNo     string `json:"subscrp_plan_number"`
+	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
+	SscrpPlanDestn  string `json:"subscrp_plan_desctn"`  //구독플랜설명
+	SscrpPlanPrice  int64  `json:"subscrp_plan_price"`   //구독플랜가격
+	SscrpPlanLvl    int64  `json:"subscrp_plan_level"`   //구독플랜레벨
+	SscrpEnddt      string `json:"subscrp_enddate"`      //구독종료일
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
+}
+
+// 카르텔구독플랜결제수단목록조회 요청
+type CartSscrpPlanPmtMetdListInq struct {
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+}
+
+type CartSscrpPlanPmtMetdPmtMetd struct {
+	SscrpPlanPmtMetdNo   string `json:"subscrp_plan_payment_mthd_number"`     //구독플랜결제수단번호
+	PmtTypCd             string `json:"payment_type_code"`                    //결제유형코드
+	SscrpPlanPmtMetdStCd string `json:"subscrp_plan_payment_mthd_state_code"` //구독플랜결제수단상태코드
+	BlkchnDvCd           string `json:"blockchain_div_code"`                  //블록체인구분코드
+	CoinTknCd            string `json:"coin_token_code"`                      //코인토큰코드
+	CoinTknNm            string `json:"coin_token_name"`
+}
+
+// 카르텔구독플랜결제수단목록조회 회신
+type CartSscrpPlanPmtMetdListInqReply struct {
+	PmtMetdList []CartSscrpPlanPmtMetdPmtMetd `json:"payment_mthd_list"` //결제수단목록
+}
+
+// 구독플랜코인토큰가격정보조회 요청
+type SscrpPlanCoinTknPriceInfoInq struct {
+	MmbNo              string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo             string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	SscrpPlanNo        string `json:"subscrp_plan_number" binding:"required"`              //구독플랜번호
+	SscrpPlanPmtMetdNo string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	SscrpPlanPrice     int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+	BlkchnDvCd         string `json:"blockchain_div_code" binding:"required"`              //블록체인구분코드
+	CoinTknCd          string `json:"coin_token_code" binding:"required"`                  //코인토큰코드
+}
+
+// 구독플랜코인토큰가격정보조회 회신
+type SscrpPlanCoinTknPriceInfoInqReply struct {
+	CoinTknQnt string `json:"coin_token_quantity"` //코인토큰수량
+	BlkchnDvCd string `json:"blockchain_div_code"` //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
+	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
+}
+
+// 구독플랜포인트가격정보조회 요청
+type SscrpPlanPintPriceInfoInq struct {
+	MmbNo              string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo             string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	SscrpPlanPmtMetdNo string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	SscrpPlanNo        string `json:"subscrp_plan_number" binding:"required"`              //구독플랜번호
+	SscrpPlanPrice     int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+}
+
+// 구독플랜포인트가격정보조회 회신
+type SscrpPlanPintPriceInfoInqReply struct {
+	Pint      int64  `json:"point"`            //포인트
+	PintRegNo string `json:"point_reg_number"` //포인트등록번호
+	PintNm    string `json:"point_name"`       //포인트명
 }

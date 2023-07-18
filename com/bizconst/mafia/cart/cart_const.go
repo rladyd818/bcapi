@@ -275,34 +275,27 @@ const (
 	CdGrpIdVotTyp         = "CA014" // 	투표유형 그룹코드
 	CdGrpCartChat         = "CA026" //  카르텔채팅방 그룹코드
 
-	// 결제	유형	코드				PmtTypCd
+	// 결제	유형 코드    PmtTypCd
 	PmtTypCreditCard = "PM00300001" // 신용카드
 	PmtTypCoin       = "PM00300002" // 코인
 	PmtTypPoint      = "PM00300003" // 포인트
 	PmtTypInApp      = "PM00300004" // 인앱
 
-	// 결제	상태	코드				PmtStCd
+	// 결제 상태 코드    PmtStCd
 	PmtStShoppingBasket  = "PM00400001" // 장바구니
 	PmtStPaying          = "PM00400002" // 결제중
 	PmtStCompletePayment = "PM00400003" // 결제완료
+	PmtStRefdReq         = "PM00400004" // 환불요청
+	PmtStRefdInProgress  = "PM00400005" // 환불중
+	PmtStRefdCplt        = "PM00400006" // 환불완료
+	PmtStPmtCan          = "PM00400007" // 결제취소
+	PmtStPmtFlr          = "PM00400008" // 결제실패
 
-	// 매도	상태	코드				SllStCd
+	// 매도 상태 코드    SllStCd
 	SllStOnSale  = "PM00500001" // 매도중
 	SllStSoldOut = "PM00500002" // 매도완료
 
-	// 포인트	상태	코드				PintStCd
-	PintStRegistration = "PT00100001" // 등록
-	PintStUse          = "PT00100002" // 사용
-	PintStUnused       = "PT00100003" // 미사용
-	PintStStop         = "PT00100004" // 중지
-
-	// 포인트	출금	상태	코드			PintWdrwStCd
-	PintWdrwStRequest    = "PT00200001" // 요청
-	PintWdrwStInProgress = "PT00200002" // 처리중
-	PintWdrwStComplete   = "PT00200003" // 완료
-	PintWdrwStRefusal    = "PT00200004" // 거부
-
-	// 정산	대상	코드				SttlTgtCd
+	// 정산대상코드			SttlTgtCd
 	SttlTgtMafiaSystem = "SE00100001" // 마피아시스템
 	SttlTgtFounder     = "SE00100002" // 개설자
 	SttlTgtOperator    = "SE00100003" // 운영자

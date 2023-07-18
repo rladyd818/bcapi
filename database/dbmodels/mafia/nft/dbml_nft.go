@@ -629,3 +629,20 @@ type UninCrdJobNftInfo struct {
 func (UninCrdJobNftInfo) TableName() string {
 	return "unin_crd_job_nft_info"
 }
+
+// ExtnMingNftReg : 외부민팅NFT등록
+type ExtnMingNftReg struct {
+	CartRegId        string `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                    //카르텔등록ID
+	CartNftKindRegId string `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`  //카르텔NFT종류등록ID
+	CartNftCtgrRegId string `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"` //카르텔NFT카테고리등록ID
+	BizWltRegId      string `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`            //업무지갑등록ID
+	SmctrtRegId      string `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`          //스마트컨트랙트등록ID
+	TknId            int64  `json:"token_id" gorm:"column:tkn_id"`                             //토큰ID
+	TrsnId           string `json:"transaction_id" gorm:"column:trsn_id"`                      //트랜잭션ID
+	Url              string `json:"url" gorm:"column:url"`                                     //URL
+}
+
+// TableName : extn_ming_nft_reg
+func (ExtnMingNftReg) TableName() string {
+	return "extn_ming_nft_reg"
+}
