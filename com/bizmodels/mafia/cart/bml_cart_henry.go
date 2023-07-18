@@ -1638,6 +1638,24 @@ type BrdInfoForCartMenuInqV110 struct {
 	AdmnAuthYn   string `json:"admin_authority_fg"`        //관리자권한여부
 }
 
+// BrdInfoForCartMenuInqV110 게시판목록
+type BrdInfoForCartMenuInqV120 struct {
+	BrdNo        string `json:"board_number"`              //게시판번호
+	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
+	BrdStCd      string `json:"board_state_code"`          //게시판상태코드
+	BrdNm        string `json:"board_name"`                //게시판명
+	BrdRlseYn    string `json:"board_release_fg"`          //게시판공개여부
+	BrdBkmkYn    string `json:"board_bookmark_fg"`         //게시판즐겨찾기여부
+	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
+	CartMmbGrdNm string `json:"cartl_member_grade_name"`   //카르텔회원등급명
+	RegYn        string `json:"reg_fg"`                    //등록여부
+	InqYn        string `json:"inquiry_fg"`                //조회여부
+	ChgYn        string `json:"change_fg"`                 //수정여부
+	DelYn        string `json:"delete_fg"`                 //삭제여부
+	MvgYn        string `json:"moving_fg"`                 //이동여부
+	AdmnAuthYn   string `json:"admin_authority_fg"`        //관리자권한여부
+}
+
 // ProfileForCartMenuInqV110 프로필 정보
 type ProfileForCartMenuInqV110 struct {
 	CartNtryStCd     string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"` //카르텔가입상태코드
