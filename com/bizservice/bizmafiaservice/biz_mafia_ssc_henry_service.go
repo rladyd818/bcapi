@@ -74,13 +74,42 @@ func getSscrpImgPath4Post(outputDir string, pImgResolCd bcnmafiacart.ImgResol, p
 	return filepath.Join(outputDir, string(pImgResolCd), string(pImgDv), pFilename+pExt)
 }
 
-// ImageURLInfo 입력 이미지 파일의 URL과 분할된 이미지 파일들의 URL을 저장하는 구조체입니다.
-type ImageURLInfo struct {
-	InputURL    string   // 입력 이미지 파일의 URL
-	DividedURLs []string // 분할된 이미지 파일들의 URL 목록
+// IsImage 경로의 파일이 이미지인지 확인
+func IsImage(inputURL string) (filename string, ext string, err error) {
+	// URL 파싱
+	u, err := url.Parse(inputURL)
+	if err != nil {
+		return
+	}
+
+	// 파일명 추출
+	filename = filepath.Base(u.Path)
+	ext = filepath.Ext(filename)
+	filename = filename[:strings.LastIndex(filename, ext)]
+	//filename = strings.TrimSuffix(filename, ext)
+
+	// 이미지 파일인지 확인
+	isImage, err := IsImageURL(inputURL)
+	if err != nil {
+		return
+	}
+	if !isImage {
+		err = fmt.Errorf("입력된 URL이 이미지 파일이 아닙니다: %s\n", inputURL)
+		return
+	}
+
+	return
 }
 
-// ResizeAndDivideImages 이미지를 지정된 너비와 높이에 맞게 조정하고 세로로 분할하여 저장합니다.
+// ImageURLInfo 입력 이미지 파일의 URL과 분할된 이미지 파일들의 URL을 저장하는 구조체입니다.
+type ImageURLInfo struct {
+	InputURL     string                // 입력 이미지 파일의 URL
+	ImgResolCd   bcnmafiacart.ImgResol // 이미지해상도코드
+	ImgSscrpYNCd bcnmafiacart.ImgDv    // 이미지유료구분코드
+	DividedURLs  []string              // 분할된 이미지 파일들의 URL 목록. 분할되지 않은 경우 슬라이스의 길이는 1
+}
+
+// makePostImageSet 이미지를 지정된 너비와 높이에 맞게 조정하고 세로로 분할하여 저장합니다.
 // 이미지의 너비는 지정된 너비에 맞추며, 비율을 유지한 상태에서 확대 또는 축소합니다.
 // 이미지의 높이가 지정된 높이보다 작은 경우는 그대로 저장하고, 큰 경우는 높이를 기준으로 이미지를 분할하여 저장합니다.
 //
@@ -98,7 +127,7 @@ type ImageURLInfo struct {
 // Returns:
 //   - map[string]ImageURLInfo: 입력 이미지 URL을 키로 하고, 해당 이미지에 대한 정보인 ImageURLInfo를 값으로 하는 맵
 //   - error: 에러 발생 시에는 해당 에러를 반환
-func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmafiacart.ImgResol) (map[string]ImageURLInfo, error) {
+func makePostImageSet(pBckNm string, inputURLs []string, outputDir string, pArrayResolSize []bcnmafiacart.ImgResol, isBlur bool) (map[string]ImageURLInfo, error) {
 	var (
 		wg sync.WaitGroup
 	)
@@ -110,33 +139,18 @@ func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmaf
 		wg.Add(1)
 
 		go func(inputURL string) {
+			var err error
 			defer wg.Done()
 
-			// URL 파싱
-			u, err := url.Parse(inputURL)
+			filename, ext, err := IsImage(inputURL)
 			if err != nil {
-				fmt.Printf("URL을 파싱하는 중 오류가 발생했습니다: %v\n", err)
-				return
-			}
-			// 파일명 추출
-			filename := filepath.Base(u.Path)
-			ext := filepath.Ext(filename)
-			filename = filename[:strings.LastIndex(filename, ext)]
-			//filename = strings.TrimSuffix(filename, ext)
-
-			// 이미지 파일인지 확인
-			isImage, err := IsImageURL(inputURL)
-			if err != nil {
-				fmt.Printf("이미지 파일 확인 중 오류가 발생했습니다: %v\n", err)
-				return
-			}
-			if !isImage {
-				fmt.Printf("입력된 URL이 이미지 파일이 아닙니다: %s\n", inputURL)
+				fmt.Printf("해당 경로의 이미지 확인이 실패하였습니다: %v\n", err)
 				return
 			}
 
 			// 이미지 다운로드, 이미지 회전 자동 적용
-			img, err := imaging.Open(inputURL, imaging.AutoOrientation(true))
+			img, err := utility.S3GetImgFile(inputURL, pBckNm)
+			//img, err := imaging.Open(inputURL, imaging.AutoOrientation(true))
 			if err != nil {
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return
@@ -144,6 +158,7 @@ func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmaf
 
 			// ------------ 원본 저장
 			outputPath := getSscrpImgPath4Post(outputDir, bcnmafiacart.ImgResolSize1, bcnmafiacart.ImgSscrpY, filename, ext)
+
 			err = imaging.Save(img, outputPath)
 			if err != nil {
 				fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
@@ -166,29 +181,56 @@ func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmaf
 				// 이미지 정비율 확대 또는 축소
 				resizedImg := imaging.Resize(img, width, 0, imaging.Lanczos)
 
-				// ------------ 리사이즈 이미지 저장
-				var dividedURLs []string
-				// 이미지 세로 사이즈가 height보다 작을 경우 그대로 저장
-				outputPath := filepath.Join(outputDir, string(v), string(bcnmafiacart.ImgSscrpY), filename+ext)
-				err = imaging.Save(resizedImg, outputPath)
-				if err != nil {
-					fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
-					return
+				var blurredResizedImage *image.NRGBA
+				// 리사이즈드 된 이미지의 블러가 필요한 경우 블러 처리
+				if isBlur {
+					blurredResizedImage = imaging.Blur(resizedImg, bcnmafiacart.ImgBlurSigma)
+					err = imaging.Save(blurredResizedImage, outputPath)
+					if err != nil {
+						fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+						return
+					}
 				}
 
-				// 저장된 파일의 Full URL 생성
-				savedURL := fmt.Sprintf("%s/%s%s", u.Scheme+"://"+u.Host, filepath.Join(outputDir, filename), ext)
-				mutex.Lock()
-				imageURLMap[inputURL] = ImageURLInfo{
-					InputURL:    inputURL,
-					DividedURLs: []string{savedURL},
-				}
+				if img.Bounds().Dy() <= baseResolHeight {
+					// ------------ 리사이즈 이미지 저장
+					outputPath := filepath.Join(outputDir, string(v), string(bcnmafiacart.ImgSscrpY), filename+ext)
+					err = imaging.Save(resizedImg, outputPath)
+					if err != nil {
+						fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+						return
+					}
 
-				mutex.Unlock()
-				// TODO 블러가 필요한 경우 블러 처리
+					// 저장된 파일의 Full URL 생성
+					mutex.Lock()
+					imageURLMap[inputURL] = ImageURLInfo{
+						InputURL:     inputURL,
+						ImgResolCd:   v,
+						ImgSscrpYNCd: bcnmafiacart.ImgSscrpY,
+						DividedURLs:  []string{outputPath},
+					}
+					mutex.Unlock()
 
-				// 이미지 세로 사이즈가 height보다 클 경우 height로 이미지를 나누어 저장
-				if img.Bounds().Dy() > baseResolHeight {
+					// ------------- blur 이미지 저장
+					outputPath = filepath.Join(outputDir, string(v), string(bcnmafiacart.ImgSscrpN), filename+ext)
+					err = imaging.Save(resizedImg, outputPath)
+					if err != nil {
+						fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+						return
+					}
+
+					// 저장된 파일의 Full URL 생성
+					mutex.Lock()
+					imageURLMap[inputURL] = ImageURLInfo{
+						InputURL:     inputURL,
+						ImgResolCd:   v,
+						ImgSscrpYNCd: bcnmafiacart.ImgSscrpN,
+						DividedURLs:  []string{outputPath},
+					}
+					mutex.Unlock()
+				} else {
+					// 이미지 세로 사이즈가 height보다 클 경우 height로 이미지를 나누어 저장
+					var dividedURLs []string
 					numCrops := (img.Bounds().Dy() + baseResolHeight - 1) / baseResolHeight
 
 					for i := 0; i < numCrops; i++ {
@@ -213,10 +255,10 @@ func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmaf
 						}
 
 						// 저장된 파일의 Full URL 생성
-						savedURL := fmt.Sprintf("%s/%s", u.Scheme+"://"+u.Host, outputPath)
-						mutex.Lock()
-						dividedURLs = append(dividedURLs, savedURL)
-						mutex.Unlock()
+						//savedURL := fmt.Sprintf("%s/%s", u.Scheme+"://"+u.Host, outputPath)
+						//mutex.Lock()
+						//dividedURLs = append(dividedURLs, savedURL)
+						//mutex.Unlock()
 					}
 
 					mutex.Lock()
