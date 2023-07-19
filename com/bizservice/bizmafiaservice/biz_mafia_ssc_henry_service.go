@@ -15,14 +15,38 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/file"
 	"database/sql"
+	"fmt"
+	"github.com/disintegration/imaging"
 	"gorm.io/gorm"
+	"image"
+	"net/http"
+	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
 func init() {
 }
+
+var (
+	// MapResolWidthNHeight 해상도별 픽셀
+	MapResolWidthNHeight = map[bcnmafiacart.ImgResol][2]int{
+		bcnmafiacart.ImgResolSize1:    {0, 0},
+		bcnmafiacart.ImgResolSize60:   {60, 60},
+		bcnmafiacart.ImgResolSize100:  {100, 100},
+		bcnmafiacart.ImgResolSize375:  {375, 250},
+		bcnmafiacart.ImgResolSize0600: {600, 400},
+		bcnmafiacart.ImgResolSize1920: {1920, 30},
+	}
+
+	// ArrayPostResolSize 게시물에서 사용되는 해상도들
+	ArrayPostResolSize = [2]bcnmafiacart.ImgResol{bcnmafiacart.ImgResolSize375, bcnmafiacart.ImgResolSize0600}
+	// ArrayCommentResolSize 댓글에서 사용되는 해상도들
+	ArrayCommentResolSize = [1]bcnmafiacart.ImgResol{bcnmafiacart.ImgResolSize375}
+)
 
 // IsValidYNWithEmpty 문자열이 boolean 포맷(Y, N, "") 인지 검사
 func IsValidYNWithEmpty(val string) bool {
@@ -43,6 +67,202 @@ func IsSame(val1, val2 string) bool {
 
 func IsFalse(val string) bool {
 	return strings.Compare(val, bcnmafiacart.FlagN) == 0
+}
+
+// getSscrpImgPath4Post 구독게시물 첨부이미지가 제공될 이미지의 위치
+func getSscrpImgPath4Post(outputDir string, pImgResolCd bcnmafiacart.ImgResol, pImgDv bcnmafiacart.ImgDv, pFilename, pExt string) string {
+	return filepath.Join(outputDir, string(pImgResolCd), string(pImgDv), pFilename+pExt)
+}
+
+// ImageURLInfo 입력 이미지 파일의 URL과 분할된 이미지 파일들의 URL을 저장하는 구조체입니다.
+type ImageURLInfo struct {
+	InputURL    string   // 입력 이미지 파일의 URL
+	DividedURLs []string // 분할된 이미지 파일들의 URL 목록
+}
+
+// ResizeAndDivideImages 이미지를 지정된 너비와 높이에 맞게 조정하고 세로로 분할하여 저장합니다.
+// 이미지의 너비는 지정된 너비에 맞추며, 비율을 유지한 상태에서 확대 또는 축소합니다.
+// 이미지의 높이가 지정된 높이보다 작은 경우는 그대로 저장하고, 큰 경우는 높이를 기준으로 이미지를 분할하여 저장합니다.
+//
+// 원본 : 사용자가 업로드한 원본 - 상세보기에서 파일을 다운로드시 원본을 받을 수 있음
+// 원본(슬라이스)-리사이즈 : 목록, 상세보기시 화면 사이즈에 맞는 사이즈로 변환. 이 때 세로사이즈가 이미지(가 보여지는)영역보다 큰 경우 자동 슬라이스
+// 원본(슬라이스)-리사이즈-블러 : 리사이즈 된 이미지의 (비권한자를 위한)블러버전
+//
+// Parameters:
+//   - inputURLs: 이미지 파일들의 URL 목록 (s3 temp 경로)
+//   - outputDir: 분할된 이미지 파일들을 저장할 디렉토리 경로
+//   - imgDv: 이미지유료구분코드 - 구독인 경우 블러 이미지가 추가 반환됨
+//   - width: 조정된 이미지의 너비
+//   - height: 조정된 이미지의 높이
+//
+// Returns:
+//   - map[string]ImageURLInfo: 입력 이미지 URL을 키로 하고, 해당 이미지에 대한 정보인 ImageURLInfo를 값으로 하는 맵
+//   - error: 에러 발생 시에는 해당 에러를 반환
+func makeImageSet(inputURLs []string, outputDir string, pArrayResolSize []bcnmafiacart.ImgResol) (map[string]ImageURLInfo, error) {
+	var (
+		wg sync.WaitGroup
+	)
+
+	mutex := sync.Mutex{}
+	imageURLMap := make(map[string]ImageURLInfo)
+
+	for _, inputURL := range inputURLs {
+		wg.Add(1)
+
+		go func(inputURL string) {
+			defer wg.Done()
+
+			// URL 파싱
+			u, err := url.Parse(inputURL)
+			if err != nil {
+				fmt.Printf("URL을 파싱하는 중 오류가 발생했습니다: %v\n", err)
+				return
+			}
+			// 파일명 추출
+			filename := filepath.Base(u.Path)
+			ext := filepath.Ext(filename)
+			filename = filename[:strings.LastIndex(filename, ext)]
+			//filename = strings.TrimSuffix(filename, ext)
+
+			// 이미지 파일인지 확인
+			isImage, err := IsImageURL(inputURL)
+			if err != nil {
+				fmt.Printf("이미지 파일 확인 중 오류가 발생했습니다: %v\n", err)
+				return
+			}
+			if !isImage {
+				fmt.Printf("입력된 URL이 이미지 파일이 아닙니다: %s\n", inputURL)
+				return
+			}
+
+			// 이미지 다운로드, 이미지 회전 자동 적용
+			img, err := imaging.Open(inputURL, imaging.AutoOrientation(true))
+			if err != nil {
+				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+				return
+			}
+
+			// ------------ 원본 저장
+			outputPath := getSscrpImgPath4Post(outputDir, bcnmafiacart.ImgResolSize1, bcnmafiacart.ImgSscrpY, filename, ext)
+			err = imaging.Save(img, outputPath)
+			if err != nil {
+				fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+				return
+			}
+
+			// 이미지의 가로 사이즈
+			imgWidth := img.Bounds().Dx()
+			// 필요한 해상도들 만큼 루핑
+			for _, v := range pArrayResolSize {
+				baseResolWidth := MapResolWidthNHeight[v][0]
+				baseResolHeight := MapResolWidthNHeight[v][1]
+
+				// 이미지 가로 비율 계산
+				ratio := float64(baseResolWidth) / float64(imgWidth)
+
+				// 이미지 가로 사이즈 조정
+				width := int(float64(imgWidth) * ratio)
+
+				// 이미지 정비율 확대 또는 축소
+				resizedImg := imaging.Resize(img, width, 0, imaging.Lanczos)
+
+				// ------------ 리사이즈 이미지 저장
+				var dividedURLs []string
+				// 이미지 세로 사이즈가 height보다 작을 경우 그대로 저장
+				outputPath := filepath.Join(outputDir, string(v), string(bcnmafiacart.ImgSscrpY), filename+ext)
+				err = imaging.Save(resizedImg, outputPath)
+				if err != nil {
+					fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+					return
+				}
+
+				// 저장된 파일의 Full URL 생성
+				savedURL := fmt.Sprintf("%s/%s%s", u.Scheme+"://"+u.Host, filepath.Join(outputDir, filename), ext)
+				mutex.Lock()
+				imageURLMap[inputURL] = ImageURLInfo{
+					InputURL:    inputURL,
+					DividedURLs: []string{savedURL},
+				}
+
+				mutex.Unlock()
+				// TODO 블러가 필요한 경우 블러 처리
+
+				// 이미지 세로 사이즈가 height보다 클 경우 height로 이미지를 나누어 저장
+				if img.Bounds().Dy() > baseResolHeight {
+					numCrops := (img.Bounds().Dy() + baseResolHeight - 1) / baseResolHeight
+
+					for i := 0; i < numCrops; i++ {
+						// 세로 범위 계산
+						startY := i * baseResolHeight
+						endY := startY + baseResolHeight
+						if endY > img.Bounds().Dy() {
+							endY = img.Bounds().Dy()
+						}
+
+						// 이미지 잘라내기
+						croppedImg := imaging.Crop(resizedImg, image.Rect(0, startY, width, endY))
+
+						// 저장할 파일 경로
+						outputPath := filepath.Join(outputDir, fmt.Sprintf("%s_%d%s", filename, i+1, ext))
+
+						// 이미지 저장
+						err = imaging.Save(croppedImg, outputPath)
+						if err != nil {
+							fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
+							return
+						}
+
+						// 저장된 파일의 Full URL 생성
+						savedURL := fmt.Sprintf("%s/%s", u.Scheme+"://"+u.Host, outputPath)
+						mutex.Lock()
+						dividedURLs = append(dividedURLs, savedURL)
+						mutex.Unlock()
+					}
+
+					mutex.Lock()
+					imageURLMap[inputURL] = ImageURLInfo{
+						InputURL:    inputURL,
+						DividedURLs: dividedURLs,
+					}
+
+					mutex.Unlock()
+
+					// TODO 블러가 필요한 경우 블러 처리 후 리사이즈
+				}
+			}
+		}(inputURL)
+	}
+
+	wg.Wait()
+
+	return imageURLMap, nil
+}
+
+// IsImageURL 주어진 URL이 이미지 파일인지 확인합니다.
+//
+// Parameters:
+//   - url: 확인할 URL
+//
+// Returns:
+//   - bool: 주어진 URL이 이미지 파일인 경우 true, 그렇지 않은 경우 false
+//   - error: 에러 발생 시에는 해당 에러를 반환
+func IsImageURL(url string) (bool, error) {
+	resp, err := http.Head(url)
+	if err != nil {
+		return false, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return false, nil
+	}
+
+	contentType := resp.Header.Get("Content-Type")
+	if strings.HasPrefix(contentType, "image/") {
+		return true, nil
+	}
+
+	return false, nil
 }
 
 // IsThatBoard 올바른 게시판 기능 API 사용인지 확인. pBrdTypCd == pMyBrdType 인지 확인하고 오류 메시지 반환
@@ -1804,6 +2024,14 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				return
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
+
+			// 파일 처리
+			// 이미지 처리 - 각 해상도별 썸네일 생성, 구독인 경우 블러처리 이미지 생성, 긴 이미지의 경우 슬라이스
+			if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				// 각종 필요한 이미지 처리
+			} else {
+				// 파일, 동영상 처리
+			}
 
 			// upload file
 			postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, cartPost.BltnNo)
