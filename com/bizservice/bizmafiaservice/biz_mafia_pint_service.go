@@ -242,20 +242,21 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintChagInfo = dbPintChagInfo.Table("pint_chag_info pci")
 	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.use_yn = 'Y'", pint.PintRegId)
 
-	// TODO 요청정보에서 '모바일OS코드', '결제구분코드' 제거하고
-	// 	세션토큰에서 '접속구분코드', '모바일OS코드'를 참조하여 결제구분코드를 결정하도록 수정
-	switch pMmbInfo.CntnDvCd {
-	case bcnmafiamem.CntnDvWeb:
-		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd IS NULL AND pci.pmt_typ_cd = ?", bcnmafiacart.PmtTypCreditCard)
-	case bcnmafiamem.CntnDvMblWeb:
-		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd IS NULL AND pci.pmt_typ_cd = ?", bcnmafiacart.PmtTypCreditCard)
-	case bcnmafiamem.CntnDvApp:
-		if len(pRequest.MbleOsCd) == 0 {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq", "invalid CntnDvCd: ", pMmbInfo.CntnDvCd)
-			return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
-		}
-		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd = ? AND pci.pmt_typ_cd = ?", pRequest.MbleOsCd, pRequest.PmtTypCd)
+	switch {
+	case pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvWeb:
+		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd IS NULL AND pci.pmt_typ_cd = ?", bcnmafiacart.PmtTypCreditCard) // 웹
+
+	case pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvMblWeb:
+		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd IS NULL AND pci.pmt_typ_cd = ?", bcnmafiacart.PmtTypCreditCard) // 모바일웹
+
+	case pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvApp && pMmbInfo.MbleOsCd == bcnmafiamem.MblOsAnd:
+		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd = ? AND pci.pmt_typ_cd = ?", bcnmafiamem.MblOsAnd, bcnmafiacart.PmtTypCreditCard) // Android
+
+	case pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvApp && pMmbInfo.MbleOsCd == bcnmafiamem.MblOsApl:
+		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd = ? AND pci.pmt_typ_cd = ?", bcnmafiamem.MblOsApl, bcnmafiacart.PmtTypInApp) // IOS
+
 	default:
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq", fmt.Sprintf("invalid CntnDvCd: %v, MbleOsCd: %v", pMmbInfo.CntnDvCd, pMmbInfo.MbleOsCd))
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
