@@ -104,7 +104,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
 		dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_reg_seq, wlt_addr, blkchn_dv_cd")
 		dbMmbWlt = dbMmbWlt.Where(coinTknCdStr)
-		dbMmbWlt = dbMmbWlt.Where("wlt_reg_seq > ? AND regdt < ? AND wlt_st_cd = 'WL00100001'", lastWltRegSeq, curdt)
+		dbMmbWlt = dbMmbWlt.Where("wlt_reg_seq > ? AND regdt < ?", lastWltRegSeq, curdt)
 		dbMmbWlt = dbMmbWlt.Order("wlt_reg_seq ASC").Limit(num2Read)
 		dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 		if dbMmbWlt.Error != nil {
@@ -202,8 +202,8 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	// get member wallet/account list
 	var mmbWltList []dbmlmafiawlt.MmbWlt
 	dbMmbWlt := db.Model(&dbmlmafiawlt.MmbWlt{})
-	dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd, wlt_st_cd")
-	dbMmbWlt = dbMmbWlt.Where("(? <= regdt AND regdt < ?) OR (? <= moddt AND moddt < ? AND wlt_st_cd != 'WL00100001')", lastdt, curdt, lastdt, curdt)
+	dbMmbWlt = dbMmbWlt.Select("mmb_reg_id, wlt_addr, blkchn_dv_cd")
+	dbMmbWlt = dbMmbWlt.Where("? <= regdt AND regdt < ?", lastdt, curdt)
 	dbMmbWlt = dbMmbWlt.Where(workCtx.coinTknCdStr)
 	dbMmbWlt = dbMmbWlt.Find(&mmbWltList)
 	if dbMmbWlt.Error != nil {
@@ -212,7 +212,8 @@ func accountSyncFunc(w *batch.Work, ctx context.Context, arg interface{}) error 
 	}
 
 	for idx := 0; idx < len(mmbWltList); idx++ {
-		updateAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, mmbWltList[idx].WltStCd, false)
+		// 상태코드와 상관없이 새로 생성된 지갑은 무조건 추가
+		updateAccount(mmbWltList[idx].WltAddr, mmbWltList[idx].BlkchnDvCd, mmbWltList[idx].MmbRegId, "WL00100001", false)
 	}
 
 	if curdt.After(workCtx.lastBizWltSyncTime.Add(bizAddrSyncPeriod)) {
