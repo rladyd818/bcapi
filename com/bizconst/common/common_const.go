@@ -29,7 +29,7 @@ const (
 	SystemLogError       SystemLogMode = "E"
 	SystemLogFatal       SystemLogMode = "F"
 	SystemLogPanic       SystemLogMode = "P"
-	SystemLogHookMSTeams SystemLogMode = "HMST" // 팀즈 웹후킹용
+	SystemLogHookMSTeams SystemLogMode = "TEAMS" // 팀즈 웹후킹용
 
 	SessionExpireHoursPerDay int64 = 24 // 세션 만료시간
 
