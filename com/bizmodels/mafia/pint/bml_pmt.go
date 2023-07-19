@@ -101,9 +101,7 @@ type PintPmtDtlsPtclInqReply struct {
 
 // PintChagInfoListInqReq 포인트충전정보목록조회 요청
 type PintChagInfoListInqReq struct {
-	MmbNo    string `json:"member_number" binding:"required"`      // 회원번호
-	MbleOsCd string `json:"mobile_opsys_code" binding:"omitempty"` // 모바일OS코드
-	PmtTypCd string `json:"payment_type_code" binding:"required"`  // 결제유형코드
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
 }
 
 // PintChagInfoListInqReply 포인트충전정보목록조회 응답
