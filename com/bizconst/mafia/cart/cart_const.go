@@ -214,15 +214,16 @@ const (
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
 	ImgSize100  = "CM00300100" // 100*100 100 	100	100
 	ImgSize375  = "CM00300375" // 375*250 370 	375	250
-	ImgSize0600 = "CM00300600" // 600*400 600 	600	400
-	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920	30
+	ImgSize600  = "CM00300600" // 600*400 600 	600	400
+	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920 300
+
 	// 이미지 해상도
 	ImgResolSize1    ImgResol = ImgSize1    // 원본
 	ImgResolSize60   ImgResol = ImgSize60   // 60*60 60 	60	60
 	ImgResolSize100  ImgResol = ImgSize100  // 100*100 100 	100	100
 	ImgResolSize375  ImgResol = ImgSize375  // 375*250 370 	375	250
-	ImgResolSize0600 ImgResol = ImgSize0600 // 600*400 600 	600	400
-	ImgResolSize1920 ImgResol = ImgSize1920 // 1920*30 1920 	1920	30
+	ImgResolSize600  ImgResol = ImgSize600  // 600*400 600 	600	400
+	ImgResolSize1920 ImgResol = ImgSize1920 // 1920*300 1920 	1920	300
 
 	// 이미지유료구분코드
 	ImgSscrpN ImgDv = "CM01200001" //	일반 - 구독하지 않아 블러처리된 이미지

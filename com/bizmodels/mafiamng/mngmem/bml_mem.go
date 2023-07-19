@@ -255,3 +255,151 @@ type LegtPmtPtclListInqReply struct {
 	LegtPmtPtclList []LegtPmtPtcl        `json:"leglter_payment_particulars_list"` //법정화폐결제내역목록
 	PageInfo        *page.SimplyPageInfo `json:"page_info"`                        //페이지정보
 }
+
+// MmbMgntCartSscrpPlanListReq - 회원관리카르텔구독플랜목록요청
+type MmbMgntCartSscrpPlanListReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`  //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// MmbMgntCartSscrpPlanListReply - 회원관리카르텔구독플랜목록회신
+type MmbMgntCartSscrpPlanListReply struct {
+	CartNm         string `json:"cartl_name"`           //카르텔명
+	SscrpPlanNo    string `json:"subscrp_plan_number"`  //구독플랜번호
+	SscrpPlanNm    string `json:"subscrp_plan_name"`    //구독플랜명
+	SscrpMmsCnt    int64  `json:"subscrp_months_count"` //구독개월수
+	SscrpTrm       string `json:"subscrp_term"`         //구독기간
+	SscrpAmt       int64  `json:"subscrp_amount"`       //구독금액
+	SscrpStNm      string `json:"subscrp_state_name"`   //구독상태명
+	SscrpPlanChgDv string `json:"subscrp_plan_chg_div"` //구독플랜변경구분
+	Regdt          string `json:"registdate"`           //등록일
+}
+
+// MmbMgntCartSscrpPlanDtlsReq - 회원관리카르텔구독플랜상세요청
+type MmbMgntCartSscrpPlanDtlsReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+}
+
+// MmbMgntCartSscrpPlanDtlsReply - 회원관리카르텔구독플랜상세회신
+type MmbMgntCartSscrpPlanDtlsReply struct {
+	SscrpPlanNo      string `json:"subscrp_plan_number"`       //구독플랜번호
+	CartNm           string `json:"cartl_name"`                //카르텔명
+	SscrpPlanNm      string `json:"subscrp_plan_name"`         //구독플랜명
+	SscrpMmsCnt      int64  `json:"subscrp_months_count"`      //구독개월수
+	SscrpTrm         string `json:"subscrp_term"`              //구독기간
+	SscrpAmt         string `json:"subscrp_amount"`            //구독금액
+	SscrpStCd        string `json:"subscrp_state_code"`        //구독상태코드
+	SscrpPlanChgDvCd string `json:"subscrp_plan_chg_div_code"` //구독플랜변경구분코드
+	SscrpPlanLvl     int64  `json:"subscrp_plan_level"`        //구독플랜레벨
+}
+
+// MmbMgntCartSscrpPlanSaveReq - 회원관리카르텔구독플랜저장요청
+type MmbMgntCartSscrpPlanSaveReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+	SscrpStrDay int64  `json:"subscrp_start_day" binding:"required"`   //구독시작일
+	SscrpEndDay int64  `json:"subscrp_end_day" binding:"required"`     //구독종료일
+	SscrpStCd   string `json:"subscrp_state_code" binding:"required"`  //구독상태코드
+}
+
+// MmbMgntCartSscrpPlanPmtPtclReq - 회원관리카르텔구독플랜결제내역요청
+type MmbMgntCartSscrpPlanPmtPtclReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+	PageNo      int64  `json:"page_number" binding:"required"`         //페이지번호
+	Pagerecnum  int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
+}
+
+// 회원관리카르텔구독플랜결제내역회신 - 카르텔구독플랜결제내역목록
+type CartSscrpPlanPmtPtclList struct {
+	Pmtdt       string `json:"pmtdate"`              //결제일
+	PmtNo       string `json:"payment_number"`       //결제번호
+	SscrpTrm    string `json:"subscrp_term"`         //구독기간
+	SscrpMmsCnt int64  `json:"subscrp_months_count"` //구독개월수
+	SscrpAmt    int64  `json:"subscrp_amount"`       //구독금액
+	DcAmt       int64  `json:"dc_amount"`            //할인금액
+	PmtAmt      int64  `json:"payment_amount"`       //결제금액
+	PmtTypNm    string `json:"payment_type_name"`    //결제유형명
+	PmtStNm     string `json:"payment_state_name"`   //결제상태명
+}
+
+// MmbMgntCartSscrpPlanPmtPtclReply - 회원관리카르텔구독플랜결제내역회신
+type MmbMgntCartSscrpPlanPmtPtclReply struct {
+	CartSscrpPlanPmtPtclList []CartSscrpPlanPmtPtclList `json:"cartl_subscrp_plan_payment_particulars_list"` //카르텔구독플랜결제내역목록
+	PageInfo                 *page.SimplyPageInfo       `json:"page_info"`                                   //페이지정보
+}
+
+// MmbMgntCartSscrpPlanPmtInfoReq - 회원관리카르텔구독플랜결제정보요청
+type MmbMgntCartSscrpPlanPmtInfoReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"`   //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`  //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`   //카르텔번호
+	PmtNo  string `json:"payment_number" binding:"required"` //결제번호
+}
+
+// MmbMgntCartSscrpPlanPmtInfoReply - 회원관리카르텔구독플랜결제정보회신
+type MmbMgntCartSscrpPlanPmtInfoReply struct {
+	Pmtdt           string `json:"pmtdate"`                  //결제일
+	PmtNo           string `json:"payment_number"`           //결제번호
+	SscrpTrm        string `json:"subscrp_term"`             //구독기간
+	SscrpPlanNm     string `json:"subscrp_plan_name"`        //구독플랜명
+	SscrpMmsCnt     string `json:"subscrp_months_count"`     //구독개월수
+	PmtTyp          string `json:"payment_type"`             //결제유형
+	SscrpPlanChgDv  string `json:"subscrp_plan_chg_div"`     //구독플랜변경구분
+	PmtStNm         string `json:"payment_state_name"`       //결제상태명
+	PmtAmt          string `json:"payment_amount"`           //결제금액
+	TotDcAmt        int64  `json:"tot_dc_amount"`            //총할인금액
+	DcAfPmtAmt      int64  `json:"dc_after_payment_amount"`  //할인후결제금액
+	Vat             int64  `json:"vat"`                      //vat
+	LstPmtAmt       int64  `json:"last_payment_amount"`      //최종결제금액
+	SttlPmtAmt      int64  `json:"settle_payment_amount"`    //정산결제금액
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate"` //구독플랜수수료율
+	SysSttlAmt      int64  `json:"system_settle_amount"`     //시스템정산금액
+	CartSttlAmt     string `json:"cartl_settle_amount"`      //카르텔정산금액
+}
+
+// MmbMgntCartSscrpPlanPmtDcReq - 회원관리카르텔구독플랜결제할인요청
+type MmbMgntCartSscrpPlanPmtDcReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+	PmtNo       string `json:"payment_number" binding:"required"`      //결제번호
+}
+
+// MmbMgntCartSscrpPlanPmtDcReply - 회원관리카르텔구독플랜결제할인회신
+type MmbMgntCartSscrpPlanPmtDcReply struct {
+	DcDvCdNm   string `json:"dc_div_code_name"`    //할인구분코드명
+	DcMthd     string `json:"dc_method"`           //할인방식
+	DcTgtAmt   int64  `json:"dc_target_amount"`    //할인대상금액
+	CotrtDcrt  int64  `json:"conttrate_dicntrate"` //정율할인율
+	FltrtDcAmt int64  `json:"flatrate_dc_amount"`  //정액할인금액
+	DcAmt      int64  `json:"dc_amount"`           //할인금액
+	Regdt      string `json:"registdate"`          //등록일
+}
+
+// MmbMgntCartSscrpPlanPmtCalcReq - 회원관리카르텔구독플랜결제계산요청
+type MmbMgntCartSscrpPlanPmtCalcReq struct {
+	AdmnNo      string `json:"admin_number" binding:"required"`        //관리자번호
+	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+	PmtNo       string `json:"payment_number" binding:"required"`      //결제번호
+}
+
+//  회원관리카르텔구독플랜결제계산회신 - 카르텔구독플랜결제계산목록
+type CartSscrpPlanPmtCalcList struct {
+	CartSscrpPlanPmtCalcList []CartSscrpPlanPmtCalcList `json:"cartl_subscrp_plan_payment_calculation_list"` //카르텔구독플랜결제계산목록
+}
+
+// MmbMgntCartSscrpPlanPmtCalcReply - 회원관리카르텔구독플랜결제계산회신
+type MmbMgntCartSscrpPlanPmtCalcReply struct {
+	CartSscrpPlanPmtCalcList []CartSscrpPlanPmtCalcList `json:"cartl_subscrp_plan_payment_calculation_list"` //카르텔구독플랜결제계산목록
+}

@@ -122,6 +122,15 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/legtpmtmetdlistinq", LegtPmtMetdListInqReq)         // W-MNG-MEM-10-001	법정화폐 결제 수단 목록 조회
 		rgMngApiMem.POST("/legtpmtmetddtlsinfoinq", LegtPmtMetdDtlsInfoInqReq) // W-MNG-MEM-10-002	법정화폐 결제 수단 상세 정보 조회
 		rgMngApiMem.POST("/legtpmtptcllistinq", LegtPmtPtclListInqReq)         // W-MNG-MEM-10-003	법정화폐 결제 내역 목록 조회
+
+		// 구독 플랜
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplanlistinquiry", MmbMgntCartSscrpPlanListInqReq)        // W-MNG-MEM-11-001 회원 관리 카르텔 구독 플랜 목록 조회
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplandetilinquiry", MmbMgntCartSscrpPlanDtlsInqReq)       // W-MNG-MEM-11-002 회원 관리 카르렡 구독 플랜 상세 조회
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplansave", MmbMgntCartSscrpPlanSaveReq)                  // W-MNG-MEM-11-003 회원 관리 카르텔 구독 플랜 저장
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentparticulars", MmbMgntCartSscrpPlanPmtPtclReq) // W-MNG-MEM-11-004 회원 관리 카르텔 구독 플랜 결제 내역
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentinfo", MmbMgntCartSscrpPlanPmtInfoReq)        // W-MNG-MEM-11-005 회원 관리 카르텔 구독 플랜 결제 정보
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentdc", MmbMgntCartSscrpPlanPmtDcReq)            // W-MNG-MEM-11-006 회원 관리 카르텔 구독 플랜 결제 할인
+		//rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentcalculation", MmbMgntCartSscrpPlanPmtCalcReq) // W-MNG-MEM-11-007 회원 관리 카르텔 구독 플랜 결제 게산
 	}
 
 	// NFT

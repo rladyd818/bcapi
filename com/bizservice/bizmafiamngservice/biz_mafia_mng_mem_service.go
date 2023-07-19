@@ -480,3 +480,227 @@ func LegtPmtPtclListInqReqInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, 
 
 	return true, "", "", ret
 }
+
+// MmbMgntCartSscrpPlanListInq : 회원 관리 카르텔 구독 플랜 목록 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanDtlsInq : 회원 관리 카르텔 구독 플랜 상세 조회
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanSave : 회원 관리 카르텔 구독 플랜 저장
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanPmtPtcl : 회원 관리 카르텔 구독 플랜 결제 내역
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanPmtInfo : 회원 관리 카르텔 구독 플랜 결제 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanPmtDc : 회원 관리 카르텔 구독 플랜 결제 할인
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanPmtDc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// MmbMgntCartSscrpPlanPmtCalc : 회원 관리 카르텔 구독 플랜 결제 계산
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq
+// @Return bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+func MmbMgntCartSscrpPlanPmtCalc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pLegtPmtMetdDtlsInfoInq *bmlmafiamngmem.LegtPmtMetdDtlsInfoInq) (bool, string, string, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply) {
+	var ret bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply
+
+	dbLegtPmtInfo := db.Select(`
+		pmt_metd_no,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_dv_cd) as pmt_metd_dv_nm,
+		pmt_metd_nm,
+		pmt_metd_st_cd,
+		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = pmt_metd_st_cd) as pmt_metd_st_nm,
+		pmt_metd_reg_no,
+		rps_pmt_metd_yn,
+		srt_seq,
+		DATE_FORMAT(regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(moddt, '%Y-%m-%d') as moddt
+	`)
+	dbLegtPmtInfo = dbLegtPmtInfo.Table("mmb_legt_pmt_metd_info")
+	dbLegtPmtInfo = dbLegtPmtInfo.Where("pmt_metd_no = ?", pLegtPmtMetdDtlsInfoInq.PmtMetdNo)
+	dbLegtPmtInfo = dbLegtPmtInfo.Take(&ret)
+	if err := dbLegtPmtInfo.Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, bmlmafiamngmem.LegtPmtMetdDtlsInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
