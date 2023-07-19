@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"github.com/gin-contrib/requestid"
 	"io"
+	"log"
+	"net/smtp"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -399,14 +401,47 @@ func (m *MailHook) SetTitle(title string) {
 
 // Run zerolog 이벤트를 통한 후킹 실행
 func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	// 고루틴내에서 사용할 제목
 	var title = m.title
-	if m.hookYn && len(message) > 0 {
+	if m.hookYn && len(message) > 0 &&
+		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		wg.Add(1)
 		go func() {
-			fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK TEST ..... " + title)
+			err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
+			if err != nil {
+				log.Println("Failed to send email:", err)
+			} else {
+				log.Println("Email sent successfully.")
+			}
 			wg.Done()
 		}()
 	}
+}
+
+func SendEmail(smtpServer string, smtpPort int, username, password string, to []string, subject, body string) error {
+	// 인증 정보 설정
+	auth := smtp.PlainAuth("", username, password, smtpServer)
+
+	// 메일 헤더 설정
+	header := make(map[string]string)
+	header["From"] = username
+	header["To"] = to[0]
+	header["Subject"] = subject
+
+	// 메일 내용 설정
+	message := ""
+	for key, value := range header {
+		message += fmt.Sprintf("%s: %s\r\n", key, value)
+	}
+	message += "\r\n" + body
+
+	// SMTP 서버 연결 및 전송
+	err := smtp.SendMail(fmt.Sprintf("%s:%d", smtpServer, smtpPort), auth, username, to, []byte(message))
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 type TeamsHook struct {
@@ -425,8 +460,10 @@ func (t *TeamsHook) SetTitle(title string) {
 
 // Run zerolog 이벤트를 통한 후킹 실행
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	// 고루틴내에서 사용할 제목
 	var title = t.title
-	if t.hookYn && len(message) > 0 {
+	if t.hookYn && len(message) > 0 &&
+		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
