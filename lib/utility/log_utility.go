@@ -403,8 +403,7 @@ func (m *MailHook) SetTitle(title string) {
 func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = m.title
-	if m.hookYn && len(message) > 0 &&
-		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	if m.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
@@ -462,8 +461,7 @@ func (t *TeamsHook) SetTitle(title string) {
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = t.title
-	if t.hookYn && len(message) > 0 &&
-		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	if t.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
@@ -557,7 +555,8 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	// 웹훅 주소 - 시스템모드에 따른 기본값
 	targetUrl = webhookUrls[useConfig.SystemMode]
 	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
-	if pLogMode == bcncommon.SystemLogHookMSTeams {
+	// 팀즈후킹채널로의 로깅은 운영만 로깅하도록 함. 개발 및 로컬에서는 해당 서버로그채널로 로깅됨
+	if pLogMode == bcncommon.SystemLogHookMSTeams && strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		targetUrl = webhookUrls[string(bcncommon.SystemLogHookMSTeams)]
 		lvlStr = "TEAMS"
 	}
