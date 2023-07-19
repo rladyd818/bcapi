@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/gin-contrib/requestid"
 	"io"
+	"log"
 	"net/smtp"
 	"os"
 	"path/filepath"
@@ -401,16 +402,17 @@ func (m *MailHook) SetTitle(title string) {
 // Run zerolog 이벤트를 통한 후킹 실행
 func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
-	//var title = m.title
-	if m.hookYn && len(message) > 0 {
+	var title = m.title
+	if m.hookYn && len(message) > 0 &&
+		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		wg.Add(1)
 		go func() {
-			//err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
-			//if err != nil {
-			//	log.Println("Failed to send email:", err)
-			//} else {
-			//	log.Println("Email sent successfully.")
-			//}
+			err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
+			if err != nil {
+				log.Println("Failed to send email:", err)
+			} else {
+				log.Println("Email sent successfully.")
+			}
 			wg.Done()
 		}()
 	}
@@ -460,7 +462,8 @@ func (t *TeamsHook) SetTitle(title string) {
 func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = t.title
-	if t.hookYn && len(message) > 0 {
+	if t.hookYn && len(message) > 0 &&
+		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
