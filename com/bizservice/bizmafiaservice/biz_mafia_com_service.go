@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
@@ -78,14 +79,19 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		var (
 			appVerInfo dbmlmafiacommon.AppVerInfo
 			mmbDvic    dbmlmafiamem.MmbDvic
-			mmbDvicCnt int64 = 0
+			udid       string
 		)
 
+		if pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsAnd && pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsApl {
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre", "invalid MbleOsCd: ", pAppSessTknReqInfo.MbleOsCd)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+
 		// 회원 디바이스 정보 존재 체크
-		db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
+		db.Select("udid").Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Limit(1).Find(&udid)
 
 		// 회원 디바이스 정보 등록
-		if mmbDvicCnt == 0 {
+		if len(udid) == 0 {
 			newMmbDvic := dbmlmafiamem.MmbDvic{
 				MmbRegId: "",
 				Udid:     pAppSessTknReqInfo.Udid,

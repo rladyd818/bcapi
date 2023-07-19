@@ -657,6 +657,7 @@ func Validator() gin.HandlerFunc {
 			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
 
 			c.Set("tokenInfo", tokenInfo)
 
@@ -675,6 +676,7 @@ func Validator() gin.HandlerFunc {
 
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
