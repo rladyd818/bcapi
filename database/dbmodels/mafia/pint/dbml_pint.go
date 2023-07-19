@@ -63,6 +63,8 @@ type PintChagPmtInfo struct {
 	PintChagRegId    string         `json:"point_charg_reg_id" gorm:"column:pint_chag_reg_id"`                          // 포인트충전등록ID
 	ChagPint         int64          `json:"charg_point" gorm:"column:chag_pint"`                                        // 충전포인트
 	Pmtdt            time.Time      `json:"pmtdate" gorm:"column:pmtdt"`                                                // 결제일
+	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                //결제요청일
+	PmtCpldt         time.Time      `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     //결제완료일
 	PmtStCd          string         `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 // 결제상태코드
 	PmtMetdRegId     string         `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
 	PmtAmt           int64          `json:"payment_amount" gorm:"column:pmt_amt"`                                       // 결제금액
