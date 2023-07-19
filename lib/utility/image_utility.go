@@ -752,32 +752,27 @@ func SliceImg(pImage image.Image, pSliceHeight int) []image.Image {
 	return res
 }
 
-//// 이미지 업로드 함수
-//func S3UploadImgFile(pBckNm string, pImage []image.Image) (resp ImgConvertReply) {
-//
-//	S3Client := AwsS3Client()
-//
-//	for i, SliceInfo := range pImage {
-//		buf := new(bytes.Buffer)
-//		err := encodeImage(buf, SliceInfo, filepath.Ext(pOrgUrl))
-//		if err != nil {
-//			return
-//		}
-//
-//		sliceSeq := fmt.Sprintf("[%d]", i+1)
-//		pTgtUrl = imgName + sliceSeq + filepath.Ext(pOrgUrl)
-//
-//		putInput := &s3.PutObjectInput{
-//			Bucket: aws.String(pBckNm),
-//			Body:   bytes.NewReader(buf.Bytes()),
-//			Key:    aws.String(pTgtUrl),
-//		}
-//
-//		_, err = S3Client.PutObject(context.TODO(), putInput)
-//		if err != nil {
-//			return
-//		}
-//	}
-//
-//	return
-//}
+// 이미지 업로드 함수
+func S3UploadImgFile(pBckNm, pTgtUrl string, pImage image.Image) (resp ImgConvertReply) {
+
+	S3Client := AwsS3Client()
+
+	buf := new(bytes.Buffer)
+	err := encodeImage(buf, pImage, filepath.Ext(pTgtUrl))
+	if err != nil {
+		return
+	}
+
+	putInput := &s3.PutObjectInput{
+		Bucket: aws.String(pBckNm),
+		Body:   bytes.NewReader(buf.Bytes()),
+		Key:    aws.String(pTgtUrl),
+	}
+
+	_, err = S3Client.PutObject(context.TODO(), putInput)
+	if err != nil {
+		return
+	}
+
+	return
+}
