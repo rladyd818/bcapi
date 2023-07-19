@@ -212,8 +212,21 @@ const (
 	// 이미지 해상도
 	ImgSize1    = "CM00300001" // 원본
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
+	ImgSize100  = "CM00300100" // 100*100 100 	100	100
 	ImgSize375  = "CM00300375" // 375*250 370 	375	250
+	ImgSize0600 = "CM00300600" // 600*400 600 	600	400
 	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920	30
+	// 이미지 해상도
+	ImgResolSize1    ImgResol = ImgSize1    // 원본
+	ImgResolSize60   ImgResol = ImgSize60   // 60*60 60 	60	60
+	ImgResolSize100  ImgResol = ImgSize100  // 100*100 100 	100	100
+	ImgResolSize375  ImgResol = ImgSize375  // 375*250 370 	375	250
+	ImgResolSize0600 ImgResol = ImgSize0600 // 600*400 600 	600	400
+	ImgResolSize1920 ImgResol = ImgSize1920 // 1920*30 1920 	1920	30
+
+	// 이미지유료구분코드
+	ImgSscrpN ImgDv = "CM01200001" //	일반 - 구독하지 않아 블러처리된 이미지
+	ImgSscrpY ImgDv = "CM01200002" //	구독 - 구독하여 보여지는 원본 이미지
 
 	// 운영자 임명 상태 코드
 	AdminAppottStY = "CA00500001"
@@ -355,5 +368,7 @@ type (
 	PathTail string // request path
 	ImgApply string // 화면별 이미지 적용
 	ImgType  string // 이미지 종류
+	ImgDv    string // 이미지 유료 구분
+	ImgResol string // 이미지 유료 구분
 	BrdTypes string // 게시판 유형
 )

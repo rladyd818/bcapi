@@ -11,6 +11,7 @@ type MmbInfo struct {
 	ReqId            string         `json:"request_id"`                                               // gin request id
 	SessionToken     string         `json:"session_token"`                                            // session token
 	CntnDvCd         string         `json:"conn_div_code"`                                            // 접속구분코드 - PC, 모바일 구분에 따른 이미지 해상도 구분용도
+	MbleOsCd         string         `json:"mobile_opsys_code"`                                        // 모바일OS코드
 	MmbRegId         string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`      // 회원등록ID
 	MmbNtryTypCd     string         `json:"member_entry_type_code" gorm:"column:mmb_ntry_typ_cd"`     // 회원가입유형코드
 	MmbStCd          string         `json:"member_state_code" gorm:"column:mmb_st_cd"`                // 회원상태코드

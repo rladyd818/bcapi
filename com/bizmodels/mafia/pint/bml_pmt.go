@@ -28,7 +28,6 @@ type ComCdAndPintAmt struct {
 // PintUnfyUtlzPtclInqReq 포인트통합이용내역조회 요청
 type PintUnfyUtlzPtclInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
-	PintNo string `json:"point_number" binding:"required"`  // 포인트번호
 	SrchYr string `json:"search_year" binding:"omitempty"`  // 검색연도
 }
 
@@ -61,7 +60,6 @@ type PintUsePtcl struct {
 // PintPmtPtclListInqReq 포인트결제내역목록조회 요청
 type PintPmtPtclListInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
-	PintNo string `json:"point_number" binding:"required"`  // 포인트번호
 	SrchYr string `json:"search_year" binding:"omitempty"`  // 검색연도
 }
 
@@ -83,7 +81,6 @@ type PintPmtPtcl struct {
 // PintPmtDtlsPtclInqReq 포인트결제상세내역조회 요청
 type PintPmtDtlsPtclInqReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
-	PintNo    string `json:"point_number" binding:"required"`         // 포인트번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
 	PmtTypCd  string `json:"payment_type_code" binding:"required"`    // 결제유형코드
 }
@@ -104,9 +101,7 @@ type PintPmtDtlsPtclInqReply struct {
 
 // PintChagInfoListInqReq 포인트충전정보목록조회 요청
 type PintChagInfoListInqReq struct {
-	MmbNo    string `json:"member_number" binding:"required"`      // 회원번호
-	MbleOsCd string `json:"mobile_opsys_code" binding:"omitempty"` // 모바일OS코드
-	PmtTypCd string `json:"payment_type_code" binding:"required"`  // 결제유형코드
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
 }
 
 // PintChagInfoListInqReply 포인트충전정보목록조회 응답
@@ -125,7 +120,6 @@ type PintChagInfo struct {
 // PintLegtPchReq 포인트법정화폐구매 요청
 type PintLegtPchReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
-	PintNo     string `json:"point_number" binding:"required"`         // 포인트번호
 	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
 	Pin_No     string `json:"pinnumber" binding:"required"`            // 핀번호
 	PmtMetdNo  string `json:"payment_mthd_number" binding:"required"`  // 결제수단번호
@@ -142,5 +136,6 @@ type PintLegtPchReply struct {
 // CrdtcrdPmtCanReq : 신용카드 결제 취소 요청(개발용)
 type CrdtcrdPmtCanReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
+	PmtMetdNo string `json:"payment_mthd_number"`                     // 결제수단번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
 }
