@@ -2995,3 +2995,94 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 	}
 	return true, "", "", cartNotcInqInfoReply
 }
+
+//// ResizeImage : 이미지 리사ㅣㅇ지ㅣㅇ
+//// @Summary : MAF_076
+//// @Description : 개별카르텔에서의 알림(댓글, 공지) 확인
+//// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartAllMmbSrchInfoReq *bmlmafiacart.CartNotcInqInfoReq
+//// @Return bool, string, string, bmlmafiacart.CartNotcInqInfoReply
+//func ResizeImage(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+//
+//	//// 시분초 string
+//	//nowTime := time.Now().Format("20060102150405")
+//	//filename := "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700015/CA01000001/M7346445785213283603/pLnfgDsc2W/c2ltYmEucG5n.png"
+//	//ext := path.Ext(filename)
+//	//pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+nowTime+ext)
+//	//rslt, _, errMsg := utility.AwsS3ResizeBlurSliceImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], filename, pTgtUrl, 8, 320, 100)
+//	//if !rslt {
+//	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
+//	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700032, errMsg)
+//	//	return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700003Msg
+//	//}
+//
+//	//filePath := "/Users/gajae/Downloads/camdown.jpg"
+//	//
+//	//// 이미지 파일 열기
+//	//srcImg, err := imaging.Open(filePath)
+//	//if err != nil {
+//	//	panic(err)
+//	//}
+//	//
+//	//buf := new(bytes.Buffer)
+//	//err = jpeg.Encode(buf, srcImg, nil)
+//	//if err != nil {
+//	//	return false, "", ""
+//	//}
+//	//
+//	//bufReader := bytes.NewReader(buf.Bytes())
+//	////bufClone := bytes.NewBuffer(ByteBody)
+//	//x, err := exif.Decode(bufReader)
+//	//
+//	//if err != nil {
+//	//	fmt.Println("Error decoding EXIF data:", err)
+//	//}
+//	//var rotation float64 = 0
+//	//
+//	//if x != nil {
+//	//	orientationRaw, err := x.Get("Orientation")
+//	//
+//	//	if err == nil {
+//	//		orientation := orientationRaw.String()
+//	//
+//	//		if orientation == "3" {
+//	//			rotation = 180
+//	//		} else if orientation == "6" {
+//	//			rotation = 270
+//	//		} else if orientation == "8" {
+//	//			rotation = 90
+//	//		}
+//	//	}
+//	//}
+//	//
+//	//switch rotation {
+//	//case 180:
+//	//	srcImg = imaging.Rotate180(srcImg)
+//	//case 270:
+//	//	srcImg = imaging.Rotate270(srcImg)
+//	//case 90:
+//	//	srcImg = imaging.Rotate90(srcImg)
+//	//}
+//
+//	var img image.Image
+//
+//	img, err := utility.S3GetImgFile("https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700014/M7346445785213283603/camdown.jpeg", useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+//
+//	//// 이미지 리사이즈
+//	//resizedImg := imaging.Resize(srcImg, 100, 100, imaging.Lanczos)
+//
+//	// 리사이즈된 이미지 저장
+//	err = imaging.Save(img, "/Users/gajae/Downloads/output123.jpg")
+//	if err != nil {
+//		panic(err)
+//	}
+//
+//	//resizingImg := resize.Resize(100, 100, srcImg, resize.Lanczos3)
+//
+//	//// 리사이즈된 이미지 저장
+//	//err = imaging.Save(resizingImg, "/Users/gajae/Downloads/output2.jpg")
+//	//if err != nil {
+//	//	panic(err)
+//	//}
+//
+//	return true, "", ""
+//}

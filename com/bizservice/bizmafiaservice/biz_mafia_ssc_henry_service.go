@@ -38,12 +38,12 @@ var (
 		bcnmafiacart.ImgResolSize60:   {60, 60},
 		bcnmafiacart.ImgResolSize100:  {100, 100},
 		bcnmafiacart.ImgResolSize375:  {375, 250},
-		bcnmafiacart.ImgResolSize0600: {600, 400},
-		bcnmafiacart.ImgResolSize1920: {1920, 30},
+		bcnmafiacart.ImgResolSize600:  {600, 400},
+		bcnmafiacart.ImgResolSize1920: {1920, 300},
 	}
 
 	// ArrayPostResolSize 게시물에서 사용되는 해상도들
-	ArrayPostResolSize = [2]bcnmafiacart.ImgResol{bcnmafiacart.ImgResolSize375, bcnmafiacart.ImgResolSize0600}
+	ArrayPostResolSize = [2]bcnmafiacart.ImgResol{bcnmafiacart.ImgResolSize375, bcnmafiacart.ImgResolSize600}
 	// ArrayCommentResolSize 댓글에서 사용되는 해상도들
 	ArrayCommentResolSize = [1]bcnmafiacart.ImgResol{bcnmafiacart.ImgResolSize375}
 )
