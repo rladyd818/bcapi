@@ -1,5 +1,7 @@
 package pint
 
+import "time"
+
 // MmbHoldPintInqReq 회원보유포인트조회 요청
 type MmbHoldPintInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` // 회원번호
@@ -38,23 +40,21 @@ type PintUnfyUtlzPtclInqReply struct {
 }
 
 type PintAcmlPtcl struct {
-	PintAcmlNo    string `json:"point_accumulate_number"`           // 포인트적립번호
-	PintAcmlCd    string `json:"point_accumulate_code"`             // 포인트적립코드
-	PintAcmlCdNm  string `json:"point_accumulate_code_name"`        // 포인트적립코드명
-	PmtTypCd      string `json:"payment_type_code"`                 // 결제유형코드
-	PmtTypCdNm    string `json:"payment_type_code_name"`            // 결제유형코드명
-	PintAcmlDestn string `json:"point_accumulate_desctn,omitempty"` // 포인트적립설명
-	AcmlPint      int64  `json:"accumulate_point"`                  // 적립포인트
-	PintAcmldt    string `json:"point_accumulatedate"`              // 포인트적립일
+	PintAcmlNo    string    `json:"point_accumulate_number"`           // 포인트적립번호
+	PintAcmlCd    string    `json:"point_accumulate_code"`             // 포인트적립코드
+	PintAcmlCdNm  string    `json:"point_accumulate_code_name"`        // 포인트적립코드명
+	PintAcmlDestn string    `json:"point_accumulate_desctn,omitempty"` // 포인트적립설명
+	AcmlPint      int64     `json:"accumulate_point"`                  // 적립포인트
+	PintAcmldt    time.Time `json:"point_accumulatedate"`              // 포인트적립일
 }
 
 type PintUsePtcl struct {
-	PintUseNo    string `json:"point_use_number"`           // 포인트사용번호
-	PintUseCd    string `json:"point_use_code"`             // 포인트사용코드
-	PintUseCdNm  string `json:"point_use_code_name"`        // 포인트사용코드명
-	PintUseDestn string `json:"point_use_desctn,omitempty"` // 포인트사용설명
-	UsePint      int64  `json:"use_point"`                  // 사용포인트
-	PintUsedy    string `json:"point_useday"`               // 포인트사용일
+	PintUseNo    string    `json:"point_use_number"`    // 포인트사용번호
+	PintUseCd    string    `json:"point_use_code"`      // 포인트사용코드
+	PintUseCdNm  string    `json:"point_use_code_name"` // 포인트사용코드명
+	PintUseDestn string    `json:"point_use_desctn"`    // 포인트사용설명
+	UsePint      int64     `json:"use_point"`           // 사용포인트
+	PintUsedy    time.Time `json:"point_useday"`        // 포인트사용일
 }
 
 // PintPmtPtclListInqReq 포인트결제내역목록조회 요청
@@ -69,34 +69,34 @@ type PintPmtPtclListInqReply struct {
 }
 
 type PintPmtPtcl struct {
-	ChagPmtNo  string `json:"charg_payment_number"`    // 충전결제번호
-	PmtTypCd   string `json:"payment_type_code"`       // 결제유형코드
-	PmtTypCdNm string `json:"payment_type_code_name"`  // 결제유형코드명
-	PmtAmt     string `json:"payment_amount"`          // 결제금액
-	Pmtdt      string `json:"pmtdate"`                 // 결제일
-	PmtStCd    string `json:"payment_state_code"`      // 결제상태코드
-	PmtStCdNm  string `json:"payment_state_code_name"` // 결제상태코드명
+	ChagPmtNo  string    `json:"charg_payment_number"`    // 충전결제번호
+	PmtTypCd   string    `json:"payment_type_code"`       // 결제유형코드
+	PmtTypCdNm string    `json:"payment_type_code_name"`  // 결제유형코드명
+	PmtAmt     string    `json:"payment_amount"`          // 결제금액
+	Pmtdt      time.Time `json:"pmtdate"`                 // 결제일
+	PmtStCd    string    `json:"payment_state_code"`      // 결제상태코드
+	PmtStCdNm  string    `json:"payment_state_code_name"` // 결제상태코드명
 }
 
 // PintPmtDtlsPtclInqReq 포인트결제상세내역조회 요청
 type PintPmtDtlsPtclInqReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
-	PmtTypCd  string `json:"payment_type_code" binding:"required"`    // 결제유형코드
 }
 
 // PintPmtDtlsPtclInqReply 포인트결제상세내역조회 응답
 type PintPmtDtlsPtclInqReply struct {
-	PintNm       string `json:"point_name"`                      // 포인트명
-	ChagPint     string `json:"charg_point"`                     // 충전포인트
-	PmtMetdNm    string `json:"payment_mthd_name"`               // 결제수단명
-	PmtMetdRegNo string `json:"payment_mthd_reg_number"`         // 결제수단등록번호
-	PmtStCd      string `json:"payment_state_code"`              // 결제상태코드
-	PmtStCdNm    string `json:"payment_state_code_name"`         // 결제상태코드명
-	LegtPmtApvNo string `json:"leglter_payment_approval_number"` // 법정화폐결제승인번호
-	ItlmMmsCnt   string `json:"installment_months_count" `       // 할부개월수
-	Pmtdt        string `json:"pmtdate"`                         // 결제일
-	PmtCancldt   string `json:"payment_canceldate,omitempty"`    // 결제취소일
+	PintNm       string    `json:"point_name"`                      // 포인트명
+	ChagPint     string    `json:"charg_point"`                     // 충전포인트
+	PmtAmt       string    `json:"payment_amount"`                  // 결제금액
+	PmtMetdNm    string    `json:"payment_mthd_name"`               // 결제수단명
+	PmtMetdRegNo string    `json:"payment_mthd_reg_number"`         // 결제수단등록번호
+	PmtStCd      string    `json:"payment_state_code"`              // 결제상태코드
+	PmtStCdNm    string    `json:"payment_state_code_name"`         // 결제상태코드명
+	LegtPmtApvNo string    `json:"leglter_payment_approval_number"` // 법정화폐결제승인번호
+	ItlmMmsCnt   string    `json:"installment_months_count" `       // 할부개월수
+	Pmtdt        time.Time `json:"pmtdate"`                         // 결제일
+	PmtCancldt   time.Time `json:"payment_canceldate"`              // 결제취소일
 }
 
 // PintChagInfoListInqReq 포인트충전정보목록조회 요청
@@ -136,6 +136,5 @@ type PintLegtPchReply struct {
 // CrdtcrdPmtCanReq : 신용카드 결제 취소 요청(개발용)
 type CrdtcrdPmtCanReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
-	PmtMetdNo string `json:"payment_mthd_number"`                     // 결제수단번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
 }

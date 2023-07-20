@@ -62,9 +62,8 @@ type PintChagPmtInfo struct {
 	ChagPmtNo        string         `json:"charg_payment_number" gorm:"column:chag_pmt_no"`                             // 충전결제번호
 	PintChagRegId    string         `json:"point_charg_reg_id" gorm:"column:pint_chag_reg_id"`                          // 포인트충전등록ID
 	ChagPint         int64          `json:"charg_point" gorm:"column:chag_pint"`                                        // 충전포인트
-	Pmtdt            time.Time      `json:"pmtdate" gorm:"column:pmtdt"`                                                // 결제일
-	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                //결제요청일
-	PmtCpldt         time.Time      `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     //결제완료일
+	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                // 결제요청일
+	PmtCpldt         sql.NullTime   `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     // 결제완료일
 	PmtStCd          string         `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 // 결제상태코드
 	PmtMetdRegId     string         `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
 	PmtAmt           int64          `json:"payment_amount" gorm:"column:pmt_amt"`                                       // 결제금액
@@ -84,17 +83,15 @@ func (PintChagPmtInfo) TableName() string {
 
 // PintAcml : 포인트적립
 type PintAcml struct {
-	PintAcmlRegId    string         `json:"point_accumulate_reg_id" gorm:"primary_key; column:pint_acml_reg_id"` // 포인트적립등록ID
-	PintRegId        string         `json:"point_reg_id" gorm:"column:pint_reg_id"`                              // 포인트등록ID
-	MmbRegId         string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                              // 회원등록ID
-	PintAcmlNo       string         `json:"point_accumulate_number" gorm:"column:pint_acml_no"`                  // 포인트적립번호
-	PintAcmlCd       string         `json:"point_accumulate_code" gorm:"column:pint_acml_cd"`                    // 포인트적립코드
-	PintAcmldt       time.Time      `json:"point_accumulatedate" gorm:"column:pint_acmldt"`                      // 포인트적립일
-	AcmlPint         int64          `json:"accumulate_point" gorm:"column:acml_pint"`                            // 적립포인트
-	PintAcmlStCd     string         `json:"point_accumulate_state_code" gorm:"column:pint_acml_st_cd"`           // 포인트적립상태코드
-	PintChagPmtRegId sql.NullString `json:"point_charg_payment_reg_id" gorm:"column:pint_chag_pmt_reg_id"`       // 포인트충전결제등록ID -> 삭제 예정
-	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                              // 후원등록ID -> 삭제 예정
-	RelnKy           string         `json:"relation_key" gorm:"column:reln_ky"`                                  //관련키
+	PintAcmlRegId string    `json:"point_accumulate_reg_id" gorm:"primary_key; column:pint_acml_reg_id"` // 포인트적립등록ID
+	PintRegId     string    `json:"point_reg_id" gorm:"column:pint_reg_id"`                              // 포인트등록ID
+	MmbRegId      string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                              // 회원등록ID
+	PintAcmlNo    string    `json:"point_accumulate_number" gorm:"column:pint_acml_no"`                  // 포인트적립번호
+	PintAcmlCd    string    `json:"point_accumulate_code" gorm:"column:pint_acml_cd"`                    // 포인트적립코드
+	PintAcmldt    time.Time `json:"point_accumulatedate" gorm:"column:pint_acmldt"`                      // 포인트적립일
+	AcmlPint      int64     `json:"accumulate_point" gorm:"column:acml_pint"`                            // 적립포인트
+	PintAcmlStCd  string    `json:"point_accumulate_state_code" gorm:"column:pint_acml_st_cd"`           // 포인트적립상태코드
+	RelnKy        string    `json:"relation_key" gorm:"column:reln_ky"`                                  // 관련키
 }
 
 // TableName : pint_acml
@@ -104,17 +101,15 @@ func (PintAcml) TableName() string {
 
 // PintUse : 포인트사용
 type PintUse struct {
-	PintUseRegId     string         `json:"point_use_reg_id" gorm:"primary_key; column:pint_use_reg_id"`        // 포인트사용등록ID
-	PintRegId        string         `json:"point_reg_id" gorm:"column:pint_reg_id"`                             // 포인트등록ID
-	MmbRegId         string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                             // 회원등록ID
-	PintUseNo        string         `json:"point_use_number" gorm:"column:pint_use_no"`                         // 포인트사용번호
-	PintUseCd        string         `json:"point_use_code" gorm:"column:pint_use_cd"`                           // 포인트사용코드
-	PintUsedy        time.Time      `json:"point_useday" gorm:"column:pint_usedy"`                              // 포인트사용일
-	UsePint          int64          `json:"use_point" gorm:"column:use_pint"`                                   // 사용포인트
-	PintUseStCd      string         `json:"point_use_state_code" gorm:"column:pint_use_st_cd"`                  // 포인트사용상태코드
-	PintWdrwReqRegId sql.NullString `json:"point_withdrawal_request_reg_id" gorm:"column:pint_wdrw_req_reg_id"` // 포인트출금요청등록ID -> 삭제 예정
-	SposRegId        sql.NullString `json:"spnsh_reg_id" gorm:"column:spos_reg_id"`                             // 후원등록ID -> 삭제 예정
-	RelnKy           string         `json:"relation_key" gorm:"column:reln_ky"`                                 //관련키
+	PintUseRegId string    `json:"point_use_reg_id" gorm:"primary_key; column:pint_use_reg_id"` // 포인트사용등록ID
+	PintRegId    string    `json:"point_reg_id" gorm:"column:pint_reg_id"`                      // 포인트등록ID
+	MmbRegId     string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                      // 회원등록ID
+	PintUseNo    string    `json:"point_use_number" gorm:"column:pint_use_no"`                  // 포인트사용번호
+	PintUseCd    string    `json:"point_use_code" gorm:"column:pint_use_cd"`                    // 포인트사용코드
+	PintUsedy    time.Time `json:"point_useday" gorm:"column:pint_usedy"`                       // 포인트사용일
+	UsePint      int64     `json:"use_point" gorm:"column:use_pint"`                            // 사용포인트
+	PintUseStCd  string    `json:"point_use_state_code" gorm:"column:pint_use_st_cd"`           // 포인트사용상태코드
+	RelnKy       string    `json:"relation_key" gorm:"column:reln_ky"`                          // 관련키
 }
 
 // TableName : pint_use

@@ -84,23 +84,25 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 적립내역조회
 	dbPintAcmls := db.Select(`
 		pa.pint_acml_no AS PintAcmlNo,
-		cci2.com_cd AS PintAcmlCd,
-		cci2.com_cd_nm AS PintAcmlCdNm,
-		c.cart_nm AS CartNm,
-		IF(ISNULL(c.cart_nm), '', CONCAT(c.cart_nm, ' ' ,cci.com_cd_nm)) AS PintAcmlDestn,
-		cci.com_cd AS PmtTypCd,
-		cci.com_cd_nm AS PmtTypCdNm,
+		cci.com_cd AS PintAcmlCd,
+		cci.com_cd_nm AS PintAcmlCdNm,
 		pa.acml_pint AS AcmlPint,
-		pa.pint_acmldt as PintAcmldt`)
+		pa.pint_acmldt AS PintAcmldt,
+		CASE
+			WHEN pa.pint_acml_cd = 'PT00300001' THEN (SELECT CONCAT(cci.com_cd_nm, '/', cci2.com_cd_nm))
+			WHEN pa.pint_acml_cd = 'PT00300004' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
+	   		ELSE cci.com_cd_nm
+	    END AS PintAcmlDestn`)
 	dbPintAcmls = dbPintAcmls.Table("pint_acml pa")
 	dbPintAcmls = dbPintAcmls.Joins("JOIN pint p ON p.pint_reg_id = pa.pint_reg_id")
-	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN spos s ON pa.spos_reg_id = s.spos_reg_id")
+	dbPintAcmls = dbPintAcmls.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pa.pint_acml_cd")
+	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN spos s ON pa.reln_ky = s.spos_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
-	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pcpi.pint_chag_pmt_reg_id = pa.pint_chag_pmt_reg_id")
-	dbPintAcmls = dbPintAcmls.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
-	dbPintAcmls = dbPintAcmls.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pa.pint_acml_cd")
+	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pa.reln_ky = pcpi.pint_chag_pmt_reg_id")
+	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_typ_cd")
 	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ? AND pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
 	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
+	dbPintAcmls = dbPintAcmls.Order("pa.pint_acmldt DESC")
 	if err := dbPintAcmls.Scan(&reply.PintAcmlPtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUnfyUtlzPtclInq->Scan", err.Error())
 		return false, bcnmafiacommon.E001900004, bcnmafiacommon.E001900004Msg, reply
@@ -108,20 +110,26 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 사용내역조회
 	dbPintUses := db.Select(`
-		pu.pint_use_no,
-		pu.pint_use_cd,
+		pu.pint_use_no AS PintUseNo,
 		cci.com_cd AS PintUseCd,
 		cci.com_cd_nm AS PintUseCdNm,
-		IF(ISNULL(c.cart_nm), '', CONCAT(c.cart_nm, ' ' ,cci.com_cd_nm)) AS PintUseDestn,
-		pu.use_pint,
-		pu.pint_usedy`)
+		pu.use_pint AS UsePint,
+		pu.pint_usedy AS PintUsedy,
+		CASE
+			WHEN pu.pint_use_cd = 'PT00500001' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.com_cd_nm))
+			WHEN pu.pint_use_cd = 'PT00500002' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
+			WHEN pu.pint_use_cd = 'PT00500004' THEN cci.refn_value_1
+			WHEN pu.pint_use_cd = 'PT00500005' THEN cci.refn_value_1
+	   		ELSE cci.com_cd_nm
+	    END AS PintUseDestn`)
 	dbPintUses = dbPintUses.Table("pint_use pu")
 	dbPintUses = dbPintUses.Joins("JOIN pint p ON p.pint_reg_id = pu.pint_reg_id")
+	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
+	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.reln_ky = s.spos_reg_id")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = pu.cart_reg_id")
-	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.spos_reg_id = s.spos_reg_id")
-	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
 	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
+	dbPintUses = dbPintUses.Order("pu.pint_usedy DESC")
 	if err := dbPintUses.Scan(&reply.PintUsePtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUnfyUtlzPtclInq->Scan", err.Error())
 		return false, bcnmafiacommon.E001900004, bcnmafiacommon.E001900004Msg, reply
@@ -140,7 +148,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 // PintPmtPtclListInq PINT-01-003 포인트 결제 내역 목록 조회 요청
 // @Summary :
-// @Description :
+// @Description : 결제완료, 결제취소 건에 대해서 결제요청일 역순으로 응답
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapint.PintPmtPtclListInqReq
 // @Return bool, string, string, bmlmafiapint.PintPmtPtclListInqReply
 func PintPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapint.PintPmtPtclListInqReq) (bool, string, string, bmlmafiapint.PintPmtPtclListInqReply) {
@@ -152,17 +160,17 @@ func PintPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		cci.com_cd AS PmtTypCd,
 		cci.com_cd_nm AS PmtTypCdNm,
 		pcpi.pmt_amt AS PmtAmt,
-		pcpi.pmtdt AS Pmtdt,
+		pcpi.pmt_reqdt AS Pmtdt,
 		cci2.com_cd AS PmtStCd,
-		cci2.com_cd_nm AS PmtStCdNm`)
+		cci2.refn_value_1 AS PmtStCdNm`)
 	dbPintPmtPtcl = dbPintPmtPtcl.Table("pint_chag_pmt_info pcpi")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint_chag_info pci ON pci.pint_chag_reg_id = pcpi.pint_chag_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?)", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdInProgress, bcnmafiacart.PmtStRefdCplt, bcnmafiacart.PmtStPmtCan})
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("YEAR(pcpi.pmtdt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
-	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmtdt DESC, pcpi.pmt_cancldt DESC")
+	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_st_cd")
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?)", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdCplt})
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("YEAR(pcpi.pmt_reqdt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
+	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmt_reqdt DESC")
 	if err := dbPintPmtPtcl.Scan(&reply.PintPmtPtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintPmtPtclListInq->Scan", err.Error())
 		return false, bcnmafiacommon.E001900005, bcnmafiacommon.E001900005Msg, reply
@@ -187,20 +195,21 @@ func PintPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	dbPintPmtDtlsPtcl := db.Select(`
 		p.pint_nm AS PintNm,
 		pcpi.chag_pint AS ChagPint,
+		pcpi.pmt_amt AS PmtAmt,
 		mlpmi.pmt_metd_nm AS PmtMetdNm,
 		mlpmi.pmt_metd_reg_no AS PmtMetdRegNo,
 		cci.com_cd AS PmtStCd,
-		cci.com_cd_nm AS PmtStCdNm,
+		cci.refn_value_1 AS PmtStCdNm,
 		pcpi.legt_pmt_apv_no AS LegtPmtApvNo,
 		pcpi.itlm_mms_cnt AS ItlmMmsCnt,
-		pcpi.pmtdt AS Pmtdt,
+		pcpi.pmt_reqdt AS Pmtdt,
 		pcpi.pmt_cancldt AS PmtCancldt`)
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Table("pint_chag_pmt_info pcpi")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN pint_chag_info pci ON pci.pint_chag_reg_id = pcpi.pint_chag_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id")
-	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ? AND pcpi.pmt_typ_cd = ?", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, pRequest.ChagPmtNo, pRequest.PmtTypCd)
+	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_st_cd")
+	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ?", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, pRequest.ChagPmtNo)
 	if err := dbPintPmtDtlsPtcl.Take(&reply).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintPmtDtlsPtclInq->Take", err.Error())
 		return false, bcnmafiacommon.E001900005, bcnmafiacommon.E001900005Msg, reply
@@ -265,8 +274,9 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
 	}
 
-	if len(reply.PintChagInfoList) == 0 {
-		reply.PintChagInfoList = make([]bmlmafiapint.PintChagInfo, 0)
+	if dbPintChagInfo.RowsAffected == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq->Scan", "dbPintChagInfo.RowsAffected == 0")
+		return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
 	}
 
 	reply.PintNo = pint.PintRegNo
@@ -292,7 +302,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
 	if err := db.Table("pint p").Where("p.pint_st_cd = ? AND p.apcl_strdt <= NOW() AND apcl_enddt >= NOW()", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take(&pint)", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
@@ -300,7 +310,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	dbPintChagInfo := db.Table("pint_chag_info pci")
 	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.pint_chag_no = ? AND use_yn = 'Y'", pint.PintRegId, pRequest.PintChagNo)
 	if err := dbPintChagInfo.Take(&pintChagInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take(&pintChagInfo)", err.Error())
 		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
 	}
 
@@ -309,11 +319,11 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	dbMmbLegtPmtMetdInfo := db.Table("mmb_legt_pmt_metd_info mlpmi")
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mlpmi.mmb_reg_id = ? AND mlpmi.pmt_metd_no = ? AND mlpmi.pmt_metd_st_cd = ?", pMmbInfo.MmbRegId, pRequest.PmtMetdNo, bcnmafiacommon.PmtMetdStCdUsing)
 	if err := dbMmbLegtPmtMetdInfo.Take(&mmbLegtPmtMetdInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take(&mmbLegtPmtMetdInfo)", err.Error())
 		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
 	}
 
-	// 요청정보와 DB의 충전정보의 '충전포인트', '충전결제금액' 이 일치하는지 확인, 포인트 환산금액이 일치하는지 확인
+	// 요청정보와 DB의 충전정보의 '충전포인트', '충전결제금액' 이 일치하는지 확인
 	if pRequest.ChagPint != pintChagInfo.ChagPint || pRequest.ChagPmtAmt != pintChagInfo.ChagPmtAmt {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", fmt.Sprintf("pRequest.ChagPint: %d, pintChagInfo.ChagPint: %d", pRequest.ChagPint, pintChagInfo.ChagPint))
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", fmt.Sprintf("pRequest.ChagPmtAmt: %d, pintChagInfo.ChagPmtAmt: %d", pRequest.ChagPmtAmt, pintChagInfo.ChagPmtAmt))
@@ -339,14 +349,21 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		PintChagPmtRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4),
 		ChagPmtNo:        utility.MakeBizNumber(bcnmafiapint.PrefixNoPintChagPmt, bcnmafiapint.SuffixNo18),
 		MmbRegId:         pMmbInfo.MmbRegId,
-		PintChagRegId:    pintChagInfo.PintChagRegId, // 충전정보의 등록 ID
-		ChagPint:         pintChagInfo.ChagPint,      // 충전정보의 충전 포인트
-		PmtAmt:           pintChagInfo.ChagPmtAmt,    // 충전정보의 충전 결제금액
-		MbleOsCd:         pintChagInfo.MbleOsCd,      // 충전정보의 모바일 OS 코드
-		PmtMetdRegId:     mmbLegtPmtMetdInfo.PmtMetdRegId,
-		PmtTypCd:         bcnmafiacart.PmtTypCreditCard,
-		PmtStCd:          bcnmafiacart.PmtStPaying, // 결제중
-		Pmtdt:            srvrTime,
+		PintChagRegId:    pintChagInfo.PintChagRegId,      // 충전정보의 등록 ID
+		ChagPint:         pintChagInfo.ChagPint,           // 충전정보의 충전 포인트
+		PmtAmt:           pintChagInfo.ChagPmtAmt,         // 충전정보의 충전 결제금액
+		MbleOsCd:         pintChagInfo.MbleOsCd,           // 충전정보의 모바일 OS 코드
+		PmtMetdRegId:     mmbLegtPmtMetdInfo.PmtMetdRegId, // 결제수단 등록 ID
+		ItlmMmsCnt:       0,                               // 할부 개월수
+		PmtTypCd:         bcnmafiacart.PmtTypCreditCard,   // 신용카드
+		PmtReqdt:         srvrTime,                        // 결제요청일
+		PmtStCd:          bcnmafiacart.PmtStPaying,        // 결제중 -> 결제완료 or 결제실패 업데이트
+		// PmtCpldt:         sql.NullTime{},           // 결제 성공 시 업데이트
+		// LegtPmtApvNo:     sql.NullString{},         // 결제 성공 시 업데이트
+		// PgTrscNo:         sql.NullString{},         // 결제 성공 시 업데이트
+		// PgOrdrNo:         sql.NullString{},         // 결제 성공 시 업데이트
+		// PmtCancldt:       sql.NullTime{},           // 결제 성공 AND 트랜잭션 실패 시 업데이트
+		// LegtCanTrsnNo:    sql.NullString{},         // 결제 성공 AND 트랜잭션 실패 시 업데이트
 	}
 
 	if err := db.Table("pint_chag_pmt_info").Create(&pintChagPmtInfo).Error; err != nil {
@@ -399,20 +416,30 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		pseudo code
 		if 결제실패 {
 			pint_chag_pmt_info 			-> 상태코드[결제실패] 업데이트
-		}, 업데이트 실패 시 팀즈 알림
-
+			if update fail {
+				팀즈 알림
+			}
+		}
 		else 결제성공 {
+			pint_chag_pmt_info 			-> PG응답 업데이트
 			transaction {
 				1. pint_acml 			-> 적립 데이터 생성
-				2. pint_chag_pmt_info 	-> 상태코드[결제완료], PG응답 업데이트
+				2. pint_chag_pmt_info 	-> 상태코드[결제완료], 결제완료일 업데이트
 				3. pint 				-> 충전 포인트, 적립 포인트 업데이트 (string Exec)
 				4. mmb_hold_pint 		-> 보유 포인트 업데이트 (string Exec)
-			}, 커밋 실패 시 망취소
-		}, 망취소 실패 시 팀즈 알림
+			}
+			if commit failed {
+				상태코드[결제실패], 결제취소일 업데이트
+				망취소
+				if 망취소 실패 {
+					팀즈 알림
+				}
+			}
+		}
 	*/
 	scssYn := utility.ResValidator(&payRes).ResValid()
 	if !scssYn {
-		pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtFlr
+		pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtFlr // 결제실패
 		if err := db.Model(&pintChagPmtInfo).Updates(&pintChagPmtInfo).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates", fmt.Sprintf("payment failed AND also failed to update PmtStCd to 'failure': %#v", pintChagPmtInfo))
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates", err.Error())
@@ -426,12 +453,15 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintLegtPch->payInfo", fmt.Sprintf("payment success->PintChagPmtRegId: %v, approvalNumber: %v, transeq: %v, ID: %v", pintChagPmtInfo.PintChagPmtRegId, *payRes.Content.ApprovalNumber, *payRes.Content.Transeq, *payRes.Content.ID))
 
 	// 결제성공 시 상태코드를 제외한 PG정보를 먼저 업데이트함
+	pmtCplDt, _ := utility.GetSrvrTime(db)
+	pintChagPmtInfo.PmtCpldt = sql.NullTime{Time: pmtCplDt, Valid: true}                               // 결제완료일
 	pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: *payRes.Content.ApprovalNumber, Valid: true} // 법정화폐결제승인번호
 	pintChagPmtInfo.PgOrdrNo = sql.NullString{String: *payRes.Content.OrderNo, Valid: true}            // PG주문번호
 	pintChagPmtInfo.PgTrscNo = sql.NullString{String: *payRes.Content.ID, Valid: true}                 // PG트랜잭션번호
 	pintChagPmtInfo.LegtTrsnNo = sql.NullString{String: *payRes.Content.Transeq, Valid: true}          // 법정화폐거래번호
 	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates(&pintChagPmtInfo)", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates(&pintChagPmtInfo)", fmt.Sprintf("payment success->PintChagPmtRegId: %v, approvalNumber: %v, transeq: %v, ID: %v", pintChagPmtInfo.PintChagPmtRegId, *payRes.Content.ApprovalNumber, *payRes.Content.Transeq, *payRes.Content.ID))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Updates(&pintChagPmtInfo)", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
@@ -445,33 +475,34 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 
 		// 결제에는 성공했지만 DB작업 간 오류 발생 시 망취소
 		if !isCompl {
+
+			// 망취소
 			if ok, payCancelRes := VoidTransaction(payAcsTkn, pMmbInfo, decimal.NewFromInt(pintChagPmtInfo.PmtAmt), payRes); ok {
 				canclDt, _ := utility.GetSrvrTime(db)
+				pintChagPmtInfo.PmtCancldt = sql.NullTime{Time: canclDt, Valid: true}
+				pintChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
+			}
 
-				canChagPmtInfo := pintChagPmtInfo                 // 기존 성공결제정보를 복제한 취소결제정보 생성
-				canChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtCan // 결제취소
-				canChagPmtInfo.PintChagPmtRegId = utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4)
-				canChagPmtInfo.PmtCancldt = sql.NullTime{Time: canclDt, Valid: true}
-				canChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
-				if err := db.Create(&canChagPmtInfo).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->VoidTransaction->Create", err.Error())
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->VoidTransaction->Create", "failed to create ChatPmtInfo about cancellation of ", pintChagPmtInfo.PintChagPmtRegId)
-				}
+			// 망취소 성공 여부에 무관하게 상태코드를 결제실패로 업데이트
+			pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtFlr
+			if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Updates(&pintChagPmtInfo)", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates(&pintChagPmtInfo)", "failed to update pintChagPmtInfo about cancellation of ", pintChagPmtInfo.PintChagPmtRegId)
 			}
 		}
 	}()
 
 	// 1. pintAcml '적립완료' 생성
 	pintAcml := dbmlmafiapint.PintAcml{
-		PintAcmlRegId:    utility.MakeBizID(bcnmafiapint.PrefixRegIdPintAcml, bcnmafiapint.SuffixRegId4),
-		PintAcmlNo:       utility.MakeBizNumber(bcnmafiapint.PrefixNoPintAcml, bcnmafiapint.SuffixNo18),
-		MmbRegId:         pMmbInfo.MmbRegId,
-		PintRegId:        pintChagInfo.PintRegId,
-		PintAcmlCd:       bcnmafiapint.PintAcmlCdChag,   // 충전
-		PintAcmlStCd:     bcnmafiapint.PintAcmlStCdCplt, // 적립완료
-		AcmlPint:         pintChagInfo.ChagPint,
-		PintAcmldt:       srvrTime,
-		PintChagPmtRegId: sql.NullString{String: pintChagPmtInfo.PintChagPmtRegId, Valid: true},
+		PintAcmlRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintAcml, bcnmafiapint.SuffixRegId4),
+		PintAcmlNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintAcml, bcnmafiapint.SuffixNo18),
+		MmbRegId:      pMmbInfo.MmbRegId,
+		PintRegId:     pintChagInfo.PintRegId,
+		PintAcmlCd:    bcnmafiapint.PintAcmlCdChag,   // 충전
+		PintAcmlStCd:  bcnmafiapint.PintAcmlStCdCplt, // 적립완료
+		AcmlPint:      pintChagInfo.ChagPint,
+		PintAcmldt:    srvrTime,
+		RelnKy:        pintChagPmtInfo.PintChagPmtRegId,
 	}
 
 	if err := tx.Create(&pintAcml).Error; err != nil {
@@ -482,7 +513,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 	}
 
 	// 2. pintChagPmtInfo '결제완료' 업데이트, PG 정보는 결제성공 직후 업데이트됨
-	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStCompletePayment // 결제완료
+	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStCompletePayment
 	if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
 		isCompl = false
 		tx.Rollback()
@@ -679,7 +710,7 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	var mmbLegtPmtMetdInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
 	dbMmbLegtPmtMetdInfo := db.Table("mmb_legt_pmt_metd_info mlpmi")
-	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mlpmi.pmt_metd_no = ? AND mlpmi.pmt_metd_st_cd = ?", pRequest.PmtMetdNo, bcnmafiacommon.PmtMetdStCdUsing)
+	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mlpmi.pmt_metd_reg_id = ? AND mlpmi.pmt_metd_st_cd = ?", cpltChagPmtInfo.PmtMetdRegId, bcnmafiacommon.PmtMetdStCdUsing)
 	if err := dbMmbLegtPmtMetdInfo.Take(&mmbLegtPmtMetdInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err)
 		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
@@ -712,24 +743,24 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	/*
-		1. pint_chag_pmt_info 	-> 상태코드[결제취소], PG응답 업데이트
+		1. pint_chag_pmt_info 	-> 상태코드[환불완료], PG응답 업데이트
 		2. pint_use 			-> 사용 데이터 생성
 		3. pint 				-> 사용 포인트 증가 (string Exec)
 		4. mmb_hold_pint 		-> 보유 포인트 감소 (string Exec)
 	*/
-	if ok, payCancelRes := VoidTransaction(payAcsTkn, pMmbInfo, decimal.NewFromInt(cpltChagPmtInfo.PmtAmt), payResForCancel); ok {
-		canclDt, _ := utility.GetSrvrTime(db)
+	ok, payCancelRes := VoidTransaction(payAcsTkn, pMmbInfo, decimal.NewFromInt(cpltChagPmtInfo.PmtAmt), payResForCancel)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->VoidTransaction", err)
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
+	}
 
-		// 1. pint_chag_pmt_info '결제취소' 생성
-		canChagPmtInfo := cpltChagPmtInfo
-		canChagPmtInfo.PintChagPmtRegId = utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4)
-		canChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtCan // 결제취소
-		canChagPmtInfo.PmtCancldt = sql.NullTime{Time: canclDt, Valid: true}
-		canChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
-
-		if err := db.Create(&canChagPmtInfo).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001900010, err.Error())
-		}
+	canclDt, _ := utility.GetSrvrTime(db)
+	cpltChagPmtInfo.PmtStCd = bcnmafiacart.PmtStRefdInProgress // 환불중
+	cpltChagPmtInfo.PmtCancldt = sql.NullTime{Time: canclDt, Valid: true}
+	cpltChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
+	if err := db.Updates(&cpltChagPmtInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001900010, err.Error())
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
 	tx := db.Begin()
@@ -738,6 +769,14 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			tx.Rollback()
 		}
 	}()
+
+	// 1. pint_chag_pmt_info '환불완료' 업데이트
+	cpltChagPmtInfo.PmtStCd = bcnmafiacart.PmtStRefdCplt // 환불완료
+	if err := tx.Updates(&cpltChagPmtInfo).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001900010, err.Error())
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
+	}
 
 	useTime, _ := utility.GetSrvrTime(db)
 
@@ -751,9 +790,11 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		PintUseCd:    bcnmafiapint.PintUseCdChagCan,
 		PintUseStCd:  bcnmafiapint.PintUseStCdCplt,
 		PintUsedy:    useTime,
+		RelnKy:       cpltChagPmtInfo.PintChagPmtRegId,
 	}
 
 	if err := tx.Create(&pintUse).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Create", err.Error())
 		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
