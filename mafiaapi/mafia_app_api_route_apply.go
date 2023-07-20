@@ -336,7 +336,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
 		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq)          // CART-09-008	카르텔 회원 등급 삭제 요청
 
-		//rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
+		// rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
 
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                     // CART-10-001	게시판  목록  조회
