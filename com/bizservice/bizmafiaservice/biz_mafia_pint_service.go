@@ -126,7 +126,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintUses = dbPintUses.Joins("JOIN pint p ON p.pint_reg_id = pu.pint_reg_id")
 	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.reln_ky = s.spos_reg_id")
-	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = pu.cart_reg_id")
+	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
 	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintUses = dbPintUses.Order("pu.pint_usedy DESC")
