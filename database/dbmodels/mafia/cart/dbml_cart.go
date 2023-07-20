@@ -504,7 +504,7 @@ type PostFile struct {
 // InitPostFile : PostFile{} 초기화
 func (pf *PostFile) InitPostFile() {
 	pf.CartPostRegId = ""
-	pf.RegSeq = 0
+	pf.RegSeq = int64(0)
 	pf.ApndFileDvCd = ""
 	pf.FilePhycPath = ""
 	pf.FileLogicPath = ""
@@ -517,6 +517,41 @@ func (pf *PostFile) InitPostFile() {
 // TableName : post_file
 func (PostFile) TableName() string {
 	return "post_file"
+}
+
+// PostFileThumn : 게시물파일썸네일
+type PostFileThumn struct {
+	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
+	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ
+	ImgResolCd    string    `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"`       //이미지해상도코드
+	ImgThumnSeq   int64     `json:"img_thumbnail_seq" gorm:"primary_key; column:img_thumn_seq"`    //이미지썸네일SEQ
+	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"`          //첨부파일구분코드
+	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  //파일물리경로
+	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 //파일논리경로
+	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               //파일명
+	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               //파일크기
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr          string    `json:"regusr" gorm:"column:regr"`                                     //등록자
+}
+
+// InitPostFileThumn : PostFile{} 초기화
+func (pft *PostFileThumn) InitPostFileThumn() {
+	pft.CartPostRegId = ""
+	pft.RegSeq = int64(0)
+	pft.ImgResolCd = ""
+	pft.ImgThumnSeq = int64(0)
+	pft.ApndFileDvCd = ""
+	pft.FilePhycPath = ""
+	pft.FileLogicPath = ""
+	pft.FileNm = ""
+	pft.FileSz = int64(0)
+	pft.Regdt = time.Time{}
+	pft.Regr = ""
+}
+
+// TableName : post_file_thumn
+func (PostFileThumn) TableName() string {
+	return "post_file_thumn"
 }
 
 // PostComent : 게시물댓글
