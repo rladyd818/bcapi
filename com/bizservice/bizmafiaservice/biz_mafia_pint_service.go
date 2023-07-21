@@ -36,36 +36,36 @@ func MmbHoldPintInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// mmb_hold_pint 테이블의 보유 포인트 조회
-	ok, errCd, errMsg, mmbHoldPintAmt := GetMmbHoldPintAmt(db, pMmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pMmbInfo.MmbRegId, pint.PintRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetMmbHoldPint", errCd, errMsg)
 		return false, errCd, errMsg, reply
 	}
 
 	// acml_pint 테이블의 '적립완료' 포인트 조회
 	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pMmbInfo.MmbRegId, pint.PintRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
 	}
 
 	// use_pint 테이블의 '사용완료' 포인트 조회
 	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pMmbInfo.MmbRegId, pint.PintRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetUsePintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
 	}
 
 	// 회원의 보유 포인트 검증
 	calcMmbHoldPintAmt := acmlPintInfo.TotPintAmt - usePintInfo.TotPintAmt
-	if mmbHoldPintAmt != calcMmbHoldPintAmt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "incorrect point balance-> mmbHoldPintAmt: ", mmbHoldPintAmt, " , totAcmlPint - totUsePint: ", calcMmbHoldPintAmt)
+	if mmbHoldPint.HoldPint != calcMmbHoldPintAmt {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "incorrect point balance-> mmbHoldPintAmt: ", mmbHoldPint.HoldPint, " , totAcmlPint - totUsePint: ", calcMmbHoldPintAmt)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "totAcmlPint: ", acmlPintInfo.TotPintAmt, acmlPintInfo.ComCdAndPintAmtList)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "totUsePint: ", usePintInfo.TotPintAmt, usePintInfo.ComCdAndPintAmtList)
 		return false, bcnmafiacommon.E001900002, bcnmafiacommon.E001900002Msg, reply
 	}
 
-	reply.HoldPint = strconv.Itoa(int(mmbHoldPintAmt))
+	reply.HoldPint = strconv.Itoa(int(mmbHoldPint.HoldPint))
 	reply.PintNm = pint.PintNm
 	reply.PintNo = pint.PintRegNo
 
@@ -275,7 +275,7 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if dbPintChagInfo.RowsAffected == 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq->Scan", "dbPintChagInfo.RowsAffected == 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq", "dbPintChagInfo.RowsAffected == 0")
 		return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
 	}
 
@@ -295,7 +295,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
 	if strings.Compare(pMmbInfo.PinNo, hashPinNo) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", "incorrect pin number")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PintLegtPch", "incorrect pin number")
 		return false, bcnmafiacommon.E001900007, bcnmafiacommon.E001900007Msg, bmlmafiapint.PintLegtPchReply{}
 	}
 
@@ -336,9 +336,9 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		3. 업데이트 이후 RowsAffected == 0 이면 부적절한 포인트 이용으로 판단
 		4. 트랜잭션 롤백 및 망취소 실행
 	*/
-	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPintAmt(db, pMmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pMmbInfo.MmbRegId, pint.PintRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->GetMmbHoldPintAmt", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->GetMmbHoldPint", errCd, errMsg)
 		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
 	}
 
@@ -648,21 +648,20 @@ func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, st
 	return true, "", "", ret
 }
 
-// GetMmbHoldPintAmt 회원 보유 포인트 수량 조회
+// GetMmbHoldPint 회원 보유 포인트 수량 조회
 // @Summary : mmb_hold_table 에서 포인트 조회
 // @Description :
 // @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPintRegId string, pContainStCdInProgress bool
 // @Return bool, string, string, bmlmafiapint.PintUtlzRcrd
-func GetMmbHoldPintAmt(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, int64) {
+func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPint) {
 
 	// mmb_hold_pint 테이블에서 보유 포인트 조회
-	var mmbHoldPintAmt int64
-	dbMmbHoldPint := db.Select("IFNULL(mhp.hold_pint, 0)")
-	dbMmbHoldPint = dbMmbHoldPint.Table("mmb_hold_pint mhp")
-	dbMmbHoldPint = dbMmbHoldPint.Where("mhp.pint_reg_id = ? AND mhp.mmb_reg_id = ? AND mhp.mmb_hold_pint_st_cd = ?", pPintRegId, pMmbRegId, bcnmafiapint.MmbHoldPintStCdInProgress)
-	if err := dbMmbHoldPint.Find(&mmbHoldPintAmt).Error; err != nil {
+	var ret bmlmafiapint.MmbHoldPint
+	dbMmbHoldPint := db.Table("mmb_hold_pint mhp")
+	dbMmbHoldPint = dbMmbHoldPint.Where("mhp.pint_reg_id = ? AND mhp.mmb_reg_id = ?", pPintRegId, pMmbRegId)
+	if err := dbMmbHoldPint.Find(&ret).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "MmbHoldPintInq->Take", err.Error(), fmt.Sprintf("pint_reg_id: %s", pPintRegId))
-		return false, bcnmafiacommon.E001900002, bcnmafiacommon.E001900002Msg, 0
+		return false, bcnmafiacommon.E001900002, bcnmafiacommon.E001900002Msg, ret
 	}
 
 	if dbMmbHoldPint.RowsAffected == 0 {
@@ -675,14 +674,16 @@ func GetMmbHoldPintAmt(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, 
 			Regdt:           srvrTime,
 			Regr:            pMmbRegId,
 		}
-
 		if err := db.Create(&mmbHoldPint).Error; err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "MmbHoldPintInq->Create", err)
-			return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, 0
+			return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, ret
 		}
+		ret.MmbRegId = mmbHoldPint.MmbRegId
+		ret.HoldPint = mmbHoldPint.HoldPint
+		ret.MmbHoldPintStCd = mmbHoldPint.MmbHoldPintStCd
 	}
 
-	return true, "", "", mmbHoldPintAmt
+	return true, "", "", ret
 }
 
 // CrdtcrdPmtCan : [테스트용] 포인트 법정화폐 결제 취소
@@ -717,14 +718,14 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	// mmb_hold_pint 테이블의 보유 포인트 조회
-	ok, errCd, errMsg, mmbHoldPintAmt := GetMmbHoldPintAmt(db, cpltChagPmtInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, cpltChagPmtInfo.MmbRegId, pint.PintRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", errCd, errMsg)
 		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
-	if mmbHoldPintAmt < cpltChagPmtInfo.ChagPint {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan", fmt.Sprintf("[insufficient point balance] mmbHoldPintAmt: %v < canPintAmt: %v", mmbHoldPintAmt, cpltChagPmtInfo.ChagPint))
+	if mmbHoldPint.HoldPint < cpltChagPmtInfo.ChagPint {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan", fmt.Sprintf("[insufficient point balance] mmbHoldPintAmt: %v < canPintAmt: %v", mmbHoldPint.HoldPint, cpltChagPmtInfo.ChagPint))
 		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
@@ -823,7 +824,7 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		SET hold_pint = hold_pint - ?,
 		    moddt = NOW(),
 		    modifr = ?
-		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, cpltChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pMmbInfo.MmbRegId, pint.PintRegId, mmbHoldPintAmt)
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, cpltChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pMmbInfo.MmbRegId, pint.PintRegId, mmbHoldPint.HoldPint)
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Exec", err.Error())
