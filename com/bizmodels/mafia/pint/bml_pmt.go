@@ -1,6 +1,8 @@
 package pint
 
-import "time"
+import (
+	"time"
+)
 
 // MmbHoldPintInqReq 회원보유포인트조회 요청
 type MmbHoldPintInqReq struct {
@@ -12,6 +14,13 @@ type MmbHoldPintInqReply struct {
 	PintNo   string `json:"point_number"`  // 포인트번호
 	PintNm   string `json:"point_name"`    // 포인트명
 	HoldPint string `json:"holding_point"` // 보유포인트
+}
+
+// MmbHoldPint : 회원보유포인트
+type MmbHoldPint struct {
+	MmbRegId        string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`               // 회원등록ID
+	HoldPint        int64  `json:"holding_point" gorm:"column:hold_pint"`                             // 보유포인트
+	MmbHoldPintStCd string `json:"member_holding_point_state_code" gorm:"column:mmb_hold_pint_st_cd"` // 회원보유포인트상태코드
 }
 
 // PintUtlzRcrd : 포인트이용기록
