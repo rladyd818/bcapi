@@ -373,22 +373,6 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply) {
 	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
 
-	//SELECT DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
-	//	mwti.trsn_id,
-	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = mwti.trms_st_cd) as trms_st_nm,
-	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL007' AND com_cd = mwti.wlt_trsc_dv_cd) as trms_dv_nm,
-	//	IFNULL((SELECT nick FROM mmb_info WHERE mmb_info.mmb_reg_id = mwti.wdrw_mmb_reg_id), "") as wdrw_mmb_nick,
-	//	mwti.wdrw_wlt_addr,
-	//	IFNULL((SELECT nick FROM mmb_info WHERE mmb_info.mmb_reg_id = rcv_mmb_reg_id), "") as rcv_mmb_nick,
-	//	mwti.rcv_wlt_addr,
-	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.coin_tkn_cd) as trms_coin_nm,
-	//	mwti.trms_coin as trms_coin_tkn_qnt,
-	//	mwti.wdrw_mmb_reg_id,
-	//	mwti.rcv_mmb_reg_id
-	//FROM (SELECT trsc_reg_id, inout_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_trsc_dv_cd, trms_dv_cd, trms_st_cd, wdrw_mmb_reg_id, wdrw_wlt_addr, rcv_mmb_reg_id, rcv_wlt_addr, smctrt_addr, trms_coin, trms_coin_comm, trsn_id, trms_reqdt, trmsdt, trms_cancldt, wlt_trsc_no, mmb_reg_id, wlt_reg_seq, plfrm_trms_comm
-	//from mmb_wlt_trsc_info WHERE coin_tkn_cd = 'BC00200003' and wdrw_mmb_reg_id = 'M20221222051947nwvkn' or rcv_mmb_reg_id = 'M20221222051947nwvkn') mwti
-	//ORDER BY trmsdt DESC LIMIT 100
-
 	dbWltTrscInfo := db.Distinct(`
 		DATE_FORMAT(trmsdt, '%Y.%m.%d %T') as trmsdt,
 		trsn_id,
