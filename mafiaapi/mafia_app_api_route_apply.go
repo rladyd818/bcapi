@@ -478,6 +478,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	}
 
+	// 후원
+	rgAppApiSpo := r.Group("/spo").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
+	}
+
 	// 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
