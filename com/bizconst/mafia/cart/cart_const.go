@@ -119,6 +119,12 @@ const (
 	PostApndFileSondsc = "CA01000003" // 사운드
 	PostApndFile       = "CA01000004" // 파일
 
+	// 첨부파일구분코드
+	ApndFileTypesImg    ApndFileTypes = PostApndFileImg    // 사진
+	ApndFileTypesVideo  ApndFileTypes = PostApndFileVideo  // 동영상
+	ApndFileTypesSondsc ApndFileTypes = PostApndFileSondsc // 사운드
+	ApndFileTypesFile   ApndFileTypes = PostApndFile       // 파일
+
 	// 카르텔 채팅방 상태 코드
 	CartChatReg       = "CA02600001" // 등록
 	CartChatUsing     = "CA02600002" // 사용중
@@ -184,6 +190,10 @@ const (
 	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
 	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
 	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
+	PathtailSubscrppostinfoinquiry           PathTail = "subscrppostinfoinquiry"
+	PathtailSubscrppostreg                   PathTail = "subscrppostreg"
+	PathtailSubscrppostcommentlistinquiry    PathTail = "subscrppostcommentlistinquiry"
+	PathtailSubscrppostcommentinfoinquiry    PathTail = "subscrppostcommentinfoinquiry"
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
@@ -191,23 +201,33 @@ const (
 	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize375  // 카르텔홈	상단 배경 이미지 - Mobile
 	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
 	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
-	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - Mobile
-	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize1    // 카르텔홈	게시물 목록 등록 이미지 - PC
+	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize375  // 카르텔홈	게시물 목록 등록 이미지 - Mobile
+	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize600  // 카르텔홈	게시물 목록 등록 이미지 - PC
+	ImgApplyApndAtPostDetailFileForMobile    ImgApply = ImgSize375  // 카르텔홈	게시물 상세 페이지 등록 이미지 - Mobile
+	ImgApplyApndAtPostDetailFileForPc        ImgApply = ImgSize600  // 카르텔홈	게시물 상세 페이지 등록 이미지 - PC
 	ImgApplyCartNtryListForMobile            ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
 	ImgApplyCartNtryListForPc                ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
 	ImgApplyProfileAtPostListForBoth         ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
 	ImgApplyProfileAtPostComentForBoth       ImgApply = ImgSize1    // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostComentForMobile     ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - Mobile
+	ImgApplyProfileAtPostComentForPc         ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - PC
 	ImgApplyProfileAtPostSympatyForBoth      ImgApply = ImgSize1    // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtCartSearchListForBoth   ImgApply = ImgSize100  // 카르텔검색목록	카르텔 대표 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtCartSearchPopupForBoth  ImgApply = ImgSize60   // 카르텔검색팝업	카르텔 대표 이미지 - Mobile, PC 공통 >>>> 현재 UI에서 사용되지 않는 듯함.
 
 	// 이미지 종류
 	ImgTypeProfileAtMember         ImgType = "ProfileAtMember"         // 공통	회원 프로필 이미지
-	ImgTypeProfileAtMmbChk         ImgType = "ImgSize1"                // 공통	사용자 확인 프로필 이미지
+	ImgTypeProfileAtMmbChk         ImgType = "ProfileAtMemberCheck"    // 공통	사용자 확인 프로필 이미지
 	ImgTypeTopBackgroundAtCartHome ImgType = "TopBackgroundAtCartHome" // 카르텔홈	상단 배경 이미지
-	ImgTypeApndAtPostListFile      ImgType = "ApndAtPostListFile"      // 카르텔홈	게시물 목록 등록 이미지 - Mobile
-	ImgTypeCartNtryList            ImgType = "CartNtryList"            // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
-	ImgTypeProfileAtPostList       ImgType = "ProfileAtPostList"       // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
-	ImgTypeProfileAtPostComent     ImgType = "ProfileAtPostComent"     // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
-	ImgTypeProfileAtPostSympaty    ImgType = "ProfileAtPostSympaty "   // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgTypeApndAtPostListFile      ImgType = "ApndAtPostListFile"      // 카르텔홈	게시물 목록 등록 이미지
+	ImgTypeApndAtPostDetailFile    ImgType = "ApndAtPostDetailFile"    // 카르텔	게시물 상세 페이지 등록 이미지
+	ImgTypeCartNtryList            ImgType = "CartNtryList"            // 카르텔	가입 카르텔 목록 카르텔 이미지
+	ImgTypeProfileAtPostList       ImgType = "ProfileAtPostList"       // 카르텔>게시판	게시판 목록 회원 프로필 이미지
+	ImgTypeProfileAtPostComent     ImgType = "ProfileAtPostComent"     // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지
+	ImgTypeProfileAtPostComentImg  ImgType = "ProfileAtPostComentImg"  // 카르텔>게시판>상세정보	댓글 이미지
+	ImgTypeProfileAtPostSympaty    ImgType = "ProfileAtPostSympaty "   // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지
+	ImgTypeCartSearchList          ImgType = "CartSearchList "         // 카르텔개설	카르텔 대표 이미지
+	ImgTypeCartSearchPopup         ImgType = "CartSearchPopup"         // 카르텔검색	카르텔 대표 이미지 >>>> 현재 UI에서 사용되지 않는 듯함.
 
 	// 이미지 해상도
 	ImgSize1    = "CM00300001" // 원본
@@ -228,6 +248,7 @@ const (
 	// 이미지유료구분코드
 	ImgSscrpN ImgDv = "CM01200001" //	일반 - 구독하지 않아 블러처리된 이미지
 	ImgSscrpY ImgDv = "CM01200002" //	구독 - 구독하여 보여지는 원본 이미지
+	ImgCommon ImgDv = ""           //	일반게시물의 이미지
 
 	// 구독 이미지 블러 sigma
 	ImgBlurSigma float64 = 10
@@ -369,10 +390,11 @@ const (
 )
 
 type (
-	PathTail string // request path
-	ImgApply string // 화면별 이미지 적용
-	ImgType  string // 이미지 종류
-	ImgDv    string // 이미지 유료 구분
-	ImgResol string // 이미지 유료 구분
-	BrdTypes string // 게시판 유형
+	PathTail      string // request path
+	ImgApply      string // 화면별 이미지 적용
+	ImgType       string // 이미지 종류
+	ImgDv         string // 이미지 유료 구분
+	ImgResol      string // 이미지 유료 구분
+	BrdTypes      string // 게시판 유형
+	ApndFileTypes string // 첨부파일 유형
 )
