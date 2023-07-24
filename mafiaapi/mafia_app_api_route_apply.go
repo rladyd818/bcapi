@@ -336,7 +336,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
 		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq)          // CART-09-008	카르텔 회원 등급 삭제 요청
 
-		//rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
+		// rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
 
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                     // CART-10-001	게시판  목록  조회
@@ -478,18 +478,24 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	}
 
-	// 테스트용
-	// rgAppApiTest := r.Group("/test")
-	// {
-	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
-	// rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
-	// rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
-	// rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-	// rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-	// rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
-	// rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
-	// rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	// }
+	// 후원
+	rgAppApiSpo := r.Group("/spo").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
+	}
+
+	//// 테스트용
+	//rgAppApiTest := r.Group("/test")
+	//{
+	//	//rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
+	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
+	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
+	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
+	//}
 }
 
 // GetMmbInfo : 회원 정보 조회
