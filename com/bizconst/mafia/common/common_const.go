@@ -17,9 +17,10 @@ const (
 
 	MafiaBucketAbiFile        = 0 // abi 파일
 	MafiaBucketFile           = 1 // 마피아 파일 -> 이미지, 게시물 파일등...
-	MafiaBucketExFile         = 2 // 관리자 엑셀 파일
-	MafiaBucketNftCrdFile     = 3 // 마피아 NFT 카드 이미지, Json 파일
-	MafiaBucketNftUninCrdFile = 4 // 마피아 유니온 카드 이미지, Json  파일
+	MafiaBucketSscrpFile      = 2 // 마피아 구독 파일 -> 이미지, 게시물 파일등...
+	MafiaBucketExFile         = 3 // 관리자 엑셀 파일
+	MafiaBucketNftCrdFile     = 4 // 마피아 NFT 카드 이미지, Json 파일
+	MafiaBucketNftUninCrdFile = 5 // 마피아 유니온 카드 이미지, Json  파일
 )
 
 // 공통코드 기본값구분코드
@@ -1608,6 +1609,12 @@ const (
 	E001701110     = "E001701110"
 	E001701110Caus = "비공개 게시판에 미가입자가 조회요청하여 오류"
 	E001701110Msg  = "비공개 게시판입니다. 카르텔에 가입 후 이용하실 수 있습니다."
+	E001701111     = "E001701111"
+	E001701111Caus = "게시물의 첨부파일 썸네일 정보를 테이블에 저장시 오류"
+	E001701111Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E001701112     = "E001701112"
+	E001701112Caus = "게시물의 첨부파일 썸네일 정보를 테이블에 저장시 실패"
+	E001701112Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
 
 	// E0017012XX 구독 게시물 공통 오류
 	E001701201     = "E001701201"
