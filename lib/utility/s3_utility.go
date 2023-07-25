@@ -313,6 +313,39 @@ func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectO
 	})
 }
 
+// GetBucketNPathForUrl full url 로부터 버킷명과 디렉토리 가져오기
+func GetBucketNPathForUrl(inputUrl string) (bucket, outputPath string) {
+	var (
+		inputSlice, inputDomain []string
+	)
+
+	inputSlice = strings.Split(inputUrl, "/")
+	outputPath = path.Join(inputSlice[3:]...)
+	inputDomain = strings.Split(inputSlice[2], ".")
+	bucket = inputDomain[0]
+
+	return
+}
+
+// CopyObjectToDifferentBucket 원본 url과 다른 버킷의 destPath로 복사
+func (s *S3Info) CopyObjectToDifferentBucket(targetFullUrl string, destPath, destBucketName string) (*s3.CopyObjectOutput, error) {
+	var (
+		targetPath       string
+		targetBucketName string
+	)
+
+	// full url 로부터 버킷명과 디렉토리 가져오기
+	targetBucketName, targetPath = GetBucketNPathForUrl(targetFullUrl)
+
+	// 중요!! CopySource escape 해야 함.
+	targetPath = PathEscape(targetPath)
+	return s.S3Client.CopyObject(context.Background(), &s3.CopyObjectInput{
+		Bucket:     aws.String(destBucketName),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", targetBucketName, targetPath)),
+		Key:        aws.String(destPath),
+	})
+}
+
 // CopyAllFilesDir 디렉토리 내 모든 파일 이동
 func (s *S3Info) CopyAllFilesDir(targetDir string, destDir string) (err error) {
 	var (
@@ -386,6 +419,55 @@ func (s *S3Info) DeleteObjects(objectDirs []string) (*s3.DeleteObjectsOutput, er
 		Bucket: aws.String(s.BucketName),
 		Delete: &types.Delete{Objects: objectIds},
 	})
+}
+
+// DeleteAll
+// TODO 검증필요
+func (s *S3Info) DeleteAll(awsBucketName, awsDirectory string) (err error) {
+	var (
+		objects *s3.ListObjectsV2Output
+		object  types.Object
+	)
+
+	// 삭제할 디렉토리 내의 객체들을 가져옴
+	objects, err = s.S3Client.ListObjectsV2(context.Background(),
+		&s3.ListObjectsV2Input{
+			Bucket: aws.String(awsBucketName),
+			Prefix: aws.String(awsDirectory + "/"),
+		})
+
+	if err != nil {
+		fmt.Println("Failed to list objects in the directory:", err)
+		return
+	}
+
+	// 객체들을 삭제
+	for _, object = range objects.Contents {
+		_, err := s.S3Client.DeleteObject(context.Background(),
+			&s3.DeleteObjectInput{
+				Bucket: aws.String(awsBucketName),
+				Key:    object.Key,
+			})
+
+		if err != nil {
+			fmt.Println("Failed to delete object:", err)
+			return
+		}
+	}
+
+	// 디렉토리 자체를 삭제 (S3에는 디렉토리 자체가 저장되지 않으므로 개별 객체만 삭제합니다)
+	_, err = s.S3Client.DeleteObject(context.Background(),
+		&s3.DeleteObjectInput{
+			Bucket: aws.String(awsBucketName),
+			Key:    aws.String(awsDirectory + "/"),
+		})
+
+	if err != nil {
+		fmt.Println("Failed to delete the directory:", err)
+		return
+	}
+
+	return
 }
 
 // MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestNameWithoutExt로 사용자화할 수 있음.
