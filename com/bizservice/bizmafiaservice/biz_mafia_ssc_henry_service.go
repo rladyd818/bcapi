@@ -141,24 +141,20 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 
 	inputURL := pParam.InputURL
 	var (
-		imgDv bcnmafiacart.ImgDv
+		imgDv                bcnmafiacart.ImgDv
+		filename, ext        string
+		outputPathOfOriginal string
+		isImage              bool
+		size                 int64
+		img                  image.Image
 	)
 
 	// 1. 이미지 파일 검사
-	// URL 파싱
-	u, err := url.Parse(inputURL)
-	if err != nil {
-		return
-	}
-
-	// 파일명 추출
-	filename := filepath.Base(u.Path)
-	ext := filepath.Ext(filename)
-	filename = filename[:strings.LastIndex(filename, ext)]
-	//filename = strings.TrimSuffix(filename, ext)
+	// URL 파싱 파일명 추출
+	filename, ext, err = GetFileNameExt(inputURL)
 
 	// 이미지 파일인지 확인
-	isImage, err := IsImageURL(inputURL)
+	isImage, err = IsImageURL(inputURL)
 	if err != nil {
 		return
 	}
@@ -168,7 +164,7 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 	}
 
 	// 2. 이미지 다운로드 및 이미지 회전 자동 적용
-	img, size, err := utility.S3GetImgFile(inputURL, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	img, size, err = utility.S3GetImgFile(inputURL, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 	if err != nil {
 		fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 		return
@@ -182,7 +178,7 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 	}
 
 	// ------------ 3. 원본 저장
-	outputPathOfOriginal := getImgPath4Post(pParam.OutputDir, bcnmafiacart.ImgResolSize1, imgDv, filename, ext)
+	outputPathOfOriginal = getImgPath4Post(pParam.OutputDir, bcnmafiacart.ImgResolSize1, imgDv, filename, ext)
 	err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], outputPathOfOriginal, img)
 	if err != nil {
 		fmt.Printf("이미지 파일을 저장하는 중 오류가 발생했습니다: %v\n", err)
@@ -376,6 +372,23 @@ func SliceImage(i, baseResolHeight, width, height int, resizedImg *image.NRGBA) 
 
 	// 이미지 잘라내기
 	return imaging.Crop(resizedImg, image.Rect(0, startY, width, endY))
+}
+
+// GetFileNameExt URL 의 파일명 가져오기
+func GetFileNameExt(fullUrl string) (filename, ext string, err error) {
+	var u *url.URL
+	u, err = url.Parse(fullUrl)
+	if err != nil {
+		return
+	}
+
+	// 파일명 추출
+	filename = filepath.Base(u.Path)
+	ext = filepath.Ext(filename)
+	filename = filename[:strings.LastIndex(filename, ext)]
+	//filename = strings.TrimSuffix(filename, ext)
+
+	return
 }
 
 // CalculateImageByteSize 이미지 바이트 크기 계산 함수
@@ -2186,13 +2199,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 
 			// 일반 게시물의 첨부파일 경로
-			defaultFileUrl, err = url.JoinPath(s3.S3Info.GetBucketDomainUri(), bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo, v.PostApndFileDvCd)
-			if err != nil {
-				encNew.SetTag("SscrpPostReg --> JoinPath").
-					SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-					ErrorLog(err)
-				return
-			}
+			defaultFileUrl = path.Join(s3.S3Info.GetBucketDomainUri(), bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo, v.PostApndFileDvCd)
 
 			// 게시물 첨부파일 경로
 			postFile.FileLogicPath = defaultFileUrl
@@ -2271,9 +2278,9 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					for _, thumbnail := range img {
 						for i, devidedFile := range thumbnail.DividedFiles {
 							postFileThumn.CartPostRegId = cartPost.CartPostRegId
-							postFileThumn.RegSeq = thumbnail.FileSeq + 1
+							postFileThumn.RegSeq = thumbnail.FileSeq
 							postFileThumn.ImgResolCd = string(thumbnail.ImgResolCd)
-							postFileThumn.ImgThumnSeq = int64(i + 1)
+							postFileThumn.ImgThumnSeq = int64(i)
 							postFileThumn.FileLogicPath = devidedFile.PieceFilePath
 							postFileThumn.FileNm = devidedFile.FileName
 							postFileThumn.FileSz = devidedFile.FileSize
