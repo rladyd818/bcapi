@@ -506,8 +506,8 @@ func MmbMgntCartSscrpPlanListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS004' AND use_yn = 'Y') cc1 ON cc1.com_cd = msp.mmb_sscrp_st_cd").
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS003' AND use_yn = 'Y') cc1 ON cc2.com_cd = msp.sscrp_plan_chg_cd")
 
-	if err := d1.Scan(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+	if err := d1.Scan(&resp.MmbMgntCartSscrpPlanList).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanListInq-->MmbMgntCartSscrpPlanList-->Scan")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -544,7 +544,7 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		Order("spi.pmtdt DESC").Limit(1)
 
 	if err := d1.Find(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanDtlsInq-->MmbMgntCartSscrpPlanDtls-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -571,7 +571,7 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 		"modifr":          pAdminInfo.ReqId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "ProfInfoSave-->profCrdSave", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
 		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
 	}
@@ -595,7 +595,7 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		spi.sscrp_amt AS sscrp_amt,
 		spi.tot_dc_amt AS dc_amt,
 		spi.lst_pmt_amt AS pmt_amt,
-		spi.pmt_typ_cd AS pmt_typ
+		spi.pmt_typ_cd AS pmt_typ_cd,
 		cc2.com_cd_nm AS pmt_st_nm
 				`).
 		Table("(SELECT * FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
@@ -604,7 +604,7 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.pmt_st_cd")
 
 	if err := d1.Scan(&resp.CartSscrpPlanPmtPtclList).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtPtcl-->CartSscrpPlanPmtPtclList-->Scan")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -648,7 +648,7 @@ func MmbMgntCartSscrpPlanPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM004' AND use_yn = 'Y') cc3 ON cc3.com_cd = spi.pmt_st_cd")
 
 	if err := d1.Find(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -680,7 +680,7 @@ func MmbMgntCartSscrpPlanPmtDc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, 
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM007' AND use_yn = 'Y') cc2 ON cc2.com_cd = spd.dv_mthd_cd")
 
 	if err := d1.Find(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtDc-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -710,7 +710,7 @@ func MmbMgntCartSscrpPlanPmtCalc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		Joins("INNER JOIN sscrp_plan_pmt_calc sppc spd ON sppc.sscrp_pmt_reg_id = spi.sscrp_pmt_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo)
 
 	if err := d1.Scan(&resp.CartSscrpPlanPmtCalcList).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtCalc-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
 		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
 	}
@@ -718,32 +718,90 @@ func MmbMgntCartSscrpPlanPmtCalc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 	return true, "", "", resp
 }
 
-//// SscrpPlanPmtTypPmtInfo : 구독 플랜 결제 유형 결제 정보
-//// @Summary :
-//// @Description :
-//// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReq
-//// @Return bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReply
-//func SscrpPlanPmtTypPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReply) {
-//	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReply
-//
-//	d1 := db.Select(`
-//		sp.sscrp_plan_nm AS sscrp_plan_nm,
-//		sppc.sscrp_amt AS sscrp_amt,
-//		sppc.sscrpdt_cnt AS sscrpdt_cnt,
-//		sppc_opdyc_amt AS opdyc_amt,
-//		sppc.remat_sscrpdt_cnt AS remat_sscrpdt_cnt,
-//		sppc.remat_sscrp_amt ASremat_sscrp_amt,
-//		sppc.sscrp_pmt_amt AS sscrp_pmt_amt,
-//		sppc.regdt AS regdt
-//				`).
-//		Table("(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
-//		Joins("INNER JOIN sscrp_plan_pmt_calc sppc spd ON sppc.sscrp_pmt_reg_id = spi.sscrp_pmt_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo)
-//
-//	if err := d1.Scan(&resp.CartSscrpPlanPmtCalcList).Error; err != nil {
-//		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "LegtPmtMetdDtlsInfoInqReqInfo-->dbLegtPmtInfo.Take")
-//		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-//		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
-//	}
-//
-//	return true, "", "", resp
-//}
+// SscrpPlanCoinPmtInfo : 구독 플랜 코인 결제 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanCoinPmtReq
+// @Return bool, string, string, bmlmafiamngmem.SscrpPlanCoinPmtReply
+func SscrpPlanCoinPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanCoinPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanCoinPmtReply) {
+	var resp bmlmafiamngmem.SscrpPlanCoinPmtReply
+
+	d2 := db.Select(`
+			spi.blkchn_dv_cd ,
+			spi.coin_tkn_ck,
+			spi.coin_qnt,
+			spi.sll_coin_mrkp_amt,
+			spi.sll_pmt_amt,
+			spi.sll_key,
+			spi.sll_st_cd
+			`).
+		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Where(`spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo)
+
+	if err := d2.Find(&resp).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanCoinPmtInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// SscrpPlanLegtPmtInfo : 구독 플랜 법정화폐 결제 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanLegtPmtReq
+// @Return bool, string, string, bmlmafiamngmem.SscrpPlanLegtPmtReply
+func SscrpPlanLegtPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanLegtPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanLegtPmtReply) {
+	var resp bmlmafiamngmem.SscrpPlanLegtPmtReply
+
+	d1 := db.Select(`
+			mlpmi.pmt_metd_no,
+			mlpmi.pmt_metd_dv_cd,
+			mlpmi.pmt_metd_nm,
+			mlpmi.pmt_metd_reg_no,
+			spi.legt_pmt_apv_no,
+			spi.itlm_mms_cnt,
+			spi.legt_trsn_no,
+			spi.pg_trsn_no,
+			spi.pg_ordr_no,
+			spi.pmt_cancldt,
+			spi.legt_can_trsn_no,
+			`).
+		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ? AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS spi`, pRequest.PmtNo, pRequest.MmbNo).
+		Joins(`INNER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = spi.pmt_metd_reg_id`, pRequest.MmbNo)
+
+	if err := d1.Find(&resp).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanLegtPmtInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// SscrpPlanPintPmtInfo : 구독 플랜 포인트 결제 정보
+// @Summary :
+// @Description :
+// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanPintPmtReq
+// @Return bool, string, string, bmlmafiamngmem.SscrpPlanPintPmtReply
+func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanPintPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanPintPmtReply) {
+	var resp bmlmafiamngmem.SscrpPlanPintPmtReply
+
+	d3 := db.Select(`
+			p.pint_nm,
+			spi.pmt_pint
+			spi.pmt_pint * p.pint_cvs_amt
+			`).
+		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Joins(`INNER JOIN pint_use pu ON pu.pint_use_reg_id = spi.pint_user_reg_id AND pu.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
+		Joins(`INNER JOIN pint p ON p.pint_reg_id = pu.pint_user_reg_id`)
+
+	if err := d3.Find(&resp).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanPintPmtInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
+		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+	}
+
+	return true, "", "", resp
+}
