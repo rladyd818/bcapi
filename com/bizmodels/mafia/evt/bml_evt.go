@@ -67,13 +67,13 @@ type EvntProcReqInfo struct {
 	EvntCd   string `json:"event_code"`    //이벤트코드
 }
 
-// 외부 이벤트조회요청정보
+// 외부 이벤트조회요청정보 onus용
 type ExtnEvntInqReqInfo struct {
 	MmbRegId string `json:"member_reg_id"`                   //회원등록ID
 	EvntNo   string `json:"event_number" binding:"required"` //이벤트번호
 }
 
-// 외부 이벤트조회회신정보
+// 외부 이벤트조회회신정보 onus용
 type ExtnEvntInqReplyInfo struct {
 	EvntInfo ExtnEvntInfo `json:"event_info"` //이벤트정보
 }
@@ -133,7 +133,7 @@ type votPtcnInfo struct {
 	VotChoValue string `json:"vote_choice_value" binding:"required"`  //투표선택값
 }
 
-// 외부투표이벤트처리요청정보
+// 외부투표이벤트처리요청정보 onus용
 type ExtnVotEvntProcReqInfo struct {
 	MmbNo       string        `json:"member_number" binding:"required"` //회원번호
 	EvntNo      string        `json:"event_number" binding:"required"`  //이벤트번호
