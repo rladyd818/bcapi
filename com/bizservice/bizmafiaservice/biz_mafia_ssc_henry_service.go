@@ -21,6 +21,7 @@ import (
 	"image"
 	"net/http"
 	"net/url"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -86,6 +87,20 @@ type PostImageSetParams struct {
 	ResolCds  map[bcnmafiacart.ImgResol]string
 }
 
+type DividedFile struct {
+	PieceFilePath string
+	Seq           int64
+	FileName      string
+	FileSize      int64
+}
+
+func (d *DividedFile) InitDividedFile() {
+	d.PieceFilePath = ""
+	d.Seq = int64(0)
+	d.FileName = ""
+	d.FileSize = int64(0)
+}
+
 // ImageURLInfo 입력 이미지 파일의 URL과 분할된 이미지 파일들의 URL을 저장하는 구조체입니다.
 type ImageURLInfo struct {
 	InputURL     string // 입력 이미지 파일의 URL
@@ -94,7 +109,7 @@ type ImageURLInfo struct {
 	FileSize     int64
 	ImgResolCd   bcnmafiacart.ImgResol // 이미지해상도코드
 	ImgSscrpYNCd bcnmafiacart.ImgDv    // 이미지유료구분코드
-	DividedURLs  []string              // 분할된 이미지 파일들의 URL 목록. 분할되지 않은 경우 슬라이스의 길이는 1
+	DividedFiles []DividedFile         // 분할된 이미지 파일들의 URL 목록. 분할되지 않은 경우 슬라이스의 길이는 1
 }
 
 // makePostImageSet 이미지를 지정된 너비와 높이에 맞게 조정하고 세로로 분할하여 저장합니다.
@@ -122,22 +137,12 @@ type ImageURLInfo struct {
 //   - map[string]ImageURLInfo: 입력 이미지 URL을 키로 하고, 해당 이미지에 대한 정보인 ImageURLInfo를 값으로 하는 맵
 //   - error: 에러 발생 시에는 해당 에러를 반환
 func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLInfo, err error) {
-	//var (
-	//	wg sync.WaitGroup
-	//)
-	//
-	//mutex := sync.Mutex{}
 	imgUrls = make(map[string][]ImageURLInfo)
 
-	//wg.Add(1)
-	//
-	//go func(inputURL string) {
 	inputURL := pParam.InputURL
 	var (
-		//err   error
 		imgDv bcnmafiacart.ImgDv
 	)
-	//defer wg.Done()
 
 	// 1. 이미지 파일 검사
 	// URL 파싱
@@ -240,7 +245,6 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 			}
 
 			// 저장된 파일의 Full URL 생성
-			//mutex.Lock()
 			imgUrls[inputURL] = append(imgUrls[inputURL], ImageURLInfo{
 				InputURL:     inputURL,
 				FileSeq:      pParam.FileSeq,
@@ -248,7 +252,14 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				FileSize:     size,
 				ImgResolCd:   imgResolCd,
 				ImgSscrpYNCd: bcnmafiacart.ImgSscrpY,
-				DividedURLs:  []string{outputPathOfResized},
+				DividedFiles: []DividedFile{
+					{
+						PieceFilePath: outputPathOfResized,
+						FileSize:      CalculateImageByteSize(resizedImg),
+						FileName:      filepath.Join(filename + ext),
+						Seq:           1,
+					},
+				},
 			}, ImageURLInfo{
 				InputURL:     inputURL,
 				FileSeq:      pParam.FileSeq,
@@ -256,16 +267,30 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				FileSize:     size,
 				ImgResolCd:   imgResolCd,
 				ImgSscrpYNCd: bcnmafiacart.ImgSscrpN,
-				DividedURLs:  []string{outputPathOfBluredNResized},
+				DividedFiles: []DividedFile{
+					{
+						PieceFilePath: outputPathOfBluredNResized,
+						FileSize:      CalculateImageByteSize(blurredResizedImage),
+						FileName:      filepath.Join(filename + ext),
+						Seq:           1,
+					},
+				},
 			})
-			//mutex.Unlock()
 		} else {
 			// 이미지 세로 사이즈가 height보다 클 경우 height로 이미지를 나누어 저장
-			var dividedResizedURLs, dividedBluredNResizedURLs []string
 			numCrops := (img.Bounds().Dy() + baseResolHeight - 1) / baseResolHeight
 
 			// 리사이즈 이미지의 슬라이스
+			var (
+				dividedResizedFiles, dividedBluredNResizedFiles []DividedFile
+				dividedResizedFile, dividedBluredNResizedFile   DividedFile
+				pieceFilename                                   string
+			)
 			for i := 0; i < numCrops; i++ {
+				// 초기화
+				dividedResizedFile.InitDividedFile()
+				dividedBluredNResizedFile.InitDividedFile()
+
 				croppedImg = SliceImage(i, baseResolHeight, width, img.Bounds().Dy(), resizedImg)
 
 				// 저장할 파일 경로
@@ -273,7 +298,8 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 					// 구독 게시물인 경우
 					imgDv = bcnmafiacart.ImgSscrpY
 				}
-				outputPathOfResized = getImgPath4Post(pParam.OutputDir, imgResolCd, imgDv, fmt.Sprintf("%s_%d", filename, i+1), ext)
+				pieceFilename = fmt.Sprintf("%s_%d", filename, i+1)
+				outputPathOfResized = getImgPath4Post(pParam.OutputDir, imgResolCd, imgDv, pieceFilename, ext)
 
 				// 이미지 저장
 				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], outputPathOfResized, croppedImg)
@@ -283,9 +309,11 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				}
 
 				//저장된 파일의 Full URL 생성
-				//mutex.Lock()
-				dividedResizedURLs = append(dividedResizedURLs, outputPathOfResized)
-				//mutex.Unlock()
+				dividedResizedFile.PieceFilePath = outputPathOfResized
+				dividedResizedFile.FileName = filepath.Join(pieceFilename + ext)
+				dividedResizedFile.FileSize = CalculateImageByteSize(croppedImg)
+				dividedResizedFile.Seq = int64(i + 1)
+				dividedResizedFiles = append(dividedResizedFiles, dividedResizedFile)
 			}
 
 			// 리사이즈+블러 이미지의 슬라이스
@@ -297,7 +325,8 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 					// 구독 게시물인 경우
 					imgDv = bcnmafiacart.ImgSscrpN
 				}
-				outputPathOfBluredNResized = getImgPath4Post(pParam.OutputDir, imgResolCd, imgDv, fmt.Sprintf("%s_%d", filename, i+1), ext)
+				pieceFilename = fmt.Sprintf("%s_%d", filename, i+1)
+				outputPathOfBluredNResized = getImgPath4Post(pParam.OutputDir, imgResolCd, imgDv, pieceFilename, ext)
 
 				// 이미지 저장
 				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], outputPathOfBluredNResized, croppedImg)
@@ -307,12 +336,13 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				}
 
 				//저장된 파일의 Full URL 생성
-				//mutex.Lock()
-				dividedBluredNResizedURLs = append(dividedBluredNResizedURLs, outputPathOfBluredNResized)
-				//mutex.Unlock()
+				dividedBluredNResizedFile.PieceFilePath = outputPathOfBluredNResized
+				dividedBluredNResizedFile.FileName = filepath.Join(pieceFilename + ext)
+				dividedBluredNResizedFile.FileSize = CalculateImageByteSize(croppedImg)
+				dividedBluredNResizedFile.Seq = int64(i + 1)
+				dividedBluredNResizedFiles = append(dividedBluredNResizedFiles, dividedBluredNResizedFile)
 			}
 
-			//mutex.Lock()
 			imgUrls[inputURL] = append(imgUrls[inputURL], ImageURLInfo{
 				InputURL:     inputURL,
 				FileSeq:      pParam.FileSeq,
@@ -320,7 +350,7 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				FileSize:     size,
 				ImgResolCd:   imgResolCd,
 				ImgSscrpYNCd: bcnmafiacart.ImgSscrpY,
-				DividedURLs:  dividedResizedURLs,
+				DividedFiles: dividedResizedFiles,
 			}, ImageURLInfo{
 				InputURL:     inputURL,
 				FileSeq:      pParam.FileSeq,
@@ -328,14 +358,10 @@ func makePostImageSet(pParam PostImageSetParams) (imgUrls map[string][]ImageURLI
 				FileSize:     size,
 				ImgResolCd:   imgResolCd,
 				ImgSscrpYNCd: bcnmafiacart.ImgSscrpN,
-				DividedURLs:  dividedBluredNResizedURLs,
+				DividedFiles: dividedBluredNResizedFiles,
 			})
-			//mutex.Unlock()
 		}
 	}
-	//}(pParam.InputURL)
-	//
-	//wg.Wait()
 
 	return imgUrls, nil
 }
@@ -350,6 +376,16 @@ func SliceImage(i, baseResolHeight, width, height int, resizedImg *image.NRGBA) 
 
 	// 이미지 잘라내기
 	return imaging.Crop(resizedImg, image.Rect(0, startY, width, endY))
+}
+
+// CalculateImageByteSize 이미지 바이트 크기 계산 함수
+func CalculateImageByteSize(img image.Image) int64 {
+	bounds := img.Bounds()
+	width := bounds.Max.X
+	height := bounds.Max.Y
+	bpp := 4 // RGBA 이미지의 경우 바이트 당 4바이트 사용
+
+	return int64(width * height * bpp)
 }
 
 // IsImageURL 주어진 URL이 이미지 파일인지 확인합니다.
@@ -2009,8 +2045,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		return
 	}
 
+	// 첨부파일 유무
 	existsFile = IsTrue(pRequest.FileApndYn)
+	// 플랜 유무
 	existsPlan = strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) == 0
+	// 투표 유무
 	existsVot = IsTrue(pRequest.VotYn) && strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0
 
 	// 첨부파일 누락
@@ -2037,6 +2076,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 	// 플랜 누락
 	if existsPlan {
+
+		// 플랜이 있는 경우 게시물의 플랜목록이 없다면 오류
 		if len(pRequest.PostSscrpPlanList) < 1 {
 			encNew.SetTag("SscrpPostReg --> len(pRequest.PostSscrpPlanList)").
 				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
@@ -2121,11 +2162,14 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	//-- 첨부파일 여부에 따른 첨부파일 등록
 	if existsFile {
 		var (
-			postFile  dbmlmafiacart.PostFile
-			postFiles []dbmlmafiacart.PostFile
+			postFile       dbmlmafiacart.PostFile
+			postFiles      []dbmlmafiacart.PostFile
+			postFileThumns []dbmlmafiacart.PostFileThumn
+			postFileThumn  dbmlmafiacart.PostFileThumn
+			defaultFileUrl string
 		)
 
-		// 구독게시물일 때의 첨부파일 처리
+		// 첨부파일 처리
 		for i, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
@@ -2141,72 +2185,24 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			}
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
 
-			// 구독 게시물은 일반 게시물과 경로가 다르므로 분기 처리
-			// upload file
-			if IsSame(myDbmlCartBrd.BrdTypCd, string(bcnmafiacart.CartBrdTypesSscrp)) {
-				// 이미지 파일은 가공이 필요하여 분기 처리
-				// 구독 게시물의 첨부파일 경로
-				destPath, err := url.JoinPath(s3.S3Info.GetBucketDomainUri(), bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo, v.PostApndFileDvCd)
-				if err != nil {
-					encNew.SetTag("SscrpPostReg --> JoinPath").
-						SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-						ErrorLog(err)
-					return
-				}
-				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-					// 첨부파일이 이미지라면
-					imgSet, err := makePostImageSet(PostImageSetParams{
-						BrdTypes:  bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd),
-						FileSeq:   int64(i),
-						InputURL:  v.PostFileUrl,
-						OutputDir: destPath,
-						// 생성할 이미지의 해상도
-						ResolCds: map[bcnmafiacart.ImgResol]string{
-							// 모바일 웹, 앱 (함께 사용됨)
-							bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
-							bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
-							// 웹
-							bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
-							bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
-						},
-					})
-					if err != nil {
-						encNew.SetTag("SscrpPostReg --> JoinPath").
-							SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-							ErrorLog(err)
-						return
-					}
-					// TODO imgSet 으로 풀어서 데이터베이스에 저장할 수 있게 가공!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-					encNew.Logging("makePostImageSet()", imgSet)
-					// TODO 파일 하나씩 처리하다가 오류 발생하면 원복해야하는데, 롤백처리가 없음
-				} else {
-					// 첨부파일이 이미지가 아니면 그냥 저장
-					_, err = s3.S3Info.CopyObject(v.PostFileUrl, destPath)
-					if err != nil {
-						encNew.SetTag("SscrpPostReg --> CopyObject()").
-							SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-							ErrorLog(err)
-						return
-					}
-				}
-			} else {
-				// 비구독 게시물의 파일은 기존 로직으로 처리
-				postFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.PostFileUrl, "", bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo)
-				if err != nil {
-					encNew.SetTag("SscrpPostReg --> os.Open").
-						SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-						ErrorLog(err)
-					return
-				}
-				// 롤백 데이터 생성
-				SetPostRollbackData(s3, encNew, postRegistRollbackData, v.PostFileUrl, postFile.FileLogicPath)
-				if encNew.ErrCode() != nil {
-					encNew.SetTag("SetPostRollbackData(postRegistRollbackData, v.PostFileUrl, postFile.FileLogicPath)").
-						SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-						ErrorLog(err)
-					// 롤백 데이터 생성 실패에 대한 오류는 하지 않음
-				}
+			// 일반 게시물의 첨부파일 경로
+			defaultFileUrl, err = url.JoinPath(s3.S3Info.GetBucketDomainUri(), bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo, v.PostApndFileDvCd)
+			if err != nil {
+				encNew.SetTag("SscrpPostReg --> JoinPath").
+					SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
+					ErrorLog(err)
+				return
 			}
+
+			// 게시물 첨부파일 경로
+			postFile.FileLogicPath = defaultFileUrl
+
+			// 구독게시물 첨부파일 경로
+			if IsSame(myDbmlCartBrd.BrdTypCd, string(bcnmafiacart.CartBrdTypesSscrp)) {
+				postFile.FileLogicPath = path.Join(defaultFileUrl, string(bcnmafiacart.ImgSscrpY))
+			}
+
+			// 실질적인 파일 처리는 마지막에 수행함
 
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -2231,6 +2227,98 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			return
 		}
 		crdValid = nil
+
+		// upload file
+		// 썸네일 처리
+		for j, w := range pRequest.PostFileList {
+
+			// 구독 게시물 처리를 위한 '마피아 구독 파일' 버킷 설정
+			if IsSame(myDbmlCartBrd.BrdTypCd, string(bcnmafiacart.CartBrdTypesSscrp)) {
+				s3.S3Info.SetBucketName(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile])
+			}
+
+			// 이미지 파일은 가공이 필요하여 분기 처리
+			// 구독 게시물은 일반 게시물과 경로가 다르므로 분기 처리
+			// 이미지 첨부파일의 경우 리사이즈, 슬라이스 처리 - 원본은 하단에 이미지가 아닌 첨부파일과 함께 이미지도 처리함
+			// 첨부파일이 이미지인 경우 썸네일 처리
+			if IsSame(w.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				// 첨부파일이 이미지라면
+				imgSet, err := makePostImageSet(PostImageSetParams{
+					BrdTypes:  bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd),
+					FileSeq:   int64(j),
+					InputURL:  w.PostFileUrl,
+					OutputDir: defaultFileUrl,
+					// 생성할 이미지의 해상도
+					ResolCds: map[bcnmafiacart.ImgResol]string{
+						// 모바일 웹, 앱 (함께 사용됨)
+						bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
+						bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
+						// 웹
+						bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
+						bcnmafiacart.ImgResol(ImgSizeMap[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
+					},
+				})
+				if err != nil {
+					encNew.SetTag("SscrpPostReg --> JoinPath").
+						SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
+						ErrorLog(err)
+					return
+				}
+				encNew.Logging("makePostImageSet()", imgSet)
+
+				// 이미지 파일 처리
+				for _, img := range imgSet {
+					for _, thumbnail := range img {
+						for i, devidedFile := range thumbnail.DividedFiles {
+							postFileThumn.CartPostRegId = cartPost.CartPostRegId
+							postFileThumn.RegSeq = thumbnail.FileSeq + 1
+							postFileThumn.ImgResolCd = string(thumbnail.ImgResolCd)
+							postFileThumn.ImgThumnSeq = int64(i + 1)
+							postFileThumn.FileLogicPath = devidedFile.PieceFilePath
+							postFileThumn.FileNm = devidedFile.FileName
+							postFileThumn.FileSz = devidedFile.FileSize
+							postFileThumn.CartPostRegId = cartPost.CartPostRegId
+							postFileThumn.Regdt = srvrTime
+							postFileThumn.Regr = pMmbInfo.MmbRegId
+							postFileThumns = append(postFileThumns, postFileThumn)
+						}
+					}
+				}
+			}
+
+			// 첨부파일 저장 - 이미지도 원본은 저장
+			_, err = s3.S3Info.CopyObject(w.PostFileUrl, defaultFileUrl)
+			if err != nil {
+				encNew.SetTag("SscrpPostReg --> CopyObject()").
+					SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
+					ErrorLog(err)
+				return
+			}
+
+			// TODO 파일 하나씩 처리하다가 오류 발생하면 원복해야하는데, 롤백처리가 없음
+		}
+
+		// 썸네일 테이블에 저장
+		crdValid = tx.Create(&postFileThumns)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("SscrpPostReg --> Create(&postFileThumns)").
+				SetErrCode(bcnmafiacommon.E001701111, bcnmafiacommon.E001701111Caus, bcnmafiacommon.E001701111Msg).
+				Logs(postFile).
+				ErrorLog(err)
+			return
+		}
+		if crdValid.RowsAffected < int64(len(postFiles)) {
+			encNew.SetTag("SscrpPostReg --> Create(&postFileThumns)").
+				SetErrCode(bcnmafiacommon.E001701112, bcnmafiacommon.E001701112Caus, bcnmafiacommon.E001701112Msg).
+				Logs(postFile).
+				Logs("게시물 등록시 첨부파일 등록 실패")
+			return
+		}
+		crdValid = nil
+
+		// 상단에서 구독 게시물 처리시의 설정값이 남아 있을 수 있어 다시 '마피아 파일' 버킷으로 설정
+		s3.S3Info.SetBucketName(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 	}
 
 	//-- 투표여부에 따른 투표정보 등록
