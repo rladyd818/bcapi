@@ -109,7 +109,7 @@ type VotEvntOpto struct {
 	ItemNm    string         `json:"item_name" gorm:"column:item_nm"`                     //항목명
 	RcgnValue string         `json:"recognition_value" gorm:"column:rcgn_value"`          //식별값
 	SrtSeq    int64          `json:"sort_seqen" gorm:"column:srt_seq"`                    //정렬순서
-	VotCnt    int64          `json:"vote_count" gorm:"column:vot_cnt"`                    //투표수
+	VotCnt    int64          `json:"vote_count" gorm:"column:vot_cnt"`                    //투표수 추가
 	Regdt     time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Regr      string         `json:"regusr" gorm:"column:regr"`                           //등록자
 	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
