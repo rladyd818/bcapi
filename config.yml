@@ -52,6 +52,7 @@ real_service:
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
+      - "mafia-r-sc-file"
       - "mafia-r-ex-down"
       - "mafiarmaf"
       - "mafiarunc"
@@ -210,6 +211,7 @@ dev_service:
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
+      - "mafia-d-sc-file"
       - "mafia-d-ex-down"
       - "mafiadmaf-d"
       - "mafiadunc-d"
@@ -370,6 +372,7 @@ local_service:
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
+      - "mafia-d-sc-file"
       - "mafia-d-ex-down"
       - "mafiadmaf-d"
       - "mafiadunc-d"

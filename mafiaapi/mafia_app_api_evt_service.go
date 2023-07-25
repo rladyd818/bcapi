@@ -110,7 +110,7 @@ func EvntVotProcReq(c *gin.Context) {
 	}
 }
 
-// ExtnEvntInfoInqReq : 외부 이벤트 정보 조회 요청
+// ExtnEvntInfoInqReq : 외부 이벤트 정보 조회 요청 onus용
 // @Summary
 // @Description
 // @Accept  json
@@ -158,7 +158,7 @@ func ExtnEvntInfoInqReq(c *gin.Context) {
 	}
 }
 
-// ExtnEvntVotProcReq : 외부 이벤트 투표 처리 요청
+// ExtnEvntVotProcReq : 외부 이벤트 투표 처리 요청 onus용
 // @Summary
 // @Description
 // @Accept  json
