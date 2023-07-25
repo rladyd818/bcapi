@@ -101,7 +101,7 @@ func (VotEvnt) TableName() string {
 	return "vot_evnt"
 }
 
-// VotEvntOpto : 투표이벤트선택지 onus용 추가
+// VotEvntOpto : 투표이벤트선택지 onus용 추가 다시
 type VotEvntOpto struct {
 	EvntRegId string         `json:"event_reg_id" gorm:"primary_key; column:evnt_reg_id"` //이벤트등록ID
 	RegSeq    int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`          //등록SEQ
