@@ -443,7 +443,7 @@ func (s *S3Info) DeleteAll(awsBucketName, awsDirectory string) (err error) {
 
 	// 객체들을 삭제
 	for _, object = range objects.Contents {
-		_, err := s.S3Client.DeleteObject(context.Background(),
+		_, err = s.S3Client.DeleteObject(context.Background(),
 			&s3.DeleteObjectInput{
 				Bucket: aws.String(awsBucketName),
 				Key:    object.Key,
