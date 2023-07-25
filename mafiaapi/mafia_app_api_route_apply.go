@@ -99,15 +99,15 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                           // COM-05-007 이벤트 정보 조회
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
 		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
-		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회
-		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청
+		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
+		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiComFile.POST("/appendixfileregurl", ApndFileRegUrlReq) // COM-05-003 첨부 파일 등록 URL 요청
-		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-003 첨부 파일 등록
+		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-004	첨부 파일 등록 (multipart/form-data)
 	}
 
 	// 회원
@@ -422,7 +422,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
 	}
 
-	// 카르텔
+	// 카르텔 구독
 	rgAppApiSsc := r.Group("/ssc").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiSsc.POST("/subscrpboardreg", sscrpBrdReg)    // SSC-01-001 구독 게시판 등록 요청

@@ -4,7 +4,9 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
+	"bytes"
 	"encoding/base64"
+	"io"
 	"net/http"
 	"path"
 	"path/filepath"
@@ -607,31 +609,14 @@ func ApndFileReg(c *gin.Context) {
 			fileExtension := filepath.Ext(upldFileHeadr.Filename)
 			upldFileHeadr.Filename = phyFileName + fileExtension
 
-			// // 이미지 리사이징, 블러 처리 코드 (임시 주석 처리)
-			// imageData, err := ioutil.ReadAll(upldFile)
-			// if err != nil {
-			//	return
-			// }
-			//
-			// var img image.Image
-			//
-			// switch fileExtension {
-			// case "jpg", "jpeg":
-			//	img, err = jpeg.Decode(bytes.NewReader(imageData))
-			//
-			// case "png":
-			//	img, err = png.Decode(bytes.NewReader(imageData))
-			// default:
-			//	return
-			// }
-			//
-			// blurredImage := imaging.Blur(img, 10.0)
-			//
-			// buf := new(bytes.Buffer)
-			// err = imaging.Encode(buf, blurredImage, imaging.JPEG)
-			// if err != nil {
-			//
-			// }
+			// 파일을 []byte 버퍼로 읽어 들임
+			buffer, err := io.ReadAll(upldFile)
+			if err != nil {
+				return
+			}
+			defer upldFile.Close()
+			// 컨텐츠 타입 확인
+			fileType := http.DetectContentType(buffer)
 
 			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
@@ -647,9 +632,11 @@ func ApndFileReg(c *gin.Context) {
 			s3Client := utility.AwsS3Client()
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl),
-				Body:   upldFile,
+				Bucket:        aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:           aws.String(bucketUrl),
+				Body:          bytes.NewReader(buffer),
+				ContentLength: upldFileHeadr.Size,   // 파일 헤더에서의 사이즈
+				ContentType:   aws.String(fileType), // 파일버퍼에서 읽어온 컨텐츠 타입
 			})
 			if err != nil {
 				// 오류 회신

@@ -150,7 +150,7 @@ type ImgConvertReply struct {
 //	resizeImgs := make([]image.Image, 0)
 //	resizeImgs = append(resizeImgs, resizeImg)
 //
-//	S3UploadImgFile(pRequest.BckNm, resizeImgs)
+//	S3SaveImg(pRequest.BckNm, resizeImgs)
 //	return
 //}
 //
@@ -166,7 +166,7 @@ type ImgConvertReply struct {
 //	blurImgs := make([]image.Image, 0)
 //	blurImgs = append(blurImgs, blurImg)
 //
-//	S3UploadImgFile(pRequest.BckNm, blurImgs)
+//	S3SaveImg(pRequest.BckNm, blurImgs)
 //	return
 //}
 //
@@ -179,7 +179,7 @@ type ImgConvertReply struct {
 //	}
 //	sliceImg := SliceImg(getImgFile, pRequest.SliceHeight)
 //	// 오리지널URL에서 슬라이스 하였으니 슬라이스별로 번호 붙여서 저장해야함
-//	S3UploadImgFile(pRequest.BckNm, sliceImg)
+//	S3SaveImg(pRequest.BckNm, sliceImg)
 //	return
 //}
 //
@@ -195,7 +195,7 @@ type ImgConvertReply struct {
 //
 //	resizeSliceImg := SliceImg(resizeImg, pRequest.SliceHeight)
 //	// 리사이즈 슬라이스 /해상도코드/슬라이스번호
-//	S3UploadImgFile(pRequest.BckNm, resizeSliceImg)
+//	S3SaveImg(pRequest.BckNm, resizeSliceImg)
 //	return
 //}
 //
@@ -225,7 +225,7 @@ type ImgConvertReply struct {
 //	blurImg := BlurImage(getImgFile, pRequest.BlurGrade)
 //	// 슬라이스 처리
 //	blurSliceImg := SliceImg(blurImg, pRequest.SliceHeight)
-//    S3UploadImgFile(pRequest.BckNm, blurSliceImg)
+//    S3SaveImg(pRequest.BckNm, blurSliceImg)
 //	return
 //}
 //
@@ -624,10 +624,11 @@ func imageOrientation(w io.Reader) (bool, float64) {
 }
 
 // AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
-func S3GetImgFile(pOrgUrl, pBckNm string) (image.Image, error) {
+func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err error) {
 	var (
-		bckDmn string
-		res    image.Image
+		bckDmn          string
+		getObjectOutput *s3.GetObjectOutput
+		byteBody        []byte
 	)
 
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
@@ -640,45 +641,28 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (image.Image, error) {
 		Key:    aws.String(pOrgUrl),
 	}
 
-	resp, err := S3Client.GetObject(context.TODO(), input)
+	getObjectOutput, err = S3Client.GetObject(context.TODO(), input)
 	if err != nil {
-		return res, err
+		return
 	}
 
-	// 이미지 재사용시 필요함
-	ByteBody, _ := io.ReadAll(resp.Body)
-	resp.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+	// 파일 크기
+	size = getObjectOutput.ContentLength
 
-	//// 원본 이미지의 회전도 확인
-	//_, orientaion := imageOrientation(bytes.NewReader(ByteBody))
-
-	//// 이미지 데이터 변환
-	//imageData, err := io.ReadAll(resp.Body)
-	//if err != nil {
-	//	return res, err
-	//}
-
-	//readImage := bytes.NewReader(imageData)
+	byteBody, err = io.ReadAll(getObjectOutput.Body)
+	if err != nil {
+		return
+	}
 
 	// 이미지 디코딩
-	res, err = imaging.Decode(resp.Body, imaging.AutoOrientation(true))
+	imgimg, err = imaging.Decode(io.NopCloser(bytes.NewBuffer(byteBody)), imaging.AutoOrientation(true))
 	if err != nil {
-		return res, err
+		return
 	}
 
-	err = imaging.Save(res, "output123.jpg")
-	////img = imaging.AutoOrientation(true)
-	//// 원본이미지의 회전비에 따라 정상회전
-	//switch orientaion {
-	//case 180:
-	//	img = imaging.Rotate180(img)
-	//case 270:
-	//	img = imaging.Rotate90(img)
-	//case 90:
-	//	img = imaging.Rotate270(img)
-	//}
+	err = imaging.Save(imgimg, "output123.jpg")
 
-	return res, err
+	return
 }
 
 // 이미지 리사이즈 처리
@@ -752,13 +736,13 @@ func SliceImg(pImage image.Image, pSliceHeight int) []image.Image {
 	return res
 }
 
-// 이미지 업로드 함수
-func S3UploadImgFile(pBckNm, pTgtUrl string, pImage image.Image) (resp ImgConvertReply) {
+// S3SaveImg 이미지 바이너리를 S3 저장소에 저장
+func S3SaveImg(pBckNm, pTgtUrl string, pImage image.Image) (err error) {
 
 	S3Client := AwsS3Client()
 
 	buf := new(bytes.Buffer)
-	err := encodeImage(buf, pImage, filepath.Ext(pTgtUrl))
+	err = encodeImage(buf, pImage, filepath.Ext(pTgtUrl))
 	if err != nil {
 		return
 	}
