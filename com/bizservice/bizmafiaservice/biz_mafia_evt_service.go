@@ -658,7 +658,7 @@ func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo 
 	return true, "", ""
 }
 
-// ExtnEvntInq : 외부 이벤트 조회 onus용
+// ExtnEvntInq : 외부 이벤트 조회
 // @Summary :
 // @Description :
 // @Param db *gorm.DB
@@ -764,7 +764,7 @@ func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bml
 	return evntInqReplyInfo, true, "", ""
 }
 
-// ExtnVotEvntProc : 외부 투표 이벤트 처리 onus용
+// ExtnVotEvntProc : 외부 투표 이벤트 처리
 // @Summary :
 // @Description :
 // @Param db *gorm.DB
