@@ -2,7 +2,6 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
@@ -508,8 +507,8 @@ func MmbMgntCartSscrpPlanListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 
 	if err := d1.Scan(&resp.MmbMgntCartSscrpPlanList).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanListInq-->MmbMgntCartSscrpPlanList-->Scan")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303001, err.Error())
+		return false, bcnmafiamngcommon.ME000303001, bcnmafiamngcommon.ME000303001Msg, resp
 	}
 
 	return true, "", "", resp
@@ -545,8 +544,8 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanDtlsInq-->MmbMgntCartSscrpPlanDtls-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303002, err.Error())
+		return false, bcnmafiamngcommon.ME000303002, bcnmafiamngcommon.ME000302001Msg, resp
 	}
 
 	return true, "", "", resp
@@ -572,8 +571,8 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 	}).Error
 	if err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
-		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303003, err.Error())
+		return false, bcnmafiamngcommon.ME000303003, bcnmafiamngcommon.ME000303003Msg
 	}
 
 	return true, "", ""
@@ -605,8 +604,8 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 
 	if err := d1.Scan(&resp.CartSscrpPlanPmtPtclList).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtPtcl-->CartSscrpPlanPmtPtclList-->Scan")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303004, err.Error())
+		return false, bcnmafiamngcommon.ME000303004, bcnmafiamngcommon.ME000303004Msg, resp
 	}
 
 	return true, "", "", resp
@@ -649,8 +648,8 @@ func MmbMgntCartSscrpPlanPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
+		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg, resp
 	}
 
 	return true, "", "", resp
@@ -681,8 +680,8 @@ func MmbMgntCartSscrpPlanPmtDc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, 
 
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtDc-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303006, err.Error())
+		return false, bcnmafiamngcommon.ME000303006, bcnmafiamngcommon.ME000303006Msg, resp
 	}
 
 	return true, "", "", resp
@@ -711,8 +710,8 @@ func MmbMgntCartSscrpPlanPmtCalc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 
 	if err := d1.Scan(&resp.CartSscrpPlanPmtCalcList).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtCalc-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303006, err.Error())
+		return false, bcnmafiamngcommon.ME000303006, bcnmafiamngcommon.ME000303006Msg, resp
 	}
 
 	return true, "", "", resp
@@ -740,8 +739,8 @@ func SscrpPlanCoinPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	if err := d2.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanCoinPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303007, err.Error())
+		return false, bcnmafiamngcommon.ME000303007, bcnmafiamngcommon.ME000303007Msg, resp
 	}
 
 	return true, "", "", resp
@@ -773,8 +772,8 @@ func SscrpPlanLegtPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanLegtPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303008, err.Error())
+		return false, bcnmafiamngcommon.ME000303008, bcnmafiamngcommon.ME000303008Msg, resp
 	}
 
 	return true, "", "", resp
@@ -799,8 +798,8 @@ func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	if err := d3.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanPintPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000302001, err.Error())
-		return false, bcnmafiamngcommon.ME000302001, bcnmafiamngcommon.ME000302001Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303009, err.Error())
+		return false, bcnmafiamngcommon.ME000303009, bcnmafiamngcommon.ME000303009Msg, resp
 	}
 
 	return true, "", "", resp
