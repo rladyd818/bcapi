@@ -44,6 +44,10 @@ type S3Info struct {
 	S3Client       *s3.Client
 }
 
+func MakeBucketDomainUri(bucket, region string) string {
+	return "https://" + bucket + ".s3." + region + ".amazonaws.com/"
+}
+
 func (s *S3Info) GetBucketDomainUri() string {
 	return "https://" + s.BucketName + ".s3." + s.AwsS3Region + ".amazonaws.com"
 }
