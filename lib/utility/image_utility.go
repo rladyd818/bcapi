@@ -660,8 +660,6 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err e
 		return
 	}
 
-	err = imaging.Save(imgimg, "output123.jpg")
-
 	return
 }
 
