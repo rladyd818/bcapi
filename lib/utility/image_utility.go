@@ -751,9 +751,14 @@ func S3SaveImg(pBckNm, pTgtUrl string, pImage image.Image) (err error) {
 		Key:    aws.String(pTgtUrl),
 	}
 
-	_, err = S3Client.PutObject(context.TODO(), putInput)
+	putOutput, err := S3Client.PutObject(context.TODO(), putInput)
 	if err != nil {
 		return
+	}
+
+	// 에러가 없지만 객체가 생성되지 않은 경우 처리
+	if putOutput == nil {
+		return fmt.Errorf("failed to put object to S3: object not created")
 	}
 
 	return
