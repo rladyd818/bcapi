@@ -122,6 +122,7 @@ type CartSscrpPlanSavePmtMetd struct {
 	SscrpPlanPmtMetdStCd string `json:"subscrp_plan_payment_mthd_state_code" binding:"required"` //구독플랜결제수단상태코드
 	BlkchnDvCd           string `json:"blockchain_div_code" binding:"required"`                  //블록체인구분코드
 	CoinTknCd            string `json:"coin_token_code" binding:"required"`                      //코인토큰코드
+	UseYn                string `json:"use_yn" binding:"required"`                               //사용여부
 }
 
 // 카르텔구독플랜저장 요청
