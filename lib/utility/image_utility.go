@@ -763,3 +763,75 @@ func S3SaveImg(pBckNm, pTgtUrl string, pImage image.Image) (err error) {
 
 	return
 }
+
+// CompareImages 두 이미지를 비교하는 함수
+func CompareImages(img1, img2 image.Image) bool {
+	// 이미지를 비교하는 논리를 구현하세요.
+	// 여기서는 단순히 이미지 크기가 같은지만 확인합니다.
+	return img1.Bounds() == img2.Bounds()
+}
+
+// ReadImageByteFromS3 S3에서 이미지를 읽어오는 함수
+func ReadImageByteFromS3(s3ImageURL string) ([]byte, error) {
+
+	// S3 클라이언트 생성
+	s3Client := AwsS3Client()
+
+	// S3 URL 파싱
+	s3URL := strings.SplitN(s3ImageURL, "/", 4)
+	bucketName := s3URL[2]
+	key := s3URL[3]
+
+	// S3에서 이미지 파일 읽기
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(bucketName),
+		Key:    aws.String(key),
+	}
+
+	result, err := s3Client.GetObject(context.Background(), input)
+	if err != nil {
+		return nil, err
+	}
+	defer result.Body.Close()
+
+	// 이미지 파일을 바이트로 읽어옴
+	imageData := new(bytes.Buffer)
+	_, err = io.Copy(imageData, result.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	return imageData.Bytes(), nil
+}
+
+// S3ReadImg S3에서 이미지를 읽어오는 함수
+func S3ReadImg(pBckNm, pTgtUrl string) (image.Image, error) {
+	S3Client := AwsS3Client()
+
+	getInput := &s3.GetObjectInput{
+		Bucket: aws.String(pBckNm),
+		Key:    aws.String(pTgtUrl),
+	}
+
+	getOutput, err := S3Client.GetObject(context.Background(), getInput)
+	if err != nil {
+		return nil, err
+	}
+	defer getOutput.Body.Close()
+
+	img, _, err := image.Decode(getOutput.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	return img, nil
+}
+
+// BytesToImage []byte를 image.Image로 변환하는 함수
+func BytesToImage(data []byte) (img image.Image, err error) {
+	img, _, err = image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return
+	}
+	return
+}
