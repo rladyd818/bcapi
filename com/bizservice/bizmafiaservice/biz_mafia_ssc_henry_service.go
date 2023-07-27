@@ -1091,15 +1091,34 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		cartBrdAuthInfo.InitCartBrdAuthInfo()
 		cartBrdAuthInfo.CartBrdRegId = cartBrd.CartBrdRegId //카르텔게시판등록ID
 		cartBrdAuthInfo.CartMmbGrdRegId = getCartMmbGrdFromDvCd(cartMmbGrds, v.CartMmbDvCd).CartMmbGrdRegId
-		// 운영자의 관리 권한이 참인 경우 모든 권한과 함께 관리자 권한을 부여함.
-		if IsTrue(pRequest.AdminSscrpBrdMgntAuthYn) {
-			cartBrdAuthInfo.Reg = pRequest.AdminSscrpBrdMgntAuthYn        //등록
-			cartBrdAuthInfo.Inq = pRequest.AdminSscrpBrdMgntAuthYn        //조회
-			cartBrdAuthInfo.Chg = pRequest.AdminSscrpBrdMgntAuthYn        //수정
-			cartBrdAuthInfo.Del = pRequest.AdminSscrpBrdMgntAuthYn        //삭제
-			cartBrdAuthInfo.Mvg = pRequest.AdminSscrpBrdMgntAuthYn        //이동
-			cartBrdAuthInfo.AdmnAuthYn = pRequest.AdminSscrpBrdMgntAuthYn //관리자권한여부
-		} else {
+		switch v.CartMmbDvCd {
+		case bcnmafiacart.CartMmbDvMaster:
+			// 운영자는 모든 권한
+			cartBrdAuthInfo.Reg = bcnmafiacart.FlagY        //등록
+			cartBrdAuthInfo.Inq = bcnmafiacart.FlagY        //조회
+			cartBrdAuthInfo.Chg = bcnmafiacart.FlagY        //수정
+			cartBrdAuthInfo.Del = bcnmafiacart.FlagY        //삭제
+			cartBrdAuthInfo.Mvg = bcnmafiacart.FlagY        //이동
+			cartBrdAuthInfo.AdmnAuthYn = bcnmafiacart.FlagY //관리자권한여부
+		case bcnmafiacart.CartMmbDvAdmin:
+			if IsTrue(pRequest.AdminSscrpBrdMgntAuthYn) {
+				// 운영자의 관리 권한이 참인 경우 모든 권한과 함께 관리자 권한을 부여함.
+				cartBrdAuthInfo.Reg = pRequest.AdminSscrpBrdMgntAuthYn        //등록
+				cartBrdAuthInfo.Inq = pRequest.AdminSscrpBrdMgntAuthYn        //조회
+				cartBrdAuthInfo.Chg = pRequest.AdminSscrpBrdMgntAuthYn        //수정
+				cartBrdAuthInfo.Del = pRequest.AdminSscrpBrdMgntAuthYn        //삭제
+				cartBrdAuthInfo.Mvg = pRequest.AdminSscrpBrdMgntAuthYn        //이동
+				cartBrdAuthInfo.AdmnAuthYn = pRequest.AdminSscrpBrdMgntAuthYn //관리자권한여부
+			} else {
+				// 운영자 관리 권한 설정되지 않은 경우 일반 회원과 동일한 권한
+				cartBrdAuthInfo.Reg = strings.ToUpper(v.Reg)               //등록
+				cartBrdAuthInfo.Inq = strings.ToUpper(v.Inq)               //조회
+				cartBrdAuthInfo.Chg = strings.ToUpper(v.Chg)               //수정
+				cartBrdAuthInfo.Del = strings.ToUpper(v.Del)               //삭제
+				cartBrdAuthInfo.Mvg = strings.ToUpper(v.Mvg)               //이동
+				cartBrdAuthInfo.AdmnAuthYn = strings.ToUpper(v.AdmnAuthYn) //관리자권한여부
+			}
+		default:
 			cartBrdAuthInfo.Reg = strings.ToUpper(v.Reg)               //등록
 			cartBrdAuthInfo.Inq = strings.ToUpper(v.Inq)               //조회
 			cartBrdAuthInfo.Chg = strings.ToUpper(v.Chg)               //수정
