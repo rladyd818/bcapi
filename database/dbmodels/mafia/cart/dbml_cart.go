@@ -489,6 +489,8 @@ func (PostVotItemFile) TableName() string {
 }
 
 // PostFile : 게시물파일
+// Description : 파일의 경로는 full 경로로써 직접접근할 수 있는 경로임. 이미지의 경우 일반 게시물은 물론이고, 구독 게시물의 원본도 함께 저장함.
+// 				단, 구독게시물의 원본 경로는 비공개 경로이지만 외부로 유출되어서는 안됨.
 type PostFile struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    // 등록SEQ
@@ -520,6 +522,8 @@ func (PostFile) TableName() string {
 }
 
 // PostFileThumn : 게시물파일썸네일
+// Description : 이미지만 저장되는 테이블. 경로와 파일명을 조합하여 스트림으로 내려주는 별도의 API 가 존재함. 이미지는 해상도에 따라 슬라이스 되어 있을 수 있음
+//				화면에 보여져야하는 세로 이미지 영역보다 이미지 시로 크기가 큰 경우 슬라이스 되며 썸네일 시퀀스가 증가함.
 type PostFileThumn struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ

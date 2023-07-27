@@ -160,17 +160,35 @@ func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply{}
 	}
 
+	// 서브 쿼리
+	dbSscrpPlanPmtSubQuery := db.Select(`
+		sppmsi.sscrp_plan_pmt_metd_reg_id,
+		sppmsi.sscrp_plan_pmt_metd_basc_reg_id,
+		sppmsi.cart_reg_id,
+		sppmsi.sscrp_plan_reg_id,
+		sppmsi.regdt,
+		sppmsi.regr
+	`)
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Where("c.cart_no = ? AND sp.sscrp_plan_no = ?", pCartSscrpPlanCreBascInfoInq.CartNo, pCartSscrpPlanCreBascInfoInq.SscrpPlanNo)
+
+	// 메인 쿼리
 	dbSscrpPlanPmtInfo := db.Select(`
 		sppmbi.sscrp_plan_pmt_metd_no,
 		sppmbi.pmt_typ_cd,
 		sppmbi.sscrp_plan_pmt_metd_st_cd,
 		sppmbi.blkchn_dv_cd,
-		sppmbi.coin_tkn_cd
+		sppmbi.coin_tkn_cd,
+		CASE
+			WHEN sscrp_plan_pmt_metd_reg_id = "" THEN "N"
+			WHEN sscrp_plan_pmt_metd_reg_id IS NULL THEN "N"
+			ELSE "Y"
+		END as use_yn
 	`)
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ?", pCartSscrpPlanCreBascInfoInq.SscrpPlanNo)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_basc_info sppmbi")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (?) as pmi ON pmi.sscrp_plan_pmt_metd_basc_reg_id = sppmbi.sscrp_plan_pmt_metd_basc_reg_id", dbSscrpPlanPmtSubQuery)
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Scan(&ret.PmtMetdList)
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
