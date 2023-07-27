@@ -167,12 +167,12 @@ func (e *ErrNCode) Logging(tag string, args ...any) {
 	if e == nil {
 		e = NewEnc(nil, bcncommon.SystemLogDebug)
 	}
-	PrintLog(e.info, e.loggingMode, tag, args)
+	PrintLog(e.info, e.loggingMode, tag, args...)
 }
 
 // Logs 파라미터 들을 로깅
 func (e *ErrNCode) Logs(args ...any) *ErrNCode {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args))
+	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
 	return e
 }
 
