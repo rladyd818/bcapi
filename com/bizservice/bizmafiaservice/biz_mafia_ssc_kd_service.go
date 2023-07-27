@@ -318,7 +318,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	sscrpPlanChgInfo.SscrpPlanDestn = pCartSscrpPlanSave.SscrpPlanNm
 
 	// 구독 플랜 가격
-	if pCartSscrpPlanSave.SscrpPlanPrice >= 3500 {
+	if pCartSscrpPlanSave.SscrpPlanPrice >= 3000 {
 		newSscrpPlanInfo.SscrpAmt = pCartSscrpPlanSave.SscrpPlanPrice
 		sscrpPlanChgInfo.SscrpAmt = pCartSscrpPlanSave.SscrpPlanPrice
 
@@ -360,21 +360,93 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	}
 
 	for _, pmtMetdList := range pCartSscrpPlanSave.PmtMetdList {
-		pmtMetdBascInfo := dbmlmafiassc.SscrpPlanPmtMetdBascInfo{
-			PmtTypCd:             pmtMetdList.PmtTypCd,
-			SscrpPlanPmtMetdStCd: pmtMetdList.SscrpPlanPmtMetdStCd,
-			BlkchnDvCd:           pmtMetdList.BlkchnDvCd,
-			CoinTknCd:            pmtMetdList.CoinTknCd,
-			Moddt:                sql.NullTime{Time: srvrTime, Valid: true},
+		// 이전에 설정한 데이터가 있는지 확인
+		var pmtMetdSettRegID string
+		dbPmtMetdSettpInfo := db.Select("sppmsi.sscrp_plan_pmt_metd_reg_id")
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Joins("JOIN cart c ON c.cart_reg_id = sppmsi.cart_reg_id")
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Where("c.cart_no = ? AND sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_no = ?", pCartSscrpPlanSave.CartNo, pCartSscrpPlanSave.SscrpPlanNo, pmtMetdList.SscrpPlanPmtMetdNo)
+		dbPmtMetdSettpInfo = dbPmtMetdSettpInfo.Limit(1).Find(&pmtMetdSettRegID)
+		if err := dbPmtMetdSettpInfo.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbPmtMetdSettpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
 		}
 
-		dbPmtMetdBascInfoUpdates := tx.Table("sscrp_plan_pmt_metd_basc_info")
-		dbPmtMetdBascInfoUpdates = dbPmtMetdBascInfoUpdates.Where("sscrp_plan_pmt_metd_no = ? AND pmt_typ_cd = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pmtMetdList.SscrpPlanPmtMetdNo, pmtMetdList.PmtTypCd, pmtMetdList.BlkchnDvCd, pmtMetdList.CoinTknCd)
-		dbPmtMetdBascInfoUpdates = dbPmtMetdBascInfoUpdates.Updates(&pmtMetdBascInfo)
-		if err := dbPmtMetdBascInfoUpdates.Error; err != nil {
+		switch pmtMetdList.UseYn {
+		case "Y":
+			// 이전에 설정한 데이터가 없을 때만 insert
+			if strings.Compare(pmtMetdSettRegID, "") == 0 {
+				var pmtMetdBascRegID string
+				dbPmtMetdBascInfo := db.Select("sscrp_plan_pmt_metd_basc_reg_id")
+				dbPmtMetdBascInfo = dbPmtMetdBascInfo.Table("sscrp_plan_pmt_metd_basc_info")
+				dbPmtMetdBascInfo = dbPmtMetdBascInfo.Where("sscrp_plan_pmt_metd_no = ?", pmtMetdList.SscrpPlanPmtMetdNo)
+				dbPmtMetdBascInfo = dbPmtMetdBascInfo.Take(&pmtMetdBascRegID)
+				if err := dbPmtMetdBascInfo.Error; err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbPmtMetdBascInfo.Take")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+					return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+				}
+
+				var cartRegID string
+				dbCartInfo := db.Select("cart_reg_id")
+				dbCartInfo = dbCartInfo.Table("cart")
+				dbCartInfo = dbCartInfo.Where("cart_no = ?", pCartSscrpPlanSave.CartNo)
+				dbCartInfo = dbCartInfo.Take(&cartRegID)
+				if err := dbCartInfo.Error; err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbCartInfo.Take")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+					return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+				}
+
+				var sscrpPlanRegID string
+				dbSscrpPlanInfo := db.Select("sscrp_plan_reg_id")
+				dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan")
+				dbSscrpPlanInfo = dbSscrpPlanInfo.Where("sscrp_plan_no = ?", pCartSscrpPlanSave.SscrpPlanNo)
+				dbSscrpPlanInfo = dbSscrpPlanInfo.Take(&sscrpPlanRegID)
+				if err := dbSscrpPlanInfo.Error; err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbSscrpPlanInfo.Take")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+					return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+				}
+
+				pmtMetdSettpInfo := dbmlmafiassc.SscrpPlanPmtMetdSettpInfo{
+					SscrpPlanPmtMetdRegId:     utility.MakeBizID("SM", 4),
+					SscrpPlanPmtMetdBascRegId: pmtMetdBascRegID,
+					CartRegId:                 cartRegID,
+					SscrpPlanRegId:            sscrpPlanRegID,
+					Regdt:                     srvrTime,
+				}
+
+				if err := tx.Create(&pmtMetdSettpInfo).Error; err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->tx.Create")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+					return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+				}
+			}
+
+		case "N":
+			// 이전에 설정한 데이터가 있을 때만 delete
+			if strings.Compare(pmtMetdSettRegID, "") != 0 {
+				dbPmtSettpDelete := tx.Table("sscrp_plan_pmt_metd_settp_info").Where("sscrp_plan_pmt_metd_reg_id = ?", pmtMetdSettRegID).Delete(&dbmlmafiassc.SscrpPlanPmtMetdSettpInfo{})
+				if err := dbPmtSettpDelete.Error; err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbPmtSettpDelete.Delete")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+					return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+				}
+			}
+		default:
 			tx.Rollback()
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbPmtMetdBascInfoUpdates.Updates")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->UseYn data error")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001)
 			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
 		}
 	}
