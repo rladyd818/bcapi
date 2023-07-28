@@ -43,8 +43,6 @@ require (
 	github.com/segmentio/kafka-go v0.4.39
 	github.com/shopspring/decimal v1.3.1
 	github.com/sirupsen/logrus v1.9.0
-	github.com/swaggo/files v1.0.1
-	github.com/swaggo/gin-swagger v1.6.0
 	github.com/swaggo/swag v1.8.12
 	github.com/tideland/gorest v2.15.5+incompatible
 	github.com/vasiliyaltunin/gorobots v0.0.0-20190109064117-26fdf0017bd8
