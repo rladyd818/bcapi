@@ -257,8 +257,6 @@ func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartLis
 // GetMmbInfo : 회원 정보 조회
 // @Summary :
 // @Description :
-// @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string
-// @Return bool, string, string, bmlmafiamem.MmbInfo
 func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
@@ -477,8 +475,6 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 // GetPGAcsTkn : PG 액세스토큰 획득
 // @Summary : PG 로그인 후 액세스 토큰을 반환함
 // @Description :
-// @Param pMmbInfo bmlmafiamem.MmbInfo
-// @Return string, error
 func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets

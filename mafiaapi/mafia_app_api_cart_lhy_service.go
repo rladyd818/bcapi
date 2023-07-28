@@ -24,6 +24,7 @@ func init() {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
+// @Router /service-path [post]
 func CartUndbosTgtrInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

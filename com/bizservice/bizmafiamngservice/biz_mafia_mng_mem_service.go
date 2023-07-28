@@ -778,8 +778,6 @@ func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // MmbPintInfoInq : 회원 포인트 정보 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintInfoInqReq
-// @Return bool, string, string, bmlmafiamngmem.MmbPintInfoInqReply
 func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintInfoInqReq) (bool, string, string, bmlmafiamngmem.MmbPintInfoInqReply) {
 	var reply bmlmafiamngmem.MmbPintInfoInqReply
 
@@ -836,8 +834,6 @@ func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // MmbPintChg : 회원 포인트 수정 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintChgReq
-// @Return bool, string, string
 func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintChgReq) (bool, string, string) {
 
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
@@ -877,8 +873,6 @@ func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // PintChagPmtPtclListInq : 포인트 충전 결제 내역 목록 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtPtclListInqReq
-// @Return bool, string, string, bmlmafiamngmem.PintChagPmtPtclListInqReply
 func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtPtclListInqReq) (bool, string, string, bmlmafiamngmem.PintChagPmtPtclListInqReply) {
 	var reply bmlmafiamngmem.PintChagPmtPtclListInqReply
 
@@ -924,8 +918,6 @@ func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 // PintChagPmtDtlsPtclInq : 포인트 충전 결제 상세 내역 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtDtlsPtclInqReq
-// @Return bool, string, string, bmlmafiamngmem.PintChagPmtDtlsPtclInqReply
 func PintChagPmtDtlsPtclInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtDtlsPtclInqReq) (bool, string, string, bmlmafiamngmem.PintChagPmtDtlsPtclInqReply) {
 	var reply bmlmafiamngmem.PintChagPmtDtlsPtclInqReply
 
@@ -969,8 +961,6 @@ func PintChagPmtDtlsPtclInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 // PintChagPmtCan : 포인트 충전 결제 취소 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtCanReq
-// @Return bool, string, string
 func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtCanReq) (bool, string, string) {
 
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
@@ -1143,8 +1133,6 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // MmbPintAcmlPtclListInq : 회원 포인트 적립 내역 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintAcmlPtclListInqReq
-// @Return bool, string, string, bmlmafiamngmem.MmbPintAcmlPtclListInqReply
 func MmbPintAcmlPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintAcmlPtclListInqReq) (bool, string, string, bmlmafiamngmem.MmbPintAcmlPtclListInqReply) {
 	var reply bmlmafiamngmem.MmbPintAcmlPtclListInqReply
 
@@ -1183,8 +1171,6 @@ func MmbPintAcmlPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 // PintAcmlDtlsInfoInq : 포인트 적립 상세 정보 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintAcmlDtlsInfoInqReq
-// @Return bool, string, string, bmlmafiamngmem.PintAcmlDtlsInfoInqReply
 func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintAcmlDtlsInfoInqReq) (bool, string, string, bmlmafiamngmem.PintAcmlDtlsInfoInqReply) {
 	var reply bmlmafiamngmem.PintAcmlDtlsInfoInqReply
 
@@ -1258,8 +1244,6 @@ func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReque
 // MmbPintUsePtclListInq : 회원 포인트 사용 내역 목록 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintUsePtclListInqReq
-// @Return bool, string, string, bmlmafiamngmem.MmbPintUsePtclListInqReply
 func MmbPintUsePtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintUsePtclListInqReq) (bool, string, string, bmlmafiamngmem.MmbPintUsePtclListInqReply) {
 	var reply bmlmafiamngmem.MmbPintUsePtclListInqReply
 
@@ -1297,8 +1281,6 @@ func MmbPintUsePtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReq
 // PintUseDtlsInfoInq : 포인트 사용 상세 정보 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintUseDtlsInfoInqReq
-// @Return bool, string, string, bmlmafiamngmem.PintUseDtlsInfoInqReply
 func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintUseDtlsInfoInqReq) (bool, string, string, bmlmafiamngmem.PintUseDtlsInfoInqReply) {
 	var reply bmlmafiamngmem.PintUseDtlsInfoInqReply
 
@@ -1403,8 +1385,6 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 // GetUsePintInfo
 // @Summary : 사용완료 상태의 포인트사용정보를 반환
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamem.MmbInfo, pPintRegId string, pContainStCdInProgress bool
-// @Return bool, string, string, bmlmafiapint.PintUtlzRcrd
 func GetUsePintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
 
 	var ret bmlmafiapint.PintUtlzRcrd
@@ -1437,8 +1417,6 @@ func GetUsePintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, str
 // GetAcmlPintInfo
 // @Summary : 적립완료 상태의 포인트적립정보를 반환
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamem.MmbInfo, pPintRegId string, pContainStCdInProgress bool
-// @Return bool, string, string, bmlmafiapint.PintUtlzRcrd
 func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
 
 	var ret bmlmafiapint.PintUtlzRcrd
@@ -1471,8 +1449,6 @@ func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, st
 // GetMmbHoldPint 회원 보유 포인트 수량 조회
 // @Summary : mmb_hold_table 에서 포인트 조회
 // @Description :
-// @Param db *gorm.DB, pAdminInfo bmlmafiamem.MmbInfo, pPintRegId string, pContainStCdInProgress bool
-// @Return bool, string, string, bmlmafiapint.PintUtlzRcrd
 func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPint) {
 
 	// mmb_hold_pint 테이블에서 보유 포인트 조회

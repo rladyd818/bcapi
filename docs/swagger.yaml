@@ -1,4 +1,27 @@
 info:
   contact: {}
-paths: {}
+paths:
+  /service-path:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 회원번호
+        in: body
+        name: mmb_no
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 응답
+          schema:
+            type: object
+        "400":
+          description: http status 400
+          schema:
+            type: string
+      summary: ':'
 swagger: "2.0"
