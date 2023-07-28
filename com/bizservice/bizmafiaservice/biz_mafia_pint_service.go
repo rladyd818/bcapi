@@ -536,7 +536,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		SET hold_pint = hold_pint + ?,
 		    moddt = NOW(),
 		    modifr = ?
-		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, pintChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pMmbInfo.MmbRegId, pint.PintRegId, mmbHoldPint)
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, pintChagPmtInfo.ChagPint, sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}, pMmbInfo.MmbRegId, pint.PintRegId, mmbHoldPint.HoldPint)
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		isCompl = false
 		tx.Rollback()
