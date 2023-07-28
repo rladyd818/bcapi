@@ -945,8 +945,6 @@ func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // CartSscrpPlanSttrMnyPchReqInfo : 카르텔 구독 플랜 법정 화폐 구매
 // @Summary : 카르텔 구독 플랜을 법정 화폐로 구매한다
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSttrMnyPch *bmlmafiassc.CartSscrpPlanSttrMnyPch
-// @Return bool, string, string, bmlmafiassc.CartSscrpPlanSttrMnyPchReply
 func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSttrMnyPch *bmlmafiassc.CartSscrpPlanSttrMnyPch) (bool, string, string, bmlmafiassc.CartSscrpPlanSttrMnyPchReply) {
 	var ret bmlmafiassc.CartSscrpPlanSttrMnyPchReply
 
