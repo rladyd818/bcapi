@@ -122,20 +122,21 @@ type CartSscrpPlanSavePmtMetd struct {
 	SscrpPlanPmtMetdStCd string `json:"subscrp_plan_payment_mthd_state_code" binding:"required"` //구독플랜결제수단상태코드
 	BlkchnDvCd           string `json:"blockchain_div_code" binding:"required"`                  //블록체인구분코드
 	CoinTknCd            string `json:"coin_token_code" binding:"required"`                      //코인토큰코드
-	UseYn                string `json:"use_yn" binding:"required"`                               //사용여부
+	UseYn                string `json:"use_fg" binding:"required"`                               //사용여부
 }
 
 // 카르텔구독플랜저장 요청
 type CartSscrpPlanSave struct {
-	MmbNo          string                     `json:"member_number" binding:"required"`       //회원번호
-	CartNo         string                     `json:"cartl_number" binding:"required"`        //카르텔번호
-	Pin_No         string                     `json:"pinnumber" binding:"required"`           //핀번호
-	SscrpPlanNo    string                     `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
-	ImgFilePath    string                     `json:"img_file_path" binding:"required"`       //이미지파일경로
-	SscrpPlanNm    string                     `json:"subscrp_plan_name" binding:"required"`   //구독플랜명
-	SscrpPlanDestn string                     `json:"subscrp_plan_desctn" binding:"required"` //구독플랜설명
-	SscrpPlanPrice int64                      `json:"subscrp_plan_price" binding:"required"`  //구독플랜가격
-	PmtMetdList    []CartSscrpPlanSavePmtMetd `json:"payment_mthd_list" binding:"required"`   //결제수단목록
+	MmbNo          string                     `json:"member_number" binding:"required"`           //회원번호
+	CartNo         string                     `json:"cartl_number" binding:"required"`            //카르텔번호
+	Pin_No         string                     `json:"pinnumber" binding:"required"`               //핀번호
+	SscrpPlanNo    string                     `json:"subscrp_plan_number" binding:"required"`     //구독플랜번호
+	SscrpPlanStCd  string                     `json:"subscrp_plan_state_code" binding:"required"` //구독플랜상태코드
+	ImgFilePath    string                     `json:"img_file_path" binding:"omitempty"`          //이미지파일경로
+	SscrpPlanNm    string                     `json:"subscrp_plan_name" binding:"required"`       //구독플랜명
+	SscrpPlanDestn string                     `json:"subscrp_plan_desctn" binding:"required"`     //구독플랜설명
+	SscrpPlanPrice int64                      `json:"subscrp_plan_price" binding:"required"`      //구독플랜가격
+	PmtMetdList    []CartSscrpPlanSavePmtMetd `json:"payment_mthd_list" binding:"required"`       //결제수단목록
 }
 
 // 카르텔구독가능플랜목록조회 요청
