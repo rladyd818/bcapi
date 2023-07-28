@@ -65,7 +65,7 @@ type CartSscrpPlanCreBascInfoInqPmtMetd struct {
 	SscrpPlanPmtMetdStCd string `json:"subscrp_plan_payment_mthd_state_code"` //구독플랜결제수단상태코드
 	BlkchnDvCd           string `json:"blockchain_div_code"`                  //블록체인구분코드
 	CoinTknCd            string `json:"coin_token_code"`                      //코인토큰코드
-	UseYn                string `json:"use_fg"`                               //사용여부
+	UseYn                string `json:"use_yn"`                               //사용여부
 }
 
 // 카르텔구독플랜상세정보조회 회신
