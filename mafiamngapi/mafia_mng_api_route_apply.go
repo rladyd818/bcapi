@@ -134,6 +134,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/subscrpplancoinpaymentinfo", SscrpPlanCoinPmtInfoReq)                               // W-MNG-MEM-11-008 구독 플랜 코인 결제 정보
 		rgMngApiMem.POST("/subscrpplanleglterpaymentinfo", SscrpPlanLegtPmtInfoReq)                            // W-MNG-MEM-11-009 구독 플랜 법정화폐 결제 정보
 		rgMngApiMem.POST("/subscrpplanpointpaymentinfo", SscrpPlanPintPmtInfoReq)                              // W-MNG-MEM-11-010 구독 플랜 포인트 결제 정보
+
+		// 포인트
+		rgMngApiMem.POST("/memberpointinfoinquiryrequest", MmbPintInfoInqReq)                              // W-MNG-MEM-12-001 회원 포인트 정보 조회 요청
+		rgMngApiMem.POST("/memberpointchangerequest", MmbPintChgReq)                                       // W-MNG-MEM-12-002 회원 포인트 수정 요청
+		rgMngApiMem.POST("/pointchargpaymentparticularslistinquiryrequest", PintChagPmtPtclListInqReq)     // W-MNG-MEM-12-003 포인트 충전 결제 내역 목록 조회 요청
+		rgMngApiMem.POST("/pointchargpaymentdetilparticularsinquiryrequest", PintChagPmtDtlsPtclInqReq)    // W-MNG-MEM-12-004 포인트 충전 결제 상세 내역 조회 요청
+		rgMngApiMem.POST("/pointchargpaymentcclrequest", PintChagPmtCanReq)                                // W-MNG-MEM-12-005 포인트 충전 결제 취소 요청
+		rgMngApiMem.POST("/memberpointaccumulateparticularslistinquiryrequest", MmbPintAcmlPtclListInqReq) // W-MNG-MEM-12-006 회원 포인트 적립 내역 목록 조회
+		rgMngApiMem.POST("/pointaccumulatedetilinfoinquiryrequest", PintAcmlDtlsInfoInqReq)                // W-MNG-MEM-12-007 포인트 적립 상세 정보 조회 요청
+		rgMngApiMem.POST("/memberpointuseparticularslistinquiryrequest", MmbPintUsePtclListInqReq)         // W-MNG-MEM-12-008 회원 포인트 사용 내역 목록 조회 요청
+		rgMngApiMem.POST("/pointusedetilinfoinquiryrequest", PintUseDtlsInfoInqReq)                        // W-MNG-MEM-12-009 포인트 사용 상세 정보 조회 요청
 	}
 
 	// NFT
@@ -156,10 +167,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		rgAppApiNft.POST("/maficardstakgrewardlistinquiry", MafCrdStkRwrdListInqReq) // W-MNG-NFT-05-001 마피아 카드 스테이킹 보상 목록 조회
 
-		//rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
-		//rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
-		//rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
-		//rgAppApiNft.POST("/unioncardmemberairdrp", StartUninCrdAirdp) // 유니온카드 회원 에어드롭
+		// rgAppApiNft.POST("/unioncardmintg", StartMint)      // 유니온카드 민팅
+		// rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
+		// rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
+		// rgAppApiNft.POST("/unioncardmemberairdrp", StartUninCrdAirdp) // 유니온카드 회원 에어드롭
 		rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
 
 		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
