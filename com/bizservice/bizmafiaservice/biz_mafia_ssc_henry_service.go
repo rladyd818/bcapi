@@ -2784,6 +2784,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 		dbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan
 		postFile           dbmlmafiacart.PostFile
 		postFiles          []dbmlmafiacart.PostFile
+		postFileThumn      dbmlmafiacart.PostFileThumn
+		postFileThumns     []dbmlmafiacart.PostFileThumn
 
 		sscrpPlansOfPost []dbmlmafiassc.SscrpPlan // 게시물의 구독 플랜
 
@@ -2932,42 +2934,64 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	}
 
 	if existsFile {
-		// 게시물의 첨부파일 조회 - 첨부파일 동일 여부 확인 및 첨부파일 변경시 사용
-		postFile.InitPostFile()
-		postFile.CartPostRegId = cartPost.CartPostRegId
-		crdValid = tx.Find(&postFiles, &postFile)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("SscrpPostChg --> Find(&postFile)").
-				SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
-				ErrorLog(err)
-			return
-		}
-		crdValid = nil
 
-		// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
-		if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 &&
-			strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 &&
-			strings.Compare(cartPost.SscrpPostInqYn, pRequest.BdyRlseYn) == 0 &&
-			strings.Compare(cartPost.SscrpComentInqYn, pRequest.ComentRlseYn) == 0 &&
-			cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
-			// 첨부파일 동일 여부 검사
-			var sameCnt int
-			// 요청의 첨부파일과 동일한 파일을 카운팅
-			for _, v := range pRequest.PostFileList {
-				for _, w := range postFiles {
-					if strings.Compare(w.FileLogicPath, v.PostFileUrl) == 0 {
-						sameCnt++
-						break
-					}
-				}
-			}
-			// 게시물의 첨부파일 수와 동일하면 변경된 사항이 없으므로 오류
-			if sameCnt == len(postFiles) {
-				encNew.SetTag("SscrpPostChg --> sameCnt == len(postFiles)").
-					SetErrCode(bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg)
+		// 구독이면 파일 조회부터 일반과 달리 해야함. 구독파일에는 경로가 없고 조합해야 하기 때문에....
+		// 게시물 공지사항 구독 게시물의 수정 요청정보가 조회때와 동일하게 변경되어야 함....
+		// 그래서 아래 로직이 유효하지 않음
+		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
+
+		} else {
+
+			// 구독이 아니면 기존 로직으로 검사
+			// 게시물의 첨부파일 조회 - 첨부파일 동일 여부 확인 및 첨부파일 변경시 사용
+			postFile.InitPostFile()
+			postFile.CartPostRegId = cartPost.CartPostRegId
+			crdValid = tx.Find(&postFiles, &postFile)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Find(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
+					ErrorLog(err)
 				return
 			}
+			crdValid = nil
+
+			// upsert 전 이미 동일한 값으로 등록되어 있는지 확인. 값이 같을 경우 crdValid.RowsAffected = 0 으로 오류 발생하기 전에 체크
+			if strings.Compare(cartPost.Ctt, pRequest.PostCtt) == 0 &&
+				strings.Compare(cartPost.FileApndYn, pRequest.FileApndYn) == 0 &&
+				strings.Compare(cartPost.SscrpPostInqYn, pRequest.BdyRlseYn) == 0 &&
+				strings.Compare(cartPost.SscrpComentInqYn, pRequest.ComentRlseYn) == 0 &&
+				cartPost.FileTotCnt == int64(len(pRequest.PostFileList)) {
+				// 첨부파일 동일 여부 검사
+				var sameCnt int
+				// 요청의 첨부파일과 동일한 파일을 카운팅
+				for _, v := range pRequest.PostFileList {
+					for _, w := range postFiles {
+						if strings.Compare(w.FileLogicPath, v.PostFileUrl) == 0 {
+							sameCnt++
+							break
+						}
+					}
+				}
+				// 게시물의 첨부파일 수와 동일하면 변경된 사항이 없으므로 오류
+				if sameCnt == len(postFiles) {
+					encNew.SetTag("SscrpPostChg --> sameCnt == len(postFiles)").
+						SetErrCode(bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg)
+					return
+				}
+			}
+
+			// 첨부파일썸네일 동일파일 등록여부 확인
+			postFileThumn.CartPostRegId = cartPost.CartPostRegId
+			crdValid = tx.Find(&postFileThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Find(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
+					ErrorLog(err)
+				return
+			}
+			crdValid = nil
 		}
 	}
 
