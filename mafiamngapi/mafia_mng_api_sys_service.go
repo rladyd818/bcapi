@@ -20,9 +20,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -70,9 +70,9 @@ func AdmnListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -120,9 +120,9 @@ func AdmnDtlsInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnPwdInitReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -169,9 +169,9 @@ func AdmnPwdInitReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnNewRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -218,9 +218,9 @@ func AdmnNewRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnInfoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -267,9 +267,9 @@ func AdmnInfoSaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnInfoDelReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -316,9 +316,9 @@ func AdmnInfoDelReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnLgnPtclListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -366,9 +366,9 @@ func AdmnLgnPtclListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnAuthGrpListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -416,9 +416,9 @@ func AdmnAuthGrpListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnApclAuthListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -466,9 +466,9 @@ func AdmnApclAuthListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnAuthRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -515,9 +515,9 @@ func AdmnAuthRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AdmnAuthDelReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -564,9 +564,9 @@ func AdmnAuthDelReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ExtnWdrwPlcyListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -614,9 +614,9 @@ func ExtnWdrwPlcyListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ExtnWdrwPlcyDtlsInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -664,9 +664,9 @@ func ExtnWdrwPlcyDtlsInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ExtnWdrwPlcyRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -713,9 +713,9 @@ func ExtnWdrwPlcyRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ExtnWdrwPlcySaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -762,9 +762,9 @@ func ExtnWdrwPlcySaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ExtnWdrwPlcyDelReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

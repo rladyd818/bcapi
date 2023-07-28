@@ -21,9 +21,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func UninCrdAutoStkReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -62,9 +62,9 @@ func UninCrdAutoStkReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func UninCrdStkRwrdWitdrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -109,9 +109,9 @@ func UninCrdStkRwrdWitdrListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StkRwrdHistListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -156,9 +156,9 @@ func StkRwrdHistListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StkWitdrHistListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)

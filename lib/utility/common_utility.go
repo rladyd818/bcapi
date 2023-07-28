@@ -478,9 +478,6 @@ func MakeResultDetailInfo(pResultDivCd string, pResultCd string, pResultMessage 
 // GetSrvrTime: 서버시각 가져오기
 // @Summary
 // @Description
-// @Param db *gorm.DB
-// @Success time.Time, string
-// @Failure time.Time, string
 func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	type dummy struct {
 		SrvrTime time.Time `json:"-" gorm:"column:srvr_time"`
@@ -504,9 +501,6 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 // GetMemScrtNoCre : 회원 보안번호 생성
 // @Summary
 // @Description
-// @Param db *gorm.DB, pNoLength int
-// @Success (bool, string(error code), string(error message), string(security number))
-// @Failure (bool, string(error code), string(error message), string(security number))
 func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) {
 
 	// db sequence 조회
@@ -523,9 +517,6 @@ func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) 
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
 // @Summary
 // @Description
-// @Param db *gorm.DB, pStrDateTime string, pEndDateTime string
-// @Success bmlcommon.DbTimeTerm, bool
-// @Failure bmlcommon.DbTimeTerm, bool
 func GetDbTimeTerm(db *gorm.DB, pStrDateTime string, pEndDateTime string) (bmlcommon.DbTimeTerm, bool) {
 
 	var (

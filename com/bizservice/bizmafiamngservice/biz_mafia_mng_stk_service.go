@@ -23,8 +23,6 @@ func init() {
 // UninCrdAutoStk : 유니온 카드 자동 스테이킹
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return reply result bool, resultCode string, resultMsg string
 func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 
 	// MmbNftInfo : 회원 NFT 정보
@@ -170,8 +168,6 @@ func UninCrdAutoStk(db *gorm.DB) (bool, string, string) {
 // UninCrdStkRwrdWitdrListInqReqInfo : 유니온 카드 스테이킹 보상 인출 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pUninCrdStkRwrdWitdrListInq *bmlmafiamngstk.UninCrdStkRwrdWitdrListInq
-// @Return bool, string, string, bmlmafiamngstk.UninCrdStkRwrdWitdrListInqReply
 func UninCrdStkRwrdWitdrListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pUninCrdStkRwrdWitdrListInq *bmlmafiamngstk.UninCrdStkRwrdWitdrListInq) (bool, string, string, bmlmafiamngstk.UninCrdStkRwrdWitdrListInqReply) {
 	var ret bmlmafiamngstk.UninCrdStkRwrdWitdrListInqReply
 
@@ -268,8 +264,6 @@ func UninCrdStkRwrdWitdrListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.Admn
 // StkRwrdHistListInqReqInfo : 스테이킹 보상 이력 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkRwrdHistListInq *bmlmafiamngstk.StkRwrdHistListInq
-// @Return bool, string, string, bmlmafiamngstk.StkRwrdHistListInqReply
 func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkRwrdHistListInq *bmlmafiamngstk.StkRwrdHistListInq) (bool, string, string, bmlmafiamngstk.StkRwrdHistListInqReply) {
 	var ret bmlmafiamngstk.StkRwrdHistListInqReply
 
@@ -317,8 +311,6 @@ func StkRwrdHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pS
 // StkWitdrHistListInqReqInfo : 스테이킹 인출 이력 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkWitdrHistListInq *bmlmafiamngstk.StkWitdrHistListInq
-// @Return bool, string, string, bmlmafiamngstk.StkWitdrHistListInqReply
 func StkWitdrHistListInqReqInfo(db *gorm.DB, pAdmInfo bmlmafiamnglgn.AdmnInfo, pStkWitdrHistListInq *bmlmafiamngstk.StkWitdrHistListInq) (bool, string, string, bmlmafiamngstk.StkWitdrHistListInqReply) {
 	var ret bmlmafiamngstk.StkWitdrHistListInqReply
 

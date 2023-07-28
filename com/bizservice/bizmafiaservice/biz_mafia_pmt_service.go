@@ -20,8 +20,6 @@ import (
 // PmtMetdListInqReqInfo : 결제수단 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func PmtMetdListInqReqInfo(db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiapmt.PmtMetdListInqReply) {
 	var ret bmlmafiapmt.PmtMetdListInqReply
 
@@ -48,8 +46,6 @@ func PmtMetdListInqReqInfo(db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdList
 // CrdtcrdRegReqJob : 신용카드 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string
 func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 회원이 가진 빌링키 카운트
 	var srtSeq int64
@@ -168,8 +164,6 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 // CrdtcrdDelReqJob : 신용카드 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string
 func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 결제수단 정보 찾음
 	var mmbLegtPmtMetdInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
@@ -291,8 +285,6 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 // RpsPmtMetdSettpReqJob : 대표 결제 수단 설정
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRpsPmtMetdSettp *bmlmafiapmt.RpsPmtMetdSettp, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string
 func RpsPmtMetdSettpReqJob(db *gorm.DB, pRpsPmtMetdSettp *bmlmafiapmt.RpsPmtMetdSettp, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	srvrTime, _ := utility.GetSrvrTime(db)

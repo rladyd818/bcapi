@@ -23,9 +23,9 @@ func init() {
 // @Description FAQ table db data 등록
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqRegReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB) // db 연결
@@ -91,9 +91,9 @@ func FaqRegReq(c *gin.Context) {
 // @Description FAQ table db data 수정 요청
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqChgReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB) // db 연결
@@ -159,9 +159,9 @@ func FaqChgReq(c *gin.Context) {
 // @Description FAQ table db data 삭제 요청
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqDelReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB) // db 연결
@@ -227,9 +227,9 @@ func FaqDelReq(c *gin.Context) {
 // @Description FAQ table db data 조회 요청
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqInfoInqReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB) // db 연결
@@ -305,9 +305,9 @@ func FaqInfoInqReq(c *gin.Context) {
 // @Description FAQ table db data 목록 조회 요청
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqListInqReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB) // db 연결
@@ -399,7 +399,7 @@ func init() {
 // FaqReg : FAQ 등록
 // @Summary FAQ table data 등록
 // @Description FAQ table 등록 쿼리 실행
-// @Param db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
+// @Param mmb_no body string  true "mafia member number" pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
 // @Return bool, string, string
 func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
 
@@ -463,7 +463,7 @@ func FaqReg(db *gorm.DB, pFaqRegReq bmlnft.FaqRegReq, pWebAppTokenInfo bmlcommon
 // FaqChg : FAQ 수정
 // @Summary FAQ table data 수정
 // @Description FAQ table 수정 쿼리 실행
-// @Param db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
+// @Param mmb_no body string  true "mafia member number" pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
 // @Return bool, string, string
 func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
 
@@ -503,7 +503,7 @@ func FaqChg(db *gorm.DB, pFaqRegReq bmlnft.FaqChgReq, pWebAppTokenInfo bmlcommon
 // FaqDel : FAQ 삭제
 // @Summary FAQ table data 삭제
 // @Description FAQ table 삭제 쿼리 실행
-// @Param db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
+// @Param mmb_no body string  true "mafia member number" pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
 // @Return bool, string, string
 func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (bool, string, string) {
 
@@ -534,7 +534,7 @@ func FaqDel(db *gorm.DB, pFaqRegReq bmlnft.FaqDelReq, pWebAppTokenInfo bmlcommon
 // FaqInfoInq : FAQ 정보 조회
 // @Summary FAQ table data 정보 조회
 // @Description FAQ table 정보 조회 쿼리 실행
-// @Param db *gorm.DB, pFaqInqReq bmlnft.FaqInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
+// @Param mmb_no body string  true "mafia member number" pFaqInqReq bmlnft.FaqInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
 // @Return dbmlnft.FaqInqInfo, bool, string, string
 func FaqInfoInq(db *gorm.DB, pFaqInqReq bmlnft.FaqInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) (dbmlnft.FaqInqInfo, bool, string, string) {
 
@@ -564,7 +564,7 @@ func FaqInfoInq(db *gorm.DB, pFaqInqReq bmlnft.FaqInqReq, pWebAppTokenInfo bmlco
 // FaqListInq : FAQ 목록 조회
 // @Summary FAQ table data 목록 조회
 // @Description FAQ table 목록 조회 쿼리 실행
-// @Param db *gorm.DB, pFaqListInqReq bmlnft.FaqListInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
+// @Param mmb_no body string  true "mafia member number" pFaqListInqReq bmlnft.FaqListInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo
 // @Return []dbmlnft.FaqInqInfo, bool, string, string
 func FaqListInq(db *gorm.DB, pFaqListInqReq bmlnft.FaqListInqReq, pWebAppTokenInfo bmlcommon.WebAppTokenInfo) ([]dbmlnft.FaqInqInfo, bool, string, string) {
 

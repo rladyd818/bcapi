@@ -20,8 +20,6 @@ import (
 // Spos : 후원
 // @Summary : 후원자의 보유 포인트 감소, 카르텔 개설자의 보유 포인트 증가
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposReq
-// @Return bool, string, string, bmlmafiaspo.SposReply
 func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposReq) (bool, string, string, bmlmafiaspo.SposReply) {
 
 	var reply bmlmafiaspo.SposReply

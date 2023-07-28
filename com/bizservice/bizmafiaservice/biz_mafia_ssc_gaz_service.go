@@ -15,8 +15,6 @@ import (
 // SscrpPlanSscrpMmbListInq : 구독 플랜 구독 멤버 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpPlanSscrpMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanSscrpMmbListReq) (bool, string, string, bmlmafiacart.SscrpPlanSscrpMmbListReply) {
 	var resp bmlmafiacart.SscrpPlanSscrpMmbListReply
 
@@ -72,8 +70,6 @@ func SscrpPlanSscrpMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 // SscrpPlanSscrpEndMmbListInq : 구독 플랜 구독 종료 멤버 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpPlanSscrpEndMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanSscrpEndMmbListReq) (bool, string, string, bmlmafiacart.SscrpPlanSscrpEndMmbListReply) {
 	var resp bmlmafiacart.SscrpPlanSscrpEndMmbListReply
 
@@ -124,8 +120,6 @@ func SscrpPlanSscrpEndMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReq
 // SscrpPlanPmtPtclListInq : 구독 플랜 결제 내역 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpPlanPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanPmtPtclListReq) (bool, string, string, bmlmafiacart.SscrpPlanPmtPtclListReply) {
 	var resp bmlmafiacart.SscrpPlanPmtPtclListReply
 
@@ -172,8 +166,6 @@ func SscrpPlanPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 // SscrpPlanPmtDtlsPtclInq : 구독 플랜 결제 상세 내역 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpPlanPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpPlanPmtDtlsPtclReq) (bool, string, string, bmlmafiacart.SscrpPlanPmtDtlsPtclReply) {
 	var resp bmlmafiacart.SscrpPlanPmtDtlsPtclReply
 
@@ -210,8 +202,6 @@ func SscrpPlanPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 // CartSscrpSttcInq : 카르텔구독통계조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartSscrpSttcReqInfo) (bool, string, string, bmlmafiacart.CartSscrpSttcReply) {
 	var (
 		resp bmlmafiacart.CartSscrpSttcReply // 회신정보
@@ -325,8 +315,6 @@ func CartSscrpSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // CartSscrpPtclInq : 카르텔 구독 내역 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartSscrpPtclReqInfo) (bool, string, string, bmlmafiacart.CartSscrpPtclReply) {
 	var (
 		cartNtryStCd string                          // 카르텔가입상태코드
@@ -399,8 +387,6 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // CartSscrpPlanSscrpPtclInq : 카르텔 구독 플랜 구독 내역 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartSscrpPlanSscrpPtclReqInfo) (bool, string, string, bmlmafiacart.CartSscrpPlanSscrpPtclReply) {
 	var (
 		resp         bmlmafiacart.CartSscrpPlanSscrpPtclReply //회신정보
@@ -465,8 +451,6 @@ func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReque
 // SscrpUnfySscrpPtclInq : 구독통합구독내역요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpUnfySscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpUnfySscrpPtclReqInfo) (bool, string, string, bmlmafiacart.SscrpUnfySscrpPtclReply) {
 	var (
 		resp bmlmafiacart.SscrpUnfySscrpPtclReply //회신정보
@@ -502,8 +486,6 @@ func SscrpUnfySscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 // SscrpUnfySscrpEndPtclInq : 구독통항구독종료내역요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiapmt.PmtMetdListInqReply
 func SscrpUnfySscrpEndPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.SscrpUnfySscrpEndPtclReqInfo) (bool, string, string, bmlmafiacart.SscrpUnfySscrpEndPtclReply) {
 	var (
 		resp bmlmafiacart.SscrpUnfySscrpEndPtclReply //회신정보

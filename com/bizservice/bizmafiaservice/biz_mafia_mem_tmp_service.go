@@ -113,8 +113,6 @@ func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
 // CalbkAuthtcn
 // @Summary :
 // @Description : 인증 요청 후 회신받는 함수로써 유저 정보 및 토큰을 받게됨
-// @Param db *gorm.DB,
-// @Return bool, string, string
 // 인증 콜백 - 토큰받기
 func CalbkAuthtcn(c *gin.Context) {
 	res := c.Writer
@@ -220,8 +218,6 @@ func gzipString(value string) string {
 // CmpltUsrAuthtctn
 // @Summary :
 // @Description : 세션이 있다면 유저 정보를 가져오고, 없다면 인증(토큰) 요청
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	res := c.Writer
 	req := c.Request
@@ -267,8 +263,6 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 // GetAuthCode
 // @Summary :
 // @Description : 클라이언트 앱에서 인증코드 받는 것까지의 시뮬레이션 코드
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func GetAuthCode(c *gin.Context) (bool, string, string) {
 	res := c.Writer
 	req := c.Request
@@ -337,8 +331,6 @@ func GetAuthCode(c *gin.Context) (bool, string, string) {
 // SocCertFk MEM-02-001 소셜 인증 요청
 // @Summary : 클라이언트에서 소셜공급자와 연동하여 엑세스토큰을 받고, 백앤드로 엑세스토큰을 던져 소셜공급자로부터 사용자를 조회한 후 회원가입
 // @Description : 카카오, 구글은 엑세스토큰으로 사용자 조회를 하고, 애플은 인증코드로 id토큰을 받아서 디코딩하여 사용자정보를 획득함. 이 때 사용자의 소셜 유니크아이디를 DB에 저장 후 다른 서비스에서 소셜관련 연동시 키로 사용되어짐.
-// @Param c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq
-// @Return bmlmafiamem.SocCertReply, bool, string, string
 // TODO : 소셜 로그인을 생략하여 임의로 가입시 아래 파라미터들을 요청 파라미터에 추가하여 테스트한다.
 // "social_user_eml": "test3@gmail.com",
 // "social_prvd": "kakao"
@@ -692,8 +684,6 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 // LgnSocCertFk MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
-// @Return bmlmafiamem.LgnSocCertReply, bool, string, string
 func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertFakeReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -907,8 +897,6 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 // LgnSocCertFkV110 MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
-// @Return bmlmafiamem.LgnSocCertReply, bool, string, string
 func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertFakeReq) (bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -1118,8 +1106,6 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 // JoinForceToTheMafiaOfficialReq : 마피아 카르텔 미가입자 강제가입
 // @Summary : 회원삭제시 DB delete
 // @Description :
-// @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
-// @Return gin.H
 // TODO: 개발 완료 후 서비스 오픈시 삭제 예정
 func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRequest *bmlmafiamem.JoinForceToTheMafiaOfficialReq) (
 	[]bmlmafiamem.JoinForceToTheMafiaOfficialReply, bool, string, string) {
@@ -1209,8 +1195,6 @@ func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafi
 // DelMbrReq : member hard delete
 // @Summary : 회원삭제시 DB delete
 // @Description :
-// @Param db *gorm.DB, pDelMbrInfoReq *bmlmafiamem.DelMbrInfoReq
-// @Return gin.H
 // TODO: 개발 완료 후 서비스 오픈시 삭제 예정
 func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRequest *bmlmafiamem.DelMbrInfoReq) ([]bmlmafiamem.MmbInfoForDel, bool, string, string) {
 	var (

@@ -28,8 +28,6 @@ func init() {
 // StkPlcyListInq : W-MNG-STK-02-001	스테이킹 정책 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkPlcyListInqReq
-// @Return bmlmafiamngstk.StkPlcyListInqReply, bool, string, string
 func StkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkPlcyListInqReq) (bmlmafiamngstk.StkPlcyListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkPlcyListInqReply
@@ -107,8 +105,6 @@ func StkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // StkPlcyDtlsInfoInq : W-MNG-STK-02-002	스테이킹 정책 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkPlcyDtlsInfoInqReq
-// @Return bmlmafiamngstk.StkPlcyDtlsInfoInqReply, bool, string, string
 func StkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkPlcyDtlsInfoInqReq) (bmlmafiamngstk.StkPlcyDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkPlcyDtlsInfoInqReply
@@ -169,8 +165,6 @@ func StkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // StkPlcyReg : W-MNG-STK-02-003	스테이킹 정책 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkPlcyRegReq
-// @Return bmlmafiamngstk.StkPlcyRegReply, bool, string, string
 func StkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkPlcyRegReq) (bmlmafiamngstk.StkPlcyRegReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkPlcyRegReply
@@ -251,8 +245,6 @@ func StkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // StkPlcyInfoSave : W-MNG-STK-02-004	스테이킹 정책 정보 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkPlcyInfoSaveReq
-// @Return bmlmafiamngstk.StkPlcyInfoSaveReply, bool, string, string
 func StkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkPlcyInfoSaveReq) (bmlmafiamngstk.StkPlcyInfoSaveReply, bool, string, string) {
 	var (
 		reply              bmlmafiamngstk.StkPlcyInfoSaveReply
@@ -370,8 +362,6 @@ func StkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // StkPlcyInfoDel : W-MNG-STK-02-005	스테이킹 정책 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkPlcyInfoDelReq
-// @Return bmlmafiamngstk.StkPlcyInfoDelReply, bool, string, string
 func StkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkPlcyInfoDelReq) (bmlmafiamngstk.StkPlcyInfoDelReply, bool, string, string) {
 	var (
 		reply              bmlmafiamngstk.StkPlcyInfoDelReply
@@ -467,8 +457,6 @@ func StkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // StkRwrdPlcyListInq : W-MNG-STK-02-006	스테이킹 보상 정책 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkRwrdPlcyListInqReq
-// @Return bmlmafiamngstk.StkRwrdPlcyListInqReply, bool, string, string
 func StkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkRwrdPlcyListInqReq) (bmlmafiamngstk.StkRwrdPlcyListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkRwrdPlcyListInqReply
@@ -546,8 +534,6 @@ func StkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // StkRwrdPlcyDtlsInfoInq : W-MNG-STK-02-007	스테이킹 보상 정책 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkRwrdPlcyDtlsInfoInqReq
-// @Return bmlmafiamngstk.StkRwrdPlcyDtlsInfoInqReply, bool, string, string
 func StkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkRwrdPlcyDtlsInfoInqReq) (bmlmafiamngstk.StkRwrdPlcyDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkRwrdPlcyDtlsInfoInqReply
@@ -617,8 +603,6 @@ func StkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // StkRwrdPlcyReg : W-MNG-STK-02-008	스테이킹 보상 정책 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkRwrdPlcyRegReq
-// @Return bmlmafiamngstk.StkRwrdPlcyRegReply, bool, string, string
 func StkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkRwrdPlcyRegReq) (bmlmafiamngstk.StkRwrdPlcyRegReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkRwrdPlcyRegReply
@@ -730,8 +714,6 @@ func StkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // StkRwrdPlcySave : W-MNG-STK-02-009	스테이킹 보상 정책 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkRwrdPlcySaveReq
-// @Return bmlmafiamngstk.StkRwrdPlcySaveReply, bool, string, string
 func StkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkRwrdPlcySaveReq) (bmlmafiamngstk.StkRwrdPlcySaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkRwrdPlcySaveReply
@@ -838,8 +820,6 @@ func StkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // StkRwrdPlcyDel : W-MNG-STK-02-010	스테이킹 보상 정책 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.StkRwrdPlcyDelReq
-// @Return bmlmafiamngstk.StkRwrdPlcyDelReply, bool, string, string
 func StkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.StkRwrdPlcyDelReq) (bmlmafiamngstk.StkRwrdPlcyDelReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.StkRwrdPlcyDelReply
@@ -885,8 +865,6 @@ func StkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // SmctrtListInq : W-MNG-STK-02-011	스마트컨트랙트 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.SmctrtCdListInqReq
-// @Return bmlmafiamngstk.SmctrtCdListInqReply, bool, string, string
 func SmctrtListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.SmctrtListInqReq) (bmlmafiamngstk.SmctrtListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.SmctrtListInqReply
@@ -923,8 +901,6 @@ func SmctrtListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 // CartStkPlcyListInq : W-MNG-STK-03-001	카르텔 스테이킹 정책 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkPlcyListInqReq
-// @Return bmlmafiamngstk.CartStkPlcyListInqReply, bool, string, string
 func CartStkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyListInqReq) (bmlmafiamngstk.CartStkPlcyListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyListInqReply
@@ -999,8 +975,6 @@ func CartStkPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartStkPlcyDtlsInfoInq : W-MNG-STK-03-002	카르텔 스테이킹 정책 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkPlcyDtlsInfoInqReq
-// @Return bmlmafiamngstk.CartStkPlcyDtlsInfoInqReply, bool, string, string
 func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyDtlsInfoInqReq) (bmlmafiamngstk.CartStkPlcyDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyDtlsInfoInqReply
@@ -1068,8 +1042,6 @@ func CartStkPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // CartStkPlcyReg : W-MNG-STK-03-003	카르텔 스테이킹 정책 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkPlcyRegReq
-// @Return bmlmafiamngstk.CartStkPlcyRegReply, bool, string, string
 func CartStkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyRegReq) (bmlmafiamngstk.CartStkPlcyRegReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyRegReply
@@ -1167,8 +1139,6 @@ func CartStkPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // CartStkPlcyInfoSave : W-MNG-STK-03-004	카르텔 스테이킹 정책 정보 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkPlcyInfoSaveReq
-// @Return bmlmafiamngstk.CartStkPlcyInfoSaveReply, bool, string, string
 func CartStkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyInfoSaveReq) (bmlmafiamngstk.CartStkPlcyInfoSaveReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyInfoSaveReply
@@ -1286,8 +1256,6 @@ func CartStkPlcyInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // CartStkPlcyInfoDel : W-MNG-STK-03-005	카르텔 스테이킹 정책 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkPlcyInfoDelReq
-// @Return bmlmafiamngstk.CartStkPlcyInfoDelReply, bool, string, string
 func CartStkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkPlcyInfoDelReq) (bmlmafiamngstk.CartStkPlcyInfoDelReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkPlcyInfoDelReply
@@ -1371,8 +1339,6 @@ func CartStkPlcyInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartStkRwrdPlcyListInq : W-MNG-STK-03-006	카르텔 스테이킹 보상 정책 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkRwrdPlcyListInqReq
-// @Return bmlmafiamngstk.CartStkRwrdPlcyListInqReply, bool, string, string
 func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyListInqReq) (bmlmafiamngstk.CartStkRwrdPlcyListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkRwrdPlcyListInqReply
@@ -1456,8 +1422,6 @@ func CartStkRwrdPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // CartStkRwrdPlcyDtlsInfoInq : W-MNG-STK-03-007	카르텔 스테이킹 보상 정책 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkRwrdPlcyDtlsInfoInqReq
-// @Return bmlmafiamngstk.CartStkRwrdPlcyDtlsInfoInqReply, bool, string, string
 func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyDtlsInfoInqReq) (bmlmafiamngstk.CartStkRwrdPlcyDtlsInfoInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartStkRwrdPlcyDtlsInfoInqReply
@@ -1534,8 +1498,6 @@ func CartStkRwrdPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, 
 // CartStkRwrdPlcyReg : W-MNG-STK-03-008	카르텔 스테이킹 보상 정책 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkRwrdPlcyRegReq
-// @Return bmlmafiamngstk.CartStkRwrdPlcyRegReply, bool, string, string
 func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyRegReq) (bmlmafiamngstk.CartStkRwrdPlcyRegReply, bool, string, string) {
 	var (
 		reply        bmlmafiamngstk.CartStkRwrdPlcyRegReply
@@ -1641,8 +1603,6 @@ func CartStkRwrdPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartStkRwrdPlcySave : W-MNG-STK-03-009	카르텔 스테이킹 보상 정책 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkRwrdPlcySaveReq
-// @Return bmlmafiamngstk.CartStkRwrdPlcySaveReply, bool, string, string
 func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcySaveReq) (bmlmafiamngstk.CartStkRwrdPlcySaveReply, bool, string, string) {
 	var (
 		reply        bmlmafiamngstk.CartStkRwrdPlcySaveReply
@@ -1748,8 +1708,6 @@ func CartStkRwrdPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // CartStkRwrdPlcyDel : W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartStkRwrdPlcyDelReq
-// @Return bmlmafiamngstk.CartStkRwrdPlcyDelReply, bool, string, string
 func CartStkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartStkRwrdPlcyDelReq) (bmlmafiamngstk.CartStkRwrdPlcyDelReply, bool, string, string) {
 	var (
 		reply        bmlmafiamngstk.CartStkRwrdPlcyDelReply
@@ -1796,8 +1754,6 @@ func CartStkRwrdPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartSmctrtDtlListInq : W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartSmctrtCdListInqReq
-// @Return bmlmafiamngstk.CartSmctrtCdListInqReply, bool, string, string
 func CartSmctrtDtlListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartSmctrtListInqReq) (bmlmafiamngstk.CartSmctrtListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartSmctrtListInqReply
@@ -1834,8 +1790,6 @@ func CartSmctrtDtlListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // CartNftKindListInq : W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiamngstk.CartNftKindListInqReq
-// @Return bmlmafiamngstk.CartNftKindListInqReply, bool, string, string
 func CartNftKindListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngstk.CartNftKindListInqReq) (bmlmafiamngstk.CartNftKindListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngstk.CartNftKindListInqReply

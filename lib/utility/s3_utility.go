@@ -477,14 +477,11 @@ func (s *S3Info) DeleteAll(awsBucketName, awsDirectory string) (err error) {
 // MoveObjectName : MoveObject 과 동일하지만, 목적파일의 이름을 pDestNameWithoutExt로 사용자화할 수 있음.
 // @Summary : MoveObject 와 달리 단발성으로 복사 후 원본삭제. 복사 + 삭제 = 이동
 // @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류. 한 트랜잭션에서 한 디렉토리에 대하여 다수 파일의 이동은 MoveAllObjectsInDirectory() 이용
-// @Param pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string
 // 예시)
 // pTargetUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
 // pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
 //
 //	댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
-//
-// @Return destFileUrl string, err error
 func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
 		delObjs                                           []string
@@ -535,8 +532,6 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 // MoveAllObjectsInDirectory copies objects in a bucket to a sub-folder in the same bucket.
 // @Summary : 해당 디렉토리 내의 모든 오브젝트를 이동
 // @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류
-// @Param pTargetUrl string, pDestPath string
-// @Return err error
 func (s *S3Info) MoveAllObjectsInDirectory(pTargetPath string, pDestPath string) (success bool, err error) {
 	var (
 		targetPath    string
@@ -581,8 +576,6 @@ func (s *S3Info) MoveAllObjectsInDirectory(pTargetPath string, pDestPath string)
 // ExistsObject :
 // @Summary : 해당 경로에 오브젝트 존재여부 확인
 // @Description : 해당 경로 내 오브젝트가 존재하지 않으면 오류
-// @Param pTargetUrl string
-// @Return targetPath, targetDir, targetObjectName string, err error
 // targetPath - 요청파라미터의 도메인을 제외한 경로(오브젝트명 포함)
 // targetDir - 요청파라미터의 도메인, 오브젝트명을 제외한 순수 경로
 // targetObjectName - 파라미터의 도메인, 경로를 제외한 순수 오브젝트명
@@ -623,8 +616,6 @@ func (s *S3Info) ExistsObject(pTargetUrl string) (targetPath, targetDir, targetO
 // HeadObject
 // @Summary 오브젝트의 헤더정보 가져오기
 // @Description
-// @Param pTargetUrl string (도메인을 제외한 경로 + 파일명)
-// @Return *s3.HeadObjectOutput, error
 // example
 // tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
 // ho1, err = s3Info.HeadObject(tmp)
@@ -638,8 +629,6 @@ func (s *S3Info) HeadObject(pTargetUrl string) (*s3.HeadObjectOutput, error) {
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
 // @Summary
 // @Description
-// @Param pNftCrdDvCd string, pOrgFldr string, pTgtFldr string
-// @Return result bool, imgUrl string, errCd string, errMsg string
 func NftCardMove(pNftCrdDvCd string, pOrgFldr string, pTgtFldr string) (result bool, imgUrl string, errCd string, errMsg string) {
 
 	// AWS S3 Client 생성

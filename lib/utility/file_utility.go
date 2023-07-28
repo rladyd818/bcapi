@@ -93,12 +93,6 @@ func FileCheck(pFilePathAndName string) bool {
 // UploadGcloudImg : 이미지 정보 구글 클라우드 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
 func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhFileNameUseFlag bool, pUploadPath string, pUploadFileName string, pExtension string) (result bool, filecnt int, errCd string) {
 
 	var imageFound bool = false
@@ -215,12 +209,6 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 // UploadMultipartGcloud : 구글 클라우드 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
 func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath string) (result bool, fileDownloadURL string, fileName string, errCd string, errMsg string) {
 
 	err := c.Request.ParseMultipartForm(32 << 20) //32GB
@@ -275,11 +263,6 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 // UploadGcloudFile : 구글 클라우드 파일 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
 func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName string) (result bool, fileurl string, errCd string, errMsg string) {
 	ctx := context.Background()
 	client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))

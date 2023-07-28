@@ -81,8 +81,6 @@ func init() {
 // EvntInq : 이벤트 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafiaevt.EvntInqReqInfo) (bmlmafiaevt.EvntInqReplyInfo, bool, string, string) {
 	var (
 		evntInqReplyInfo    bmlmafiaevt.EvntInqReplyInfo      // 이벤트 조회 회신 정보
@@ -201,8 +199,6 @@ func EvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafi
 // EvntProc : 이벤트 처리
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmafiaevt.EvntProcReqInfo) (bool, string, string) {
 	var (
 		evntList []dbmlmafiaevt.EvntInfo
@@ -559,8 +555,6 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 // VotEvntProc : 투표 이벤트 처리
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo *bmlmafiaevt.VotEvntProcReqInfo) (bool, string, string) {
 	var (
 		evntInfo dbmlmafiaevt.EvntInfo
@@ -661,8 +655,6 @@ func VotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo 
 // ExtnEvntInq : 외부 이벤트 조회 onus용
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bmlmafiaevt.ExtnEvntInqReqInfo) (bmlmafiaevt.ExtnEvntInqReplyInfo, bool, string, string) {
 	var (
 		evntInqReplyInfo   bmlmafiaevt.ExtnEvntInqReplyInfo  // 이벤트 조회 회신 정보
@@ -767,8 +759,6 @@ func ExtnEvntInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntInqReqInfo *bml
 // ExtnVotEvntProc : 외부 투표 이벤트 처리 onus용
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func ExtnVotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqInfo *bmlmafiaevt.ExtnVotEvntProcReqInfo) (bool, string, string) {
 	var (
 		evntInfo dbmlmafiaevt.EvntInfo

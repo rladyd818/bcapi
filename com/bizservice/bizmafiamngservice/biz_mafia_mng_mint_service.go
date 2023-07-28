@@ -49,8 +49,6 @@ func init() {
 // UninCrdMing : 유니온 카드 민팅
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
 	var (
@@ -246,8 +244,6 @@ type JsonFileAttrInfo struct {
 // MafCrdMing : 마피아 카드 민팅
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
 	var (
@@ -528,8 +524,6 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 // MafCrdImgMing : 마피아 카드 이미지 생성 민팅
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
 	var (
@@ -773,8 +767,6 @@ type CartNftMintReq struct {
 // CartNftCre : 카르텔 NFT 생성
 // @Summary :
 // @Description :
-// @Param
-// @Return
 func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq CartNftMintReq, pWeb3client web3.Client) (bool, string, string, string) {
 
 	// redis에서 카드 트랜잭션 처리에 사용할 업무지갑번호를 찾음
@@ -1076,8 +1068,6 @@ func CartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq 
 // CartNftImgCre : 카르텔 NFT 이미지 생성
 // @Summary :
 // @Description :
-// @Param
-// @Return
 func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingInfo dbmlmafianft.MafCrdMingInfo, pIssQnt int, pNftCrdGrdCd string) (bool, string, string, string, string) {
 
 	var mafCrdItemCmbn dbmlmafianft.MafCrdItemCmbn     // 마피아카드아이템조합 정보
@@ -1213,8 +1203,6 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 // MafCrdMing : 마피아 카드 민팅 json 체크
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func MafCrdMingCheck() {
 	for i := 2791; i <= 5179; i++ {
 		var localJson string = "./tempfile/mafiajsons/CH20230130325971jYuv/" + strconv.Itoa(i) + ".json"
@@ -1230,8 +1218,6 @@ func MafCrdMingCheck() {
 // UninCrdImgChg : 유니온 카드 이미지 변경
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, errCd string, errMsg string) {
 
 	var (
@@ -1436,8 +1422,6 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 // uninCrdChgImg : 유니온카드 변경 이미지 생성
 // @Summary :
 // @Description :
-// @Param
-// @Return
 func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pNftCrdNo string, pImgList []dbmlmafianft.UninCrdImgFile) (bool, string, string, string, string) {
 
 	// 마피아카드아이템 랜덤 목록 이미지 병합 loop
@@ -1507,8 +1491,6 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pN
 // UninCrdAirdp : 유니온카드 에어드롭
 // @Summary :
 // @Description :
-// @Param
-// @Return
 func UninCrdAirdp(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 	// mmbUninCrdHoldStatInfo : 회원유니온카드보유현황
 	type mmbUninCrdHoldStatInfo struct {
@@ -1810,8 +1792,6 @@ func loadABI() (abi.ABI, error) {
 // PolygonNft : 폴리곤 NFT
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func PolygonNft(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, errCd string, errMsg string) {
 
 	// Attribute : Json Attribute
@@ -1999,8 +1979,6 @@ func httpFileGetSave(pUrl string, pFilePath string) bool {
 // PolygonMinttMing : 폴리곤 민팅
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
 	var (

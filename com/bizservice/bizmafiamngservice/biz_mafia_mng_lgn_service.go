@@ -26,8 +26,6 @@ func init() {
 // AdmnLgn : 관리자 로그인
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
 func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.LgnReplyInfo, bool, string, string) {
 
 	var (
@@ -152,8 +150,6 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 // FstLgnPwdChg : 최초 관리자 로그인 비밀번호 변경
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo
-// @Return bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string
 func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo bmlmafiamngcommon.MngTokenInfo, pFstLgnPwdChgReqInfo *bmlmafiamnglgn.FstLgnPwdChgReqInfo) (bmlmafiamnglgn.FstLgnPwdChgReplyInfo, bool, string, string) {
 
 	var (
@@ -244,8 +240,6 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 // AdmnLgout : 관리자 로그아웃
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
 func AdmnLgout(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo *bmlmafiamnglgn.AdmnLgoutReqInfo, pTokenKey string) (bool, string, string) {
 
 	var (
@@ -285,8 +279,6 @@ func AdmnLgout(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnLgoutReqInfo
 // AdmnGoglOtimpKyInq : W-MNG-LGI-01-004 관리자 Google OTP 키 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
 func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo) (bmlmafiamnglgn.AdmnGoglOtimpKyInqReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
@@ -358,8 +350,6 @@ func AdmnGoglOtimpKyInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppToke
 // AdmnOtimpCert : W-MNG-LGI-01-005 관리자 Google OTP 인증
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
 func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo,
 	pRequest *bmlmafiamnglgn.AdmnOtimpCertReq) (bmlmafiamnglgn.AdmnOtimpCertReply, bool, string, string) {
 	var (
@@ -460,8 +450,6 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 // AdmnLgnOtimpCert : W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamnglgn.LgnReqInfo
-// @Return bmlmafiamnglgn.LgnReplyInfo, bool, string, string
 func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo bmlmafiamngcommon.MngTokenInfo,
 	pRequest *bmlmafiamnglgn.AdmnLgnOtimpCertReq) (bmlmafiamnglgn.AdmnLgnOtimpCertReply, bool, string, string) {
 	var (

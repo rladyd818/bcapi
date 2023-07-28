@@ -729,8 +729,6 @@ func getCartNBrdNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.Mmb
 // getCartNBrdNEntryNonCheckAuth
 // @Summary : 카르텔 및 카르텔 가입정보와 게시판을 조회
 // @Description :
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string
-// @Return
 func getCartNBrdNEntryNonCheckAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo string, pCartBrdNo string,
 	pCart *dbmlmafiacart.Cart, pMmbNtryCartInfo *dbmlmafiacart.MmbNtryCartInfo, pCartBrd *dbmlmafiacart.CartBrd,
 	pMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo, pCartMmbGrd *dbmlmafiacart.CartMmbGrd, pCartBrdAuthInfo *dbmlmafiacart.CartBrdAuthInfo,
@@ -771,8 +769,6 @@ func getCartNBrdNEntryNonCheckAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, e
 // 삭제 - 회원의 게시판 권한(cart_brd_auth_info.del) 확인 + 자신의 글인지 확인. 타인의 글인 경우 회원의 게시판 관리자 권한(cart_brd_auth_info.admn_auth_yn) 확인
 // 이동 - 회원의 게시판 권한(cart_brd_auth_info.mvg) 확인 + 회원의 게시판 관리자 권한(cart_brd_auth_info.admn_auth_yn) 확인
 // 조회 - 회원의 게시판 권한(cart_brd_auth_info.inq) 확인
-// @Param db *gorm.DB, pMmbRegId string, pMmbNo string, pCartNo string, pCartBrdNo string, pAction string
-// @Return
 func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo string, pCartBrdNo string, pAction string,
 	pCart *dbmlmafiacart.Cart, pMmbNtryCartInfo *dbmlmafiacart.MmbNtryCartInfo, pCartBrd *dbmlmafiacart.CartBrd,
 	pMmbNtryCartAdminInfo *dbmlmafiacart.MmbNtryCartAdminInfo, pCartMmbGrd *dbmlmafiacart.CartMmbGrd, pCartBrdAuthInfo *dbmlmafiacart.CartBrdAuthInfo,
@@ -874,8 +870,6 @@ func checkPostAuth(pAction string, pMmbInfo *bmlmafiamem.MmbInfo, pCartBrdAuthIn
 // SscrpBrdReg : SSC-01-001 구독 게시판 등록 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpBrdRegReq) (
 	reply bmlmafiassc.SscrpBrdRegReply, yn bool, errCd string, errMsg string) {
 
@@ -1164,8 +1158,6 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 // SscrpBrdChg : SSC-01-002 구독 게시판 수정 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpBrdChgReq) (
 	reply bmlmafiassc.SscrpBrdChgReply, yn bool, errCd string, errMsg string) {
 
@@ -1367,8 +1359,6 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 // SscrpBrdDel : SSC-01-003 구독 게시판 삭제 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpBrdDelReq) (
 	reply bmlmafiassc.SscrpBrdDelReply, yn bool, errCd string, errMsg string) {
 
@@ -1893,8 +1883,6 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 // SscrpPostInfoInq : "SSC-02-001	구독 게시물 정보 조회"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
 	reply bmlmafiassc.SscrpPostInfoInqReply, yn bool, errCd string, errMsg string) {
 
@@ -2654,8 +2642,6 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 // SscrpPostReg : "SSC-02-002	구독 게시물 등록 요청"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReq) (
 	bmlmafiassc.SscrpPostRegReply, bool, string, string) {
 	var (
@@ -3167,8 +3153,6 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 // SscrpPostChg : "SSC-02-003	구독 게시물 수정 요청"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostChgReq) (
 	reply bmlmafiassc.SscrpPostChgReply, yn bool, errCd string, errMsg string) {
 
@@ -3248,8 +3232,6 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpPostDel : "SSC-02-004	구독 게시물 삭제 요청"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostDelReq) (
 	reply bmlmafiassc.SscrpPostDelReply, yn bool, errCd string, errMsg string) {
 
@@ -3356,8 +3338,6 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpPostMvg : "SSC-02-005	구독 게시물 이동 요청"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostMvgReq) (
 	reply bmlmafiassc.SscrpPostMvgReply, yn bool, errCd string, errMsg string) {
 
@@ -3435,8 +3415,6 @@ func SscrpPostMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpPostCpy : "SSC-02-006	구독 게시물 복사 요청"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostCpyReq) (
 	reply bmlmafiassc.SscrpPostCpyReply, yn bool, errCd string, errMsg string) {
 
@@ -3515,8 +3493,6 @@ func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpBltnatclMvgSscrpBrdListInq : SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpBltnatclMvgSscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq) (
 	reply bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReply, yn bool, errCd string, errMsg string) {
 
@@ -3598,8 +3574,6 @@ func SscrpBltnatclMvgSscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 // SscrpPostCpySscrpBrdListInq : SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostCpySscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostCpySscrpBrdListInqReq) (
 	reply bmlmafiassc.SscrpPostCpySscrpBrdListInqReply, yn bool, errCd string, errMsg string) {
 
@@ -3807,8 +3781,6 @@ func PostCommentsInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // SscrpPostComentListInq : "SSC-03-001	구독 게시물 댓글 목록 조회"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostComentListInqReq) (
 	reply bmlmafiassc.SscrpPostComentListInqReply, yn bool, errCd string, errMsg string) {
 
@@ -3938,8 +3910,6 @@ func PostCommentInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // SscrpPostComentInfoInq : "SSC-03-002	구독 게시물 댓글 정보 조회"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostComentInfoInqReq) (
 	reply bmlmafiassc.SscrpPostComentInfoInqReply, yn bool, errCd string, errMsg string) {
 

@@ -21,9 +21,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 //func memfunctionname(c *gin.Context) {
 //	db := c.MustGet("db").(*gorm.DB)
 //
@@ -67,9 +67,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MpagMainInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -118,9 +118,9 @@ func MpagMainInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MpagMmbInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -169,9 +169,9 @@ func MpagMmbInfoInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NftCrdListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -250,9 +250,9 @@ func NftCrdListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ProfInfoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -362,9 +362,9 @@ func ProfInfoSaveReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ProfMafCrdSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -412,9 +412,9 @@ func ProfMafCrdSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FrndListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -463,9 +463,9 @@ func FrndListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NotiMttrNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -512,9 +512,9 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StkPtclNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -561,9 +561,9 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NotiNotcCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -642,9 +642,9 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NotiAtclNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -722,9 +722,9 @@ func NotiAtclNotcSettpReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ComentNotcCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -805,9 +805,9 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ComentNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -884,9 +884,9 @@ func ComentNotcSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ActInfoRlseSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -933,9 +933,9 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func BlkMmbListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -983,9 +983,9 @@ func BlkMmbListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func BlkMmbSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1032,9 +1032,9 @@ func BlkMmbSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NotiMttrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1082,9 +1082,9 @@ func NotiMttrListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func NotiMttrInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1132,9 +1132,9 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqCtgrListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1182,9 +1182,9 @@ func FaqCtgrListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1232,9 +1232,9 @@ func FaqListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FaqInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1282,9 +1282,9 @@ func FaqInfoInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbLgoutReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1339,9 +1339,9 @@ func MmbLgoutReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbWtddtReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1453,9 +1453,9 @@ func MmbWtddtReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbNotcListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1504,9 +1504,9 @@ func MmbNotcListInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOpenReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1554,9 +1554,9 @@ func CartOpenReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOpenReqCan(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1604,9 +1604,9 @@ func CartOpenReqCan(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOpenReqChg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1654,9 +1654,9 @@ func CartOpenReqChg(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOpenReqCnfmListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1705,9 +1705,9 @@ func CartOpenReqCnfmListInq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOpenReqCnfmDtlsInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1756,9 +1756,9 @@ func CartOpenReqCnfmDtlsInq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func UIColrSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1806,9 +1806,9 @@ func UIColrSettpReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SscrpUnfyPtclInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1857,8 +1857,8 @@ func SscrpUnfyPtclInqReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce*gorm.DB,
-////@Success 200 {object}
-////@Failure 400 {string}
+//// @Success 200 {object} object "응답"
+//// @Failure 400 {string} string "http status 400"
 func SendEmailReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1907,9 +1907,9 @@ func SendEmailReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SendBulkEmailReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1957,9 +1957,9 @@ func SendBulkEmailReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CreateEmailTemplateReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -2007,9 +2007,9 @@ func CreateEmailTemplateReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func DeleteEmailTemplateReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -2057,9 +2057,9 @@ func DeleteEmailTemplateReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func EmailTemplateListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -2108,9 +2108,9 @@ func EmailTemplateListReq(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func EmailTemplateCheckReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

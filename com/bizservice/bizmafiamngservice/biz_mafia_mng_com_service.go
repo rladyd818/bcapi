@@ -21,8 +21,6 @@ func init() {
 // ScrnBascInfoInq : 화면 기준정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
 
 	var (
@@ -160,8 +158,6 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 // AdmnMenuListInq : 관리자 메뉴 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq
-// @Return []bmlmafiamngcommon.AdmnMenuInfo, bool, string, string
 func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq) ([]bmlmafiamngcommon.AdmnMenuInfo, bool, string, string) {
 
 	var (
@@ -196,8 +192,6 @@ func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuLi
 // SmctrtListInqReqInfo : 스마트컨트랙트 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq
-// @Return bool, string, string, bmlmafiamngcommon.SmctrtListInqReply
 func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq) (bool, string, string, bmlmafiamngcommon.SmctrtListInqReply) {
 
 	var ret bmlmafiamngcommon.SmctrtListInqReply
@@ -215,8 +209,6 @@ func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctr
 // CartListInqReqInfo : 카르텔 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq
-// @Return bool, string, string, bmlmafiamngcommon.CartListInqReply
 func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq) (bool, string, string, bmlmafiamngcommon.CartListInqReply) {
 	var ret bmlmafiamngcommon.CartListInqReply
 
@@ -265,8 +257,6 @@ func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartLis
 // GetMmbInfo : 회원 정보 조회
 // @Summary :
 // @Description :
-// @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string
-// @Return bool, string, string, bmlmafiamem.MmbInfo
 func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
@@ -485,8 +475,6 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 // GetPGAcsTkn : PG 액세스토큰 획득
 // @Summary : PG 로그인 후 액세스 토큰을 반환함
 // @Description :
-// @Param pMmbInfo bmlmafiamem.MmbInfo
-// @Return string, error
 func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets

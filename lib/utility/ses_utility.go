@@ -82,8 +82,6 @@ func AwsSesV2Client() *sesv2.Client {
 // SendEmail
 // @Summary
 // @Description
-// @Param pTargetUrl string (도메인을 제외한 경로 + 파일명)
-// @Return *s3.HeadObjectOutput, error
 // example
 // tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
 // ho1, err = s3Info.HeadObject(tmp)

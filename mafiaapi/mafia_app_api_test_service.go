@@ -17,9 +17,9 @@ import (
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func TestAppSessTknCreReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -64,9 +64,9 @@ func TestAppSessTknCreReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func PushTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	var mmbNo string = "202206022"
@@ -99,9 +99,9 @@ func PushTest(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func PushModuleTest(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	var notcTypCd string = "AL00100002"
@@ -467,9 +467,9 @@ func PushModuleTest(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func BizWltCreReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

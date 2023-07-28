@@ -18,8 +18,6 @@ func init() {
 // CartReg : 카르텔 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCartRegReq *bmlmafiacart.CartRegReq
-// @Return bmlmafiacart.CartRegReply, bool, string, string
 func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacart.CartRegReq) (bmlmafiacart.CartRegReply, bool, string, string) {
 
 	var (
@@ -245,8 +243,6 @@ func CartReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartRegReq *bmlmafiacar
 // CartUndbosTgtrInq : 카르텔언더보스대상자조회요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
 func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq) (bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string) {
 	var (
 		curUndbosList          []bmlmafiacart.CurUndbosList        // 현재언더보스정보
@@ -351,8 +347,6 @@ func CartUndbosTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgt
 // CartUndbosReg : 카르텔 언더보스 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq
-// @Return bool, string, string
 func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq *bmlmafiacart.CartUndbosRegReq) (bool, string, string) {
 	var (
 		// genCrdCnt int64 = 0 // 일반카드 장 수
@@ -651,8 +645,6 @@ func CartUndbosReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosRegReq 
 // CartUndbosDissl : 카르텔 언더보스 해임
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq
-// @Return bool, string, string
 func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq) (bool, string, string) {
 	var (
 		mmbCartAuthInfo       bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
@@ -982,8 +974,6 @@ func CartUndbosDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDissl
 // CartUndbosAuthPlcyInq : 카르텔 언더보스 권한 정책 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq
-// @Return bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string
 func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq) (bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string) {
 	var (
 		mmbCartAuthInfo            bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
@@ -1066,8 +1056,6 @@ func CartUndbosAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbo
 // CartUndbosAuthSave : 카르텔 언더보스 권한 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthSaveReq *bmlmafiacart.CartUndbosAuthSaveReq
-// @Return bool, string, string
 func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthSaveReq *bmlmafiacart.CartUndbosAuthSaveReq) (bool, string, string) {
 	var (
 		mmbCartAuthInfo bmlmafiacart.MmbCartAuthInfo // 회원 카르텔 권한 정보
@@ -1148,8 +1136,6 @@ func CartUndbosAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAu
 // PostVotReq : 게시물 투표 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthSaveReq *bmlmafiacart.CartUndbosAuthSaveReq
-// @Return bool, string, string
 func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafiacart.PostVotReq) (bool, string, string) {
 	var (
 		postVotAuthInfo bmlmafiacart.PostVotAuthInfo // 회원 카르텔 권한 정보
@@ -1271,8 +1257,6 @@ func PostVotReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pPostVotReq *bmlmafia
 // CartOprTgtrInq : 카르텔운영대상자조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
 func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartOprTgtrInqReq) (bmlmafiacart.CartOprTgtrInqReply, bool, string, string) {
 	var (
 		curAdminList        []bmlmafiacart.CurAdminList      // 현재운영자목록
@@ -1361,8 +1345,6 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // CartAdminReg: 카르텔 운영자 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartUndbosRegReq
-// @Return bool, string, string
 func CartAdminReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminRegReq) (bool, string, string, bmlmafiacart.CartAdminRegReply) {
 	var (
 		res bmlmafiacart.CartAdminRegReply // 회신정보
@@ -1493,8 +1475,6 @@ func CartAdminReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // CartAdminDissl : 카르텔 운영자 해임
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosDisslReq *bmlmafiacart.CartUndbosDisslReq
-// @Return bool, string, string
 func CartAdminDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminDisslReq) (bool, string, string, bmlmafiacart.CartAdminDisslReply, bmlmafiamem.MmbInfo) {
 	var (
 		res              bmlmafiacart.CartAdminDisslReply // 회신정보
@@ -1605,8 +1585,6 @@ func CartAdminDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // CartAdminAuthPlcyInq : 카르텔 운영자 권한 정책 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosAuthPlcyInqReq *bmlmafiacart.CartUndbosAuthPlcyInqReq
-// @Return bmlmafiacart.CartUndbosAuthPlcyInqReply, bool, string, string
 func CartAdminAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminAuthPlcyInqReq) (bmlmafiacart.CartAdminAuthPlcyInqReply, bool, string, string) {
 	var (
 		mmbCartAuthInfo           bmlmafiacart.MmbCartAuthInfo           // 회원 카르텔 권한 정보
@@ -1660,8 +1638,6 @@ func CartAdminAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 // CartAdminAuthSave : 카르텔 운영자 권한 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminAuthSaveReq
-// @Return bool, string, string
 func CartAdminAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartAdminAuthSaveReq) (bool, string, string, bmlmafiacart.CartAdminAuthSaveReply) {
 	var (
 		resp bmlmafiacart.CartAdminAuthSaveReply

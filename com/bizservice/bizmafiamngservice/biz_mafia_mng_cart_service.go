@@ -25,8 +25,6 @@ func init() {
 // BosListInq : W-MNG-CART-01-001 보스 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq) (bool, string, string, bmlmafiamngcart.BosListReply) {
 	var (
 		resp bmlmafiamngcart.BosListReply
@@ -68,8 +66,6 @@ func BosListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // BosDtlsInfoInq : W-MNG-CART-01-002 보스 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosDtlsInfoReq
-// @Return bool, string, string, bmlmafiamngcart.BosDtlsInfoReply
 func BosDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosDtlsInfoReq) (bool, string, string, bmlmafiamngcart.BosDtlsInfoReply) {
 	var (
 		resp bmlmafiamngcart.BosDtlsInfoReply
@@ -99,8 +95,6 @@ func BosDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // BosCrdDona : W-MNG-CART-01-003 보스 카드 증여
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosCrdDonaReq
-// @Return bool, string, string
 func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosCrdDonaReq) (bool, string, string) {
 	var (
 		donaTgtId string // 증여 대상 회원 ID
@@ -136,8 +130,6 @@ func BosCrdDona(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // BosHoldCrdListInq : W-MNG-CART-01-004 보스 보유 카드 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
-// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq) (bool, string, string, bmlmafiamngcart.BosHoldCrdListReply) {
 	var (
 		resp     bmlmafiamngcart.BosHoldCrdListReply
@@ -191,8 +183,6 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // BosHoldCrdWthd : W-MNG-CART-01-005 보스 보유 카드 회수
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
-// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdWthdReq) (bool, string, string) {
 	var (
 		cartRegCrdCnt int64  // 카르텔 등록 카드 ID
@@ -278,8 +268,6 @@ func BosHoldCrdWthd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // DonaCrdListInq : W-MNG-CART-01-006 증여 카드 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
-// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.DonaCrdListReq) (bool, string, string, bmlmafiamngcart.DonaCrdListReply) {
 	var (
 		resp bmlmafiamngcart.DonaCrdListReply
@@ -314,8 +302,6 @@ func DonaCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // RcmdTgtCartListInq : W-MNG-CART-02-001 추천 대상 카르텔 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdTgtCartListReq
-// @Return bool, string, string, bmlmafiamngcart.RcmdTgtCartListReply
 func RcmdTgtCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdTgtCartListReq) (bool, string, string, bmlmafiamngcart.RcmdTgtCartListReply) {
 	var (
 		resp bmlmafiamngcart.RcmdTgtCartListReply
@@ -347,8 +333,6 @@ func RcmdTgtCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // RcmdCartListInq : W-MNG-CART-02-002 추천 카르텔 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
-// @Return bool, string, string, bmlmafiamngcart.RcmdCartListReply
 func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string, bmlmafiamngcart.RcmdCartListReply) {
 	var (
 		resp bmlmafiamngcart.RcmdCartListReply
@@ -379,8 +363,6 @@ func RcmdCartListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, stri
 // RcmdCartReg : W-MNG-CART-02-003 추천 카르텔 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest bmlmafiamngcart.RcmdCartRegReqInfo
-// @Return bool, string, string
 func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartRegReqInfo) (bool, string, string) {
 
 	var rcmdCart []dbmlmafiacart.RcmdCart // 추천 카르텔
@@ -446,8 +428,6 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // RcmdCartDel : W-MNG-CART-02-004 추천 카르텔 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest bmlmafiamngcart.RcmdCartRegReqInfo
-// @Return bool, string, string
 func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.RcmdCartDelReqInfo) (bool, string, string) {
 
 	var rcmdCart []dbmlmafiacart.RcmdCart
@@ -498,8 +478,6 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // ComentDclListInq : W-MNG-CART-03-001	댓글 신고 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosHoldCrdListReq
-// @Return bool, string, string, bmlmafiamngcart.BosHoldCrdListReply
 func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclListReq) (bool, string, string, bmlmafiamngcart.ComentDclListReply) {
 	var (
 		resp bmlmafiamngcart.ComentDclListReply
@@ -575,8 +553,6 @@ func ComentDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // ComentDclDtlsInfoInq : W-MNG-CART-03-002	댓글 신고 상세정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosDtlsInfoReq
-// @Return bool, string, string, bmlmafiamngcart.BosDtlsInfoReply
 func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclDtlsInfoReq) (bool, string, string, bmlmafiamngcart.ComentDclDtlsInfoReply) {
 	var (
 		resp bmlmafiamngcart.ComentDclDtlsInfoReply
@@ -642,8 +618,6 @@ func ComentDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // ComentDclSave : W-MNG-CART-03-003 댓글 신고 저장 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosCrdDonaReq
-// @Return bool, string, string
 func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.ComentDclSaveReqInfo) (bool, string, string) {
 	var (
 		dclMmbRegId      string // 신고자등록ID
@@ -781,8 +755,6 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 // CartReg : 카르텔 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pCartRegReq *bmlmafiacart.CartRegReq
-// @Return bmlmafiacart.CartRegReply, bool, string, string
 func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartRegReq) (bool, string, string, bmlmafiamngcart.CartRegReply) {
 
 	var (
@@ -1068,8 +1040,6 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 // PostDclListInq : W-MNG-CART-04-001 게시물 신고 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq) (bool, string, string, bmlmafiamngcart.PostDclListReply) {
 	var (
 		resp        bmlmafiamngcart.PostDclListReply
@@ -1141,8 +1111,6 @@ func PostDclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // PostDclDtlsInfoInq : W-MNG-CART-04-002 게시물 신고 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclDtlsInfoReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclDtlsInfoReq) (bool, string, string, bmlmafiamngcart.PostDclDtlsInfoReply) {
 
 	var (
@@ -1219,8 +1187,6 @@ func PostDclDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartOpenReqListInq : W-MNG-CART-05-001 카르텔 개설 요청 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func CartOpenReqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqListReqInfo) (bool, string, string, bmlmafiamngcart.CartOpenReqListReply) {
 	var (
 		resp            bmlmafiamngcart.CartOpenReqListReply
@@ -1287,8 +1253,6 @@ func CartOpenReqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // CartOpenReqDtlsInfoInq : W-MNG-CART-05-002 카르텔 개설 요청 상세정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqDtlsInfoReq) (bool, string, string, bmlmafiamngcart.CartOpenReqDtlsInfoReply) {
 	var (
 		resp bmlmafiamngcart.CartOpenReqDtlsInfoReply
@@ -1338,8 +1302,6 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 // CartOpenReqSave : W-MNG-CART-05-003 카르텔 개설 요청 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqSaveReqInfo) (bool, string, string) {
 	var (
 		cartOpenReqSt string // 카르텔개설요청상태
@@ -1399,8 +1361,6 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // CartOpenReqProc : W-MNG-CART-05-004  카르텔 개설 요청 처리
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenReqProcReqInfo) (bool, string, string) {
 	var (
 		cartOpenReqProcDBInfo bmlmafiamngcart.CartOpenReqProcDBInfo
@@ -1898,8 +1858,6 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // CartOpenReqNewReg : W-MNG-CART-05-005  카르텔 개설 요청 신규 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.PostDclListReq
-// @Return bool, string, string, bmlmafiamngcart.PostDclListReply
 func CartOpenReqNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.CartOpenNewRegReq) (bool, string, string) {
 
 	var (
