@@ -435,6 +435,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
 		rgAppApiSsc.POST("/subscrppostcopy", sscrpPostCpy)                                                         // SSC-02-006	구독 게시물 복사 요청
+		rgAppApiSsc.POST("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)                                // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 
@@ -485,9 +486,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
 	}
 
-	//// 테스트용
-	//rgAppApiTest := r.Group("/test")
-	//{
+	// // 테스트용
+	// rgAppApiTest := r.Group("/test")
+	// {
 	//	//rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
 	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
@@ -496,7 +497,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
 	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	//}
+	// }
 }
 
 // GetMmbInfo : 회원 정보 조회

@@ -140,9 +140,9 @@ type CartSscrpPlanSave struct {
 
 // 카르텔구독가능플랜목록조회 요청
 type CartSscrpPosbPlanListInq struct {
-	MmbNo       string `json:"member_number" binding:"required"`       //회원번호
-	CartNo      string `json:"cartl_number" binding:"required"`        //카르텔번호
-	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` //구독플랜번호
+	MmbNo       string `json:"member_number" binding:"required"`        //회원번호
+	CartNo      string `json:"cartl_number" binding:"required"`         //카르텔번호
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"omitempty"` //구독플랜번호
 }
 
 type CartSscrpPosbPlan struct {
