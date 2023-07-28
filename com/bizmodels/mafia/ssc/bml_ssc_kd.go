@@ -241,3 +241,28 @@ type SscrpPlanPintPriceInfoInqReply struct {
 	PintRegNo string `json:"point_reg_number"` //포인트등록번호
 	PintNm    string `json:"point_name"`       //포인트명
 }
+
+// 카르텔구독플랜법정화폐구매 요청
+type CartSscrpPlanSttrMnyPch struct {
+	MmbNo              string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo             string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	Pin_No             string `json:"pinnumber" binding:"required"`                        //핀번호
+	PmtMetdNo          string `json:"payment_mthd_number" binding:"required"`              //결제수단번호
+	SscrpPlanPmtMetdNo string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	SscrpPlanNo        string `json:"subscrp_plan_number" binding:"required"`              //구독플랜번호
+	SscrpPlanPrice     int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+	TotVatPrice        int64  `json:"tot_vat_price" binding:"required"`                    //총vat가격
+}
+
+// 카르텔구독플랜법정화폐구매 회신
+type CartSscrpPlanSttrMnyPchReply struct {
+	CartNo          string `json:"cartl_number"`                //카르텔번호
+	CurSscrpPlanNo  string `json:"current_subscrp_plan_number"` //현재구독플랜번호
+	SscrpPlanNm     string `json:"subscrp_plan_name"`           //구독플랜명
+	SscrpPlanDestn  string `json:"subscrp_plan_desctn"`         //구독플랜설명
+	TotVatIclsPrice int64  `json:"tot_vat_incl_price"`          //총vat포함가격
+	PmtMetdNm       string `json:"payment_mthd_name"`           //결제수단명
+	SscrpStrdt      string `json:"subscrp_startdt"`             //구독시작일
+	SscrpEnddt      string `json:"subscrp_enddate"`             //구독종료일
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
+}
