@@ -459,8 +459,6 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 // GetLatestBlockNumber : *ethclient.Client에 연결된 체인의 마지막 블록번호를 가져오는 함수
 // @Summary :
 // @Description :
-// @Param client *ethclient.Client, ctx context.Context
-// @Return uint64, error
 func GetLatestBlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -478,8 +476,6 @@ func GetLatestBlockNumber(client *ethclient.Client, ctx context.Context) (uint64
 // GetBlockByNumber : *ethclient.Client에 연결된 체인에서 블록번호에 해당하는 블록을 가져오는 함수
 // @Summary :
 // @Description :
-// @Param client *ethclient.Client, bNumber uint64, ctx context.Context
-// @Return *web3.Block
 func GetBlockByNumber(client *ethclient.Client, bNumber uint64, ctx context.Context) (*ethTypes.Block, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -498,8 +494,6 @@ func GetBlockByNumber(client *ethclient.Client, bNumber uint64, ctx context.Cont
 // CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
 // @Summary :
 // @Description :
-// @Param tx interface{}, client *ethclient.Client
-// @Return bool
 func CheckTxHash(tx *ethTypes.Transaction, client *ethclient.Client, ctx context.Context) (bool, *ethTypes.Transaction) {
 
 	var ret bool
@@ -532,8 +526,6 @@ func CheckTxHash(tx *ethTypes.Transaction, client *ethclient.Client, ctx context
 // GetTransactionReceipt : *ethclient.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수
 // @Summary :
 // @Description :
-// @Param client *ethclient.Client, hashHex string, ctx context.Context
-// @Return *ethTypes.Receipt, error
 func GetTransactionReceipt(client *ethclient.Client, hashHex string, ctx context.Context) (*ethTypes.Receipt, error) {
 	if ctx == nil {
 		ctx = context.TODO()
@@ -559,8 +551,6 @@ func GetTransactionReceipt(client *ethclient.Client, hashHex string, ctx context
 // GetTransactionReceiptNew : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수(effectiveGasPrice포함)
 // @Summary :
 // @Description :
-// @Param txHash ethcommon.Hash, client *ethclient.Client
-// @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash ethcommon.Hash, client *ethclient.Client, ctx context.Context) (*klaytnmodel.ReceiptNew, error) {
 
 	// var receipt *klaytnmodel.ReceiptNew
@@ -597,8 +587,6 @@ func GetTransactionReceiptNew(txHash ethcommon.Hash, client *ethclient.Client, c
 // BlockNumber : client *ethclient.Client에 연결된 체인에서 블록번호를 가져오는 함수
 // @Summary :
 // @Description :
-// @Param client *ethclient.Client
-// @Return uint64, error
 func BlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) {
 	ret, err := client.BlockNumber(ctx)
 	if err != nil {
@@ -612,8 +600,6 @@ func BlockNumber(client *ethclient.Client, ctx context.Context) (uint64, error) 
 // SendCoin : 코인을 전송하는 함수
 // @Summary :
 // @Description :
-// @Param sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client
-// @Return *ethTypes.Transaction, string
 func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*ethTypes.Transaction, string) {
 	commonTxData, errMsg := ethsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
 	if strings.Compare(errMsg, "") != 0 {
@@ -635,8 +621,6 @@ func SendCoin(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethcli
 // SendCoinNew : 코인을 전송하는 함수(EIP-1559)
 // @Summary :
 // @Description :
-// @Param sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, client web3.Client
-// @Return *ethTypes.Transaction
 func SendCoinNew(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *ethclient.Client) (*ethTypes.Transaction, string) {
 	commonTxData, errMsg := ethsdkutility.GetCommonTxDataNew(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
 	if strings.Compare(errMsg, "") != 0 {
@@ -658,8 +642,6 @@ func SendCoinNew(sendCoinInfo ethmodel.SendCoinInfo, value *big.Int, client *eth
 // CheckTxStatus : 해당되는 메인넷을 통해 transaction상태를 확인하고 receipt를 반환한다.
 // @Summary :
 // @Description :
-// @Param tx interface{}, client interface{}, status *string
-// @Return bool, *klaytnmodel.ReceiptNew, string
 func CheckTxStatus(tx interface{}, ethClient *ethclient.Client, status *string) (bool, *klaytnmodel.ReceiptNew, string) {
 	var (
 		receipt *klaytnmodel.ReceiptNew

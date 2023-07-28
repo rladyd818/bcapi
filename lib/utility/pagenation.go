@@ -87,8 +87,6 @@ func Paginate(p *Pagination) func(db *gorm.DB) *gorm.DB {
 // MblePaginate : 모바일용 페이징
 // @Summary :
 // @Description :
-// @Param page int, pageSize int, orderString string
-// @Return *gorm.DB
 func MblePaginate(pPage int, pPageSize int, pOrderString string) func(db *gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB {
 		if pPage == 0 {

@@ -19,8 +19,6 @@ func init() {
 // FaqListInq : W-MNG-FAQ-01-001 FAQ 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqListReq) (bool, string, string, bmlmafiamngfaq.FaqListReply) {
 	var (
 		resp    bmlmafiamngfaq.FaqListReply
@@ -108,8 +106,6 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // FaqDtlsInfoInq : W-MNG-FAQ-01-002 FAQ 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqDtlsInfoReq) (bool, string, string, bmlmafiamngfaq.FaqDtlsInfoReply) {
 	var (
 		resp bmlmafiamngfaq.FaqDtlsInfoReply
@@ -144,8 +140,6 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // FaqSeqChg : W-MNG-FAQ-01-003	FAQ 순서 변경
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqSeqChgReqInfo) (bool, string, string) {
 	var (
 		BeChgSeq   int64  // 변경될 seq
@@ -229,8 +223,6 @@ func FaqSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 // FaqSave : W-MNG-FAQ-01-004 FAQ 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqSaveReqInfo) (bool, string, string) {
 
 	var (
@@ -371,8 +363,6 @@ func FaqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 // FaqDel : W-MNG-FAQ-01-005 FAQ 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.FaqDelReqInfo) (bool, string, string) {
 
 	// 트랜잭션 Start
@@ -437,8 +427,6 @@ func FaqDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 // UprFaqListInq : W-MNG-FAQ-01-005 상위 FAQ 목록 조회 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntMmbFrndListReq
-// @Return bool, string, string, bmlmafiamngmem.MmbMgntMmbFrndListReply
 func UprFaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngfaq.UprFaqListReq) (bool, string, string, bmlmafiamngfaq.UprFaqListReply) {
 	var (
 		resp bmlmafiamngfaq.UprFaqListReply

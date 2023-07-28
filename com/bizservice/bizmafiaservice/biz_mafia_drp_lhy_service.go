@@ -16,8 +16,6 @@ func init() {
 // CartCaovInfoProc : 카르텔이월정보처리
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pSaleNftCrdRegId string
-// @Return bool, string, string
 func CartCaovInfoProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSaleNftCrd dbmlmafianft.SaleNftCrd) (bool, string, string, dbmlmafianft.SaleNftCrd) {
 	var (
 		caovSaleNftCrd dbmlmafianft.SaleNftCrd

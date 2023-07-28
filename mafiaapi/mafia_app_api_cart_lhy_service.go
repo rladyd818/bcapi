@@ -21,9 +21,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartUndbosTgtrInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -69,9 +69,9 @@ func CartUndbosTgtrInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartUndbosRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -116,9 +116,9 @@ func CartUndbosRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartUndbosDisslReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -163,9 +163,9 @@ func CartUndbosDisslReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartUndbosAuthPlcyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -211,9 +211,9 @@ func CartUndbosAuthPlcyInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartUndbosAuthSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -258,9 +258,9 @@ func CartUndbosAuthSaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func PostVotReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -305,9 +305,9 @@ func PostVotReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartOprTgtrInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -361,9 +361,9 @@ func CartOprTgtrInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartAdminRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -417,9 +417,9 @@ func CartAdminRegReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartAdminDisslReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -473,9 +473,9 @@ func CartAdminDisslReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartAdminAuthPlcyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -529,9 +529,9 @@ func CartAdminAuthPlcyInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartAdminAuthSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

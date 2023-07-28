@@ -34,8 +34,6 @@ import (
 //     2-4. DB 채팅방 정보 생성
 //     2-5. DB 채팅방 사용자 정보
 //
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq
-// @Return bmlmafiacart.CartChatRoomOpenReply, bool, string, string
 func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq) (bmlmafiacart.CartChatRoomOpenReply, bool, string, string) {
 
 	var (
@@ -266,8 +264,6 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // CartChatRoomInfoInq
 // @Summary : 카르텔채팅방정보조회
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomInfoInqReq
-// @Return bmlmafiacart.CartChatRoomOpenReply, bool, string, string
 func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomInfoInqReq) (bmlmafiacart.CartChatRoomInfoInqReply, bool, string, string) {
 
 	var reply bmlmafiacart.CartChatRoomInfoInqReply
@@ -320,8 +316,6 @@ func CartChatRoomInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // CartChatRoomInfoChg
 // @Summary : 카르텔채팅방정보수정
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomInfoChgReq
-// @Return bool, string, string
 func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomInfoChgReq) (bool, string, string) {
 
 	var (
@@ -448,8 +442,6 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // CartChatRoomListInq
 // @Summary : 카르텔채팅방목록조회
 // @Description : 카르텔 내 생성된 채팅방의 목록을 조회함
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomListInqReq
-// @Return bmlmafiacart.CartChatRoomOpenReply, bool, string, string
 func CartChatRoomListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomListInqReq) (bmlmafiacart.CartChatRoomListInqReply, bool, string, string) {
 	var reply bmlmafiacart.CartChatRoomListInqReply
 
@@ -498,8 +490,6 @@ func CartChatRoomListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // CartChatRoomPtcn
 // @Summary : 카르텔채팅방참여
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomPtcnReq
-// @Return bmlmafiacart.CartChatRoomOpenReply, bool, string, string
 func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomPtcnReq) (bmlmafiacart.CartChatRoomPtcnReply, bool, string, string) {
 	var (
 		reply    bmlmafiacart.CartChatRoomPtcnReply
@@ -566,8 +556,6 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // StrmAuthChg
 // @Summary : 스트리밍권한변경
 // @Description : redisCartChat.StagePtcnList 에 존재하는 key를 회원번호로 갖는 회원은 스트리밍 권한이 있음을 의미함
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmAuthChgReq
-// @Return bool, string, string
 func StrmAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmAuthChgReq) (bool, string, string) {
 
 	var (
@@ -657,8 +645,6 @@ func StrmAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 // ChatUsrAuthChg
 // @Summary : 채팅사용자권한변경
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.ChatUsrAuthChgReq
-// @Return bool, string, string
 func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.ChatUsrAuthChgReq) (bool, string, string) {
 
 	var (
@@ -807,8 +793,6 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // CartChatRoomIvtn
 // @Summary : 카르텔채팅방초대
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomIvtnReq
-// @Return bool, string, string
 func CartChatRoomIvtn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomIvtnReq) (bool, string, string) {
 
 	var cartChatRoomRegId string
@@ -860,8 +844,6 @@ func CartChatRoomIvtn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // CartChatRoomEnd
 // @Summary : 카르텔채팅방종료
 // @Description : 모든 채팅방 회원 접속 종료
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomEndReq
-// @Return bool, string, string
 func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomEndReq) (bool, string, string) {
 
 	var (
@@ -962,8 +944,6 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 // CartChatRoomExit
 // @Summary : 카르텔채팅방퇴장
 // @Description : API를 통한 퇴장 시 DB 작업 수행
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomExitReq
-// @Return bool, string, string
 func CartChatRoomExit(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomExitReq) (bool, string, string) {
 
 	var (
@@ -1025,8 +1005,6 @@ func CartChatRoomExit(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 // StrmStr
 // @Summary : 스트리밍시작
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmStrReq
-// @Return bool, string, string
 func StrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmStrReq) (bool, string, string) {
 
 	var cartChat dbmlmafiacart.CartChat
@@ -1092,8 +1070,6 @@ func StrmStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 // StrmEnd
 // @Summary : 스트리밍종료
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmEndReq
-// @Return bool, string, string
 func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.StrmEndReq) (bool, string, string) {
 	var cartChat dbmlmafiacart.CartChat
 
@@ -1203,8 +1179,6 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 // strmEnvrCre
 // @Summary : 스트리밍환경생성
 // @Description : 스트리밍을 지원하는 채팅방으로 변경
-// @Param db *gorm.DB, cartChat dbmlmafiacart.CartChat
-// @Return error
 func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 
 	var (
@@ -1283,8 +1257,6 @@ func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 // strmEnvrDel
 // @Summary : 스트리밍환경삭제
 // @Description : 스트리밍을 지원하지 않는 채팅방으로 변경
-// @Param db *gorm.DB, cartChat dbmlmafiacart.CartChat
-// @Return error
 func strmEnvrDel(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 
 	var redisCartChat bmlmafiacart.RedisCartChat
@@ -1334,8 +1306,6 @@ func strmEnvrDel(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 // stagePtcnAuthGrn
 // @Summary : 스테이지 참여 권한 부여
 // @Description : 특정 회원을 스트리밍 가능하게 변경
-// @Param cartChat dbmlmafiacart.CartChat, mmbNo string
-// @Return error
 func stagePtcnAuthGrn(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 
 	var redisCartChat bmlmafiacart.RedisCartChat
@@ -1364,8 +1334,6 @@ func stagePtcnAuthGrn(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 // stagePtcnAuthWthd
 // @Summary : 스테이지 참여 권한 회수
 // @Description : 특정 회원을 스트리밍 불가능하게 변경
-// @Param cartChat dbmlmafiacart.CartChat, mmbNo string
-// @Return error
 func stagePtcnAuthWthd(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 
 	var redisCartChat bmlmafiacart.RedisCartChat
@@ -1401,8 +1369,6 @@ func stagePtcnAuthWthd(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 // checkValidOpen
 // @Summary : 채팅방 개설 전 검증
 // @Description :
-// @Param db *gorm.DB, cartNEntyV110 bmlmafiacart.CartNEntyV110, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq
-// @Return bool, string, string
 func checkValidOpen(db *gorm.DB, cartNEntyV110 bmlmafiacart.CartNEntyV110, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq) (bool, string, string) {
 
 	switch pRequest.CartChatRoomDvCd {
@@ -1463,8 +1429,6 @@ func checkValidOpen(db *gorm.DB, cartNEntyV110 bmlmafiacart.CartNEntyV110, pMmbI
 // checkValidPtcn
 // @Summary : 채팅방 입장 전 검증
 // @Description :
-// @Param db *gorm.DB, cartChat dbmlmafiacart.CartChat, mmbRegId string
-// @Return bool, dbmlmafiacart.CartChatUsr
 func checkValidPtcn(db *gorm.DB, cartChat dbmlmafiacart.CartChat, pMmbInfo bmlmafiamem.MmbInfo, cartNo string) (bool, dbmlmafiacart.CartChatUsr) {
 
 	var cartChatUsr dbmlmafiacart.CartChatUsr
@@ -1535,8 +1499,6 @@ func checkValidPtcn(db *gorm.DB, cartChat dbmlmafiacart.CartChat, pMmbInfo bmlma
 // changeChatUsrDvCd
 // @Summary : 채팅 사용자 구분코드 변경
 // @Description :
-// @Param db *gorm.DB, cartChatRoomRegId string, mmbRegId string, chatRoomUsrDvCd string
-// @Return error
 func changeChatUsrDvCd(db *gorm.DB, cartChatRoomRegId string, mmbRegId string, chatRoomUsrDvCd string) error {
 
 	var cartChatUsr dbmlmafiacart.CartChatUsr

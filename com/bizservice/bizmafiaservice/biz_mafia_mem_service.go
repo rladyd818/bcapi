@@ -140,8 +140,6 @@ type User struct {
 // GetSocFetchUsr 소셜 공급자별 사용자정보 가져오기
 // @Summary : 소셜 유저정보를 가져오고 오류를 반환
 // @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
-// @Param pProvider, pSocCertCd string
-// @Return enc *utility.ErrNCode
 func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 
 	var (
@@ -408,8 +406,6 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 // getMmbInfoAndSocialGearInfo 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Summary : pMmbRegId로 조회
 // @Description : 회원등록아이디로 회원정보 및 소셜연동정보 조회
-// @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *utility.ErrNCode) {
 	// 등록된 사용자 정보 조회
 	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).
@@ -435,8 +431,6 @@ func getMmbInfoAndSocialGearInfo(db *gorm.DB, err error, pMmbRegId string, pMmbI
 // getMmbInfoNSocial
 // @Summary : 공급자와 소셜키(소셜아이디)로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Description : 탈퇴된 회원은 가장 마지막으로 탈퇴한 회원을 조회함.
-// @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	var (
@@ -559,8 +553,6 @@ func getMmbInfoNSocial(db *gorm.DB, pSocUserID string, pProvider string, pMmbInf
 // deleteAndMakeAppSessionToken 앱세션정보를 레디스에서 삭제 후 재등록
 // @Summary :
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
-// @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return token string, error
 func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utility.RedisClient, err error, pTknType string,
 	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (encToken string, enc *utility.ErrNCode) {
 	// [Redis] 기존 앱세션토큰 삭제 - 세션 토큰 삭제(redis)
@@ -642,8 +634,6 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 // saveMmbLgnHist 회원가입/로그인시 로그인 히스토리 저장
 // @Summary :
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
-// @Param tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, srvrTime time.Time, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pSrvrTime time.Time, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	// 로그인 이력 갱신 - 성공이든 실패든 모두 기록
@@ -683,8 +673,6 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 // checkSignUpStep 회원의 가입상태코드로 가입단계를 체크
 // @Summary : 가입상태코드가 원하는 단계와 일치하는지를 확인. 일치할 경우 enc = nil
 // @Description :
-// @Param db *gorm.DB, pMmbStCd string, pTargetStep bcnmafiamem.Status, pWithdrawalDt time.Time
-// @Return enc *utility.ErrNCode
 func checkSignUpStep(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "checkSignUpStep --> pMmbStCd", pMmbStCd, "pTargetStep", pTargetStep, "pWithdrawalDt", pWithdrawalDt)
 
@@ -724,8 +712,6 @@ func checkSignUpStep(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdraw
 // checkStepAndGetMmbInfoAndGetSocialGearInfo 회원정보와 소셜연동정보를 조회하여 가입 단계를 체크
 // @Summary : 회원상태코드를 확인하여 프로세스에 맞는 단계가 맞는지 확인.
 // @Description : pConditionStep이 회원상태코드와 동일하다면 오류 메시지가 없음.
-// @Param db *gorm.DB, mmbStCd string, pTargetStepStCd bcnmafiamem.Status, withdrawalDt time.Time
-// @Return error
 func checkStepAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo,
 	pTargetStepStCd string, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "checkStepAndGetMmbInfoAndGetSocialGearInfo --> pTargetStepStCd", pTargetStepStCd)
@@ -743,8 +729,6 @@ func checkStepAndGetMmbInfoAndGetSocialGearInfo(db *gorm.DB, err error, mmbRegId
 // nowIsAfterDays 현재 시간이 targetT 시간보다 rangeDt 날짜만큼 이후인지 확인
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, targetT time.Time, rangeDt int
-// @Return bool
 func nowIsAfterDays(db *gorm.DB, targetT time.Time, pDuration int) bool {
 	destDt := targetT.AddDate(0, 0, +pDuration)
 	// DB 시간 조회
@@ -756,8 +740,6 @@ func nowIsAfterDays(db *gorm.DB, targetT time.Time, pDuration int) bool {
 // MmbStplList MEM-01-001 회원 약관 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bmlmafiamem.MmbStplListReply, bool, string, string
 func MmbStplList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.MmbStplListReply, bool, string, string) {
 	var (
 		dbmlStplInfo dbmlmafiamem.StplInfo
@@ -798,8 +780,6 @@ func MmbStplList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.MmbStpl
 // SocCert MEM-02-001 소셜 인증 요청
 // @Summary : 클라이언트에서 소셜공급자와 연동하여 엑세스토큰을 받고, 백앤드로 엑세스토큰을 던져 소셜공급자로부터 사용자를 조회한 후 회원가입
 // @Description : 카카오, 구글은 엑세스토큰으로 사용자 조회를 하고, 애플은 인증코드로 id토큰을 받아서 디코딩하여 사용자정보를 획득함. 이 때 사용자의 소셜 유니크아이디를 DB에 저장 후 다른 서비스에서 소셜관련 연동시 키로 사용되어짐.
-// @Param c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq
-// @Return bmlmafiamem.SocCertReply, bool, string, string
 func SocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq) (
 	bmlmafiamem.SocCertReply, dbmlmafiamem.MmbInfo, bool, string, string) {
 	var (
@@ -1106,8 +1086,6 @@ func SocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 // CncrnSphrSave MEM-04-001 관심분야 저장 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
-// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func CncrnSphrSave(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
 
@@ -1229,8 +1207,6 @@ func CncrnSphrSave(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon
 // NickSave MEM-04-002 닉네임 저장 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.NickSaveReq
-// @Return bmlmafiamem.NickSaveReply, bool, string, string
 func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReq) (bmlmafiamem.NickSaveReply, bool, string, string) {
 
 	var (
@@ -1352,8 +1328,6 @@ func NickSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 // Pin_NoSave MEM-04-003 핀번호 저장 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
 func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (bmlmafiamem.Pin_NoSaveReply, bool, string, string, bmlmafiamem.MmbInfo) {
 
 	var (
@@ -1487,8 +1461,6 @@ func Pin_NoSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 // GoglOtimpKyInq MEM-04-004 Google OTP 키 조회
 // @Summary :
 // @Description : QR 코드 생성 후 반환
-// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
-// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func GoglOtimpKyInq(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpKyInqReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
@@ -1553,8 +1525,6 @@ func GoglOtimpKyInq(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommo
 // GoglOtimpCert MEM-04-005 Google OTP 인증
 // @Summary :
 // @Description : 사용자가 인증기로부터 입력한 인증번호를 검증
-// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
-// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func GoglOtimpCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpCertReq) (bmlmafiamem.GoglOtimpCertReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
@@ -1613,7 +1583,7 @@ func GoglOtimpCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon
 }
 
 // sendSmsForJoin 마피아 회원가입시의 sms 발송
-// @Param
+// Param
 // cphoneNo string 수신자 폰번호
 // authKey string SMS 발송서버에서 발급받은 인증키
 // authNumStr string SMS 인증번호
@@ -1718,8 +1688,6 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 // CphoneCertNo MEM-04-006	휴대폰SMS 인증번호 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
 func CphoneCertNo(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq) (bmlmafiamem.CphoneCertNoReply, bool, string, string) {
 	var (
 		authHashKeyStr string // 생성되는 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호+인증번호)
@@ -1773,8 +1741,6 @@ func CphoneCertNo(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenIn
 // CphoneCertNoCnfm MEM-04-007	휴대폰SMS 인증번호 확인
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
 func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq) (bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string) {
 	var (
 		verifySuc      bool
@@ -1898,8 +1864,6 @@ func CphoneCertNoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // LgnSocCert MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
-// @Return bmlmafiamem.LgnSocCertReply, bool, string, string
 func LgnSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertReq) (bmlmafiamem.LgnSocCertReply, dbmlmafiamem.MmbInfo, bool, string, string) {
 	var (
 		sessTkn   string // 반환할 세션 토큰
@@ -2104,8 +2068,6 @@ func LgnSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo
 // LgnPin_NoCnfm MEM-05-002 로그인 핀번호 확인 요청
 // @Summary :
 // @Description : 앱의 웨이크업 또는 앱전환 후 사용시 핀번호를 확인하는 API 임과 동시에 로그인 후 핀번호를 확인하여야만 정상 p토큰을 발급해주는 API 임.
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
 	var (
 		enc        *utility.ErrNCode
@@ -2234,8 +2196,6 @@ func LgnPin_NoCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 // PinNoChgPinCert MEM-17-001 핀 번호 변경 핀 인증
 // @Summary :
 // @Description : 로그인 상태에서의 호출
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func PinNoChgPinCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgPinCertReq) (bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
 	var (
 		sessTkn    string // 반환할 세션 토큰
@@ -2298,8 +2258,6 @@ func PinNoChgPinCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToke
 // PinNoChgSave MEM-17-002 핀번호 변경 저장
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq
-// @Return bmlmafiamem.PinNoChgSaveReply, bool, string, string
 func PinNoChgSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq) (bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
 	var (
 		sessTkn    string // 반환할 세션 토큰
@@ -2426,8 +2384,6 @@ func PinNoChgSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenIn
 // GoglOtimpChgSocCertCnfm MEM-21-001 구글 OTP 변경 소셜 인증 확인
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgSocCertCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.GoglOtimpChgSocCertCnfmReq) (bmlmafiamem.GoglOtimpChgSocCertCnfmReply, bool, string, string) {
 
@@ -2521,8 +2477,6 @@ func GoglOtimpChgSocCertCnfm(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 // GoglPtimpChgPinNoCnfm MEM-21-002 구글 OTP 변경 핀번호 확인
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglPtimpChgPinNoCnfm(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
 	var (
 		enc        *utility.ErrNCode
@@ -2565,8 +2519,6 @@ func GoglPtimpChgPinNoCnfm(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 // GoglOtimpChgKyInq MEM-21-003 Google OTP 변경 키 조회
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgKyInq(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
@@ -2630,8 +2582,6 @@ func GoglOtimpChgKyInq(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiaco
 // GoglOtimpChgCert MEM-21-004 구글 OTP 변경 인증
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
 	var (
 		srvrTime time.Time
@@ -2693,8 +2643,6 @@ func GoglOtimpChgCert(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacom
 // PinNoLostRegSocCert MEM-22-001 핀 번호 분실 등록 소셜 인증
 // @Summary :
 // @Description : 로그인시 핀번호 입력 때 핀번호 분실 프로세스이므로, 사용자 정보 없이 소셜로 사용자 조회하여 인증하는 절차
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegSocCertReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string
 func PinNoLostRegSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegSocCertReq) (bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string) {
 	var (
@@ -2773,8 +2721,6 @@ func PinNoLostRegSocCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 // PinNoLostRegGoglOtimpCert MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string
 func PinNoLostRegGoglOtimpCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegGoglOtimpCertReq) (bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string) {
 	var (
@@ -2838,8 +2784,6 @@ func PinNoLostRegGoglOtimpCert(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, p
 // 2. OTP 인증
 // 3. 소셜인증
 // 4. SMS 간편인증
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.PinNoLostSaveReq
-// @Return bmlmafiamem.PinNoLostSaveReply, bool, string, string
 func PinNoLostSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostSaveReq) (bmlmafiamem.PinNoLostSaveReply, bool, string, string) {
 	var (
@@ -2995,8 +2939,6 @@ func PinNoLostSave(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 // PinNoLostCphoneCertNo MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
 func PinNoLostCphoneCertNo(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoLostCphoneCertNoReq) (bmlmafiamem.PinNoLostCphoneCertNoReply, bool, string, string) {
 	var (
 		err            error
@@ -3039,8 +2981,6 @@ func PinNoLostCphoneCertNo(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebA
 // SocLgoutWithDelAppSessTkn 소셜 로그아웃 및 앱세션토큰 삭제
 // @Summary :
 // @Description : 플랫폼 로그아웃/탈퇴시 소셜도 함께 로그아웃. 소셜 로그아웃을 했다는 것은 플랫폼을 다시 이용하기 위해서는 소셜로그인이 반드시 필요하기 때문에 앱세션토큰을 삭제하여 플랫폼 로그인을 유도하기 위함.
-// @Param pTokenKey string, c *gin.Context
-// @Return error
 func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) error {
 	var (
 		err     error
@@ -3072,8 +3012,6 @@ func SocLgoutWithDelAppSessTkn(pTokenKey string, pHttp bmlmafiamem.HttpReqNRes) 
 // @Summary : 마피아 회원탈퇴시 소셜공급자에 등록된 엑세스토큰 및 리프래시 토큰을 삭제 요청. 애플이 아닌 다른 공급자로 요청시 무시됨.
 // @Description : 소셜로그인을 필요로 하며, 소셜아이디와 회원의 소셜아이디가 동일 계정인지 확인 후 처리하기 때문에 회원번호 또는 회원등록아이디가 필요함.
 // @Reference : https://developer.apple.com/documentation/sign_in_with_apple/revoke_tokens
-// @Param db *gorm.DB, ctx context.Context, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string
-// @Return error
 func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbNo, pMmbRegId, pMmbSocCertCd, pSocCertCd string) (enc *utility.ErrNCode) {
 	var (
 		err    error
@@ -3270,8 +3208,6 @@ func getKoreanDateString(tm time.Time) string {
 // sendSMSSimpleCert 인증키 생성 후 인증번호를 발송
 // @Summary : SMS 간편인증시 인증키를 통하여 인증번호를 검증하기 위해 인증키를 생성하고 SMS를 발송하는 함수.
 // @Description : 인증키의 해시 문자열 반환
-// @Param pMmbRegId, pCphoneNo string
-// @Return authNumStr, authKey, authHashKeyStr string, enc *utility.ErrNCode
 func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo string, pMmbInfo bmlmafiamem.MmbInfo) (authHashKeyStr string, enc *utility.ErrNCode) {
 	var (
 		authHash            [64]byte
@@ -3331,8 +3267,6 @@ func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo strin
 // verifySMSSimpleCert 인증번호를 검증
 // @Summary : SMS 간편인증시 검증하는 함수.
 // @Description :
-// @Param pMmbRegId, pCphoneNo string
-// @Return authNumStr, authKey, authHashKeyStr string, enc *utility.ErrNCode
 func verifySMSSimpleCert(srvrTime time.Time, pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pCphoneNo, pCertReqKy, pCertNo string) (sucs bool, enc *utility.ErrNCode) {
 	var (
 		authNumStr, authKey, authHashKeyStr string // 생성된 인증키 = SHA512 HASH(소셜인증세션토큰->회원등록ID + 휴대폰번호 + 인증번호)
@@ -3474,8 +3408,6 @@ func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo
 // IdPwdLogn : ID/PWD 로그인
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartUndbosTgtrInqReq *bmlmafiacart.CartUndbosTgtrInqReq
-// @Return bmlmafiacart.CartUndbosTgtrInqReply, bool, string, string
 func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pLgnReq *bmlmafiamem.LgnReq) (bmlmafiamem.LgnReply, bool, string, string) {
 	var (
 		lgnID         string = ""
@@ -3717,8 +3649,6 @@ func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbI
 // GetSocFetchUsrV110 소셜 공급자별 사용자정보 가져오기
 // @Summary : 소셜 유저정보를 가져오고 오류를 반환
 // @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
-// @Param pProvider, pSocCertCd string
-// @Return enc *utility.ErrNCode
 func (usr *User) GetSocFetchUsrV110(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 
 	var (
@@ -3981,8 +3911,6 @@ func (usr *User) GetSocFetchUsrV110(pPrvdrCd, pSocCertCd string, pWebAppTokenInf
 // getMmbInfoAndSocialGearInfoV110 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Summary : pMmbRegId로 조회
 // @Description : 회원등록아이디로 회원정보 및 소셜연동정보 조회
-// @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func getMmbInfoAndSocialGearInfoV110(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo) (enc *utility.ErrNCode) {
 	// 등록된 사용자 정보 조회
 	err = db.Model(&pMmbInfo).Where("mmb_reg_id = ?", pMmbRegId).
@@ -4008,8 +3936,6 @@ func getMmbInfoAndSocialGearInfoV110(db *gorm.DB, err error, pMmbRegId string, p
 // getMmbInfoNSocialV110
 // @Summary : 공급자와 소셜키(소셜아이디)로 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Description : 탈퇴된 회원은 가장 마지막으로 탈퇴한 회원을 조회함.
-// @Param db *gorm.DB, err error, mmbRegId string, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func getMmbInfoNSocialV110(db *gorm.DB, pSocUserID string, pProvider string, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pMmbInfoNSocial *bmlmafiamem.MmbInfoNSocial, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	var (
@@ -4132,8 +4058,6 @@ func getMmbInfoNSocialV110(db *gorm.DB, pSocUserID string, pProvider string, pMm
 // deleteAndMakeAppSessionTokenV110 앱세션정보를 레디스에서 삭제 후 재등록
 // @Summary :
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
-// @Param c *gin.Context, db *gorm.DB, rClient *utility.RedisClient, err error, pTknType string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return token string, error
 func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *utility.RedisClient, err error, pTknType string,
 	pTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (
 	encToken string, enc *utility.ErrNCode) {
@@ -4216,8 +4140,6 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 // saveMmbLgnHistV110 회원가입/로그인시 로그인 히스토리 저장
 // @Summary :
 // @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
-// @Param tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, srvrTime time.Time, mmbInfo *dbmlmafiamem.MmbInfo, msgi *dbmlmafiamem.MmbSocGearInfo
-// @Return error
 func saveMmbLgnHistV110(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pSrvrTime time.Time, pMmbInfo *dbmlmafiamem.MmbInfo,
 	pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	// 로그인 이력 갱신 - 성공이든 실패든 모두 기록
@@ -4260,8 +4182,6 @@ func saveMmbLgnHistV110(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebApp
 // checkSignUpStepV110 회원의 가입상태코드로 가입단계를 체크
 // @Summary : 회원의 가입상태코드가 회원가입단계가 허용단계가 아니라면 오류
 // @Description :
-// @Param db *gorm.DB, pMmbStCd string, pTargetStep bcnmafiamem.Status, pWithdrawalDt time.Time
-// @Return enc *utility.ErrNCode
 func checkSignUpStepV110(db *gorm.DB, pMmbStCd string, pTargetStep string, pWithdrawalDt time.Time, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "checkSignUpStep --> pMmbStCd", pMmbStCd, "pTargetStep", pTargetStep, "pWithdrawalDt", pWithdrawalDt)
 
@@ -4302,8 +4222,6 @@ func checkSignUpStepV110(db *gorm.DB, pMmbStCd string, pTargetStep string, pWith
 // checkStepAndGetMmbInfoAndGetSocialGearInfoV110 회원정보와 소셜연동정보를 조회하여 가입 단계를 체크
 // @Summary : 회원상태코드를 확인하여 프로세스에 맞는 단계가 맞는지 확인.
 // @Description : pConditionStep이 회원상태코드와 동일하다면 오류 메시지가 없음.
-// @Param db *gorm.DB, mmbStCd string, pTargetStepStCd bcnmafiamem.Status, withdrawalDt time.Time
-// @Return error
 func checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db *gorm.DB, err error, pMmbRegId string, pMmbInfo *dbmlmafiamem.MmbInfo, pMsgi *dbmlmafiamem.MmbSocGearInfo,
 	pTargetStepStCd string, pBmlMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
 	utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "checkStepAndGetMmbInfoAndGetSocialGearInfo --> pTargetStepStCd", pTargetStepStCd)
@@ -4324,8 +4242,6 @@ func checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db *gorm.DB, err error, pMmb
 // MmbStplListV110 MEM-01-001 회원 약관 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bmlmafiamem.MmbStplListReply, bool, string, string
 func MmbStplListV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.MmbStplListReply, bool, string, string) {
 	var (
 		dbmlStplInfo dbmlmafiamem.StplInfo
@@ -4366,8 +4282,6 @@ func MmbStplListV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.Mmb
 // SocCertV110 MEM-02-001 소셜 인증 요청
 // @Summary : 클라이언트에서 소셜공급자와 연동하여 엑세스토큰을 받고, 백앤드로 엑세스토큰을 던져 소셜공급자로부터 사용자를 조회한 후 회원가입
 // @Description : 카카오, 구글은 엑세스토큰으로 사용자 조회를 하고, 애플은 인증코드로 id토큰을 받아서 디코딩하여 사용자정보를 획득함. 이 때 사용자의 소셜 유니크아이디를 DB에 저장 후 다른 서비스에서 소셜관련 연동시 키로 사용되어짐.
-// @Param c *gin.Context, pTokenKey string, pHttpReqNRes *bmlmafiamem.HttpReqNRes, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq
-// @Return bmlmafiamem.SocCertReply, bool, string, string
 func SocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.SocCertReq) (
 	bmlmafiamem.SocCertReply, bool, string, string) {
 	var (
@@ -4695,8 +4609,6 @@ func SocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 // CncrnSphrSaveV110 MEM-04-001 관심분야 저장 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pCncrnSphrSave *bmlmafiamem.CncrnSphrSaveReq
-// @Return bmlmafiamem.CncrnSphrSaveReply, bool, string, string
 func CncrnSphrSaveV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.CncrnSphrSaveReq) (bmlmafiamem.CncrnSphrSaveReply, bool, string, string) {
 
@@ -4823,8 +4735,6 @@ func CncrnSphrSaveV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiaco
 // NickSaveV110 MEM-04-002 닉네임 저장 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pNicknameSave *bmlmafiamem.NickSaveReq
-// @Return bmlmafiamem.NickSaveReplyV110, bool, string, string
 func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pRequest *bmlmafiamem.NickSaveReqV110) (
 	bmlmafiamem.NickSaveReplyV110, bmlmafiamem.MmbInfo, bool, string, string) {
 
@@ -5084,8 +4994,6 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 // Pin_NoSaveV110 MEM-04-003 핀번호 저장 요청
 // @Summary :
 // @Description :
-// @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReplyV110, bool, string, string
 func Pin_NoSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.Pin_NoSaveReq) (
 	bmlmafiamem.Pin_NoSaveReplyV110, bool, string, string) {
 
@@ -5217,8 +5125,6 @@ func Pin_NoSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 // CphoneCertNoV110 MEM-04-006	휴대폰SMS 인증번호 요청
 // @Summary :
 // @Description :
-// @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq
-// @Return bmlmafiamem.CphoneCertNoReply, bool, string, string
 func CphoneCertNoV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoReq) (
 	bmlmafiamem.CphoneCertNoReply, bool, string, string) {
 	var (
@@ -5273,8 +5179,6 @@ func CphoneCertNoV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // CphoneCertNoCnfmV110 MEM-04-007	휴대폰SMS 인증번호 확인
 // @Summary :
 // @Description :
-// @Param pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq
-// @Return bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string
 func CphoneCertNoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.CphoneCertNoCnfmReq) (
 	bmlmafiamem.CphoneCertNoCnfmReply, bool, string, string) {
 	var (
@@ -5399,8 +5303,6 @@ func CphoneCertNoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAp
 // LgnSocCertV110 MEM-05-001 로그인 소셜 인증 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginSocialCertfc *bmlmafiamem.LgnSocCertReq
-// @Return bmlmafiamem.LgnSocCertReply, bool, string, string
 func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnSocCertReq) (
 	bmlmafiamem.LgnSocCertReply, bool, string, string) {
 	var (
@@ -5615,8 +5517,6 @@ func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToke
 // LgnPin_NoCnfmV110 MEM-05-002 로그인 핀번호 확인 요청
 // @Summary :
 // @Description : 앱의 웨이크업 또는 앱전환 후 사용시 핀번호를 확인하는 API 임과 동시에 로그인 후 핀번호를 확인하여야만 정상 p토큰을 발급해주는 API 임.
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func LgnPin_NoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.LgnPin_NoCnfmReq) (
 	bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string) {
 	var (
@@ -5758,8 +5658,6 @@ func LgnPin_NoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 // PinNoChgPinCertV110 MEM-17-001 핀 번호 변경 핀 인증
 // @Summary :
 // @Description : 로그인 상태에서의 호출
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func PinNoChgPinCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgPinCertReq) (
 	bmlmafiamem.PinNoChgSocCertCertReply, bool, string, string) {
 	var (
@@ -5823,8 +5721,6 @@ func PinNoChgPinCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebApp
 // PinNoChgSaveV110 MEM-17-002 핀번호 변경 저장
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq
-// @Return bmlmafiamem.PinNoChgSaveReply, bool, string, string
 func PinNoChgSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.PinNoChgSaveReq) (
 	bmlmafiamem.PinNoChgSaveReply, bool, string, string) {
 	var (
@@ -5952,8 +5848,6 @@ func PinNoChgSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // GoglOtimpChgSocCertCnfmV110 MEM-21-001 구글 OTP 변경 소셜 인증 확인
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgSocCertCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.GoglOtimpChgSocCertCnfmReq) (bmlmafiamem.GoglOtimpChgSocCertCnfmReply, bool, string, string) {
 
@@ -6047,8 +5941,6 @@ func GoglOtimpChgSocCertCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo,
 // GoglPtimpChgPinNoCnfmV110 MEM-21-002 구글 OTP 변경 핀번호 확인
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglPtimpChgPinNoCnfmV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglPtimpChgPinNoCnfmReq) (
 	bmlmafiamem.GoglPtimpChgPinNoCnfmReply, bool, string, string) {
 	var (
@@ -6092,8 +5984,6 @@ func GoglPtimpChgPinNoCnfmV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 // GoglOtimpChgKyInqV110 MEM-21-003 Google OTP 변경 키 조회
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgKyInqV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB) (bmlmafiamem.GoglOtimpChgKyInqReply, bool, string, string) {
 	var (
 		enc      *utility.ErrNCode
@@ -6157,8 +6047,6 @@ func GoglOtimpChgKyInqV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmaf
 // GoglOtimpChgCertV110 MEM-21-004 구글 OTP 변경 인증
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pLoginPinNumberConfirmationReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.LgnPin_NoCnfmReply, bool, string, string
 func GoglOtimpChgCertV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB, pRequest *bmlmafiamem.GoglOtimpChgCertReq) (
 	bmlmafiamem.GoglOtimpChgCertReply, bool, string, string) {
 	var (
@@ -6221,8 +6109,6 @@ func GoglOtimpChgCertV110(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafi
 // PinNoLostRegSocCertV110 MEM-22-001 핀 번호 분실 등록 소셜 인증
 // @Summary :
 // @Description : 로그인시 핀번호 입력 때 핀번호 분실 프로세스이므로, 사용자 정보 없이 소셜로 사용자 조회하여 인증하는 절차
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegSocCertReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string
 func PinNoLostRegSocCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegSocCertReq) (bmlmafiamem.PinNoLostRegSocCertReply, bool, string, string) {
 	var (
@@ -6301,8 +6187,6 @@ func PinNoLostRegSocCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 // PinNoLostRegGoglOtimpCertV110 MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.LgnPin_NoCnfmReq
-// @Return bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string
 func PinNoLostRegGoglOtimpCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostRegGoglOtimpCertReq) (bmlmafiamem.PinNoLostRegGoglOtimpCertReply, bool, string, string) {
 	var (
@@ -6366,8 +6250,6 @@ func PinNoLostRegGoglOtimpCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInf
 // 2. OTP 인증
 // 3. 소셜인증
 // 4. SMS 간편인증
-// @Param c *gin.Context, db *gorm.DB, PinNoLostRegGoglOtimpCertReq *bmlmafiamem.PinNoLostSaveReq
-// @Return bmlmafiamem.PinNoLostSaveReply, bool, string, string
 func PinNoLostSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostSaveReq) (bmlmafiamem.PinNoLostSaveReply, bool, string, string) {
 	var (
@@ -6524,8 +6406,6 @@ func PinNoLostSaveV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 // PinNoLostCphoneCertNoV110 MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 // @Summary :
 // @Description :
-// @Param c *gin.Context, db *gorm.DB, pPinNumberSave *bmlmafiamem.Pin_NoSaveReq
-// @Return bmlmafiamem.Pin_NoSaveReply, bool, string, string
 func PinNoLostCphoneCertNoV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, db *gorm.DB,
 	pRequest *bmlmafiamem.PinNoLostCphoneCertNoReq) (bmlmafiamem.PinNoLostCphoneCertNoReply, bool, string, string) {
 	var (

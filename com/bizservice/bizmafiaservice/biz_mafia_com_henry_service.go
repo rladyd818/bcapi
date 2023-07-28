@@ -19,8 +19,6 @@ func init() {
 // MmbNtryCartPostListInq : COM-02-007	회원 가입 카르텔 게시물 목록 조회
 // @Summary :
 // @Description : 회원이 등록한 모든 게시물을 확인할 수 있는 API
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
-// @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
 func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string) {
 	var (
@@ -157,8 +155,6 @@ func MmbNtryCartPostListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 // MmbNtryCartPostListInqV110 : COM-02-007	회원 가입 카르텔 게시물 목록 조회
 // @Summary :
 // @Description : 회원이 등록한 모든 게시물을 확인할 수 있는 API
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq
-// @Return bmlmafiacommon.MmbNtryCartPostListInqReply, bool, string, string
 func MmbNtryCartPostListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiacommon.MmbNtryCartPostListInqReq) (bmlmafiacommon.MmbNtryCartPostListInqReplyV110, bool, string, string) {
 	var (

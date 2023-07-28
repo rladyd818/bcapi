@@ -60,8 +60,6 @@ func init() {
 // function name :
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func wltfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
@@ -70,8 +68,6 @@ func wltfunctionname(db *gorm.DB) (bool, string, string) {
 // KlytWltCreReqInfo : Klaytn 지갑 생성
 // @Summary : 회원에 해당하는 Klaytn 지갑을 생성한다
 // @Description :
-// @Param db *gorm.DB, mKlytWltCre *bmlmafiawlt.KlytWltCre
-// @Return bool, string, string, string
 func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	// 회원에 블록체인구분코드에 해당하는 지갑이 이미 생성되어있는지 확인
@@ -299,8 +295,6 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 // MmbWltListInqReqInfo : 회원 지갑 목록 조회
 // @Summary : 회원에 해당하는 지갑 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, mMmbWltListInq *bmlmafiawlt.MmbWltListInq, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.MmbWltListInqReply
 func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.MmbWltListInqReply) {
 	var ret bmlmafiawlt.MmbWltListInqReply
 
@@ -368,8 +362,6 @@ func MmbWltListInqReqInfo(db *gorm.DB, pMmbWltListInq *bmlmafiawlt.MmbWltListInq
 // MmbWltDptwdlListInqReqInfo : 회원 지갑 입출금 목록 조회
 // @Summary : 회원에 해당하는 지갑 입출금 목록을 가져온다
 // @Description :
-// @Param db *gorm.DB, mMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq
-// @Return bool, string, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply
 func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbWltDptwdlListInq *bmlmafiawlt.MmbWltDptwdlListInq) (bool, string, string, bmlmafiawlt.MmbWltDptwdlListInqReply) {
 	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
 
@@ -467,8 +459,6 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 // KlayWdrw : 지갑 출금 요청 - Klay(코인)
 // @Summary : 회원 지갑의 Klay(코인) 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB, mWltWdrwReq *bmlmafiawlt.WltWdrwReq, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.WltWdrwReqReply
 func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.WltWdrwReqReply) {
 	var ret bmlmafiawlt.WltWdrwReqReply
 
@@ -903,8 +893,6 @@ func KlayWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafi
 // EthWdrw : 지갑 출금 요청 - Eth(코인)
 // @Summary : 회원 지갑의 Eth(코인) 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB, mWltWdrwReq *bmlmafiawlt.WltWdrwReq, client *ethclient.Client
-// @Return bool, string, string, string, bmlmafiawlt.WltWdrwReqReply
 func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client *ethclient.Client) (bool, string, string, bmlmafiawlt.WltWdrwReqReply) {
 	var ret bmlmafiawlt.WltWdrwReqReply
 
@@ -1339,8 +1327,6 @@ func EthWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafia
 // KlayMafiWdrw : 지갑 출금 요청 - Klay Mafi(토큰)
 // @Summary : 회원 지갑의 Klay Mafi(토큰) 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.WltWdrwReqReply
 func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.WltWdrwReqReply) {
 	var ret bmlmafiawlt.WltWdrwReqReply
 
@@ -1836,8 +1822,6 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 // EthReapWdrw : 지갑 출금 요청 - Eth Reap(토큰)
 // @Summary : 회원 지갑의 Eth Reap(토큰) 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client *ethclient.Client
-// @Return bool, string, string, string, bmlmafiawlt.WltWdrwReqReply
 func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client *ethclient.Client) (bool, string, string, bmlmafiawlt.WltWdrwReqReply) {
 	var ret bmlmafiawlt.WltWdrwReqReply
 
@@ -2339,8 +2323,6 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 // PolygonWdrw : 지갑 출금 요청 - Matic(코인)
 // @Summary : 회원 지갑의 Matic(코인) 출금처리를 한다
 // @Description :
-// @Param db *gorm.DB, mWltWdrwReq *bmlmafiawlt.WltWdrwReq, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.WltWdrwReqReply
 func PolygonWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiawlt.WltWdrwReqReply) {
 	var ret bmlmafiawlt.WltWdrwReqReply
 
@@ -3055,8 +3037,6 @@ func SendToken(pMmbInfo bmlmafiamem.MmbInfo, execTxInfo klaytnsdkbmlcommon.ExecT
 // checkRcvWlt : 수령자가 회원일 때, 해당 지갑 주소가 같은 메인넷에서 사용하는 주소인지 확인
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, rcvWltAddr string, coinTknCd string
-// @Return bool, string, string
 func checkRcvWlt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, rcvWltAddr string, coinTknCd string) (bool, string, string) {
 	var targetWlt dbmlmafiawlt.MmbWlt
 	dbWltCheck := db.Select("mmb_reg_id, coin_tkn_cd, blkchn_dv_cd").Table("mmb_wlt").Where("wlt_addr = ? AND coin_tkn_cd = ? AND blkchn_dv_cd = (SELECT prts_com_cd FROM com_cd_info WHERE com_cd = ?)", rcvWltAddr, coinTknCd, coinTknCd).Find(&targetWlt)
@@ -3080,8 +3060,6 @@ func checkRcvWlt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, rcvWltAddr string, c
 // checkOtp : otp번호 확인
 // @Summary :
 // @Description :
-// @Param goglOtimpCertNo string, goglOtimpKy string
-// @Return bool, string, string
 func checkOtp(pMmbInfo bmlmafiamem.MmbInfo, goglOtimpCertNo string, goglOtimpKy string) (bool, string, string) {
 	// otp 동작 확인용 코드
 	code, err := totp.GenerateCode(goglOtimpKy, time.Now().UTC())
@@ -3104,8 +3082,6 @@ func checkOtp(pMmbInfo bmlmafiamem.MmbInfo, goglOtimpCertNo string, goglOtimpKy 
 // safeTransferCoinToOutsider : 코인 출금 시 안전거래일 때 사용하는 함수
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, srvrTime time.Time, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal
-// @Return bool, string, string
 func safeTransferCoinToOutsider(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.MmbInfo, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal, transferFee decimal.Decimal) (bool, string, string) {
 	*wltTrscInfo = dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:     utility.MakeBizID("T", 5),
@@ -3151,8 +3127,6 @@ func safeTransferCoinToOutsider(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmaf
 // safeTransferTknToOutsider : 토큰 출금 시 안전거래일 때 사용하는 함수
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, srvrTime time.Time, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwTknWlt dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal, smctrtAddr string
-// @Return bool, string, string
 func safeTransferTknToOutsider(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.MmbInfo, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwTknWlt dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal, transferFee decimal.Decimal, smctrtAddr string) (bool, string, string) {
 	*wltTrscInfo = dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:     utility.MakeBizID("T", 5),
@@ -3197,8 +3171,6 @@ func safeTransferTknToOutsider(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafi
 // transferCoinToMember : 지갑 출금 시 내부 회원에게 출금할 때 사용
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, srvrTime time.Time, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal
-// @Return bool, string, string
 func transferCoinToMember(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.MmbInfo, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal) (bool, string, string) {
 	*wltTrscInfo = dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:     utility.MakeBizID("T", 5),
@@ -3257,8 +3229,6 @@ func transferCoinToMember(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.
 // transferTknToMember : 지갑 출금 시 내부 회원에게 출금할 때 사용
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, srvrTime time.Time, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal
-// @Return bool, string, string
 func transferTknToMember(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.MmbInfo, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, wltTrscInfo *dbmlmafiawlt.MmbWltTrscInfo, wdrwWltInfo dbmlmafiawlt.MmbWlt, mmbInfo bmlmafiamem.MmbInfo, targetInfo dbmlmafiawlt.MmbWlt, rcvCoinQnt decimal.Decimal) (bool, string, string) {
 	*wltTrscInfo = dbmlmafiawlt.MmbWltTrscInfo{
 		TrscRegId:     utility.MakeBizID("T", 5),
@@ -3317,8 +3287,6 @@ func transferTknToMember(db *gorm.DB, srvrTime time.Time, pMmbInfo bmlmafiamem.M
 // getBizWltInfo : 업무 지갑과 관련된 정보들을 가져오는 함수
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, mmbWltInfo dbmlmafiawlt.MmbWlt, bizWlt *dbmlmafiacommon.BizWlt
-// @Return bool, string, string, string, string
 func getBizWltInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, mmbWltInfo dbmlmafiawlt.MmbWlt, bizWlt *dbmlmafiacommon.BizWlt) (bool, string, string, string, string) {
 	// 업무지갑 가져옴 (현재는 임의로 첫 번째 업무지갑 가져옴)
 	dbBizWltInfo := db.Select("bw.biz_wlt_reg_id, bw.wlt_addr, bw.wlt_psw, bw.hold_coin_qnt, bwt.hold_tkn_qnt")
@@ -3356,8 +3324,6 @@ func getBizWltInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, mmbWltInfo dbmlmaf
 // passToBatch : 트랜잭션의 상태가 pending일 때 배치로 작업을 넘길 때 사용하는 함수
 // @Summary :
 // @Description :
-// @Param hashString string, wltRegSeq int64, funcName string, chainDvKey string
-// @Return
 func passToBatch(pMmbInfo bmlmafiamem.MmbInfo, hashString string, wltRegSeq int64, funcName string, chainDvKey string) {
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "passToBatch-->pending job", hashString+" is pending")
 
@@ -3380,8 +3346,6 @@ func passToBatch(pMmbInfo bmlmafiamem.MmbInfo, hashString string, wltRegSeq int6
 // updateWltExtn : 회원 지갑의 외부 출금 정책을 업데이트 하는 함수
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, srvrTime time.Time, blkchnDvCd string, coinTknCd string, rcvWltAddr string, wltRegSeq int64
-// @Return bool, string, string
 func updateWltExtn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, srvrTime time.Time, blkchnDvCd string, coinTknCd string, rcvWltAddr string, wltRegSeq int64) (bool, string, string) {
 	// 외부 출금 정책 테이블에 출금횟수 +1했을 때 외부 출금 처리 상태 코드결과로 업데이트
 	subQuery := db.Select("ewp.extn_wdrw_proc_st_cd")
@@ -3405,8 +3369,6 @@ func updateWltExtn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, srvrTime time.Time
 // checkBalanceBeforeSendCoin : 코인전송 전에 업무지갑에 충분한 밸런스가 있는지 확인한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, bizWltAddr string, client interface{}
-// @Return bool, string, string
 func checkBalanceBeforeSendCoin(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, bizWltAddr string, client interface{}) (bool, string, string) {
 	// 업무지갑에서 보유한 밸런스
 	BizHoldCoinQntFloat := bizHoldCoinQnt.BigFloat()
@@ -3436,8 +3398,6 @@ func checkBalanceBeforeSendCoin(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal
 // transferEth : Eth를 전송한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, sendCoinInfo ethmodel.SendCoinInfo, ethsdk *ethclient.Client
-// @Return bool, string, string, *ethTypes.Transaction, decimal.Decimal
 func transferEth(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, sendCoinInfo ethmodel.SendCoinInfo, ethsdk *ethclient.Client) (bool, string, string, *ethTypes.Transaction, decimal.Decimal) {
 	// 밸런스 체크
 	balanceOk, errCd, errMsg := checkBalanceBeforeSendCoin(pMmbInfo, rcvCoinQnt, transferFee, bizHoldCoinQnt, sendCoinInfo.Account, ethsdk)
@@ -3462,8 +3422,6 @@ func transferEth(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, trans
 // transferKlay : Klay를 전송한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client
-// @Return bool, string, string, *web3.Transaction, decimal.Decimal
 func transferKlay(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldCoinQnt decimal.Decimal, sendCoinInfo klaytnsdkbmlcommon.SendCoinInfo, client web3.Client) (bool, string, string, *web3.Transaction, decimal.Decimal) {
 	// 밸런스 체크
 	balanceOk, errCd, errMsg := checkBalanceBeforeSendCoin(pMmbInfo, rcvCoinQnt, transferFee, bizHoldCoinQnt, sendCoinInfo.Account, client)
@@ -3485,8 +3443,6 @@ func transferKlay(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, tran
 // checkBalanceKlayMafi : Klaytn메인넷의 Mafi토큰의 밸런스를 확인한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, client web3.Client
-// @Return bool, string, string
 func checkBalanceKlayMafi(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, client web3.Client) (bool, string, string) {
 	// 체인에 트랜잭션 수수료로 지불할 실제 밸런스 보유 확인
 	isOkRealBalance := IsEnoughRealCoins(pMmbInfo, execTxInfo.Account, transferFee.BigFloat(), client)
@@ -3524,8 +3480,6 @@ func checkBalanceKlayMafi(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decim
 // checkBalanceEthReap : Ethereum메인넷의 Reap토큰의 밸런스를 확인한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, client *ethclient.Client
-// @Return bool, string, string
 func checkBalanceEthReap(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, client *ethclient.Client) (bool, string, string) {
 	// 체인에 트랜잭션 수수료로 지불할 실제 밸런스 보유 확인
 	isOkRealBalance := IsEnoughRealCoins(pMmbInfo, execTxInfo.Account, transferFee.BigFloat(), client)
@@ -3563,8 +3517,6 @@ func checkBalanceEthReap(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decima
 // klaytnSideTknBranch : Klaytn메인넷의 토큰별 분기하여 전송관련 함수를 호출한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, coinTknCd string, client web3.Client
-// @Return bool, string, string, interface{}, decimal.Decimal
 func klaytnSideTknBranch(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, coinTknCd string, client web3.Client) (bool, string, string, interface{}, decimal.Decimal) {
 	// 코인토큰코드에 따라 클레이튼에 해당하는 토큰만 분기
 	switch coinTknCd {
@@ -3582,8 +3534,6 @@ func klaytnSideTknBranch(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decima
 // ethereumSideTknBranch : Ethereum메인넷의 토큰별 분기하여 전송관련 함수를 호출한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, coinTknCd string, client *ethclient.Client
-// @Return bool, string, string, interface{}, decimal.Decimal
 func ethereumSideTknBranch(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, coinTknCd string, client *ethclient.Client) (bool, string, string, interface{}, decimal.Decimal) {
 	// 코인토큰코드에 따라 클레이튼에 해당하는 토큰만 분기
 	switch coinTknCd {
@@ -3601,8 +3551,6 @@ func ethereumSideTknBranch(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Deci
 // transferEachTkn : Klaytn메인넷의 토큰별 분기하여 전송관련 함수를 호출한다.
 // @Summary : options["client"] - 메인넷별 client, options["coinTknCd"] - "코인토큰코드"
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, options map[string]interface{}
-// @Return bool, string, string, interface{}, decimal.Decimal
 func transferEachTkn(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, options map[string]interface{}) (bool, string, string, interface{}, decimal.Decimal) {
 	// client확인
 	c, ok := options["client"]
@@ -3648,8 +3596,6 @@ func transferEachTkn(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, t
 // transferKlayMafi : Klaytn메인넷의 Mafi토큰을 전송한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, client web3.Client
-// @Return bool, string, string, *web3.Transaction, decimal.Decimal
 func transferKlayMafi(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, client web3.Client) (bool, string, string, *web3.Transaction, decimal.Decimal) {
 	// 토큰 밸런스 확인
 	ok, errCd, errMsg := checkBalanceKlayMafi(pMmbInfo, rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, client)
@@ -3674,8 +3620,6 @@ func transferKlayMafi(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, 
 // transferEthReap : Ethereum메인넷의 Reap토큰을 전송한다.
 // @Summary :
 // @Description :
-// @Param rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, client *ethclient.Client
-// @Return bool, string, string, *ethTypes.Transaction, decimal.Decimal
 func transferEthReap(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, transferFee decimal.Decimal, bizHoldTknQnt decimal.Decimal, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, rcvWltAddr string, client *ethclient.Client) (bool, string, string, *ethTypes.Transaction, decimal.Decimal) {
 	// 토큰 밸런스 확인
 	ok, errCd, errMsg := checkBalanceEthReap(pMmbInfo, rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, client)
@@ -3750,8 +3694,6 @@ func transferEthReap(pMmbInfo bmlmafiamem.MmbInfo, rcvCoinQnt decimal.Decimal, t
 // checkValidBeforeTransfer : 전송관련 작업전에 사전 통과되야할 조건들을 체크한다.
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, goglOtimpCertNo string, mmbRegId string, goglOtimpKy string, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal, holdCoinQnt decimal.Decimal, blkchnDvCd string, coinTknCd string
-// @Return bool, string, string
 func checkValidBeforeTransfer(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, goglOtimpCertNo string, mmbRegId string, goglOtimpKy string, rcvCoinQnt decimal.Decimal, trmsCommQnt decimal.Decimal, holdCoinQnt decimal.Decimal, blkchnDvCd string, coinTknCd string) (bool, string, string) {
 	// otp체크
 	isOtpOk, errCd, errMsg := checkOtp(pMmbInfo, goglOtimpCertNo, goglOtimpKy)
@@ -3825,8 +3767,6 @@ func checkValidBeforeTransfer(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, goglOti
 // checkWdrwPolicy : 출금정책을 조회하고 어떤 출금정책을 적용할지 결정
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, extnWltInfo *dbmlmafiawlt.ExtnWdrwWltAddr, blkchnDvCd string, coinTknCd string, rcvCoinQnt decimal.Decimal
-// @Return bool, string, string
 func checkWdrwPolicy(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, extnWltInfo *dbmlmafiawlt.ExtnWdrwWltAddr, blkchnDvCd string, coinTknCd string, rcvCoinQnt decimal.Decimal) (bool, string, string) {
 
 	// 출금정지 회원인지 확인
@@ -3869,8 +3809,6 @@ func checkWdrwPolicy(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, extnWltInfo *dbm
 // sortCoinTknWlt : 인자로 받은 2개의 코인토큰 지갑을 (코인지갑, 토큰지갑) 순서로 반환한다.
 // @Summary :
 // @Description :
-// @Param wlts [2]dbmlmafiawlt.MmbWlt, coinCd string, tknCd string
-// @Return bool, dbmlmafiawlt.MmbWlt, dbmlmafiawlt.MmbWlt
 func sortCoinTknWlt(wlts [2]dbmlmafiawlt.MmbWlt, coinCd string, tknCd string) (bool, dbmlmafiawlt.MmbWlt, dbmlmafiawlt.MmbWlt) {
 	if wlts[0].CoinTknCd == coinCd && wlts[1].CoinTknCd == tknCd {
 		return true, wlts[0], wlts[1]

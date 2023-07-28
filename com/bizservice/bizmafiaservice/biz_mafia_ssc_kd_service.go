@@ -17,8 +17,6 @@ import (
 // CartSscrpPlanListInqReqInfo : 카르텔 구독 플랜 목록 조회
 // @Summary : 카르텔 구독 플랜 목록을 조회한다.
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, bmlmafiacart.CartSscrpPlanListInqReply
 func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanListInq *bmlmafiassc.CartSscrpPlanListInq) (bool, string, string, bmlmafiassc.CartSscrpPlanListInqReply) {
 	var ret bmlmafiassc.CartSscrpPlanListInqReply
 
@@ -69,8 +67,6 @@ func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 // CartSscrpPlanDtlsInfoInqReqInfo : 카르텔 구독 플랜 상세 정보 조회
 // @Summary : 카르텔 구독 플랜 상세 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, bmlmafiacart.CartSscrpPlanListInqReply
 func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanDtlsInfoInq *bmlmafiassc.CartSscrpPlanDtlsInfoInq) (bool, string, string, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply) {
 	var ret bmlmafiassc.CartSscrpPlanDtlsInfoInqReply
 
@@ -133,8 +129,6 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 // CartSscrpPlanCreBascInfoInqReqInfo : 카르텔 구독 플랜 생성 기준 정보 조회
 // @Summary : 카르텔 구독 플랜 상세 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, bmlmafiacart.CartSscrpPlanCreBascInfoInqReqInfoReply
 func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanCreBascInfoInq *bmlmafiassc.CartSscrpPlanCreBascInfoInq) (bool, string, string, bmlmafiassc.CartSscrpPlanCreBascInfoInqReply) {
 	var ret bmlmafiassc.CartSscrpPlanCreBascInfoInqReply
 
@@ -202,8 +196,6 @@ func CartSscrpPlanCreBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 // CartSscrpPlanSaveReqInfo : 카르텔 구독 플랜 저장
 // @Summary : 카르텔 구독 플랜 저장을 저장한다.
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSave *bmlmafiacart.CartSscrpPlanSave
-// @Return bool, string, string
 func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanSave *bmlmafiassc.CartSscrpPlanSave) (bool, string, string) {
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartSscrpPlanSave.Pin_No)
@@ -464,8 +456,6 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 // CartSscrpPosbPlanListInqReqInfo : 카르텔 구독 가능 플랜 목록 조회
 // @Summary : 카르텔 구독 가능 플랜 목록을 반환한다.
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPosbPlanListInq *bmlmafiacart.CartSscrpPosbPlanListInq
-// @Return bool, string, string, bmlmafiassc.CartSscrpPosbPlanListInqReply
 func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPosbPlanListInq *bmlmafiassc.CartSscrpPosbPlanListInq) (bool, string, string, bmlmafiassc.CartSscrpPosbPlanListInqReply) {
 	var ret bmlmafiassc.CartSscrpPosbPlanListInqReply
 
@@ -575,8 +565,6 @@ func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 // CartSscrpPlanPchInfoInqReqInfo : 카르텔 구독 플랜 구매 정보 조회
 // @Summary : 카르텔 구독 플랜 구매 정보를 반환한다.
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanPchInfoInq *bmlmafiassc.CartSscrpPlanPchInfoInq
-// @Return bool, string, string, bmlmafiassc.CartSscrpPosbPlanListInqReply
 func CartSscrpPlanPchInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanPchInfoInq *bmlmafiassc.CartSscrpPlanPchInfoInq) (bool, string, string, bmlmafiassc.CartSscrpPlanPchInfoInqReply) {
 	var ret bmlmafiassc.CartSscrpPlanPchInfoInqReply
 
@@ -655,8 +643,6 @@ func CartSscrpPlanPchInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 // CartSscrpPlanPmtMetdListInqReqInfo : 카르텔 구독 플랜 결제 수단 목록 조회
 // @Summary : 카르텔 구독 플랜 결제 수단 목록을 반환한다.
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanPmtMetdListInq *bmlmafiassc.CartSscrpPlanPmtMetdListInq
-// @Return bool, string, string, bmlmafiassc.CartSscrpPlanPmtMetdListInqReply
 func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSscrpPlanPmtMetdListInq *bmlmafiassc.CartSscrpPlanPmtMetdListInq) (bool, string, string, bmlmafiassc.CartSscrpPlanPmtMetdListInqReply) {
 	var ret bmlmafiassc.CartSscrpPlanPmtMetdListInqReply
 
@@ -734,8 +720,6 @@ func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 // SscrpPlanCoinTknPriceInfoInqReqInfo : 구독 플랜 코인 토큰 가격 정보 조회
 // @Summary : 구독 플랜의 코인or토큰 가격 정보를 조회한다
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanCoinTknPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq
-// @Return bool, string, string, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply
 func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanCoinTknPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq) (bool, string, string, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply) {
 	var ret bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply
 
@@ -816,8 +800,6 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 // SscrpPlanPintPriceInfoInqReqInfo : 구독 플랜 포인트 가격 정보 조회
 // @Summary : 구독 플랜의 포인트 가격 정보를 조회한다
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanPintPriceInfoInq *bmlmafiassc.SscrpPlanCoinTknPriceInfoInq
-// @Return bool, string, string, bmlmafiassc.SscrpPlanPintPriceInfoInqReply
 func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpPlanPintPriceInfoInq *bmlmafiassc.SscrpPlanPintPriceInfoInq) (bool, string, string, bmlmafiassc.SscrpPlanPintPriceInfoInqReply) {
 	var ret bmlmafiassc.SscrpPlanPintPriceInfoInqReply
 

@@ -43,8 +43,6 @@ func init() {
 // MafCrdListInqReqInfo : 마피아 카드 목록 조회 요청 정보
 // @Summary : 마피아 카드 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdListInqReply
 func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdListInq *bmlmafiamngnft.MafCrdListInq) (bool, string, string, bmlmafiamngnft.MafCrdListInqReply) {
 	var (
 		ret bmlmafiamngnft.MafCrdListInqReply
@@ -153,8 +151,6 @@ func MafCrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 // MafCrdDtlsInfoInqReqJob : 마피아 카드 상세 정보 조회 요청 작업
 // @Summary : 마피아 카드의 상세 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdListInq *bmlmafiamngnft.MafCrdDtlsInfoInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdDtlsInfoInqReply
 func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDtlsInfoInq *bmlmafiamngnft.MafCrdDtlsInfoInq) (bool, string, string, bmlmafiamngnft.MafCrdDtlsInfoInqReply) {
 	var ret bmlmafiamngnft.MafCrdDtlsInfoInqReply
 
@@ -250,8 +246,6 @@ func MafCrdDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 // MafCrdImgDelReqJob : 마피아 카드 이미지 삭제 요청 작업
 // @Summary : 마피아 카드의 이미지 url정보를 삭제한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel
-// @Return bool, string, string, string
 func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdImgDel *bmlmafiamngnft.MafCrdImgDel) (bool, string, string) {
 
 	// nft카드의 등록번호 조회
@@ -313,8 +307,6 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 // MafCrdMingReqJob : 마피아 카드 민팅 요청 작업
 // @Summary : 마피아 카드를 민팅한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdMing *bmlmafiamngnft.MafCrdMing
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdMingReply
 func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMing *bmlmafiamngnft.MafCrdMing, client web3.Client) (bool, string, string, bmlmafiamngnft.MafCrdMingReply) {
 	var (
 		ret    bmlmafiamngnft.MafCrdMingReply
@@ -864,8 +856,6 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 // MafCrdRegReqJob : 마피아 카드 등록 요청 작업
 // @Summary : 마피아 카드를 등록한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdReg *bmlmafiamngnft.MafCrdReg
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdRegReply
 func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg *bmlmafiamngnft.MafCrdReg, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string, bmlmafiamngnft.MafCrdRegReply) {
 	var ret bmlmafiamngnft.MafCrdRegReply
 
@@ -961,8 +951,6 @@ func MafCrdRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdReg 
 // MafCrdSaleReqJob : 마피아 카드 판매 요청 작업
 // @Summary : 마피아 카드를 판매상태로 변경한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdSale *bmlmafiamngnft.MafCrdSale
-// @Return bool, string, string, string
 func MafCrdSaleReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdSale *bmlmafiamngnft.MafCrdSale, pAdminInfo bmlmafiamnglgn.AdmnInfo) (bool, string, string) {
 
 	// DB 시간 조회
@@ -991,8 +979,6 @@ func MafCrdSaleReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdSal
 // MafCrdInfoSaveReqJob : 마피아 카드 정보 저장 요청 작업
 // @Summary : 마피아 카드 정보를 저장한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave
-// @Return bool, string, string, string
 func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdInfoSave *bmlmafiamngnft.MafCrdInfoSave, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string) {
 
 	// 기존에 저장되어있던 카드 정보 조회
@@ -1274,8 +1260,6 @@ func MafCrdInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCr
 // MafCrdDelReqJob : 마피아 카드 삭제 요청 작업
 // @Summary : 마피아 카드를 삭제한다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdDel *bmlmafiamngnft.MafCrdDel
-// @Return bool, string, string, string
 func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel *bmlmafiamngnft.MafCrdDel, pAdminInfo bmlmafiamnglgn.AdmnInfo, client web3.Client) (bool, string, string) {
 
 	// 기존에 저장되어있던 카드 정보 조회
@@ -1521,8 +1505,6 @@ func MafCrdDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdDel 
 // MafCrdTrscListInqReqInfo : 마피아 카드 거래 목록 조회 요청 정보
 // @Summary : 마피아 카드 거래 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdTrscListInq *bmlmafiamngnft.MafCrdTrscListInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdTrscListInqReply
 func MafCrdTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdTrscListInq *bmlmafiamngnft.MafCrdTrscListInq) (bool, string, string, bmlmafiamngnft.MafCrdTrscListInqReply) {
 	var ret bmlmafiamngnft.MafCrdTrscListInqReply
 
@@ -1560,8 +1542,6 @@ func MafCrdTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 // MafCrdGftListInqReqInfo : 마피아 카드 선물 목록 조회 요청 정보
 // @Summary : 마피아 카드 선물 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdGftListInq *bmlmafiamngnft.MafCrdGftListInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdTrscListInqReply
 func MafCrdGftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdGftListInq *bmlmafiamngnft.MafCrdGftListInq) (bool, string, string, bmlmafiamngnft.MafCrdGftListInqReply) {
 	var ret bmlmafiamngnft.MafCrdGftListInqReply
 
@@ -1595,8 +1575,6 @@ func MafCrdGftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 // MafCrdStkListInqReqInfo : 마피아 카드 스테이킹 목록 조회 요청 정보
 // @Summary : 마피아 카드 스테이킹 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdStkListInq *bmlmafiamngnft.MafCrdStkListInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdStkListInqReply
 func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdStkListInq *bmlmafiamngnft.MafCrdStkListInq) (bool, string, string, bmlmafiamngnft.MafCrdStkListInqReply) {
 	var ret bmlmafiamngnft.MafCrdStkListInqReply
 
@@ -1643,8 +1621,6 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 // MafCrdStkRwrdListInqReqInfo : 마피아 카드 스테이킹 보상 목록 조회 요청 정보
 // @Summary : 마피아 카드 스테이킹 보상 목록을 가져온다.
 // @Description :
-// @Param db *gorm.DB, pMafCrdStkRwrdListInq *bmlmafiamngnft.MafCrdStkRwrdListInq
-// @Return bool, string, string, string, bmlmafiamngnft.MafCrdStkRwrdListInqReply
 func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdStkRwrdListInq *bmlmafiamngnft.MafCrdStkRwrdListInq) (bool, string, string, bmlmafiamngnft.MafCrdStkRwrdListInqReply) {
 	var ret bmlmafiamngnft.MafCrdStkRwrdListInqReply
 
@@ -1679,8 +1655,6 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 // CartNftListInqReqJob : 카르텔 NFT 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftListInq *bmlmafiamngnft.CartNftListInq
-// @Return bool, string, string, bmlmafiamngnft.CartNftListInqReply
 func CartNftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftListInq *bmlmafiamngnft.CartNftListInq) (bool, string, string, bmlmafiamngnft.CartNftListInqReply) {
 	var ret bmlmafiamngnft.CartNftListInqReply
 
@@ -1782,8 +1756,6 @@ func CartNftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartN
 // CartNftDtlsInfoInqReqJob : 카르텔 NFT 상세 정보 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftDtlsInfoInq *bmlmafiamngnft.CartNftDtlsInfoInq
-// @Return bool, string, string, bmlmafiamngnft.CartNftDtlsInfoInqReply
 func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftDtlsInfoInq *bmlmafiamngnft.CartNftDtlsInfoInq) (bool, string, string, bmlmafiamngnft.CartNftDtlsInfoInqReply) {
 	var ret bmlmafiamngnft.CartNftDtlsInfoInqReply
 
@@ -1867,8 +1839,6 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 // CartNftInfoSaveReqJob : 카르텔 NFT 정보 저장 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftInfoSave *bmlmafiamngnft.CartNftInfoSave
-// @Return bool, string, string
 func CartNftInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftInfoSave *bmlmafiamngnft.CartNftInfoSave) (bool, string, string) {
 
 	type cartNftSaveInfo struct {
@@ -2001,8 +1971,6 @@ func CartNftInfoSaveReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCart
 // CartNftTrscListInqReqJob : 카르텔 NFT 거래 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscListInq *bmlmafiamngnft.CartNftTrscListInq
-// @Return bool, string, string, bmlmafiamngnft.CartNftTrscListInqReply
 func CartNftTrscListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscListInq *bmlmafiamngnft.CartNftTrscListInq) (bool, string, string, bmlmafiamngnft.CartNftTrscListInqReply) {
 	var ret bmlmafiamngnft.CartNftTrscListInqReply
 
@@ -2068,8 +2036,6 @@ func CartNftTrscListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 // CartNftTrscDtlsInfoInqReqJob : 카르텔 NFT 거래 상세 정보 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscDtlsInfoInq *bmlmafiamngnft.CartNftTrscDtlsInfoInq
-// @Return bool, string, string, bmlmafiamngnft.CartNftTrscDtlsInfoInqReply
 func CartNftTrscDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftTrscDtlsInfoInq *bmlmafiamngnft.CartNftTrscDtlsInfoInq) (bool, string, string, bmlmafiamngnft.CartNftTrscDtlsInfoInqReply) {
 	var ret bmlmafiamngnft.CartNftTrscDtlsInfoInqReply
 
@@ -2117,8 +2083,6 @@ func CartNftTrscDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 // CartNftGftListInqReqJob : 카르텔 NFT 선물 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftGftListInq *bmlmafiamngnft.CartNftGftListInq
-// @Return bool, string, string, ret
 func CartNftGftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftGftListInq *bmlmafiamngnft.CartNftGftListInq) (bool, string, string, bmlmafiamngnft.CartNftGftListInqReply) {
 	var ret bmlmafiamngnft.CartNftGftListInqReply
 
@@ -2153,8 +2117,6 @@ func CartNftGftListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCa
 // CartSalePrdListInqReqJob : 카르텔 판매 상품 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSalePrdListInq *bmlmafiamngnft.CartSalePrdListInq
-// @Return bool, string, string, bmlmafiamngnft.CartSalePrdListInqReply
 func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSalePrdListInq *bmlmafiamngnft.CartSalePrdListInq) (bool, string, string, bmlmafiamngnft.CartSalePrdListInqReply) {
 	var ret bmlmafiamngnft.CartSalePrdListInqReply
 
@@ -2196,8 +2158,6 @@ func CartSalePrdListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 // SaleRsvMmbListInqReq : 판매 예약 회원 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvMmbListInq
-// @Return bool, string, string, bmlmafiamngnft.SaleRsvMmbListInqReply
 func SaleRsvMmbListInqReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvMmbListInq) (bool, string, string, bmlmafiamngnft.SaleRsvMmbListInqReply) {
 
 	var reply bmlmafiamngnft.SaleRsvMmbListInqReply
@@ -2241,8 +2201,6 @@ func SaleRsvMmbListInqReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // SaleRsvMmbListRegReq : 판매 예약 회원 목록 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvMmbListReg
-// @Return bool, string, string
 func SaleRsvMmbListRegReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvMmbListReg) (bool, string, string) {
 
 	// 판매 NFT 카드 등록 아이디 조회
@@ -2288,8 +2246,6 @@ func SaleRsvMmbListRegReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // SaleRsvRegMmbListInq : 판매 예약 등록 회원 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvMmbListInq
-// @Return bool, string, string, bmlmafiamngnft.SaleRsvMmbListInqReply
 func SaleRsvRegMmbListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvRegMmbListInq) (bool, string, string, bmlmafiamngnft.SaleRsvMmbListInqReply) {
 	var reply bmlmafiamngnft.SaleRsvMmbListInqReply
 
@@ -2334,8 +2290,6 @@ func SaleRsvRegMmbListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // SaleRsvRegMmbListDel : 판매 예약 등록 회원 목록 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvRegMmbListDel
-// @Return bool, string, string
 func SaleRsvRegMmbListDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.SaleRsvRegMmbListDel) (bool, string, string) {
 
 	var mmbNoList []string
@@ -2356,8 +2310,6 @@ func SaleRsvRegMmbListDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReque
 // SaleRsvMmbExlRegReqJob : 판매 예약 회원 엑셀 등록 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg
-// @Return bool, string, string
 func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvMmbExlReg *bmlmafiamngnft.SaleRsvMmbExlReg) (bool, string, string) {
 	u, err := url.Parse(pSaleRsvMmbExlReg.ExlFileUrlPath)
 	if err != nil {
@@ -2545,8 +2497,6 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 // SaleRsvUpldMmbListInqReqJob : 판매 예약 업로드 회원 목록 조회 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListInq *bmlmafiamngnft.SaleRsvUpldMmbListInq
-// @Return bool, string, string, bmlmafiamngnft.SaleRsvUpldMmbListInqReply
 func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListInq *bmlmafiamngnft.SaleRsvUpldMmbListInq) (bool, string, string, bmlmafiamngnft.SaleRsvUpldMmbListInqReply) {
 	var ret bmlmafiamngnft.SaleRsvUpldMmbListInqReply
 
@@ -2610,8 +2560,6 @@ func SaleRsvUpldMmbListInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 // SaleRsvUpldRegMmbListDelReqJob : 판매 예약 업로드 등록 회원 목록 삭제 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldRegMmbListDel *bmlmafiamngnft.SaleRsvUpldRegMmbListDel
-// @Return bool, string, string
 func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldRegMmbListDel *bmlmafiamngnft.SaleRsvUpldRegMmbListDel) (bool, string, string) {
 
 	if pSaleRsvUpldRegMmbListDel.SaleRsvUpldRegMmbList == nil || len(pSaleRsvUpldRegMmbListDel.SaleRsvUpldRegMmbList) == 0 {
@@ -2677,8 +2625,6 @@ func SaleRsvUpldRegMmbListDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 // SaleRsvUpldMmbListRegReqJob : 판매 예약 업로드 회원 목록 등록 요청 작업
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListReg *bmlmafiamngnft.SaleRsvUpldMmbListReg
-// @Return bool, string, string
 func SaleRsvUpldMmbListRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRsvUpldMmbListReg *bmlmafiamngnft.SaleRsvUpldMmbListReg) (bool, string, string) {
 
 	var saleNftCrdRegId string
@@ -2745,8 +2691,6 @@ func SaleRsvUpldMmbListRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 // CartSmctrtListInq
 // @Summary : 카르텔 스마트컨트랙트 목록 조회
 // @Description : 검색조건에 부합하는 카르텔 스마트컨트랙트 목록에 대해 최근에 변경 및 생성된 순으로 반환함.
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtListInqReq
-// @Return bool, string, string, bmlmafiamngnft.CartSmctrtListInqReply
 func CartSmctrtListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtListInqReq) (bool, string, string, bmlmafiamngnft.CartSmctrtListInqReply) {
 
 	var reply bmlmafiamngnft.CartSmctrtListInqReply
@@ -2783,8 +2727,6 @@ func CartSmctrtListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 // CartSmctrtDtlsInfoInq
 // @Summary : 카르텔 스마트컨트랙트 상세 정보 조회
 // @Description : 카르텔 스마트컨트랙트의 상세 정보를 반환함
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtDtlsInfoInq
-// @Return bool, string, string, bmlmafiamngnft.CartSmctrtDtlsInfoInqReply
 func CartSmctrtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtDtlsInfoInq) (bool, string, string, bmlmafiamngnft.CartSmctrtDtlsInfoInqReply) {
 
 	var reply bmlmafiamngnft.CartSmctrtDtlsInfoInqReply
@@ -2805,8 +2747,6 @@ func CartSmctrtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // CartSmctrtNewReg
 // @Summary : 카르텔 스마트컨트랙트 신규 등록
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtNewReg
-// @Return bool, string, string
 func CartSmctrtNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtNewReg) (bool, string, string) {
 
 	var (
@@ -2893,8 +2833,6 @@ func CartSmctrtNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // CartSmctrtSave
 // @Summary : 카르텔 스마트컨트랙트 저장
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtSave
-// @Return bool, string, string
 func CartSmctrtSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtSave) (bool, string, string) {
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -2924,8 +2862,6 @@ func CartSmctrtSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 // CartSmctrtDel
 // @Summary : 카르텔 스마트컨트랙트 삭제
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtDel
-// @Return bool, string, string
 func CartSmctrtDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnft.CartSmctrtDel) (bool, string, string) {
 
 	srvrTime, _ := utility.GetSrvrTime(db)

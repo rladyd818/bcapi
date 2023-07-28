@@ -24,8 +24,6 @@ func init() {
 // function name :
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func stkfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
@@ -34,8 +32,6 @@ func stkfunctionname(db *gorm.DB) (bool, string, string) {
 // KlytStkReqJob : Klaytn 스테이킹 요청
 // @Summary : 카드번호에 해당하는 카드를 스테이킹한다.
 // @Description :
-// @Param db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq
-// @Return bool, string, string, string
 func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
 	// 트랜잭션 시작
@@ -149,8 +145,6 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 // KlytStkRlsReqInfo : Klaytn 스테이킹 해제
 // @Summary : 카드번호에 해당하는 카드를 스테이킹 해제한다.
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls
-// @Return bool, string, string, string
 func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string) {
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pKlytGftReq.Pin_No)
@@ -206,8 +200,6 @@ func KlytStkRlsReqInfo(db *gorm.DB, pKlytGftReq *bmlmafiastk.KlytStkRls, pMmbInf
 // StkMainInfoInqReqInfo : 스테이킹 메인 정보 조회
 // @Summary : 카드번호에 해당하는 스테이킹중인 카드의 스테이킹관련 정보를 반환한다
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkMainInfoInq
-// @Return bool, string, string, string, bmlmafiastk.StkMainInfoInqReply
 func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiastk.StkMainInfoInqReply) {
 	var ret bmlmafiastk.StkMainInfoInqReply
 
@@ -242,8 +234,6 @@ func StkMainInfoInqReqInfo(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfo
 // StkMainInfoInqReqInfo_v2 : 스테이킹 메인 정보 조회 v110
 // @Summary : 카드번호에 해당하는 스테이킹중인 카드의 스테이킹관련 정보를 반환한다
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkMainInfoInq
-// @Return bool, string, string, string, bmlmafiastk.StkMainInfoInqReply
 func StkMainInfoInqReqInfo_v2(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainInfoInq_v2, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiastk.StkMainInfoInqReply_v2) {
 	var ret bmlmafiastk.StkMainInfoInqReply_v2
 
@@ -327,8 +317,6 @@ func StkMainInfoInqReqInfo_v2(db *gorm.DB, pStkMainInfoInq *bmlmafiastk.StkMainI
 // StkNftListInqInfo : 스테이킹 NFT 목록 조회
 // @Summary : 회원이 가진 카드중에 스테이킹중인 카드 목록을 반환한다
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkNftListInqReply
 func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkNftListInqReply) {
 	var ret bmlmafiastk.StkNftListInqReply
 
@@ -356,8 +344,6 @@ func StkNftListInqReqInfo(db *gorm.DB, pStkNftListInq *bmlmafiastk.StkNftListInq
 // StkRwrdWitdrInfoInq : 스테이킹 보상 인출 정보 조회(스테이킹 보상 인출 가능 수량)
 // @Summary : Mafia_019-2
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
 func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrInfoReply) {
 	var (
 		resp bmlmafiastk.StkRwrdWitdrInfoReply // 회신정보
@@ -420,8 +406,6 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 // StkRwrdWitdr : 스테이킹 보상 인출
 // @Summary : Mafia_019-2
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
 func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	var (
@@ -657,8 +641,6 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 // StkRwrdWitdrPtclInq : 스테이킹 보상 인출 내역 조회
 // @Summary : Mafia_019-1
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
 func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkRwrdWitdrPtclReply) {
 	var resp bmlmafiastk.StkRwrdWitdrPtclReply
 
@@ -683,8 +665,6 @@ func StkRwrdWitdrPtclInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrPtclReq,
 // StkHistListInqReqInfo : 스테이킹 이력 목록 조회
 // @Summary : 회원의 스테이킹 내역을 반환한다
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
 func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkHistListInqReply) {
 	var ret bmlmafiastk.StkHistListInqReply
 
@@ -711,8 +691,6 @@ func StkHistListInqReqInfo(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistList
 // StkHistListInqReqInfo_v2 : 스테이킹 이력 목록 조회 v110
 // @Summary : 회원의 스테이킹 내역을 반환한다
 // @Description :
-// @Param db *gorm.DB, pKlytGftReq *bmlmafiastk.StkNftListInq
-// @Return bool, string, string, string, bmlmafiastk.StkHistListInqReply
 func StkHistListInqReqInfo_v2(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistListInq_v2, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.StkHistListInqReply_v2) {
 	var ret bmlmafiastk.StkHistListInqReply_v2
 
@@ -760,8 +738,6 @@ func StkHistListInqReqInfo_v2(db *gorm.DB, pStkHistListInq *bmlmafiastk.StkHistL
 // CartNftStkReqJob : 카르텔 NFT 스테이킹 요청 작업
 // @Summary : 카르텔 NFT 스테이킹 요청 작업
 // @Description :
-// @Param db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string
 func CartNftStkReqJob(db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	// 트랜잭션 시작
@@ -876,8 +852,6 @@ func CartNftStkReqJob(db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pM
 // CartNftStkRlsReqInfo : 카르텔 NFT 스테이킹 해제 요청 정보
 // @Summary : 카르텔 NFT 스테이킹 해제 요청 정보
 // @Description :
-// @Param db *gorm.DB, pCartNftStkRls *bmlmafiastk.CartNftStkRls, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string
 func CartNftStkRlsReqInfo(db *gorm.DB, pCartNftStkRls *bmlmafiastk.CartNftStkRls, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftStkRls.Pin_No)
@@ -931,8 +905,6 @@ func CartNftStkRlsReqInfo(db *gorm.DB, pCartNftStkRls *bmlmafiastk.CartNftStkRls
 // CartNftStkHistListInqReqInfo : 카르텔 NFT 스테이킹 내역 목록 조회
 // @Summary : 회원의 카르텔 NFT 스테이킹 내역을 반환한다
 // @Description :
-// @Param db *gorm.DB, pCartNftStkPtclListInq *bmlmafiastk.CartNftStkPtclListInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafiastk.CartNftStkPtclListInqReply
 func CartNftStkHistListInqReqInfo(db *gorm.DB, pCartNftStkPtclListInq *bmlmafiastk.CartNftStkPtclListInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.CartNftStkPtclListInqReply) {
 	var ret bmlmafiastk.CartNftStkPtclListInqReply
 
@@ -987,8 +959,6 @@ func CartNftStkHistListInqReqInfo(db *gorm.DB, pCartNftStkPtclListInq *bmlmafias
 // // CartNftStkMainInfoInqReqInfo : 카르텔 NFT 스테이킹 메인 정보 조회
 // // @Summary : 카드번호에 해당하는 스테이킹중인 카드의 스테이킹관련 정보를 반환한다
 // // @Description :
-// // @Param db *gorm.DB, pCartNftStkMainInfoInq *bmlmafiastk.CartNftStkMainInfoInq
-// // @Return bool, string, string, string, bmlmafiastk.StkMainInfoInqReply
 // func CartNftStkMainInfoInqReqInfo(db *gorm.DB, pCartNftStkMainInfoInq *bmlmafiastk.CartNftStkMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiastk.CartNftStkMainInfoInqReply) {
 // 	var ret bmlmafiastk.CartNftStkMainInfoInqReply
 

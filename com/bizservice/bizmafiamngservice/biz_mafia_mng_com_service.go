@@ -15,8 +15,6 @@ func init() {
 // ScrnBascInfoInq : 화면 기준정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq
-// @Return bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string
 func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq *bmlmafiamngcommon.ScrnBascInfoReq) (bmlmafiamngcommon.ScrnBascInfoReply, bool, string, string) {
 
 	var (
@@ -146,8 +144,6 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 // AdmnMenuListInq : 관리자 메뉴 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq
-// @Return []bmlmafiamngcommon.AdmnMenuInfo, bool, string, string
 func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuListInqReq *bmlmafiamngcommon.AdmnMenuListInqReq) ([]bmlmafiamngcommon.AdmnMenuInfo, bool, string, string) {
 
 	var (
@@ -182,8 +178,6 @@ func AdmnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAdmnMenuLi
 // SmctrtListInqReqInfo : 스마트컨트랙트 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq
-// @Return bool, string, string, bmlmafiamngcommon.SmctrtListInqReply
 func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctrtListInq *bmlmafiamngcommon.SmctrtListInq) (bool, string, string, bmlmafiamngcommon.SmctrtListInqReply) {
 
 	var ret bmlmafiamngcommon.SmctrtListInqReply
@@ -201,8 +195,6 @@ func SmctrtListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSmctr
 // CartListInqReqInfo : 카르텔 목록 조회 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq
-// @Return bool, string, string, bmlmafiamngcommon.CartListInqReply
 func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartListInq *bmlmafiamngcommon.CartListInq) (bool, string, string, bmlmafiamngcommon.CartListInqReply) {
 	var ret bmlmafiamngcommon.CartListInqReply
 

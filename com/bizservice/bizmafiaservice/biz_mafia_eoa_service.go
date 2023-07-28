@@ -21,8 +21,6 @@ func init() {
 
 // @Summary : 유니온카드회원전송
 // @Description :
-// @Param db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTrmsReqInfo
-// @Return bool, string, string
 // http://localhost:8081//mafiaa/exapi/union/CO514897658423548951/M0140165690774975989/01084972201/NF00200041/619c05dc410ff83462f089a110c4df19393209b273e4135acf096efdd8ee1aa00b04659eafe554d6ae7f258a03c6179dbe775a10c74ec3911fc0383009c4140a3fa0619eeabdb65a0876a2831536c5e44b2c3bd96257b0e15eec28432973872c
 //호출 URL : https://appapi.mafinft.com/mafiaa/exapi/union/{제휴사번호}/{회원번호}/{휴대폰번호}/{유니온카드등급코드}/{인증토큰}
 //http method : GET

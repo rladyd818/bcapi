@@ -19,9 +19,9 @@ func init() {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StartMint(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -62,9 +62,9 @@ func StartMint(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StartMafiaMint(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -105,9 +105,9 @@ func StartMafiaMint(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StartUnionImgChg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -144,9 +144,9 @@ func StartUnionImgChg(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StartUninCrdAirdp(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -183,9 +183,9 @@ func StartUninCrdAirdp(c *gin.Context) {
 //@Description
 //@Accept  json
 //@Produce  json
-//@Param db *gorm.DB,
-//@Success 200 {object}
-//@Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StartYTiktNftCre(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
