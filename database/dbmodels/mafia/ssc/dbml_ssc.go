@@ -123,7 +123,7 @@ func (MmbSscrpPlan) TableName() string {
 
 // MmbSscrpPlanChgHist : 회원구독플랜변경이력
 type MmbSscrpPlanChgHist struct {
-	Chgdt          time.Time    `json:"chgdate" gorm:"primary_key; column:chgday"`                        //변경일 (기존에 chgdt로 되어있었음)
+	Chgdt          time.Time    `json:"chgdate" gorm:"primary_key; column:chgdt"`                         //변경일
 	MmbRegId       string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`              //회원등록ID
 	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
 	MmbSscrpStCd   string       `json:"member_subscrp_state_code" gorm:"column:mmb_sscrp_st_cd"`          //회원구독상태코드
