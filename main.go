@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bcapi/docs"
 	"bcapi/mafiamngapi"
 	"bytes"
 	"context"
 	"fmt"
+	swaggerfiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"io"
 	"log"
 	"net/http"
@@ -108,14 +111,14 @@ func main() {
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
 	// swagger
-	//docs.SwaggerInfo.BasePath = "/mafiaa"
-	//ginSwagger.WrapHandler(swaggerfiles.Handler,
-	//	ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
-	//	ginSwagger.DefaultModelsExpandDepth(-1))
-	//ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
-	//ginEngine.GET("/", func(c *gin.Context) {
-	//	c.Redirect(http.StatusFound, "/swagger/index.html")
-	//})
+	docs.SwaggerInfo.BasePath = "/mafiaa"
+	ginSwagger.WrapHandler(swaggerfiles.Handler,
+		ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
+		ginSwagger.DefaultModelsExpandDepth(-1))
+	ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
+	ginEngine.GET("/", func(c *gin.Context) {
+		c.Redirect(http.StatusFound, "/swagger/index.html")
+	})
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {
