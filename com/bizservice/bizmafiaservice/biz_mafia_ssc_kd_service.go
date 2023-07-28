@@ -110,19 +110,38 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 	}
 
+	// 서브 쿼리
+	dbSscrpPlanPmtSubQuery := db.Select(`
+		sppmsi.sscrp_plan_pmt_metd_reg_id,
+		sppmsi.sscrp_plan_pmt_metd_basc_reg_id,
+		sppmsi.cart_reg_id,
+		sppmsi.sscrp_plan_reg_id,
+		sppmsi.regdt,
+		sppmsi.regr
+	`)
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Where("c.cart_no = ? AND sp.sscrp_plan_no = ?", pCartSscrpPlanDtlsInfoInq.CartNo, pCartSscrpPlanDtlsInfoInq.SscrpPlanNo)
+
+	// 메인 쿼리
 	dbSscrpPlanPmtInfo := db.Select(`
 		sppmbi.sscrp_plan_pmt_metd_no,
-		sppmbi.pmt_metd_nm,
+		sppmbi.pmt_typ_cd,
+
 		sppmbi.blkchn_dv_cd,
-		sppmbi.coin_tkn_cd
+		sppmbi.coin_tkn_cd,
+		CASE
+			WHEN sscrp_plan_pmt_metd_reg_id = "" THEN "N"
+			WHEN sscrp_plan_pmt_metd_reg_id IS NULL THEN "N"
+			ELSE "Y"
+		END as use_yn
 	`)
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ?", pCartSscrpPlanDtlsInfoInq.SscrpPlanNo)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_basc_info sppmbi")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (?) as pmi ON pmi.sscrp_plan_pmt_metd_basc_reg_id = sppmbi.sscrp_plan_pmt_metd_basc_reg_id", dbSscrpPlanPmtSubQuery)
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Scan(&ret.PmtMetdList)
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCreBascInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
 		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanDtlsInfoInqReply{}
 	}
@@ -344,19 +363,51 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 		return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
 	}
 
-	// 구독 플랜 이미지 업데이트
-	sscrpPlanImgInfo := dbmlmafiassc.SscrpPlanImg{
-		ImgPhycPath: pCartSscrpPlanSave.ImgFilePath,
-		Moddt:       sql.NullTime{Time: srvrTime, Valid: true},
-	}
-	dbSscrpPlanImgUpdates := tx.Table("sscrp_plan_img")
-	dbSscrpPlanImgUpdates = dbSscrpPlanImgUpdates.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
-	dbSscrpPlanImgUpdates = dbSscrpPlanImgUpdates.Updates(&sscrpPlanImgInfo)
-	if err := dbSscrpPlanImgUpdates.Error; err != nil {
+	// 구독 플랜 이미지 정보가 있는지 확인
+	var isExistsImg bool
+	dbIsExistsImgInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM sscrp_plan_img
+			WHERE sscrp_plan_reg_id = ?
+		)
+	`, sscrpPlanInfo.SscrpPlanRegId)
+	if err := dbIsExistsImgInfo.Take(&isExistsImg).Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbSscrpPlanImgUpdates.Update")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbIsExistsImgInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
 		return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+	}
+
+	if isExistsImg {
+		// 구독 플랜 이미지 업데이트
+		sscrpPlanImgInfo := dbmlmafiassc.SscrpPlanImg{
+			ImgPhycPath: pCartSscrpPlanSave.ImgFilePath,
+			Moddt:       sql.NullTime{Time: srvrTime, Valid: true},
+		}
+		dbSscrpPlanImgUpdates := tx.Table("sscrp_plan_img")
+		dbSscrpPlanImgUpdates = dbSscrpPlanImgUpdates.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
+		dbSscrpPlanImgUpdates = dbSscrpPlanImgUpdates.Updates(&sscrpPlanImgInfo)
+		if err := dbSscrpPlanImgUpdates.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbSscrpPlanImgUpdates.Update")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+		}
+	} else {
+		sscrpPlanImgInfo := dbmlmafiassc.SscrpPlanImg{
+			SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
+			ImgResolCd:     "CM00300064",
+			ImgPhycPath:    pCartSscrpPlanSave.ImgFilePath,
+			Regdt:          srvrTime,
+		}
+
+		if err := tx.Create(&sscrpPlanImgInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->tx.Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+		}
 	}
 
 	for _, pmtMetdList := range pCartSscrpPlanSave.PmtMetdList {
