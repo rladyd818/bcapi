@@ -464,8 +464,9 @@ func SscrpUnfySscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 				sp.sscrp_plan_nm AS sscrp_plan_nm,
 				msp.enddt AS sscrp_enddt
 					`)
-	d2 = d2.Table("(SELECT * FROM mmb.sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing)
-	d2 = d2.Joins("INNER JOIN sscrp_plan sp spi ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Table("(SELECT sscrp_plan_reg_id, enddt FROM mmb_sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing)
+	d2 = d2.Joins("INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
 	d2 = d2.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
 	d2 = d2.Order("msp.enddt DESC")
 	err := d2.Scan(&resp.SscrpUnfySscrpPtclList).Error

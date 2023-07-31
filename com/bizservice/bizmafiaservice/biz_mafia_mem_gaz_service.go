@@ -2194,10 +2194,10 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		srvrTime, _ := utility.GetSrvrTime(db)
 		d2 := tx.Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.CartOpenReqNo)
 		err = d2.Updates(map[string]interface{}{
-			"cart_nm":                     cartOpenReqDBInfo.CartNm,
-			"cncrn_sphr_cd":               cartOpenReqDBInfo.CncrnSphrCd,
-			"ntry_apv_yn":                 cartOpenReqDBInfo.NtryApvYn,
-			"cart_destn":                  cartOpenReqDBInfo.CartDestn,
+			"cart_nm":                     pRequest.CartNm,
+			"cncrn_sphr_cd":               pRequest.CncrnSphrCd,
+			"ntry_apv_yn":                 pRequest.NtryApvYn,
+			"cart_destn":                  pRequest.CartDestn,
 			"cart_prof_img_file_path":     cartOpenReqDBInfo.CartProfImgFilePath,
 			"cart_cvr_img_file_path":      cartOpenReqDBInfo.CartCvrImgFilePath,
 			"cart_mble_cvr_img_file_path": cartOpenReqDBInfo.CartMbleCvrImgFilePath,
