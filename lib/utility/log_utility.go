@@ -354,12 +354,14 @@ func InitLogger() {
 	}
 	Logger = Logger.Hook(&hook)
 
-	// Hook logs
-	mailHook = MailHook{
-		hookYn: true,
-		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+		// Hook logs
+		mailHook = MailHook{
+			hookYn: true,
+			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+		}
+		Logger = Logger.Hook(&mailHook)
 	}
-	Logger = Logger.Hook(&mailHook)
 
 	wg.Wait()
 }
@@ -408,6 +410,7 @@ func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		go func() {
 			//err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
 			_, err := SendEmails("reappay@gmail.com", title, "", message, []string{"mohora@reappay.co.kr", "lhy7@reappay.co.kr", "yc7210@reappay.co.kr", "rladyd818@reappay.co.kr", "minhenry747@reappay.co.kr", "chronos@reappay.co.kr"})
+			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
 			if err != nil {
 				log.Println("Failed to send email:", err)
 			} else {
@@ -511,10 +514,12 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		// 후킹 설정
 		hook.SetHookYn(true)
 	}
-	mailHook.SetHookYn(false)
-	if logModeToZeroLog[pLogMode] >= MailHookLvl {
-		// 후킹 설정
-		mailHook.SetHookYn(true)
+	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+		mailHook.SetHookYn(false)
+		if logModeToZeroLog[pLogMode] >= MailHookLvl {
+			// 후킹 설정
+			mailHook.SetHookYn(true)
+		}
 	}
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
@@ -561,7 +566,15 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		targetUrl = webhookUrls[string(bcncommon.SystemLogHookMSTeams)]
 		lvlStr = "TEAMS"
 	}
-	hook.SetTitle(fmt.Sprint("[", lvlStr, "] ", mmbNo, " | ", st, " | ", reqId, " | ", pLogKey))
+
+	// hook title
+	title := "[" + lvlStr + "] " + strings.Join([]string{mmbNo, st, reqId, pLogKey}, " | ")
+	h, _ := os.Hostname()
+	title = strings.Join([]string{"", h, title}, " ::: ")
+	hook.SetTitle(title)
+	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+		mailHook.SetTitle(title)
+	}
 
 	if len(args) > 0 {
 		argsStr = fmt.Sprint(args...)
