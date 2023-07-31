@@ -107,7 +107,7 @@ func main() {
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
-	// swagger
+	//// swagger
 	//docs.SwaggerInfo.BasePath = "/mafiaa"
 	//ginSwagger.WrapHandler(swaggerfiles.Handler,
 	//	ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
