@@ -407,7 +407,7 @@ func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		wg.Add(1)
 		go func() {
 			//err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
-			_, err := SendEmails("reappay@gmail.com", title, "", message, []string{"mohora@reappay.co.kr"})
+			_, err := SendEmails("reappay@gmail.com", title, "", message, []string{"mohora@reappay.co.kr", "lhy7@reappay.co.kr", "yc7210@reappay.co.kr", "rladyd818@reappay.co.kr", "minhenry747@reappay.co.kr", "chronos@reappay.co.kr"})
 			if err != nil {
 				log.Println("Failed to send email:", err)
 			} else {
