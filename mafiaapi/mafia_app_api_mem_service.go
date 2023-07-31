@@ -25,9 +25,9 @@ func init() {
 // @Description DB에 있는 회원 약관을 조회. 약관 텍스트는 파일로 저장되어 있음.
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func mmbStplListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -82,9 +82,9 @@ func mmbStplListReq(c *gin.Context) {
 // @Description 회원가입시 소셜 인증 요청. 소셜 인증 후 회원을 등록(DB insert)
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func socCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -186,9 +186,9 @@ func socCertReq(c *gin.Context) {
 // @Description QR 코드 생성 후 반환
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglOtimpKyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -236,9 +236,9 @@ func goglOtimpKyInqReq(c *gin.Context) {
 // @Description 사용자가 인증기로부터 입력한 인증번호를 검증
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglOtimpCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -296,9 +296,9 @@ func goglOtimpCertReq(c *gin.Context) {
 // @Description 회원 가입시 설정하는 관심분야를 저장하도록 요청
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cncrnSphrSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -395,9 +395,9 @@ func cncrnSphrSaveReq(c *gin.Context) {
 // @Description 회원 가입시 닉네임을 저장
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func nickSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -498,9 +498,9 @@ func nickSaveReq(c *gin.Context) {
 // @Description 회원 가입시 핀번호를 저장
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pin_NoSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -605,9 +605,9 @@ func pin_NoSaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cphoneCertNoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -706,9 +706,9 @@ func cphoneCertNoReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cphoneCertNoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -809,9 +809,9 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 // @Description 기가입회원의 로그인. 소셜 인증 요청.
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func lgnSocCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -919,9 +919,9 @@ func lgnSocCertReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func lgnPin_NoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1022,9 +1022,9 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func lgnReq(c *gin.Context) {
 	var appTokenInfo bmlmafiacommon.WebAppTokenInfo
 	db := c.MustGet("db").(*gorm.DB)
@@ -1076,9 +1076,9 @@ func lgnReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoChgPinCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1179,9 +1179,9 @@ func pinNoChgPinCertReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoChgSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1282,9 +1282,9 @@ func pinNoChgSaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1385,9 +1385,9 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1484,9 +1484,9 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglOtimpChgKyInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1583,9 +1583,9 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func goglOtimpChgCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1682,9 +1682,9 @@ func goglOtimpChgCertReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoLostRegSocCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1785,9 +1785,9 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1888,9 +1888,9 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoLostSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -1991,9 +1991,9 @@ func pinNoLostSaveReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func pinNoLostCphoneCertNoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)

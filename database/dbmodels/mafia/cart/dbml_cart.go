@@ -371,6 +371,8 @@ type CartPost struct {
 	FileTotCnt        int64           `json:"file_tot_count" gorm:"column:file_tot_cnt"`                     // 파일총수
 	ComentTotCnt      int64           `json:"comment_tot_count" gorm:"column:coment_tot_cnt"`                // 댓글총수
 	ComentWrtgYn      string          `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`               // 댓글작성여부
+	SscrpPostInqYn    string          `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`       //구독게시물조회여부
+	SscrpComentInqYn  string          `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"`  //구독댓글조회여부
 	Regdt             time.Time       `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr              string          `json:"regusr" gorm:"column:regr"`                                     // 등록자
 	Moddt             sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                   // 수정일
@@ -393,6 +395,8 @@ func (cp *CartPost) InitCartPost() {
 	cp.FileTotCnt = int64(0)     // 파일총수
 	cp.ComentTotCnt = int64(0)   // 댓글총수
 	cp.ComentWrtgYn = ""         // 댓글작성여부
+	cp.SscrpPostInqYn = ""       // 구독게시물조회여부
+	cp.SscrpComentInqYn = ""     // 구독댓글조회여부
 	cp.Regdt = time.Time{}       // 등록일
 	cp.Regr = ""                 // 등록자
 	cp.Moddt = sql.NullTime{}    // 수정일
@@ -485,6 +489,8 @@ func (PostVotItemFile) TableName() string {
 }
 
 // PostFile : 게시물파일
+// Description : 파일의 경로는 full 경로로써 직접접근할 수 있는 경로임. 이미지의 경우 일반 게시물은 물론이고, 구독 게시물의 원본도 함께 저장함.
+// 				단, 구독게시물의 원본 경로는 비공개 경로이지만 외부로 유출되어서는 안됨.
 type PostFile struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    // 등록SEQ
@@ -500,7 +506,7 @@ type PostFile struct {
 // InitPostFile : PostFile{} 초기화
 func (pf *PostFile) InitPostFile() {
 	pf.CartPostRegId = ""
-	pf.RegSeq = 0
+	pf.RegSeq = int64(0)
 	pf.ApndFileDvCd = ""
 	pf.FilePhycPath = ""
 	pf.FileLogicPath = ""
@@ -513,6 +519,43 @@ func (pf *PostFile) InitPostFile() {
 // TableName : post_file
 func (PostFile) TableName() string {
 	return "post_file"
+}
+
+// PostFileThumn : 게시물파일썸네일
+// Description : 이미지만 저장되는 테이블. 경로와 파일명을 조합하여 스트림으로 내려주는 별도의 API 가 존재함. 이미지는 해상도에 따라 슬라이스 되어 있을 수 있음
+//				화면에 보여져야하는 세로 이미지 영역보다 이미지 시로 크기가 큰 경우 슬라이스 되며 썸네일 시퀀스가 증가함.
+type PostFileThumn struct {
+	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` //카르텔게시물등록ID
+	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    //등록SEQ
+	ImgResolCd    string    `json:"img_resolu_code" gorm:"primary_key; column:img_resol_cd"`       //이미지해상도코드
+	ImgThumnSeq   int64     `json:"img_thumbnail_seq" gorm:"primary_key; column:img_thumn_seq"`    //이미지썸네일SEQ
+	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"`          //첨부파일구분코드
+	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  //파일물리경로
+	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 //파일논리경로
+	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               //파일명
+	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               //파일크기
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                //등록일
+	Regr          string    `json:"regusr" gorm:"column:regr"`                                     //등록자
+}
+
+// InitPostFileThumn : PostFile{} 초기화
+func (pft *PostFileThumn) InitPostFileThumn() {
+	pft.CartPostRegId = ""
+	pft.RegSeq = int64(0)
+	pft.ImgResolCd = ""
+	pft.ImgThumnSeq = int64(0)
+	pft.ApndFileDvCd = ""
+	pft.FilePhycPath = ""
+	pft.FileLogicPath = ""
+	pft.FileNm = ""
+	pft.FileSz = int64(0)
+	pft.Regdt = time.Time{}
+	pft.Regr = ""
+}
+
+// TableName : post_file_thumn
+func (PostFileThumn) TableName() string {
+	return "post_file_thumn"
 }
 
 // PostComent : 게시물댓글
@@ -591,16 +634,16 @@ func (CartBaseBrdAuthSettp) TableName() string {
 
 // CartBaseBrd : 카르텔기본게시판
 type CartBaseBrd struct {
-	BrdTypCd         string    `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"`       //게시판유형코드
-	RegSeq           int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                  //등록SEQ
-	BrdNm            string    `json:"board_name" gorm:"column:brd_nm"`                             //게시판명
+	BrdTypCd         string    `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"`       // 게시판유형코드
+	RegSeq           int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                  // 등록SEQ
+	BrdNm            string    `json:"board_name" gorm:"column:brd_nm"`                             // 게시판명
 	ApndImgFileCnt   int64     `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     // 첨부이미지파일수
 	ApndVideoFileCnt int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` // 첨부동영상파일수
 	SrtSeq           int64     `json:"sort_seqen" gorm:"column:srt_seq"`                            // 정렬순서
 	RlseYn           string    `json:"release_fg" gorm:"column:rlse_yn"`                            // 공개여부
 	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                              // 등록일
 	Regr             string    `json:"regusr" gorm:"column:regr"`                                   // 등록자
-	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                 //수정일
+	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                 // 수정일
 	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                 // 수정자
 }
 

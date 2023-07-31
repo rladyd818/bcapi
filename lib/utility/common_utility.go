@@ -9,6 +9,7 @@ import (
 	"math/rand"
 	"net/url"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -396,7 +397,7 @@ func GetTail(str string, div string) string {
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode bcncommon.SystemLogMode, format string, a ...any) {
-	PrintLog(nil, pLogMode, format, a)
+	PrintLog(nil, pLogMode, format, a...)
 	s := fmt.Sprintln(a...)
 	_, err := io.WriteString(os.Stdout, s)
 	if err != nil {
@@ -477,9 +478,6 @@ func MakeResultDetailInfo(pResultDivCd string, pResultCd string, pResultMessage 
 // GetSrvrTime: 서버시각 가져오기
 // @Summary
 // @Description
-// @Param db *gorm.DB
-// @Success time.Time, string
-// @Failure time.Time, string
 func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	type dummy struct {
 		SrvrTime time.Time `json:"-" gorm:"column:srvr_time"`
@@ -503,9 +501,6 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 // GetMemScrtNoCre : 회원 보안번호 생성
 // @Summary
 // @Description
-// @Param db *gorm.DB, pNoLength int
-// @Success (bool, string(error code), string(error message), string(security number))
-// @Failure (bool, string(error code), string(error message), string(security number))
 func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) {
 
 	// db sequence 조회
@@ -522,9 +517,6 @@ func GetMemScrtNoCre(db *gorm.DB, pNoLength int) (bool, string, string, string) 
 // GetDbTimeTerm : 날짜와 날짜사이 차이 계산
 // @Summary
 // @Description
-// @Param db *gorm.DB, pStrDateTime string, pEndDateTime string
-// @Success bmlcommon.DbTimeTerm, bool
-// @Failure bmlcommon.DbTimeTerm, bool
 func GetDbTimeTerm(db *gorm.DB, pStrDateTime string, pEndDateTime string) (bmlcommon.DbTimeTerm, bool) {
 
 	var (
@@ -955,4 +947,19 @@ func PathUnescape(pathStr string) (escapeKey string, err error) {
 	}
 	escapeKey = strings.Join(escapeKeySlice, "/")
 	return
+}
+
+// GetFilePathFromURL 함수는 파일 URL을 받아 파일명을 제외한 디렉토리 경로를 반환합니다.
+func GetFilePathFromURL(fileURL string) (string, error) {
+	// URL 파싱
+	parsedURL, err := url.Parse(fileURL)
+	if err != nil {
+		return "", err
+	}
+
+	// 파일 경로 추출
+	filePath := parsedURL.Path
+	dirPath := filepath.Dir(filePath)
+
+	return dirPath, nil
 }

@@ -632,8 +632,6 @@ func SigRSV(isig interface{}) ([32]byte, [32]byte, uint8) {
 // ConvertTx : *types.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
 // @Summary :
 // @Description :
-// @Param tx *types.Transaction, from common.Address
-// @Return *web3.Transaction
 func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 	rtx := &web3.Transaction{}
 	rtx.Nonce = tx.Nonce()
@@ -652,8 +650,6 @@ func ConvertTx(tx *types.Transaction, from common.Address) *web3.Transaction {
 // ConvertTxEth : *ethtypes.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
 // @Summary :
 // @Description :
-// @Param tx *ethtypes.Transaction, from common.Address
-// @Return *web3.Transaction
 func ConvertTxEth(tx *ethtypes.Transaction, from common.Address) *web3.Transaction {
 	rtx := &web3.Transaction{}
 	rtx.Nonce = tx.Nonce()
@@ -672,8 +668,6 @@ func ConvertTxEth(tx *ethtypes.Transaction, from common.Address) *web3.Transacti
 // MakeHash : ingredients로 들어온 메시지(string)들을 순서대로 버퍼에 담아서 sha512로 암호화 하여 반환하는 함수
 // @Summary :
 // @Description :
-// @Param ingredients ...string
-// @Return string, string
 func MakeHash(ingredients ...string) (string, string) {
 	if ingredients == nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "MakePassword-->parameter", ingredients)
@@ -695,8 +689,6 @@ func MakeHash(ingredients ...string) (string, string) {
 // GetPrivateKey : 지갑키에서 개인키를 추출하여 반환함
 // @Summary :
 // @Description :
-// @Param key *keystore.Key
-// @Return *ecdsa.PrivateKey, error
 func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyByte := crypto.FromECDSA(key.PrivateKey)
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
@@ -712,8 +704,6 @@ func GetPrivateKey(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 // GetPrivateKeyEth : 지갑키에서 개인키를 ethereum암호방식으로 추출하여 반환함
 // @Summary :
 // @Description :
-// @Param key *keystore.Key
-// @Return *ecdsa.PrivateKey, error
 func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 	privateKeyByte := ethcrypto.FromECDSA(key.PrivateKey)
 	privateKeyHex := hex.EncodeToString(privateKeyByte)
@@ -729,8 +719,6 @@ func GetPrivateKeyEth(key *keystore.Key) (*ecdsa.PrivateKey, error) {
 // GetCommonTxData : 지갑키, 개인키, 체인ID를 담은 구조체를 반환하는 함수
 // @Summary :
 // @Description :
-// @Param keyPath string, bucket int, password string, client *ethclient.Client
-// @Return ethmodel.CommonTxData, string
 func GetCommonTxData(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
 	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
@@ -759,8 +747,6 @@ func GetCommonTxData(keyPath string, bucket int, password string, client *ethcli
 // GetKeyDownLoadURL : 지갑 개인키를 보관중인 경로와 저장소 버킷으로 presigned download url을 생성하여 반환하는 함수
 // @Summary :
 // @Description :
-// @Param keyFilePath string, bucket int
-// @Return bool, error, string
 func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
 	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
@@ -776,8 +762,6 @@ func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 // GetKey : 지갑키가 위치한 경로와 저장된 버킷, 복호화된 비밀번호를 넣으면 지갑키를 반환하는 함수
 // @Summary :
 // @Description :
-// @Param keyPath string, bucket int, password string
-// @Return *keystore.Key, error
 func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
 	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
 	if !resultFlag {
@@ -812,8 +796,6 @@ func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) 
 // GetCommonTxDataNew : 지갑키, 개인키(ethereum), 체인ID를 담은 구조체를 반환하는 함수(EIP-1559 트랜잭션 사용)
 // @Summary :
 // @Description :
-// @Param keyPath string, bucket int, password string, client *ethclient.Client
-// @Return klaytn_model.CommonTxData, string
 func GetCommonTxDataNew(keyPath string, bucket int, password string, client *ethclient.Client) (ethmodel.CommonTxData, string) {
 	key, err := GetKey(keyPath, bucket, password)
 	if err != nil {
@@ -842,8 +824,6 @@ func GetCommonTxDataNew(keyPath string, bucket int, password string, client *eth
 // CreateTx : 트랜잭션을 생성하여 반환하는 함수
 // @Summary :
 // @Description :
-// @Param privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string, input []byte, value *big.Int
-// @Return *types.Transaction, string
 func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string, input []byte, value *big.Int) (*ethtypes.Transaction, string) {
 	publicKey := privateKey.Public()
 	publicKeyECDSA, ok := publicKey.(*ecdsa.PublicKey)
@@ -878,8 +858,6 @@ func CreateTx(privateKey *ecdsa.PrivateKey, client *ethclient.Client, to string,
 // SendTx : Legacy 트랜잭션을 전송하고, *ethtypes.Transaction을 반환하는 함수
 // @Summary :
 // @Description :
-// @Param txData ethmodel.TxData
-// @Return *ethtypes.Transaction, string
 func SendTx(txData ethmodel.TxData) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {
@@ -909,8 +887,6 @@ func SendTx(txData ethmodel.TxData) (*ethtypes.Transaction, string) {
 // SendNewTx : EIP-1559 트랜잭션을 전송하고, *ethtypes.Transaction을 반환하는 함수
 // @Summary :
 // @Description :
-// @Param txData ethmodel.TxData, gasPrice, gasLimit int64
-// @Return *ethtypes.Transaction, string
 func SendNewTx(txData ethmodel.TxData, gasPrice, gasLimit int64) (*ethtypes.Transaction, string) {
 	tx, creaTxErr := CreateTx(txData.PrivateKey, txData.Client, txData.ToAddr, txData.Input, txData.Value)
 	if strings.Compare(creaTxErr, "") != 0 {

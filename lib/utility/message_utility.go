@@ -47,8 +47,6 @@ import (
 // MsgTrms : 앱 메시지 전송
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pSndgMmbRegId(발송회원등록ID) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
-// @Return bool, string, string
 func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string, pMmbRegId string, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 
 	// struct to byte
@@ -116,8 +114,6 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 // MsgMassTrms : 앱 메시지 대량 전송
 // @Summary :
 // @Description : 메시지목록에 웹 사용자까지 모두 받아야 메시지 히스토리가 저장됨에 유의. 웹 사용자의 경우 디바이스 정보가 없기 때문에 메시지 전송 전 조회쿼리에서 디바이스 조인시 left join 으로 디바이스 없이 알림목록에 포함되어야 히스토리 저장함. 물론 push id가 없는 것을 필터링하여 최종 메시지를 전달함.
-// @Param db *gorm.DB, pNotcTypCd(알림유형코드) string, pMmbNo(회원번호, option) string, pMmbRegId(회원등록ID) string, pPushMsgReqInfo(PUSH요청정보) ...interface{}
-// @Return bool, string, string
 func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.MsgTrmsInfo, pPushMsgReqInfo ...interface{}) (bool, string, string) {
 	var (
 		pushIdList   []string                               // PUSH ID 목록
@@ -205,8 +201,6 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 // MsgDataTrnf : 메시지 데이터 변환
 // @Summary :
 // @Description :
-// @Param pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte
-// @Return bool, string, string, string(title), string(content), map[string]string(message data)
 func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVal []byte) (bool, string, string, string, string, map[string]string) {
 	var msgTitle string               // 제목
 	var msgCtt string                 // 내용

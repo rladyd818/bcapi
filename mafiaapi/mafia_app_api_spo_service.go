@@ -7,9 +7,10 @@ import (
 	bmlmafiaspo "bcapi/com/bizmodels/mafia/spo"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 // SposReq
@@ -17,9 +18,9 @@ import (
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SposReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

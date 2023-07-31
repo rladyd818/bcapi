@@ -44,9 +44,9 @@ func getAuthCode(c *gin.Context) {
 // @Description 회원가입시 소셜 인증 요청. 소셜 인증 후 회원을 등록(DB insert)
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func socCertFakeReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -109,9 +109,9 @@ func socCertFakeReq(c *gin.Context) {
 // @Description 기가입회원의 로그인. 소셜 인증 요청.
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func lgnSocCertFakeReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -211,9 +211,9 @@ func lgnSocCertFakeReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func checkToken(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -260,9 +260,9 @@ func checkToken(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func changeSessionExpireTime(c *gin.Context) {
 
 	// API 버전 1.0.0 처리

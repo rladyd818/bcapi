@@ -22,9 +22,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func drpfunctionname(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -77,9 +77,9 @@ func drpfunctionname(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -127,9 +127,9 @@ func MafNftCrdSaleInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MafNftCrdPchInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -177,9 +177,9 @@ func MafNftCrdPchInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MafNftCrdLegtPchInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -227,9 +227,9 @@ func MafNftCrdLegtPchInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MafNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	client := c.MustGet("client").(web3.Client)
@@ -300,9 +300,9 @@ func MafNftCrdPchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MafNftCrdLegtPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	client := c.MustGet("client").(web3.Client)
@@ -373,9 +373,9 @@ func MafNftCrdLegtPchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -423,9 +423,9 @@ func UtltyNftCrdSaleInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func KlytUtltyNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -473,9 +473,9 @@ func KlytUtltyNftCrdPchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SaleNftCrdListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -523,9 +523,9 @@ func SaleNftCrdListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func KlytSaleNftCrdPchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -573,9 +573,9 @@ func KlytSaleNftCrdPchReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SaleNftCrdInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

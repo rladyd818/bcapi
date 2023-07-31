@@ -15,8 +15,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
-	//"image"
-	//"image/jpeg"
+	// "image"
+	// "image/jpeg"
 	"io"
 	"log"
 	"net/http"
@@ -27,8 +27,8 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"cloud.google.com/go/storage"
-	//"golang.org/x/oauth2/google"
-	//cloudkms "google.golang.org/api/cloudkms/v1"
+	// "golang.org/x/oauth2/google"
+	// cloudkms "google.golang.org/api/cloudkms/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/appengine"
 )
@@ -38,7 +38,7 @@ func CreateFile(pFilePathAndName string) {
 	file, err := os.Create(pFilePathAndName)
 
 	if err != nil {
-		//log.Fatalf("failed creating file: %s", err)
+		// log.Fatalf("failed creating file: %s", err)
 	}
 
 	// Defer is used for purposes of cleanup like
@@ -54,7 +54,7 @@ func CreateFile(pFilePathAndName string) {
 		" operations to a file in Go lang.")
 
 	if err != nil {
-		//log.Fatalf("failed writing to file: %s", err)
+		// log.Fatalf("failed writing to file: %s", err)
 	}
 
 	// Name() method returns the name of the
@@ -74,7 +74,7 @@ func ReadFile() {
 	// filename and returns the contents.
 	data, err := os.ReadFile("test.txt")
 	if err != nil {
-		//log.Panicf("failed reading data from file: %s", err)
+		// log.Panicf("failed reading data from file: %s", err)
 	}
 	fmt.Printf("\nFile Name: %s", fileName)
 	fmt.Printf("\nSize: %d bytes", len(data))
@@ -93,21 +93,15 @@ func FileCheck(pFilePathAndName string) bool {
 // UploadGcloudImg : 이미지 정보 구글 클라우드 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
 func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhFileNameUseFlag bool, pUploadPath string, pUploadFileName string, pExtension string) (result bool, filecnt int, errCd string) {
 
 	var imageFound bool = false
 	var iCNt int = 0
 
-	//explicit("./keys/relserviceauthkey.json", "wish-quiz-project")
+	// explicit("./keys/relserviceauthkey.json", "wish-quiz-project")
 
 	if pFilesFlag {
-		err := c.Request.ParseMultipartForm(32 << 20) //32GB
+		err := c.Request.ParseMultipartForm(32 << 20) // 32GB
 		if err != nil {
 			log.Println("out of memeory Error", err)
 			return false, iCNt, ""
@@ -159,7 +153,7 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 			return false, iCNt, ""
 		}
 
-		//CacheControl = "public, max-age=86400"
+		// CacheControl = "public, max-age=86400"
 
 		f, fh, err := c.Request.FormFile(pHTMLFormName)
 		if err != nil {
@@ -186,12 +180,12 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 			return false, iCNt, ""
 		}
 
-		//max-age = 0, no-transform"
-		//max-age=0, s-maxage=86400
-		//sw.CacheControl = "public, max-age=0,  no-transform"
-		//sw.CacheControl = "no-cache, max-age=0"
-		//sw.Attrs().CacheControl = "public, max-age=0,  no-transform"
-		//w.Header().Set("Cache-Control", "public, max-age=86400")
+		// max-age = 0, no-transform"
+		// max-age=0, s-maxage=86400
+		// sw.CacheControl = "public, max-age=0,  no-transform"
+		// sw.CacheControl = "no-cache, max-age=0"
+		// sw.Attrs().CacheControl = "public, max-age=0,  no-transform"
+		// w.Header().Set("Cache-Control", "public, max-age=86400")
 
 		sw.CacheControl = "private, max-age=0, no-transform"
 
@@ -215,15 +209,9 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 // UploadMultipartGcloud : 구글 클라우드 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
 func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath string) (result bool, fileDownloadURL string, fileName string, errCd string, errMsg string) {
 
-	err := c.Request.ParseMultipartForm(32 << 20) //32GB
+	err := c.Request.ParseMultipartForm(32 << 20) // 32GB
 	if err != nil {
 		log.Println("out of memeory Error", err)
 		return false, "", "", "", ""
@@ -275,11 +263,6 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 // UploadGcloudFile : 구글 클라우드 파일 저장
 // @Summary
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
 func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName string) (result bool, fileurl string, errCd string, errMsg string) {
 	ctx := context.Background()
 	client, err := storage.NewClient(ctx, option.WithCredentialsFile(useConfig.KeyFileGcloudServiceAuthKey))
@@ -340,12 +323,12 @@ func DownloadFile(pURL string, pKey string, pBucketNm string) ([]byte, error) {
 func DownloadWriteFile(c *gin.Context, pLocalFilePath string) {
 
 	if !checkFileIsExist(pLocalFilePath) {
-		File, err := os.Create(pLocalFilePath) //Create a file
+		File, err := os.Create(pLocalFilePath) // Create a file
 		if err != nil {
 			c.String(400, err.Error())
 			return
 		}
-		buf := bufio.NewWriter(File) //Create a new Writer object
+		buf := bufio.NewWriter(File) // Create a new Writer object
 		buf.WriteString("test")
 		buf.Flush()
 		defer File.Close()

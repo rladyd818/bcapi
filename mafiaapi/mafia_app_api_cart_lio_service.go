@@ -7,9 +7,10 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	"net/http"
 )
 
 // CartChatRoomOpenReq
@@ -17,9 +18,9 @@ import (
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomOpenReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -69,9 +70,9 @@ func CartChatRoomOpenReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -121,9 +122,9 @@ func CartChatRoomInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomInfoChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -172,9 +173,9 @@ func CartChatRoomInfoChgReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -224,9 +225,9 @@ func CartChatRoomListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomPtcnReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -276,9 +277,9 @@ func CartChatRoomPtcnReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StrmAuthChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -327,9 +328,9 @@ func StrmAuthChgReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ChatUsrAuthChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -378,9 +379,9 @@ func ChatUsrAuthChgReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomIvtnReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -429,9 +430,9 @@ func CartChatRoomIvtnReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomEndReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -480,9 +481,9 @@ func CartChatRoomEndReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func CartChatRoomExitReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -531,9 +532,9 @@ func CartChatRoomExitReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StrmStrReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -582,9 +583,9 @@ func StrmStrReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func StrmEndReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

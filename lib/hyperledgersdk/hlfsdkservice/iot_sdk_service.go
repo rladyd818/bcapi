@@ -2,16 +2,18 @@ package hlfsdkservice
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
-	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
-	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
-	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
+	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
+	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
+
 	bcncommon "bcapi/com/bizconst/common"
 	hlfbmlcommon "bcapi/lib/hyperledgersdk/bizmodels/common"
 	"bcapi/lib/utility"
+
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 )
 
@@ -217,9 +219,6 @@ func (hlfsyn *HlfNodeInfoSync) run() {
 // lbGetSet : load balance 정보 조회/다음 설정
 // @Summary
 // @Description load balance 정보 조회/다음 설정
-// @Param
-// @Success hlfbmlcommon.ComHlfNdLodbalInfo
-// @Failure hlfbmlcommon.ComHlfNdLodbalInfo
 func lbGetSet() int {
 	var tmpData hlfbmlcommon.ComHlfNdLodbalInfo
 	var retNum int
@@ -260,9 +259,6 @@ func lbGetSet() int {
 // ChainCdExec : 체인코드 정보 저장
 // @Summary
 // @Description 체인코드 쿼리
-// @Param bmlcommon.HLFSendInfo
-// @Success true, "", ""
-// @Failure false, error code, error message
 func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, string, string) {
 
 	lbCurNo := lbGetSet()
@@ -287,9 +283,6 @@ func ChainCdExec(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, strin
 // ChainCdInq : 체인코드 쿼리 실행
 // @Summary
 // @Description 체인코드 쿼리
-// @Param bmlcommon.HLFSendInfo
-// @Success []byte, true, "", ""
-// @Failure []byte, false, error code, error message
 func ChainCdInq(pHLFSendInfo hlfbmlcommon.HLFSendInfo) (channel.Response, bool, string, string) {
 
 	lbCurNo := lbGetSet()

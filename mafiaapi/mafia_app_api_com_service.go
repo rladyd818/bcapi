@@ -4,7 +4,9 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
+	"bytes"
 	"encoding/base64"
+	"io"
 	"net/http"
 	"path"
 	"path/filepath"
@@ -39,7 +41,7 @@ func init() {
 // ResetDb : gin context DB 재설정
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
+// @Param mmb_no body string  true "mafia member number"
 // @Return bool, string, string
 func ResetDb(c *gin.Context) {
 	// sqlDB 생성
@@ -66,9 +68,9 @@ func ResetDb(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AppSessTknCreReq(c *gin.Context) {
 
 	db := c.MustGet("db").(*gorm.DB)
@@ -123,9 +125,9 @@ func AppSessTknCreReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ComCdInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -174,9 +176,9 @@ func ComCdInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -257,9 +259,9 @@ func MmbInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbNtryCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -337,9 +339,9 @@ func MmbNtryCartListInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FrndAddReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -386,9 +388,9 @@ func FrndAddReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FrndDelReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -434,9 +436,9 @@ func FrndDelReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbBlkReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -482,9 +484,9 @@ func MmbBlkReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func FrndNpotNotcSettpReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -530,9 +532,9 @@ func FrndNpotNotcSettpReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ApndFileRegUrlReq(c *gin.Context) {
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -580,9 +582,9 @@ func ApndFileRegUrlReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func ApndFileReg(c *gin.Context) {
 	// db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -607,31 +609,14 @@ func ApndFileReg(c *gin.Context) {
 			fileExtension := filepath.Ext(upldFileHeadr.Filename)
 			upldFileHeadr.Filename = phyFileName + fileExtension
 
-			// // 이미지 리사이징, 블러 처리 코드 (임시 주석 처리)
-			// imageData, err := ioutil.ReadAll(upldFile)
-			// if err != nil {
-			//	return
-			// }
-			//
-			// var img image.Image
-			//
-			// switch fileExtension {
-			// case "jpg", "jpeg":
-			//	img, err = jpeg.Decode(bytes.NewReader(imageData))
-			//
-			// case "png":
-			//	img, err = png.Decode(bytes.NewReader(imageData))
-			// default:
-			//	return
-			// }
-			//
-			// blurredImage := imaging.Blur(img, 10.0)
-			//
-			// buf := new(bytes.Buffer)
-			// err = imaging.Encode(buf, blurredImage, imaging.JPEG)
-			// if err != nil {
-			//
-			// }
+			// 파일을 []byte 버퍼로 읽어 들임
+			buffer, err := io.ReadAll(upldFile)
+			if err != nil {
+				return
+			}
+			defer upldFile.Close()
+			// 컨텐츠 타입 확인
+			fileType := http.DetectContentType(buffer)
 
 			// 환경구성에서 정의한 '임시업로드파일' 경로로 설정함
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
@@ -647,9 +632,11 @@ func ApndFileReg(c *gin.Context) {
 			s3Client := utility.AwsS3Client()
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(bucketUrl),
-				Body:   upldFile,
+				Bucket:        aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:           aws.String(bucketUrl),
+				Body:          bytes.NewReader(buffer),
+				ContentLength: upldFileHeadr.Size,   // 파일 헤더에서의 사이즈
+				ContentType:   aws.String(fileType), // 파일버퍼에서 읽어온 컨텐츠 타입
 			})
 			if err != nil {
 				// 오류 회신
@@ -698,9 +685,9 @@ func ApndFileReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func TrsnTrmsCommInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -748,9 +735,9 @@ func TrsnTrmsCommInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func AppVerInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -799,9 +786,9 @@ func AppVerInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func MmbNrstNotcInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -850,9 +837,9 @@ func MmbNrstNotcInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func LgnMainPoupInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -901,9 +888,9 @@ func LgnMainPoupInfoInqReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SefCertReqNoIssuReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -952,9 +939,9 @@ func SefCertReqNoIssuReq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func SefCertInfoRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

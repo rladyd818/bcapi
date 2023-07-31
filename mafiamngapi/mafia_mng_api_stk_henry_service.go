@@ -21,9 +21,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkPlcyListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -71,9 +71,9 @@ func stkPlcyListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkPlcyDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -121,9 +121,9 @@ func stkPlcyDtlsInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkPlcyReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -171,9 +171,9 @@ func stkPlcyReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkPlcyInfoSave(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -222,9 +222,9 @@ func stkPlcyInfoSave(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkPlcyInfoDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -272,9 +272,9 @@ func stkPlcyInfoDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkRwrdPlcyListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -322,9 +322,9 @@ func stkRwrdPlcyListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkRwrdPlcyDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -372,9 +372,9 @@ func stkRwrdPlcyDtlsInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkRwrdPlcyReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -422,9 +422,9 @@ func stkRwrdPlcyReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkRwrdPlcySave(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -472,9 +472,9 @@ func stkRwrdPlcySave(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func stkRwrdPlcyDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -522,9 +522,9 @@ func stkRwrdPlcyDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func smctrtListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -572,9 +572,9 @@ func smctrtListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkPlcyListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -622,9 +622,9 @@ func cartStkPlcyListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkPlcyDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -672,9 +672,9 @@ func cartStkPlcyDtlsInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkPlcyReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -722,9 +722,9 @@ func cartStkPlcyReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkPlcyInfoSave(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -772,9 +772,9 @@ func cartStkPlcyInfoSave(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkPlcyInfoDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -822,9 +822,9 @@ func cartStkPlcyInfoDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkRwrdPlcyListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -872,9 +872,9 @@ func cartStkRwrdPlcyListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkRwrdPlcyDtlsInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -922,9 +922,9 @@ func cartStkRwrdPlcyDtlsInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkRwrdPlcyReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -972,9 +972,9 @@ func cartStkRwrdPlcyReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkRwrdPlcySave(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -1022,9 +1022,9 @@ func cartStkRwrdPlcySave(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartStkRwrdPlcyDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -1072,9 +1072,9 @@ func cartStkRwrdPlcyDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartSmctrtListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
@@ -1122,9 +1122,9 @@ func cartSmctrtListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func cartNftKindListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)

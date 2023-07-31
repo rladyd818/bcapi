@@ -283,8 +283,6 @@ func (r *PayCancelRes) ResValid() bool {
 // ConvertArrayToBuff : 배열(슬라이스)을 buffer로 변환해주는 함수
 // @Summary :
 // @Description :
-// @Param target []interface{}
-// @Return *bytes.Buffer
 func ConvertArrayToBuff(target []interface{}) *bytes.Buffer {
 	pbytes, _ := json.Marshal(target)
 	buff := bytes.NewBuffer(pbytes)
@@ -295,8 +293,6 @@ func ConvertArrayToBuff(target []interface{}) *bytes.Buffer {
 // ConvertStructToBuff : 구조체를 buffer로 변환해주는 함수
 // @Summary :
 // @Description :
-// @Param target []interface{}
-// @Return *bytes.Buffer
 func ConvertStructToBuff(target interface{}) *bytes.Buffer {
 	pbytes, _ := json.Marshal(target)
 	buff := bytes.NewBuffer(pbytes)
@@ -307,8 +303,6 @@ func ConvertStructToBuff(target interface{}) *bytes.Buffer {
 // DoClient : *http.Requset를 넣으면 요청을 실행한 후 응답과 응답body를 읽은 []byte를 반환함
 // @Summary :
 // @Description :
-// @Param req *http.Request
-// @Return []byte, *http.Response
 func DoClient(req *http.Request) ([]byte, *http.Response) {
 	client := &http.Client{}
 	res, err := client.Do(req)

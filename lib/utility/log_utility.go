@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/gin-contrib/requestid"
 	"io"
 	"log"
 	"net/smtp"
@@ -18,11 +17,14 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gin-contrib/requestid"
+
 	//"github.com/UnnoTed/horizontal"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/pkgerrors"
-	"strings"
 
 	goteamsnotify "github.com/atc0005/go-teams-notify/v2"
 	"github.com/atc0005/go-teams-notify/v2/adaptivecard"
@@ -406,7 +408,8 @@ func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	if m.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
-			err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
+			//err := SendEmail("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
+			err := SendEmail("email-smtp.ap-northeast-2.amazonaws.com", 2587, "AKIARIOFCQYL6B4423P3", "BKHzemv9oy53aQX2DfR19x2/dpVi0MxSrB39V4kl3czz", []string{"minhenry747@gmail.com"}, title, message)
 			if err != nil {
 				log.Println("Failed to send email:", err)
 			} else {

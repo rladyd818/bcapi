@@ -70,11 +70,14 @@ type MoveHistory struct {
 // MakeDestUrlMoveFileBefore
 // @Summary : 오브젝트 이동시 DB에 저장할 목적지 url 생성. 여기서의 모든 반환되는 문자열들은 한글을 고려하여 unescape 되어야 함.
 // @Description : 대상 파일이 s3에 존재하는지 먼저 확인 후 오브젝트 이동 로직에 사용될 경로들 미리 설정
-// @Param pTargetFileUrl string, pDestNameWithoutExt string, pDestDirs ...string
 // pTargetFileUrl : "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700003/CA01000001/M6520914238443440563/random/스크린샷 2022-12-12 오전 11.06.03.png"
-//			임시디렉토리가 아니고 목적지의 파일 일 수도 있음. 이는 수정되는 파일이 아니기 때문에 목적지의 파일을 그대로 사용해야 함.
+//
+//	임시디렉토리가 아니고 목적지의 파일 일 수도 있음. 이는 수정되는 파일이 아니기 때문에 목적지의 파일을 그대로 사용해야 함.
+//
 // pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
-// 		댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
+//
+//	댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
+//
 // @Return destFileUrl string, err error
 func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilAction, pTargetUrl string, pDestFileNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
@@ -145,8 +148,6 @@ func (s *S3InfoForUpdateSingleDir) MakeDestUrlMoveFileBefore(actionType FilActio
 // MoveFiles :
 // @Summary : s.MoveHistories 의 정보를 기준으로 파일들을 복사
 // @Description : pTargetFileUrl의 파일 유무를 확인 후 pDestDirs 목적지로 복사
-// @Param
-// @Return success string, err error
 func (s *S3InfoForUpdateSingleDir) MoveFiles() (success bool, err error) {
 	var (
 		delObjs []string
@@ -222,7 +223,7 @@ func (s *S3InfoForUpdateSingleDir) MoveFileRollback() (err error) {
 
 	// pTargetPath 내의 파일목록 가져오기
 	filesInTarget, err = s.S3Info.GetItems(s.DestDir + "/")
-	if err != nil {
+	if filesInTarget == nil || err != nil {
 		return
 	}
 	if len(filesInTarget) < 1 {

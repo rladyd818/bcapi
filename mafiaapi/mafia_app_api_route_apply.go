@@ -99,8 +99,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                           // COM-05-007 이벤트 정보 조회
 		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
 		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
-		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회
-		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청
+		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
+		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 
 	}
 
@@ -207,12 +207,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
 
 		// 이메일 발송
-		//rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
-		//rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
-		//rgAppApiMem.POST("/createemailtemplate", CreateEmailTemplateReq) // 이메일 템플릿 생성 요청
-		//rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
-		//rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
-		//rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
+		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
+		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
+		// rgAppApiMem.POST("/createemailtemplate", CreateEmailTemplateReq) // 이메일 템플릿 생성 요청
+		// rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
+		// rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
+		// rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
 	}
 
 	// 지갑
@@ -336,6 +336,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
 		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq)          // CART-09-008	카르텔 회원 등급 삭제 요청
 
+		// rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
+
 		// 게시판 관리
 		rgAppApiCart.POST("/boardlistinquiry", brdListInqReq)                     // CART-10-001	게시판  목록  조회
 		rgAppApiCart.POST("/boardreg", brdRegReq)                                 // CART-10-002	게시판  등록  요청
@@ -418,10 +420,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
 		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
 		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
-
 	}
 
-	// 카르텔
+	// 카르텔 구독
 	rgAppApiSsc := r.Group("/ssc").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiSsc.POST("/subscrpboardreg", sscrpBrdReg)    // SSC-01-001 구독 게시판 등록 요청
@@ -434,11 +435,35 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
 		rgAppApiSsc.POST("/subscrppostcopy", sscrpPostCpy)                                                         // SSC-02-006	구독 게시물 복사 요청
+		rgAppApiSsc.POST("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)                                // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 
 		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq) // SSC-03-001	구독 게시물 댓글 목록 조회
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq) // SSC-03-002	구독 게시물 댓글 정보 조회
+
+		// 구독 관리
+		rgAppApiSsc.POST("/subscrpplansubscrpmemberlistinquiry", SscrpPlanSscrpMmbListInqReq)        // SSC-05-001 구독 플랜 구독 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplansubscrpendmemberlistinquiry", SscrpPlanSscrpEndMmbListInqReq)  // SSC-05-002 구독 플랜 구독 종료 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentparticularslistinquiry", SscrpPlanPmtPtclListInqReq)    // SSC-05-003 구독 플랜 결제 내역 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentdetilparticularsinquiry", SscrpPlanPmtDtlsPtclInqReq)   // SSC-05-004 구독 플랜 결제 상세 내역 조회
+		rgAppApiSsc.POST("/cartlsubscrpstatisticsinquiry", CartSscrpSttcInqReq)                      // SSC-05-005 카르텔 구독 통계 조회
+		rgAppApiSsc.POST("/cartlsubscrpparticularsinquiry", CartSscrpPtclInqReq)                     // SSC-06-001 카르텔 구독 내역 조회
+		rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)         // SSC-07-001 구독 통합 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
+
+		// 구독 플랜 관리
+		rgAppApiSsc.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
+		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
+		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)         // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)           // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq)   // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
+		rgAppApiSsc.POST("/sscrpplancointknpriceinfoinq", SscrpPlanCoinTknPriceInfoInqReq) // SSC-06-006 구독 플랜 코인 토큰 가격 정보 조회
+		rgAppApiSsc.POST("/sscrpplanpintpriceinfoinq", SscrpPlanPintPriceInfoInqReq)       // SSC-06-007 구독 플랜 포인트 가격 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplansttrmnypch", CartSscrpPlanSttrMnyPchReq)           // SSC-06-008 카르텔 구독 플랜 법정 화폐 구매
 	}
 
 	// 포인트
@@ -461,17 +486,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
 	}
 
-	// 테스트용
+	// // 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
-	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
-	// rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	//rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-	// 	rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
 	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
 	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
-	// 	rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
+	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
 	// }
 }
 

@@ -18,6 +18,7 @@ type MmbWlt struct {
 	PrvkeyFilePath       string          `json:"private_key_file_path" gorm:"column:prvkey_file_path"`                             //개인키파일경로
 	WltAddr              string          `json:"wallet_address" gorm:"column:wlt_addr"`                                            //지갑주소
 	WltPsw               string          `json:"wallet_passwd" gorm:"column:wlt_psw"`                                              //지갑암호
+	WltPswVrfcVer        int64           `json:"wallet_passwd_verification_version" gorm:"column:wlt_psw_vrfc_ver"`                //지갑암호검증버전
 	HoldCoinQnt          decimal.Decimal `json:"holding_coin_quantity" gorm:"column:hold_coin_qnt"`                                //보유코인수량
 	BizWltRegId          string          `json:"biz_wallet_reg_id" gorm:"column:biz_wlt_reg_id"`                                   //업무지갑등록ID
 	ExtnWdrwTcnt         int64           `json:"external_withdrawal_times_count" gorm:"column:extn_wdrw_tcnt"`                     //외부출금횟수
