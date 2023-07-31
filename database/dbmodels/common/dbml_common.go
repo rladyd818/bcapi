@@ -54,3 +54,21 @@ type CoinInfoData struct {
 func (CoinInfoData) TableName() string {
 	return "coin_price"
 }
+
+// 로또 당첨 번호 :
+type LotoWinNo struct {
+	SqnNo int `json:"seq_number" gorm:"column:sqn_no"` //회차번호
+	No1   int `json:"number_1" gorm:"column:no_1"`     //번호1
+	No2   int `json:"number_2" gorm:"column:no_2"`     //번호2
+	No3   int `json:"number_3" gorm:"column:no_3"`     //번호3
+	No4   int `json:"number_4" gorm:"column:no_4"`     //번호4
+	No5   int `json:"number_5" gorm:"column:no_5"`     //번호5
+	No6   int `json:"number_6" gorm:"column:no_6"`     //번호6
+	No7   int `json:"number_7" gorm:"column:no_7"`     //번호7
+	Regdt int `json:"registdate" gorm:"column:regdt"`  //등록일
+}
+
+// TableName : loto_win_no
+func (LotoWinNo) TableName() string {
+	return "loto_win_no"
+}
