@@ -341,6 +341,10 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 		sscrpPlanChgInfo.SscrpAmtVat = vat.BigInt().Int64()
 	}
 
+	// 구독 플랜 상태 코드
+	newSscrpPlanInfo.SscrpPlanStCd = pCartSscrpPlanSave.SscrpPlanStCd
+	sscrpPlanChgInfo.SscrpPlanStCd = pCartSscrpPlanSave.SscrpPlanStCd
+
 	tx := db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
