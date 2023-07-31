@@ -139,8 +139,8 @@ type ImageURLInfo struct {
 // 이미지의 높이가 지정된 높이보다 작은 경우는 그대로 저장하고, 큰 경우는 높이를 기준으로 이미지를 분할하여 저장합니다.
 //
 // 원본 : 사용자가 업로드한 원본 - 상세보기에서 파일을 다운로드시 원본을 받을 수 있음
-// 원본(슬라이스)-리사이즈 : 목록, 상세보기시 화면 사이즈에 맞는 사이즈로 변환. 이 때 세로사이즈가 이미지(가 보여지는)영역보다 큰 경우 자동 슬라이스
-// 원본(슬라이스)-리사이즈-블러 : 리사이즈 된 이미지의 (비권한자를 위한)블러버전
+// 원본(슬라이스)-리사이즈 : 목록, 상세보기시 화면 사이즈에 맞는 사이즈로 리사이즈. 이 때 세로사이즈가 이미지(가 보여지는)영역보다 큰 경우 자동 슬라이스
+// 원본(슬라이스)-리사이즈-블러 : 리사이즈 된 이미지의 (비권한자를 위한)블러버전.  이 때 세로사이즈가 이미지(가 보여지는)영역보다 큰 경우 자동 슬라이스
 //
 // 1. 이미지 파일 검사
 // 2. 이미지 다운로드 및 이미지 회전 자동 적용
@@ -281,6 +281,7 @@ func makePostImageSet(pParam PostImageInfoSet) (imgUrls map[string][]ImageURLInf
 						Seq:           0,
 					},
 				},
+				// 데이터베이스 상에는 블러 이미지는 별도로 저장하지 않음. 조회시 블러용 파일을 불러와야 함.
 				// 블러드 이미지는 데이터 생성할 필요 없음 - 조합에 의해서 조회될 것이므로..
 				//}, ImageURLInfo{
 				//	InputURL:   pParam.TargetFullUrl,
@@ -363,6 +364,7 @@ func makePostImageSet(pParam PostImageInfoSet) (imgUrls map[string][]ImageURLInf
 					return
 				}
 
+				// 데이터베이스 상에는 블러 이미지는 별도로 저장하지 않음. 조회시 블러용 파일을 불러와야 함.
 				////저장된 파일의 Full URL 생성
 				//dividedBluredNResizedFile.PieceFilePath = outputPathOfBluredNResized
 				//dividedBluredNResizedFile.FileName = filepath.Join(pieceFilename + ext)
@@ -380,6 +382,7 @@ func makePostImageSet(pParam PostImageInfoSet) (imgUrls map[string][]ImageURLInf
 				FileSize:     size,
 				ImgResolCd:   imgResolCd,
 				DividedFiles: dividedResizedFiles,
+				// 데이터베이스 상에는 블러 이미지는 별도로 저장하지 않음. 조회시 블러용 파일을 불러와야 함.
 				//}, ImageURLInfo{
 				//	InputURL:     pParam.TargetFullUrl,
 				//	FileSeq:      pParam.FileSeq,
