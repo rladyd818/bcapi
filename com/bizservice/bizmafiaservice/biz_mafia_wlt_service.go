@@ -411,10 +411,6 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 		mwti.rcv_wlt_addr,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.coin_tkn_cd) as trms_coin_nm,
 		mwti.trms_coin as trms_coin_tkn_qnt
-<<<<<<< HEAD
-=======
-
->>>>>>> develop
 	`)
 	dbWltTrscInfo = dbWltTrscInfo.Table(`
 		(SELECT trsc_reg_id, 
