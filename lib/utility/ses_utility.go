@@ -174,6 +174,7 @@ func SendEmails(fromEmail, subject, textBody, htmlBody string, toEmails []string
 			Simple: message,
 		},
 	})
+
 	if err != nil {
 		return result, err
 	}

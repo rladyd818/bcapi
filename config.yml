@@ -157,8 +157,8 @@ real_service:
     aws_secret_key: "0PIUEBWzi3BY23GX6IxTbWtgyyfRW1jN6J7BHSxI"
   ses_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLU5XWXMSM"
-    aws_secret_key: "BHO4wYIrAUquqnHkYfOqx3Mc5lcmr+QeWR3cqFNhbi+h"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "chat.mafinft.com"
@@ -316,8 +316,8 @@ dev_service:
     aws_secret_key: "0PIUEBWzi3BY23GX6IxTbWtgyyfRW1jN6J7BHSxI"
   ses_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLU5XWXMSM"
-    aws_secret_key: "BHO4wYIrAUquqnHkYfOqx3Mc5lcmr+QeWR3cqFNhbi+h"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "devchat.mafinft.com"
