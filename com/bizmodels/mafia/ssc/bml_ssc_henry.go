@@ -247,20 +247,6 @@ type SscrpPostMvgReply struct {
 	BltnNo        string `json:"bulletin_number"`             // 게시번호
 }
 
-// SscrpPostCpyReq "SSC-02-006	구독 게시물 복사 요청"
-type SscrpPostCpyReq struct {
-	MmbNo         string `json:"member_number" binding:"required"`             // 회원번호
-	CartNo        string `json:"cartl_number" binding:"required"`              // 카르텔번호
-	BrdNo         string `json:"board_number" binding:"required"`              // 게시판번호
-	BltnNo        string `json:"bulletin_number" binding:"required"`           // 게시번호
-	CpySscrpBrdNo string `json:"copy_subscrp_board_number" binding:"required"` // 복사구독게시판번호
-}
-type SscrpPostCpyReply struct {
-	CpySscrpBrdNo string `json:"copy_subscrp_board_number"` // 복사구독게시판번호
-	CpyBrdTypCd   string `json:"copy_board_type_code"`      // 복사게시판유형코드
-	BltnNo        string `json:"bulletin_number"`           // 게시번호
-}
-
 // SscrpPostApndFileDnldReq "SSC-02-006	구독 게시글 첨부파일 다운로드"
 type SscrpPostApndFileDnldReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`             // 회원번호

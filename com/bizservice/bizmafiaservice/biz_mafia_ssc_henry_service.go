@@ -1651,10 +1651,9 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	}
 
 	// 게시물 첨부파일목록
-	// TODO 구독 게시판인 경우에만 이미지 처리
-	// TODO 공개 게시물이지만 구독을 안했으면 블러
-	// TODO 공개 게시물이지만 구독을 했다면 원본
-	// TODO 파일 순번 조회해야 함.
+	// ApndFileUrl : 구독게시물이 아닌 첨부파일인 경우에만 값이 있음.
+	// 구독이미지는 조합에 의해 'SSC-02-006	구독 게시글 첨부파일 다운로드' API 를 통해 이미지를 조회함.
+	// 이미지는 이미지 크기에 따라 분할 될 수 있음
 	if IsTrue(post.FileApndYn) {
 		postFile.CartPostRegId = post.CartPostRegId
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
@@ -3494,84 +3493,6 @@ func SscrpPostMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	reply.MvgSscrpBrdNo = postMvgReplyV110.MvgBrdNo
 	reply.MvgBrdTypCd = postMvgReplyV110.MvgBrdTypCd
 	reply.BltnNo = postMvgReplyV110.BltnNo
-
-	return reply, true, "", ""
-}
-
-// SscrpPostCpy : "SSC-02-006	구독 게시물 복사 요청"
-// @Summary :
-// @Description :
-func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostCpyReq) (
-	reply bmlmafiassc.SscrpPostCpyReply, yn bool, errCd string, errMsg string) {
-
-	//var (
-	//	myDbmlCart                 dbmlmafiacart.Cart
-	//	myDbmlCartBrd              dbmlmafiacart.CartBrd
-	//	myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-	//	myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-	//	myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-	//	myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-	//	myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-	//	myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-	//
-	//	cartPost                dbmlmafiacart.CartPost
-	//	postSscrpPlans          []dbmlmafiassc.PostSscrpPlan
-	//	postSscrpPlanInfos      []dbmlmafiassc.SscrpPlan
-	//	cartBrdAdminGrdAuthInfo dbmlmafiacart.CartBrdAuthInfo
-	//
-	//	sscrpPostRegReq bmlmafiassc.SscrpPostRegReq
-	//	sscrpPostRegReply bmlmafiassc.SscrpPostRegReply
-	//	sscrpPostRegYn    bool
-	//
-	//	cartBrdDoUpdate     bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
-	//	cartBrdAuthDoUpdate bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
-	//
-	//	tx         *gorm.DB
-	//	srvrTime   time.Time
-	//	err, txErr error
-	//	encNew     *utility.ErrNCode
-	//	crdValid   *gorm.DB
-	//	s3         *file.S3InfoForUpdateSingleDir
-	//)
-	//
-	//encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-	//
-	//// 요청정보 등 조회
-	//
-	//// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회
-	//getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
-	//	&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	//if encNew.ErrCode() != nil {
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 구독게시판 관리 권한 확인
-	//if !IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn) {
-	//	encNew.SetTag("SscrpPostMvg --> IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn)").
-	//		SetErrCode(bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg).
-	//		Logs(myDbmlCartBrdAuthInfo.AdmnAuthYn)
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 대상 게시물 조회
-	//getPostNPlans(db, pMmbInfo, encNew, myDbmlCart.CartRegId, pRequest.BltnNo, &cartPost, &postSscrpPlans, &postSscrpPlanInfos)
-	//if encNew.ErrCode() != nil {
-	//	return
-	//}
-	//
-	//// 구독 게시물로 정보 전환
-	//sscrpPostRegReq.
-	//sscrpPostRegReply, sscrpPostRegYn, errCd, errMsg = SscrpPostReg(db,pMmbInfo, pRequest)
-	//
-	//// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	//s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-	//
-	//commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3, commonReq, &postRegistRollbackData)
-	//if encNew.ErrCode() != nil {
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 구독 게시물 생성
 
 	return reply, true, "", ""
 }
