@@ -17874,7 +17874,7 @@ func PostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostChgV120 : CART-17-004	게시물  수정  요청
 // @Summary :
 // @Description :
-func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
+func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV120) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostChgReplyV110
 
@@ -20038,7 +20038,7 @@ func CartNotiMttrChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // CartNotiMttrChgV120 : CART-19-004	공지사항  수정  요청
 // @Summary :
 // @Description :
-func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReq) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
+func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV120) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
 	var (
 		reply       bmlmafiacart.CartNotiMttrChgReplyV110
 		commonReq   bmlmafiassc.PostEditReq
