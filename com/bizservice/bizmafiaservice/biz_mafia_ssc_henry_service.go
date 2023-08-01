@@ -2303,11 +2303,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		apndFileBasePath = path.Join(bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo)
 
 		// 원본 첨부파일 처리
-		for i, v := range pRequest.PostFileList {
+		for _, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
-			postFile.RegSeq = int64(i)
+			postFile.RegSeq = v.PostApndFileIdx
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
@@ -2351,7 +2351,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 파일처리할 객체를 만들어줌
 			imgInfo.InitPostImageInfoSet()
 			imgInfo.BrdTypes = bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd)
-			imgInfo.FileSeq = int64(i)
+			imgInfo.FileSeq = v.PostApndFileIdx
 			imgInfo.FileDvCd = v.PostApndFileDvCd
 			imgInfo.TargetFullUrl = v.PostFileUrl
 			imgInfo.TargetBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
