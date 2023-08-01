@@ -436,7 +436,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostchange", sscrpPostChg)                                                       // SSC-02-003	구독 게시물 수정 요청
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
-		rgAppApiSsc.POST("/subscrppostcopy", sscrpPostCpy)                                                         // SSC-02-006	구독 게시물 복사 요청
 		rgAppApiSsc.POST("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)                                // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회

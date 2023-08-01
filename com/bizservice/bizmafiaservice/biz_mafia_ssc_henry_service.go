@@ -23,6 +23,7 @@ import (
 	"net/url"
 	"path"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -49,24 +50,28 @@ var (
 )
 
 // IsValidYNWithEmpty 문자열이 boolean 포맷(Y, N, "") 인지 검사
-func IsValidYNWithEmpty(val string) bool {
-	return strings.Compare(val, bcnmafiacart.FlagY) == 0 || strings.Compare(val, bcnmafiacart.FlagN) == 0 || strings.Compare(val, bcnmafiamem.Nothing) == 0
+func IsValidYNWithEmpty(a string) bool {
+	return strings.Compare(a, bcnmafiacart.FlagY) == 0 || strings.Compare(a, bcnmafiacart.FlagN) == 0 || strings.Compare(a, bcnmafiamem.Nothing) == 0
 }
 
-func IsExists(val string) bool {
-	return len(val) > 0
+func IsExists(a string) bool {
+	return len(a) > 0
 }
 
-func IsTrue(val string) bool {
-	return strings.Compare(val, bcnmafiacart.FlagY) == 0
+func IsTrue(a string) bool {
+	return strings.Compare(a, bcnmafiacart.FlagY) == 0
 }
 
-func IsSame(val1, val2 string) bool {
-	return strings.Compare(val1, val2) == 0
+func IsSame(a, b interface{}) bool {
+	return reflect.DeepEqual(a, b)
 }
 
-func IsFalse(val string) bool {
-	return strings.Compare(val, bcnmafiacart.FlagN) == 0
+func IsFalse(a string) bool {
+	return strings.Compare(a, bcnmafiacart.FlagN) == 0
+}
+
+func IsEmptyString(a string) bool {
+	return len(a) < 1
 }
 
 // getImgPath4Post 게시물 첨부파일 이미지가 저장될 경로 가져오기
@@ -1424,22 +1429,30 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 
 // PostInquiry 게시물 조회 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터의 게시판번호로 해당 게시판의 유형에 맞춰 처리됨.
-func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode,
-	pCartNo, pBrdNo, pBltnNo string,
-	postInfo *bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq,
-	votInfo *bmlmafiacart.VotInfoForPostInfoInq,
-	myDbmlCart *dbmlmafiacart.Cart,
-	myDbmlCartBrd *dbmlmafiacart.CartBrd) (
-	postFiles []bmlmafiacart.PostFileForPostInfoInq,
+// pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
+func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiacart.PostInfoInqReq) (
+	post bmlmafiacart.PostInfoForPostInfoInqV110,
+	postFiles []bmlmafiacart.PostFileForPostInfoInqV120,
 	sympties []bmlmafiacart.SymptyForPostInfoInq,
 	coments []bmlmafiacart.ComentForPostInfoInq,
 	postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply,
 	vots []bmlmafiacart.VotItemForPostInfoInq) {
 	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		votInfo         bmlmafiacart.VotInfoForPostInfoInq
+		postApndFiles   []bmlmafiacart.PostApndFilesForPostInfoInq
+		postApndFilePat bmlmafiacart.PostApndFilePatListForPostInfoInq
+
 		postFile   dbmlmafiacart.PostFile
 		postComent dbmlmafiacart.PostComent
-
-		post bmlmafiacart.PostInfoForPostInfoInqV110
 
 		srvrTime, votEndDtm time.Time
 		enc                 *utility.ErrNCode
@@ -1451,7 +1464,65 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		votPtcnPpleCnt      int64 = 0 // 투표참여수
 	)
 
-	// TODO 구독 게시판인 경우에만 이미지 처리
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 호출하는 API 의 게시판종류와 요청정보의 게시판 종류가 일치하지 않는 경우 오류
+	switch pBrdTypCd {
+	case bcnmafiacart.CartBrdTypeSscrp:
+		// 구독 게시판 확인
+		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
+			encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+				SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
+				Logs(myDbmlCartBrd.BrdTypCd)
+			return
+		}
+	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeStory:
+		// 일반/스토리 게시판 확인
+		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) &&
+			!IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeStory) {
+			encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+				SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
+				Logs(myDbmlCartBrd.BrdTypCd)
+			return
+		}
+	case bcnmafiacart.CartBrdTypeNoticemttrs:
+		// 공지사항 게시판 확인
+		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) {
+			encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+				SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
+				Logs(myDbmlCartBrd.BrdTypCd)
+			return
+		}
+	}
+
+	// 비공개 게시판인 경우
+	if IsFalse(myDbmlCartBrd.RlseYn) {
+		// 카르텔 맴버가 아니라면
+		if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) {
+			// 비공개 게시판은 맴버만 볼 수 있으므로 오류
+			encNew.SetTag("SscrpPostInfoInq --> RlseYn").
+				SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
+				Logs(myDbmlMmbNtryCartInfo).
+				Logs(myDbmlCartBrd).
+				ErrorLog(err)
+			return
+		} else {
+			// TODO 구독여부 체크는 InqPostInfo() 함수에서 함
+
+			// 게시물에 대한 회원의 권한 체크
+			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
+			utility.EncConverter(enc, encNew)
+			if encNew.ErrCode() != nil {
+				return
+			}
+		}
+	}
+
 	crdValid = db.
 		Select(`cart_post.cart_post_reg_id											CartPostRegId
 						, cart_post.post_st_cd 												CartPostStCd
@@ -1485,15 +1556,15 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		).
-		Table(`(select * from cart_post where bltn_no = ?) cart_post`, pBltnNo).
+		Table(`(select * from cart_post where bltn_no = ?) cart_post`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 공개/비공개 확인
 		// TODO 공개 비공개 여부에서 오류가 있을 수 있음. 확인 필요.
 		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
 					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`,
-			pBrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
+			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cart_brd.cart_reg_id`, pCartNo, bcnmafiacart.CartUsing).
+					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
 		Joins(`left join (select * from post_vot) pv
 					on pv.cart_post_reg_id = cart_post.cart_post_reg_id`).
@@ -1527,10 +1598,10 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
 		// 구독 게시판인 경우 구독 확인
-		if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) == 0 {
+		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
 			// 게시물 구독 플랜 : 게시물 번호
 			crdValid = crdValid.Joins(`inner join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
-					 			on psp.cart_post_reg_id = cart_post.cart_post_reg_id`, pBltnNo).
+					 			on psp.cart_post_reg_id = cart_post.cart_post_reg_id`, pRequest.BltnNo).
 				// 구독 플랜
 				Joins(`inner join (select * from sscrp_plan where sscrp_plan_st_cd = ? and cart_reg_id = ?) sp
 								on sp.cart_reg_id = cart.cart_reg_id
@@ -1541,8 +1612,6 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 									and msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId)
 		}
 	}
-	// TODO 공개 게시물이지만 구독을 안했으면 블러
-	// TODO 공개 게시물이지만 구독을 했다면 원본
 	err = crdValid.Find(&post).Error
 	if err != nil {
 		encNew.SetTag("InqPostInfo --> Find(&postInfo)").
@@ -1552,9 +1621,9 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	crdValid = nil
 
 	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
-	if len(post.CartPostRegId) < 1 {
+	if IsEmptyString(post.CartPostRegId) {
 		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
-		if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) == 0 &&
+		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
 			IsFalse(myDbmlCartBrd.RlseYn) {
 			encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
 				SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
@@ -1581,34 +1650,21 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		return
 	}
 
-	postInfo.BrdNo = post.BrdNo                                     //게시판번호
-	postInfo.BrdTypCd = post.BrdTypCd                               //게시판유형코드
-	postInfo.BltnNo = post.BltnNo                                   //게시번호
-	postInfo.PostCtt = post.PostCtt                                 //게시물내용
-	postInfo.PostMmbNo = post.PostMmbNo                             //게시물회원번호
-	postInfo.PostMmbStCd = post.PostMmbStCd                         //게시물회원상태코드
-	postInfo.PostMmbProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
-	postInfo.PostMmbNick = post.PostMmbNick                         //게시물회원닉네임
-	postInfo.PostRegdt = post.PostRegdt                             //게시물등록일
-	postInfo.FileApndYn = post.FileApndYn                           //파일첨부여부
-	postInfo.PostListVotInfo = bmlmafiacart.PostListVotInfo{
-		VotYn:      post.VotYn,      //투표여부
-		MmbVotStCd: post.MmbVotStCd, // 회원투표상태코드
-		MmbVotStNm: post.MmbVotStNm, // 회원투표상태명
-		VotStCd:    post.VotStCd,    // 투표상태코드
-		VotStNm:    post.VotStNm,    // 투표상태명
-	}
-	postInfo.FileTotCnt = post.FileTotCnt     //파일총수
-	postInfo.ComentTotCnt = post.ComentTotCnt //댓글총수
-	postInfo.ComentWrtgYn = post.ComentWrtgYn //댓글작성여부
-
 	// 게시물 첨부파일목록
+	// ApndFileUrl : 구독게시물이 아닌 첨부파일인 경우에만 값이 있음.
+	// 구독이미지는 조합에 의해 'SSC-02-006	구독 게시글 첨부파일 다운로드' API 를 통해 이미지를 조회함.
+	// 이미지는 이미지 크기에 따라 분할 될 수 있음
 	if IsTrue(post.FileApndYn) {
 		postFile.CartPostRegId = post.CartPostRegId
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
-		err = db.Select(`pf.apnd_file_dv_cd 														PostApndFileDvCd
-							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')	PostFileUrl
-							, pf.file_nm 															PostFileNm
+		crdValid = db.Select(`pf.apnd_file_dv_cd                                                            PostApndFileDvCd
+							 , pft.img_resol_cd                                                              PostApndFileImgResolCd
+							 , pf.reg_seq                                                                    PostApndFileIdx
+							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                       PostApndFilePatCnt
+							 , pft.img_thumn_seq                                                             ApndFilePatIdx
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')        ApndFileUrl
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '')                ApndFileNm
+							 , row_number() over (partition by pft.img_thumn_seq order by pft.img_thumn_seq) ApndFilePatSeq
 							`).
 			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
 			// 게시물 상태 게시중
@@ -1618,18 +1674,43 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-			Order(`pf.reg_seq`).
-			Find(&postFiles).Error
+			Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ?) pft
+                   on pft.cart_post_reg_id = pf.cart_post_reg_id
+                       and pf.reg_seq = pft.reg_seq`, post.CartPostRegId).
+			Order(`pf.reg_seq`)
+		err = crdValid.Find(&postApndFiles).Error
 		if err != nil {
 			encNew.SetTag("InqPostInfo --> Find(&postFiles)").
 				SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
 			return
 		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("InqPostInfo --> Find(&postFiles)").
+				SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
+				Logs("첨부파일 유무가 yes 이지만, 조회되지 않음").ErrorLog(err)
+			return
+		}
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
+		crdValid = nil
+
+		utility.RecastStruct(postApndFiles, &postFiles)
+		for _, v := range postApndFiles {
+			for i, w := range postFiles {
+				// 배열 초기화
+				if len(postFiles[i].PostApndFilePatList) < 1 {
+					postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+				}
+				// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
+				if IsSame(v.PostApndFileIdx, w.PostApndFileIdx) {
+					utility.RecastStruct(v, &postApndFilePat)
+					postFiles[i].PostApndFilePatList = append(postFiles[i].PostApndFilePatList, postApndFilePat)
+				}
+			}
+		}
 	}
 
 	if len(postFiles) < 1 || postFiles == nil {
-		postFiles = make([]bmlmafiacart.PostFileForPostInfoInq, 0)
+		postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 	}
 
 	if IsTrue(post.VotYn) {
@@ -1730,7 +1811,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		vots = make([]bmlmafiacart.VotItemForPostInfoInq, 0)
 	}
 
-	postInfo.VotPtcnPpleCnt = votPtcnPpleCnt //투표참여인원수
+	post.VotPtcnPpleCnt = votPtcnPpleCnt //투표참여인원수
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 					SymptyMmbNo
@@ -1755,7 +1836,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		sympties = make([]bmlmafiacart.SymptyForPostInfoInq, 0)
 	}
 
-	if postInfo.ComentTotCnt > 0 {
+	if post.ComentTotCnt > 0 {
 		subQFrom = db.Select(`post_coment.coment_no      ComentNo
                      , post_coment.coment_reg_id
                      , post_coment.prts_coment_reg_id
@@ -1775,11 +1856,11 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			Joins(`left join post_coment pc
 						on pc.coment_reg_id = post_coment.prts_coment_reg_id`).
 			Joins(`inner join (select * from cart_post where bltn_no = ?) cart_post
- 						on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pBltnNo).
+ 						on cart_post.cart_post_reg_id = post_coment.cart_post_reg_id`, pRequest.BltnNo).
 			Joins(`inner join (select * from cart_brd where brd_no = ?) cart_brd
-    					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pBrdNo).
+    					on cart_brd.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 			Joins(`inner join (select * from cart where cart_no = ?) cart
-						on cart.cart_reg_id = cart_brd.cart_reg_id`, pCartNo).
+						on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo).
 			Joins(`inner join mmb_info
 						on mmb_info.mmb_reg_id = post_coment.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
@@ -1855,6 +1936,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		coments = make([]bmlmafiacart.ComentForPostInfoInq, 0)
 	}
 
+	// 구독 게시물의 플랜 조회
 	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) == 0 {
 		crdValid = db.Select(`sp.sscrp_plan_no SscrpPlanNo`).
 			Table(`(select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp`, post.CartPostRegId, bcnmafiacart.CartPosting).
@@ -1889,80 +1971,55 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
 	reply bmlmafiassc.SscrpPostInfoInqReply, yn bool, errCd string, errMsg string) {
 
-	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
-		myDbmlCart                 dbmlmafiacart.Cart
-		myDbmlCartBrd              dbmlmafiacart.CartBrd
-		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-
-		postInfo       bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq
-		postFiles      []bmlmafiacart.PostFileForPostInfoInq
+		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
 		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
 		vots           []bmlmafiacart.VotItemForPostInfoInq
 
-		err         error
-		enc, encNew *utility.ErrNCode
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
-		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	// 구독 게시판 확인
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
-		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
-			SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-			Logs(myDbmlCartBrd.BrdTypCd)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	// 비공개 게시판인 경우
-	if IsFalse(myDbmlCartBrd.RlseYn) {
-		// 카르텔 맴버가 아니라면
-		if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) {
-			// 비공개 게시판은 맴버만 볼 수 있으므로 오류
-			encNew.SetTag("SscrpPostInfoInq --> RlseYn").
-				SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
-				Logs(myDbmlMmbNtryCartInfo).
-				Logs(myDbmlCartBrd).
-				ErrorLog(err)
-			return reply, false, encNew.Code(), encNew.Msg()
-		} else {
-			// TODO 구독여부 체크는 InqPostInfo() 함수에서 함
-
-			// 게시물에 대한 회원의 권한 체크
-			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
-			utility.EncConverter(enc, encNew)
-			if encNew.ErrCode() != nil {
-				return reply, false, encNew.Code(), encNew.Msg()
-			}
-		}
-	}
+	utility.RecastStruct(pRequest, &req)
 
 	// 비회원 - 게시판 공개여부에 의해 조회 가능여부 판단 - 조회 가능하다면 본문/댓글 공개여부에 따라 내용 처리
 	// 회원 - 운영자 - 원본보기 가능
 	// 회원 - 일반 - 구독자 원본 가능
 	// 회원 - 일반 - 비구독자는 비회원과 동일
-	postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, &postInfo, &votInfo, &myDbmlCart, &myDbmlCartBrd)
+	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req)
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(postInfo, &reply)
+	//postInfo.BrdNo = post.BrdNo                                     //게시판번호
+	//postInfo.BrdTypCd = post.BrdTypCd                               //게시판유형코드
+	//postInfo.BltnNo = post.BltnNo                                   //게시번호
+	//postInfo.PostCtt = post.PostCtt                                 //게시물내용
+	//postInfo.PostMmbNo = post.PostMmbNo                             //게시물회원번호
+	//postInfo.PostMmbStCd = post.PostMmbStCd                         //게시물회원상태코드
+	//postInfo.PostMmbProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
+	//postInfo.PostMmbNick = post.PostMmbNick                         //게시물회원닉네임
+	//postInfo.PostRegdt = post.PostRegdt                             //게시물등록일
+	//postInfo.FileApndYn = post.FileApndYn                           //파일첨부여부
+	//postInfo.PostListVotInfo = bmlmafiacart.PostListVotInfo{
+	//	VotYn:      post.VotYn,      //투표여부
+	//	MmbVotStCd: post.MmbVotStCd, // 회원투표상태코드
+	//	MmbVotStNm: post.MmbVotStNm, // 회원투표상태명
+	//	VotStCd:    post.VotStCd,    // 투표상태코드
+	//	VotStNm:    post.VotStNm,    // 투표상태명
+	//}
+	//postInfo.FileTotCnt = post.FileTotCnt     //파일총수
+	//postInfo.ComentTotCnt = post.ComentTotCnt //댓글총수
+	//postInfo.ComentWrtgYn = post.ComentWrtgYn //댓글작성여부
+
+	utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -2245,11 +2302,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		apndFileBasePath = path.Join(bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo)
 
 		// 원본 첨부파일 처리
-		for i, v := range pRequest.PostFileList {
+		for _, v := range pRequest.PostFileList {
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
 			postFile.CartPostRegId = cartPost.CartPostRegId
-			postFile.RegSeq = int64(i)
+			postFile.RegSeq = v.PostApndFileIdx
 			// 첨부파일구분코드 검사
 			b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !b {
@@ -2293,7 +2350,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 파일처리할 객체를 만들어줌
 			imgInfo.InitPostImageInfoSet()
 			imgInfo.BrdTypes = bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd)
-			imgInfo.FileSeq = int64(i)
+			imgInfo.FileSeq = v.PostApndFileIdx
 			imgInfo.FileDvCd = v.PostApndFileDvCd
 			imgInfo.TargetFullUrl = v.PostFileUrl
 			imgInfo.TargetBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
@@ -2770,6 +2827,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 // PostEdit 게시물 수정 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 요청파라미터 및 반환값은 게시물 등록과 동일함.  함수파라미터에 게시판 유형에 따라 처리됨.
+// pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
 func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiassc.PostEditReq) (reply bmlmafiassc.PostEditReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
@@ -3435,84 +3493,6 @@ func SscrpPostMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	reply.MvgSscrpBrdNo = postMvgReplyV110.MvgBrdNo
 	reply.MvgBrdTypCd = postMvgReplyV110.MvgBrdTypCd
 	reply.BltnNo = postMvgReplyV110.BltnNo
-
-	return reply, true, "", ""
-}
-
-// SscrpPostCpy : "SSC-02-006	구독 게시물 복사 요청"
-// @Summary :
-// @Description :
-func SscrpPostCpy(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostCpyReq) (
-	reply bmlmafiassc.SscrpPostCpyReply, yn bool, errCd string, errMsg string) {
-
-	//var (
-	//	myDbmlCart                 dbmlmafiacart.Cart
-	//	myDbmlCartBrd              dbmlmafiacart.CartBrd
-	//	myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-	//	myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-	//	myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-	//	myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-	//	myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-	//	myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-	//
-	//	cartPost                dbmlmafiacart.CartPost
-	//	postSscrpPlans          []dbmlmafiassc.PostSscrpPlan
-	//	postSscrpPlanInfos      []dbmlmafiassc.SscrpPlan
-	//	cartBrdAdminGrdAuthInfo dbmlmafiacart.CartBrdAuthInfo
-	//
-	//	sscrpPostRegReq bmlmafiassc.SscrpPostRegReq
-	//	sscrpPostRegReply bmlmafiassc.SscrpPostRegReply
-	//	sscrpPostRegYn    bool
-	//
-	//	cartBrdDoUpdate     bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
-	//	cartBrdAuthDoUpdate bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
-	//
-	//	tx         *gorm.DB
-	//	srvrTime   time.Time
-	//	err, txErr error
-	//	encNew     *utility.ErrNCode
-	//	crdValid   *gorm.DB
-	//	s3         *file.S3InfoForUpdateSingleDir
-	//)
-	//
-	//encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-	//
-	//// 요청정보 등 조회
-	//
-	//// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회
-	//getCartNBrdNEntryNAdmnInfoNGrd4Admin(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTySscrpBrdCre,
-	//	&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	//if encNew.ErrCode() != nil {
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 구독게시판 관리 권한 확인
-	//if !IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn) {
-	//	encNew.SetTag("SscrpPostMvg --> IsTrue(myDbmlCartBrdAuthInfo.AdmnAuthYn)").
-	//		SetErrCode(bcnmafiacommon.E001201019, bcnmafiacommon.E001201019Caus, bcnmafiacommon.E001201019Msg).
-	//		Logs(myDbmlCartBrdAuthInfo.AdmnAuthYn)
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 대상 게시물 조회
-	//getPostNPlans(db, pMmbInfo, encNew, myDbmlCart.CartRegId, pRequest.BltnNo, &cartPost, &postSscrpPlans, &postSscrpPlanInfos)
-	//if encNew.ErrCode() != nil {
-	//	return
-	//}
-	//
-	//// 구독 게시물로 정보 전환
-	//sscrpPostRegReq.
-	//sscrpPostRegReply, sscrpPostRegYn, errCd, errMsg = SscrpPostReg(db,pMmbInfo, pRequest)
-	//
-	//// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	//s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-	//
-	//commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3, commonReq, &postRegistRollbackData)
-	//if encNew.ErrCode() != nil {
-	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//
-	//// 구독 게시물 생성
 
 	return reply, true, "", ""
 }
