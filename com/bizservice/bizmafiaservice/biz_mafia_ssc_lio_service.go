@@ -13,8 +13,6 @@ import (
 // SscrpPostApndFileDnld : "SSC-02-006	구독 게시글 첨부파일 다운로드"
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return reply, bool, string, string
 func SscrpPostApndFileDnld(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostApndFileDnldReq) (bool, string, string, []byte) {
 
 	var s3PathSrc []string

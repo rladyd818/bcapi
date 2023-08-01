@@ -10,7 +10,16 @@ const docTemplate = `{
     "info": {
         "description": "{{escape .Description}}",
         "title": "{{.Title}}",
-        "contact": {},
+        "termsOfService": "http://swagger.io/terms/",
+        "contact": {
+            "name": "API Support",
+            "url": "http://www.swagger.io/support",
+            "email": "support@swagger.io"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
         "version": "{{.Version}}"
     },
     "host": "{{.Host}}",
@@ -51,18 +60,120 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/ssc/subscrppostcommentinfoinquiry": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    },
+                    {
+                        "OAuth2Implicit": [
+                            "write",
+                            "read"
+                        ]
+                    }
+                ],
+                "description": ":",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "summary": ":",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Version (e.g., 1.0.0)",
+                        "name": "v",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Token",
+                        "name": "a",
+                        "in": "header"
+                    },
+                    {
+                        "description": "SscrpPostComentInfoInqReq",
+                        "name": "SscrpPostComentInfoInqReq",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ssc.SscrpPostComentInfoInqReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "headers": {
+                            "v": {
+                                "type": "string",
+                                "description": "1.0.0"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "ssc.SscrpPostComentInfoInqReq": {
+            "type": "object",
+            "required": [
+                "board_number",
+                "bulletin_number",
+                "cartl_number",
+                "comment_number",
+                "member_number"
+            ],
+            "properties": {
+                "board_number": {
+                    "description": "required: true",
+                    "type": "string"
+                },
+                "bulletin_number": {
+                    "description": "required: true",
+                    "type": "string"
+                },
+                "cartl_number": {
+                    "description": "required: true",
+                    "type": "string"
+                },
+                "comment_number": {
+                    "description": "required: true",
+                    "type": "string"
+                },
+                "member_number": {
+                    "description": "required: true",
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "ApiKeyAuth": {
+            "type": "apiKey",
+            "name": "a",
+            "in": "header"
         }
     }
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
-	Host:             "",
-	BasePath:         "",
+	Version:          "1.0",
+	Host:             "localhost:8081",
+	BasePath:         "/mafiaa",
 	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	Title:            "Bcapi",
+	Description:      "This is a Mafia server.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	//LeftDelim:        "{{",

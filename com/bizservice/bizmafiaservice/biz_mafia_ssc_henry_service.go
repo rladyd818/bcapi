@@ -3152,11 +3152,11 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	crdValid = nil
 
 	//-- 첨부파일 여부에 따른 첨부파일 등록
-	enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.FileApndYn, pRequest.PostFileList, &isMovedFiles)
-	utility.EncConverter(enc, encNew)
-	if encNew.ErrCode() != nil {
-		return
-	}
+	//enc = changePostFiles(tx, pMmbInfo, cartPost, postFiles, pRequest.FileApndYn, pRequest.PostFileList, &isMovedFiles)
+	//utility.EncConverter(enc, encNew)
+	//if encNew.ErrCode() != nil {
+	//	return
+	//}
 
 	reply.BrdNo = myDbmlCartBrd.BrdNo
 	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd

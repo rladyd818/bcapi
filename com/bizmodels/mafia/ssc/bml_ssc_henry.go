@@ -94,7 +94,7 @@ type PostRegistrationReq struct {
 	VotYn             string                                    `json:"vote_fg" binding:"required"`                // 투표여부
 	VotInfo           bmlmafiacart.VotInfoForPostReg            `json:"vote_info" binding:"omitempty"`             // 투표정보
 	VotList           []bmlmafiacart.VotForPostReg              `json:"vote_list" binding:"omitempty"`             // 투표목록
-	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostRegV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -131,7 +131,7 @@ type PostEditReq struct {
 	PostTitle         string                                    `json:"post_title" binding:"required"`             // 게시물제목
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostChgV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -162,7 +162,7 @@ type SscrpPostRegReq struct {
 	BrdNo             string                                    `json:"board_number" binding:"required"`           // 게시판번호
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostRegV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -184,7 +184,7 @@ type SscrpPostChgReq struct {
 	BltnNo            string                                    `json:"bulletin_number" binding:"required"`        // 게시번호
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostChgV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -281,6 +281,7 @@ type SscrpPostComentListInqReply struct {
 }
 
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
+// swagger:model SscrpPostComentInfoInqReq
 type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
 type SscrpPostComentInfoInqReply struct {
 	bmlmafiacart.PostComentInfoInqReply
