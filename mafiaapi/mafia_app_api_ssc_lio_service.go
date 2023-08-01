@@ -16,11 +16,6 @@ import (
 // sscrpPostApndFileDnld : "SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림"
 // @Summary :
 // @Description
-// @Accept  json
-// @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
 func sscrpPostApndFileDnld(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)

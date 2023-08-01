@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bcapi/docs"
 	"bcapi/mafiamngapi"
 	"bytes"
 	"context"
@@ -26,6 +27,9 @@ import (
 	ppgin "github.com/pinpoint-apm/pinpoint-go-agent/plugin/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
+
+	swaggerfiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 
 	"bcapi/database"
 	"bcapi/lib/batch"
@@ -95,6 +99,25 @@ func setLogLvls(lvls lvls) {
 	utility.MailHookLvl = lvls.mailHookLvl
 }
 
+// @title Bcapi
+// @version 1.0
+// @description This is a Mafia server.
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8081
+
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name a
+
+// @BasePath /mafiaa
 func main() {
 	var apmManager utility.PinpointManager
 	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
@@ -107,15 +130,17 @@ func main() {
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
-	//// swagger
-	//docs.SwaggerInfo.BasePath = "/mafiaa"
-	//ginSwagger.WrapHandler(swaggerfiles.Handler,
-	//	ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
-	//	ginSwagger.DefaultModelsExpandDepth(-1))
-	//ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
-	//ginEngine.GET("/", func(c *gin.Context) {
-	//	c.Redirect(http.StatusFound, "/swagger/index.html")
-	//})
+	// swagger
+	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) != 0 {
+		docs.SwaggerInfo.BasePath = "/mafiaa"
+		ginSwagger.WrapHandler(swaggerfiles.Handler,
+			ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
+			ginSwagger.DefaultModelsExpandDepth(-1))
+		ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
+		ginEngine.GET("/", func(c *gin.Context) {
+			c.Redirect(http.StatusFound, "/swagger/index.html")
+		})
+	}
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {

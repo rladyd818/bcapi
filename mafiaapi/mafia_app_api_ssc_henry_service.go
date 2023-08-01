@@ -1,9 +1,6 @@
 package mafiaapi
 
 import (
-	"net/http"
-	"strings"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -12,6 +9,8 @@ import (
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"net/http"
+	"strings"
 )
 
 // sscrpBrdReg : SSC-01-001 구독 게시판 등록 요청
@@ -614,14 +613,20 @@ func sscrpPostComentListInq(c *gin.Context) {
 	}
 }
 
-// sscrpPostComentInfoInq : "SSC-03-002	구독 게시물 댓글 정보 조회"
+// SSC-03-002 구독 게시물 댓글 정보 조회
 // @Summary :
-// @Description
+// @Description :
 // @Accept  json
 // @Produce  json
-// @Param mmb_no body string true "회원번호"
-// @Success 200 {object} object "응답"
-// @Failure 400 {string} string "http status 400"
+// @Success 200 {string} ok
+// @Failure 200 {string} ERR
+// @Router /ssc/subscrppostcommentinfoinquiry [post]
+// @Param v header string true "Version (e.g., 1.0.0)" default "1.0.0"
+// @Param a header string false "Token"
+// @Param SscrpPostComentInfoInqReq body ssc.SscrpPostComentInfoInqReq true "SscrpPostComentInfoInqReq"
+// @Security ApiKeyAuth
+// @Security OAuth2Implicit[write, read]
+// @Header 200 {string} v "1.0.0"
 func sscrpPostComentInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
