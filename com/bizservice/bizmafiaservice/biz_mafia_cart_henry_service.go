@@ -3,7 +3,6 @@ package bizmafiaservice
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
-	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility/file"
 	"database/sql"
 	"errors"
@@ -17154,56 +17153,36 @@ func PostInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 // PostInfoInqV120 : CART-17-002	게시물  정보  조회
 // @Summary :
 // @Description :
-func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReplyV110, bool, string, string) {
+func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReplyV120, bool, string, string) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
-		reply bmlmafiacart.PostInfoInqReplyV110
+		reply bmlmafiacart.PostInfoInqReplyV120
 
-		myDbmlCart                 dbmlmafiacart.Cart
-		myDbmlCartBrd              dbmlmafiacart.CartBrd
-		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-
-		postInfo       bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq
-		postFiles      []bmlmafiacart.PostFileForPostInfoInq
+		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
 		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
 		votInfo        bmlmafiacart.VotInfoForPostInfoInq
 		vots           []bmlmafiacart.VotItemForPostInfoInq
 
+		req bmlmafiacart.PostInfoInqReq
+
 		encNew *utility.ErrNCode
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
-		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	utility.RecastStruct(pRequest, &req)
 
-	// 일반 게시판 확인
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) != 0 {
-		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
-			SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
-			Logs(myDbmlCartBrd.BrdTypCd)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, &postInfo, &votInfo, &myDbmlCart, &myDbmlCartBrd)
+	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req)
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(postInfo, &reply)
+	utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -17895,7 +17874,7 @@ func PostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostChgV120 : CART-17-004	게시물  수정  요청
 // @Summary :
 // @Description :
-func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReq) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
+func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV120) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
 	var (
 		reply bmlmafiacart.PostChgReplyV110
 
@@ -19317,50 +19296,30 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	var (
 		reply bmlmafiacart.CartNotiMttrInfoInqReplyV120
 
-		myDbmlCart                 dbmlmafiacart.Cart
-		myDbmlCartBrd              dbmlmafiacart.CartBrd
-		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-
-		postInfo       bmlmafiassc.SscrpPostInfo4SscrpPostInfoInq
-		postFiles      []bmlmafiacart.PostFileForPostInfoInq
+		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
 		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
 		votInfo        bmlmafiacart.VotInfoForPostInfoInq
 		vots           []bmlmafiacart.VotItemForPostInfoInq
 
+		req bmlmafiacart.PostInfoInqReq
+
 		encNew *utility.ErrNCode
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
-		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	utility.RecastStruct(pRequest, &req)
 
-	// 공지사항 게시판 확인
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 {
-		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
-			SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
-			Logs(myDbmlCartBrd.BrdTypCd)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, pRequest.BltnNo, &postInfo, &votInfo, &myDbmlCart, &myDbmlCartBrd)
+	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req)
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(postInfo, &reply)
+	utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -20079,7 +20038,7 @@ func CartNotiMttrChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // CartNotiMttrChgV120 : CART-19-004	공지사항  수정  요청
 // @Summary :
 // @Description :
-func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReq) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
+func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV120) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
 	var (
 		reply       bmlmafiacart.CartNotiMttrChgReplyV110
 		commonReq   bmlmafiassc.PostEditReq
