@@ -3330,7 +3330,7 @@ func postChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChgV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChgV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReqV120))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
@@ -4212,7 +4212,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChgV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChgV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV120))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
