@@ -748,6 +748,7 @@ type CartSscrpPtclReqInfo struct {
 
 // 카르텔구독내역회신 : 현재구독플랜
 type CurSscrpPlan struct {
+	PmtSscrpPlanNo     string `json:"payment_subscrp_plan_number"`  //결제구독플랜번호
 	PmtSscrpPlanNm     string `json:"payment_subscrp_plan_name"`    // 결제구독플랜명
 	PmtSscrpPlanPrice  string `json:"payment_subscrp_plan_price"`   // 결제구독플랜가격
 	PmtSscrpEnddt      string `json:"payment_subscrp_enddate"`      // 결제구독종료일

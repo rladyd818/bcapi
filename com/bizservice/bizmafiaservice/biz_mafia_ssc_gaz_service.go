@@ -340,6 +340,7 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 현재 구독 중 플랜
 	d2 := db.Select(`
+				sp.sscrp_plan_no AS pmt_sscrp_plan_no,
 				sp.sscrp_plan_nm AS pmt_sscrp_plan_nm,
 				sp.sscrp_amt AS pmt_sscrp_plan_price,
 				msp.enddt AS pmt_sscrp_enddt,
