@@ -17159,7 +17159,7 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	var (
 		reply bmlmafiacart.PostInfoInqReplyV120
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
 		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
@@ -19296,7 +19296,7 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	var (
 		reply bmlmafiacart.CartNotiMttrInfoInqReplyV120
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
 		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
