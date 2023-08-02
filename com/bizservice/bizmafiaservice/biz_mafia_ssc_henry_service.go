@@ -2402,6 +2402,13 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 이 파일의 목적 경로를 저장 (도메인, 파일명 제외) - 하단에서 파일처리시 이 경로로 파일을 저장함
 			destPaths[v.PostFileUrl] = destPath
 
+			// URL 파싱 파일명 추출
+			filename, ext, err = GetFileNameNExtFromUrl(v.PostFileUrl)
+			if err != nil {
+				return
+			}
+
+			postFile.FileNm = filename + ext
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
 			postFiles = append(postFiles, postFile)
