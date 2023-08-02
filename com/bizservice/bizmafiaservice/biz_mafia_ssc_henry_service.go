@@ -1427,7 +1427,8 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	return reply, true, "", ""
 }
 
-func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pRequest bmlmafiacart.PostInfoInqReq, pCartPostRegId string) (
+// PostFilesInquiry 통합 첨부파일 조회
+func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pRequest bmlmafiacart.PostInfoInqReq, pCartPostRegId string, imgSizeMap bcnmafiacart.ImgApply) (
 	postFiles []bmlmafiacart.PostFileForPostInfoInqV120) {
 	var (
 		postApndFiles   []bmlmafiacart.PostApndFilesForPostInfoInq
@@ -1436,7 +1437,14 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		crdValid *gorm.DB
 		err      error
 	)
-	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         				PostApndFileDvCd
+
+	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+
+	// 구독게시물인 경우는 pf.file_logic_path 값이 없음.
+	// 이 때,'SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림' API 통해서 요청정보에 pf.file_nm 포함하여 요청하면 파일을 다운로드 할 수 있음
+	// 구독게시물은 pf.file_nm 값만 채워짐
+	// 비구독게시물은 pf.file_logic_path 값만 채워짐 - 경로+파일명까지 포함되어 있음.
+	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         					PostApndFileDvCd
 							 , pft.img_resol_cd                                                              					PostApndFileImgResolCd
 							 , if(isnull(psp.sscrp_plan_reg_id), '', if(psp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id, ? , ?)) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
@@ -1456,10 +1464,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 차단자
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		// 썸네일
-		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ?) pft
+		// 썸네일 : 해당하는 해상도만 조회
+		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
-                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId).
+                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
 		// 게시물의 플랜
 		Joins(`left join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
 					 			on psp.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
@@ -1486,7 +1494,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	for _, v := range postApndFiles {
 		for i, w := range postFiles {
 			// 배열 초기화
-			if len(postFiles[i].PostApndFilePatList) < 1 {
+			if len(postFiles[i].PostApndFilePatList) < 1 || postFiles == nil {
 				postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
 			}
 			// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
@@ -1496,13 +1504,14 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			}
 		}
 	}
+
 	return
 }
 
 // PostInquiry 게시물 조회 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터의 게시판번호로 해당 게시판의 유형에 맞춰 처리됨.
 // pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
-func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiacart.PostInfoInqReq) (
+func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiacart.PostInfoInqReq, imgSizeMap bcnmafiacart.ImgApply) (
 	post bmlmafiacart.PostInfoForPostInfoInqV120,
 	postFiles []bmlmafiacart.PostFileForPostInfoInqV120,
 	sympties []bmlmafiacart.SymptyForPostInfoInq,
@@ -1726,7 +1735,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	if IsTrue(post.FileApndYn) {
 		postFile.CartPostRegId = post.CartPostRegId
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, pRequest, post.CartPostRegId)
+		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, pRequest, post.CartPostRegId, imgSizeMap)
 	}
 
 	if len(postFiles) < 1 || postFiles == nil {
@@ -2012,7 +2021,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 회원 - 운영자 - 원본보기 가능
 	// 회원 - 일반 - 구독자 원본 가능
 	// 회원 - 일반 - 비구독자는 비회원과 동일
-	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req)
+	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()

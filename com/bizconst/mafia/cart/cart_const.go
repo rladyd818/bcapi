@@ -179,6 +179,7 @@ const (
 	PathtailCartlmaininfoinquiry             PathTail = "cartlmaininfoinquiry"
 	PathtailRecomcartllistinquiry            PathTail = "recomcartllistinquiry"
 	PathtailCartlinfoinquiry                 PathTail = "cartlinfoinquiry"
+	PathtailBulletinarticleslistinquiry      PathTail = "bulletinarticleslistinquiry"
 	PathtailCartlmenuinquiry                 PathTail = "cartlmenuinquiry"
 	PathtailCartlinvitationmemberlistinquiry PathTail = "cartlinvitationmemberlistinquiry"
 	PathtailPostcommentlistinquiry           PathTail = "postcommentlistinquiry"
