@@ -120,8 +120,6 @@ func setLogLvls(lvls lvls) {
 // @BasePath /mafiaa
 func main() {
 
-	utility.PrintLog(nil, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", "error")
-
 	var apmManager utility.PinpointManager
 	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
 	utility.ApmManager(&apmManager).NewAgent()
