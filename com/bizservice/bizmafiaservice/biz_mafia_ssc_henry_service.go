@@ -1656,29 +1656,36 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	if IsTrue(post.FileApndYn) {
 		postFile.CartPostRegId = post.CartPostRegId
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
-		crdValid = db.Select(`pf.apnd_file_dv_cd                                                            						PostApndFileDvCd
-							 , pft.img_resol_cd                                                              							PostApndFileImgResolCd
-							 , pf.reg_seq                                                                    							PostApndFileIdx
-							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                      							PostApndFilePatCnt
-							 , pft.img_thumn_seq                                                             							ApndFilePatIdx
-							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 	ApndFileUrl
-							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '') 			ApndFileNm
-							 , row_number() over (partition by pft.img_thumn_seq order by pft.img_thumn_seq) 							ApndFilePatSeq
-							`).
+		crdValid = db.Select(`pf.apnd_file_dv_cd                                                         				PostApndFileDvCd
+							 , pft.img_resol_cd                                                              					PostApndFileImgResolCd
+							 , if(isnull(psp.sscrp_plan_reg_id), '', if(psp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id, ? , ?)) 	PostApndFileImgPyDvCd
+							 , pf.reg_seq                                                                    					PostApndFileIdx
+							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                      					PostApndFilePatCnt
+							 , pft.img_thumn_seq                                                             					ApndFilePatIdx
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 							ApndFileUrl
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '') 									ApndFileNm
+							 , row_number() over (partition by pft.img_thumn_seq order by pft.img_thumn_seq) 					ApndFilePatSeq
+							`, bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
 			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
 			// 게시물 상태 게시중
 			Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
 					on cp.cart_post_reg_id = pf.cart_post_reg_id`, post.CartPostRegId, bcnmafiacart.CartPosting).
-			Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
-					on cart_brd.cart_brd_reg_id = cp.cart_brd_reg_id`,
-				pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
+			// 게시자 회원 정보
 			Joins(`inner join (select * from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+			// 차단자
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+			// 썸네일
 			Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
                        and pf.reg_seq = pft.reg_seq`, post.CartPostRegId).
+			// 게시물의 플랜
+			Joins(`left join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
+					 			on psp.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
+			// 회원구독플랜
+			Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?) msp
+    							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, pMmbInfo.MmbRegId).
 			Order(`pf.reg_seq`)
 		err = crdValid.Find(&postApndFiles).Error
 		if err != nil {
