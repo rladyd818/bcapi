@@ -462,7 +462,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
 	}
 
-	if ok, err := PintAcmlProcWithTx(tx, pMmbInfo, mmbHoldPint.HoldPint, pintChagPmtInfo.ChagPint, bcnmafiapint.PintAcmlCdChag, pintChagPmtInfo.PintChagRegId); !ok {
+	if ok, err := PintAcmlProcWithTx(tx, pMmbInfo, mmbHoldPint.HoldPint, pintChagPmtInfo.ChagPint, bcnmafiapint.PintAcmlCdChag, pintChagPmtInfo.PintChagPmtRegId); !ok {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->PintAcmlProcWithTx", err.Error())
 		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
