@@ -346,7 +346,7 @@ func makePostImageSet(pParam PostImageInfoSet) (imgUrls map[string][]ImageURLInf
 				dividedResizedFile.PieceFilePath = getImgPath4Post(pParam.DestBaseDir, imgResolCd, imgDv)
 				dividedResizedFile.FileName = filepath.Join(pieceFilename + ext)
 				dividedResizedFile.FileSize = CalculateImageByteSize(croppedImg)
-				dividedResizedFile.Seq = int64(i)
+				dividedResizedFile.Seq = int64(i + 1)
 				dividedResizedFiles = append(dividedResizedFiles, dividedResizedFile)
 			}
 
@@ -1431,7 +1431,7 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터의 게시판번호로 해당 게시판의 유형에 맞춰 처리됨.
 // pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
 func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, pRequest bmlmafiacart.PostInfoInqReq) (
-	post bmlmafiacart.PostInfoForPostInfoInqV110,
+	post bmlmafiacart.PostInfoForPostInfoInqV120,
 	postFiles []bmlmafiacart.PostFileForPostInfoInqV120,
 	sympties []bmlmafiacart.SymptyForPostInfoInq,
 	coments []bmlmafiacart.ComentForPostInfoInq,
@@ -1544,8 +1544,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cart_post.file_tot_cnt 											FileTotCnt
 						, cart_post.coment_tot_cnt 											ComentTotCnt
 						, cart_post.coment_wrtg_yn 											ComentWrtgYn
-						, cart_post.sscrp_post_inq_yn 										SscrpPostInqYn
-						, cart_post.sscrp_coment_inq_yn 									SscrpComentInqYn
+						, cart_post.sscrp_post_inq_yn 										BdyRlseYn
+						, cart_post.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?) 				BlkMmbYn
 						`,
 			// 회원투표상태코드 : 투표전
@@ -1618,10 +1618,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
 		return
 	}
-	crdValid = nil
-
 	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
-	if IsEmptyString(post.CartPostRegId) {
+	if crdValid.RowsAffected < 1 {
 		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
 		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
 			IsFalse(myDbmlCartBrd.RlseYn) {
@@ -1635,6 +1633,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			return
 		}
 	}
+	crdValid = nil
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
@@ -1657,19 +1656,22 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	if IsTrue(post.FileApndYn) {
 		postFile.CartPostRegId = post.CartPostRegId
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostInfoInq --> Find(&postFiles)", postFile)
-		crdValid = db.Select(`pf.apnd_file_dv_cd                                                            PostApndFileDvCd
-							 , pft.img_resol_cd                                                              PostApndFileImgResolCd
-							 , pf.reg_seq                                                                    PostApndFileIdx
-							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                       PostApndFilePatCnt
-							 , pft.img_thumn_seq                                                             ApndFilePatIdx
-							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path, '')        ApndFileUrl
-							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '')                ApndFileNm
-							 , row_number() over (partition by pft.img_thumn_seq order by pft.img_thumn_seq) ApndFilePatSeq
+		crdValid = db.Select(`pf.apnd_file_dv_cd                                                            						PostApndFileDvCd
+							 , pft.img_resol_cd                                                              							PostApndFileImgResolCd
+							 , pf.reg_seq                                                                    							PostApndFileIdx
+							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                      							PostApndFilePatCnt
+							 , pft.img_thumn_seq                                                             							ApndFilePatIdx
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 	ApndFileUrl
+							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '') 			ApndFileNm
+							 , row_number() over (partition by pft.img_thumn_seq order by pft.img_thumn_seq) 							ApndFilePatSeq
 							`).
 			Table(`(select * from post_file where cart_post_reg_id = ?) pf`, post.CartPostRegId).
 			// 게시물 상태 게시중
 			Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
 					on cp.cart_post_reg_id = pf.cart_post_reg_id`, post.CartPostRegId, bcnmafiacart.CartPosting).
+			Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cart_brd
+					on cart_brd.cart_brd_reg_id = cp.cart_brd_reg_id`,
+				pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
 			Joins(`inner join (select * from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
 			Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
@@ -1972,7 +1974,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	reply bmlmafiassc.SscrpPostInfoInqReply, yn bool, errCd string, errMsg string) {
 
 	var (
-		post           bmlmafiacart.PostInfoForPostInfoInqV110
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
 		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
@@ -2272,7 +2274,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postFileThumns   []dbmlmafiacart.PostFileThumn
 			postFileThumn    dbmlmafiacart.PostFileThumn
 			filename, ext    string
-			domainUri        string // 버킷이 포함된 s3 domain uri
+			destDomainUri    string // 버킷이 포함된 s3 domain uri
 			apndFileBasePath string // 첨부파일의 기본 경로 - 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드
 			destPath         string // s3를 위한 최종 저장될 경로
 			destFullUrl      string // 데이터베이스를 위한 최종 저장될 경로
@@ -2296,7 +2298,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		}
 
 		// 버킷이 포함된 s3 domain uri
-		domainUri = utility.MakeBucketDomainUri(destBucketName, useConfig.AwsBucketInfoAwsRegion)
+		destDomainUri = utility.MakeBucketDomainUri(destBucketName, useConfig.AwsBucketInfoAwsRegion)
 		// 첨부파일의 기본 경로 - 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드
 		// 첨부파일구분코드는 첨부파일 각개 처리시 대응됨
 		apndFileBasePath = path.Join(bcnmafiamem.FileUploadPostFile, myDbmlCart.CartNo, cartPost.BltnNo)
@@ -2324,6 +2326,9 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				return
 			}
 
+			// 구독인 경우는 비공개 버킷에 저장 - 그리고 직접접근 경로를 저장하지 않음. 조회시 각종 파라미터 조합에 의해 조회됨.
+			// 일반 게시물은 공개 버킷에 저장
+
 			// 첨부파일이 저장될 위치 설정 - 구독, 이미지 여부를 확인
 			// 구독게시물인 경우 버킷과 유료구분코드로 달라짐
 			if IsSame(myDbmlCartBrd.BrdTypCd, string(bcnmafiacart.CartBrdTypesSscrp)) {
@@ -2334,6 +2339,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				}
 				// 구독은 마지막에 유료구분코드 추가
 				destPath = path.Join(destPath, string(bcnmafiacart.ImgSscrpY))
+				// 마지막으로 파일명을 추가 - uri 를 합칠 경우 https:// --> https:/ 로 바뀌게 됨. 이유는 파일경로기 때문에 두개의 슬래쉬가 하나로 변환됨에 유의!!!!!!!!!!!!!!
+				destFullUrl = destDomainUri + filepath.Join(destPath, filename+ext)
+				// 구독게시물은 경로를 저장하지 않음
+				postFile.FileLogicPath = ""
 			} else {
 				// 일반게시물
 				destPath = path.Join(apndFileBasePath, v.PostApndFileDvCd) + "/"
@@ -2341,21 +2350,22 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
 					destPath = path.Join(destPath, bcnmafiacart.ImgSize1) + "/"
 				}
+				// 마지막으로 파일명을 추가 - uri 를 합칠 경우 https:// --> https:/ 로 바뀌게 됨. 이유는 파일경로기 때문에 두개의 슬래쉬가 하나로 변환됨에 유의!!!!!!!!!!!!!!
+				destFullUrl = destDomainUri + filepath.Join(destPath, filename+ext)
+				postFile.FileLogicPath = destFullUrl
 			}
-			// 마지막으로 파일명을 추가 - uri 를 합칠 경우 https:// --> https:/ 로 바뀌게 됨. 이유는 파일경로기 때문에 두개의 슬래쉬가 하나로 변환됨에 유의!!!!!!!!!!!!!!
-			destFullUrl = domainUri + filepath.Join(destPath, filename+ext)
 
-			// 이미지가 아닌 일반 파일일 때는 이 하위에 그대로 파일을 저장함
-			postFile.FileLogicPath = destFullUrl
 			// 파일처리할 객체를 만들어줌
 			imgInfo.InitPostImageInfoSet()
 			imgInfo.BrdTypes = bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd)
 			imgInfo.FileSeq = v.PostApndFileIdx
 			imgInfo.FileDvCd = v.PostApndFileDvCd
+			// Target : 요청정보의 임시디렉토리를 의미
 			imgInfo.TargetFullUrl = v.PostFileUrl
 			imgInfo.TargetBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+			// Dest : 게시물의 첨부파일로 저장될 최종 목적지르 의미
 			imgInfo.DestFullUrl = destFullUrl
-			imgInfo.DestUri = domainUri
+			imgInfo.DestUri = destDomainUri
 			imgInfo.DestDir = destPath
 			imgInfo.DestBaseDir = path.Join(apndFileBasePath, v.PostApndFileDvCd) + "/"
 			imgInfo.DestBucketName = destBucketName
@@ -2421,7 +2431,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							postFileThumn.CartPostRegId = cartPost.CartPostRegId
 							postFileThumn.RegSeq = thumbnail.FileSeq
 							postFileThumn.ImgResolCd = string(thumbnail.ImgResolCd)
-							postFileThumn.ImgThumnSeq = int64(i)
+							postFileThumn.ImgThumnSeq = int64(i + 1)
 							postFileThumn.ApndFileDvCd = w.FileDvCd
 							postFileThumn.FileLogicPath = devidedFile.PieceFileUri + devidedFile.PieceFilePath
 							postFileThumn.FileNm = devidedFile.FileName
@@ -2552,7 +2562,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postVotItem.PostVotRegId = postVot.PostVotRegId
 			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 			postVotItem.ItemNm = v.VotItemNm
-			postVotItem.SrtSeq = int64(i)
+			postVotItem.SrtSeq = int64(i + 1)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
 			crdValid = tx.Create(&postVotItem)
@@ -2576,7 +2586,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				// 투표항목의 첨부파일
 				postVotItemFile.InitPostVotItemFile()
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-				postVotItemFile.RegSeq = int64(i)
+				postVotItemFile.RegSeq = int64(i + 1)
 				postVotItemFile.FileNm = v.VotItemNm
 
 				// upload file
