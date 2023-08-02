@@ -513,26 +513,6 @@ type UIColrSettpReqInfo struct {
 	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
 }
 
-// SscrpUnfyPtclReqInfo : 구독통합내역요청정보
-type SscrpUnfyPtclReqInfo struct {
-	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
-	SscrpStCd string `json:"subscrp_state_code" binding:"required"` //구독상태코드
-}
-
-// 구독통합내역회신 : 구독통합내역목록
-type SscrpUnfyPtclList struct {
-	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
-	CartNo          string `json:"cartl_number"`         //카르텔번호
-	CartNm          string `json:"cartl_name"`           //카르텔명
-	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
-	SscrpEnddt      string `json:"subscrp_enddate"`      //구독종료일
-}
-
-// SscrpUnfyPtclReply : 구독통합내역회신
-type SscrpUnfyPtclReply struct {
-	SscrpUnfyPtclList []SscrpUnfyPtclList `json:"subscrp_unify_particulars_list"` //구독통합내역목록
-}
-
 // RecipientsList : UI색상설정요청정보
 type RecipientsList struct {
 	Recipient string `json:"recipient" binding:"required"` //수신자
