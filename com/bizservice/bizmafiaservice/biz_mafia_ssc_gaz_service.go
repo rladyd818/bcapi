@@ -444,10 +444,10 @@ func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReque
 
 	// 기간 검색
 	if len(pRequest.SrchYr) > 0 {
-		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND CONCAT(? + 1, '-01-01')`, pRequest.SrchYr, pRequest.SrchYr)
+		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND DATE_ADD(CONCAT(?, '-01-01'), INTERVAL 1 YEAR)`, pRequest.SrchYr, pRequest.SrchYr)
 	} else if len(pRequest.SrchYr) == 0 {
 		currentYear := srvrTime.Year()
-		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND CONCAT(? + 1, '-01-01')`, currentYear, currentYear)
+		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND DATE_ADD(CONCAT(?, '-01-01'), INTERVAL 1 YEAR)`, currentYear, currentYear)
 	}
 
 	err = d2.Scan(&resp.SscrpPlanSscrpPtclList).Error
