@@ -11634,8 +11634,6 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 			// 투표상태 : 종료
 			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEnded,
 			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEndedNm,
-			// 공지사항
-			bcnmafiacart.CartBrdTypeNoticemttrs,
 			// 플랜유무
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		Table(`(?) a`, subQ).
