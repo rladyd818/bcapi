@@ -369,7 +369,8 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	d3 = d3.Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
 	d3 = d3.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id")
 	d3 = d3.Joins("LEFT OUTER JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
-	d3 = d3.Group("sscrp_plan_no")
+	d3 = d3.Group("sp.sscrp_plan_no")
+	d3 = d3.Order("sp.sscrp_amt DESC")
 	err = d3.Scan(&resp.CartMmbSscrpPlanList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPtclInq-->CartMmbSscrpPlanList-->Scan", err.Error())
