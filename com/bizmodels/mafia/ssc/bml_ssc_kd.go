@@ -177,14 +177,17 @@ type CartSscrpPlanPchInfoInq struct {
 
 // 카르텔구독플랜구매정보조회 회신
 type CartSscrpPlanPchInfoInqReply struct {
-	CartNo          string `json:"cartl_number"` //카르텔번호
-	SscrpPlanNo     string `json:"subscrp_plan_number"`
-	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
-	SscrpPlanDestn  string `json:"subscrp_plan_desctn"`  //구독플랜설명
-	SscrpPlanPrice  int64  `json:"subscrp_plan_price"`   //구독플랜가격
-	SscrpPlanLvl    int64  `json:"subscrp_plan_level"`   //구독플랜레벨
-	SscrpEnddt      string `json:"subscrp_enddate"`      //구독종료일
-	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
+	CartNo          string `json:"cartl_number"`                //카르텔번호
+	CurSscrpPlanNo  string `json:"current_subscrp_plan_number"` //현재구독플랜번호
+	CurSscrpPlanNm  string `json:"current_subscrp_plan_name"`   //현재구독플랜명
+	CurSscrpEnddt   string `json:"current_subscrp_enddate"`     //현재구독종료일
+	SscrpPlanNo     string `json:"subscrp_plan_number"`         //구독플랜번호
+	SscrpPlanNm     string `json:"subscrp_plan_name"`           //구독플랜명
+	SscrpPlanDestn  string `json:"subscrp_plan_desctn"`         //구독플랜설명
+	SscrpPlanPrice  int64  `json:"subscrp_plan_price"`          //구독플랜가격
+	SscrpPlanLvl    int64  `json:"subscrp_plan_level"`          //구독플랜레벨
+	SscrpEnddt      string `json:"subscrp_enddate"`             //구독종료일
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
 }
 
 // 카르텔구독플랜결제수단목록조회 요청
@@ -319,4 +322,28 @@ type CartSscrpPlanPintPchReply struct {
 	SscrpStrdt      string `json:"subscrp_startdt"`             //구독시작일
 	SscrpEnddt      string `json:"subscrp_enddate"`             //구독종료일
 	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
+}
+
+// 카르텔구독플랜업그레이드정보조회 요청
+type CartSscrpPlanUpgrdInfoInq struct {
+	MmbNo            string `json:"member_number" binding:"required"`               //회원번호
+	CartNo           string `json:"cartl_number" binding:"required"`                //카르텔번호
+	CurSscrpPlanNo   string `json:"current_subscrp_plan_number" binding:"required"` //현재구독플랜번호
+	UpgrdSscrpPlanNo string `json:"upgrade_subscrp_plan_number" binding:"required"` //업그레이드구독플랜번호
+}
+
+// 카르텔구독플랜업그레이드정보조회 회신
+type CartSscrpPlanUpgrdInfoInqReply struct {
+	CartNo              string `json:"cartl_number"`                //카르텔번호
+	CurSscrpPlanNo      string `json:"current_subscrp_plan_number"` //현재구독플랜번호
+	CurSscrpPlanNm      string `json:"current_subscrp_plan_name"`   //현재구독플랜명
+	CurSscrpEnddt       string `json:"current_subscrp_enddate"`     //현재구독종료일
+	SscrpPlanNo         string `json:"subscrp_plan_number"`         //구독플랜번호
+	SscrpPlanNm         string `json:"subscrp_plan_name"`           //구독플랜명
+	SscrpPlanDestn      string `json:"subscrp_plan_desctn"`         //구독플랜설명
+	SscrpPlanPrice      int64  `json:"subscrp_plan_price"`          //구독플랜가격
+	UpgrdSscrpPlanPrice int64  `json:"upgrade_subscrp_plan_price"`  //업그레이드구독플랜가격
+	SscrpPlanLvl        int64  `json:"subscrp_plan_level"`          //구독플랜레벨
+	SscrpEnddt          string `json:"subscrp_enddate"`             //구독종료일
+	SscrpPlanImgUrl     string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
 }
