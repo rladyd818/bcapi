@@ -30,9 +30,6 @@ type MmbSttlRcvApc struct {
 	RcvApcdt        time.Time       `json:"receive_applctdate" gorm:"column:rcv_apcdt"`                                  //입금신청일
 	SttlPosbAmt     int64           `json:"settle_possible_amount" gorm:"column:sttl_posb_amt"`                          //정산가능금액
 	SttlApcAmt      int64           `json:"settle_applct_amount" gorm:"column:sttl_apc_amt"`                             //정산신청금액
-	PlanCommRt      decimal.Decimal `json:"plan_commis_rate" gorm:"column:plan_comm_rt"`                                 //플랜수수료율
-	PlanComm        int64           `json:"plan_commis" gorm:"column:plan_comm"`                                         //플랜수수료
-	PlanCommExclAmt int64           `json:"plan_commis_exclusion_amount" gorm:"column:plan_comm_excl_amt"`               //플랜수수료제외금액
 	VatRt           decimal.Decimal `json:"vat_rate" gorm:"column:vat_rt"`                                               //부가가치세율
 	Vat             int64           `json:"vat" gorm:"column:vat"`                                                       //부가가치세
 	RcvComm         int64           `json:"receive_commis" gorm:"column:rcv_comm"`                                       //입금수수료

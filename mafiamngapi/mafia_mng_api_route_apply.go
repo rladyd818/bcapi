@@ -275,7 +275,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiPint := r.Group("/pint").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		// 포린트 입금 관리
-		rgMngApiPint.POST("/faqlistinquiry", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+		rgMngApiPint.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+	}
+
+	// 정산
+	rgMngApiSet := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		// 포린트 입금 관리
+		rgMngApiSet.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
 	}
 
 	// 공지사항
