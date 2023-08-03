@@ -13432,14 +13432,11 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 플랜유무
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		Table(`(?) a`, subQ).
-		// 게시물의 첨부파일
-		Joins(`left join post_file
-					on post_file.cart_post_reg_id = a.cart_post_reg_id`).
 		// 게시물에 대한 나의 구독
 		Joins(`left join (?) pp
 					on pp.cart_reg_id = a.cart_reg_id
 						and pp.cart_post_reg_id = a.cart_post_reg_id`, sscrpQ).
-		Order(`a.Regdt desc, post_file.reg_seq asc`)
+		Order(`a.Regdt desc`)
 
 	err = crdValid.Scan(&postNPlans).Error
 	if err != nil {
