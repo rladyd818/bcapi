@@ -8512,7 +8512,9 @@ var ImgSizeMap = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]b
 		// CART-01-003	전체  카르텔  목록  조회
 		bcnmafiacart.PathtailAllcartllistinquiry: {
 			// 가입 카르텔 목록 이미지
-			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
+			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
+			// 가입 카르텔 목록 이미지
+			bcnmafiacart.ImgTypeCartSearchList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
 		},
 		// CART-02-001	카르텔  통합  검색
 		bcnmafiacart.PathtailCartlunifysearch: {
