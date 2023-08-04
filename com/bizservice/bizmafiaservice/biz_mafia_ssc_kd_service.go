@@ -883,7 +883,15 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
 	}
 
-	ret.CoinTknQnt = coinBasePrice.Mul(decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice)).String()
+	// VAT
+	vat := decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->vat", "VAT", vat.String())
+
+	// VAT포함 총 가격
+	withVatPrice := decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice).Add(vat)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
+
+	ret.CoinTknQnt = coinBasePrice.Mul(withVatPrice).String()
 
 	return true, "", "", ret
 }
@@ -960,12 +968,20 @@ func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
 	}
 
+	// VAT
+	vat := decimal.NewFromInt(pSscrpPlanPintPriceInfoInq.SscrpPlanPrice).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->vat", "VAT", vat.String())
+
+	// VAT포함 총 가격
+	withVatPrice := decimal.NewFromInt(pSscrpPlanPintPriceInfoInq.SscrpPlanPrice).Add(vat)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
+
 	// 포인트 정보 쿼리
 	dbPointInfo := db.Select(`
 		pint_reg_no,
 		? DIV pint_cvs_amt as pint,
 		pint_nm
-	`, pSscrpPlanPintPriceInfoInq.SscrpPlanPrice)
+	`, withVatPrice)
 	dbPointInfo = dbPointInfo.Table("pint")
 	dbPointInfo = dbPointInfo.Where("pint_nm = '하트'")
 	dbPointInfo = dbPointInfo.Take(&ret)
