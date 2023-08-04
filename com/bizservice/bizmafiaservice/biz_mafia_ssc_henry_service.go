@@ -1075,15 +1075,24 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	// 기본 게시판 권한 설정 정보
 	crdValid = db.Select(`? CartBrdRegId
 								, cmg.cart_mmb_grd_reg_id CartMmbGrdRegId
-								, cbbasi.reg Reg
-								, cbbasi.inq Inq
-								, cbbasi.chg Chg
-								, cbbasi.del Del
-								, cbbasi.mvg Mvg
-								, cbbasi.admn_auth_yn AdmnAuthYn
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.reg), cbbasi.reg) Reg
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.inq), cbbasi.inq) Inq
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.chg), cbbasi.chg) Chg
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.del), cbbasi.del) Del
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.mvg), cbbasi.mvg) Mvg
+								, if(? = ?, if(cmg.cart_mmb_dv_cd = ?, ?, cbbasi.admn_auth_yn), cbbasi.admn_auth_yn) AdmnAuthYn
 								, now() Regdt
 								, ? Regr`,
-		cartBrd.CartBrdRegId, pMmbInfo.MmbRegId).
+		cartBrd.CartBrdRegId,
+		// 요청정보에 운영자권한위임설정 했으면, 그리고 운영자등급이면 모두 Y
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pRequest.AdminSscrpBrdMgntAuthYn, bcnmafiacart.FlagY, bcnmafiacart.CartMmbDvAdmin, bcnmafiacart.FlagY,
+		pMmbInfo.MmbRegId,
+	).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_mmb_grd where use_yn = ?) cmg
                     on cmg.cart_reg_id = c.cart_reg_id`, bcnmafiacart.FlagY).
