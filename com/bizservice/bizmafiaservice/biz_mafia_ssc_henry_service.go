@@ -1447,8 +1447,6 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		err      error
 	)
 
-	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
-
 	// 구독게시물인 경우는 pf.file_logic_path 값이 없음.
 	// 이 때,'SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림' API 통해서 요청정보에 pf.file_nm 포함하여 요청하면 파일을 다운로드 할 수 있음
 	// 구독게시물은 pf.file_nm 값만 채워짐
@@ -1473,45 +1471,64 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 차단자
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
          			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
-		// 썸네일 : 해당하는 해상도만 조회
-		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
-                   on pft.cart_post_reg_id = pf.cart_post_reg_id
-                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
 		// 게시물의 플랜
 		Joins(`left join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
 					 			on psp.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
 		// 회원구독플랜
 		Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?) msp
     							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, pMmbInfo.MmbRegId).
-		Order(`pf.reg_seq`)
+		// 썸네일 : 해당하는 해상도만 조회
+		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
+                   on pft.cart_post_reg_id = pf.cart_post_reg_id
+                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
+		Order(`pf.reg_seq desc, pft.img_thumn_seq desc`)
 	err = crdValid.Find(&postApndFiles).Error
 	if err != nil {
-		encNew.SetTag("InqPostInfo --> Find(&postFiles)").
+		encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
 			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).ErrorLog(err)
 		return
 	}
 	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("InqPostInfo --> Find(&postFiles)").
+		encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
 			SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
 			Logs("첨부파일 유무가 yes 이지만, 조회되지 않음").ErrorLog(err)
 		return
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostInfoInq --> Scan(&postFiles)", postFiles)
 	crdValid = nil
 
-	utility.RecastStruct(postApndFiles, &postFiles)
+	// 첨부파일 순번 역순 조회되었기 때문에 첫번째의 순번이 곧 첨부파일 총 개수가 됨
+	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, postApndFiles[0].PostApndFileIdx)
+
+	var idx int
 	for _, v := range postApndFiles {
-		for i, w := range postFiles {
-			// 배열 초기화
-			if len(postFiles[i].PostApndFilePatList) < 1 || postFiles == nil {
-				postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
-			}
-			// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
-			if IsSame(v.PostApndFileIdx, w.PostApndFileIdx) {
-				utility.RecastStruct(v, &postApndFilePat)
-				postFiles[i].PostApndFilePatList = append(postFiles[i].PostApndFilePatList, postApndFilePat)
-			}
+		// 마지막 파일부터 처리
+		idx = int(v.PostApndFileIdx) - 1
+
+		// 마지막 슬라이스부터 처리하는데 초기화
+		if v.ApndFilePatIdx == v.PostApndFilePatCnt {
+			// 게시물 파일 정보 응답에 저장
+			utility.RecastStruct(v, &postFiles[idx])
+			// 첨부파일 슬라이스 초기화
+			postFiles[idx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
 		}
+
+		utility.RecastStruct(v, &postApndFilePat)
+		postFiles[idx].PostApndFilePatList[v.ApndFilePatIdx-1] = postApndFilePat
+
+		//// 배열 초기화
+		//if len(postFiles[idx].PostApndFilePatList) < 1 {
+		//	// 게시물 파일 정보 응답에 저장
+		//	utility.RecastStruct(v, &postFiles[idx])
+		//	// 첨부파일 슬라이스 초기화
+		//	postFiles[idx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
+		//}
+		//for _, w := range postFiles {
+		//	// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
+		//	if IsSame(v.PostApndFileIdx, w.PostApndFileIdx) {
+		//		utility.RecastStruct(v, &postApndFilePat)
+		//		postFiles[idx].PostApndFilePatList = append(postFiles[v.ApndFilePatIdx-1].PostApndFilePatList, postApndFilePat)
+		//	}
+		//}
 	}
 
 	return
