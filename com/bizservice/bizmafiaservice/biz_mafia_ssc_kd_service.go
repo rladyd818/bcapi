@@ -2680,8 +2680,8 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		DcMthdCd:      "PM00700001", // 정액
 		DcTgtAmt:      planPrice,
 		CotrtDcrt:     decimal.Zero,
-		FltrtDcAmt:    0,
-		DcAmt:         discountAmt,
+		CotrtDcAmt:    0,
+		FltrtDcAmt:    discountAmt,
 		Regdt:         srvrTime,
 	}
 
