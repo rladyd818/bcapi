@@ -759,7 +759,6 @@ type CartNftItemInfo struct {
 	CartNftItemEngNm     string         `json:"cartl_nft_item_eng_name" gorm:"column:cart_nft_item_eng_nm"`              //카르텔NFT아이템영문명
 	CartNftItemRcgnValue string         `json:"cartl_nft_item_recognition_value" gorm:"column:cart_nft_item_rcgn_value"` //카르텔NFT아이템식별값
 	SrtSeq               string         `json:"sort_seqen" gorm:"column:srt_seq"`                                        //정렬순서
-	SrtSeq               string         `json:"sort_seqen" gorm:"column:srt_seq"`                                        //정렬순서
 	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                          // 등록일
 	Regr                 string         `json:"regusr" gorm:"column:regr"`                                               // 등록자
 	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                             // 수정일
@@ -788,6 +787,3 @@ type CartNftItemImg struct {
 func (CartNftItemImg) TableName() string {
 	return "cart_nft_item_img"
 }
-
-
-
