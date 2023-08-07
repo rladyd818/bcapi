@@ -468,8 +468,11 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:    ":" + useConfig.ServiceNetworkPort,
-			Handler: ginEngine,
+			Addr:           ":" + useConfig.ServiceNetworkPort,
+			Handler:        ginEngine,
+			ReadTimeout:    10 * time.Second,
+			WriteTimeout:   10 * time.Second,
+			MaxHeaderBytes: 1 << 20,
 		}
 
 		go func() {
