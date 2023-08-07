@@ -2429,6 +2429,7 @@ type PostFileForPostInfoInqV120 struct {
 	PostApndFileImgPyDvCd  string                              `json:"post_appendix_file_img_pay_div_code"` //게시물첨부파일이미지유료구분코드
 	PostApndFileIdx        int64                               `json:"post_appendix_file_indexnumber"`      //게시물첨부파일순번
 	PostApndFilePatCnt     int64                               `json:"post_appendix_file_partial_count"`    //게시물첨부파일분할수
+	PostApndFileOrgUrl     string                              `json:"post_appendix_file_org_url"`          //게시물 원본 url - 임시
 	PostApndFilePatList    []PostApndFilePatListForPostInfoInq `json:"post_appendix_file_partial_list"`     //게시물첨부파일분할목록
 }
 type PostApndFilePatListForPostInfoInq struct {
@@ -2442,6 +2443,7 @@ type PostApndFilesForPostInfoInq struct {
 	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` //게시물첨부파일이미지유료구분코드
 	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      //게시물첨부파일순번
 	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    //게시물첨부파일분할수
+	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          //게시물 원본 url - 임시
 	ApndFilePatIdx         int64  `json:"appendix_file_partial_indexnumber"`   //첨부파일분할순번
 	ApndFileUrl            string `json:"appendix_file_url"`                   //첨부파일URL
 	ApndFileNm             string `json:"appendix_file_name"`                  //첨부파일명

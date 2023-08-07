@@ -526,7 +526,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			CartNo: pRequest.CartNo,
 			BrdNo:  v.BrdNo,
 			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMap[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 		for i, w := range reply.PostList {
 			if IsSame(v.BltnNo, w.BltnNo) {
 				reply.PostList[i].PostFileList = postFiles
