@@ -1463,8 +1463,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							`, bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		// 게시물 상태 게시중
-		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp
-					on cp.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId, bcnmafiacart.CartPosting).
+		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ? and file_apnd_yn = ? and file_tot_cnt > 0) cp
+					on cp.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId, bcnmafiacart.CartPosting, bcnmafiacart.FlagY).
 		// 게시자 회원 정보
 		Joins(`inner join (select * from mmb_info) mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
@@ -1496,8 +1496,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
-	// 첨부파일 순번 역순 조회되었기 때문에 첫번째의 순번이 곧 첨부파일 총 개수가 됨
-	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, postApndFiles[0].PostApndFileIdx)
+	// 첨부파일 순번 역순 조회되었기 때문에 첫번째의 순번이 곧 첨부파일 총 개수가 됨. 순번은 0부터 시작이므로 개수로는 1을 더해줘야 함.
+	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, postApndFiles[0].PostApndFileIdx+1)
 
 	var postFileIdx int
 	for _, v := range postApndFiles {
