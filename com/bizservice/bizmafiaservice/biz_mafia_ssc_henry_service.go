@@ -346,7 +346,7 @@ func makePostImageSet(pParam PostImageInfoSet) (imgUrls map[string][]ImageURLInf
 				dividedResizedFile.PieceFilePath = getImgPath4Post(pParam.DestBaseDir, imgResolCd, imgDv)
 				dividedResizedFile.FileName = filepath.Join(pieceFilename + ext)
 				dividedResizedFile.FileSize = CalculateImageByteSize(croppedImg)
-				dividedResizedFile.Seq = int64(i + 1)
+				dividedResizedFile.Seq = int64(i)
 				dividedResizedFiles = append(dividedResizedFiles, dividedResizedFile)
 			}
 
@@ -1499,21 +1499,21 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	// 첨부파일 순번 역순 조회되었기 때문에 첫번째의 순번이 곧 첨부파일 총 개수가 됨
 	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, postApndFiles[0].PostApndFileIdx)
 
-	var idx int
+	var postFileIdx int
 	for _, v := range postApndFiles {
 		// 마지막 파일부터 처리
-		idx = int(v.PostApndFileIdx) - 1
+		postFileIdx = int(v.PostApndFileIdx)
 
 		// 마지막 슬라이스부터 처리하는데 초기화
 		if v.ApndFilePatIdx == v.PostApndFilePatCnt {
 			// 게시물 파일 정보 응답에 저장
-			utility.RecastStruct(v, &postFiles[idx])
+			utility.RecastStruct(v, &postFiles[postFileIdx])
 			// 첨부파일 슬라이스 초기화
-			postFiles[idx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
+			postFiles[postFileIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
 		}
 
 		utility.RecastStruct(v, &postApndFilePat)
-		postFiles[idx].PostApndFilePatList[v.ApndFilePatIdx-1] = postApndFilePat
+		postFiles[postFileIdx].PostApndFilePatList[v.ApndFilePatIdx] = postApndFilePat
 
 		//// 배열 초기화
 		//if len(postFiles[idx].PostApndFilePatList) < 1 {
@@ -1526,7 +1526,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		//	// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
 		//	if IsSame(v.PostApndFileIdx, w.PostApndFileIdx) {
 		//		utility.RecastStruct(v, &postApndFilePat)
-		//		postFiles[idx].PostApndFilePatList = append(postFiles[v.ApndFilePatIdx-1].PostApndFilePatList, postApndFilePat)
+		//		postFiles[idx].PostApndFilePatList = append(postFiles[v.ApndFilePatIdx].PostApndFilePatList, postApndFilePat)
 		//	}
 		//}
 	}
@@ -2491,7 +2491,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							postFileThumn.CartPostRegId = cartPost.CartPostRegId
 							postFileThumn.RegSeq = thumbnail.FileSeq
 							postFileThumn.ImgResolCd = string(thumbnail.ImgResolCd)
-							postFileThumn.ImgThumnSeq = int64(i + 1)
+							postFileThumn.ImgThumnSeq = int64(i)
 							postFileThumn.ApndFileDvCd = w.FileDvCd
 							postFileThumn.FileLogicPath = devidedFile.PieceFileUri + devidedFile.PieceFilePath
 							postFileThumn.FileNm = devidedFile.FileName
@@ -2622,7 +2622,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postVotItem.PostVotRegId = postVot.PostVotRegId
 			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 			postVotItem.ItemNm = v.VotItemNm
-			postVotItem.SrtSeq = int64(i + 1)
+			postVotItem.SrtSeq = int64(i)
 			postVotItem.Regdt = srvrTime
 			// 투표항목 등록
 			crdValid = tx.Create(&postVotItem)
@@ -2646,7 +2646,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				// 투표항목의 첨부파일
 				postVotItemFile.InitPostVotItemFile()
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
-				postVotItemFile.RegSeq = int64(i + 1)
+				postVotItemFile.RegSeq = int64(i)
 				postVotItemFile.FileNm = v.VotItemNm
 
 				// upload file
