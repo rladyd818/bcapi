@@ -51,3 +51,22 @@ type MmbSttlRcvApc struct {
 func (MmbSttlRcvApc) TableName() string {
 	return "mmb_sttl_rcv_apc"
 }
+
+// MmbSttlFinInfo : 회원정산금융정보
+type MmbSttlFinInfo struct {
+	MmbRegId  string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	FinDvCd   string         `json:"finac_div_code" gorm:"primary_key; column:fin_dv_cd"` //금융구분코드
+	FincoCd   string         `json:"finaccom_code" gorm:"column:finco_cd"`                //금융사코드
+	UseYn     string         `json:"use_fg" gorm:"column:use_yn"`                         //사용여부
+	FinInfo   string         `json:"finac_info" gorm:"column:fin_info"`                   //금융정보
+	FinOwnrNm string         `json:"finac_owner_name" gorm:"column:fin_ownr_nm"`          //금융소유자명
+	Regdt     time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
+	Regr      string         `json:"regusr" gorm:"column:regr"`                           // 등록자
+	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
+	Modifr    sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
+}
+
+// TableName : mmb_sttl_fin_info
+func (MmbSttlFinInfo) TableName() string {
+	return "mmb_sttl_fin_info"
+}
