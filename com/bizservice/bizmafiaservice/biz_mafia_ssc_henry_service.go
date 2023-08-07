@@ -1456,6 +1456,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							 , if(isnull(psp.sscrp_plan_reg_id), '', if(psp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id, ? , ?)) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
 							 , count(pft.img_thumn_seq) over (partition by pf.reg_seq)                      					PostApndFilePatCnt
+							, pf.file_logic_path PostApndFileOrgUrl
 							 , pft.img_thumn_seq                                                             					ApndFilePatIdx
 							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 							ApndFileUrl
 							 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_nm, '') 									ApndFileNm
@@ -1505,19 +1506,17 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		postFileIdx = int(v.PostApndFileIdx)
 
 		// 마지막 슬라이스부터 처리하는데 초기화 - 인덱스가 0부터기 때문에 1 더함
-		if (v.ApndFilePatIdx + 1) == v.PostApndFilePatCnt {
+		if v.ApndFilePatIdx == 0 {
 			// 게시물 파일 정보 응답에 저장
 			utility.RecastStruct(v, &postFiles[postFileIdx])
 			// 첨부파일 슬라이스 초기화
 			postFiles[postFileIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
-			// TODO 운영 최종 배포시 제거할 사항임. 프론트의 요청으로 원본파일 경로 추라됨
-			//// 구독인 경우 경로 생성
-			//if myDbmlCartBrd.
-			//postFiles[postFileIdx].PostApndFileOrgUrl =
 		}
 
 		utility.RecastStruct(v, &postApndFilePat)
-		postFiles[postFileIdx].PostApndFilePatList[v.ApndFilePatIdx] = postApndFilePat
+		if v.PostApndFilePatCnt > 0 {
+			postFiles[postFileIdx].PostApndFilePatList[v.ApndFilePatIdx] = postApndFilePat
+		}
 
 		//// 배열 초기화
 		//if len(postFiles[idx].PostApndFilePatList) < 1 {
@@ -2398,8 +2397,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				destPath = path.Join(destPath, string(bcnmafiacart.ImgSscrpY))
 				// 마지막으로 파일명을 추가 - uri 를 합칠 경우 https:// --> https:/ 로 바뀌게 됨. 이유는 파일경로기 때문에 두개의 슬래쉬가 하나로 변환됨에 유의!!!!!!!!!!!!!!
 				destFullUrl = destDomainUri + filepath.Join(destPath, filename+ext)
-				// 구독게시물은 경로를 저장하지 않음
-				postFile.FileLogicPath = ""
+				// 구독게시물은 경로를 저장하지 않음 - TODO 임시로 일단 넣음 프론트 요청에 의해 원본을 넣었음
+				postFile.FileLogicPath = destFullUrl
 			} else {
 				// 일반게시물
 				destPath = path.Join(apndFileBasePath, v.PostApndFileDvCd) + "/"
