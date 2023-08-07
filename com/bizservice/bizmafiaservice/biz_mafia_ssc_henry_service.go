@@ -1504,12 +1504,16 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 마지막 파일부터 처리
 		postFileIdx = int(v.PostApndFileIdx)
 
-		// 마지막 슬라이스부터 처리하는데 초기화
-		if v.ApndFilePatIdx == v.PostApndFilePatCnt {
+		// 마지막 슬라이스부터 처리하는데 초기화 - 인덱스가 0부터기 때문에 1 더함
+		if (v.ApndFilePatIdx + 1) == v.PostApndFilePatCnt {
 			// 게시물 파일 정보 응답에 저장
 			utility.RecastStruct(v, &postFiles[postFileIdx])
 			// 첨부파일 슬라이스 초기화
 			postFiles[postFileIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
+			// TODO 운영 최종 배포시 제거할 사항임. 프론트의 요청으로 원본파일 경로 추라됨
+			//// 구독인 경우 경로 생성
+			//if myDbmlCartBrd.
+			//postFiles[postFileIdx].PostApndFileOrgUrl =
 		}
 
 		utility.RecastStruct(v, &postApndFilePat)
