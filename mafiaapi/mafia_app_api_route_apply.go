@@ -469,6 +469,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartsscrpplanpintpch", CartSscrpPlanPintPchReq)                 // SSC-06-010 카르텔 구독 플랜 포인트 구매
 		rgAppApiSsc.POST("/cartsscrpplanupgrdinfoinq", CartSscrpPlanUpgrdInfoInqReq)       // SSC-06-011 카르텔 구독 플랜 업그레이드 정보 조회
 		rgAppApiSsc.POST("/cartsscrpplansttrmnyupgrd", CartSscrpPlanSttrMnyUpgrdReq)       // SSC-06-012 카르텔 구독 플랜 법정 화폐 업그레이드
+		rgAppApiSsc.POST("/cartsscrpplancointknupgrd", CartSscrpPlanCoinTknUpgrdReq)       // SSC-06-013 카르텔 구독 플랜 코인 토큰 업그레이드
 	}
 
 	// 포인트

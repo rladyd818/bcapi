@@ -174,7 +174,7 @@ type SscrpPmtDc struct {
 	DcMthdCd      string          `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                            //할인방식코드
 	DcTgtAmt      int64           `json:"dc_target_amount" gorm:"column:dc_tgt_amt"`                          //할인대상금액
 	CotrtDcrt     decimal.Decimal `json:"conttrate_dicntrate" gorm:"column:cotrt_dcrt"`                       //정율할인율
-	CotrtDcAmt    string          `json:"conttrate_dc_amount" gorm:"column:cotrt_dc_amt"`                     //정율할인금액
+	CotrtDcAmt    int64           `json:"conttrate_dc_amount" gorm:"column:cotrt_dc_amt"`                     //정율할인금액
 	FltrtDcAmt    int64           `json:"flatrate_dc_amount" gorm:"column:fltrt_dc_amt"`                      //정액할인금액
 	Regdt         time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
 	Regr          string          `json:"regusr" gorm:"column:regr"`                                          //등록자
