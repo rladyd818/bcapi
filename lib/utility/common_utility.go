@@ -843,6 +843,23 @@ func ShortTaleString(s string, maxLen int) string {
 	return s[:idx]
 }
 
+// InsertCharAfterMax 함수는 주어진 문자열(input)이 최대 길이(maxLength)를 초과하는 경우,
+// 문자열을 최대 길이로 자르고 지정한 특정 문자(char)를 뒤에 추가하여 반환합니다.
+func InsertCharAfterMax(input string, maxLength int, char string) string {
+	if utf8.RuneCountInString(input) >= maxLength {
+		runes := []rune(input)
+
+		// 추가할 문자의 바이트 길이를 고려하여 최대 길이 조정
+		maxLength -= utf8.RuneLen([]rune(char)[0])
+
+		// 문자열을 최대 길이로 자르고 지정한 특정 문자 추가
+		return string(runes[:maxLength]) + char
+	}
+
+	// 문자열의 길이가 최대 길이 미만인 경우 그대로 반환
+	return input
+}
+
 // Percent returns a values percent of the total
 func Percent(val, total int) float64 {
 	if total == 0 {
