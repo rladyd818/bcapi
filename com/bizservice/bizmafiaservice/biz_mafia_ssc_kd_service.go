@@ -866,7 +866,7 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sppmbi.coin_tkn_cd")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ? AND sp.sscrp_amt = ?", pSscrpPlanCoinTknPriceInfoInq.SscrpPlanNo, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPmtMetdNo, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ?", pSscrpPlanCoinTknPriceInfoInq.SscrpPlanNo, pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPmtMetdNo)
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Take(&ret)
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanCoinTknPriceInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
@@ -883,15 +883,17 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanCoinTknPriceInfoInqReply{}
 	}
 
+	planPrice := coinBasePrice.Mul(decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice))
+
 	// VAT
-	vat := decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	vat := planPrice.Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->vat", "VAT", vat.String())
 
 	// VAT포함 총 가격
-	withVatPrice := decimal.NewFromInt(pSscrpPlanCoinTknPriceInfoInq.SscrpPlanPrice).Add(vat)
+	withVatPrice := planPrice.Add(vat)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
 
-	ret.CoinTknQnt = coinBasePrice.Mul(withVatPrice).String()
+	ret.CoinTknQnt = withVatPrice.String()
 
 	return true, "", "", ret
 }
@@ -1568,19 +1570,34 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
-	// 서버에서 계산한 코인토큰 개수과 요청으로 들어온 개수 비교
 	srvrPlanPrice := coinBasePrice.Mul(decimal.NewFromInt(pCartSscrpPlanCoinTknPch.SscrpPlanPrice))
-	if planPrice.Cmp(srvrPlanPrice) != 0 {
+
+	// VAT
+	vat := srvrPlanPrice.Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->vat", "VAT", vat.String())
+
+	// VAT포함 총 가격
+	withVatPrice := srvrPlanPrice.Add(vat)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
+
+	// 서버에서 계산한 코인토큰 개수과 요청으로 들어온 개수 비교
+	if planPrice.Cmp(withVatPrice) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->compare price", "client", planPrice.String(), "server", srvrPlanPrice.String())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100013)
 		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
+	legtVat := decimal.NewFromInt(sscrpPlanInfo.SscrpAmt).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->legtVat", "legtVat", legtVat.String())
+
+	legtWithVat := decimal.NewFromInt(sscrpPlanInfo.SscrpAmt).Add(legtVat)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->legtVat", "legtVat", legtVat.String())
+
 	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(srvrPlanPrice).Floor()
+	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(legtWithVat).Floor()
 
 	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := srvrPlanPrice.Sub(cartSttlAmt)
+	sysSttlAmt := legtWithVat.Sub(cartSttlAmt)
 
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
@@ -1607,8 +1624,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->holdCoinQnt", "회원 보유 코인", wltInfo.HoldCoinQnt.String())
 
-	// 카드 판매 가격보다 보유 밸런스가 작을 때
-	if srvrPlanPrice.Cmp(wltInfo.HoldCoinQnt) > 0 {
+	// 플랜 구매에 필요한 코인토큰 개수보다 보유량이 적을 때
+	if withVatPrice.Cmp(wltInfo.HoldCoinQnt) > 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->balance Cmp")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, "보유: "+wltInfo.HoldCoinQnt.String()+", 총 가격: "+srvrPlanPrice.String())
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
@@ -1695,7 +1712,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		SscrpPlanPmtMetdRegId: pmtMetdSettpInfo.SscrpPlanPmtMetdRegId,
 		BlkchnDvCd:            pCartSscrpPlanCoinTknPch.BlkchnDvCd,
 		CoinTknCd:             pCartSscrpPlanCoinTknPch.CoinTknCd,
-		CoinQnt:               srvrPlanPrice,
+		CoinQnt:               withVatPrice,
 		PmtMetdRegId:          "",
 		ItlmMmsCnt:            0,
 		SllCoinMrkpAmt:        decimal.Zero,
@@ -1704,12 +1721,12 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		SllStCd:               "",
 		PintUseId:             "",
 		PmtPint:               0,
-		PmtAmt:                sscrpPlanInfo.SscrpAmt, // 코인토큰일 때는 어떻게?
+		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              0,
 		DcApclPmtAmt:          0,
 		DcApclPmtAmtAdtx:      0,
-		LstPmtAmt:             sscrpPlanInfo.SscrpAmt, // 코인토큰일 때 최종 매도금액?
-		SttlPmtAmt:            decimal.NewFromInt(sscrpPlanInfo.SscrpAmt),
+		LstPmtAmt:             legtWithVat.BigInt().Int64(),
+		SttlPmtAmt:            legtWithVat,
 		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
 		SysSttlAmt:            sysSttlAmt,
 		CartSttlAmt:           cartSttlAmt,
@@ -1735,7 +1752,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		RcvMmbRegId:   "",
 		RcvWltAddr:    "",
 		SmctrtAddr:    "",
-		TrmsCoin:      srvrPlanPrice,
+		TrmsCoin:      withVatPrice,
 		TrmsCoinComm:  decimal.Zero, // 테이블 거래는 수수료 0
 		TrsnId:        "",
 		MmbRegId:      pMmbInfo.MmbRegId,
@@ -1868,7 +1885,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	ret.SscrpPlanDestn = sscrpPlanInfo.SscrpPlanDestn
 	ret.SscrpPlanNm = sscrpPlanInfo.SscrpPlanNm
 	ret.SscrpStrdt = srvrTime.Format("2006-01-02")
-	ret.CoinTknQnt = srvrPlanPrice.String()
+	ret.CoinTknQnt = withVatPrice.String()
 
 	return true, "", "", ret
 }
@@ -2400,7 +2417,6 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 현재 구독중인 플랜 가격 쿼리
-	// var curPlanPrice int64
 	var curSscrpPlanInfo dbmlmafiassc.SscrpPlan
 	dbCurPlanInfo := db.Select("sp.sscrp_plan_reg_id, sp.sscrp_amt")
 	dbCurPlanInfo = dbCurPlanInfo.Table("sscrp_plan sp")
@@ -2414,11 +2430,11 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 현재 구독중인 플랜의 남은 기간
-	var curPlanEnddt time.Time
+	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
 	dbSscrpEnddtInfo := db.Select("enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
-	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curPlanEnddt)
+	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curMmbSscrpPlanInfo)
 	if err := dbSscrpEnddtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanUpgrdInfoInqReqInfo-->dbSscrpEnddtInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
@@ -2543,7 +2559,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 남은 일수 계산
-	days := int64(curPlanEnddt.Sub(srvrTime).Hours() / 24)
+	days := int64(curMmbSscrpPlanInfo.Enddt.Sub(srvrTime).Hours() / 24)
 
 	// 할인금액 = (구독중인 플랜 가격 / 30) * 남은 일수
 	discountAmt := (curSscrpPlanInfo.SscrpAmt / 30) * days
@@ -2656,8 +2672,20 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		CartSttlAmt:           cartSttlAmt,
 	}
 
+	// 구독 결제 할인 정보
+	sscrpPmtDcInfo := dbmlmafiassc.SscrpPmtDc{
+		SscrpPmtRegId: sscrpPmtRegID,
+		RegSeq:        0,
+		DcDvCd:        "PM00600001", // 일할차감할인
+		DcMthdCd:      "PM00700001", // 정액
+		DcTgtAmt:      planPrice,
+		CotrtDcrt:     decimal.Zero,
+		FltrtDcAmt:    0,
+		DcAmt:         discountAmt,
+		Regdt:         srvrTime,
+	}
+
 	// 회원 현재 구독 데이터 업데이트(구독 종료상태로)
-	// mmbSscrpPlanInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	if err := tx.Table("mmb_sscrp_plan").Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId).Updates(map[string]interface{}{
 		"mmb_sscrp_st_cd": "SS00400002",
 		"moddt":           srvrTime,
@@ -2677,7 +2705,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 회원 현재 구독 플랜 변경 이력 업데이트(구독 종료날짜)
-	if err := tx.Table("mmb_sscrp_plan_chg_hist").Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId).Updates(map[string]interface{}{
+	if err := tx.Table("mmb_sscrp_plan_chg_hist").Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND chgday = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId, curMmbSscrpPlanInfo.Strdt).Updates(map[string]interface{}{
 		"mmb_sscrp_st_cd": "SS00400002",
 		"moddt":           srvrTime,
 	}).Error; err != nil {
@@ -2775,6 +2803,13 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	if err := tx.Table("sscrp_pmt_info").Where("sscrp_pmt_reg_id = ?", sscrpPmtRegID).Updates(&sscrpPmtInfo).Error; err != nil {
 		isCompl = false
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->Updates", "sscrpPmtRegID", sscrpPmtRegID)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
+	}
+
+	if err := tx.Create(&sscrpPmtDcInfo).Error; err != nil {
+		isCompl = false
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->tx.create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}

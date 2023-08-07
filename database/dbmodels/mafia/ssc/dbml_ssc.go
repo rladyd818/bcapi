@@ -168,16 +168,16 @@ func (SscrpPlanPmtCalc) TableName() string {
 
 // SscrpPmtDc : 구독결제할인
 type SscrpPmtDc struct {
-	SscrpPmtRegId string    `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
-	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                         //등록SEQ
-	DcDvCd        string    `json:"dc_div_code" gorm:"column:dc_dv_cd"`                                 //할인구분코드
-	DcMthdCd      string    `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                            //할인방식코드
-	DcTgtAmt      string    `json:"dc_target_amount" gorm:"column:dc_tgt_amt"`                          //할인대상금액
-	CotrtDcrt     string    `json:"conttrate_dicntrate" gorm:"column:cotrt_dcrt"`                       //정율할인율
-	CotrtDcAmt    string    `json:"conttrate_dc_amount" gorm:"column:cotrt_dc_amt"`                     //정율할인금액
-	FltrtDcAmt    string    `json:"flatrate_dc_amount" gorm:"column:fltrt_dc_amt"`                      //정액할인금액
-	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                     //등록일
-	Regr          string    `json:"regusr" gorm:"column:regr"`                                          //등록자
+	SscrpPmtRegId string          `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
+	RegSeq        int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                         //등록SEQ
+	DcDvCd        string          `json:"dc_div_code" gorm:"column:dc_dv_cd"`                                 //할인구분코드
+	DcMthdCd      string          `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                            //할인방식코드
+	DcTgtAmt      int64           `json:"dc_target_amount" gorm:"column:dc_tgt_amt"`                          //할인대상금액
+	CotrtDcrt     decimal.Decimal `json:"conttrate_dicntrate" gorm:"column:cotrt_dcrt"`                       //정율할인율
+	CotrtDcAmt    string          `json:"conttrate_dc_amount" gorm:"column:cotrt_dc_amt"`                     //정율할인금액
+	FltrtDcAmt    int64           `json:"flatrate_dc_amount" gorm:"column:fltrt_dc_amt"`                      //정액할인금액
+	Regdt         time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
+	Regr          string          `json:"regusr" gorm:"column:regr"`                                          //등록자
 }
 
 // TableName : sscrp_pmt_dc
