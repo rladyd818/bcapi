@@ -748,6 +748,7 @@ type CartSscrpPtclReqInfo struct {
 
 // 카르텔구독내역회신 : 현재구독플랜
 type CurSscrpPlan struct {
+	PmtSscrpPlanNo     string `json:"payment_subscrp_plan_number"`  //결제구독플랜번호
 	PmtSscrpPlanNm     string `json:"payment_subscrp_plan_name"`    // 결제구독플랜명
 	PmtSscrpPlanPrice  string `json:"payment_subscrp_plan_price"`   // 결제구독플랜가격
 	PmtSscrpEnddt      string `json:"payment_subscrp_enddate"`      // 결제구독종료일
@@ -778,6 +779,14 @@ type CartSscrpPlanSscrpPtclReqInfo struct {
 	SrchYr      string `json:"search_year" binding:"omitempty"`        // 검색연도
 }
 
+// 카르텔구독플랜구독내역회신 : 구독플랜정보
+type SscrpPlanInfo struct {
+	SscrpPlanNo     string `json:"subscrp_plan_number"`  //구독플랜번호
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
+	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
+	SscrpAmt        int64  `json:"subscrp_amount"`       //구독금액
+}
+
 // 카르텔구독플랜구독내역회신 : 구독플랜구독내역목록
 type SscrpPlanSscrpPtclList struct {
 	SscrpPlanNm string `json:"subscrp_plan_name"`     // 구독플랜명
@@ -789,6 +798,7 @@ type SscrpPlanSscrpPtclList struct {
 
 // CartSscrpPlanSscrpPtclReply : 카르텔구독플랜구독내역회신
 type CartSscrpPlanSscrpPtclReply struct {
+	SscrpPlanInfo          SscrpPlanInfo            `json:"subscrp_plan_info"`                     //구독플랜정보
 	SscrpPlanSscrpPtclList []SscrpPlanSscrpPtclList `json:"subscrp_plan_subscrp_particulars_list"` // 구독플랜구독내역목록
 }
 

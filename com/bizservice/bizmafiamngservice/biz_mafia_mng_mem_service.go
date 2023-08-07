@@ -1449,15 +1449,15 @@ func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, st
 // GetMmbHoldPint 회원 보유 포인트 수량 조회
 // @Summary : mmb_hold_table 에서 포인트 조회
 // @Description :
-func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPint) {
+func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPintInfo) {
 
 	// mmb_hold_pint 테이블에서 보유 포인트 조회
-	var ret bmlmafiapint.MmbHoldPint
+	var ret bmlmafiapint.MmbHoldPintInfo
 	dbMmbHoldPint := db.Table("mmb_hold_pint mhp")
 	dbMmbHoldPint = dbMmbHoldPint.Where("mhp.pint_reg_id = ? AND mhp.mmb_reg_id = ?", pPintRegId, pMmbRegId)
 	if err := dbMmbHoldPint.Find(&ret).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbHoldPint->Take", err.Error(), fmt.Sprintf("pint_reg_id: %s", pPintRegId))
-		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPint{}
+		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	if dbMmbHoldPint.RowsAffected == 0 {
@@ -1472,9 +1472,8 @@ func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, str
 		}
 		if err := db.Create(&mmbHoldPint).Error; err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbHoldPint->Create", err)
-			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPint{}
+			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPintInfo{}
 		}
-		ret.MmbRegId = mmbHoldPint.MmbRegId
 		ret.HoldPint = mmbHoldPint.HoldPint
 		ret.MmbHoldPintStCd = mmbHoldPint.MmbHoldPintStCd
 	}

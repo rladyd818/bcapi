@@ -120,8 +120,6 @@ func setLogLvls(lvls lvls) {
 // @BasePath /mafiaa
 func main() {
 
-	utility.PrintLog(nil, bcncommon.SystemLogError, "FaqSave-->maxSeq-->Find", "error")
-
 	var apmManager utility.PinpointManager
 	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
 	utility.ApmManager(&apmManager).NewAgent()
@@ -470,8 +468,11 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:    ":" + useConfig.ServiceNetworkPort,
-			Handler: ginEngine,
+			Addr:           ":" + useConfig.ServiceNetworkPort,
+			Handler:        ginEngine,
+			ReadTimeout:    10 * time.Second,
+			WriteTimeout:   10 * time.Second,
+			MaxHeaderBytes: 1 << 20,
 		}
 
 		go func() {
