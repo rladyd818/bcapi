@@ -31,6 +31,8 @@ func SscrpPostApndFileDnld(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		err    error
 	)
 
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
 	getCartNBrdNEntryNonCheckAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
@@ -38,21 +40,9 @@ func SscrpPostApndFileDnld(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		return false, "", "", nil
 	}
 
-	//var s3PathSrc []string
-	//s3PathSrc = append(s3PathSrc, pRequest.FileUpldCd)   // 파일업로드코드
-	//s3PathSrc = append(s3PathSrc, pRequest.CartNo)       // 카르텔번호
-	//s3PathSrc = append(s3PathSrc, pRequest.BltnNo)       // 게시번호
-	//s3PathSrc = append(s3PathSrc, pRequest.ApndFileDvCd) // 첨부파일구분코드
-	//s3PathSrc = append(s3PathSrc, pRequest.ImgResolCd)   // 이미지해상도코드
-	//s3PathSrc = append(s3PathSrc, pRequest.ApndFileNm)   // 첨부파일명
-	//s3ImgPath := strings.Join(s3PathSrc, "/")
+	// ex) s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
+	s3ImgPath := path.Join(pRequest.FileUpldCd, pRequest.CartNo, pRequest.BltnNo, pRequest.ApndFileDvCd, pRequest.ImgResolCd, pRequest.ImgPyDvCd, pRequest.ApndFileNm)
 
-	// s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
-	s3ImgPath := path.Join(pRequest.FileUpldCd, pRequest.CartNo, pRequest.BltnNo, pRequest.ApndFileDvCd, pRequest.ImgResolCd, pRequest.ApndFileNm)
-
-	// TODO
-	//  1. 임시 함수명으로 변경필요
-	// 	2. 카르텔 검증관련 비즈니스로직 추가 필요
 	byteImg, err := utility.ReadImageByteFromS3V2(useConfig.AwsBucketInfoBucketName[common.MafiaBucketSscrpFile], s3ImgPath)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPostApndFileDnld->ReadImageByteFromS3V2", err.Error())

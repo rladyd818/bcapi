@@ -20,6 +20,9 @@ type MmbNtryCartPostListInqReplyV110 struct {
 	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
+// MmbNtryCartPostListInqReplyV120 COM-02-007	회원 가입 카르텔 게시물 목록 조회
+type MmbNtryCartPostListInqReplyV120 = bmlmafiacart.BltnAtclListInqReplyV120
+
 // PostListForMmbNtryCartPostListInqReq 게시물목록
 type PostListForMmbNtryCartPostListInqReq struct {
 	BrdTypCd         string                                     `json:"board_type_code"`         //게시판유형코드

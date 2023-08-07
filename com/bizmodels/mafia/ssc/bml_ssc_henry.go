@@ -249,16 +249,16 @@ type SscrpPostMvgReply struct {
 
 // SscrpPostApndFileDnldReq "SSC-02-006	구독 게시글 첨부파일 다운로드"
 type SscrpPostApndFileDnldReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`             // 회원번호
-	FileUpldCd   string `json:"file_upload_code" binding:"required"`          // 파일업로드코드
-	CartNo       string `json:"cartl_number" binding:"required"`              // 카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`              // 게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`           // 게시번호
-	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"`    // 첨부파일구분코드
-	ImgResolCd   string `json:"img_resolu_code" binding:"required"`           // 이미지해상도코드
-	ApndFileIdx  int64  `json:"appendix_file_indexnumber" binding:"required"` // 첨부파일순번
-	FilePatIdx   int64  `json:"file_partial_indexnumber" binding:"required"`  // 파일분할순번
-	ApndFileNm   string `json:"appendix_file_name" binding:"required"`        // 첨부파일명
+	MmbNo        string `json:"member_number" binding:"required"`            // 회원번호
+	FileUpldCd   string `json:"file_upload_code" binding:"required"`         // 파일업로드코드
+	CartNo       string `json:"cartl_number" binding:"required"`             // 카르텔번호
+	BrdNo        string `json:"board_number" binding:"required"`             // 게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"required"`          // 게시번호
+	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"`   // 첨부파일구분코드
+	ImgResolCd   string `json:"img_resolu_code" binding:"required"`          // 이미지해상도코드
+	ImgPyDvCd    string `json:"img_pay_div_code" binding:"required"`         //이미지유료구분코드
+	FilePatIdx   int64  `json:"file_partial_indexnumber" binding:"required"` // 파일분할순번
+	ApndFileNm   string `json:"appendix_file_name" binding:"required"`       // 첨부파일명
 }
 
 // SscrpBltnatclMvgSscrpBrdListInqReq SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회

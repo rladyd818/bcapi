@@ -2447,65 +2447,6 @@ func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	return true, "", ""
 }
 
-// SscrpUnfyPtclInq : 구독통합내역조회
-// @Summary :
-// @Description :
-func SscrpUnfyPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SscrpUnfyPtclReqInfo) (bool, string, string, bmlmafiamem.SscrpUnfyPtclReply) {
-
-	var (
-		resp bmlmafiamem.SscrpUnfyPtclReply //회신정보
-	)
-
-	srvrTime, _ := utility.GetSrvrTime(db)
-
-	// 구독 중 인 구독플랜
-	if strings.Compare(pRequest.SscrpStCd, bcnmafiamem.ActiveSscrp) == 0 {
-
-		d1 := db.Select(`
-				spi.img_logic_path,
-				c.cart_no,
-				c.cart_nm,
-				sscrp_pmt_info.sscrp_plan_nm,
-				sscrp_pmt_info.sscrp_enddt
-				`).Table("sscrp_plan sp").
-			Joins("LEFT OUTER JOIN sscrp_plan_img spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id").
-			Joins("INNER JOIN sscrp_pmt_info sscrp_pmt_info ON sscrp_pmt_info.sscrp_pmt_reg_id = sp.sscrp_pmt_reg_id").
-			Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id").
-			Where("sscrp_pmt_info.mmb_reg_id = ? AND sscrp_pmt_info.sscrp_enddt > ?", pMmbInfo.MmbRegId, srvrTime)
-		if err := d1.Find(&resp.SscrpUnfyPtclList).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd-->Find", err.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700050Msg)
-			return false, bcnmafiacommon.E000700050Msg, bcnmafiacommon.E000700051Msg, resp
-		}
-		// 구독이 종료된 구독플랜
-	} else if strings.Compare(pRequest.SscrpStCd, bcnmafiamem.ExpireSscrp) == 0 {
-
-		d1 := db.Select(`
-				spi.img_logic_path,
-				c.cart_no,
-				c.cart_nm,
-				sscrp_pmt_info.sscrp_plan_nm,
-				sscrp_pmt_info.sscrp_enddt
-				`).Table("sscrp_plan sp").
-			Joins("LEFT OUTER JOIN sscrp_plan_img spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id").
-			Joins("INNER JOIN sscrp_pmt_info sscrp_pmt_info ON sscrp_pmt_info.sscrp_pmt_reg_id = sp.sscrp_pmt_reg_id").
-			Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id").
-			Where("sscrp_pmt_info.mmb_reg_id = ? AND sscrp_pmt_info.sscrp_enddt <= ?", pMmbInfo.MmbRegId, srvrTime)
-		if err := d1.Find(&resp.SscrpUnfyPtclList).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->mmbStCd-->Find", err.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700050Msg)
-			return false, bcnmafiacommon.E000700050Msg, bcnmafiacommon.E000700051Msg, resp
-		}
-	}
-
-	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.SscrpUnfyPtclList == nil {
-		resp.SscrpUnfyPtclList = make([]bmlmafiamem.SscrpUnfyPtclList, 0)
-	}
-
-	return true, "", "", resp
-}
-
 // SendEmail : 이메일 전송
 // @Summary :
 // @Description :
