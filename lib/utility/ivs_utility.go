@@ -9,7 +9,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ivs"
 	"github.com/aws/aws-sdk-go-v2/service/ivs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ivsrealtime"
+	"github.com/aws/smithy-go"
 	"log"
+	"strings"
+	"time"
 )
 
 type IvsInfo struct {
@@ -31,8 +34,17 @@ type IvsChannelInfo struct {
 	PlaybackUrl    string
 }
 
+type Stream struct {
+	Health      types.StreamHealth
+	State       types.StreamState
+	PlaybackUrl string
+	StartTime   time.Time
+	StreamId    string
+}
+
 type StreamKey struct {
 	StreamKeyArn string
+	ChannelArn   string
 	Value        string
 }
 
@@ -160,6 +172,7 @@ func (i *IvsClient) CreateStreamKey(channelArn string) (StreamKey, error) {
 
 	streamKeyInfo := StreamKey{
 		StreamKeyArn: *createStreamKeyOutput.StreamKey.Arn,
+		ChannelArn:   *createStreamKeyOutput.StreamKey.ChannelArn,
 		Value:        *createStreamKeyOutput.StreamKey.Value,
 	}
 
@@ -261,4 +274,72 @@ func (i *IvsClient) DisconnectParticipant(stageArn string, participantId string,
 	}
 
 	return nil
+}
+
+func (i *IvsClient) GetStream(channelArn string) (bool, Stream, error) {
+
+	getStreamInput := &ivs.GetStreamInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	errChannelNotBroadcasting := types.ChannelNotBroadcasting{}
+
+	getStreamOutput, err := i.IClient.GetStream(context.Background(), getStreamInput)
+	if err != nil {
+		if oppErr, ok := err.(*smithy.OperationError); ok {
+			if strings.Contains(oppErr.Err.Error(), errChannelNotBroadcasting.ErrorCode()) {
+				return false, Stream{}, nil
+			}
+			return false, Stream{}, oppErr
+		}
+	}
+
+	stream := Stream{
+		Health:      getStreamOutput.Stream.Health,
+		State:       getStreamOutput.Stream.State,
+		PlaybackUrl: *getStreamOutput.Stream.PlaybackUrl,
+		StartTime:   *getStreamOutput.Stream.StartTime,
+		StreamId:    *getStreamOutput.Stream.StreamId,
+	}
+
+	return true, stream, nil
+}
+
+func (i *IvsClient) GetStreamKey(streamKeyArn string) (string, error) {
+
+	getStreamKeyInput := ivs.GetStreamKeyInput{
+		Arn: aws.String(streamKeyArn),
+	}
+
+	getStreamKeyOutput, err := i.IClient.GetStreamKey(context.Background(), &getStreamKeyInput)
+	if err != nil {
+		return "", err
+	}
+
+	return *getStreamKeyOutput.StreamKey.Value, nil
+
+}
+
+func (i *IvsClient) ListStreamKeys(channelArn string) ([]StreamKey, error) {
+
+	var streamKeyList = make([]StreamKey, 0)
+
+	listStreamKeysInput := ivs.ListStreamKeysInput{
+		ChannelArn: aws.String(channelArn),
+	}
+
+	listStreamKeysOutput, err := i.IClient.ListStreamKeys(context.Background(), &listStreamKeysInput)
+	if err != nil {
+		return []StreamKey{}, err
+	}
+
+	for _, streamKey := range listStreamKeysOutput.StreamKeys {
+		streamKeyList = append(streamKeyList, StreamKey{
+			StreamKeyArn: *streamKey.Arn,
+			ChannelArn:   *streamKey.ChannelArn,
+			Value:        "", // List 조회만으로 스트림키의 Value를 알 수 없으므로 조회된 streamKeyArn으로 GetStreamKey 호출하여 획득 가능
+		})
+	}
+
+	return streamKeyList, nil
 }

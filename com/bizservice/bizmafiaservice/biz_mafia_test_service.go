@@ -36,9 +36,8 @@ func init() {
 // // @Description
 // // @Accept  json
 // // @Produce  json
-// // @Param
-// // @Success 200 {object}
-// // @Failure 400 {string}
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
 // // @Router
 // func CreateAccount(c *gin.Context) {
 // 	var createAccountForm klaytnmodel.CreateAccountForm
@@ -231,8 +230,6 @@ func GetBalance(c *gin.Context) {
 // TestAppSessTknCre : 테스트용 앱 세션 토큰 생성
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo
-// @Return bool, string, string
 func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
@@ -391,8 +388,6 @@ func TestAppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.TestAppSe
 // BizWltCreReqInfo : 업무 지갑 생성 요청 정보
 // @Summary :
 // @Description :
-// @Param db *gorm.DB
-// @Return bool, string, string
 func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, string, string) {
 
 	var (

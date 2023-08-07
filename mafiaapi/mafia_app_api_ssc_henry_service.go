@@ -1,17 +1,17 @@
 package mafiaapi
 
 import (
-	"net/http"
-	"strings"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"net/http"
+	"strings"
 )
 
 // sscrpBrdReg : SSC-01-001 구독 게시판 등록 요청
@@ -19,9 +19,9 @@ import (
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpBrdReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -40,7 +40,7 @@ func sscrpBrdReg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdReg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdReg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -69,9 +69,9 @@ func sscrpBrdReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpBrdChg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -90,7 +90,7 @@ func sscrpBrdChg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdChg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdChg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -119,9 +119,9 @@ func sscrpBrdChg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpBrdDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -140,7 +140,7 @@ func sscrpBrdDel(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdDel(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdDelReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBrdDel(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBrdDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -169,9 +169,9 @@ func sscrpBrdDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -190,7 +190,7 @@ func sscrpPostInfoInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -219,9 +219,9 @@ func sscrpPostInfoInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostReg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -240,7 +240,7 @@ func sscrpPostReg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostReg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostReg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -269,9 +269,9 @@ func sscrpPostReg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostChg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -290,7 +290,7 @@ func sscrpPostChg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -319,9 +319,9 @@ func sscrpPostChg(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostDel(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -340,7 +340,7 @@ func sscrpPostDel(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostDel(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostDelReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostDel(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostDelReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -369,9 +369,9 @@ func sscrpPostDel(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostMvg(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -390,57 +390,7 @@ func sscrpPostMvg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostMvg(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostMvgReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// sscrpPostCpy : "SSC-02-006	구독 게시물 복사 요청"
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
-func sscrpPostCpy(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostCpyReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			} else {
-				c.AbortWithStatus(400)
-			}
-			return
-		}
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpy(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpyReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostMvg(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostMvgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -469,9 +419,9 @@ func sscrpPostCpy(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpBltnatclMvgSscrpBrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -490,7 +440,7 @@ func sscrpBltnatclMvgSscrpBrdListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBltnatclMvgSscrpBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpBltnatclMvgSscrpBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -519,9 +469,9 @@ func sscrpBltnatclMvgSscrpBrdListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -540,7 +490,7 @@ func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpySscrpBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpySscrpBrdListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostCpySscrpBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostCpySscrpBrdListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -569,9 +519,9 @@ func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func sscrpPostComentListInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -590,7 +540,7 @@ func sscrpPostComentListInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentListInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -614,14 +564,20 @@ func sscrpPostComentListInq(c *gin.Context) {
 	}
 }
 
-// sscrpPostComentInfoInq : "SSC-03-002	구독 게시물 댓글 정보 조회"
+// SSC-03-002 구독 게시물 댓글 정보 조회
 // @Summary :
-// @Description
+// @Description :
 // @Accept  json
 // @Produce  json
-// @Param c *gin.Context
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Success 200 {string} ok
+// @Failure 200 {string} ERR
+// @Router /ssc/subscrppostcommentinfoinquiry [post]
+// @Param v header string true "Version (e.g., 1.0.0)" default "1.0.0"
+// @Param a header string false "Token"
+// @Param SscrpPostComentInfoInqReq body ssc.SscrpPostComentInfoInqReq true "SscrpPostComentInfoInqReq"
+// @Security ApiKeyAuth
+// @Security OAuth2Implicit[write, read]
+// @Header 200 {string} v "1.0.0"
 func sscrpPostComentInfoInq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -640,7 +596,7 @@ func sscrpPostComentInfoInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentInfoInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostComentInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostComentInfoInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -1,44 +1,107 @@
-basePath: /v2
-host: petstore.swagger.io
+basePath: /mafiaa
+definitions:
+  ssc.SscrpPostComentInfoInqReq:
+    properties:
+      board_number:
+        description: 'required: true'
+        type: string
+      bulletin_number:
+        description: 'required: true'
+        type: string
+      cartl_number:
+        description: 'required: true'
+        type: string
+      comment_number:
+        description: 'required: true'
+        type: string
+      member_number:
+        description: 'required: true'
+        type: string
+    required:
+    - board_number
+    - bulletin_number
+    - cartl_number
+    - comment_number
+    - member_number
+    type: object
+host: localhost:8081
 info:
   contact:
     email: support@swagger.io
     name: API Support
     url: http://www.swagger.io/support
-  description: This is a sample server Petstore server.
+  description: This is a Mafia server.
   license:
     name: Apache 2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
   termsOfService: http://swagger.io/terms/
-  title: Swagger for Berith Enterprise Platform Golang Gin API
+  title: Bcapi
   version: "1.0"
 paths:
-  /auth:
+  /service-path:
     post:
       consumes:
       - application/json
-      description: id/pwd기반 jwt token 검증 및 발급
       parameters:
-      - description: User ID
-        in: path
-        name: userId
+      - description: 회원번호
+        in: body
+        name: mmb_no
         required: true
-        type: string
-      - description: User Password
-        in: path
-        name: userPassword
-        required: true
-        type: string
+        schema:
+          type: string
       produces:
       - application/json
       responses:
         "200":
-          description: ok
+          description: 응답
           schema:
-            type: string
+            type: object
         "400":
-          description: Bad Request
+          description: http status 400
           schema:
             type: string
-      summary: login처리
+      summary: ':'
+  /ssc/subscrppostcommentinfoinquiry:
+    post:
+      consumes:
+      - application/json
+      description: ':'
+      parameters:
+      - description: Version (e.g., 1.0.0)
+        in: header
+        name: v
+        required: true
+        type: string
+      - description: Token
+        in: header
+        name: a
+        type: string
+      - description: SscrpPostComentInfoInqReq
+        in: body
+        name: SscrpPostComentInfoInqReq
+        required: true
+        schema:
+          $ref: '#/definitions/ssc.SscrpPostComentInfoInqReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          headers:
+            v:
+              description: 1.0.0
+              type: string
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      - OAuth2Implicit:
+        - write
+        - read
+      summary: ':'
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: a
+    type: apiKey
 swagger: "2.0"

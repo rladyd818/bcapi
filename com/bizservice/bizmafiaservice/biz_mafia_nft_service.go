@@ -41,8 +41,6 @@ func init() {
 // function name :
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func nftfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
@@ -51,8 +49,6 @@ func nftfunctionname(db *gorm.DB) (bool, string, string) {
 // KlytAddrInfoInqReqInfo : Klaytn 주소 정보 조회
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
-// @Param db *gorm.DB, pKlytAddrInfoInq *bmlmafiawlt.KlytAddrInfoInq
-// @Return bool, string, string, string, bmlmafiawlt.KlytAddrInfoInqReply
 func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytAddrInfoInqReply) {
 	var ret bmlmafianft.KlytAddrInfoInqReply
 
@@ -98,8 +94,6 @@ func KlytAddrInfoInqReqInfo(db *gorm.DB, pKlytAddrInfoInq *bmlmafianft.KlytAddrI
 // AddrInfoInqReqInfo : 주소 정보 조회 요청 정보
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
-// @Param db *gorm.DB, pAddrInfoInq *bmlmafiawlt.AddrInfoInq
-// @Return bool, string, string, string, bmlmafiawlt.AddrInfoInqReply
 func AddrInfoInqReqInfo(db *gorm.DB, pAddrInfoInq *bmlmafianft.AddrInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.AddrInfoInqReply) {
 
 	var ret bmlmafianft.AddrInfoInqReply
@@ -123,8 +117,6 @@ func AddrInfoInqReqInfo(db *gorm.DB, pAddrInfoInq *bmlmafianft.AddrInfoInq, pMmb
 // KlytMafNftDtlsInfoInqReqInfo : Klaytn 마피아 NFT 상세 정보 조회
 // @Summary : db에서 NFT카드번호에 해당하는 상세정보 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.KlytMafNftDtlsInfoInqReply
 func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.KlytMafNftDtlsInfo, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.KlytMafNftDtlsInfoInqReply) {
 	var ret bmlmafianft.KlytMafNftDtlsInfoInqReply
 
@@ -213,8 +205,6 @@ func KlytMafNftDtlsInfoInqReqInfo(db *gorm.DB, pKlytMafNftDtlsInfo *bmlmafianft.
 // MafNftDtlsInfoInqReqInfo : 마피아 NFT 상세 정보 조회
 // @Summary : db에서 NFT카드번호에 해당하는 상세정보 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB, pMafNftDtlsInfo *bmlmafianft.MafNftDtlsInfo, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string, bmlmafianft.MafNftDtlsInfoInqReply
 func MafNftDtlsInfoInqReqInfo(db *gorm.DB, pMafNftDtlsInfo *bmlmafianft.MafNftDtlsInfo, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.MafNftDtlsInfoInqReply) {
 	var ret bmlmafianft.MafNftDtlsInfoInqReply
 
@@ -303,8 +293,6 @@ func MafNftDtlsInfoInqReqInfo(db *gorm.DB, pMafNftDtlsInfo *bmlmafianft.MafNftDt
 // CartNftDtlsInfoInqReqInfo : 카르텔 NFT 상세 정보 조회
 // @Summary : db에서 카르텔 NFT카드번호에 해당하는 상세정보 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.CartNftDtlsInfoInq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlmafianft.CartNftDtlsInfoInqReply
 func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.CartNftDtlsInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.CartNftDtlsInfoInqReply) {
 	var ret bmlmafianft.CartNftDtlsInfoInqReply
 
@@ -386,8 +374,6 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 // GftListInqReqInfo : 선물 목록 조회
 // @Summary : db에서 NFT카드번호에 해당하는 선물목록 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.GftListInqReqInfoReply
 func GftListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pGftListInq *bmlmafianft.GftListInq) (bool, string, string, bmlmafianft.GftListInqReqInfoReply) {
 	var ret bmlmafianft.GftListInqReqInfoReply
 
@@ -422,8 +408,6 @@ func GftListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pGftListInq *b
 // NftTrscListInqReqInfo : NFT 거래 목록 조회
 // @Summary : db에서 NFT카드번호에 해당하는 카드거래목록 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.NftTrscListInqReply
 func NftTrscListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftTrscListInq *bmlmafianft.NftTrscListInq) (bool, string, string, bmlmafianft.NftTrscListInqReply) {
 	var ret bmlmafianft.NftTrscListInqReply
 
@@ -457,8 +441,6 @@ func NftTrscListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftTrscLi
 // CartNftGftListInqReqInfo : 카르텔 NFT 선물 목록 조회
 // @Summary : db에서 카르텔NFT번호에 해당하는 선물목록 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB, pCartNftGftListInq *bmlmafianft.CartNftGftListInq
-// @Return bool, string, string, string, bmlmafianft.CartNftGftListInqReply
 func CartNftGftListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftGftListInq *bmlmafianft.CartNftGftListInq) (bool, string, string, bmlmafianft.CartNftGftListInqReply) {
 	var ret bmlmafianft.CartNftGftListInqReply
 
@@ -491,8 +473,6 @@ func CartNftGftListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNf
 // CartNftTrscListInqReqInfo : 카르텔 NFT 거래 목록 조회
 // @Summary : db에서 카르텔NFT번호에 해당하는 카드거래목록 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB, pCartNftTrscListInq *bmlmafianft.CartNftTrscListInq
-// @Return bool, string, string, string, bmlmafianft.CartNftTrscListInqReply
 func CartNftTrscListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftTrscListInq *bmlmafianft.CartNftTrscListInq) (bool, string, string, bmlmafianft.CartNftTrscListInqReply) {
 	var ret bmlmafianft.CartNftTrscListInqReply
 
@@ -525,8 +505,6 @@ func CartNftTrscListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 // KlytUtltyNftDtlsInfoInqReqInfo : Klaytn 유틸리티 NFT 상세 정보 조회
 // @Summary : db에서 NFT카드번호와 회원번호에 해당하는 유틸리티카드 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply
 func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pKlytUtltyNftDtlsInfoInq *bmlmafianft.KlytUtltyNftDtlsInfoInq) (bool, string, string, bmlmafianft.KlytUtltyNftDtlsInfoInqReply) {
 	var ret bmlmafianft.KlytUtltyNftDtlsInfoInqReply
 
@@ -552,8 +530,6 @@ func KlytUtltyNftDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 // NftMainInfoInqReqInfo : NFT 메인 정보 조회
 // @Summary : db에서 회원번호에 해당하는 NFT메인정보관련 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.NftMainInfoInqReply
 func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.NftMainInfoInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string, bmlmafianft.NftMainInfoInqReply) {
 	var ret bmlmafianft.NftMainInfoInqReply
 
@@ -648,8 +624,6 @@ func NftMainInfoInqReqInfo(db *gorm.DB, pKlytUtltyNftDtlsInfoInq *bmlmafianft.Nf
 // MmbUtltyNftCrdListInqInfo : 회원 유틸리티 NFT 카드 목록 조회
 // @Summary : db에서 회원번호에 해당하는 유틸리티 NFT 카드목록 데이터를 가져온다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply
 func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbUtltyNftCrdListInq *bmlmafianft.MmbUtltyNftCrdListInq) (bool, string, string, bmlmafianft.MmbUtltyNftCrdListInqReply) {
 	var ret bmlmafianft.MmbUtltyNftCrdListInqReply
 
@@ -685,8 +659,6 @@ func MmbUtltyNftCrdListInqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbUt
 // function name : UpsertExample
 // @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다(UpsertExample)
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string
 func UpsertExample(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq) (bool, string, string) {
 
 	var nftCrdModel map[string]interface{}
@@ -729,8 +701,6 @@ func UpsertExample(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbUtltyNftCrdReg
 // MmbUtltyNftCrdRegReqJob : 회원 유틸리티 NFT 카드 등록
 // @Summary : 유틸리티 NFT 카드를 요청받은 회원번호로 장착한다
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string
 func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.MmbUtltyNftCrdRegInq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	// 요청으로 들어온 등록해제여부 값 체크
@@ -790,8 +760,6 @@ func MmbUtltyNftCrdRegReqJob(db *gorm.DB, pMmbUtltyNftCrdRegInq *bmlmafianft.Mmb
 // GftReqJob : 선물 요청
 // @Summary : 다른 이용자에게 NFT를 선물한다.
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string
 func GftReqJob(db *gorm.DB, pGftReq *bmlmafianft.GftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pGftReq.Pin_No)
@@ -966,8 +934,6 @@ func GftReqJob(db *gorm.DB, pGftReq *bmlmafianft.GftReq, pMmbInfo bmlmafiamem.Mm
 // GftReqJob_v2 : 선물 요청 v110
 // @Summary : 다른 이용자에게 NFT를 선물한다.
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string, string
 func GftReqJob_v2(db *gorm.DB, pGftReq *bmlmafianft.GftReq_v2, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pGftReq.Pin_No)
@@ -1127,8 +1093,6 @@ func GftReqJob_v2(db *gorm.DB, pGftReq *bmlmafianft.GftReq_v2, pMmbInfo bmlmafia
 // NftTrscReqJob : NFT 거래 요청
 // @Summary : 다른 지갑으로 NFT를 출금한다
 // @Description :
-// @Param db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq
-// @Return bool, string, string, string, bmlmafianft.NftTrscReqReply
 func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafianft.NftTrscReqReply) {
 	var ret bmlmafianft.NftTrscReqReply
 
@@ -1608,8 +1572,6 @@ func NftTrscReqJob(db *gorm.DB, pNftTrscReq *bmlmafianft.NftTrscReq, pMmbInfo bm
 // NftCrdMing : NFT카드민팅
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client web3.Client
-// @Return bmlmafianft.NftCrdMingReply, bool, string, string
 func NftCrdMing(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdMingReq *bmlmafianft.NftCrdMingReq, client web3.Client) (bmlmafianft.NftCrdMingReply, bool, string, string) {
 	var (
 		nftCrdMingReply bmlmafianft.NftCrdMingReply
@@ -1980,8 +1942,6 @@ func NftCrdMing(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdMingReq *bmlma
 // ProfNftCrdSaveReqInfo : 프로필 NFT 카드 저장
 // @Summary : 요청한 NFT 카드를 회원의 프로필로 등록한다
 // @Description :
-// @Param db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftCrdSaveReq
-// @Return bool, string, string, string
 func ProfNftCrdSaveReqInfo(db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftCrdSaveReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	var crdRegId string
@@ -2022,8 +1982,6 @@ func ProfNftCrdSaveReqInfo(db *gorm.DB, pProfNftCrdSaveReq *bmlmafianft.ProfNftC
 // CartNftTrscReqJob : 카르텔 NFT 거래 요청
 // @Summary : 다른 지갑으로 카르텔 NFT를 출금한다
 // @Description :
-// @Param db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, bmlmafianft.CartNftTrscReqReply
 func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq, pMmbInfo bmlmafiamem.MmbInfo, pKlaytnClient web3.Client, pPolygonClient web3.Client) (bool, string, string, bmlmafianft.CartNftTrscReqReply) {
 	var ret bmlmafianft.CartNftTrscReqReply
 
@@ -2577,8 +2535,6 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 // CartGftReqJob : 카르텔 NFT 선물 요청
 // @Summary : 다른 이용자에게 카르텔 NFT를 선물한다.
 // @Description :
-// @Param db db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string
 func CartNftGftReqJob(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftGftReq.Pin_No)
@@ -2733,8 +2689,6 @@ func CartNftGftReqJob(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pM
 // CartNftGftReqJob_v2 : 카르텔 NFT 선물 요청 v110
 // @Summary : 다른 이용자에게 카르텔 NFT를 선물한다.
 // @Description :
-// @Param db db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string
 func CartNftGftReqJob_v2(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq_v2, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftGftReq.Pin_No)
@@ -2874,8 +2828,6 @@ func CartNftGftReqJob_v2(db *gorm.DB, pCartNftGftReq *bmlmafianft.CartNftGftReq_
 // RpsNftSettp : NFT-11-001 대표 NFT 설정
 // @Summary : 다른 이용자에게 카르텔 NFT를 선물한다.
 // @Description :
-// @Param db *gorm.DB, pCartNftGftReq *bmlmafianft.RpsNftSettpReq, pMmbInfo bmlmafiamem.MmbInfo
-// @Return bool, string, string, string
 func RpsNftSettp(db *gorm.DB, pRequest *bmlmafianft.RpsNftSettpReq, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	var nftCrdImgUrl string // NFT카드이미지URL
@@ -2930,4 +2882,103 @@ func RpsNftSettp(db *gorm.DB, pRequest *bmlmafianft.RpsNftSettpReq, pMmbInfo bml
 	}
 
 	return true, "", ""
+}
+
+// NftTrscCommInq : NFT 거래 수수료 조회
+// @Summary :
+// @Description :
+func NftTrscCommInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.NftTrscCommInqReq) (bool, string, string, bmlmafianft.NftTrscCommInqReply) {
+
+	var reply bmlmafianft.NftTrscCommInqReply
+
+	// 회원 지갑에 맵핑된 업무지갑 가져옴
+	var wltAddr string
+	wltSubQuery := db.Select("biz_wlt_reg_id").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay)
+	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = (?)", bcnmafiacommon.ChainKlaytn, wltSubQuery).Take(&wltAddr)
+	if err := dbBizWltInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&wltAddr)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// to
+	prefixedAddr := pRequest.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+
+	// 입금대상자 회원정보 찾음
+	var targetMmbRegId string
+	if err := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay).Scan(&targetMmbRegId).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Scan(&targetMmbRegId)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetMmbRegId, "") != 0 {
+		reply.TrmsComm = "0"
+		return true, "", "", reply
+	}
+
+	var fixedFee string
+	if err := db.Select("refn_value_1").Table("com_cd_info").Where("com_cd = ?", bcnmafiacommon.CoinTknKlay).Take(&fixedFee).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&fixedFee)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+	reply.TrmsComm = fixedFee
+
+	return true, "", "", reply
+}
+
+// CartNftTrscCommInq : 카르텔 NFT 거래 수수료 조회
+// @Summary :
+// @Description :
+func CartNftTrscCommInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.CartNftTrscCommInqReq) (bool, string, string, bmlmafianft.CartNftTrscCommInqReply) {
+
+	var reply bmlmafianft.CartNftTrscCommInqReply
+
+	// 출금하려는 카드 정보 가져옴
+	var trscBlkchnDvCd string
+	if err := db.Select("blkchn_dv_cd").Table("cart_nft").Where("cart_nft_no = ?", pRequest.CartNftNo).Take(&trscBlkchnDvCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscCommInq->Take(&nftCrdInfo)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	var trscCoinTknCd string
+	switch trscBlkchnDvCd {
+	case bcnmafiacommon.ChainKlaytn:
+		trscCoinTknCd = bcnmafiacommon.CoinTknKlay // Klay
+	case bcnmafiacommon.ChainPolygon:
+		trscCoinTknCd = bcnmafiacommon.CoinTknMatic // Matic
+	default:
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "invalid card info", fmt.Sprintf("blkchnDvCd: %s", trscBlkchnDvCd))
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// to
+	prefixedAddr := pRequest.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+
+	// 입금대상자 회원정보 찾음
+	var targetMmbRegId string
+	if err := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], trscBlkchnDvCd, trscCoinTknCd).Scan(&targetMmbRegId).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscCommInq->Scan(&targetMmbRegId)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetMmbRegId, "") != 0 {
+		reply.TrmsComm = "0"
+		return true, "", "", reply
+	}
+
+	var fixedFee string
+	if err := db.Select("refn_value_1").Table("com_cd_info").Where("com_cd = ? AND use_yn = 'Y'", trscCoinTknCd).Take(&fixedFee).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&fixedFee)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+	reply.TrmsComm = fixedFee
+
+	return true, "", "", reply
 }

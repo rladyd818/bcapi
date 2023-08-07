@@ -19,8 +19,6 @@ import (
 // CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
 // @Summary :
 // @Description :
-// @Param tx interface{}, client interface{}
-// @Return bool
 func CheckTxHash(tx interface{}, client interface{}, ctx context.Context) (bool, *ethTypes.Transaction) {
 
 	var (
@@ -63,8 +61,6 @@ func CheckTxHash(tx interface{}, client interface{}, ctx context.Context) (bool,
 // GetTransactionReceiptNew : web3.Client에 연결된 체인에서 hash에 해당하는 receipt를 가져오는 함수(effectiveGasPrice포함)
 // @Summary :
 // @Description :
-// @Param txHash common.Hash
-// @Return *klaytnmodel.ReceiptNew, error
 func GetTransactionReceiptNew(txHash interface{}, client interface{}, ctx context.Context) (*klaytnmodel.ReceiptNew, error) {
 	var (
 		receipt *klaytnmodel.ReceiptNew
@@ -100,8 +96,6 @@ func GetTransactionReceiptNew(txHash interface{}, client interface{}, ctx contex
 // CheckTxStatus : 해당되는 메인넷을 통해 transaction상태를 확인하고 receipt를 반환한다.
 // @Summary :
 // @Description :
-// @Param tx interface{}, client interface{}, status *string
-// @Return bool, *klaytnmodel.ReceiptNew, string
 func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *klaytnmodel.ReceiptNew, string) {
 	var (
 		receipt *klaytnmodel.ReceiptNew
@@ -175,8 +169,6 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 // // GetCommonTxData : 지갑키, 개인키, 체인ID를 담은 구조체를 반환하는 함수
 // // @Summary :
 // // @Description :
-// // @Param keyPath string, bucket int, password string, client web3.Client
-// // @Return klaytn_model.CommonTxData, string
 // func GetCommonTxData(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
 // 	key, err := GetKey(keyPath, bucket, password)
 // 	if err != nil {
@@ -205,8 +197,6 @@ func CheckTxStatus(tx interface{}, client interface{}, status *string) (bool, *k
 // // GetCommonTxDataNew : 지갑키, 개인키(ethereum), 체인ID를 담은 구조체를 반환하는 함수(EIP-1559 트랜잭션 사용)
 // // @Summary :
 // // @Description :
-// // @Param keyPath string, bucket int, password string, client web3.Client
-// // @Return klaytn_model.CommonTxData, string
 // func GetCommonTxDataNew(keyPath string, bucket int, password string, client web3.Client) (klaytn_model.CommonTxData, string) {
 // 	key, err := GetKey(keyPath, bucket, password)
 // 	if err != nil {

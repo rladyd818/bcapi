@@ -1,12 +1,16 @@
 package bizmafiaservice
 
 import (
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -38,8 +42,6 @@ func init() {
 // DummyFunction : 더미 함수 : 삭제 예정
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func DummyFunction() (bool, string, string) {
 	return true, "", ""
 }
@@ -47,8 +49,6 @@ func DummyFunction() (bool, string, string) {
 // AppSessTknCre : 앱 세션 토큰 생성
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAppSessTknReqInfo bmlmafiacommon.AppSessTknReqInfo
-// @Return bool, string, string
 func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReqInfo) (bool, string, string, bmlmafiacommon.AppSessTknReplyInfo) {
 	var (
 		appSessTknReplyInfo bmlmafiacommon.AppSessTknReplyInfo
@@ -75,14 +75,19 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		var (
 			appVerInfo dbmlmafiacommon.AppVerInfo
 			mmbDvic    dbmlmafiamem.MmbDvic
-			mmbDvicCnt int64 = 0
+			udid       string
 		)
 
+		if pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsAnd && pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsApl {
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre", "invalid MbleOsCd: ", pAppSessTknReqInfo.MbleOsCd)
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+
 		// 회원 디바이스 정보 존재 체크
-		db.Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Count(&mmbDvicCnt)
+		db.Select("udid").Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Limit(1).Find(&udid)
 
 		// 회원 디바이스 정보 등록
-		if mmbDvicCnt == 0 {
+		if len(udid) == 0 {
 			newMmbDvic := dbmlmafiamem.MmbDvic{
 				MmbRegId: "",
 				Udid:     pAppSessTknReqInfo.Udid,
@@ -186,8 +191,6 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 // GetMmbInfo : 회원 정보 조회
 // @Summary :
 // @Description :
-// @Paramdb *gorm.DB, pTokenMmbRegID string, pMmbNo string
-// @Return bool, string, string, bmlmafiamem.MmbInfo
 func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string, string, bmlmafiamem.MmbInfo) {
 	var (
 		mmbInfo bmlmafiamem.MmbInfo
@@ -406,8 +409,6 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 // MmbGrdRnw : 회원정보 테이블의 회원등급코드와 회원 가입 카르텔 테이블의 카르텔 회원 등급코드를 업데이트한다.
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return bool, string, string
 func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string) {
 
 	resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, pMmbInfo)
@@ -455,8 +456,6 @@ func MmbGrdRnw(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string
 // GetMmbGrdCd : 현재 소지중인 카드를 확인하여 회원정보 테이블의 회원등급코드와 회원가입카르텔 테이블의 카르텔 회원 등급코드를 계산하여 반환한다
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
-// @Return bool, string, string, bmlcommon.MmbGrdCd
 func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, string, bmlmafiacommon.MmbGrdCd) {
 
 	var ret bmlmafiacommon.MmbGrdCd
@@ -520,8 +519,6 @@ func GetMmbGrdCd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (bool, string, stri
 // ApndFileRegUrl : 첨부파일등록URL요청정보
 // @Summary :
 // @Description :
-// @Param : db *gorm.DB, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo
-// @Return : string, bool, string, string
 func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmafiacommon.ApndFileRegUrlReqInfo) (bmlmafiacommon.ApndFileRegUrlReplyInfo, bool, string, string) {
 	var (
 		apndFileRegUrlReplyInfo bmlmafiacommon.ApndFileRegUrlReplyInfo
@@ -544,8 +541,6 @@ func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmaf
 // function name : EthTrsnTrmsCommInq
 // @Summary : 이더리움 가스수수료를 예측한다
 // @Description :
-// @Param db *gorm.DB, client web3.Client
-// @Return bool, string, string, string
 func EthFeeHistory(pMmbInfo bmlmafiamem.MmbInfo, out uint64, client ethclient.Client) (bool, string, string, string) {
 	feeHistory, err := client.FeeHistory(context.TODO(), 1, nil, make([]float64, 0))
 	if err != nil {
@@ -578,8 +573,6 @@ func EthFeeHistory(pMmbInfo bmlmafiamem.MmbInfo, out uint64, client ethclient.Cl
 // function name : EthCoinTrsnTrmsCommInq
 // @Summary : 이더리움 가스수수료를 예측한다
 // @Description :
-// @Param exponent int32, client *ethclient.Client
-// @Return bool, string, string, string
 func EthCoinTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, exponent int32, client *ethclient.Client) (bool, string, string, uint64) {
 	gasFeeCap, err := client.SuggestGasPrice(context.TODO())
 	if err != nil {
@@ -596,8 +589,6 @@ func EthCoinTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, exponent int32, client
 // function name : EthTrsnTrmsCommInq
 // @Summary : 이더리움 가스수수료를 예측한다
 // @Description :
-// @Param db *gorm.DB, client web3.Client
-// @Return bool, string, string, string
 func EthTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, from string, to string, value *big.Int, data []byte, client *ethclient.Client) (bool, string, string, uint64) {
 	toAddr := ethcommon.HexToAddress(from)
 
@@ -638,8 +629,6 @@ func EthTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, from string, to string, va
 // TrsnTrmsCommInqReq : 가스수수료를 예측한다
 // @Summary : 가스수수료를 예측한다(체인o)
 // @Description :
-// @Param db *gorm.DB, client web3.Client
-// @Return bool, string, string, string
 func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
@@ -898,8 +887,6 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 // TrsnTrmsCommInqReqInfo : 가스수수료를 예측한다
 // @Summary : 가스수수료를 예측한다(고정 수수료 정책용, 체인과 관련x)
 // @Description :
-// @Param db *gorm.DB, client web3.Client
-// @Return bool, string, string, string
 func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCommInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client, ethsdk *ethclient.Client) (bool, string, string, bmlmafiacommon.TrsnTrmsCommInqReply) {
 
 	var (
@@ -960,8 +947,6 @@ func TrsnTrmsCommInqReqInfo(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTr
 // MmbInfoInq : 회원정보조회
 // @Summary : MAF_098, MAF_098-1
 // @Description : 타회원의 정보조회
-// @Param db *gorm.DB, pMmbInfoReq *bmlmafiacommon.MmbInfoReq
-// @Return bool, string, string
 func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
 	var (
 		mmbInfoReply  bmlmafiacommon.MmbInfoReply // 회신정보
@@ -1202,8 +1187,6 @@ func MmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafia
 // MmbNtryCartListInq : 회원가입카르텔목록조회
 // @Summary : MAF_099
 // @Description : 활동정보공개를 한 회원에 한해 그 회원이 가입한 카르텔목록조회 가능
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq
-// @Return bool, string, string, bmlmafiacommon.MmbNtryCartListReply
 func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
@@ -1250,8 +1233,6 @@ func MmbNtryCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartL
 // FrndAdd : 친구추가
 // @Summary : MAF_98-1, 98-2
 // @Description : 해당회원 친구추가
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafiacommon.FrndAddInfoReq
-// @Return bool, string, string
 func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafiacommon.FrndAddInfoReq) (bool, string, string) {
 
 	var (
@@ -1307,8 +1288,6 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 // FrndDel : 친구삭제
 // @Summary : MAF_102, 98-1, 98-2(친구취소팝업)
 // @Description : 친구취소, 삭제
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafiacommon.FrndDelInfoReq
-// @Return bool, string, string
 func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafiacommon.FrndDelInfoReq) (bool, string, string) {
 
 	// 친구삭제
@@ -1326,8 +1305,6 @@ func FrndDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndDelInfoReq *bmlmafi
 // MmbBlk : 회원차단
 // @Summary : MAF_062
 // @Description : 회원차단
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiacommon.MmbBlkInfoReq
-// @Return bool, string, string
 func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiacommon.MmbBlkInfoReq) (bool, string, string) {
 
 	var (
@@ -1376,8 +1353,6 @@ func MmbBlk(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbBlkInfoReq *bmlmafiac
 // FrndNpotNotcSettp : 친구새글알림설정
 // @Summary : MAF_102 종모양 이미지 on/off
 // @Description : 친구가 새글작성시 알림
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.FrndNpotNotcReq
-// @Return bool, string, string
 func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcReq *bmlmafiacommon.FrndNpotNotcReq) (bool, string, string) {
 
 	// 알림여부
@@ -1410,8 +1385,6 @@ func FrndNpotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndNpotNotcR
 // AppVerInq : 앱버전조회
 // @Summary : MAF_116, 117
 // @Description : 현재앱버전, 서버앱버전 비교 및 업데이트 확인
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq
-// @Return bool, string, string
 func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pFrndNpotNotcReq *bmlmafiacommon.AppVerInfoReq) (bool, string, string, bmlmafiacommon.AppVerInfoReply) {
 	var (
 		VrInfo    dbmlcommon.ComCdInfo
@@ -1470,8 +1443,6 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 // MmbNrstNotcInq : 회원최근알림조회
 // @Summary : Mafia_030 종모양
 // @Description : 받은 알림 중 읽지 않은 알림 개수
-// @Param db *gorm.DB, pMmbInfo bmlmafiacommon.MmbInfo, pMmbNrstNotcReq *bmlmafiamem.MmbNrstNotcReq
-// @Return bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply
 func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *bmlmafiacommon.MmbNrstNotcReq) (bool, string, string, bmlmafiacommon.MmbNrstNotcInfoReply) {
 
 	var mmbNrstNotcInfoReply bmlmafiacommon.MmbNrstNotcInfoReply // 회신정보
@@ -1495,12 +1466,10 @@ func MmbNrstNotcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNrstNotcReq *
 	return true, "", "", mmbNrstNotcInfoReply
 }
 
-// MmbInfoInq110 : 회원정보조회110
+// MmbInfoInqV110 : 회원정보조회V110
 // @Summary : MAF_098, MAF_098-1
 // @Description : 타회원의 정보조회
-// @Param db *gorm.DB, pMmbInfoReq *bmlmafiacommon.MmbInfoReq
-// @Return bool, string, string
-func MmbInfoInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
+func MmbInfoInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlmafiacommon.MmbInfoReq) (bool, string, string, bmlmafiacommon.MmbInfoReply) {
 	var (
 		mmbInfoReply  bmlmafiacommon.MmbInfoReply // 회신정보
 		actInfoRlseYn string                      // 활동공개여부
@@ -1734,12 +1703,10 @@ func MmbInfoInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoReq *bmlma
 	return true, "", "", mmbInfoReply
 }
 
-// MmbNtryCartListInq110 : 회원가입카르텔목록조회110
+// MmbNtryCartListInqV110 : 회원가입카르텔목록조회V110
 // @Summary : MAF_099
 // @Description : 활동정보공개를 한 회원에 한해 그 회원이 가입한 카르텔목록조회 가능
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq
-// @Return bool, string, string, bmlmafiacommon.MmbNtryCartListReply
-func MmbNtryCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
+func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
@@ -1785,8 +1752,6 @@ func MmbNtryCartListInq110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCa
 // LgnMainPoupInfoInq : 로그인 메인 팝업 정보 조회
 // @Summary :
 // @Description : 로그인 메인 화면 공지 팝업용
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrInfoReq *bmlmafiamem.NotiMttrInfoReq
-// @Return bool, string, string, bmlmafiamem.NotiMttrInfoReply
 func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupInfoReqInfo *bmlmafiacommon.LgnMainPoupInfoReqInfo) (bmlmafiacommon.LgnMainPoupInfoReplyInfo, bool, string, string) {
 
 	var lgnMainPoupInfoReplyInfo bmlmafiacommon.LgnMainPoupInfoReplyInfo
@@ -1800,4 +1765,30 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 	}
 
 	return lgnMainPoupInfoReplyInfo, true, "", ""
+}
+
+// GetPGAcsTkn : PG 액세스토큰 획득
+// @Summary : PG 로그인 후 액세스 토큰을 반환함
+// @Description :
+func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
+	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
+	var secrets utility.Secrets
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
+		return "", err
+	}
+
+	// pg사의 계정정보로 로그인 후 토큰발급
+	err, loginRes := utility.Login(secrets)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->Login", "secrets: ", fmt.Sprintf("%#v", secrets))
+		return "", err
+	}
+
+	if loginRes.Status != http.StatusOK {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->Login response err", fmt.Sprintf("%#v", loginRes))
+		return "", err
+	}
+	return loginRes.Content.AccessToken, nil
 }

@@ -192,8 +192,6 @@ func CoinReg(db *gorm.DB) (bool, string, string) {
 // function name : FloatStrToBigInt
 // @Summary : "0.00001"과 같이 string타입으로 전달된 float형 데이터를 코인 exponent로 계산하여 반환한다.
 // @Description :
-// @Param floatStr string
-// @Return *big.Int
 func FloatStrToBigInt(floatStr string) *big.Int {
 	var finalStr string
 
@@ -227,8 +225,6 @@ func FloatStrToBigInt(floatStr string) *big.Int {
 // function name : syncPriceInfoFromDb
 // @Summary : 코인 가격을 db에서 가져오는 함수
 // @Description :
-// @Param floatStr : db *gorm.DB, blkchnDvCd, coinTknCd, legtDvCd string
-// @Return : coinTknQnt, legtPrice decimal.Decimal, err error
 func syncCoinPriceInfoFromDb(ctx *coinSyncCtxType) (nextSync time.Duration, err error) {
 	var priceInfo []struct {
 		BlkchnDvCd string          `gorm:"column:blkchn_dv_cd"`

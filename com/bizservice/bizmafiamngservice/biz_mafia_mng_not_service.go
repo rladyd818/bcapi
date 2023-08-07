@@ -21,8 +21,6 @@ func init() {
 // NotiMttrListInq : W-MNG-NOT-01-001 공지 사항 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrListReq
-// @Return bool, string, string, bmlmafiamngnot.NotiMttrListReply
 func NotiMttrListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrListReq) (bool, string, string, bmlmafiamngnot.NotiMttrListReply) {
 
 	var (
@@ -53,8 +51,6 @@ func NotiMttrListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // NotiMttrDtlsInfoInq : W-MNG-NOT-01-002 공지 사항 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrDtlsInfoReq
-// @Return bool, string, string, bmlmafiamngnot.NotiMttrDtlsInfoReply
 func NotiMttrDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrDtlsInfoReq) (bool, string, string, bmlmafiamngnot.NotiMttrDtlsInfoReply) {
 	var resp bmlmafiamngnot.NotiMttrDtlsInfoReply
 
@@ -71,8 +67,6 @@ func NotiMttrDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // NotiMttrSave : W-MNG-NOT-01-003 공지 사항 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrSaveReq
-// @Return bool, string, string
 func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrSaveReq) (bool, string, string) {
 
 	var notiMttr dbmlmafianot.NotiMttr
@@ -162,8 +156,6 @@ func NotiMttrSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 // NotiMttrDel : W-MNG-NOT-01-003 공지 사항 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrDelReq
-// @Return bool, string, string
 func NotiMttrDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngnot.NotiMttrDelReq) (bool, string, string) {
 
 	var notiMttr dbmlmafianot.NotiMttr

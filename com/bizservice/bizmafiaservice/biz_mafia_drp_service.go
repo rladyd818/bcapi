@@ -31,8 +31,6 @@ func init() {
 // function name :
 // @Summary :
 // @Description :
-// @Param db *gorm.DB,
-// @Return bool, string, string
 func drpfunctionname(db *gorm.DB) (bool, string, string) {
 
 	return true, "", ""
@@ -41,8 +39,6 @@ func drpfunctionname(db *gorm.DB) (bool, string, string) {
 // MafNftCrdSaleInfoInq : 마피아 NFT 카드 판매 정보 조회
 // @Summary : 마피아 NFT 카드의 판매 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdSaleInfoInqReq, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.MafNftCrdSaleInfoInqReply
 func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.MafNftCrdSaleInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdSaleInfoInqReply
 
@@ -133,8 +129,6 @@ func MafNftCrdSaleInfoInq(db *gorm.DB, pMafNftCrdSaleInfoInqReq *bmlmafiadrp.Maf
 // MafNftCrdPchInfoInq : 마피아 NFT 카드 구매 정보 조회
 // @Summary : 마피아 NFT 카드의 구매 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pRequest *bmlmafiawlt.MafNftCrdPchInfoInqReq, client web3.Client
-// @Return bool, string, string, string, bmlmafiawlt.MafNftCrdPchInfoInqReply
 func MafNftCrdPchInfoInq(db *gorm.DB, pMafNftCrdPchInfoInqReq *bmlmafiadrp.MafNftCrdPchInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdPchInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdPchInfoInqReply
 
@@ -185,8 +179,6 @@ func MafNftCrdPchInfoInq(db *gorm.DB, pMafNftCrdPchInfoInqReq *bmlmafiadrp.MafNf
 // MafNftCrdLegtPchInfoInq : 마피아 NFT 카드 법정화폐 구매 정보 조회
 // @Summary : 마피아 NFT 카드의 구매 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiadrp.MafNftCrdLegtPchInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, bmlmafiadrp.MafNftCrdLegtPchInfoInqReply
 func MafNftCrdLegtPchInfoInq(db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiadrp.MafNftCrdLegtPchInfoInqReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdLegtPchInfoInqReply) {
 	var ret bmlmafiadrp.MafNftCrdLegtPchInfoInqReply
 
@@ -268,8 +260,6 @@ func MafNftCrdLegtPchInfoInq(db *gorm.DB, pMafNftCrdLegtPchInfoInqReq *bmlmafiad
 // MafNftCrdSaleInfoInqReqJob : 마피아 NFT 카드 구매 요청
 // @Summary : Drops에서 판매하는 마피아 카드에 대한 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply
 func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdPchReqReply) {
 	var ret bmlmafiadrp.MafNftCrdPchReqReply
 
@@ -782,8 +772,6 @@ func MafNftCrdSaleInfoInqReqJob(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNf
 // MafNftCrdLegtPchReqJob : 마피아 NFT 카드 법정화폐 구매 요청
 // @Summary : Drops에서 판매하는 마피아 카드에 대한 법정화폐 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCrdLegtPch, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.MafNftCrdLegtPchReply
 func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCrdLegtPch, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdLegtPchReply) {
 	var ret bmlmafiadrp.MafNftCrdLegtPchReply
 
@@ -1314,8 +1302,6 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 // MafNftCrdSaleInfoInqReqJob_v2 : 마피아 NFT 카드 구매 요청 v110
 // @Summary : Drops에서 판매하는 마피아 카드에 대한 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.MafNftCrdSaleInfoInqReply
 func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.MafNftCrdPchReq_v2, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdPchReqReply_v2) {
 	var ret bmlmafiadrp.MafNftCrdPchReqReply_v2
 
@@ -1813,8 +1799,6 @@ func MafNftCrdSaleInfoInqReqJob_v2(db *gorm.DB, pMafNftCrdPchReq *bmlmafiadrp.Ma
 // MafNftCrdLegtPchReqJob_v2 : 마피아 NFT 카드 법정화폐 구매 요청 v110
 // @Summary : Drops에서 판매하는 마피아 카드에 대한 법정화폐 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCrdLegtPch, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.MafNftCrdLegtPchReply
 func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCrdLegtPch_v2, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.MafNftCrdLegtPchReply_v2) {
 	var ret bmlmafiadrp.MafNftCrdLegtPchReply_v2
 
@@ -2330,8 +2314,6 @@ func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNf
 // UtltyNftCrdSaleInfoInqReqInfo : 유틸리티 NFT 카드 판매 정보 조회
 // @Summary : Drops에서 판매하는 유틸리티 NFT 카드 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
 func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafiadrp.UtltyNftCrdSaleInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.UtltyNftCrdSaleInfoInqReply) {
 	var ret bmlmafiadrp.UtltyNftCrdSaleInfoInqReply
 
@@ -2420,8 +2402,6 @@ func UtltyNftCrdSaleInfoInqReqInfo(db *gorm.DB, mUtltyNftCrdSaleInfoInq *bmlmafi
 // KlytUtltyNftCrdPchReqInfo : Klaytn 유틸리티 NFT 카드 구매 요청
 // @Summary : Drops에서 판매하는 유틸리티 카드에 대한 구매요청을 처리한다.
 // @Description :
-// @Param db *gorm.DB, mKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply
 func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.KlytUtltyNftCrdPchReq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.KlytUtltyNftCrdPchReqReply) {
 	var ret bmlmafiadrp.KlytUtltyNftCrdPchReqReply
 
@@ -2628,8 +2608,6 @@ func KlytUtltyNftCrdPchReqInfo(db *gorm.DB, pKlytMafNftCrdPchReq *bmlmafiadrp.Kl
 // SaleNftCrdListInqReqJob : 판매 NFT 카드 목록 조회 요청 작업
 // @Summary : 판매중엔 NFT 카드를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNftCrdListInq, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.SaleNftCrdListInqReply
 func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNftCrdListInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.SaleNftCrdListInqReply) {
 	var ret bmlmafiadrp.SaleNftCrdListInqReply
 
@@ -2715,8 +2693,6 @@ func SaleNftCrdListInqReqJob(db *gorm.DB, pSaleNftCrdListInq *bmlmafiadrp.SaleNf
 // SaleNftCrdInfoInqReqJob : 판매 NFT 카드 정보 조회 요청 작업
 // @Summary : 판매 NFT 카드 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNftCrdInfoInq, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.SaleNftCrdInfoInqReply
 func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNftCrdInfoInq, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.SaleNftCrdInfoInqReply) {
 	var ret bmlmafiadrp.SaleNftCrdInfoInqReply
 
@@ -2761,8 +2737,6 @@ func SaleNftCrdInfoInqReqJob(db *gorm.DB, pSaleNftCrdInfoInq *bmlmafiadrp.SaleNf
 // SaleNftCrdPchReqJob : 판매 NFT 카드 구매 요청 작업
 // @Summary : 판매 NFT 카드 정보를 조회한다.
 // @Description :
-// @Param db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client
-// @Return bool, string, string, string, bmlmafiadrp.SaleNftCrdPchReply
 func SaleNftCrdPchReqJob(db *gorm.DB, pSaleNftCrdPch *bmlmafiadrp.SaleNftCrdPch, pMmbInfo bmlmafiamem.MmbInfo, client web3.Client) (bool, string, string, bmlmafiadrp.SaleNftCrdPchReply) {
 	var ret bmlmafiadrp.SaleNftCrdPchReply
 

@@ -27,15 +27,12 @@ func init() {
 // GetComCdList : 공통코드 목록 조회
 // @Summary :
 // @Description :
-// @Param
-// @Return []dbmlcommon.SearchComGrpCdList, bool, string, string
 func GetComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComGrpCd string) (bool, string, string, bmlcommon.ComCdInqReply) {
 
 	var (
 		errCd         string // 오류코드
 		errMsg        string // 오류메시지
 		comCdInqReply bmlcommon.ComCdInqReply
-		comCdInfo     bmlcommon.ComCdInfo
 	)
 
 	d := db.Select("com_cd,com_cd_nm")
@@ -43,11 +40,14 @@ func GetComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComGrpCd string) (
 	d = d.Where("com_cd_grp_id = ?", pComGrpCd)
 	d = d.Where("use_yn = 'Y'")
 	d = d.Order("srt_seq")
-	if err := d.Scan(&comCdInfo).Error; err != nil {
+	if err := d.Scan(&comCdInqReply.ComCdList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, comCdInqReply
 	}
-	comCdInqReply.ComCdList = append(comCdInqReply.ComCdList, comCdInfo)
+
+	if comCdInqReply.ComCdList == nil {
+		comCdInqReply.ComCdList = make([]bmlcommon.ComCdInfo, 0)
+	}
 
 	return true, errCd, errMsg, comCdInqReply
 }
@@ -55,8 +55,6 @@ func GetComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComGrpCd string) (
 // GetMenuComCdList : 화면별 공통코드 목록 조회
 // @Summary :
 // @Description :
-// @Param
-// @Return []dbmlcommon.SearchComGrpCdList, bool, string, string
 func GetMenuComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMenuCd string) (bool, string, string, []bmlcommon.ComGrpCdList) {
 
 	var (
@@ -114,8 +112,6 @@ func GetMenuComCdList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMenuCd string)
 // SefCertReqNoIssu : 본인인증 요청번호 발급 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SefCertReqNoIssuReq
-// @Return bmlmafiacommon.SefCertReqNoIssuReply, bool, string, string
 func SefCertReqNoIssu(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcommon.SefCertReqNoIssuReq) (bool, string, string, bmlcommon.SefCertReqNoIssuReply) {
 
 	var (
@@ -161,8 +157,6 @@ func SefCertReqNoIssu(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlco
 // SefCertInfoReg : 본인인증 정보 등록 요청
 // @Summary : NICE 본인인증 결과를 바탕으로 회원정보를 업데이트함
 // @Description : 암호화된 NICE 본인인증 응답메시지를 AES256 키로 복호화한 뒤, 유효성 검사 후 회원정보 업데이트
-// @Param db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SefCertInfoRegReq
-// @Return bool, string, string
 func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcommon.SefCertInfoRegReq) (bool, string, string) {
 
 	var redisSefCertReqNo string
@@ -276,9 +270,6 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 // NICE 본인인증 정보를 복호화한 뒤
 //  1. 현재 회원세션에서 생성된 본인인증 요청인지 검증
 //  2. 복호화된 CI의 해시값과 DB 회원정보의 CI 일치여부 검증
-//
-// @Param pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string
-// @Return bool, string, string
 func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, string, string) {
 
 	// 본인인증을 진행하지 않은 회원일 경우 오류 메시지 반환

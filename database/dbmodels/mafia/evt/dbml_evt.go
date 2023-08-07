@@ -101,7 +101,7 @@ func (VotEvnt) TableName() string {
 	return "vot_evnt"
 }
 
-// VotEvntOpto : 투표이벤트선택지
+// VotEvntOpto : 투표이벤트선택지 onus용 추가 다시
 type VotEvntOpto struct {
 	EvntRegId string         `json:"event_reg_id" gorm:"primary_key; column:evnt_reg_id"` //이벤트등록ID
 	RegSeq    int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`          //등록SEQ
@@ -109,6 +109,7 @@ type VotEvntOpto struct {
 	ItemNm    string         `json:"item_name" gorm:"column:item_nm"`                     //항목명
 	RcgnValue string         `json:"recognition_value" gorm:"column:rcgn_value"`          //식별값
 	SrtSeq    int64          `json:"sort_seqen" gorm:"column:srt_seq"`                    //정렬순서
+	VotCnt    int64          `json:"vote_count" gorm:"column:vot_cnt"`                    //투표수 추가
 	Regdt     time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
 	Regr      string         `json:"regusr" gorm:"column:regr"`                           //등록자
 	Moddt     sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일

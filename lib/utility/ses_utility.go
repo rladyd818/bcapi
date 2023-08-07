@@ -79,24 +79,13 @@ func AwsSesV2Client() *sesv2.Client {
 	return sesv2.NewFromConfig(cfg)
 }
 
-// SendEmail
+// SendingEmail
 // @Summary
 // @Description
-// @Param pTargetUrl string (도메인을 제외한 경로 + 파일명)
-// @Return *s3.HeadObjectOutput, error
 // example
 // tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
 // ho1, err = s3Info.HeadObject(tmp)
 func SendingEmail(fromEmail, toEmail, subject, textBody, htmlBody string) (*sesv2.SendEmailOutput, error) {
-
-	//creds := credentials.NewStaticCredentialsProvider(useConfig.AwsSesInfoAccessKey, useConfig.AwsSesInfoSecretKey, "")
-	//cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-	//	config.WithRegion(useConfig.AwsBucketInfoAwsRegion),
-	//)
-	//if err != nil {
-	//	PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
-	//	return resp, nil
-	//}
 
 	client := AwsSesV2Client()
 
@@ -134,6 +123,58 @@ func SendingEmail(fromEmail, toEmail, subject, textBody, htmlBody string) (*sesv
 			Simple: message,
 		},
 	})
+	if err != nil {
+		return result, err
+	}
+
+	return result, nil
+}
+
+// SendEmails
+// @Summary
+// @Description
+// example
+// tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
+// ho1, err = s3Info.HeadObject(tmp)
+func SendEmails(fromEmail, subject, textBody, htmlBody string, toEmails []string) (*sesv2.SendEmailOutput, error) {
+
+	client := AwsSesV2Client()
+
+	// 텍스트 본문 구성
+	textContent := &types.Content{
+		Data:    aws.String(textBody),
+		Charset: aws.String("UTF-8"),
+	}
+
+	//HTML 본문 구성
+	htmlContent := &types.Content{
+		Data:    aws.String(htmlBody),
+		Charset: aws.String("UTF-8"),
+	}
+
+	// 이메일 메시지 구성
+	message := &types.Message{
+		Body: &types.Body{
+			Text: textContent,
+			Html: htmlContent,
+		},
+		Subject: &types.Content{
+			Data:    aws.String(subject),
+			Charset: aws.String("UTF-8"),
+		},
+	}
+
+	// 이메일 전송 요청
+	result, err := client.SendEmail(context.TODO(), &sesv2.SendEmailInput{
+		FromEmailAddress: aws.String(fromEmail),
+		Destination: &types.Destination{
+			ToAddresses: toEmails,
+		},
+		Content: &types.EmailContent{
+			Simple: message,
+		},
+	})
+
 	if err != nil {
 		return result, err
 	}
@@ -280,7 +321,7 @@ func CheckEmailTemplate(pTemplateName string) (*sesv2.GetEmailTemplateOutput, er
 	return resp, err
 }
 
-// EmailTemplateList : 이메일 템플릿 확인
+// EmailTemplateList : 이메일 템플릿 목록
 func EmailTemplateList(pNextToken string, pPageSize int) (*sesv2.ListEmailTemplatesOutput, error) {
 
 	var (
@@ -288,10 +329,6 @@ func EmailTemplateList(pNextToken string, pPageSize int) (*sesv2.ListEmailTempla
 	)
 
 	SesV2Client := AwsSesV2Client()
-
-	//if len(pNextToken) > 0 {
-	//	pNextToken  nil
-	//}
 
 	// 이메일 템플릿 생성 요청을 위한 입력 구성
 	input := &sesv2.ListEmailTemplatesInput{

@@ -32,7 +32,7 @@ func init() {
 }
 
 // sendSmsForInitPwd 관리자비밀번호초기화SMS송신
-// @Param
+// Param
 // cphoneNo string 수신자 폰번호
 // authKey string SMS 발송서버에서 발급받은 인증키
 // newPwd string 초기화 된 비밀번호
@@ -132,8 +132,6 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) (bool, st
 // AdmnListInq : W-MNG-SYS-01-001 관리자 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnListReq) (bool, string, string, bmlmafiamngsys.AdmnListReply) {
 	var (
 		resp bmlmafiamngsys.AdmnListReply
@@ -224,8 +222,6 @@ func AdmnListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // AdmnDtlsInfoInq : W-MNG-SYS-01-001 관리자 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDtlsInfoReq) (bool, string, string, bmlmafiamngsys.AdmnDtlsInfoReply) {
 	var (
 		resp bmlmafiamngsys.AdmnDtlsInfoReply
@@ -255,8 +251,6 @@ func AdmnDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // AdmnPwdInitSmsCertReq : 관리자 비밀번호 초기화 휴대폰 sms 인증 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnPwdInitReq) (bool, string, string) {
 
 	newPwd := utility.MakeNumRandom(4)
@@ -299,8 +293,6 @@ func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // AdmnNewReg : 관리자 신규 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnNewRegReq) (bool, string, string) {
 	var (
 		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList
@@ -360,8 +352,6 @@ func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 // AdmnInfoSave : 관리자 정보 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnSaveReqInfo) (bool, string, string) {
 
 	var (
@@ -422,8 +412,6 @@ func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlm
 // AdmnInfoDel : 관리자 정보 삭제 요청
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnDelReqInfo) (bool, string, string) {
 	var (
 		adminStCd string // 관리자상태코드
@@ -471,8 +459,6 @@ func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // AdmnLgnPtclListInq : 관리자 로그인 내역 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnLgnPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.LgnPtclListReq) (bool, string, string, bmlmafiamngsys.LgnPtclListReply) {
 	var (
 		resp bmlmafiamngsys.LgnPtclListReply
@@ -507,8 +493,6 @@ func AdmnLgnPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // AdmnAuthGrpListInq : 관리자 권한 그룹 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnAuthGrpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthGrpListReq) (bool, string, string, bmlmafiamngsys.AdmnAuthGrpListReply) {
 	var (
 		resp bmlmafiamngsys.AdmnAuthGrpListReply
@@ -543,8 +527,6 @@ func AdmnAuthGrpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // AdmnApclAuthListInq : 관리자 적용 권한 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnApclAuthListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnApclAuthListReq) (bool, string, string, bmlmafiamngsys.AdmnApclAuthListReply) {
 	var (
 		resp bmlmafiamngsys.AdmnApclAuthListReply
@@ -576,8 +558,6 @@ func AdmnApclAuthListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // AdmnAuthReg : 관리자 권한 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnAuthReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthRegReqInfo) (bool, string, string) {
 	var (
 		admnAuthReg []dbmlmafiamng.AdmnAuthGrpMapp // 관리자권한등록
@@ -629,8 +609,6 @@ func AdmnAuthReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // AdmnAuthDel : 관리자 권한 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnAuthDelReqInfo) (bool, string, string) {
 	var admnAuthDel []dbmlmafiamng.AdmnAuthGrpMapp
 
@@ -680,8 +658,6 @@ func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 // ExtnWdrwPlcyListInq : 외부 출금 정책 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func ExtnWdrwPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyListReq) (bool, string, string, bmlmafiamngsys.ExtnWdrwPlcyListReply) {
 	var (
 		resp bmlmafiamngsys.ExtnWdrwPlcyListReply
@@ -724,8 +700,6 @@ func ExtnWdrwPlcyListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 // ExtnWdrwPlcyDtlsInfoInq : 외부 출금 정책 상세 정보 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func ExtnWdrwPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyDtlsReq) (bool, string, string, bmlmafiamngsys.ExtnWdrwPlcyDtlsReply) {
 	var (
 		resp bmlmafiamngsys.ExtnWdrwPlcyDtlsReply
@@ -756,8 +730,6 @@ func ExtnWdrwPlcyDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 // ExtnWdrwPlcyReg : 외부 출금 정책 등록
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyRegReqInfo) (bool, string, string) {
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -804,8 +776,6 @@ func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 // ExtnWdrwPlcySave : 외부 출금 정책 저장
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcySaveReqInfo) (bool, string, string) {
 
 	// 요청정보 확인
@@ -846,8 +816,6 @@ func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 // ExtnWdrwPlcyDel : 외부 출금 정책 삭제
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcart.BosListReq
-// @Return bool, string, string, bmlmafiamngcart.BosListReply
 func ExtnWdrwPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcyDelReqInfo) (bool, string, string) {
 
 	// 외부 출금 정책 삭제

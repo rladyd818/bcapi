@@ -20,9 +20,9 @@ func init() {
 // @Description
 // @Accept  json
 // @Produce  json
-// @Param db *gorm.DB,
-// @Success 200 {object}
-// @Failure 400 {string}
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
 func UninCrdMmbTrmsReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 

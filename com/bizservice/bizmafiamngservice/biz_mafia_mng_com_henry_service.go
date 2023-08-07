@@ -15,8 +15,6 @@ func init() {
 // BrdListInq : W-MNG-COM-01-004	게시판 목록 조회
 // @Summary :
 // @Description :
-// @Param db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntListInqReq
-// @Return bmlmafiamngmem.MmbMgntListInqReply, bool, string, string
 func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngcommon.BrdListInqReq) (bmlmafiamngcommon.BrdListInqReply, bool, string, string) {
 	var (
 		reply bmlmafiamngcommon.BrdListInqReply

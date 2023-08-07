@@ -8,8 +8,6 @@ import (
 // NftJsonCre : NFT JSON 파일 생성 및 S3 업로드
 // @Summary :
 // @Description :
-// @Param
-// @Return bool, string, string
 func NftJsonCre(pNftCrdDvCd string, pBckNm string, pTgtUrl string, pJsonInfo ...interface{}) (rslt bool, errCd string, errMsg string) {
 
 	// struct to byte

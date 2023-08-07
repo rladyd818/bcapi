@@ -21,12 +21,12 @@ func init() {
 // WebMain :
 // @Summary
 // @Description
-// @Accept  html
-// @Produce  html
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
+// Accept  html
+// Produce  html
+// Param
+// Success 200 {object} object "응답"
+// Failure 400 {string} string "http status 400"
+// Router
 func WebMain(c *gin.Context) {
 	c.HTML(
 		http.StatusOK,
@@ -40,12 +40,12 @@ func WebMain(c *gin.Context) {
 // WebTest :
 // @Summary
 // @Description
-// @Accept  html
-// @Produce  html
-// @Param
-// @Success 200 {object}
-// @Failure 400 {string}
-// @Router
+// Accept  html
+// Produce  html
+// Param
+// Success 200 {object} object "응답"
+// Failure 400 {string} string "http status 400"
+// Router
 func WebTest(c *gin.Context) {
 	c.HTML(
 		http.StatusOK,
