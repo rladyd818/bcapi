@@ -267,7 +267,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 구독
 	rgMngApiSsc := r.Group("/ssc").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
-		// 구독 입금 관리
+		//  입금 관리
 		rgMngApiSsc.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
 	}
 
@@ -278,12 +278,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiPint.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
 	}
 
-	// 정산
-	rgMngApiSet := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	{
-		// 포린트 입금 관리
-		rgMngApiSet.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
-	}
+	//// 정산
+	//rgMngApiSet := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	//{
+	//	// 구독 입금 관리
+	//	rgMngApiSet.POST("/subscrpreceiveapplctlistinquiry", SscrpRcvApcListInqReq)          // W-MNG-SET-01-001	구독 입금 신청 목록 조회
+	//	rgMngApiSet.POST("/subscrpreceiveapplctdetilinfoinquiry", SscrpRcvApcDtlsInfoInqReq) // W-MNG-SET-01-002	구독 입금 신청 상세 정보 조회
+	//}
 
 	// 공지사항
 	rgMngApiNoti := r.Group("/noticemttrs").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
