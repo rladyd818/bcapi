@@ -1832,6 +1832,45 @@ type BrdNAuthForBrdListInqV110 struct {
 // BrdAuthForBrdListInqV110 게시판권한
 type BrdAuthForBrdListInqV110 = BrdAuthForReply
 
+// BrdListInqReplyV120 "CART-10-001	게시판 목록 조회"
+type BrdListInqReplyV120 struct {
+	BrdList           []BrdNAuthForBrdListInqV120 `json:"board_list"`                  //게시판목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply      `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// BrdForBrdListInqV120 게시판목록
+type BrdForBrdListInqV120 struct {
+	BrdNo                    string `json:"board_number"`                            //게시판번호
+	BrdTypCd                 string `json:"board_type_code"`                         //게시판유형코드
+	BrdTypNm                 string `json:"board_type_name"`                         //게시판유형명
+	BrdStCd                  string `json:"board_state_code"`                        //게시판상태코드
+	BrdStNm                  string `json:"board_state_name"`                        //게시판상태명
+	BrdNm                    string `json:"board_name"`                              //게시판명
+	BrdRlseYn                string `json:"board_release_fg"`                        //게시판공개여부
+	SscrpBrdAdminAuthSettpYn string `json:"subscrp_board_admin_authority_settup_fg"` //구독게시판운영자권한설정여부
+	CartMmbGrdNo             string `json:"cartl_member_grade_number"`               //카르텔회원등급번호
+	CartMmbGrdNm             string `json:"cartl_member_grade_name"`                 //카르텔회원등급명
+	RegYn                    string `json:"reg_fg"`                                  //등록여부
+	InqYn                    string `json:"inquiry_fg"`                              //조회여부
+	ChgYn                    string `json:"change_fg"`                               //수정여부
+	DelYn                    string `json:"delete_fg"`                               //삭제여부
+	MvgYn                    string `json:"moving_fg"`                               //이동여부
+	AdmnAuthYn               string `json:"admin_authority_fg"`                      //관리자권한여부
+}
+
+// BrdNAuthForBrdListInqV120 게시판목록
+type BrdNAuthForBrdListInqV120 struct {
+	BrdNo                    string                   `json:"board_number"`                            //게시판번호
+	BrdTypCd                 string                   `json:"board_type_code"`                         //게시판유형코드
+	BrdTypNm                 string                   `json:"board_type_name"`                         //게시판유형명
+	BrdStCd                  string                   `json:"board_state_code"`                        //게시판상태코드
+	BrdStNm                  string                   `json:"board_state_name"`                        //게시판상태명
+	BrdNm                    string                   `json:"board_name"`                              //게시판명
+	BrdRlseYn                string                   `json:"board_release_fg"`                        //게시판공개여부
+	SscrpBrdAdminAuthSettpYn string                   `json:"subscrp_board_admin_authority_settup_fg"` //구독게시판운영자권한설정여부
+	BrdAuth                  BrdAuthForBrdListInqV110 `json:"board_authority"`                         //게시판권한
+}
+
 // BrdRegReq "CART-10-002	게시판 등록 요청"
 type BrdRegReq struct {
 	MmbNo     string             `json:"member_number" binding:"required"`    // 회원번호
@@ -1914,6 +1953,26 @@ type BrdChgReqV110 struct {
 }
 type BrdChgReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// CartBrdAuthInfoForBrdChg
+type CartBrdAuthInfoForBrdChg struct {
+	CartBrdRegId    string       `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"`            // 카르텔게시판등록ID
+	CartMmbGrdRegId string       `json:"cartl_member_grade_reg_id" gorm:"primary_key; column:cart_mmb_grd_reg_id"` // 카르텔회원등급등록ID
+	CartMmbGrdNo    string       `json:"cartl_member_grade_number" gorm:"column:cart_mmb_grd_no"`                  // 카르텔회원등급번호
+	CartMmbDvCd     string       `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`                       // 카르텔회원구분코드
+	CartMmbGrdNm    string       `json:"cartl_member_grade_name" gorm:"column:cart_mmb_grd_nm"`                    // 카르텔회원등급명
+	AuthSeq         int64        `json:"authority_seqen" gorm:"column:auth_seq"`                                   // 권한순서
+	Reg             string       `json:"reg" gorm:"column:reg"`                                                    // 등록
+	Inq             string       `json:"inquiry" gorm:"column:inq"`                                                // 조회
+	Chg             string       `json:"change" gorm:"column:chg"`                                                 // 수정
+	Del             string       `json:"delete" gorm:"column:del"`                                                 // 삭제
+	Mvg             string       `json:"moving" gorm:"column:mvg"`                                                 // 이동
+	AdmnAuthYn      string       `json:"admin_authority_fg" gorm:"column:admn_auth_yn"`                            // 관리자권한여부
+	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                                           // 등록일
+	Regr            string       `json:"regusr" gorm:"column:regr"`                                                // 등록자
+	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                                              // 수정일
+	Modifr          string       `json:"modusr" gorm:"column:modifr"`                                              // 수정자
 }
 
 // BrdAuthForBrdChg 게시판권한
