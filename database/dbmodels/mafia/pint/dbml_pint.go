@@ -140,21 +140,22 @@ func (MmbHoldPint) TableName() string {
 	return "mmb_hold_pint"
 }
 
-// CartMmbHoldPint : 카르텔회원보유포인트
-type CartMmbHoldPint struct {
-	MmbRegId     string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	PintRegId    string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"` //포인트등록ID
-	CartRegId    string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
-	SposHoldPint int64          `json:"spnsh_holding_point" gorm:"column:spos_hold_pint"`    //후원보유포인트
-	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
-	Regr         string         `json:"regusr" gorm:"column:regr"`                           //등록자
-	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
-	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+// CartMmbHoldSposPint : 카르텔회원보유후원포인트
+type CartMmbHoldSposPint struct {
+	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`               //회원등록ID
+	PintRegId       string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"`               //포인트등록ID
+	CartRegId       string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`               //카르텔등록ID
+	SposHoldPint    int64          `json:"spnsh_holding_point" gorm:"column:spos_hold_pint"`                  //후원보유포인트
+	MmbHoldPintStCd string         `json:"member_holding_point_state_code" gorm:"column:mmb_hold_pint_st_cd"` //회원보유포인트상태코드
+	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    //등록일
+	Regr            string         `json:"regusr" gorm:"column:regr"`                                         //등록자
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                       //수정자
 }
 
-// TableName : cart_mmb_hold_pint
-func (CartMmbHoldPint) TableName() string {
-	return "cart_mmb_hold_pint"
+// TableName : cart_mmb_hold_spos_pint
+func (CartMmbHoldSposPint) TableName() string {
+	return "cart_mmb_hold_spos_pint"
 }
 
 // CartMmbSposRcvApc : 카르텔회원후원입금신청
