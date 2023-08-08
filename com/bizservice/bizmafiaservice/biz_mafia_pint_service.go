@@ -70,7 +70,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pa.reln_ky = pcpi.pint_chag_pmt_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_typ_cd")
-	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ? AND pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
+	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ? AND pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId, bcnmafiapint.PintDvCdPy)
 	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
 	dbPintAcmls = dbPintAcmls.Order("pa.pint_acmldt DESC")
 	if err := dbPintAcmls.Scan(&reply.PintAcmlPtclList).Error; err != nil {
@@ -97,7 +97,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.reln_ky = s.spos_reg_id")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
-	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
+	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId, bcnmafiapint.PintDvCdPy)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintUses = dbPintUses.Order("pu.pint_usedy DESC")
 	if err := dbPintUses.Scan(&reply.PintUsePtclList).Error; err != nil {
@@ -490,7 +490,7 @@ func GetUsePintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, str
 
 	var ret bmlmafiapint.PintUtlzRcrd
 
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintUse)
+	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND com_cd IN (?) AND use_yn = 'Y'", bcnmafiapint.CdGrpPintUse, getPintUseCdForMmbHoldPint())
 	dbUsePintInfo := db.Select(`
 		cci.com_cd AS ComCd,
 		cci.com_cd_nm AS ComCdNm,
@@ -522,7 +522,7 @@ func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, st
 
 	var ret bmlmafiapint.PintUtlzRcrd
 
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintAcml)
+	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND com_cd IN (?) AND use_yn = 'Y'", bcnmafiapint.CdGrpPintAcml, getPintAcmlCdForMmbHoldPint())
 	dbUsePintInfo := db.Select(`
 		cci.com_cd AS ComCd,
 		cci.com_cd_nm AS ComCdNm,
@@ -838,8 +838,14 @@ func GetMmbHoldPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId
 
 	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
-	if err := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Find(&pint).Error; err != nil {
+	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pint)
+	if err := dbPint.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.MmbHoldPintInfo{}
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
@@ -850,14 +856,14 @@ func GetMmbHoldPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId
 		return false, errCd, errMsg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
-	// pint_acml 테이블의 '적립완료' 포인트 조회
+	// pint_acml 테이블의 '적립완료' 포인트 조회(후원 제외)
 	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
-	// pint_use 테이블의 '사용완료' 포인트 조회
+	// pint_use 테이블의 '사용완료' 포인트 조회(후원정산 제외)
 	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pTrgtMmbRegId, pint.PintRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetUsePintInfo", errCd, errMsg)
@@ -880,4 +886,30 @@ func GetMmbHoldPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId
 	}
 
 	return true, "", "", mmbHoldPintInfo
+}
+
+// getPintAcmlCdForMmbHoldPint
+// @Summary : 회원 보유 포인트 조회 시 사용될 '포인트적립코드' 목록 반환
+// @Description : '후원'에 의한 적립을 제외한 포인트만 보유 포인트에 반영(+)
+func getPintAcmlCdForMmbHoldPint() []string {
+	return []string{
+		bcnmafiapint.PintAcmlCdChag,     // 충전
+		bcnmafiapint.PintAcmlCdEvnt,     // 이벤트
+		bcnmafiapint.PintAcmlCdRefd,     // 환불
+		bcnmafiapint.PintAcmlCdPintExch, // 포인트교환
+	}
+}
+
+// getPintUseCdForMmbHoldPint
+// @Summary : 회원 보유 포인트 조회 시 사용될 '포인트사용코드' 목록 반환
+// @Description : '후원포인트정산'에 의한 사용을 제외한 포인트만 보유 포인트에 반영(-)
+func getPintUseCdForMmbHoldPint() []string {
+	return []string{
+		bcnmafiapint.PintUseCdSscrpPlanPmt, // 구독플랜결제
+		bcnmafiapint.PintUseCdSpos,         // 후원
+		bcnmafiapint.PintUseCdEvntPtcn,     // 이벤트참여
+		bcnmafiapint.PintUseCdSysAdj,       // 시스템조정
+		bcnmafiapint.PintUseCdChagCan,      // 충전취소
+		bcnmafiapint.PintUseCdPintExch,     // 포인트교환
+	}
 }
