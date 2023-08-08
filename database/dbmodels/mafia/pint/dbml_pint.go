@@ -123,36 +123,11 @@ func (PintUse) TableName() string {
 	return "pint_use"
 }
 
-// PintWdrwReq : 포인트출금요청
-type PintWdrwReq struct {
-	PintWdrwReqRegId string          `json:"point_withdrawal_request_reg_id" gorm:"primary_key; column:pint_wdrw_req_reg_id"` // 포인트출금요청등록ID
-	PintRegId        string          `json:"point_reg_id" gorm:"column:pint_reg_id"`                                          // 포인트등록ID
-	MmbRegId         string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                          // 회원등록ID
-	PintWdrwReqNo    string          `json:"point_withdrawal_request_number" gorm:"column:pint_wdrw_req_no"`                  // 포인트출금요청번호
-	PintWdrwReqdt    time.Time       `json:"point_withdrawal_requestdate" gorm:"column:pint_wdrw_reqdt"`                      // 포인트출금요청일
-	WdrwReqPint      int64           `json:"withdrawal_request_point" gorm:"column:wdrw_req_pint"`                            // 출금요청포인트
-	PintCvsAmt       int64           `json:"point_conversion_amount" gorm:"column:pint_cvs_amt"`                              // 포인트환산금액
-	WdrwReqAmt       int64           `json:"withdrawal_request_amount" gorm:"column:wdrw_req_amt"`                            // 출금요청금액
-	PintPlfrmCommRt  decimal.Decimal `json:"point_platform_commis_rate" gorm:"column:pint_plfrm_comm_rt"`                     // 포인트플랫폼수수료율
-	PintPlfrmComm    int64           `json:"point_platform_commis" gorm:"column:pint_plfrm_comm"`                             // 포인트플랫폼수수료
-	WdrwComm         int64           `json:"withdrawal_commis" gorm:"column:wdrw_comm"`                                       // 출금수수료
-	PintWdrwStCd     string          `json:"point_withdrawal_state_code" gorm:"column:pint_wdrw_st_cd"`                       // 포인트출금상태코드
-	Repdt            time.Time       `json:"replydate" gorm:"column:repdt"`                                                   // 회신일
-	ReplyCtt         string          `json:"reply_contents" gorm:"column:reply_ctt"`                                          // 회신내용
-	AdmnRegId        string          `json:"admin_reg_id" gorm:"column:admn_reg_id"`                                          // 관리자등록ID
-}
-
-// TableName : pint_wdrw_req
-func (PintWdrwReq) TableName() string {
-	return "pint_wdrw_req"
-}
-
 // MmbHoldPint : 회원보유포인트
 type MmbHoldPint struct {
 	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`               // 회원등록ID
 	PintRegId       string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"`               // 포인트등록ID
 	HoldPint        int64          `json:"holding_point" gorm:"column:hold_pint"`                             // 보유포인트
-	SposHoldPint    int64          `json:"spnsh_holding_point" gorm:"column:spos_hold_pint"`                  //후원보유포인트
 	MmbHoldPintStCd string         `json:"member_holding_point_state_code" gorm:"column:mmb_hold_pint_st_cd"` // 회원보유포인트상태코드
 	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                    // 등록일
 	Regr            string         `json:"regusr" gorm:"column:regr"`                                         // 등록자
@@ -163,4 +138,55 @@ type MmbHoldPint struct {
 // TableName : mmb_hold_pint
 func (MmbHoldPint) TableName() string {
 	return "mmb_hold_pint"
+}
+
+// CartMmbHoldPint : 카르텔회원보유포인트
+type CartMmbHoldPint struct {
+	MmbRegId     string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
+	PintRegId    string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"` //포인트등록ID
+	CartRegId    string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` //카르텔등록ID
+	SposHoldPint int64          `json:"spnsh_holding_point" gorm:"column:spos_hold_pint"`    //후원보유포인트
+	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                      //등록일
+	Regr         string         `json:"regusr" gorm:"column:regr"`                           //등록자
+	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         //수정일
+	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                         //수정자
+}
+
+// TableName : cart_mmb_hold_pint
+func (CartMmbHoldPint) TableName() string {
+	return "cart_mmb_hold_pint"
+}
+
+// MmbSposRcvApc : 회원후원입금신청
+type MmbSposRcvApc struct {
+	SposRcvApcRegId string          `json:"spnsh_receive_applct_reg_id" gorm:"primary_key; column:spos_rcv_apc_reg_id"` //후원입금신청등록ID
+	CartRegId       string          `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                     //카르텔등록ID
+	MmbRegId        string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                     //회원등록ID
+	PintRegId       string          `json:"point_reg_id" gorm:"column:pint_reg_id"`                                     //포인트등록ID
+	PintRcvApcNo    string          `json:"point_receive_applct_number" gorm:"column:pint_rcv_apc_no"`                  //포인트입금신청번호
+	RcvStCd         string          `json:"receive_state_code" gorm:"column:rcv_st_cd"`                                 //입금상태코드
+	RcvApcdt        time.Time       `json:"receive_applctdate" gorm:"column:rcv_apcdt"`                                 //입금신청일
+	RcvApcdtPint    int64           `json:"receive_applctdate_point" gorm:"column:rcv_apcdt_pint"`                      //입금신청일포인트
+	PintCvsAmt      int64           `json:"point_conversion_amount" gorm:"column:pint_cvs_amt"`                         //포인트환산금액
+	SposCommRt      decimal.Decimal `json:"spnsh_commis_rate" gorm:"column:spos_comm_rt"`                               //후원수수료율
+	SposComm        int64           `json:"spnsh_commis" gorm:"column:spos_comm"`                                       //후원수수료
+	SposCommExclAmt int64           `json:"spnsh_commis_exclusion_amount" gorm:"column:spos_comm_excl_amt"`             //후원수수료제외금액
+	VatRt           decimal.Decimal `json:"vat_rate" gorm:"column:vat_rt"`                                              //부가가치세율
+	Vat             int64           `json:"vat" gorm:"column:vat"`                                                      //부가가치세
+	RcvComm         int64           `json:"receive_commis" gorm:"column:rcv_comm"`                                      //입금수수료
+	RcvScheAmt      int64           `json:"receive_schedule_amount" gorm:"column:rcv_sche_amt"`                         //입금예정금액
+	RcvCpldt        time.Time       `json:"receive_compdt" gorm:"column:rcv_cpldt"`                                     //입금완료일
+	RcvRejdt        time.Time       `json:"receive_rjjectdate" gorm:"column:rcv_rejdt"`                                 //입금거부일
+	RcvRejRsn       string          `json:"receive_rjt_reason" gorm:"column:rcv_rej_rsn"`                               //입금거부사유
+	FincoCd         string          `json:"finaccom_code" gorm:"column:finco_cd"`                                       //금융사코드
+	FincoInfo       string          `json:"finaccom_info" gorm:"column:finco_info"`                                     //금융사정보
+	FincoOwnrNm     string          `json:"finaccom_owner_name" gorm:"column:finco_ownr_nm"`                            //금융사소유자명
+	RcvAmt          int64           `json:"receive_amount" gorm:"column:rcv_amt"`                                       //입금금액
+	Moddt           time.Time       `json:"moddate" gorm:"column:moddt"`                                                //수정일
+	Modifr          string          `json:"modusr" gorm:"column:modifr"`                                                //수정자
+}
+
+// TableName : mmb_spos_rcv_apc
+func (MmbSposRcvApc) TableName() string {
+	return "mmb_spos_rcv_apc"
 }

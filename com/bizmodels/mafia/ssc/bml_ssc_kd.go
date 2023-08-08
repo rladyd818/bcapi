@@ -403,3 +403,31 @@ type CartSscrpPlanCoinTknUpgrdReply struct {
 	SscrpEnddt      string `json:"subscrp_enddate"`             //구독종료일
 	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
 }
+
+// 카르텔구독플랜포인트업그레이드 요청
+type CartSscrpPlanPintUpgrd struct {
+	MmbNo               string `json:"member_number" binding:"required"`                    //회원번호
+	CartNo              string `json:"cartl_number" binding:"required"`                     //카르텔번호
+	Pin_No              string `json:"pinnumber" binding:"required"`                        //핀번호
+	SscrpPlanPmtMetdNo  string `json:"subscrp_plan_payment_mthd_number" binding:"required"` //구독플랜결제수단번호
+	CurSscrpPlanNo      string `json:"current_subscrp_plan_number" binding:"required"`      //현재구독플랜번호
+	UpgrdSscrpPlanNo    string `json:"upgrade_subscrp_plan_number" binding:"required"`      //업그레이드구독플랜번호
+	PintRegNo           string `json:"point_reg_number" binding:"required"`                 //포인트등록번호
+	Pint                int64  `json:"point" binding:"required"`                            //포인트
+	UpgrdSscrpPlanPrice int64  `json:"upgrade_subscrp_plan_price" binding:"required"`       //업그레이드구독플랜가격
+	SscrpPlanPrice      int64  `json:"subscrp_plan_price" binding:"required"`               //구독플랜가격
+	TotVatPrice         int64  `json:"tot_vat_price" binding:"required"`                    //총vat가격
+}
+
+// 카르텔구독플랜포인트업그레이드 회신
+type CartSscrpPlanPintUpgrdReply struct {
+	CartNo          string `json:"cartl_number"`                //카르텔번호
+	CurSscrpPlanNo  string `json:"current_subscrp_plan_number"` //현재구독플랜번호
+	SscrpPlanNm     string `json:"subscrp_plan_name"`           //구독플랜명
+	SscrpPlanDestn  string `json:"subscrp_plan_desctn"`         //구독플랜설명
+	Pint            int64  `json:"point"`                       //포인트
+	PmtMetdNm       string `json:"payment_mthd_name"`           //결제수단명
+	SscrpStrdt      string `json:"subscrp_startdt"`             //구독시작일
+	SscrpEnddt      string `json:"subscrp_enddate"`             //구독종료일
+	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"`        //구독플랜이미지URL
+}
