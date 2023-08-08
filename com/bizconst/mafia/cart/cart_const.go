@@ -361,10 +361,16 @@ const (
 	SttlTgtStApply        = "SE00500002" // 적용
 	SttlTgtStUnapplied    = "SE00500003" // 미적용
 
-	// 정산	출금	상태	코드			SttlWdrwStCd
+	// 정산	출금	상태	코드			SttlWdrwStCd(미사용)
 	SttlWdrwStRequest            = "SE00600001" // 요청
 	SttlWdrwStWithdrawalComplete = "SE00600002" // 출금완료
 	SttlWdrwStWithdrawalRefusal  = "SE00600003" // 출금거부
+
+	// 입금	상태	코드			RcdStCd
+	RcdStCdInApc  = "SE00600001" // 입금 신청 중
+	RcdStCdInProc = "SE00600002" // 입금 처리 중
+	RcdStCdCplt   = "SE00600003" // 입금 완료
+	RcdStCdRej    = "SE00600004" // 입금 거부
 
 	// 구독	플랜	결제	수단	상태	코드	SscrpPlanPmtMetdStCd
 	SscrpPlanPmtMetdStRegistration = "SS00100001" // 등록

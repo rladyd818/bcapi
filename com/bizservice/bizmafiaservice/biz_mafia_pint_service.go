@@ -136,7 +136,7 @@ func PintPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?)", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdCplt})
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.pmt_st_cd IN (?) AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, []string{bcnmafiacart.PmtStCompletePayment, bcnmafiacart.PmtStRefdReq, bcnmafiacart.PmtStRefdCplt}, bcnmafiapint.PintDvCdPy)
 	dbPintPmtPtcl = dbPintPmtPtcl.Where("YEAR(pcpi.pmt_reqdt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmt_reqdt DESC")
 	if err := dbPintPmtPtcl.Scan(&reply.PintPmtPtclList).Error; err != nil {
@@ -175,7 +175,7 @@ func PintPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id")
 	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_st_cd")
-	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ?", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, pRequest.ChagPmtNo)
+	dbPintPmtDtlsPtcl = dbPintPmtDtlsPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ? AND pcpi.chag_pmt_no = ? AND p.pint_dv_cd = ? ", bcnmafiapint.PintStUse, pMmbInfo.MmbRegId, pRequest.ChagPmtNo, bcnmafiapint.PintDvCdPy)
 	if err := dbPintPmtDtlsPtcl.Take(&reply).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintPmtDtlsPtclInq->Take", err.Error())
 		return false, bcnmafiacommon.E001900005, bcnmafiacommon.E001900005Msg, reply
@@ -199,10 +199,15 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	var reply bmlmafiapint.PintChagInfoListInqReply
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq->Take", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
@@ -261,10 +266,15 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		return false, bcnmafiacommon.E001900007, bcnmafiacommon.E001900007Msg, bmlmafiapint.PintLegtPchReply{}
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ? AND p.apcl_strdt <= NOW() AND apcl_enddt >= NOW()", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take(&pint)", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq->Take", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
@@ -686,6 +696,10 @@ func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // 3. mmb_hold_pint 	-> 보유 포인트 감소 (string Exec)
 func PintUseProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint int64, pUsePint int64, pPintUseCd string, pRelnKy string) (bool, error) {
 
+	if strings.Compare(pPintUseCd, bcnmafiapint.PintUseCdSpos) == 0 {
+		return false, errors.New("this func is not for sponsorship")
+	}
+
 	// 파라미터로 받은 gorm.DB 객체가 db.Begin()을 통해 생성된 트랜잭션인지 확인
 	if committer, ok := tx.Statement.ConnPool.(gorm.TxCommitter); !ok || committer == nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUseProcWithTx")
@@ -693,7 +707,7 @@ func PintUseProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint i
 	}
 
 	var pintRegId string
-	if err := tx.Select("pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? ", bcnmafiapint.PintStUse).Limit(1).Take(&pintRegId).Error; err != nil {
+	if err := tx.Select("pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Limit(1).Take(&pintRegId).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUseProcWithTx->Take(&pintRegId)", err.Error())
 		return false, errors.New("failed to find pint")
 	}
@@ -761,6 +775,10 @@ func PintUseProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint i
 // 2. pint 				-> 적립 포인트 증가 (string Exec)
 // 3. mmb_hold_pint 	-> 보유 포인트 증가 (string Exec)
 func PintAcmlProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint int64, pAcmlPint int64, pPintAcmlCd string, pRelnKy string) (bool, error) {
+
+	if strings.Compare(pPintAcmlCd, bcnmafiapint.PintAcmlCdSpos) == 0 {
+		return false, errors.New("this func is not for sponsorship")
+	}
 
 	// 파라미터로 받은 gorm.DB 객체가 db.Begin()을 통해 생성된 트랜잭션인지 확인
 	if committer, ok := tx.Statement.ConnPool.(gorm.TxCommitter); !ok || committer == nil {
