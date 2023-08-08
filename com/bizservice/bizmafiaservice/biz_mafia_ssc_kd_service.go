@@ -131,7 +131,7 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 	dbSscrpPlanPmtInfo := db.Select(`
 		sppmbi.sscrp_plan_pmt_metd_no,
 		sppmbi.pmt_typ_cd,
-
+		sppmbi.pmt_metd_nm,
 		sppmbi.blkchn_dv_cd,
 		sppmbi.coin_tkn_cd,
 		CASE
@@ -267,7 +267,8 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 			FROM sscrp_plan sp 
 			JOIN cart c ON c.cart_reg_id = sp.cart_reg_id 
 			WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
-		)`, pCartSscrpPlanSave.SscrpPlanNo, pCartSscrpPlanSave.CartNo)
+		)
+	`, pCartSscrpPlanSave.SscrpPlanNo, pCartSscrpPlanSave.CartNo)
 	if err := dbExistSscrpPlan.Take(&isExists).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
@@ -739,12 +740,13 @@ func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	// 구독 플랜 존재여부 확인
 	var isExists bool
 	dbExistSscrpPlan := db.Raw(`
-			SELECT EXISTS(
-				SELECT 1
-				FROM sscrp_plan sp
-				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
-				WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
-			)`, pCartSscrpPlanPmtMetdListInq.SscrpPlanNo, pCartSscrpPlanPmtMetdListInq.CartNo)
+		SELECT EXISTS(
+			SELECT 1
+			FROM sscrp_plan sp
+			JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+			WHERE sp.sscrp_plan_no = ? AND c.cart_no = ?
+		)
+	`, pCartSscrpPlanPmtMetdListInq.SscrpPlanNo, pCartSscrpPlanPmtMetdListInq.CartNo)
 	if err := dbExistSscrpPlan.Take(&isExists).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPmtMetdListInqReqInfo-->dbExistSscrpPlan.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
@@ -760,12 +762,12 @@ func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 	// 카르텔 번호 검증
 	var isExistsCartNo bool
 	dbIsExistsCartNo := db.Raw(`
-			SELECT EXISTS(
-				SELECT 1
-				FROM cart
-				WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
-			)
-		`, pCartSscrpPlanPmtMetdListInq.CartNo)
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pCartSscrpPlanPmtMetdListInq.CartNo)
 	if err := dbIsExistsCartNo.Take(&isExistsCartNo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPmtMetdListInqReqInfo-->dbIsExistsCartNo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
@@ -778,23 +780,38 @@ func CartSscrpPlanPmtMetdListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInf
 		return false, bcnmafiacommon.E001800005, bcnmafiacommon.E001800005Msg, bmlmafiassc.CartSscrpPlanPmtMetdListInqReply{}
 	}
 
-	// 결제 수단 정보 쿼리
+	// 서브 쿼리
+	dbSscrpPlanPmtSubQuery := db.Select(`
+		sppmsi.sscrp_plan_pmt_metd_reg_id,
+		sppmsi.sscrp_plan_pmt_metd_basc_reg_id,
+		sppmsi.cart_reg_id,
+		sppmsi.sscrp_plan_reg_id,
+		sppmsi.regdt,
+		sppmsi.regr
+	`)
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Joins("JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
+	dbSscrpPlanPmtSubQuery = dbSscrpPlanPmtSubQuery.Where("c.cart_no = ? AND sp.sscrp_plan_no = ?", pCartSscrpPlanPmtMetdListInq.CartNo, pCartSscrpPlanPmtMetdListInq.SscrpPlanNo)
+
+	// 메인 쿼리
 	dbSscrpPlanPmtInfo := db.Select(`
 		sppmbi.sscrp_plan_pmt_metd_no,
 		sppmbi.pmt_typ_cd,
-		sppmbi.sscrp_plan_pmt_metd_st_cd,
+		sppmbi.pmt_metd_nm,
 		sppmbi.blkchn_dv_cd,
 		sppmbi.coin_tkn_cd,
-		cc1.com_cd_nm as coin_tkn_nm
+		CASE
+			WHEN sscrp_plan_pmt_metd_reg_id = "" THEN "N"
+			WHEN sscrp_plan_pmt_metd_reg_id IS NULL THEN "N"
+			ELSE "Y"
+		END as use_yn
 	`)
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_settp_info sppmsi")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sppmbi.coin_tkn_cd")
-	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Where("sp.sscrp_plan_no = ?", pCartSscrpPlanPmtMetdListInq.SscrpPlanNo)
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Table("sscrp_plan_pmt_metd_basc_info sppmbi")
+	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Joins("LEFT OUTER JOIN (?) as pmi ON pmi.sscrp_plan_pmt_metd_basc_reg_id = sppmbi.sscrp_plan_pmt_metd_basc_reg_id", dbSscrpPlanPmtSubQuery)
 	dbSscrpPlanPmtInfo = dbSscrpPlanPmtInfo.Scan(&ret.PmtMetdList)
 	if err := dbSscrpPlanPmtInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanDtlsInfoInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPmtMetdListInqReqInfo-->dbSscrpPlanPmtInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
 		return false, bcnmafiacommon.E001800001, bcnmafiacommon.E001800001Msg, bmlmafiassc.CartSscrpPlanPmtMetdListInqReply{}
 	}
