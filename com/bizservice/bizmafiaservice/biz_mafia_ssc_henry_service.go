@@ -1242,7 +1242,7 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
-		cartBrdAdminGrdAuthInfo dbmlmafiacart.CartBrdAuthInfo
+		cartBrdAdminGrdAuthInfos []dbmlmafiacart.CartBrdAuthInfo
 
 		cartBrdDoUpdate     bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
 		cartBrdAuthDoUpdate bool // 게시판 정보와 게시판 권한 두가지를 업데이트 해야하는데, 게시판 정보에 대해 업데이트 해야하는지를 확인
@@ -1296,29 +1296,30 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		Joins(`inner join (select * from cart_brd_auth_info) cbai
 									on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 										and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
-		Find(&cartBrdAdminGrdAuthInfo)
+		Find(&cartBrdAdminGrdAuthInfos)
 	err = crdValid.Error
 	if err != nil {
-		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)").
+		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfos)").
 			SetErrCode(bcnmafiacommon.E001701015, bcnmafiacommon.E001701015Caus, bcnmafiacommon.E001701015Msg).
-			Logs(cartBrdAdminGrdAuthInfo).
+			Logs(cartBrdAdminGrdAuthInfos).
 			ErrorLog(err)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)").
+		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfos)").
 			SetErrCode(bcnmafiacommon.E001701016, bcnmafiacommon.E001701016Caus, bcnmafiacommon.E001701016Msg).
-			Logs(cartBrdAdminGrdAuthInfo)
+			Logs(cartBrdAdminGrdAuthInfos)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-	encNew.Logging("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)", cartBrdAdminGrdAuthInfo)
+	encNew.Logging("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfos)", cartBrdAdminGrdAuthInfos)
 	// 운영자 관리 권한 설정여부가 구독게시판운영자권한의 관리권한과 같으면 이미 설정된 상태이므로 변경사항이 없는 것임
-	if !(strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.Reg) == 0 &&
-		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.Inq) == 0 &&
-		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.Chg) == 0 &&
-		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.Del) == 0 &&
-		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.Mvg) == 0 &&
-		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.AdmnAuthYn) == 0) {
+	// 운영자 모두에게 권한이 부여되므로 첫번째 운영자 등급만 확인
+	if !(strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].Reg) == 0 &&
+		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].Inq) == 0 &&
+		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].Chg) == 0 &&
+		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].Del) == 0 &&
+		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].Mvg) == 0 &&
+		strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfos[0].AdmnAuthYn) == 0) {
 		cartBrdAuthDoUpdate = true
 	}
 
@@ -1326,7 +1327,7 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	if !cartBrdDoUpdate && !cartBrdAuthDoUpdate {
 		encNew.SetTag("SscrpBrdChg --> Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.AdmnAuthYn)").
 			SetErrCode(bcnmafiacommon.E001701017, bcnmafiacommon.E001701017Caus, bcnmafiacommon.E001701017Msg).
-			Logs(cartBrdAdminGrdAuthInfo)
+			Logs(cartBrdAdminGrdAuthInfos)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
@@ -1395,30 +1396,31 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	}
 
 	if cartBrdAuthDoUpdate {
+		fmt.Print(srvrTime)
 		// 운영자 권한 설정
-		cartBrdAdminGrdAuthInfo.Reg = pRequest.AdminSscrpBrdMgntAuthYn            //등록
-		cartBrdAdminGrdAuthInfo.Inq = bcnmafiacart.FlagY                          //조회
-		cartBrdAdminGrdAuthInfo.Chg = pRequest.AdminSscrpBrdMgntAuthYn            //수정
-		cartBrdAdminGrdAuthInfo.Del = pRequest.AdminSscrpBrdMgntAuthYn            //삭제
-		cartBrdAdminGrdAuthInfo.Mvg = pRequest.AdminSscrpBrdMgntAuthYn            //이동
-		cartBrdAdminGrdAuthInfo.AdmnAuthYn = pRequest.AdminSscrpBrdMgntAuthYn     //관리자권한여부
-		cartBrdAdminGrdAuthInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true} //관리자권한여부
-		cartBrdAdminGrdAuthInfo.Modifr = pMmbInfo.MmbRegId                        //관리자권한여부
-		crdValid = tx.Updates(&cartBrdAdminGrdAuthInfo)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("SscrpBrdChg --> Updates(&cartBrdAdminGrdAuthInfo)").
-				SetErrCode(bcnmafiacommon.E001701020, bcnmafiacommon.E001701020Caus, bcnmafiacommon.E001701020Msg).
-				Logs(cartBrdAdminGrdAuthInfo).
-				ErrorLog(err)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			encNew.SetTag("SscrpBrdChg --> Updates(&cartBrdAdminGrdAuthInfo)").
-				SetErrCode(bcnmafiacommon.E001701021, bcnmafiacommon.E001701021Caus, bcnmafiacommon.E001701021Msg).
-				Logs(cartBrdAdminGrdAuthInfo)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
+		//cartBrdAdminGrdAuthInfo.Reg = pRequest.AdminSscrpBrdMgntAuthYn            //등록
+		//cartBrdAdminGrdAuthInfo.Inq = bcnmafiacart.FlagY                          //조회
+		//cartBrdAdminGrdAuthInfo.Chg = pRequest.AdminSscrpBrdMgntAuthYn            //수정
+		//cartBrdAdminGrdAuthInfo.Del = pRequest.AdminSscrpBrdMgntAuthYn            //삭제
+		//cartBrdAdminGrdAuthInfo.Mvg = pRequest.AdminSscrpBrdMgntAuthYn            //이동
+		//cartBrdAdminGrdAuthInfo.AdmnAuthYn = pRequest.AdminSscrpBrdMgntAuthYn     //관리자권한여부
+		//cartBrdAdminGrdAuthInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true} //관리자권한여부
+		//cartBrdAdminGrdAuthInfo.Modifr = pMmbInfo.MmbRegId                        //관리자권한여부
+		//crdValid = tx.Updates(&cartBrdAdminGrdAuthInfo)
+		//err = crdValid.Error
+		//if err != nil {
+		//	encNew.SetTag("SscrpBrdChg --> Updates(&cartBrdAdminGrdAuthInfo)").
+		//		SetErrCode(bcnmafiacommon.E001701020, bcnmafiacommon.E001701020Caus, bcnmafiacommon.E001701020Msg).
+		//		Logs(cartBrdAdminGrdAuthInfo).
+		//		ErrorLog(err)
+		//	return reply, false, encNew.Code(), encNew.Msg()
+		//}
+		//if crdValid.RowsAffected < 1 {
+		//	encNew.SetTag("SscrpBrdChg --> Updates(&cartBrdAdminGrdAuthInfo)").
+		//		SetErrCode(bcnmafiacommon.E001701021, bcnmafiacommon.E001701021Caus, bcnmafiacommon.E001701021Msg).
+		//		Logs(cartBrdAdminGrdAuthInfo)
+		//	return reply, false, encNew.Code(), encNew.Msg()
+		//}
 		crdValid = nil
 	}
 
