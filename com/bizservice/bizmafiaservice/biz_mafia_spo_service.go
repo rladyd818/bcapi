@@ -13,7 +13,6 @@ import (
 	"bcapi/lib/utility"
 	"fmt"
 	"gorm.io/gorm"
-	"strconv"
 	"strings"
 )
 
@@ -114,9 +113,9 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		MmbRegId:     pMmbInfo.MmbRegId,
 		SposNo:       utility.MakeBizNumber(bcnmafiaspo.PrefixNoSpos, bcnmafiaspo.SuffixNo18),
 		Sposdy:       srvrTime,
-		SposPint:     pRequest.SposPint,
-		CartRegId:    cartNEntyV110.CartRegId,
-		SposMsg:      pRequest.SposMsg,
+		//SposPint:     pRequest.SposPint,
+		CartRegId: cartNEntyV110.CartRegId,
+		SposMsg:   pRequest.SposMsg,
 	}
 
 	if err := tx.Create(&spos).Error; err != nil {
@@ -214,7 +213,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 
 	reply.Nick = pMmbInfo.Nick
 	reply.CartNm = cartNEntyV110.CartNm
-	reply.SposPint = strconv.FormatInt(spos.SposPint, 10)
+	//reply.SposPint = strconv.FormatInt(spos.SposPint, 10)
 
 	return true, "", "", reply
 }
