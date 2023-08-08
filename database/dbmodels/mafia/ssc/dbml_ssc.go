@@ -225,9 +225,6 @@ type SscrpPmtInfo struct {
 	DcApclPmtAmtAdtx      int64           `json:"dc_apply_payment_amount_additional tax" gorm:"column:dc_apcl_pmt_amt_adtx"` //할인적용결제금액부가세
 	LstPmtAmt             int64           `json:"last_payment_amount" gorm:"column:lst_pmt_amt"`                             //최종결제금액
 	SttlPmtAmt            decimal.Decimal `json:"settle_payment_amount" gorm:"column:sttl_pmt_amt"`                          //정산결제금액
-	SscrpPlanCommRt       decimal.Decimal `json:"subscrp_plan_commis_rate" gorm:"column:sscrp_plan_comm_rt"`                 //구독플랜수수료율
-	SysSttlAmt            decimal.Decimal `json:"system_settle_amount" gorm:"column:sys_sttl_amt"`                           //시스템정산금액
-	CartSttlAmt           decimal.Decimal `json:"cartl_settle_amount" gorm:"column:cart_sttl_amt"`                           //카르텔정산금액
 }
 
 // TableName : sscrp_pmt_info
