@@ -955,9 +955,9 @@ func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			FROM sscrp_plan_pmt_metd_settp_info sppmsi
 			JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id
 			JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = sppmsi.sscrp_plan_reg_id
-			WHERE sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ? AND sp.sscrp_amt = ? AND sppmbi.pmt_typ_cd = 'PM00300003' 
+			WHERE sp.sscrp_plan_no = ? AND sppmbi.sscrp_plan_pmt_metd_st_cd = 'SS00100002' AND sppmbi.sscrp_plan_pmt_metd_no = ? AND sppmbi.pmt_typ_cd = 'PM00300003' 
 		)
-	`, pSscrpPlanPintPriceInfoInq.SscrpPlanNo, pSscrpPlanPintPriceInfoInq.SscrpPlanPmtMetdNo, pSscrpPlanPintPriceInfoInq.SscrpPlanPrice)
+	`, pSscrpPlanPintPriceInfoInq.SscrpPlanNo, pSscrpPlanPintPriceInfoInq.SscrpPlanPmtMetdNo)
 	if err := dbExistsPmtInfo.Take(&isExistsPmt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbExistsPmtInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006, err.Error())
@@ -1172,12 +1172,6 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 	}
 
-	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(withVatPrice).Floor()
-
-	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := withVatPrice.Sub(cartSttlAmt)
-
 	// 트랜잭션 시작
 	tx := db.Begin()
 	defer func() {
@@ -1249,9 +1243,6 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		DcApclPmtAmtAdtx:      0,
 		LstPmtAmt:             withVatPrice.BigInt().Int64(),
 		SttlPmtAmt:            withVatPrice,
-		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
-		SysSttlAmt:            sysSttlAmt,
-		CartSttlAmt:           cartSttlAmt,
 	}
 
 	// 회원의 이전 구독 데이터가 있는지 확인
@@ -1593,12 +1584,6 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	legtWithVat := decimal.NewFromInt(sscrpPlanInfo.SscrpAmt).Add(legtVat)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanCoinTknPchReqInfo-->legtVat", "legtVat", legtVat.String())
 
-	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(legtWithVat).Floor()
-
-	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := legtWithVat.Sub(cartSttlAmt)
-
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
 	dbMmbWltInfo := db.Select(`
@@ -1727,9 +1712,6 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		DcApclPmtAmtAdtx:      0,
 		LstPmtAmt:             legtWithVat.BigInt().Int64(),
 		SttlPmtAmt:            legtWithVat,
-		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
-		SysSttlAmt:            sysSttlAmt,
-		CartSttlAmt:           cartSttlAmt,
 	}
 
 	var trmsStCd string
@@ -2048,12 +2030,6 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 
 	srvrPlanPriceDec := decimal.NewFromInt(srvrPlanPrice)
 
-	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(srvrPlanPriceDec).Floor()
-
-	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := srvrPlanPriceDec.Sub(cartSttlAmt)
-
 	srvrTime, _ := utility.GetSrvrTime(db)
 	enddt := srvrTime.AddDate(0, 0, 30)
 
@@ -2125,9 +2101,6 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		DcApclPmtAmtAdtx:      0,
 		LstPmtAmt:             sscrpPlanInfo.SscrpAmt, // 코인토큰일 때 최종 매도금액?
 		SttlPmtAmt:            srvrPlanPriceDec,
-		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
-		SysSttlAmt:            sysSttlAmt,
-		CartSttlAmt:           cartSttlAmt,
 	}
 
 	// 회원의 이전 구독 데이터가 있는지 확인
@@ -2431,7 +2404,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 현재 구독중인 플랜의 남은 기간
 	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
-	dbSscrpEnddtInfo := db.Select("enddt")
+	dbSscrpEnddtInfo := db.Select("strdt, enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curMmbSscrpPlanInfo)
@@ -2587,12 +2560,6 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
 
-	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(withVatPrice).Floor()
-
-	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := withVatPrice.Sub(cartSttlAmt)
-
 	var regSeq int64
 	dbSeqInfo := db.Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
@@ -2671,13 +2638,10 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		PmtPint:               0,
 		PmtAmt:                planPrice,
 		TotDcAmt:              discountAmt,
-		DcApclPmtAmt:          upgrdPlanPrice,
+		DcApclPmtAmt:          srvrUpgrdPlanPrice,
 		DcApclPmtAmtAdtx:      withVatPrice.BigInt().Int64(),
 		LstPmtAmt:             withVatPrice.BigInt().Int64(),
 		SttlPmtAmt:            withVatPrice,
-		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
-		SysSttlAmt:            sysSttlAmt,
-		CartSttlAmt:           cartSttlAmt,
 	}
 
 	// 구독 결제 할인 정보
@@ -2906,7 +2870,6 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 현재 구독중인 플랜의 남은 기간
-	// var curPlanEnddt time.Time
 	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
 	dbSscrpEnddtInfo := db.Select("strdt, enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
@@ -3057,12 +3020,6 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
-	// 카르텔정산금액 = ((100 - 구독플랜수수료율) / 100) * 최종결제금액
-	cartSttlAmt := decimal.NewFromInt(100).Sub(cartInfo.SscrpPlanCommRt).Div(decimal.NewFromInt(100)).Mul(legtWithVat).Floor()
-
-	// 시스템정산금액 = 최종결제금액 - 카르텔정산금액
-	sysSttlAmt := legtWithVat.Sub(cartSttlAmt)
-
 	// 회원 지갑 가져옴
 	var wltInfo dbmlmafiawlt.MmbWlt
 	dbMmbWltInfo := db.Select(`
@@ -3198,13 +3155,10 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		PmtPint:               0,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              discountAmt,
-		DcApclPmtAmt:          upgrdPlanPrice,
+		DcApclPmtAmt:          srvrUpgrdPlanPrice,
 		DcApclPmtAmtAdtx:      legtWithVat.BigInt().Int64(),
 		LstPmtAmt:             legtWithVat.BigInt().Int64(),
 		SttlPmtAmt:            legtWithVat,
-		SscrpPlanCommRt:       cartInfo.SscrpPlanCommRt,
-		SysSttlAmt:            sysSttlAmt,
-		CartSttlAmt:           cartSttlAmt,
 	}
 
 	// 구독 결제 할인 정보
@@ -3326,6 +3280,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800011, bcnmafiacommon.E001800011Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
+	// 구독 결제 할인 정보 데이터 생성
 	if err := tx.Create(&sscrpPmtDcInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
