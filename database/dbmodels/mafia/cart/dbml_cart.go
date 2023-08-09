@@ -146,6 +146,7 @@ func (mcfi *MmbCartFrndIvtn) InitMmbCartFrndIvtn() {
 type MmbCartBrdBkmk struct {
 	MmbRegId     string    `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`           // 회원등록ID
 	CartBrdRegId string    `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` // 카르텔게시판등록ID
+	BrdBkmkStCd  string    `json:"board_bookmark_state_code" gorm:"column:brd_bkmk_st_cd"`        //게시판즐겨찾기상태코드
 	Regdt        time.Time `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr         string    `json:"regusr" gorm:"column:regr"`                                     // 등록자
 }
