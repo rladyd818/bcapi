@@ -11455,15 +11455,17 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-			MmbNo:  pRequest.MmbNo,
-			CartNo: pRequest.CartNo,
-			BrdNo:  v.BrdNo,
-			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-		for i, w := range reply.CartPostSrchRslt {
-			if IsSame(v.BltnNo, w.BltnNo) {
-				reply.CartPostSrchRslt[i].PostFileList = postFiles
+		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+				MmbNo:  pRequest.MmbNo,
+				CartNo: pRequest.CartNo,
+				BrdNo:  v.BrdNo,
+				BltnNo: v.BltnNo,
+			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+			for i, w := range reply.CartPostSrchRslt {
+				if IsSame(v.BltnNo, w.BltnNo) {
+					reply.CartPostSrchRslt[i].PostFileList = postFiles
+				}
 			}
 		}
 	}
@@ -12017,15 +12019,17 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-			MmbNo:  pRequest.MmbNo,
-			CartNo: pRequest.CartNo,
-			BrdNo:  v.BrdNo,
-			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-		for i, w := range reply.PostList {
-			if IsSame(v.BltnNo, w.BltnNo) {
-				reply.PostList[i].PostFileList = postFiles
+		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+				MmbNo:  pRequest.MmbNo,
+				CartNo: pRequest.CartNo,
+				BrdNo:  v.BrdNo,
+				BltnNo: v.BltnNo,
+			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+			for i, w := range reply.PostList {
+				if IsSame(v.BltnNo, w.BltnNo) {
+					reply.PostList[i].PostFileList = postFiles
+				}
 			}
 		}
 	}
@@ -12689,15 +12693,17 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-			MmbNo:  pRequest.MmbNo,
-			CartNo: v.CartNo,
-			BrdNo:  v.BrdNo,
-			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-		for i, w := range reply.NtryCartNrstPostList {
-			if IsSame(v.BltnNo, w.BltnNo) {
-				reply.NtryCartNrstPostList[i].PostFileList = postFiles
+		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+				MmbNo:  pRequest.MmbNo,
+				CartNo: v.CartNo,
+				BrdNo:  v.BrdNo,
+				BltnNo: v.BltnNo,
+			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+			for i, w := range reply.NtryCartNrstPostList {
+				if IsSame(v.BltnNo, w.BltnNo) {
+					reply.NtryCartNrstPostList[i].PostFileList = postFiles
+				}
 			}
 		}
 	}
@@ -13865,15 +13871,17 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-			MmbNo:  pRequest.MmbNo,
-			CartNo: pRequest.CartNo,
-			BrdNo:  v.BrdNo,
-			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-		for i, w := range reply.PostList {
-			if IsSame(v.BltnNo, w.BltnNo) {
-				reply.PostList[i].PostFileList = postFiles
+		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+				MmbNo:  pRequest.MmbNo,
+				CartNo: pRequest.CartNo,
+				BrdNo:  v.BrdNo,
+				BltnNo: v.BltnNo,
+			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+			for i, w := range reply.PostList {
+				if IsSame(v.BltnNo, w.BltnNo) {
+					reply.PostList[i].PostFileList = postFiles
+				}
 			}
 		}
 	}
@@ -14395,15 +14403,17 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-			MmbNo:  pRequest.MmbNo,
-			CartNo: pRequest.CartNo,
-			BrdNo:  v.BrdNo,
-			BltnNo: v.BltnNo,
-		}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-		for i, w := range reply.PostList {
-			if IsSame(v.BltnNo, w.BltnNo) {
-				reply.PostList[i].PostFileList = postFiles
+		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+				MmbNo:  pRequest.MmbNo,
+				CartNo: pRequest.CartNo,
+				BrdNo:  v.BrdNo,
+				BltnNo: v.BltnNo,
+			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+			for i, w := range reply.PostList {
+				if IsSame(v.BltnNo, w.BltnNo) {
+					reply.PostList[i].PostFileList = postFiles
+				}
 			}
 		}
 	}
