@@ -9,7 +9,7 @@ import (
 
 // example
 //encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
+//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLogs(err)
 //return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
@@ -183,7 +183,7 @@ func (e *ErrNCode) Log() *ErrNCode {
 }
 
 // ErrorLog 단순 에러와 함께 로깅
-func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+func (e *ErrNCode) ErrorLogs(err error, args ...any) *ErrNCode {
 	var errMsg string
 	if err != nil {
 		e.SetErr(err)
@@ -191,7 +191,7 @@ func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
 	} else {
 		errMsg = ""
 	}
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg)
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg, fmt.Sprint(args...))
 	return e
 }
 
