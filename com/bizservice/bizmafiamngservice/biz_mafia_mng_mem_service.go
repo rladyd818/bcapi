@@ -781,10 +781,16 @@ func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintInfoInqReq) (bool, string, string, bmlmafiamngmem.MmbPintInfoInqReply) {
 	var reply bmlmafiamngmem.MmbPintInfoInqReply
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->Take", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
 	}
 
@@ -842,10 +848,16 @@ func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg->Take", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
 	}
 
@@ -969,10 +981,16 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan->Take(&pint)", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
 	}
 

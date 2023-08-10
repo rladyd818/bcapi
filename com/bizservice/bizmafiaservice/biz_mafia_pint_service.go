@@ -630,10 +630,16 @@ func GetCartMmbHoldSposPint(db *gorm.DB, pMmbRegId string, pPintRegId string, pC
 // @Description :
 func CrdtcrdPmtCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapint.CrdtcrdPmtCanReq) (bool, string, string) {
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Take", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan->Find", err.Error())
+		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdPmtCan", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
 	}
 
@@ -740,8 +746,14 @@ func PintUseProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint i
 	}
 
 	var pintRegId string
-	if err := tx.Select("pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Limit(1).Take(&pintRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUseProcWithTx->Take(&pintRegId)", err.Error())
+	dbPintRegId := tx.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pintRegId)
+	if err := dbPintRegId.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUseProcWithTx->Find", err.Error())
+		return false, errors.New("failed to find pint")
+	}
+
+	if dbPintRegId.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUseProcWithTx", "pint is not unique, dbPint.RowsAffected: ", dbPintRegId.RowsAffected)
 		return false, errors.New("failed to find pint")
 	}
 
@@ -820,8 +832,14 @@ func PintAcmlProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint 
 	}
 
 	var pintRegId string
-	if err := tx.Select("pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? ", bcnmafiapint.PintStUse).Limit(1).Take(&pintRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintAcmlProcWithTx->Take(&pintRegId)", err.Error())
+	dbPintRegId := tx.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pintRegId)
+	if err := dbPintRegId.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintAcmlProcWithTx->Find", err.Error())
+		return false, errors.New("failed to find pint")
+	}
+
+	if dbPintRegId.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintAcmlProcWithTx", "pint is not unique, dbPint.RowsAffected: ", dbPintRegId.RowsAffected)
 		return false, errors.New("failed to find pint")
 	}
 
@@ -891,42 +909,42 @@ func GetMmbHoldPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId
 	var pint dbmlmafiapint.Pint
 	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pint)
 	if err := dbPint.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo->Take", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	if dbPint.RowsAffected != 1 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	// mmb_hold_pint 테이블의 보유 포인트 조회
 	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pTrgtMmbRegId, pint.PintRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetMmbHoldPint", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo->GetMmbHoldPint", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	// pint_acml 테이블의 '적립완료' 포인트 조회(후원 제외)
 	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, getPintAcmlCdForMmbHoldPint())
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetAcmlPintInfo", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	// pint_use 테이블의 '사용완료' 포인트 조회(후원정산 제외)
 	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pTrgtMmbRegId, pint.PintRegId, getPintUseCdForMmbHoldPint())
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq->GetUsePintInfo", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo->GetUsePintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	// 회원의 보유 포인트 검증
 	calcMmbHoldPintAmt := acmlPintInfo.TotPintAmt - usePintInfo.TotPintAmt
 	if mmbHoldPint.HoldPint != calcMmbHoldPintAmt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "incorrect point balance-> mmbHoldPintAmt: ", mmbHoldPint.HoldPint, " , totAcmlPint - totUsePint: ", calcMmbHoldPintAmt)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "totAcmlPint: ", acmlPintInfo.TotPintAmt, acmlPintInfo.ComCdAndPintAmtList)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbHoldPintInq", "totUsePint: ", usePintInfo.TotPintAmt, usePintInfo.ComCdAndPintAmtList)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo", "incorrect point balance-> mmbHoldPintAmt: ", mmbHoldPint.HoldPint, " , totAcmlPint - totUsePint: ", calcMmbHoldPintAmt)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo", "totAcmlPint: ", acmlPintInfo.TotPintAmt, acmlPintInfo.ComCdAndPintAmtList)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetMmbHoldPintInfo", "totUsePint: ", usePintInfo.TotPintAmt, usePintInfo.ComCdAndPintAmtList)
 		return false, bcnmafiacommon.E001900002, bcnmafiacommon.E001900002Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
