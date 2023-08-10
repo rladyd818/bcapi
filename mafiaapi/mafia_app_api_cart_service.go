@@ -3407,7 +3407,7 @@ func postChgReq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.PostChgReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.PostChgReqV120).CartNo,
 			})
 		}
 
@@ -4289,7 +4289,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV120).CartNo,
 			})
 		}
 
