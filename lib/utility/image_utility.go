@@ -735,6 +735,7 @@ func SliceImg(pImage image.Image, pSliceHeight int) []image.Image {
 }
 
 // S3SaveImg 이미지 바이너리를 S3 저장소에 저장
+// pTgtUrl : 도메인을 제외한 경로+파일명
 func S3SaveImg(pBckNm, pTgtUrl string, pImage image.Image) (err error) {
 
 	S3Client := AwsS3Client()
