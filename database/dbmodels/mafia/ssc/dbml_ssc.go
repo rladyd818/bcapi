@@ -148,17 +148,17 @@ func (MmbSscrpPlanChgHist) TableName() string {
 
 // SscrpPlanPmtCalc : 구독플랜결제계산
 type SscrpPlanPmtCalc struct {
-	SscrpPmtRegId   string    `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
-	RegSeq          int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                         //등록SEQ
-	SscrpPlanRegId  string    `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                //구독플랜등록ID
-	SscrpAmt        int64     `json:"subscrp_amount" gorm:"column:sscrp_amt"`                             //구독금액
-	SscrpdtCnt      int64     `json:"subscrpdate_count" gorm:"column:sscrpdt_cnt"`                        //구독일수
-	OpdycAmt        int64     `json:"opdaycalc_amount" gorm:"column:opdyc_amt"`                           //일할금액
-	RematSscrpdtCnt int64     `json:"remant_subscrpdate_count" gorm:"column:remat_sscrpdt_cnt"`           //남은구독일수
-	RematSscrpAmt   int64     `json:"remant_subscrp_amount" gorm:"column:remat_sscrp_amt"`                //남은구독금액
-	SscrpPmtAmt     int64     `json:"subscrp_payment_amount" gorm:"column:sscrp_pmt_amt"`                 //구독결제금액
-	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                     //등록일
-	Regr            string    `json:"regusr" gorm:"column:regr"`                                          //등록자
+	SscrpPmtRegId   string          `json:"subscrp_payment_reg_id" gorm:"primary_key; column:sscrp_pmt_reg_id"` //구독결제등록ID
+	RegSeq          int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                         //등록SEQ
+	SscrpPlanRegId  string          `json:"subscrp_plan_reg_id" gorm:"column:sscrp_plan_reg_id"`                //구독플랜등록ID
+	SscrpAmt        int64           `json:"subscrp_amount" gorm:"column:sscrp_amt"`                             //구독금액
+	SscrpdtCnt      int64           `json:"subscrpdate_count" gorm:"column:sscrpdt_cnt"`                        //구독일수
+	OpdycAmt        decimal.Decimal `json:"opdaycalc_amount" gorm:"column:opdyc_amt"`                           //일할금액
+	RematSscrpdtCnt int64           `json:"remant_subscrpdate_count" gorm:"column:remat_sscrpdt_cnt"`           //남은구독일수
+	RematSscrpAmt   int64           `json:"remant_subscrp_amount" gorm:"column:remat_sscrp_amt"`                //남은구독금액
+	SscrpPmtAmt     int64           `json:"subscrp_payment_amount" gorm:"column:sscrp_pmt_amt"`                 //구독결제금액
+	Regdt           time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
+	Regr            string          `json:"regusr" gorm:"column:regr"`                                          //등록자
 }
 
 // TableName : sscrp_plan_pmt_calc
@@ -266,4 +266,23 @@ type SscrpPlanPmtMetdSettpInfo struct {
 // TableName : sscrp_plan_pmt_metd_settp_info
 func (SscrpPlanPmtMetdSettpInfo) TableName() string {
 	return "sscrp_plan_pmt_metd_settp_info"
+}
+
+// CartMmbSttlStat : 카르텔회원정산현황
+type CartMmbSttlStat struct {
+	CartRegId      string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`            //카르텔등록ID
+	MmbRegId       string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                         //회원등록ID
+	TotPmtAmt      int64     `json:"tot_payment_amount" gorm:"column:tot_pmt_amt"`                   //총결제금액
+	TotSttlPmtAmt  int64     `json:"tot_settle_payment_amount" gorm:"column:tot_sttl_pmt_amt"`       //총정산결제금액
+	SttlSchePmtAmt int64     `json:"settle_schedule_payment_amount" gorm:"column:sttl_sche_pmt_amt"` //정산예정결제금액
+	UsttlPmtAmt    int64     `json:"unsettle_payment_amount" gorm:"column:usttl_pmt_amt"`            //미정산결제금액
+	Regdt          time.Time `json:"registdate" gorm:"column:regdt"`                                 //등록일
+	Regr           string    `json:"regusr" gorm:"column:regr"`                                      //등록자
+	Moddt          time.Time `json:"moddate" gorm:"column:moddt"`                                    //수정일
+	Modifr         string    `json:"modusr" gorm:"column:modifr"`                                    //수정자
+}
+
+// TableName : sscrp_plan_pmt_metd_settp_info
+func (CartMmbSttlStat) TableName() string {
+	return "cart_mmb_sttl_stat"
 }
