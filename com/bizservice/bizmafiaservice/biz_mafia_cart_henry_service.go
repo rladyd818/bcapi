@@ -13434,7 +13434,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		cartChatRoom           bmlmafiacart.CartChatRoom
 		cartInfoPlanNChatRooms []bmlmafiacart.CartInfoForCartInfoNPlanNChatRoomInqV120
 		notiMttrs              []bmlmafiacart.NotiMttrForCartInfoInqV110
-		postNPlans             []bmlmafiacart.NtryCartNrstPostV120
+		postNPlans             []bmlmafiacart.NtryMmbCartNrstPostV120
 		postFiles              []bmlmafiacart.PostFileForPostInfoInqV120
 		ntryCart               dbmlmafiacart.MmbNtryCartInfo
 		//cart               dbmlmafiacart.Cart
@@ -13877,18 +13877,17 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			bcnmafiacart.CartBrdTypeSscrp,
 			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
 			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		)
-	}
-	crdValid = crdValid.
-		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
+		).
+			Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
-		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
+			Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.FlagY).
-		// 카르텔 게시판 권한 정보 : 조회권한
-		Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
+			// 카르텔 게시판 권한 정보 : 조회권한
+			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
+	}
 
 	err = crdValid.Scan(&postNPlans).Error
 	if err != nil {
