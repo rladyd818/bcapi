@@ -250,8 +250,6 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
 	}
 
-	reply.PintNo = pint.PintRegNo
-
 	return true, "", "", reply
 }
 
