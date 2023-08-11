@@ -2048,9 +2048,10 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			cnici.moddt,
 			cnici.modifr
 			`)
-			dmcnici = dmcnici.Table("cart_nft_item_cmbn_info cnici")
-			dmcnici = dmcnici.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnici.cart_nft_item_cmbn_reg_id = cmnics.cart_nft_item_cmbn_reg_id")
-			dmcnici = dmcnici.Where("cmnics.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
+			dmcnici = dmcnici.Table("cart_nft_ming_info cnmi")
+			dmcnici = dmcnici.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cmnics.cart_nft_ming_reg_id = cnmi.cart_nft_ming_reg_id")
+			dmcnici = dmcnici.Joins("inner join cart_nft_item_cmbn_info cnici on cnici.cart_nft_item_cmbn_reg_id = cmnics.cart_nft_item_cmbn_reg_id")
+			dmcnici = dmcnici.Where("cnmi.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
 			dmcnici = dmcnici.Order("RAND()").Limit(1)
 			if err := dmcnici.Find(&cartNftItemCmbnInfo).Error; err != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->cartNftItemCmbnInfo", cartNftItemCmbnInfo)
@@ -2067,9 +2068,12 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			cnmci.ming_ctgr_rcgn_value, 
 			cnmci.srt_seq		
 			`)
-			dmcnmci = dmcnmci.Table("cart_nft_ming_ctgr_info cnmci")
-			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnmci.cart_nft_ming_ctgr_reg_id = cnmcci.cart_nft_ming_ctgr_reg_id")
-			dmcnmci = dmcnmci.Where("cnmcci.cart_nft_item_cmbn_reg_id = ?", cartNftItemCmbnInfo.CartNftItemCmbnRegId)
+			dmcnmci = dmcnmci.Table("cart_nft_ming_info cnmi")
+			dmcnmci = dmcnmci.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id")
+			dmcnmci = dmcnmci.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id")
+			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnici.cart_nft_item_cmbn_reg_id = cnmcci.cart_nft_item_cmbn_reg_id")
+			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_ctgr_info cnmci on cnmcci.cart_nft_ming_ctgr_reg_id = cnmci.cart_nft_ming_ctgr_reg_id")
+			dmcnmci = dmcnmci.Where("cnici.cart_nft_item_cmbn_reg_id = ?", cartNftItemCmbnInfo.CartNftItemCmbnRegId)
 			dmcnici = dmcnici.Order("cnmci.srt_seq")
 			ctgrRows, err := dmcnmci.Scan(&cartNftMingCtgrList).Rows()
 			defer func(ctgrRows *sql.Rows) {
@@ -2105,10 +2109,15 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				cniimg.img_logic_path,
 				cniimg.img_phyc_path
 				`)
-				dmcnii = dmcnii.Table("cart_nft_item_info cnii")
-				dmcnii = dmcnii.Joins("inner join cart_nft_ming_ctgr_item_cnnt_info cnmcici on cnii.cart_nft_item_reg_id = cnmcici.cart_nft_item_reg_id")
-				dmcnii = dmcnii.Joins("inner join cart_nft_item_img cniimg on cnmcici.cart_nft_item_reg_id = cniimg.cart_nft_item_reg_id")
-				dmcnii = dmcnii.Where("cnmcici.cart_nft_ming_ctgr_reg_id = ?", cartNftMingCtgrInfo.CartNftMingCtgrRegId)
+				dmcnii = dmcnii.Table("cart_nft_ming_info cnmi")
+				dmcnii = dmcnii.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnici.cart_nft_item_cmbn_reg_id = cnmcci.cart_nft_item_cmbn_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_ming_ctgr_info cnmci on cnmcci.cart_nft_ming_ctgr_reg_id = cnmci.cart_nft_ming_ctgr_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_ming_ctgr_item_cnnt_info cnmcici on cnmci.cart_nft_ming_ctgr_reg_id = cnmcici.cart_nft_ming_ctgr_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_item_info cnii on cnmcici.cart_nft_item_reg_id = cnii.cart_nft_item_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_item_img cniimg on cnii.cart_nft_item_reg_id = cniimg.cart_nft_item_reg_id")
+				dmcnii = dmcnii.Where("cnmci.cart_nft_ming_ctgr_reg_id = ?", cartNftMingCtgrInfo.CartNftMingCtgrRegId)
 				dmcnii = dmcnii.Order("RAND()").Limit(1)
 				if err := dmcnii.Find(&randCartNftItemImgInfoTmp).Error; err != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->randCartNftItemImgInfoTmp", randCartNftItemImgInfoTmp)
