@@ -1982,7 +1982,8 @@ func httpFileGetSave(pUrl string, pFilePath string) bool {
 func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
 	var (
-		cartNftMingInfoList []dbmlmafianft.CartNftMingInfo // 카르텔NFT민팅정보
+		cartNftMingInfoList []dbmlmafianft.CartNftMingInfo   // 카르텔NFT민팅정보
+		cartNftItemCmbnInfo dbmlmafianft.CartNftItemCmbnInfo // 카르텔NFT아이템조합정보
 		//jsonFileinfo        JsonFileInfo
 	)
 
@@ -2020,6 +2021,21 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			//var cartNftImgHash string            // 카르텔NFT이미지조합식별값
 
 			// 아이템 조합 정보 랜덤 조회  ====================================================================================================
+			dmcnici := db.Select(`
+			cnici.cart_nft_item_cmbn_reg_id, 
+			cnici.cart_nft_item_cmbn_nm, 
+			cnici.cart_nft_item_cmbn_st_cd, 
+			cnici.cart_nft_item_cmbn_no, 
+			cnici.cart_nft_item_cmbn_dv_cd			
+			`)
+			dmcnici = dmcnici.Table("cart_ming_nft_item_cmbn_settp cmnics")
+			dmcnici = dmcnici.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id")
+			dmcnici = dmcnici.Where("cmnics.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
+			dmcnici = dmcnici.Order("RAND()").Limit(1)
+			if err := dmcnici.Take(&cartNftItemCmbnInfo).Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->cartNftItemCmbnInfo", cartNftItemCmbnInfo)
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			// 카테고리 목록 조회  ====================================================================================================
 
