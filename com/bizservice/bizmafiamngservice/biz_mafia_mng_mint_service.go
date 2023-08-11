@@ -1981,8 +1981,23 @@ func httpFileGetSave(pUrl string, pFilePath string) bool {
 // @Description :
 func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Client) (rslt bool, errCd string, errMsg string) {
 
+	// RandCartNftItemImgInfo : 랜덤카르텔NFT아이템정보
+	type RandCartNftItemImgInfo struct {
+		CartNftItemNo        string `json:"cartl_nft_item_number" gorm:"column:cart_nft_item_no"`                    //카르텔NFT아이템번호
+		CartNftItemNm        string `json:"cartl_nft_item_name" gorm:"column:cart_nft_item_nm"`                      //카르텔NFT아이템명
+		CartNftItemStCd      string `json:"cartl_nft_item_state_code" gorm:"column:cart_nft_item_st_cd"`             //카르텔NFT아이템상태코드
+		CartNftItemEngNm     string `json:"cartl_nft_item_eng_name" gorm:"column:cart_nft_item_eng_nm"`              //카르텔NFT아이템영문명
+		CartNftItemRcgnValue string `json:"cartl_nft_item_recognition_value" gorm:"column:cart_nft_item_rcgn_value"` //카르텔NFT아이템식별값
+		ImgNm                string `json:"img_name" gorm:"column:img_nm"`                                           //이미지명
+		ImgLogicPath         string `json:"img_logic_path" gorm:"column:img_logic_path"`                             //이미지논리경로
+		ImgPhycPath          string `json:"img_physl_path" gorm:"column:img_phyc_path"`                              //이미지물리경로
+	}
+
 	var (
-		cartNftMingInfoList []dbmlmafianft.CartNftMingInfo // 카르텔NFT민팅정보
+		cartNftMingInfoList []dbmlmafianft.CartNftMingInfo     // 카르텔NFT민팅정보
+		cartNftItemCmbnInfo dbmlmafianft.CartNftItemCmbnInfo   // 카르텔NFT아이템조합정보
+		cartNftMingCtgrList []dbmlmafianft.CartNftMingCtgrInfo // 카르텔NFT민팅카테고리정보
+
 		//jsonFileinfo        JsonFileInfo
 	)
 
@@ -2018,14 +2033,92 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			//var newCartNft dbmlmafiacart.CartNft // 카르텔NFT 정보
 			//var cartNftImgCreUrl string          // 카르텔NFT이미지생성 URL
 			//var cartNftImgHash string            // 카르텔NFT이미지조합식별값
+			var randCartNftItemImgInfoList []RandCartNftItemImgInfo // 카르텔NFT아이템이미지목록
+			var randCartNftItemImgInfoTmp RandCartNftItemImgInfo    // 카르텔NFT아이템이미지정보
 
 			// 아이템 조합 정보 랜덤 조회  ====================================================================================================
+			dmcnici := db.Select(`
+			cnici.cart_nft_item_cmbn_reg_id, 
+			cnici.cart_nft_item_cmbn_nm, 
+			cnici.cart_nft_item_cmbn_st_cd, 
+			cnici.cart_nft_item_cmbn_no, 
+			cnici.cart_nft_item_cmbn_dv_cd,
+			cnici.regdt, 
+			cnici.regr,
+			cnici.moddt,
+			cnici.modifr
+			`)
+			dmcnici = dmcnici.Table("cart_nft_item_cmbn_info cnici")
+			dmcnici = dmcnici.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnici.cart_nft_item_cmbn_reg_id = cmnics.cart_nft_item_cmbn_reg_id")
+			dmcnici = dmcnici.Where("cmnics.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
+			dmcnici = dmcnici.Order("RAND()").Limit(1)
+			if err := dmcnici.Find(&cartNftItemCmbnInfo).Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->cartNftItemCmbnInfo", cartNftItemCmbnInfo)
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			// 카테고리 목록 조회  ====================================================================================================
+			dmcnmci := db.Select(`
+			cnmci.cart_nft_ming_ctgr_reg_id, 
+			cnmci.ming_ctgr_no, 
+			cnmci.ming_ctgr_nm, 
+			cnmci.ming_ctgr_st_cd, 
+			cnmci.ming_ctgr_eng_nm, 
+			cnmci.ming_ctgr_rcgn_value, 
+			cnmci.srt_seq		
+			`)
+			dmcnmci = dmcnmci.Table("cart_nft_ming_ctgr_info cnmci")
+			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnmci.cart_nft_ming_ctgr_reg_id = cnmcci.cart_nft_ming_ctgr_reg_id")
+			dmcnmci = dmcnmci.Where("cnmcci.cart_nft_item_cmbn_reg_id = ?", cartNftItemCmbnInfo.CartNftItemCmbnRegId)
+			dmcnici = dmcnici.Order("cnmci.srt_seq")
+			ctgrRows, err := dmcnmci.Scan(&cartNftMingCtgrList).Rows()
+			defer func(ctgrRows *sql.Rows) {
+				err := ctgrRows.Close()
+				if err != nil {
+					return
+				}
+			}(ctgrRows)
+			if err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->cartNftMingCtgrList", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
-			// 아이템 목록 조회  ====================================================================================================
+			// 카테고리 목록 loop
+			for ctgrRows.Next() {
 
-			// 아이템 이미지 정보 랜덤 조회  ====================================================================================================
+				var cartNftMingCtgrInfo dbmlmafianft.CartNftMingCtgrInfo // 카르텔NFT민팅카테고리정보
+
+				err := db.ScanRows(ctgrRows, &cartNftMingCtgrInfo)
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->cartNftMingInfo", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 아이템 이미지 정보 조회  ====================================================================================================
+				dmcnii := db.Select(`
+				cnii.cart_nft_item_no,
+				cnii.cart_nft_item_nm,
+				cnii.cart_nft_item_st_cd,
+				cnii.cart_nft_eng_nm,
+				cnii.cart_nft_rcgn_value,
+				cniimg.img_nm,
+				cniimg.img_logic_path,
+				cniimg.img_phyc_path
+				`)
+				dmcnii = dmcnii.Table("cart_nft_item_info cnii")
+				dmcnii = dmcnii.Joins("inner join cart_nft_ming_ctgr_item_cnnt_info cnmcici on cnii.cart_nft_item_reg_id = cnmcici.cart_nft_item_reg_id")
+				dmcnii = dmcnii.Joins("inner join cart_nft_item_img cniimg on cnmcici.cart_nft_item_reg_id = cniimg.cart_nft_item_reg_id")
+				dmcnii = dmcnii.Where("cnmcici.cart_nft_ming_ctgr_reg_id = ?", cartNftMingCtgrInfo.CartNftMingCtgrRegId)
+				dmcnii = dmcnii.Order("RAND()").Limit(1)
+				if err := dmcnii.Find(&randCartNftItemImgInfoTmp).Error; err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->randCartNftItemImgInfoTmp", randCartNftItemImgInfoTmp)
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				randCartNftItemImgInfoList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
+			}
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->randCartNftItemImgInfoList", randCartNftItemImgInfoList)
 
 			// 아이템 이미지 병합  ====================================================================================================
 
