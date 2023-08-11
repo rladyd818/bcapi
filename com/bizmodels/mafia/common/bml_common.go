@@ -384,6 +384,20 @@ type PushMsgDataAL00100011 struct {
 	CartNo    string `json:"cartl_number"`    // 카르텔번호
 }
 
+// PushMsgAL00100012 : 후원 알림
+type PushMsgAL00100012 struct {
+	CartNo string `json:"cartl_number"`              // 카르텔번호
+	Pint   string `json:"point" gorm:"column:pint"`  //포인트
+	Msg    string `json:"message" gorm:"column:msg"` //메시지
+}
+
+// PushMsgDataAL00100012 : 카르텔 개설 신청 결과 알림 메시지 데이터
+type PushMsgDataAL00100012 struct {
+	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+	CartNo    string `json:"cartl_number"`    // 카르텔번호
+}
+
 // MsgTrmsList : 메시지 전송 목록
 type MsgTrmsList struct {
 	MsgTrmsInfo []MsgTrmsInfo `json:"message_tranmsn_info"` // 메시지전송정보
