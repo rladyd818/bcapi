@@ -732,7 +732,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100012 := bmlmafiacommon.PushMsgDataAL00100012{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드가
 			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
 			CartNo:    pushMsgAL00100012.CartNo, //카르텔번호
 		}
