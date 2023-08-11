@@ -77,6 +77,6 @@ const (
 	PintGearDvCdExtn = "PT00800002" // 외부
 
 	// 포인트구분코드
-	PintDvCdPy  = " PT00900001" // 유료
-	PintDvCdFre = " PT00900002" // 무료
+	PintDvCdPy  = "PT00900001" // 유료
+	PintDvCdFre = "PT00900002" // 무료
 )
