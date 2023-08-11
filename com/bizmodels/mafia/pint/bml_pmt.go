@@ -120,8 +120,7 @@ type PintChagInfoListInqReq struct {
 
 // PintChagInfoListInqReply 포인트충전정보목록조회 응답
 type PintChagInfoListInqReply struct {
-	PintNo           string         `json:"point_number" binding:"required"` // 포인트번호
-	PintChagInfoList []PintChagInfo `json:"point_charg_info_list"`           // 포인트충전정보목록
+	PintChagInfoList []PintChagInfo `json:"point_charg_info_list"` // 포인트충전정보목록
 }
 
 type PintChagInfo struct {

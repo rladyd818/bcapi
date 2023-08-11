@@ -11277,7 +11277,8 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 개설자이면 구독중으로, 운영권한이 설정된 경우 운영자도 함께 구독중으로 설정되어야 함. 프론트의 요청사항임.
 
 	// 카르텔 게시물 검색. 카르텔 상태 : 운영중, 게시판 상태 : 사용중, 게시물을 게시한 사람의 상태는 체크하지 않음
-	postQ = db.Select(`c.cart_reg_id
+	postQ = db.
+		Select(`c.cart_reg_id
 				   , cp.cart_post_reg_id
 				   , mi.nick
 				   , cb.brd_no
@@ -11299,8 +11300,10 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt`).
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt`,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		// 카르텔 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ? and cart_no = ?) c`, cartNEntyV110.CartRegId, bcnmafiacart.CartUsing, pRequest.CartNo).
 		// 게시판 : 사용중
@@ -11319,7 +11322,8 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 	if getJoinedYNCart(cartNEntyV110.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
-		postQ = postQ.Select(`c.cart_reg_id
+		postQ = postQ.
+			Select(`c.cart_reg_id
 				   , cp.cart_post_reg_id
 				   , mi.nick
 				   , cb.brd_no
@@ -11343,11 +11347,11 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
 					, pp.strdt                                   MmbSscrpStrdt
 					, pp.enddt                                   MmbSscrpEnddt`,
-			// 구독게시판이 아니면 항상 빈값
-			bcnmafiacart.CartBrdTypeSscrp,
-			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
-			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		).
+				// 구독게시판이 아니면 항상 빈값
+				bcnmafiacart.CartBrdTypeSscrp,
+				// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
+				bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			).
 			Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
 			// 요청자의 게시판 읽기 권한
@@ -11858,17 +11862,15 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt
 					`,
 			// 공지사항
 			bcnmafiacart.CartBrdTypeNoticemttrs,
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-			// 구독게시판이 아니면 항상 빈값
-			bcnmafiacart.CartBrdTypeSscrp,
-			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
-			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		Table(`(select cart_reg_id from cart where cart.cart_no = ?) cart`, pRequest.CartNo).
 		// 게시판 : 사용중
 		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and rlse_yn like ?) cart_brd
@@ -13818,14 +13820,16 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
 			// 투표상태 : 종료
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil,
 		)
 	} else {
 		// 카르텔 맴버이면 권한 및 구독 조회
@@ -14287,10 +14291,10 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt`,
-			// 플랜유무
-			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt`,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
