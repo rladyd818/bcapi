@@ -2043,7 +2043,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			cnici.cart_nft_item_cmbn_st_cd, 
 			cnici.cart_nft_item_cmbn_no, 
 			cnici.cart_nft_item_cmbn_dv_cd,
-			cnici.regdt,
+			cnici.regdt, 
 			cnici.regr,
 			cnici.moddt,
 			cnici.modifr
