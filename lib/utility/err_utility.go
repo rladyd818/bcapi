@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"gorm.io/gorm"
+	"strings"
 )
 
 // example
@@ -146,6 +147,11 @@ func (e *ErrNCode) SetErr(err error) *ErrNCode {
 	return e
 }
 
+func (e *ErrNCode) AddCauseMessages(msg ...string) *ErrNCode {
+	e.cause = e.cause + ", " + strings.Join(msg, ", ")
+	return e
+}
+
 // SetTag 테그 설정
 func (e *ErrNCode) SetTag(tag string) *ErrNCode {
 	e.tag = fmt.Sprint(e.stack) + tag
@@ -189,7 +195,9 @@ func (e *ErrNCode) ErrorLogs(err error, args ...any) *ErrNCode {
 		e.SetErr(err)
 		errMsg = e.Err().Error()
 	} else {
-		errMsg = ""
+		if e.Err() != nil {
+			errMsg = e.Err().Error()
+		}
 	}
 	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg, fmt.Sprint(args...))
 	return e
