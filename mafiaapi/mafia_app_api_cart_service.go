@@ -3392,7 +3392,7 @@ func postChgReq(c *gin.Context) {
 		}
 	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostChgReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostChgReqV120)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -3407,7 +3407,7 @@ func postChgReq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.PostChgReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.PostChgReqV120).CartNo,
 			})
 		}
 
@@ -4274,7 +4274,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 		}
 	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartNotiMttrChgReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartNotiMttrChgReqV120)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -4289,7 +4289,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV120).CartNo,
 			})
 		}
 

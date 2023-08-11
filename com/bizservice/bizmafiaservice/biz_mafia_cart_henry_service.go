@@ -11277,7 +11277,8 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 개설자이면 구독중으로, 운영권한이 설정된 경우 운영자도 함께 구독중으로 설정되어야 함. 프론트의 요청사항임.
 
 	// 카르텔 게시물 검색. 카르텔 상태 : 운영중, 게시판 상태 : 사용중, 게시물을 게시한 사람의 상태는 체크하지 않음
-	postQ = db.Select(`c.cart_reg_id
+	postQ = db.
+		Select(`c.cart_reg_id
 				   , cp.cart_post_reg_id
 				   , mi.nick
 				   , cb.brd_no
@@ -11299,8 +11300,10 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt`).
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt`,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		// 카르텔 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ? and cart_no = ?) c`, cartNEntyV110.CartRegId, bcnmafiacart.CartUsing, pRequest.CartNo).
 		// 게시판 : 사용중
@@ -11319,7 +11322,8 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 가입회원이면 권한 확인 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
 	if getJoinedYNCart(cartNEntyV110.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
-		postQ = postQ.Select(`c.cart_reg_id
+		postQ = postQ.
+			Select(`c.cart_reg_id
 				   , cp.cart_post_reg_id
 				   , mi.nick
 				   , cb.brd_no
@@ -11343,11 +11347,11 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
 					, pp.strdt                                   MmbSscrpStrdt
 					, pp.enddt                                   MmbSscrpEnddt`,
-			// 구독게시판이 아니면 항상 빈값
-			bcnmafiacart.CartBrdTypeSscrp,
-			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
-			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		).
+				// 구독게시판이 아니면 항상 빈값
+				bcnmafiacart.CartBrdTypeSscrp,
+				// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
+				bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			).
 			Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
 			// 요청자의 게시판 읽기 권한
@@ -11858,17 +11862,15 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt
 					`,
 			// 공지사항
 			bcnmafiacart.CartBrdTypeNoticemttrs,
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-			// 구독게시판이 아니면 항상 빈값
-			bcnmafiacart.CartBrdTypeSscrp,
-			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
-			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		Table(`(select cart_reg_id from cart where cart.cart_no = ?) cart`, pRequest.CartNo).
 		// 게시판 : 사용중
 		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and rlse_yn like ?) cart_brd
@@ -13456,6 +13458,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		rlseYn = bcnmafiacart.FlagY
 	}
 
+	// 회원이 가입한 카르텔 구독 플랜
 	sscrpQ = db.Select(`msp.sscrp_plan_reg_id
 							, msp.mmb_reg_id
 							, sp.cart_reg_id
@@ -13494,7 +13497,9 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cip.img_logic_path 	CartProfImgUrl
 						, c.ntry_apv_yn 		NtryApvYn
 						, cc.cart_chat_room_no  CartChatRoomNo
+						, if(isnull(sp.sscrp_plan_reg_id), ?, if(isnull(pp.sscrp_plan_reg_id), if(isnull(cmg.cart_mmb_grd_reg_id), ?, ?), ?)) CartSscrpPlanNtryPosbYn
 						, if(isnull(pp.sscrp_plan_reg_id), ?, ?) MmbCartSscrpYn
+						, ifnull(datediff(pp.enddt, curdate()), 0) MmbCartSscrpRmndDayCnt
 						, pp.sscrp_plan_no                           SscrpPlanNo
 						, pp.sscrp_plan_nm                           SscrpPlanNm
 						, pp.sscrp_plan_lvl                          SscrpPlanLvl
@@ -13502,32 +13507,58 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
 						, pp.strdt                                   MmbSscrpStrdt
 						, pp.enddt                                   MmbSscrpEnddt
-						`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned,
+						`,
+		// 카르텔 가입상태코드
+		bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned,
+		// 카르텔 가입상태명
+		bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned,
+		// 카르텔 구독플랜가입가능여부 (개설자, 구독자는 플랜 구매할 필요 없음)
+		// 1. 카르텔의 플랜이 없으면 가입불가능.
+		// 2. 요청자가 이미 구독중인 플랜이 있다면 구독 불가능.
+		// 3. 개설자이면 항상 노
+		bcnmafiacart.FlagN,
+		bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.FlagY,
 		// 플랜유무
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
+		// 회원가입카르텔정보
 		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId, pMmbInfo.MmbRegId).
 		// 카르텔 채팅방 : 오픈 채팅방, 카르텔 채팅방 상태 사용중
 		Joins(`left join (select * from cart_chat where cart_reg_id = ? and cart_chat_room_dv_cd = ? and cart_chat_room_st_cd = ?) cc
 					on cc.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.CartChatDvCdOpen, bcnmafiacart.CartChatUsing).
+		// 카르텔 백그라운드 이미지 : 웹
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) ciw
 					on ciw.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId,
 			string(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
+		// 카르텔 백그라운드 이미지 : 모바일
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) cim
 					on cim.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId,
 			string(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeTopBackgroundAtCartHome])).
+		// 카르텔 프로필 이미지 : 공통
 		Joins(`left join (select * from cart_img where cart_reg_id = ? and img_resol_cd = ?) cip
 					on cip.cart_reg_id = c.cart_reg_id`, cartNEntyV110.CartRegId,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
+		// 카르텔 가입상태명
 		Joins(`left join com_cd_info ccicnsc
 					on ccicnsc.com_cd = mnci.cart_ntry_st_cd`).
+		// 카르텔 등급명
 		Joins(`left join com_cd_info ccilvl
 					on ccilvl.com_cd = c.cart_lvl_cd`).
+		// 회원이 가입한 카르텔 구독 플랜
 		Joins(`left join (?) pp
 					on pp.mmb_reg_id = mnci.mmb_reg_id
                        and pp.cart_reg_id = mnci.cart_reg_id`, sscrpQ).
+		// 카르텔의 구독플랜 : 판매중, 조회할 카르텔 레벨 1(해당 카르텔의 구독플랜이 있는지만 확인하기 위한 용도)
+		Joins(`left join (select * from sscrp_plan where sscrp_plan_st_cd = ? and cart_reg_id = ? and sscrp_plan_lvl = ?) sp
+					on c.cart_reg_id = sp.cart_reg_id`, bcnmafiacart.SscrpPlanStSale, cartNEntyV110.CartRegId, 1).
+		// 카르텔 개설자 등급 조회
+		Joins(`left join (select * from cart_mmb_grd where cart_reg_id = ? and cart_mmb_dv_cd = ? and use_yn = ?) cmg
+					on cmg.cart_reg_id = c.cart_reg_id
+						and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`,
+			cartNEntyV110.CartRegId, bcnmafiacart.CartMmbDvMaster, bcnmafiacart.FlagY).
 		Order(`cc.srt_seq asc`).
 		Find(&cartInfoPlanNChatRooms).Error
 	if err != nil {
@@ -13789,14 +13820,16 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt
 						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
 			// 투표상태 : 종료
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil,
 		)
 	} else {
 		// 카르텔 맴버이면 권한 및 구독 조회
@@ -14258,10 +14291,10 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, 0 SscrpPlanLvl
 					, '' SscrpPlanStCd
 					, '' MmbSscrpStCd
-					, '0001-01-01T00:00:00Z' MmbSscrpStrdt
-					, '0001-01-01T00:00:00Z' MmbSscrpEnddt`,
-			// 플랜유무
-			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+					, ? MmbSscrpStrdt
+					, ? MmbSscrpEnddt`,
+			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
+			nil, nil).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판

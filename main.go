@@ -43,26 +43,11 @@ import (
 	utility "bcapi/lib/utility"
 )
 
-var useConfig bmlcommon.SysUseConfig // 환경설정
-
-func init() {
-
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = utility.GetConfig()
-
-	// 각종 로그레벨 기준 설정
-
-	// gin 기본 모드 - release
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
-		gin.SetMode(gin.DebugMode)
-	} else {
-		gin.SetMode(gin.ReleaseMode)
-	}
-	gin.ForceConsoleColor()
+var (
+	useConfig bmlcommon.SysUseConfig // 환경설정
 
 	// 시스템 로그 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
-	var logsLvl = map[bcncommon.SystemLogMode]lvls{
+	logsLvl = map[bcncommon.SystemLogMode]lvls{
 		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
@@ -72,7 +57,23 @@ func init() {
 		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogError, logger.Error, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 	}
-	// 각 모듈에 로그레벨 설정
+)
+
+func init() {
+
+	// 개발/운영모드 환경설정 가져오기
+	useConfig = utility.GetConfig()
+
+	// 각종 로그레벨 기준 설정
+	// gin 기본 모드 - release
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
+		gin.SetMode(gin.DebugMode)
+	} else {
+		gin.SetMode(gin.ReleaseMode)
+	}
+	gin.ForceConsoleColor()
+	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
 	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// zerolog 초기화
