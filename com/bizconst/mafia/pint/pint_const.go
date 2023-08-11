@@ -48,6 +48,7 @@ const (
 	PintAcmlCdRefd     = "PT00300003"  // 환불
 	PintAcmlCdSpos     = "PT00300004"  // 후원
 	PintAcmlCdPintExch = "PT00300005"  // 포인트 교환
+	PintAcmlCdWdrwRej  = "PT00300006"  // 출금 거부
 
 	// 포인트적립상태코드
 	PintAcmlStCdInProgress = "PT00400001" // 적립 중
