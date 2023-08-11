@@ -138,6 +138,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		UsePint:      pRequest.SposPint,
 		PintUseCd:    bcnmafiapint.PintUseCdSpos,   // 후원
 		PintUseStCd:  bcnmafiapint.PintUseStCdCplt, // 사용완료
+		CartRegId:    cartNEntyV110.CartRegId,
 		PintUsedy:    srvrTime,
 		RelnKy:       spos.SposRegId,
 	}
@@ -157,6 +158,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		PintAcmlCd:    bcnmafiapint.PintAcmlCdSpos,   // 후원
 		PintAcmlStCd:  bcnmafiapint.PintAcmlStCdCplt, // 적립완료
 		AcmlPint:      pRequest.SposPint,
+		CartRegId:     cartNEntyV110.CartRegId,
 		PintAcmldt:    srvrTime,
 		RelnKy:        spos.SposRegId,
 	}
@@ -262,8 +264,8 @@ func GetCartMmbHoldSposPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgt
 		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
 	}
 
-	// pint_acml 테이블의 '적립완료' 포인트 조회(후원)
-	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintAcmlCdSpos})
+	// pint_acml 테이블의 '적립완료' 포인트 조회(후원, 출금거부)
+	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintAcmlCdSpos, bcnmafiapint.PintAcmlCdWdrwRej})
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
