@@ -2483,6 +2483,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					ReqPostFile:   reqPostFile,
 				})
 			}
+			if encNew.ErrCode() != nil {
+				encNew.SetTag("SscrpPostReg --> postFileProcess()").ErrorLogs(nil)
+				return
+			}
 
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
@@ -2897,7 +2901,9 @@ type postFileProcessParam struct {
 	S3Info        *utility.S3Info
 	SrvrTime      time.Time
 	CartNo        string                              // 카르텔 번호
+	BrdNo         string                              // 게시판 번호
 	BltnNo        string                              // 게시물 번호
+	BrdTypCd      string                              // 게시판유형코드
 	CartPostRegId string                              // 게시물등록아이디
 	MmbRegId      string                              // 요청자회원등록아이디
 	ReqPostFile   bmlmafiacart.PostFileForPostChgV120 // 요청첨부파일정보
@@ -2930,15 +2936,18 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 	// 첨부파일의 파일명 가져오기
 	filename, ext, err = GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)
 	if err != nil {
+		encNew.SetTag("postFileProcess --> GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)").
+			SetErrCode(bcnmafiacommon.E001201168, bcnmafiacommon.E001201168Caus+err.Error(), bcnmafiacommon.E001201168Msg).
+			SetErr(err)
 		return
 	}
 
 	// 첨부파일구분코드 검사
 	b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 	if !b {
-		encNew.SetTag("SscrpPostReg --> v.PostApndFileDvCd").
-			SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg).
-			ErrorLogs(e)
+		encNew.SetTag("postFileProcess --> v.PostApndFileDvCd").
+			SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+e.Error(), bcnmafiacommon.E001201996Msg).
+			SetErr(e)
 		return
 	}
 
@@ -2969,11 +2978,10 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 				postFileThumn.ImgResolCd = string(x)
 
 				destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
-					pParam.CartNo,                  // 카르텔번호
-					pParam.BltnNo,                  // 게시번호
-					v.PostApndFileDvCd,             // 첨부파일구분코드
-					string(x),                      // 이미지해상도코드
-					string(bcnmafiacart.ImgSscrpY)) //유료구분코드
+					pParam.CartNo,      // 카르텔번호
+					pParam.BltnNo,      // 게시번호
+					v.PostApndFileDvCd, // 첨부파일구분코드
+					string(x))          // 이미지해상도코드
 
 				// 썸네일생성함수 파라미터 설정
 				thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
@@ -2988,7 +2996,10 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 				// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
 				err, errMsg = MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
 				if err != nil {
-					encNew.Logs(errMsg)
+					encNew.SetTag("postFileProcess --> MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+						SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+						AddCauseMessages(errMsg).
+						SetErr(err)
 					return
 				}
 
@@ -3008,14 +3019,14 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 				bcnmafiacart.ImgSize1)          // 이미지해상도코드(원본)
 			if err != nil {
 				encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
-					SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+					SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus+err.Error(), bcnmafiacommon.E001201170Msg).
 					Logs(v.PostFileUrl, "",
 						bcnmafiamem.FileUploadPostFile, // 파일업로드코드
 						pParam.CartNo,                  // 카르텔번호
 						pParam.BltnNo,                  // 게시번호
 						v.PostApndFileDvCd,             // 첨부파일구분코드
 						filename+ext).                  // 파일명+확장자
-					ErrorLogs(err)
+					SetErr(err)
 				return
 			}
 		}
@@ -3029,14 +3040,14 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 				v.PostApndFileDvCd)             // 첨부파일구분코드
 			if err != nil {
 				encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
-					SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+					SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus+err.Error(), bcnmafiacommon.E001201170Msg).
 					Logs(v.PostFileUrl, "",
 						bcnmafiamem.FileUploadPostFile, // 파일업로드코드
 						pParam.CartNo,                  // 카르텔번호
 						pParam.BltnNo,                  // 게시번호
 						v.PostApndFileDvCd,             // 첨부파일구분코드
 						filename+ext).                  // 파일명+확장자
-					ErrorLogs(err)
+					SetErr(err)
 				return
 			}
 		}
@@ -3073,15 +3084,18 @@ func postFileSscrpProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFile
 	// 첨부파일의 파일명 가져오기
 	filename, ext, err = GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)
 	if err != nil {
+		encNew.SetTag("postFileSscrpProcess --> GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)").
+			SetErrCode(bcnmafiacommon.E001201168, bcnmafiacommon.E001201168Caus+err.Error(), bcnmafiacommon.E001201168Msg).
+			SetErr(err)
 		return
 	}
 
 	// 첨부파일구분코드 검사
 	b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 	if !b {
-		encNew.SetTag("SscrpPostReg --> v.PostApndFileDvCd").
-			SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg).
-			ErrorLogs(e)
+		encNew.SetTag("postFileSscrpProcess --> v.PostApndFileDvCd").
+			SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+e.Error(), bcnmafiacommon.E001201996Msg).
+			SetErr(e)
 		return
 	}
 
@@ -3138,7 +3152,10 @@ func postFileSscrpProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFile
 				// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
 				err, errMsg = MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
 				if err != nil {
-					encNew.Logs(errMsg)
+					encNew.SetTag("postFileSscrpProcess --> MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+						SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+						AddCauseMessages(errMsg).
+						SetErr(err)
 					return
 				}
 
@@ -3163,8 +3180,8 @@ func postFileSscrpProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFile
 		_, err = pParam.S3Info.CopyObjectToDifferentBucket(v.PostFileUrl, destSize1PathNFile, destBucketName)
 		if err != nil {
 			encNew.SetTag("SscrpPostReg --> CopyObject()").
-				SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus, bcncommon.E000100009Msg).
-				ErrorLogs(err)
+				SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus+err.Error(), bcncommon.E000100009Msg).
+				SetErr(err)
 			return
 		}
 	}
