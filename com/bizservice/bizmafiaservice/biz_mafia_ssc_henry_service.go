@@ -3546,7 +3546,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			}
 		}
 
-		if len(postCreateFiles) > 0 {
+		if len(postMergedFiles) > 0 || len(postCreateFiles) > 0 {
 			// 최종 병합된 파일목록 디비업데이트
 			latestFiles = concatTwoSlice(postMergedFiles, postCreateFiles)
 			crdValid = tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&latestFiles)
