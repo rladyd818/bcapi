@@ -4,8 +4,8 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngpint "bcapi/com/bizconst/mafiamng/mngpint"
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
@@ -783,7 +783,7 @@ func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
 	if err := dbPint.Find(&pint).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->Find", err.Error())
 		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
@@ -807,15 +807,27 @@ func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, errCd, errMsg, reply
 	}
 
+	var acmlCdList []string
+	if err := db.Select("com_cd").Table("com_cd_info").Where("com_cd_grp_id = 'PT003' AND use_yn = 'Y'").Scan(&acmlCdList).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetMmbHoldPint", errCd, errMsg)
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
 	// acml_pint 테이블의 '적립완료' 포인트 조회
-	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, mmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, mmbInfo.MmbRegId, pint.PintRegId, acmlCdList)
 	if !ok {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
 	}
 
+	var useCdList []string
+	if err := db.Select("com_cd").Table("com_cd_info").Where("com_cd_grp_id = 'PT005' AND use_yn = 'Y'").Scan(&useCdList).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetMmbHoldPint", errCd, errMsg)
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
 	// use_pint 테이블의 '사용완료' 포인트 조회
-	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, mmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, mmbInfo.MmbRegId, pint.PintRegId, useCdList)
 	if !ok {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetUsePintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
@@ -850,7 +862,7 @@ func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 
 	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
 	if err := dbPint.Find(&pint).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg->Find", err.Error())
 		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
@@ -910,7 +922,7 @@ func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ?", bcnmafiapint.PintStUse, mmbInfo.MmbRegId)
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ?", bcnmafiamngpint.PintStUse, mmbInfo.MmbRegId)
 	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmt_reqdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbPintPmtPtcl, pRequest.PageNo, pRequest.Pagerecnum, &reply.ChagPmtPtclList)
 	if err != nil {
@@ -983,7 +995,7 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
 	if err := dbPint.Find(&pint).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan->Find", err.Error())
 		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
@@ -1051,13 +1063,13 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	// 2. pint_use '충전취소' 생성
 	pintUse := dbmlmafiapint.PintUse{
-		PintUseRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintUse, bcnmafiapint.SuffixRegId4),
-		PintUseNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintUse, bcnmafiapint.SuffixNo18),
+		PintUseRegId: utility.MakeBizID(bcnmafiamngpint.PrefixRegIdPintUse, bcnmafiamngpint.SuffixRegId4),
+		PintUseNo:    utility.MakeBizNumber(bcnmafiamngpint.PrefixNoPintUse, bcnmafiamngpint.SuffixNo18),
 		PintRegId:    pint.PintRegId,
 		MmbRegId:     cpltChagPmtInfo.MmbRegId,
 		UsePint:      cpltChagPmtInfo.ChagPint,
-		PintUseCd:    bcnmafiapint.PintUseCdChagCan,
-		PintUseStCd:  bcnmafiapint.PintUseStCdCplt,
+		PintUseCd:    bcnmafiamngpint.PintUseCdChagCan,
+		PintUseStCd:  bcnmafiamngpint.PintUseStCdCplt,
 		PintUsedy:    useTime,
 		RelnKy:       cpltChagPmtInfo.PintChagPmtRegId,
 	}
@@ -1199,7 +1211,7 @@ func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReque
 	}
 
 	switch pRequest.PintAcmlCd {
-	case bcnmafiapint.PintAcmlCdChag:
+	case bcnmafiamngpint.PintAcmlCdChag:
 		dbPintAcmlChag := db.Select(`
 			pcpi.chag_pmt_no AS ChagPmtNo,
 			pcpi.mble_os_cd AS MbleOsCd,
@@ -1228,7 +1240,7 @@ func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReque
 			return false, bcnmafiamngcommon.ME0003040009, bcnmafiamngcommon.ME0003040009Msg, reply
 		}
 
-	case bcnmafiapint.PintAcmlCdSpos:
+	case bcnmafiamngpint.PintAcmlCdSpos:
 		dbPintAcmlSpos := db.Select(`
 			s.spos_no AS SposNo, 
 			s.sposdy AS SposDay, 
@@ -1309,7 +1321,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 	}
 
 	switch pRequest.PintUseCd {
-	case bcnmafiapint.PintUseCdChagCan:
+	case bcnmafiamngpint.PintUseCdChagCan:
 		dbPintAcmlChag := db.Select(`
 			pcpi.chag_pmt_no AS ChagPmtNo,
 			pcpi.mble_os_cd AS MbleOsCd,
@@ -1338,7 +1350,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, reply
 		}
 
-	case bcnmafiapint.PintUseCdSpos:
+	case bcnmafiamngpint.PintUseCdSpos:
 		dbPintAcmlSpos := db.Select(`
 			s.spos_no AS SposNo, 
 			s.sposdy AS SposDay, 
@@ -1362,7 +1374,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, reply
 		}
 
-	case bcnmafiapint.PintUseCdSscrpPlanPmt:
+	case bcnmafiamngpint.PintUseCdSscrpPlanPmt:
 		dbPintAcmlSscrpPlanPmt := db.Select(`
 			spi.pmtdt AS SscrpPlanPmtdt,
 			spi.pmt_no AS PmtNo,
@@ -1400,70 +1412,6 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 	return true, "", "", reply
 }
 
-// GetUsePintInfo
-// @Summary : 사용완료 상태의 포인트사용정보를 반환
-// @Description :
-func GetUsePintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
-
-	var ret bmlmafiapint.PintUtlzRcrd
-
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintUse)
-	dbUsePintInfo := db.Select(`
-		cci.com_cd AS ComCd,
-		cci.com_cd_nm AS ComCdNm,
-		SUM(pu.use_pint) AS PintAmt`)
-	dbUsePintInfo = dbUsePintInfo.Table("pint_use pu")
-	dbUsePintInfo = dbUsePintInfo.Joins("JOIN (?) cci ON pu.pint_use_cd = cci.com_cd", suqQueryComCdList)
-	dbUsePintInfo = dbUsePintInfo.Where("pu.pint_reg_id = ? AND pu.mmb_reg_id = ? AND pu.pint_use_st_cd = ?", pPintRegId, pMmbRegId, bcnmafiapint.PintUseStCdCplt)
-	dbUsePintInfo = dbUsePintInfo.Group("cci.com_cd")
-	if err := dbUsePintInfo.Scan(&ret.ComCdAndPintAmtList).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetUsePintInfo", err.Error())
-		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, bmlmafiapint.PintUtlzRcrd{}
-	}
-
-	for _, usePintAmt := range ret.ComCdAndPintAmtList {
-		ret.TotPintAmt += usePintAmt.PintAmt
-	}
-
-	if ret.ComCdAndPintAmtList == nil {
-		ret.ComCdAndPintAmtList = make([]bmlmafiapint.ComCdAndPintAmt, 0)
-	}
-
-	return true, "", "", ret
-}
-
-// GetAcmlPintInfo
-// @Summary : 적립완료 상태의 포인트적립정보를 반환
-// @Description :
-func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
-
-	var ret bmlmafiapint.PintUtlzRcrd
-
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintAcml)
-	dbUsePintInfo := db.Select(`
-		cci.com_cd AS ComCd,
-		cci.com_cd_nm AS ComCdNm,
-		SUM(pa.acml_pint) AS PintAmt`)
-	dbUsePintInfo = dbUsePintInfo.Table("pint_acml pa")
-	dbUsePintInfo = dbUsePintInfo.Joins("JOIN (?) cci ON pa.pint_acml_cd = cci.com_cd", suqQueryComCdList)
-	dbUsePintInfo = dbUsePintInfo.Where("pa.pint_reg_id = ? AND pa.mmb_reg_id = ? AND pa.pint_acml_st_cd = ?", pPintRegId, pMmbRegId, bcnmafiapint.PintAcmlStCdCplt)
-	dbUsePintInfo = dbUsePintInfo.Group("cci.com_cd")
-	if err := dbUsePintInfo.Scan(&ret.ComCdAndPintAmtList).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAcmlPintInfo", err.Error())
-		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.PintUtlzRcrd{}
-	}
-
-	for _, usePintAmt := range ret.ComCdAndPintAmtList {
-		ret.TotPintAmt += usePintAmt.PintAmt
-	}
-
-	if ret.ComCdAndPintAmtList == nil {
-		ret.ComCdAndPintAmtList = make([]bmlmafiapint.ComCdAndPintAmt, 0)
-	}
-
-	return true, "", "", ret
-}
-
 // GetMmbHoldPint 회원 보유 포인트 수량 조회
 // @Summary : mmb_hold_table 에서 포인트 조회
 // @Description :
@@ -1484,7 +1432,7 @@ func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, str
 			MmbRegId:        pMmbRegId,
 			PintRegId:       pPintRegId,
 			HoldPint:        0,
-			MmbHoldPintStCd: bcnmafiapint.MmbHoldPintStCdInProgress,
+			MmbHoldPintStCd: bcnmafiamngpint.MmbHoldPintStCdInProgress,
 			Regdt:           srvrTime,
 			Regr:            pMmbRegId,
 		}

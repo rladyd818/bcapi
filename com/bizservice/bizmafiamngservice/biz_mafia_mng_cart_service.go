@@ -1320,7 +1320,7 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	// 요청정보가 개설 불가, 개설 완료 일 경우 저장 불가
-	if strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 || strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 {
+	if strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 || strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->ReqSt Req.ReqSt: ", cartOpenReqSt)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500005)
 		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg
@@ -1370,7 +1370,9 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		cartOpenReqStCdNm string
 
-		cartImgs []dbmlmafiacart.CartImg
+		cartProfImgs   []dbmlmafiacart.CartImg
+		cartWebCovImgs []dbmlmafiacart.CartImg
+		cartMblCovImgs []dbmlmafiacart.CartImg
 
 		pushMsgData    bmlmafiacommon.PushMsgAL00100011
 		pushMsgReqInfo map[string]string
@@ -1523,11 +1525,8 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 					img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartProfImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 					if err != nil {
 						fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-						return false, bcnmafiamngcommon.ME001500015, bcnmafiamngcommon.ME001500015Msg
+						return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
 					}
-					//// 원본 저장
-					//oTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1, newCartNoInfo.NewCartNo+nowTime+ext)
-					//err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], oTgtUrl, img)
 
 					type ResizeList struct {
 						size     int
@@ -1553,13 +1552,19 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							cartProfImg = imaging.Resize(img, s.size, s.size, imaging.Lanczos)
 						}
 
-						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, newCartNoInfo.NewCartNo+nowTime+ext)
+						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "PROF"+nowTime+ext)
 						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500031)
+							return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
+						}
 
 						u, err := url.Parse(cartOpenReqProcDBInfo.CartProfImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
 							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
 							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
 						}
@@ -1574,13 +1579,13 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							Regdt:        srvrTime,            //등록일
 							Regr:         pAdmnInfo.AdmnRegId, //등록자
 						}
-
-						cartImgs = append(cartImgs, cartProfImgSave)
-
+						if s.sizePath != bcnmafiacart.ImgSize1 {
+							cartProfImgs = append(cartProfImgs, cartProfImgSave)
+						}
 					}
 
-					if err := tx.Create(&cartImgs).Error; err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg->Create", err.Error())
+					if err := tx.Create(&cartProfImgs).Error; err != nil {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500017, err.Error())
 						tx.Rollback()
 						return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
@@ -1593,12 +1598,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartCvrImg)
 					ext = strings.ToLower(ext)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize1920, newCartNoInfo.NewCartNo+nowTime+ext)
+
 					// 요청 이미지 가져오기
 					img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartCvrImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 					if err != nil {
 						fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-						return false, bcnmafiamngcommon.ME001500015, bcnmafiamngcommon.ME001500015Msg
+						return false, bcnmafiamngcommon.ME001500034, bcnmafiamngcommon.ME001500034Msg
 					}
 
 					type ResizeList struct {
@@ -1607,10 +1612,10 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 						sizePath string
 					}
 
-					// 카르텔 웹커버인 경우 원본,
+					// 카르텔 웹커버인 경우 원본, 375x250
 					resizList := [2]ResizeList{
 						{0, 0, bcnmafiacart.ImgSize1},
-						{375, 250, bcnmafiacart.ImgSize375},
+						{1920, 380, bcnmafiacart.ImgSize1920},
 					}
 
 					// size를 돌면서 저장
@@ -1624,15 +1629,21 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							cartWebCovImg = imaging.Resize(img, s.width, s.height, imaging.Lanczos)
 						}
 
-						pTgtUrl = path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, newCartNoInfo.NewCartNo+nowTime+ext)
+						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "WebCOV"+nowTime+ext)
 						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->WebCovImg")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500037)
+							return false, bcnmafiamngcommon.ME001500037, bcnmafiamngcommon.ME001500037Msg
+						}
 
 						u, err := url.Parse(cartOpenReqProcDBInfo.CartCvrImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartWebCovImgUrl->Parse")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500035)
+							return false, bcnmafiamngcommon.ME001500035, bcnmafiamngcommon.ME001500033Msg
 						}
 
 						cartWebCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
@@ -1645,14 +1656,17 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							Regdt:        srvrTime,            //등록일
 							Regr:         pAdmnInfo.AdmnRegId, //등록자
 						}
-						cartImgs = append(cartImgs, cartWebCovImgSave)
+
+						if s.sizePath != bcnmafiacart.ImgSize1 {
+							cartWebCovImgs = append(cartWebCovImgs, cartWebCovImgSave)
+						}
 					}
 
-					if err := tx.Create(&cartImgs).Error; err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg->Create", err.Error())
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500017, err.Error())
+					if err := tx.Create(&cartWebCovImgs).Error; err != nil {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cartWebCovImgs->Create", err.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500033, err.Error())
 						tx.Rollback()
-						return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
+						return false, bcnmafiamngcommon.ME001500033, bcnmafiamngcommon.ME001500033Msg
 					}
 				}
 
@@ -1662,13 +1676,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 					ext := path.Ext(cartOpenReqProcDBInfo.CartMbleCvrImg)
 					ext = strings.ToLower(ext)
-					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, bcnmafiacart.ImgSize375, newCartNoInfo.NewCartNo+nowTime+ext)
 
 					// 요청 이미지 가져오기
 					img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartMbleCvrImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 					if err != nil {
 						fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-						return false, bcnmafiamngcommon.ME001500015, bcnmafiamngcommon.ME001500015Msg
+						return false, bcnmafiamngcommon.ME001500036, bcnmafiamngcommon.ME001500036Msg
 					}
 
 					type ResizeList struct {
@@ -1677,10 +1690,10 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 						sizePath string
 					}
 
-					// 카르텔 웹커버인 경우 원본,
+					// 카르텔 모바일 커버인 경우 원본, 375x250
 					resizList := [2]ResizeList{
 						{0, 0, bcnmafiacart.ImgSize1},
-						{1920, 380, bcnmafiacart.ImgSize1920},
+						{375, 250, bcnmafiacart.ImgSize375},
 					}
 
 					// size를 돌면서 저장
@@ -1694,15 +1707,21 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							cartMbleCovImg = imaging.Resize(img, s.width, s.height, imaging.Lanczos)
 						}
 
-						pTgtUrl = path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, newCartNoInfo.NewCartNo+nowTime+ext)
+						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "MblCOV"+nowTime+ext)
 						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMbleCovImg)
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->MbleCovImg")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500037)
+							return false, bcnmafiamngcommon.ME001500037, bcnmafiamngcommon.ME001500037Msg
+						}
 
 						u, err := url.Parse(cartOpenReqProcDBInfo.CartMbleCvrImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartImgUrl->Parse")
-							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-							return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->CartMbleCovImgUrl->Parse")
+							utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500038)
+							return false, bcnmafiamngcommon.ME001500038, bcnmafiamngcommon.ME001500037Msg
 						}
 
 						cartMbleCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartMbleCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
@@ -1715,14 +1734,17 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							Regdt:        srvrTime,            //등록일
 							Regr:         pAdmnInfo.AdmnRegId, //등록자
 						}
-						cartImgs = append(cartImgs, cartMbleCovImgSave)
+
+						if s.sizePath != bcnmafiacart.ImgSize1 {
+							cartMblCovImgs = append(cartMblCovImgs, cartMbleCovImgSave)
+						}
 					}
 
-					if err := tx.Create(&cartImgs).Error; err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->dbmlmafiacart.CartImg->Create", err.Error())
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500017, err.Error())
+					if err := tx.Create(&cartMblCovImgs).Error; err != nil {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cartMblCovImgs->Create", err.Error())
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500037, err.Error())
 						tx.Rollback()
-						return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
+						return false, bcnmafiamngcommon.ME001500037, bcnmafiamngcommon.ME001500037Msg
 					}
 				}
 

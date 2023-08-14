@@ -87,7 +87,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	// 카르텔 개설자의 후원 보유 포인트 조회
 	ok, errCd, errMsg, masterHoldPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, cartMasterMmbRegId, cartNEntyV110.CartRegId)
 	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetMmbHoldPint", errCd, errMsg)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetCartMmbHoldSposPintInfo", errCd, errMsg)
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
@@ -257,7 +257,7 @@ func GetCartMmbHoldSposPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgt
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.CartMmbHoldSposPintInfo{}
 	}
 
-	// mmb_hold_pint 테이블의 보유 포인트 조회
+	// cart_mmb_hold_spos_pint 테이블의 보유 포인트 조회
 	ok, errCd, errMsg, cartMmbHoldSposPint := GetCartMmbHoldSposPint(db, pTrgtMmbRegId, pint.PintRegId, pCartRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetMmbHoldPint", errCd, errMsg)
