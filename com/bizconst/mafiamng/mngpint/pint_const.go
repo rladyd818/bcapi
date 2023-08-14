@@ -54,7 +54,6 @@ const (
 	PintAcmlStCdInProgress = "PT00400001" // 적립 중
 	PintAcmlStCdCplt       = "PT00400002" // 적립 완료
 	PintAcmlStCdFlr        = "PT00400003" // 적립 실패
-
 	// 포인트사용코드
 	PintUseCdSscrpPlanPmt = "PT00500001" // 구독 플랜 결제
 	PintUseCdSpos         = "PT00500002" // 후원
