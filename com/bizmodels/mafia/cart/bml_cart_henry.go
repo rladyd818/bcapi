@@ -2943,6 +2943,12 @@ type PostNFileForBrdPostListInqV110 struct {
 	FileSeq          int    // 파일 순번
 }
 
+// BrdPostListInqReplyV120 CART-17-008 게시판 게시물 목록 조회
+type BrdPostListInqReplyV120 struct {
+	PostList          []PostForCartInfoInqV120 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
 // PostDclReq "CART-17-009	게시물 신고 요청"
 type PostDclReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`                // 회원번호
