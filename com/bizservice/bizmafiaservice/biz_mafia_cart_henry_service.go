@@ -14333,17 +14333,18 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc`)).
 		Select(`cp.cart_post_reg_id
-           , c.cart_reg_id
-           , cp.cart_brd_reg_id
-           , cb.brd_no
-           , cb.brd_typ_cd
-           , cp.bltn_no
-           , cp.ctt
-           , cp.coment_tot_cnt
-           , cp.mmb_reg_id
-           , cp.regdt
-           , cp.vot_yn
-           , cp.file_apnd_yn
+				   , c.cart_reg_id
+				   , cp.cart_brd_reg_id
+				   , cb.brd_no
+				   , cb.brd_typ_cd
+				   , cp.bltn_no
+				   , cp.ctt
+				   , cp.coment_tot_cnt
+				   , cp.mmb_reg_id
+				   , cp.regdt
+				   , cp.vot_yn
+				   , cp.file_apnd_yn
+				   , cp.sscrp_post_inq_yn
 					, '' MmbPostSscrpYn
 					, '' SscrpPlanNo
 					, '' SscrpPlanNm
@@ -14370,17 +14371,18 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	if getJoinedYNCart(cartNEntyV110.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Select(`cp.cart_post_reg_id
-           , c.cart_reg_id
-           , cp.cart_brd_reg_id
-           , cb.brd_no
-           , cb.brd_typ_cd
-           , cp.bltn_no
-           , cp.ctt
-           , cp.coment_tot_cnt
-           , cp.mmb_reg_id
-           , cp.regdt
-           , cp.vot_yn
-           , cp.file_apnd_yn
+				   , c.cart_reg_id
+				   , cp.cart_brd_reg_id
+				   , cb.brd_no
+				   , cb.brd_typ_cd
+				   , cp.bltn_no
+				   , cp.ctt
+				   , cp.coment_tot_cnt
+				   , cp.mmb_reg_id
+				   , cp.regdt
+				   , cp.vot_yn
+				   , cp.file_apnd_yn
+				   , cp.sscrp_post_inq_yn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -14417,7 +14419,12 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , mmb_info.nick                                                                    PostMmbNick
 					 , mmb_blk.blk_mmb_reg_id
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	BlkMmbYn
-					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')                        Ctt
+					 , if(a.sscrp_post_inq_yn = ?
+							, if(a.MmbPostSscrpYn = ?
+									, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')
+									, ?)
+							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')
+						)														                        Ctt
 					 , mmb_info.mmb_no                                                                  PostMmbNo
 					 , mmb_info.mmb_st_cd                                                               PostMmbStCd
 					 , mmb_info.nick                                                                    PostMmbNick
@@ -14440,6 +14447,12 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, a.MmbSscrpStrdt
 					, a.MmbSscrpEnddt`,
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 구독게시물공개여부가 노이면(공개하지 않으면)
+			bcnmafiacart.FlagN,
+			// 구독자일 때
+			bcnmafiacart.FlagY,
+			// 구독안내멘트
+			bcnmafiacart.SscrpPostNeedJoinPlan,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, bcnmafiacart.MmbVotStNotYet,
 			bcnmafiacart.FlagN, bcnmafiacart.MmbVotStNotYetNm,
@@ -14496,15 +14509,19 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
-			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-				MmbNo:  pRequest.MmbNo,
-				CartNo: pRequest.CartNo,
-				BrdNo:  v.BrdNo,
-				BltnNo: v.BltnNo,
-			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-			for i, w := range reply.PostList {
-				if IsSame(v.BltnNo, w.BltnNo) {
-					reply.PostList[i].PostFileList = postFiles
+			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
+			// TODO 향후 첨부파일 조회해서 블러처리 필요.
+			if !IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) && len(v.Ctt) > 0 {
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+					MmbNo:  pRequest.MmbNo,
+					CartNo: pRequest.CartNo,
+					BrdNo:  v.BrdNo,
+					BltnNo: v.BltnNo,
+				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				for i, w := range reply.PostList {
+					if IsSame(v.BltnNo, w.BltnNo) {
+						reply.PostList[i].PostFileList = postFiles
+					}
 				}
 			}
 		}
