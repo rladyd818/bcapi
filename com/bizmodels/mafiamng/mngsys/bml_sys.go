@@ -268,3 +268,26 @@ type ExtnWdrwPlcyDelReqInfo struct {
 	AdmnNo         string `json:"admin_number" binding:"required"`                      //관리자번호
 	ExtnWdrwPlcyNo string `json:"external_withdrawal_policy_number" binding:"required"` //외부출금정책번호
 }
+
+// CoinMrkpListReqInfo - 코인시세목록요청정보
+type CoinMrkpListReqInfo struct {
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+}
+
+// 코인시세목록회신 - 코인시세목록정보
+type CoinMrkpInfoList struct {
+	BlkchnNm   string `json:"blockchain_name"`     //블록체인명
+	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
+	LegtNm     string `json:"leglter_name"`        //법정화폐명
+	CoinTknQnt string `json:"coin_token_quantity"` //코인토큰수량
+	LegtPrice  string `json:"leglter_price"`       //법정화폐가격
+	Moddt      string `json:"moddate"`             //수정일
+}
+
+// CoinMrkpListReply - 코인시세목록회신
+type CoinMrkpListReply struct {
+	CoinMrkpInfoList []CoinMrkpInfoList   `json:"coin_markp_info_list"` //코인시세정보목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`            //페이지정보
+}
