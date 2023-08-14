@@ -13844,7 +13844,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, mi.nick                                                                          PostMmbNick
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
-						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')                       Ctt
+						, if(cp.sscrp_post_inq_yn = ?, ?, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, ''))                       Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, cp.coment_tot_cnt                                                                ComentCnt
@@ -13855,15 +13855,19 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)		VotStNm
 						, cp.file_apnd_yn                                                                  FileApndYn
-					, '' MmbPostSscrpYn
-					, '' SscrpPlanNo
-					, '' SscrpPlanNm
-					, 0 SscrpPlanLvl
-					, '' SscrpPlanStCd
-					, '' MmbSscrpStCd
-					, ? MmbSscrpStrdt
-					, ? MmbSscrpEnddt
-						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+						, '' MmbPostSscrpYn
+						, '' SscrpPlanNo
+						, '' SscrpPlanNm
+						, 0 SscrpPlanLvl
+						, '' SscrpPlanStCd
+						, '' MmbSscrpStCd
+						, ? MmbSscrpStrdt
+						, ? MmbSscrpEnddt
+			`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 구독 게시물 공개가 아니면
+			bcnmafiacart.FlagN,
+			// 미가입자는 조회불가능하므로 구독플랜가입멘트
+			bcnmafiacart.SscrpPostNeedJoinPlan,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
@@ -13889,7 +13893,10 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, mi.nick                                                                          PostMmbNick
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
-						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')                       Ctt
+						, if(cp.sscrp_post_inq_yn = ?
+								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, cp.ctt)
+								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')
+							)														                       Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, cp.coment_tot_cnt                                                                ComentCnt
@@ -13900,15 +13907,23 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, '%Y-%m-%d %H:%i:%S') < date_format(now(), '%Y-%m-%d %H:%i:%S'), ?, ccivsc.com_cd_nm)		VotStNm
 						, cp.file_apnd_yn                                                                  FileApndYn
-					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
-					, pp.sscrp_plan_no                           SscrpPlanNo
-					, pp.sscrp_plan_nm                           SscrpPlanNm
-					, pp.sscrp_plan_lvl                          SscrpPlanLvl
-					, pp.sscrp_plan_st_cd                        SscrpPlanStCd
-					, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
-					, pp.strdt                                   MmbSscrpStrdt
-					, pp.enddt                                   MmbSscrpEnddt
-						`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+						, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
+						, pp.sscrp_plan_no                           SscrpPlanNo
+						, pp.sscrp_plan_nm                           SscrpPlanNm
+						, pp.sscrp_plan_lvl                          SscrpPlanLvl
+						, pp.sscrp_plan_st_cd                        SscrpPlanStCd
+						, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
+						, pp.strdt                                   MmbSscrpStrdt
+						, pp.enddt                                   MmbSscrpEnddt
+			`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 구독 게시물 공개가 아니면
+			bcnmafiacart.FlagN,
+			// 구독가입여부가 예스가 아니면
+			bcnmafiacart.FlagY,
+			// 구독플랜가입멘트
+			bcnmafiacart.SscrpPostNeedJoinPlan,
+			// 미가입자는 조회불가능하므로 구독플랜가입멘트
+			bcnmafiacart.SscrpPostNeedJoinPlan,
 			// 회원투표상태코드 : 투표전
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
 			bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
@@ -13945,15 +13960,19 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
-			postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-				MmbNo:  pRequest.MmbNo,
-				CartNo: pRequest.CartNo,
-				BrdNo:  v.BrdNo,
-				BltnNo: v.BltnNo,
-			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
-			for i, w := range reply.PostList {
-				if IsSame(v.BltnNo, w.BltnNo) {
-					reply.PostList[i].PostFileList = postFiles
+			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
+			// TODO 향후 첨부파일 조회해서 블러처리 필요.
+			if !IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) && len(v.Ctt) > 0 {
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
+					MmbNo:  pRequest.MmbNo,
+					CartNo: pRequest.CartNo,
+					BrdNo:  v.BrdNo,
+					BltnNo: v.BltnNo,
+				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				for i, w := range reply.PostList {
+					if IsSame(v.BltnNo, w.BltnNo) {
+						reply.PostList[i].PostFileList = postFiles
+					}
 				}
 			}
 		}

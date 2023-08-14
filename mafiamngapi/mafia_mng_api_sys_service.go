@@ -832,13 +832,14 @@ func CoinMrkpInfoListInqReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, _ := bizmafiamngservice.CoinMrkpInfoListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.CoinMrkpListReqInfo))
+		resultFlag, errCd, errMsg, resp := bizmafiamngservice.CoinMrkpInfoListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.CoinMrkpListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
