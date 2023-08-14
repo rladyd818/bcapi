@@ -12575,13 +12575,15 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
            , cb.brd_nm
            , cp.cart_post_reg_id
            , cp.bltn_no
-           , if(cp.sscrp_post_inq_yn = 'Y', cp.ctt, if(isnull(pp.sscrp_plan_reg_id), "", cp.ctt)) ctt
+           , cp.ctt
            , cp.file_apnd_yn
            , cp.mmb_reg_id
            , mnci.cart_mmb_grd_reg_id
            , cp.coment_tot_cnt
+           , cp.sscrp_post_inq_yn
            , cp.regdt
            , cp.vot_yn
+           , cbai.admn_auth_yn
 			, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 			, pp.sscrp_plan_no                           SscrpPlanNo
 			, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -12639,9 +12641,14 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  	BlkMmbYn
 					 , nci.file_logic_path                                                  ProfNftCrdImgUrl
 					 , micp.nick                                                            Nick
-					 , if(a.brd_typ_cd = ?
-							, a.ctt
-							, if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''))         Ctt
+					 , if(a.sscrp_post_inq_yn = ?,
+							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
+								?),
+							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
+								a.ctt,
+								'')
+							)														        Ctt
 					 , a.file_apnd_yn                                                       FileApndYn
 					 , mps.sympty_icon_cd                                                   SymptyIconCd
 					 , mps_post.cnt                                                         SymptyCnt
@@ -12663,8 +12670,14 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			`,
 			// 차단 맴버
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-			// 게시물 제목 : 게시판 종류가 공지사항인 경우만 존재
-			bcnmafiacart.CartBrdTypeNoticemttrs,
+			// 구독 게시물 공개 여부가 노이면 플랜 가입여부에 따라 공개 또는 비공개.
+			bcnmafiacart.FlagN,
+			// 구독 플랜 가입자이면
+			bcnmafiacart.FlagY,
+			// 관리자 권한을 가지고 있다면 (개설자 또는 운영자에 해당)
+			bcnmafiacart.FlagY,
+			// 비공개 게시물의 멘트
+			bcnmafiacart.SscrpPostNeedJoinPlan,
 			// 맴버투표상태코드
 			bcnmafiacart.FlagN, bcnmafiacart.MmbVotStNotYet,
 			// 맴버투표상태코드명
@@ -12720,7 +12733,9 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
-			if !IsSame(v.Ctt, "") {
+			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
+			// TODO 향후 첨부파일 조회해서 블러처리 필요.
+			if !IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) && len(v.Ctt) > 0 {
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
 					MmbNo:  pRequest.MmbNo,
 					CartNo: v.CartNo,
