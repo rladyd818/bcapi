@@ -832,7 +832,7 @@ func CoinMrkpInfoListInqReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.CoinMrkpInfoListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.CoinMrkpListReqInfo))
+		resultFlag, errCd, errMsg, _ := bizmafiamngservice.CoinMrkpInfoListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.CoinMrkpListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
