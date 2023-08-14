@@ -170,7 +170,7 @@ func SscrpRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 	// 구독 입금 신청 상세 조회
 	d1 := db.Select(`
 		cmsra.sttl_rcv_apc_no AS rcv_apc_no,
-		c.cart_nm AS cant_nm,
+		c.cart_nm AS cart_nm,
 		cmsra.rcv_st_cd AS rcv_st_cd,
 		cmsra.rcv_apcdt AS rcv_apcdt,
 		mi.nick AS nick,
@@ -188,9 +188,9 @@ func SscrpRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		cmsra.vat_rt AS vat_rt,
 		cmsra.vat AS vat,	
 		cmsra.rcv_st_cd AS rcv_st,
-		cmsra.rcv_comm, AS rcv_comm,
+		cmsra.rcv_comm AS rcv_comm,
 		cmsra.rcv_sche_amt AS rcv_sche_amt,
-		cmsra.rcv_spldt AS rcv_cpldt,
+		cmsra.rcv_cpldt AS rcv_cpldt,
 		cmsra.rcv_amt AS rcv_amt,
 		cmsra.finco_cd AS finco,
 		cmsra.fin_info AS rcv_acct_no,
@@ -225,9 +225,9 @@ func SscrpRcvApcSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	d1 := db.Select(`rcv_st_cd`).Table(`cart_mmb_sttl_rcv_apc`).Where(`sttl_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&rcvSt).Error
 	if err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->cartOpenReqSt-->Find", err.Error())
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500006, err.Error())
-		return false, bcnmafiamngcommon.ME001500006, bcnmafiamngcommon.ME001500006Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcSave-->rcvSt-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200017, err.Error())
+		return false, bcnmafiamngcommon.ME002200017, bcnmafiamngcommon.ME002200017Msg
 	}
 
 	// 입금요청상태가 입금 완료, 입금 거부 일 경우 저장 불가
@@ -260,7 +260,7 @@ func SscrpRcvApcSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			return false, bcnmafiamngcommon.ME002200005, bcnmafiamngcommon.ME002200005Msg
 		}
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->Update-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcSave-->Update-->RequstCheck")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200008)
 		return false, bcnmafiamngcommon.ME002200008, bcnmafiamngcommon.ME002200008Msg
 	}
@@ -277,10 +277,10 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	// 입금신청DB정보 조회
 	d1 := db.Select(`
-				cmsra.cart_reg_id AS cant_reg_id,
+				cmsra.cart_reg_id AS cart_reg_id,
 				cmsra.rcv_st_cd AS rcv_st_cd,
 				cmsra.sttl_apc_pmt_amt AS sttl_apc_pmt_amt,
-				cmsra.rcv_sche_amt AS rcv_sche_pmt_amt
+				cmsra.rcv_sche_amt AS rcv_sche_amt
 			`).Table(`cart_mmb_sttl_rcv_apc cmsra`).
 		Where(`cmsra.sttl_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&sscrpRcvApcDBInfo).Error
@@ -313,6 +313,7 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	// 구독입금신청 완료 처리
 	d2 := tx.Table("cart_mmb_sttl_rcv_apc").Where("sttl_rcv_apc_no = ?", pRequest.RcvApcNo)
 	err = d2.Updates(map[string]interface{}{
 		"rcv_st_cd": "SE00600003", //입금완료코드
@@ -328,7 +329,7 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	}
 
 	// 정산 현황 업데이트
-	err = db.Exec(`
+	err = tx.Exec(`
 				UPDATE cart_mmb_sttl_stat cmss
 				SET
 				cmss.tot_sttl_pmt_amt = cmss.tot_sttl_pmt_amt + cmss.sttl_sche_pmt_amt,
@@ -340,8 +341,17 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcProc-->CartMmbSttlStat-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200013, err.Error())
-		return false, bcnmafiamngcommon.ME002200013, bcnmafiamngcommon.ME002200013Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200012, err.Error())
+		return false, bcnmafiamngcommon.ME002200012, bcnmafiamngcommon.ME002200012Msg
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SscrpRcvApcProc-->Update->Commit Error")
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200016, txErr.Error())
+		return false, bcnmafiamngcommon.ME002200016, bcnmafiamngcommon.ME002200013Msg
 	}
 
 	return true, "", ""
@@ -357,10 +367,10 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	// 입금신청DB정보 조회
 	d1 := db.Select(`
-				cmsra.cart_reg_id AS cant_reg_id,
+				cmsra.cart_reg_id AS cart_reg_id,
 				cmsra.rcv_st_cd AS rcv_st_cd,
 				cmsra.sttl_apc_pmt_amt AS sttl_apc_pmt_amt,
-				cmsra.rcv_sche_amt AS rcv_sche_pmt_amt
+				cmsra.rcv_sche_amt AS rcv_sche_amt
 			`).Table(`cart_mmb_sttl_rcv_apc cmsra`).
 		Where(`cmsra.sttl_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&sscrpRcvApcDBInfo).Error
@@ -393,6 +403,7 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	// 구독 입금 신청 입금 거부 처리
 	d2 := tx.Table("cart_mmb_sttl_rcv_apc").Where("sttl_rcv_apc_no = ?", pRequest.RcvApcNo)
 	err = d2.Updates(map[string]interface{}{
 		"rcv_st_cd":   "SE00600004",
@@ -408,7 +419,7 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	// 정산 현황 업데이트
-	err = db.Exec(`
+	err = tx.Exec(`
 				UPDATE cart_mmb_sttl_stat cmss
 				SET
 				usttl_pmt_amt = usttl_pmt_amt + sttl_sche_pmt_amt,
@@ -423,6 +434,16 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200015, err.Error())
 		return false, bcnmafiamngcommon.ME002200015, bcnmafiamngcommon.ME002200015Msg
 	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SscrpRcvRejProc->Commit Error")
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200016, txErr.Error())
+		return false, bcnmafiamngcommon.ME002200016, bcnmafiamngcommon.ME002200015Msg
+	}
+
 	return true, "", ""
 }
 
@@ -480,21 +501,21 @@ func SposRcvApcListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	}
 
 	// 입금신청포인트범위 조회
-	if pRequest.StrRcvApcPint >= 0 && pRequest.EndRcvApcPint == 0 {
+	if pRequest.StrRcvApcPint > 0 && pRequest.EndRcvApcPint == 0 {
 
 		d1 = d1.Where(`cmsra.rcv_apc_pint >= ?`, pRequest.StrRcvApcPint)
 
-	} else if pRequest.StrRcvApcPint >= 0 && pRequest.EndRcvApcPint >= 0 {
+	} else if pRequest.StrRcvApcPint > 0 && pRequest.EndRcvApcPint > 0 {
 
 		if pRequest.StrRcvApcPint > pRequest.EndRcvApcPint {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "rcv_apc_pint-->Compare")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "")
-			return false, bcnmafiamngcommon.ME000700001, "입금 신청 포인트 입력 오류입니다. 다시 입력해주세요.", resp
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200018)
+			return false, bcnmafiamngcommon.ME002200018, bcnmafiamngcommon.ME002200018Msg, resp
 		}
 
 		d1 = d1.Where(`cmsra.rcv_apc_pint BETWEEN ? AND ?`, pRequest.StrRcvApcPint, pRequest.EndRcvApcPint)
 
-	} else if pRequest.StrRcvApcPint == 0 && pRequest.EndRcvApcPint >= 0 {
+	} else if pRequest.StrRcvApcPint == 0 && pRequest.EndRcvApcPint > 0 {
 
 		d1 = d1.Where(`cmsra.rcv_apc_pint <= ?`, pRequest.EndRcvApcPint)
 	}
@@ -505,8 +526,8 @@ func SposRcvApcListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	} else if pRequest.StrPintCvsAmt > 0 && pRequest.EndPintCvsAmt > 0 {
 		if pRequest.StrPintCvsAmt > pRequest.EndPintCvsAmt {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "pint_cvs_amt-->Compare")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "")
-			return false, bcnmafiamngcommon.ME000700001, "포인트 환산 금액 입력 오류입니다. 다시 입력해주세요.", resp
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200019)
+			return false, bcnmafiamngcommon.ME002200019, bcnmafiamngcommon.ME002200019Msg, resp
 		}
 		d1 = d1.Where(`cmsra.pint_cvs_amt BETWEEN ? AND ?`, pRequest.StrPintCvsAmt, pRequest.EndPintCvsAmt)
 	} else if pRequest.StrPintCvsAmt == 0 && pRequest.EndPintCvsAmt > 0 {
@@ -516,14 +537,14 @@ func SposRcvApcListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	// 입금 금액 범위 조회
 	if pRequest.StrRcvAmt > 0 && pRequest.EndRcvAmt == 0 {
 		d1 = d1.Where(`cmsra.rcv_amt > ?`, pRequest.StrRcvAmt)
-	} else if pRequest.StrRcvAmt >= 0 && pRequest.EndRcvAmt >= 0 {
+	} else if pRequest.StrRcvAmt > 0 && pRequest.EndRcvAmt > 0 {
 		if pRequest.StrRcvAmt > pRequest.EndRcvAmt {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "rcv_amt-->Compare")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "")
-			return false, bcnmafiamngcommon.ME000700001, "입금 금액 입력 오류입니다. 다시 입력해주세요.", resp
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200020)
+			return false, bcnmafiamngcommon.ME002200020, bcnmafiamngcommon.ME002200020Msg, resp
 		}
 		d1 = d1.Where(`cmsra.rcv_amt BETWEEN ? AND ?`, pRequest.StrRcvAmt, pRequest.EndRcvAmt)
-	} else if pRequest.StrRcvAmt == 0 && pRequest.EndRcvAmt >= 0 {
+	} else if pRequest.StrRcvAmt == 0 && pRequest.EndRcvAmt > 0 {
 		d1 = d1.Where(`cmsra.rcv_amt <= ?`, pRequest.EndRcvAmt)
 	}
 
@@ -551,18 +572,18 @@ func SposRcvApcListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		}
 	}
 
-	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.SscrpRcvApcList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.SposRcvApcList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcListInq-->SscrpRcvApcList-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700001, err.Error())
-		return false, bcnmafiamngcommon.ME000700001, bcnmafiamngcommon.ME000700001Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcListInq-->SposRcvApcList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200021, err.Error())
+		return false, bcnmafiamngcommon.ME002200021, bcnmafiamngcommon.ME002200021Msg, resp
 	}
 
 	resp.PageInfo = sp
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.SscrpRcvApcList == nil {
-		resp.SscrpRcvApcList = make([]bmlmafiamngset.SscrpRcvApcList, 0)
+	if resp.SposRcvApcList == nil {
+		resp.SposRcvApcList = make([]bmlmafiamngset.SposRcvApcList, 0)
 	}
 
 	return true, "", "", resp
@@ -579,7 +600,7 @@ func SposRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	// 구독 입금 신청 상세 조회
 	d1 := db.Select(`
 		cmsra.pint_rcv_apc_no AS rcv_apc_no,
-		c.cart_nm AS cant_nm,
+		c.cart_nm AS cart_nm,
 		cmsra.rcv_st_cd AS rcv_st_cd,
 		cmsra.rcv_apcdt AS rcv_apcdt,
 		mi.nick AS nick,
@@ -595,7 +616,7 @@ func SposRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		cmsra.vat AS vat,
 		cmsra.rcv_comm AS rcv_comm,
 		cmsra.rcv_sche_amt AS rcv_sche_amt,
-		cmsra.rcv_spldt AS rcv_cpldt,
+		cmsra.rcv_cpldt AS rcv_cpldt,
 		cmsra.rcv_amt AS rcv_amt,
 		cmsra.finco_cd AS finco,
 		cmsra.fin_info AS rcv_acct_no,
@@ -603,16 +624,15 @@ func SposRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		cmsra.rcv_rejdt AS rcv_rejdt,
 		cmsra.rcv_rej_rsn AS rcv_rej_rsn
 	`)
-	d1 = d1.Table(`(SELECT * FROM cart_mmb_sttl_rcv_apc WHERE sttl_rcv_apc_no = ?) AS cmsra`, pRequest.RcvApcNo)
-	d1 = d1.Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = msra.mmb_reg_id`)
+	d1 = d1.Table(`(SELECT * FROM cart_mmb_spos_rcv_apc WHERE pint_rcv_apc_no = ?) AS cmsra`, pRequest.RcvApcNo)
+	d1 = d1.Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = cmsra.mmb_reg_id`)
 	d1 = d1.Joins(`INNER JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id`)
-	d1 = d1.Joins(`INNER JOIN cart_mmb_sttl_stat cmss ON c.cart_reg_id = cmss.cart_reg_id AND mi.mmb_reg_id = cmss.mmb_reg_id`)
 
 	err := d1.Find(&resp).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "BosDtlsInfoInq-->Find", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700002, err.Error())
-		return false, bcnmafiamngcommon.ME000700002, bcnmafiamngcommon.ME000700002Msg, resp
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcDtlsInfoInq-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200022, err.Error())
+		return false, bcnmafiamngcommon.ME002200022, bcnmafiamngcommon.ME002200022Msg, resp
 	}
 
 	return true, "", "", resp
@@ -630,30 +650,30 @@ func SposRcvApcSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	d1 := db.Select(`rcv_st_cd`).Table(`cart_mmb_spos_rcv_apc`).Where(`pint_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&rcvSt).Error
 	if err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->cartOpenReqSt-->Find", err.Error())
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500006, err.Error())
-		return false, bcnmafiamngcommon.ME001500006, bcnmafiamngcommon.ME001500006Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcSave-->rcvSt-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200017, err.Error())
+		return false, bcnmafiamngcommon.ME002200017, bcnmafiamngcommon.ME002200017Msg
 	}
 
 	// 입금요청상태가 입금 완료, 입금 거부 일 경우 업데이트 불가
 	if strings.Compare(pRequest.RcvStCd, "SE00600003") == 0 || strings.Compare(pRequest.RcvStCd, "SE00600004") == 0 {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->ReqSt Req.ReqSt: ", cartOpenReqSt)
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500005)
-		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcSave-->rcvSt Req.RcvSt: ", pRequest.RcvStCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200006)
+		return false, bcnmafiamngcommon.ME002200006, bcnmafiamngcommon.ME002200006Msg
 	}
 
 	// 후원입금신청정보의 입금 상태가 거부, 완료 일 경우 업데이트 불가
 	if strings.Compare(rcvSt, "SE00600003") == 0 || strings.Compare(rcvSt, "SE00600004") == 0 {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->cartOpenReqSt cartOpenReqSt: ", cartOpenReqSt)
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500005)
-		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcSave-->rcvSt rcvSt: ", rcvSt)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200007)
+		return false, bcnmafiamngcommon.ME002200007, bcnmafiamngcommon.ME002200007Msg
 	}
 
 	// 요청정보 확인
 	if len(pRequest.RcvApcNo) > 0 && len(pRequest.RcvStCd) > 0 {
 		// 입금상태 업데이트
 		srvrTime, _ := utility.GetSrvrTime(db)
-		d2 := db.Table("cart_mmb_sttl_rcv_apc").Where("sttl_rcv_apc_no = ?", pRequest.RcvApcNo)
+		d2 := db.Table("cart_mmb_spos_rcv_apc").Where("pint_rcv_apc_no = ?", pRequest.RcvApcNo)
 		err = d2.Updates(map[string]interface{}{
 			"rcv_st_cd": pRequest.RcvStCd,
 			"moddt":     srvrTime,
@@ -661,13 +681,13 @@ func SposRcvApcSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		}).Error
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcSave-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200023, err.Error())
+			return false, bcnmafiamngcommon.ME002200023, bcnmafiamngcommon.ME002200023Msg
 		}
 	} else {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvApcSave-->Update-->RequstCheck")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
-		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200008)
+		return false, bcnmafiamngcommon.ME002200008, bcnmafiamngcommon.ME002200008Msg
 	}
 	return true, "", ""
 }
@@ -691,36 +711,28 @@ func SposRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		Where(`cmsra.pint_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&sscrpRcvApcDBInfo).Error
 	if err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqProcDBInfo-->Find", err.Error())
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500025, err.Error())
-		return false, bcnmafiamngcommon.ME001500025, bcnmafiamngcommon.ME001500025Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvCpltProc-->sscrpRcvApcDBInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200024, err.Error())
+		return false, bcnmafiamngcommon.ME002200024, bcnmafiamngcommon.ME002200024Msg
 	}
 
 	if d1.RowsAffected != 1 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->RowsAffected")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500026)
-		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvCpltProc-->RowsAffected")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200010)
+		return false, bcnmafiamngcommon.ME002200010, bcnmafiamngcommon.ME002200010Msg
 	}
 
 	// 입금완료, 입금거부 된 요청은 처리 불가
 	if strings.Compare(sscrpRcvApcDBInfo.RcvStCd, "SE00600003") == 0 || strings.Compare(sscrpRcvApcDBInfo.RcvStCd, "SE00600004") == 0 {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->CartOpenReqStCd-->Compare")
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500030)
-		return false, bcnmafiamngcommon.ME001500030, bcnmafiamngcommon.ME001500030Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvCpltProc-->RcvStCd-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200011)
+		return false, bcnmafiamngcommon.ME002200011, bcnmafiamngcommon.ME002200011Msg
 	}
-
-	// 트랜잭션 Start
-	tx := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-		}
-	}()
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 입금완료시 후원입금신청 업데이트
-	d2 := tx.Table("cart_mmb_spos_rcv_apc").Where("sttl_rcv_apc_no = ?", pRequest.RcvApcNo)
+	d2 := db.Table("cart_mmb_spos_rcv_apc").Where("pint_rcv_apc_no = ?", pRequest.RcvApcNo)
 	err = d2.Updates(map[string]interface{}{
 		"rcv_st_cd": "SE00600003",
 		"rcv_cpldt": srvrTime,
@@ -729,27 +741,10 @@ func SposRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		"modifr":    pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
-		return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvCpltProc-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200025, err.Error())
+		return false, bcnmafiamngcommon.ME002200025, bcnmafiamngcommon.ME002200025Msg
 	}
-
-	//// 정산 현황 업데이트
-	//err = db.Exec(`
-	//			UPDATE cart_mmb_sttl_stat cmss
-	//			SET
-	//			cmss.tot_sttl_pmt_amt = cmss.tot_sttl_pmt_amt + cmss.sttl_sche_pmt_amt,
-	//			cmss.sttl_sche_pmt_amt = 0,
-	//			cmss.moddt = ?,
-	//			cmss.modifr = ?
-	//			WHERE cmss.cart_reg_id = ?
-	//		`, srvrTime, pAdmnInfo.AdmnRegId, sscrpRcvApcDBInfo.CartRegId).Error
-	//
-	//if err != nil {
-	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
-	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205005, err.Error())
-	//	return false, bcnmafiacommon.E001205005, bcnmafiacommon.E001205005Msg
-	//}
 
 	return true, "", ""
 }
@@ -771,34 +766,34 @@ func SposRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 				cmsra.mmb_reg_id AS mmb_reg_id,
 				cmsra.rcv_st_cd AS rcv_st_cd,
 				cmsra.rcv_apc_pint AS rcv_apc_pint,
-				cmsra.rcv_sche_amt AS rcv_sche_pmt_amt
+				cmsra.rcv_sche_amt AS rcv_sche_amt
 			`).Table(`cart_mmb_spos_rcv_apc cmsra`).
 		Where(`cmsra.pint_rcv_apc_no = ?`, pRequest.RcvApcNo)
 	err := d1.Find(&SposRcvApcDBInfo).Error
 	if err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqProcDBInfo-->Find", err.Error())
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500025, err.Error())
-		return false, bcnmafiamngcommon.ME001500025, bcnmafiamngcommon.ME001500025Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->SposRcvApcDBInfo-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200024, err.Error())
+		return false, bcnmafiamngcommon.ME002200024, bcnmafiamngcommon.ME002200024Msg
+	}
+
+	if d1.RowsAffected != 1 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->RowsAffected")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200010)
+		return false, bcnmafiamngcommon.ME002200010, bcnmafiamngcommon.ME002200010Msg
 	}
 
 	resultFlag, errCd, errMsg, sposRcvApcMmbInfo := GetMmbInfo(db, SposRcvApcDBInfo.MmbRegId, "")
 	if !resultFlag {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartUndbosReg-->GetMmbInfo-->errCd", errCd)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartUndbosReg-->GetMmbInfo-->errMsg", errMsg)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->GetMmbInfo-->errCd", errCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->GetMmbInfo-->errMsg", errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
-
-	if d1.RowsAffected != 1 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->RowsAffected")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500026)
-		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
 	}
 
 	// 입금완료, 입금거부 된 요청은 처리 불가
 	if strings.Compare(SposRcvApcDBInfo.RcvStCd, "SE00600003") == 0 || strings.Compare(SposRcvApcDBInfo.RcvStCd, "SE00600004") == 0 {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->CartOpenReqStCd-->Compare")
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500030)
-		return false, bcnmafiamngcommon.ME001500030, bcnmafiamngcommon.ME001500030Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->RcvStCd-->Compare")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200011)
+		return false, bcnmafiamngcommon.ME002200011, bcnmafiamngcommon.ME002200011Msg
 	}
 
 	// 트랜잭션 Start
@@ -812,8 +807,7 @@ func SposRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 입금거부시 정신신청 업데이트
-
-	d3 := tx.Table("cart_mmb_sttl_rcv_apc").Where("sttl_rcv_apc_no = ?", pRequest.RcvApcNo)
+	d3 := tx.Table("cart_mmb_spos_rcv_apc").Where("pint_rcv_apc_no = ?", pRequest.RcvApcNo)
 	err = d3.Updates(map[string]interface{}{
 		"rcv_st_cd":   "SE00600004",
 		"rcv_rejdt":   srvrTime,
@@ -822,23 +816,35 @@ func SposRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		"modifr":      pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
-		return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200026, err.Error())
+		return false, bcnmafiamngcommon.ME002200026, bcnmafiamngcommon.ME002200026Msg
 	}
 
+	// 카르텔회원보유후원포인트정보 검증
 	ok, errcd, errmsg, orgstr := bizmafiaservice.GetCartMmbHoldSposPintInfo(db, sposRcvApcMmbInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId)
 	if !ok {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->GetCartMmbHoldSposPintInfo-->Validation", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, errcd, err.Error())
 		return false, errcd, errmsg
 	}
 
+	// 포인트출금거부트랜젝션
 	ok, err = PintWdrwRejWithTx(tx, pAdmnInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId, SposRcvApcDBInfo.RcvScheAmt, orgstr.SposHoldPint, SposRcvApcDBInfo.CartSposRcvApcRegId)
 	if !ok {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
-		return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->PintWdrwRejWithTx", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SposRcvRejProc->Commit Error")
+		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200016, txErr.Error())
+		return false, bcnmafiamngcommon.ME002200016, bcnmafiamngcommon.ME002200026Msg
+	}
+
 	return true, "", ""
 }
