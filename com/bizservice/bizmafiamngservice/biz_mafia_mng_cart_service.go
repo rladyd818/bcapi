@@ -1320,7 +1320,7 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	// 요청정보가 개설 불가, 개설 완료 일 경우 저장 불가
-	if strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 || strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 {
+	if strings.Compare(pRequest.ReqStCd, "CA02700005") == 0 || strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqSave-->ReqSt Req.ReqSt: ", cartOpenReqSt)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500005)
 		return false, bcnmafiamngcommon.ME001500005, bcnmafiamngcommon.ME001500005Msg

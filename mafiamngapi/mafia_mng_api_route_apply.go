@@ -279,13 +279,23 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiPint.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
 	}
 
-	//// 정산
-	//rgMngApiSet := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	//{
-	//	// 구독 입금 관리
-	//	rgMngApiSet.POST("/subscrpreceiveapplctlistinquiry", SscrpRcvApcListInqReq)          // W-MNG-SET-01-001	구독 입금 신청 목록 조회
-	//	rgMngApiSet.POST("/subscrpreceiveapplctdetilinfoinquiry", SscrpRcvApcDtlsInfoInqReq) // W-MNG-SET-01-002	구독 입금 신청 상세 정보 조회
-	//}
+	// 정산
+	rgMngApiSet := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		// 구독 입금 관리
+		rgMngApiSet.POST("/subscrpreceiveapplctlistinquiry", SscrpRcvApcListInqReq)          // W-MNG-SET-01-001 구독 입금 신청 목록 조회
+		rgMngApiSet.POST("/subscrpreceiveapplctdetilinfoinquiry", SscrpRcvApcDtlsInfoInqReq) // W-MNG-SET-01-002 구독 입금 신청 상세 정보 조회
+		rgMngApiSet.POST("/subscrpreceiveapplctsave", SscrpRcvApcSaveReq)                    // W-MNG-SET-01-003 구독 입금 신청 저장
+		rgMngApiSet.POST("/subscrpreceivecomplprocess", SscrpRcvCpltProcReq)                 // W-MNG-SET-01-004 구독 입금 완료 처리
+		rgMngApiSet.POST("/subscrpreceiverjtprocess", SscrpRcvRejProcReq)                    // W-MNG-SET-01-004 구독 입금 거부 부리
+
+		// 후원 입금 관리
+		rgMngApiSet.POST("/spnshreceiveapplctlistinquiry", SposRcvApcListInqReq)          // W-MNG-SET-02-001 후원 입금 신청 목록 조회
+		rgMngApiSet.POST("/spnshreceiveapplctdetilinfoinquiry", SposRcvApcDtlsInfoInqReq) // W-MNG-SET-02-002 후원 입금 신청 상세 정보 조회
+		rgMngApiSet.POST("/spnshreceiveapplctsave", SposRcvApcSaveReq)                    // W-MNG-SET-02-003 후원 입금 신청 저장
+		rgMngApiSet.POST("/spnshreceivecomplprocess", SposRcvCpltProcReq)                 // W-MNG-SET-02-004 후원 입금 완료 처리
+		rgMngApiSet.POST("/spnshreceiverjtprocess", SposRcvRejProcReq)                    // W-MNG-SET-02-004 후원 입금 거부 처리
+	}
 
 	// 공지사항
 	rgMngApiNoti := r.Group("/noticemttrs").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
@@ -393,7 +403,6 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/externalwithdrawalpolicysave", ExtnWdrwPlcySaveReq)                    // W-MNG-SYS-05-004 외부 출금 정책 저장 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicydelete", ExtnWdrwPlcyDelReq)                   // W-MNG-SYS-05-005 외부 출금 정책 삭제 요청
 	}
-
 }
 
 // GetMngMemInfo : 관리자 정보 조회
