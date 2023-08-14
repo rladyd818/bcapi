@@ -144,12 +144,6 @@ type PostRegistrationReply struct {
 	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
-// PostRegistRollbackData 롤백시 IsMovedFiles 참일 때, 이미 최종 목적 디렉토리에 옮겨진 것을 임시 디렉토리로 옮겨야 함. PostDestFilePaths -> PostTempFilePaths
-type PostRegistRollbackData struct {
-	IsMovedFiles     bool              // 파일이 이동됨. 그러므로 롤백시 참이면 파일을 롤백해야 함.
-	FileRollbackDirs map[string]string // 게시물 첨부파일, 투표 첨부파일 등의 롤백시 필요한 원본/목적 디렉토리 목록. 키=임시디렉토리, 값=목적디렉토리
-}
-
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
 type SscrpPostRegReq struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호

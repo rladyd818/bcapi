@@ -18246,8 +18246,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		tx    *gorm.DB
 		txErr error
 
-		postRegistRollbackData bmlmafiassc.PostRegistRollbackData
-		s3                     *file.S3InfoForUpdateSingleDir
+		s3 *file.S3InfoForUpdateSingleDir
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -18260,9 +18259,6 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if postRegistRollbackData.IsMovedFiles {
-				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -18270,9 +18266,6 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
-				if postRegistRollbackData.IsMovedFiles {
-					PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-				}
 				return
 			}
 		}
@@ -18280,9 +18273,6 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if postRegistRollbackData.IsMovedFiles {
-				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-			}
 			encNew.SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -18298,7 +18288,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	}
 
 	utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3, commonReq, &postRegistRollbackData)
+	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -20404,8 +20394,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		tx    *gorm.DB
 		txErr error
 
-		postRegistRollbackData bmlmafiassc.PostRegistRollbackData
-		s3                     *file.S3InfoForUpdateSingleDir
+		s3 *file.S3InfoForUpdateSingleDir
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -20418,9 +20407,6 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if postRegistRollbackData.IsMovedFiles {
-				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -20428,9 +20414,6 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
-				if postRegistRollbackData.IsMovedFiles {
-					PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-				}
 				return
 			}
 		}
@@ -20438,9 +20421,6 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if postRegistRollbackData.IsMovedFiles {
-				PostRegistrationRollback(s3, encNew, &postRegistRollbackData)
-			}
 			encNew.SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -20456,7 +20436,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, s3, commonReq, &postRegistRollbackData)
+	commonReply = PostRegistration(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
