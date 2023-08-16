@@ -822,18 +822,20 @@ func SposRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	}
 
 	// 카르텔회원보유후원포인트정보 검증
-	ok, errcd, errmsg, orgstr := bizmafiaservice.GetCartMmbHoldSposPintInfo(db, sposRcvApcMmbInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId)
+	ok, errCd, errMsg, orgStr := bizmafiaservice.GetCartMmbHoldSposPintInfo(db, sposRcvApcMmbInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId)
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->GetCartMmbHoldSposPintInfo-->Validation", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, errcd, err.Error())
-		return false, errcd, errmsg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, errCd, err.Error())
+		tx.Rollback()
+		return false, errCd, errMsg
 	}
 
 	// 포인트출금거부트랜젝션
-	ok, err = PintWdrwRejWithTx(tx, pAdmnInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId, SposRcvApcDBInfo.RcvScheAmt, orgstr.SposHoldPint, SposRcvApcDBInfo.CartSposRcvApcRegId)
+	ok, err = PintWdrwRejWithTx(tx, pAdmnInfo, SposRcvApcDBInfo.MmbRegId, SposRcvApcDBInfo.CartRegId, SposRcvApcDBInfo.RcvScheAmt, orgStr.SposHoldPint, SposRcvApcDBInfo.CartSposRcvApcRegId)
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->PintWdrwRejWithTx", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
