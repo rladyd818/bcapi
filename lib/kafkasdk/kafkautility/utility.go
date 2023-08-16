@@ -7,7 +7,6 @@ import (
 	"bcapi/lib/utility"
 	"errors"
 	"github.com/segmentio/kafka-go"
-	"strconv"
 )
 
 var useConfig bmlcommon.SysUseConfig
@@ -95,7 +94,7 @@ func getClusterInfo() (string, int, error) {
 		}
 		if address == "" {
 			broker, _ := c.Controller()
-			address = broker.Host + ":" + strconv.Itoa(broker.Port)
+			address = useConfig.KafkaNodes[broker.ID-1]
 		}
 		nodeCnt += 1
 		c.Close()

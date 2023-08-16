@@ -48,7 +48,7 @@ type SscrpRcvApcDtlsReq struct {
 	RcvApcNo string `json:"receive_applct_number" binding:"required"` //입금신청번호
 }
 
-// SscrpRcvApcDtlsRepl 구독입금신청상세회신
+// SscrpRcvApcDtlsReply 구독입금신청상세회신
 type SscrpRcvApcDtlsReply struct {
 	RcvApcNo             string `json:"receive_applct_number"`                    //입금신청번호
 	CartNm               string `json:"cartl_name"`                               //카르텔명
@@ -131,22 +131,22 @@ type SposRcvApcListReq struct {
 
 // 후원입금신청목록회신 - 후원입금신청목록
 type SposRcvApcList struct {
-	RcvApcNo      string `json:"receive_applct_number"`           //입금신청번호
-	CartNm        string `json:"cartl_name"`                      //카르텔명
-	RcvApcdt      string `json:"receive_applctdate"`              //입금신청일
-	Nick          string `json:"nickname"`                        //닉네임
-	RcvSt         string `json:"receive_state"`                   //입금상태
-	UsttlPmtAmt   int64  `json:"unsettle_payment_amount"`         //미정산결제금액
-	SttlApcPmtAmt int64  `json:"settle_applct_payment_amount"`    //정산신청결제금액
-	RcvSchePmtAmt int64  `json:"receive_schedule_payment_amount"` //입금예정결제금액
-	RcvCpldt      string `json:"receive_compdt"`                  //입금완료일
-	RcvAmt        int64  `json:"receive_amount"`                  //입금금액
+	RcvApcNo   string `json:"receive_applct_number"`   //입금신청번호
+	CartNm     string `json:"cartl_name"`              //카르텔명
+	RcvApcdt   string `json:"receive_applctdate"`      //입금신청일
+	Nick       string `json:"nickname"`                //닉네임
+	RcvSt      string `json:"receive_state"`           //입금상태
+	RcvApcPint int64  `json:"receive_applct_point"`    //입금신청포인트
+	PintCvsAmt int64  `json:"point_conversion_amount"` //포인트환산금액
+	RcvScheAmt int64  `json:"receive_schedule_amount"` //입금예정금액
+	RcvCpldt   string `json:"receive_compdt"`          //입금완료일
+	RcvAmt     int64  `json:"receive_amount"`          //입금금액
 }
 
 // SposRcvApcListReply 후원입금신청목록회신
 type SposRcvApcListReply struct {
-	SscrpRcvApcList []SscrpRcvApcList    `json:"subscrp_receive_applct_list"` //구독입금신청목록
-	PageInfo        *page.SimplyPageInfo `json:"page_info"`                   // 페이지정보
+	SposRcvApcList []SposRcvApcList     `json:"spnsh_receive_applct_list"` //후원입금신청목록
+	PageInfo       *page.SimplyPageInfo `json:"page_info"`                 // 페이지정보
 }
 
 // SposRcvApcDtlsReq 후원입금신청상세요청
@@ -167,16 +167,16 @@ type SposRcvApcDtlsRepl struct {
 	CphoneNo        string `json:"mphone_number"`                 //휴대폰번호
 	RcvApcPint      int64  `json:"receive_applct_point"`          //입금신청포인트
 	PintCvsAmt      int64  `json:"point_conversion_amount"`       //포인트환산금액
-	SposCommRt      int64  `json:"spnsh_commis_rate"`             //후원수수료율
+	SposCommRt      string `json:"spnsh_commis_rate"`             //후원수수료율
 	SposComm        int64  `json:"spnsh_commis"`                  //후원수수료
 	SposCommExclAmt int64  `json:"spnsh_commis_exclusion_amount"` //후원수수료제외금액
-	VatRt           int64  `json:"vat_rate"`                      //부가가치세율
-	Vat             string `json:"vat"`                           //부가가치세
+	VatRt           string `json:"vat_rate"`                      //부가가치세율
+	Vat             int64  `json:"vat"`                           //부가가치세
 	RcvComm         int64  `json:"receive_commis"`                //입금수수료
 	RcvScheAmt      string `json:"receive_schedule_amount"`       //입금예정금액
 	RcvCpldt        int64  `json:"receive_compdt"`                //입금완료일
 	RcvAmt          int64  `json:"receive_amount"`                //입금금액
-	Finco           int64  `json:"finaccom"`                      //금융사
+	Finco           string `json:"finaccom"`                      //금융사
 	RcvAcctNo       string `json:"receive_accnt_number"`          //입금계좌번호
 	RcptrNm         int64  `json:"receipter_name"`                //입금인명
 	RcvRejdt        string `json:"receive_rjjectdate"`            //입금거부일
