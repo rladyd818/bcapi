@@ -40,7 +40,6 @@ func GetOsArgs(config *bmlcommon.APIConfig) {
 		config.LogSystemMode = config.SystemMode
 
 		if strings.Compare(bcncommon.SystemModeStage, config.SystemMode) == 0 {
-			config.LogSystemMode = config.SystemMode
 			config.SystemMode = bcncommon.SystemModeReal
 		}
 
