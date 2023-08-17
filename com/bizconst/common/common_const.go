@@ -7,6 +7,7 @@ const (
 	SystemRunModeMafiaMngWebAPI = "MAFIAMNGAPI"
 	SystemRunModeMafiaBatch     = "MAFIABATCH"
 	SystemModeReal              = "REL"
+	SystemModeStage             = "STG"
 	SystemModeDev               = "DEV"
 	SystemModeLocal             = "LOC"
 	SystemPageLimit             = 10
