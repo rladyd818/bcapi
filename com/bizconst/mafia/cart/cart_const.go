@@ -170,6 +170,11 @@ const (
 	MsgActCd011 = "CT00200011" // 관리자 권한
 	MsgActCd012 = "CT00200012" // 일반 사용자 권한
 
+	// 채팅방참여상태코드
+	ChatRoomPtcnStCdIvtn     = "CT00300001"
+	ChatRoomPtcnStCdPtcn     = "CT00300002"
+	ChatRoomPtcnStCdCmplsExt = "CT00300003"
+
 	// request path
 	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"
 	PathtailAllmemberlistsearch              PathTail = "allmemberlistsearch"
