@@ -497,6 +497,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiSetKD := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq) // SET-02-001 구독 정산 내역 목록
+		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq) // SET-02-002 구독 정산 상세 정보 조회
 	}
 
 	// // 테스트용
