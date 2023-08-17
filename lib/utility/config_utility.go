@@ -37,10 +37,10 @@ func GetOsArgs(config *bmlcommon.APIConfig) {
 
 	if len(os.Args) > 2 {
 		config.SystemMode = GetOSArgInfo(2)
+		config.LogSystemMode = config.SystemMode
 
-		if strings.Compare("STG", config.SystemMode) == 0 {
-			config.LogSystemMode = config.SystemMode
-			config.SystemMode = "REL"
+		if strings.Compare(bcncommon.SystemModeStage, config.SystemMode) == 0 {
+			config.SystemMode = bcncommon.SystemModeReal
 		}
 
 		PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
