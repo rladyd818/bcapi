@@ -1063,6 +1063,7 @@ func (CartChatImg) TableName() string {
 	return "cart_chat_img"
 }
 
+// CartChatUsr : 카르텔 채팅 사용자
 type CartChatUsr struct {
 	CartChatRoomRegId string       `json:"cartl_chttg_room_reg_id" gorm:"primary_key; column:cart_chat_room_reg_id"` // 카르텔채팅방등록ID
 	MmbRegId          string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                      // 회원등록ID
@@ -1070,6 +1071,8 @@ type CartChatUsr struct {
 	PtcnReqDtm        sql.NullTime `json:"participation_request_daytime" gorm:"column:ptcn_req_dtm"`                 // 참여요청일시
 	PtcnDtm           sql.NullTime `json:"participation_daytime" gorm:"column:ptcn_dtm"`                             // 참여일시
 	ChatPtcnTkn       string       `json:"chttg_participation_token" gorm:"column:chat_ptcn_tkn"`                    // 채팅참여토큰
+	ChatRoomPtcnStCd  string       `json:"chttg_room_participation_state_code" gorm:"column:chat_room_ptcn_st_cd"`   //채팅방참여상태코드
+
 }
 
 // TableName : cart_chat_usr

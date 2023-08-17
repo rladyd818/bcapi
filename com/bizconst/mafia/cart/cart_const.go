@@ -2,7 +2,8 @@ package cart
 
 // 공통코드
 const (
-	DBDateTimeFormat = "%Y-%m-%d %H:%i:%S"
+	DBDateTimeFormat      = "%Y-%m-%d %H:%i:%S"
+	SscrpPostNeedJoinPlan = "비공개 구독 게시글 입니다. 구독 플랜을 가입하시면 함께 보실 수 있어요."
 
 	// 검색 escape 문자열
 	EscStr = "#"
