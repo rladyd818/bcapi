@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"gopkg.in/yaml.v2"
 )
@@ -36,6 +37,12 @@ func GetOsArgs(config *bmlcommon.APIConfig) {
 
 	if len(os.Args) > 2 {
 		config.SystemMode = GetOSArgInfo(2)
+
+		if strings.Compare("STG", config.SystemMode) == 0 {
+			config.LogSystemMode = config.SystemMode
+			config.SystemMode = "REL"
+		}
+
 		PrintLog(nil, bcncommon.SystemLogInfo, "GetConfig() > os.Args[2:3]", os.Args[2])
 	}
 }
@@ -56,6 +63,7 @@ func GetConfig() bmlcommon.SysUseConfig {
 	GetOsArgs(&config)
 	useConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
 	useConfig.SystemMode = config.SystemMode       // 시스템 모드
+	useConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
 
 	// 시스템 모드 별 설정
 	var targetService bmlcommon.Service
