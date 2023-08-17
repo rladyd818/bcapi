@@ -828,3 +828,43 @@ func ExtnWdrwPlcyDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	return true, "", ""
 }
+
+// CoinMrkpInfoListInq : 코인시세정보목록조회
+// @Summary :
+// @Description :
+func CoinMrkpInfoListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.CoinMrkpListReqInfo) (bool, string, string, bmlmafiamngsys.CoinMrkpListReply) {
+
+	var (
+		resp bmlmafiamngsys.CoinMrkpListReply
+	)
+
+	// 외부 출금 정책 목록 조회
+	d1 := db.Select(`
+		cc1.com_cd_nm AS blkchn_nm,
+		cc2.com_cd_nm AS coin_tkn_nm,
+		cc3.com_cd_nm AS legt_nm,
+		cmi.coin_tkn_qnt AS coin_tkn_qnt,
+		cmi.legt_price AS legt_price,
+		cmi.moddt AS moddt
+	`)
+	d1 = d1.Table(`coin_mrkp_info cmi`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = cmi.blkchn_dv_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc2 ON cc2.com_cd = cmi.coin_tkn_cd`)
+	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC008' AND use_yn = 'Y') cc3 ON cc3.com_cd = cmi.legt_dv_cd`)
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CoinMrkpInfoList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CoinMrkpInfoListInq-->CoinMrkpInfoList-->Scan", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100001, err.Error())
+		return false, bcnmafiamngcommon.ME002100001, bcnmafiamngcommon.ME002100001Msg, resp
+	}
+
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CoinMrkpInfoList == nil {
+		resp.CoinMrkpInfoList = make([]bmlmafiamngsys.CoinMrkpInfoList, 0)
+	}
+
+	return true, "", "", resp
+}

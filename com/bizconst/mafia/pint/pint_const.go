@@ -43,10 +43,12 @@ const (
 	PintWdrwStRefusal    = "PT00200004" // 거부
 
 	// 포인트적립코드
-	PintAcmlCdChag = "PT00300001"  // 충전
-	PintAcmlCdEvnt = "PT00300002 " // 이벤트
-	PintAcmlCdRefd = "PT00300003"  // 환불
-	PintAcmlCdSpos = "PT00300004"  // 후원
+	PintAcmlCdChag     = "PT00300001"  // 충전
+	PintAcmlCdEvnt     = "PT00300002 " // 이벤트
+	PintAcmlCdRefd     = "PT00300003"  // 환불
+	PintAcmlCdSpos     = "PT00300004"  // 후원
+	PintAcmlCdPintExch = "PT00300005"  // 포인트 교환
+	PintAcmlCdWdrwRej  = "PT00300006"  // 출금 거부
 
 	// 포인트적립상태코드
 	PintAcmlStCdInProgress = "PT00400001" // 적립 중
@@ -59,6 +61,8 @@ const (
 	PintUseCdEvntPtcn     = "PT00500003" // 이벤트 참여
 	PintUseCdSysAdj       = "PT00500004" // 시스템 조정
 	PintUseCdChagCan      = "PT00500005" // 충전 취소
+	PintUseCdPintExch     = "PT00500006" // 포인트 교환
+	PintUseCdSposPintSttl = "PT00500007" // 후원 포인트 정산
 
 	// 포인트사용상태코드
 	PintUseStCdInProgress = "PT00600001" // 사용 중
@@ -68,4 +72,12 @@ const (
 	// 회원보유포인트상태코드
 	MmbHoldPintStCdInProgress = "PT00700001" // 사용 중
 	MmbHoldPintStCdSpns       = "PT00700002" // 중지
+
+	// 포인트연동구분코드
+	PintGearDvCdIsd  = "PT00800001" // 내부
+	PintGearDvCdExtn = "PT00800002" // 외부
+
+	// 포인트구분코드
+	PintDvCdPy  = "PT00900001" // 유료
+	PintDvCdFre = "PT00900002" // 무료
 )

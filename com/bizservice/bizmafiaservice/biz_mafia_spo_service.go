@@ -7,6 +7,7 @@ import (
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiaspo "bcapi/com/bizconst/mafia/spo"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	bmlmafiaspo "bcapi/com/bizmodels/mafia/spo"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
 	dbmlmafiaspo "bcapi/database/dbmodels/mafia/spo"
@@ -28,7 +29,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
 	if strings.Compare(pMmbInfo.PinNo, hashPinNo) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", "incorrect pin number")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Spos", "incorrect pin number")
 		return false, bcnmafiacommon.E002000001, bcnmafiacommon.E002000001Msg, reply
 	}
 
@@ -54,48 +55,51 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pintRegId string
-	if err := db.Select("pint_reg_id").Table("pint").Where("pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pintRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Take(&pintRegId)", err.Error())
+	dbPintRegId := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pintRegId)
+	if err := dbPintRegId.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Find", err.Error())
+		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
+	}
+
+	if dbPintRegId.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", "pint is not unique, dbPint.RowsAffected: ", dbPintRegId.RowsAffected)
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
 	// 후원자의 포인트 조회 및 상태체크
-	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pMmbInfo.MmbRegId, pintRegId)
+	ok, errCd, errMsg, senderHoldPint := GetMmbHoldPintInfo(db, pMmbInfo, pMmbInfo.MmbRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetMmbHoldPint", errCd, errMsg)
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
-	if strings.Compare(mmbHoldPint.MmbHoldPintStCd, bcnmafiapint.MmbHoldPintStCdInProgress) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", fmt.Sprintf("sender: %#v", mmbHoldPint))
+	if strings.Compare(senderHoldPint.MmbHoldPintStCd, bcnmafiapint.MmbHoldPintStCdInProgress) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Spos", fmt.Sprintf("sender: %#v", senderHoldPint))
 		return false, bcnmafiacommon.E002000003, bcnmafiacommon.E002000003Msg, reply
 	}
 
-	// 후원자의 포인트 조회 및 상태체크
-	ok, errCd, errMsg, masterHoldPint := GetMmbHoldPint(db, cartMasterMmbRegId, pintRegId)
-	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetMmbHoldPint", errCd, errMsg)
-		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
-	}
-	if strings.Compare(masterHoldPint.MmbHoldPintStCd, bcnmafiapint.MmbHoldPintStCdInProgress) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", fmt.Sprintf("receiver: %#v", masterHoldPint))
-		return false, bcnmafiacommon.E002000004, bcnmafiacommon.E002000004Msg, reply
+	// 후원자의 보유 포인트가 부족한 경우
+	if senderHoldPint.HoldPint < pRequest.SposPint {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Spos", fmt.Sprintf("insufficient point balance, HoldPint: %d < SposPint: %d", senderHoldPint.HoldPint, pRequest.SposPint))
+		return false, bcnmafiacommon.E002000005, bcnmafiacommon.E002000005Msg, reply
 	}
 
-	// 후원자의 보유 포인트가 부족한 경우
-	if mmbHoldPint.HoldPint < pRequest.SposPint {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", fmt.Sprintf("insufficient point balance, HoldPint: %d < SposPint: %d", mmbHoldPint.HoldPint, pRequest.SposPint))
-		return false, bcnmafiacommon.E002000005, bcnmafiacommon.E002000005Msg, reply
+	// 카르텔 개설자의 후원 보유 포인트 조회
+	ok, errCd, errMsg, masterHoldPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, cartMasterMmbRegId, cartNEntyV110.CartRegId)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetCartMmbHoldSposPintInfo", errCd, errMsg)
+		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
 	/*
 		transaction {
-			1. spos 			-> 후원 정보 생성
-			2. pint_use 		-> 포인트 사용 생성
-			3. pint_acml 		-> 포인트 적립 생성
-			4. pint				-> 포인트 업데이트
-			5. mmb_hold_pint 	-> sender, receiver 보유 포인트 업데이트
+			1. spos 					-> 후원 정보 생성
+			2. pint_use 				-> 포인트 사용 생성
+			3. pint_acml 				-> 포인트 적립 생성
+			4. pint						-> 포인트 업데이트
+			5. mmb_hold_pint 			-> sender 보유 포인트 업데이트
+			6. cart_mmb_hold_spos_pint 	-> cartel master 후원 보유 포인트 업데이트
 		}
 	*/
 	tx := db.Begin()
@@ -133,8 +137,9 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		PintRegId:    pintRegId,
 		MmbRegId:     pMmbInfo.MmbRegId, // 후원자
 		UsePint:      pRequest.SposPint,
-		PintUseCd:    bcnmafiapint.PintUseCdSpos,
-		PintUseStCd:  bcnmafiapint.PintUseStCdCplt,
+		PintUseCd:    bcnmafiapint.PintUseCdSpos,   // 후원
+		PintUseStCd:  bcnmafiapint.PintUseStCdCplt, // 사용완료
+		CartRegId:    cartNEntyV110.CartRegId,
 		PintUsedy:    srvrTime,
 		RelnKy:       spos.SposRegId,
 	}
@@ -145,15 +150,16 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
-	// 3. pintAcml '후원' 생성
+	// 3. pint_acml '후원' 생성
 	pintAcml := dbmlmafiapint.PintAcml{
 		PintAcmlRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintAcml, bcnmafiapint.SuffixRegId4),
 		PintAcmlNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintAcml, bcnmafiapint.SuffixNo18),
 		MmbRegId:      cartMasterMmbRegId, // 카르텔 개설자
 		PintRegId:     pintRegId,
-		PintAcmlCd:    bcnmafiapint.PintAcmlCdSpos,   // 충전
+		PintAcmlCd:    bcnmafiapint.PintAcmlCdSpos,   // 후원
 		PintAcmlStCd:  bcnmafiapint.PintAcmlStCdCplt, // 적립완료
 		AcmlPint:      pRequest.SposPint,
+		CartRegId:     cartNEntyV110.CartRegId,
 		PintAcmldt:    srvrTime,
 		RelnKy:        spos.SposRegId,
 	}
@@ -164,7 +170,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
-	// 3. pint '적립 포인트, 사용 포인트' 업데이트
+	// 4. pint '적립 포인트, 사용 포인트' 업데이트
 	txPintUpdate := tx.Exec(`
 		UPDATE pint 
 		SET tot_acml_pint = tot_acml_pint + ?,
@@ -183,15 +189,11 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
-	// 4. mmb_hold_pint '보유 포인트' 업데이트
+	// 5. mmb_hold_pint '보유 포인트' 업데이트
 	txMmbHoldPintUpdate := tx.Exec(`
 		UPDATE mmb_hold_pint 
-		SET hold_pint = 
-		    CASE mmb_reg_id
-				WHEN ? THEN hold_pint - ?
-				WHEN ? THEN hold_pint + ?
-	    	END
-		WHERE mmb_reg_id IN (?, ?) AND pint_reg_id = ? `, pMmbInfo.MmbRegId, pRequest.SposPint, cartMasterMmbRegId, pRequest.SposPint, pMmbInfo.MmbRegId, cartMasterMmbRegId, pintRegId)
+		SET hold_pint = hold_pint - ?
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND hold_pint = ?`, pRequest.SposPint, pMmbInfo.MmbRegId, pintRegId, senderHoldPint.HoldPint)
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Exec", err.Error())
@@ -199,9 +201,27 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	}
 
 	// 업데이트된 데이터가 존재하지 않는 경우 오류 반환
-	if txMmbHoldPintUpdate.RowsAffected != 2 {
+	if txMmbHoldPintUpdate.RowsAffected != 1 {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", "txMmbHoldPintUpdate.RowsAffected != 2")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", "txMmbHoldPintUpdate.RowsAffected != 1")
+		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
+	}
+
+	// 6. cart_mmb_hold_spos_pint '후원 포인트' 업데이트
+	txCartMmbHoldSposPintUpdate := tx.Exec(`
+		UPDATE cart_mmb_hold_spos_pint 
+		SET spos_hold_pint = spos_hold_pint + ?
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND cart_reg_id = ? AND spos_hold_pint = ?`, pRequest.SposPint, cartMasterMmbRegId, pintRegId, cartNEntyV110.CartRegId, masterHoldPint.SposHoldPint)
+	if err := txMmbHoldPintUpdate.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Exec", err.Error())
+		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
+	}
+
+	// 업데이트된 데이터가 존재하지 않는 경우 오류 반환
+	if txCartMmbHoldSposPintUpdate.RowsAffected != 1 {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos", "txCartMmbHoldSposPintUpdate.RowsAffected != 1")
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
 
@@ -218,4 +238,60 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	reply.SposPint = strconv.FormatInt(spos.SposPint, 10)
 
 	return true, "", "", reply
+}
+
+// GetCartMmbHoldSposPintInfo
+// @Summary :
+// @Description :
+func GetCartMmbHoldSposPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId string, pCartRegId string) (bool, string, string, bmlmafiapint.CartMmbHoldSposPintInfo) {
+
+	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	var pint dbmlmafiapint.Pint
+	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pint)
+	if err := dbPint.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->Find", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	// cart_mmb_hold_spos_pint 테이블의 보유 포인트 조회
+	ok, errCd, errMsg, cartMmbHoldSposPint := GetCartMmbHoldSposPint(db, pTrgtMmbRegId, pint.PintRegId, pCartRegId)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetMmbHoldPint", errCd, errMsg)
+		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	// pint_acml 테이블의 '적립완료' 포인트 조회(후원, 출금거부)
+	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintAcmlCdSpos, bcnmafiapint.PintAcmlCdWdrwRej})
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetAcmlPintInfo", errCd, errMsg)
+		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	// pint_use 테이블의 '사용완료' 포인트 조회(후원정산)
+	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintUseCdSposPintSttl})
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetUsePintInfo", errCd, errMsg)
+		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	// 회원의 보유 포인트 검증
+	calcMmbHoldPintAmt := acmlPintInfo.TotPintAmt - usePintInfo.TotPintAmt
+	if cartMmbHoldSposPint.SposHoldPint != calcMmbHoldPintAmt {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo", "incorrect point balance-> cartMmbHoldSposPintAmt: ", cartMmbHoldSposPint.SposHoldPint, " , totAcmlPint - totUsePint: ", calcMmbHoldPintAmt)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo", "totAcmlPint: ", acmlPintInfo.TotPintAmt, acmlPintInfo.ComCdAndPintAmtList)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo", "totUsePint: ", usePintInfo.TotPintAmt, usePintInfo.ComCdAndPintAmtList)
+		return false, bcnmafiacommon.E001900002, bcnmafiacommon.E001900002Msg, bmlmafiapint.CartMmbHoldSposPintInfo{}
+	}
+
+	cartMmbHoldSposPintInfo := bmlmafiapint.CartMmbHoldSposPintInfo{
+		SposHoldPint: cartMmbHoldSposPint.SposHoldPint,
+		PintNm:       pint.PintNm,
+	}
+
+	return true, "", "", cartMmbHoldSposPintInfo
 }

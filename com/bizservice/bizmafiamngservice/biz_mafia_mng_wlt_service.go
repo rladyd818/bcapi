@@ -571,7 +571,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	}
 
 	// 전송 시작일과 종료일
-	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("IFNULL(trmsdt, DATE(?)) BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("IFNULL(trms_cancldt, DATE(?)) BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mw1.wlt_addr = ? OR mw2.wlt_addr = ?", pMmbWltTrscListInq.WltAddr, pMmbWltTrscListInq.WltAddr)

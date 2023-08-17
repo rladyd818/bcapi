@@ -1,0 +1,35 @@
+package set
+
+// 구독정산내역목록조회 요청
+type SscrpSttlPtclListInq struct {
+	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
+	RcvApcYear string `json:"receive_applct_year" binding:"required"` //입금신청년
+}
+
+type SscrpSttlPtc struct {
+	// SttlRcvApcNo string `json:"settle_receive_applct_number"` //정산입금신청번호
+	// RcvScheAmt   int64  `json:"receive_schedule_amount"`      //입금예정금액
+	// RcvApcdt     string `json:"receive_applctdate"`           //입금신청일
+	// RcvCpldt     string `json:"receive_compdt"`               //입금완료일
+	// RcvAcct      string `json:"receive_accnt"`                //입금계좌
+	// AcctOwnrNm   string `json:"accnt_owner_name"`             //계좌소유주명
+	// RcvStCd      string `json:"receive_state_code"`           //입금상태코드
+	// RcvStNm      string `json:"receive_state_name"`           //입금상태명
+	SttlRcvApcNo string `json:"settle_receive_applct_number"` //정산입금신청번호
+	RcvScheAmt   int64  `json:"receive_schedule_amount"`      //입금예정금액
+	RcvApcdt     string `json:"receive_applctdate"`           //입금신청일
+	RcvCpldt     string `json:"receive_compdt"`               //입금완료일
+	FincoCd      string `json:"finaccom_code"`                //금융사코드
+	FincoNm      string `json:"finaccom_name"`                //금융사명
+	FinInfo      string `json:"finac_info"`                   //금융정보
+	FinOwnrNm    string `json:"finac_owner_name"`             //금융소유자명
+	RcvStCd      string `json:"receive_state_code"`           //입금상태코드
+	RcvStNm      string `json:"receive_state_name"`           //입금상태명
+}
+
+// 구독정산내역목록조회 회신
+type SscrpSttlPtclListInqReply struct {
+	CartNo            string         `json:"cartl_number"`                    //카르텔번호
+	SscrpSttlPtclList []SscrpSttlPtc `json:"subscrp_settle_particulars_list"` //구독정산내역목록
+}

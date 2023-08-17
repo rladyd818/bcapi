@@ -5,13 +5,15 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	"database/sql"
+	"fmt"
+	"github.com/disintegration/imaging"
+	"gorm.io/gorm/clause"
+	"image"
 	"net/url"
 	"path"
 	"sort"
 	"strings"
 	"time"
-
-	"gorm.io/gorm/clause"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -2465,9 +2467,9 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 	// 카르텔 이미지 DB 정보 조회
 	err = d1.Find(&cartImgDBInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartImgDBInfo-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->cartImgDBInfo-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500025, err.Error())
-		return false, bcnmafiamngcommon.ME001500025, bcnmafiamngcommon.ME001500025Msg
+		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 	}
 	srvrTime, _ := utility.GetSrvrTime(db)
 	// 개설자인 경우만 카르텔 수정
@@ -2507,137 +2509,306 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		if len(pCartChgInfoReq.CartProfImgUrl) > 0 {
 
 			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize60, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartProfImgUrl, pTgtUrl)
-			if !rslt {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->AwsS3CopyDeleteFile")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-				return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-			}
-
-			u, err := url.Parse(pCartChgInfoReq.CartProfImgUrl)
+			ext = strings.ToLower(ext)
+			img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartProfImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+				return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 			}
 
-			cartProfImgURL := strings.Replace(pCartChgInfoReq.CartProfImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
-			// 카르텔 프로필 이미지 업데이트
-			cartImg := dbmlmafiacart.CartImg{
-				CartRegId:    resp.CartRegId,
-				ImgResolCd:   bcnmafiacart.ImgSize60,
-				ImgPhycPath:  "",
-				ImgLogicPath: cartProfImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
-			}
-			err = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
-			}).Create(&cartImg).Error
-
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg-->CartProfImg-->Upsert", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
-				tx.Rollback()
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			type ResizeList struct {
+				size     int
+				sizePath string
 			}
 
+			// 카르텔 프로필 경우 60, 100사이즈 필요함
+			resizList := [3]ResizeList{
+				{0, bcnmafiacart.ImgSize1},
+				{60, bcnmafiacart.ImgSize60},
+				{100, bcnmafiacart.ImgSize100},
+			}
+
+			// size를 돌면서 저장
+			for _, s := range resizList {
+
+				var cartProfImg image.Image
+
+				cartProfImg = img
+
+				// size가 있을경우만 리사이징
+				if s.size > 0 {
+					cartProfImg = imaging.Resize(img, s.size, s.size, imaging.Lanczos)
+				}
+
+				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "PROF"+nowTime+ext)
+				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->S3SaveImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205042)
+					return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+				}
+
+				u, err := url.Parse(cartImgDBInfo.CartProfImgUrl)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImgUrl->Parse")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205043)
+					return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
+				}
+
+				cartProfImgURL := strings.Replace(cartImgDBInfo.CartProfImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+
+				// 카르텔 프로필 이미지 업데이트
+				cartProfImgUdt := dbmlmafiacart.CartImg{
+					CartRegId:    resp.CartRegId,
+					ImgResolCd:   s.sizePath,
+					ImgPhycPath:  "",
+					ImgLogicPath: cartProfImgURL,
+					Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
+					Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				}
+				err = tx.Clauses(clause.OnConflict{
+					Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
+					UpdateAll: true,
+				}).Create(&cartProfImgUdt).Error
+
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartProfImg-->Upsert", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205044, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E001205044, bcnmafiacommon.E001205014Msg
+				}
+
+				// 기존에 있던 카르텔 프로필 이미지 삭제
+				if len(cartImgDBInfo.CartProfImgUrl) > 0 {
+					rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
+					if !rslt {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
+						return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
+					}
+				}
+			}
 		}
 
 		// 카르텔커버이미지 변경
 		if len(pCartChgInfoReq.CartCvrImgUrl) > 0 {
 
 			ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize1920, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartCvrImgUrl, pTgtUrl)
-			if !rslt {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartCvrImg->AwsS3CopyDeleteFile")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-				return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-			}
-
-			u, err := url.Parse(pCartChgInfoReq.CartCvrImgUrl)
+			ext = strings.ToLower(ext)
+			img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartCvrImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartCvrImgUrl->Parse")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+				return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 			}
 
-			cartCvrImgURL := strings.Replace(pCartChgInfoReq.CartCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
-			// 카르텔 커버 이미지 업데이트
-			cartImg := dbmlmafiacart.CartImg{
-				CartRegId:    resp.CartRegId,
-				ImgResolCd:   bcnmafiacart.ImgSize1920,
-				ImgPhycPath:  "",
-				ImgLogicPath: cartCvrImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+			type ResizeList struct {
+				width    int
+				height   int
+				sizePath string
 			}
-			err = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
-			}).Create(&cartImg).Error
 
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartCvrImg", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
-				tx.Rollback()
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			// 카르텔 웹커버인 경우 원본,
+			resizList := [2]ResizeList{
+				{0, 0, bcnmafiacart.ImgSize1},
+				{1920, 380, bcnmafiacart.ImgSize1920},
+			}
+			// size를 돌면서 저장
+			for _, s := range resizList {
+
+				var cartWebCovImg image.Image
+
+				cartWebCovImg = img
+
+				// size가 있을경우만 리사이징
+				if s.width > 0 && s.height > 0 {
+					cartWebCovImg = imaging.Resize(img, s.width, s.height, imaging.Lanczos)
+				}
+
+				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "WebCOV"+nowTime+ext)
+				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartWebCovImg->S3SaveImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205045)
+					return false, bcnmafiacommon.E001205045, bcnmafiacommon.E001205014Msg
+				}
+
+				u, err := url.Parse(cartImgDBInfo.CartProfImgUrl)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartWebCovImgUrl->Parse")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205046)
+					return false, bcnmafiacommon.E001205046, bcnmafiacommon.E001205014Msg
+				}
+
+				cartWebCovImgURL := strings.Replace(cartImgDBInfo.CartCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+
+				// 카르텔 웹커버 이미지 업데이트
+				cartCovImgUdt := dbmlmafiacart.CartImg{
+					CartRegId:    resp.CartRegId,
+					ImgResolCd:   s.sizePath,
+					ImgPhycPath:  "",
+					ImgLogicPath: cartWebCovImgURL,
+					Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
+					Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				}
+				err = tx.Clauses(clause.OnConflict{
+					Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
+					UpdateAll: true,
+				}).Create(&cartCovImgUdt).Error
+
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartWebCovImg-->Upsert", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205047, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E001205047, bcnmafiacommon.E001205014Msg
+				}
+
+				// 기존에 있던 카르텔 웹커버 이미지 삭제
+				if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
+					rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
+					if !rslt {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartCovImgUrl->AwsS3DeleteFile")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205052)
+						return true, bcnmafiacommon.E001205052, bcnmafiacommon.E001205014Msg
+					}
+				}
 			}
 		}
 
 		// 카르텔모바일커버이미지 변경
 		if len(pCartChgInfoReq.CartMbleCvrImgUrl) > 0 {
 
-			ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
-			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl)
-			if !rslt {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3CopyDeleteFile")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
-				return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
-			}
-
-			u, err := url.Parse(pCartChgInfoReq.CartMbleCvrImgUrl)
+			ext := path.Ext(pCartChgInfoReq.CartMbleCvrImgUrl)
+			ext = strings.ToLower(ext)
+			img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartMbleCvrImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
-				tx.Rollback()
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartMbleCvrImgUrl->Parse")
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+				return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 			}
 
-			cartMbleCvrImgURL := strings.Replace(pCartChgInfoReq.CartMbleCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
-			// 카르텔 모바일 커버 이미지 업데이트
-			cartImg := dbmlmafiacart.CartImg{
-				CartRegId:    resp.CartRegId,
-				ImgResolCd:   bcnmafiacart.ImgSize375,
-				ImgPhycPath:  "",
-				ImgLogicPath: cartMbleCvrImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+			type ResizeList struct {
+				width    int
+				height   int
+				sizePath string
 			}
-			err = tx.Clauses(clause.OnConflict{
-				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
-			}).Create(&cartImg).Error
 
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
-				tx.Rollback()
-				return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+			// 카르텔 모바일커버인 경우 원본,
+			resizList := [2]ResizeList{
+				{0, 0, bcnmafiacart.ImgSize1},
+				{375, 250, bcnmafiacart.ImgSize375},
+			}
+
+			// size를 돌면서 저장
+			for _, s := range resizList {
+
+				var cartMblCovImg image.Image
+
+				cartMblCovImg = img
+
+				// size가 있을경우만 리사이징
+				if s.width > 0 && s.height > 0 {
+					cartMblCovImg = imaging.Resize(img, s.width, s.height, imaging.Lanczos)
+				}
+
+				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "MblCOV"+nowTime+ext)
+				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMblCovImg)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCovImg->S3SaveImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205048)
+					return false, bcnmafiacommon.E001205048, bcnmafiacommon.E001205014Msg
+				}
+
+				u, err := url.Parse(cartImgDBInfo.CartMbleCvrImgUrl)
+				if err != nil {
+					tx.Rollback()
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCovImgUrl->Parse")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205049)
+					return false, bcnmafiacommon.E001205048, bcnmafiacommon.E001205014Msg
+				}
+
+				cartMblCovImgURL := strings.Replace(cartImgDBInfo.CartMbleCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+
+				// 카르텔 모바일 커버 이미지 업데이트
+				cartMblCovImgUdt := dbmlmafiacart.CartImg{
+					CartRegId:    resp.CartRegId,
+					ImgResolCd:   s.sizePath,
+					ImgPhycPath:  "",
+					ImgLogicPath: cartMblCovImgURL,
+					Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
+					Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				}
+				err = tx.Clauses(clause.OnConflict{
+					Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
+					UpdateAll: true,
+				}).Create(&cartMblCovImgUdt).Error
+
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg-->CartMbleCovImg-->Upsert", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205050, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E001205050, bcnmafiacommon.E001205014Msg
+				}
+
+				// 기존에 있던 카르텔 웹커버 이미지 삭제
+				if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
+					rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
+					if !rslt {
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartMblCovImgUrl->AwsS3DeleteFile")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205053)
+						return true, bcnmafiacommon.E001205053, bcnmafiacommon.E001205014Msg
+					}
+				}
 			}
 		}
+
+		//// 카르텔모바일커버이미지 변경
+		//if len(pCartChgInfoReq.CartMbleCvrImgUrl) > 0 {
+		//
+		//	ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
+		//	pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, bcnmafiacart.ImgSize375, pCartChgInfoReq.CartNo+nowTime+ext)
+		//	rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartChgInfoReq.CartMbleCvrImgUrl, pTgtUrl)
+		//	if !rslt {
+		//		tx.Rollback()
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCvrImg->AwsS3CopyDeleteFile")
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500016, errMsg)
+		//		return false, bcnmafiamngcommon.ME001500016, bcnmafiamngcommon.ME001500017Msg
+		//	}
+		//
+		//	u, err := url.Parse(pCartChgInfoReq.CartMbleCvrImgUrl)
+		//	if err != nil {
+		//		tx.Rollback()
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartMbleCvrImgUrl->Parse")
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500018)
+		//		return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+		//	}
+		//
+		//	cartMbleCvrImgURL := strings.Replace(pCartChgInfoReq.CartMbleCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+		//
+		//	// 카르텔 모바일 커버 이미지 업데이트
+		//	cartImg := dbmlmafiacart.CartImg{
+		//		CartRegId:    resp.CartRegId,
+		//		ImgResolCd:   bcnmafiacart.ImgSize375,
+		//		ImgPhycPath:  "",
+		//		ImgLogicPath: cartMbleCvrImgURL,
+		//		Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
+		//		Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+		//	}
+		//	err = tx.Clauses(clause.OnConflict{
+		//		Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
+		//		UpdateAll: true,
+		//	}).Create(&cartImg).Error
+		//
+		//	if err != nil {
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", err.Error())
+		//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, err.Error())
+		//		tx.Rollback()
+		//		return false, bcnmafiamngcommon.ME001500018, bcnmafiamngcommon.ME001500017Msg
+		//	}
+		//}
 
 		// 트랜잭션 COMMIT or 오류시 Rollback
 		txErr := tx.Commit().Error

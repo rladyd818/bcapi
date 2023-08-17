@@ -688,15 +688,15 @@ func (CartMingNftItemCmbnSettp) TableName() string {
 
 // CartNftItemCmbnInfo : 카르텔NFT아이템조합정보
 type CartNftItemCmbnInfo struct {
-	CartNftItemCmbnRegId string         `json:"cartl_nft_item_combination_reg_id" gorm:"primary_key; column:cart_nft_item_cmbn_reg_id"` //카르텔NFT아이템조합등록ID
-	CartNftItemCmbnNm    string         `json:"cartl_nft_item_combination_name" gorm:"column:cart_nft_item_cmbn_nm"`                    //카르텔NFT아이템조합명
-	CartNftItemCmbnStCd  string         `json:"cartl_nft_item_combination_state_code" gorm:"column:cart_nft_item_cmbn_st_cd"`           //카르텔NFT아이템조합상태코드
-	CartNftItemCmbnNo    string         `json:"cartl_nft_item_combination_number" gorm:"column:cart_nft_item_cmbn_no"`                  //카르텔NFT아이템조합번호
-	CartNftItemCmbnDvCd  string         `json:"cartl_nft_item_combination_div_code" gorm:"column:cart_nft_item_cmbn_dv_cd"`             //카르텔NFT아이템조합구분코드
-	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
-	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                              // 등록자
-	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                            // 수정일
-	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                                            // 수정자
+	CartNftItemCmbnRegId string         `json:"cartl_nft_item_combination_reg_id" gorm:"column:cart_nft_item_cmbn_reg_id"`    //카르텔NFT아이템조합등록ID
+	CartNftItemCmbnNm    string         `json:"cartl_nft_item_combination_name" gorm:"column:cart_nft_item_cmbn_nm"`          //카르텔NFT아이템조합명
+	CartNftItemCmbnStCd  string         `json:"cartl_nft_item_combination_state_code" gorm:"column:cart_nft_item_cmbn_st_cd"` //카르텔NFT아이템조합상태코드
+	CartNftItemCmbnNo    string         `json:"cartl_nft_item_combination_number" gorm:"column:cart_nft_item_cmbn_no"`        //카르텔NFT아이템조합번호
+	CartNftItemCmbnDvCd  string         `json:"cartl_nft_item_combination_div_code" gorm:"column:cart_nft_item_cmbn_dv_cd"`   //카르텔NFT아이템조합구분코드
+	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                               // 등록일
+	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                    // 등록자
+	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                  // 수정일
+	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                                  // 수정자
 }
 
 // TableName : cart_nft_item_cmbn_info

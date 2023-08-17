@@ -3844,8 +3844,8 @@ func checkPinNo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, hashPinNo string) (bo
 		`, pMmbInfo.MmbRegId, hashPinNo)
 	if err := dbPinCheck.Take(&isValidPin).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkPinNo-->dbPinCheck.Take")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900017, err.Error())
+		return false, bcnmafiacommon.E000900017, bcnmafiacommon.E000900017Msg
 	}
 
 	if !isValidPin {
