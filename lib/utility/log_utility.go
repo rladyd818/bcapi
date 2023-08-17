@@ -388,28 +388,37 @@ type HookInterface interface {
 }
 
 type MailHook struct {
-	hookYn bool
-	title  string
+	hookYn   bool
+	title    string
+	contents []string
 	HookInterface
 }
 
-func (m *MailHook) SetHookYn(yn bool) {
-	m.hookYn = yn
+func (h *MailHook) SetHookYn(yn bool) {
+	h.hookYn = yn
 }
 
-func (m *MailHook) SetTitle(title string) {
-	m.title = title
+func (h *MailHook) SetTitle(title string) {
+	h.title = title
 }
 
 // Run zerolog 이벤트를 통한 후킹 실행
-func (m *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+func (h *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
-	var title = m.title
-	if m.hookYn && len(message) > 0 {
+	var title = h.title
+	h.contents = append(h.contents, message)
+	message = strings.Join(h.contents, "\n\n")
+	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
-			_, err := SendEmails("reappay@gmail.com", title, "", message, []string{"mohora@reappay.co.kr", "lhy7@reappay.co.kr", "yc7210@reappay.co.kr", "rladyd818@reappay.co.kr", "minhenry747@reappay.co.kr", "chronos@reappay.co.kr"})
+			_, err := SendEmails("reappay@gmail.com", title, "", message,
+				[]string{"mohora@reappay.co.kr",
+					"lhy7@reappay.co.kr",
+					"yc7210@reappay.co.kr",
+					"rladyd818@reappay.co.kr",
+					"minhenry747@reappay.co.kr",
+					"chronos@reappay.co.kr"})
 			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
 			if err != nil {
 				log.Println("Failed to send email:", err)
@@ -448,24 +457,28 @@ func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password stri
 }
 
 type TeamsHook struct {
-	hookYn bool
-	title  string
+	hookYn   bool
+	title    string
+	contents []string
 	HookInterface
 }
 
-func (t *TeamsHook) SetHookYn(yn bool) {
-	t.hookYn = yn
+func (h *TeamsHook) SetHookYn(yn bool) {
+	h.hookYn = yn
 }
 
-func (t *TeamsHook) SetTitle(title string) {
-	t.title = title
+func (h *TeamsHook) SetTitle(title string) {
+	h.title = title
 }
 
 // Run zerolog 이벤트를 통한 후킹 실행
-func (t *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
-	var title = t.title
-	if t.hookYn && len(message) > 0 {
+	var title = h.title
+	h.contents = append(h.contents, message)
+	message = strings.Join(h.contents, "\n\n")
+	fmt.Println("lvl:", level)
+	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
@@ -505,6 +518,8 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		reqId, mmbNo, st, argsStr, lvlStr string
 		ri                                RequestInfo
 		logEvt                            *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+		title                             string
+		contents                          []string
 	)
 
 	// 후킹 기본값 설정
@@ -568,12 +583,18 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	}
 
 	// hook title
-	title := "[" + lvlStr + "] " + strings.Join([]string{mmbNo, st, reqId, pLogKey}, " | ")
+	title = "[" + lvlStr + "] " + pLogKey
+	contents = []string{
+		strings.Join([]string{"* Member No.", mmbNo}, " : "),
+		strings.Join([]string{"* Token", st}, " : "),
+		strings.Join([]string{"* Gin Request ID", reqId}, " : ")}
 	h, _ := os.Hostname()
 	title = strings.Join([]string{"", h, title}, " ::: ")
 	hook.SetTitle(title)
+	hook.contents = contents
 	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
 		mailHook.SetTitle(title)
+		mailHook.contents = contents
 	}
 
 	if len(args) > 0 {
