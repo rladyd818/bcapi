@@ -589,7 +589,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		strings.Join([]string{"* Token", st}, " : "),
 		strings.Join([]string{"* Gin Request ID", reqId}, " : ")}
 	h, _ := os.Hostname()
-	title = strings.Join([]string{"", h, title}, " ::: ")
+	title = strings.Join([]string{useConfig.SystemMode, h, title}, " ::: ")
 	hook.SetTitle(title)
 	hook.contents = contents
 	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
