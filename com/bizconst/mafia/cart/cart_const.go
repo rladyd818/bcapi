@@ -2,7 +2,8 @@ package cart
 
 // 공통코드
 const (
-	DBDateTimeFormat = "%Y-%m-%d %H:%i:%S"
+	DBDateTimeFormat      = "%Y-%m-%d %H:%i:%S"
+	SscrpPostNeedJoinPlan = "비공개 구독 게시글 입니다. 구독 플랜을 가입하시면 함께 보실 수 있어요."
 
 	// 검색 escape 문자열
 	EscStr = "#"
@@ -361,10 +362,16 @@ const (
 	SttlTgtStApply        = "SE00500002" // 적용
 	SttlTgtStUnapplied    = "SE00500003" // 미적용
 
-	// 정산	출금	상태	코드			SttlWdrwStCd
+	// 정산	출금	상태	코드			SttlWdrwStCd(미사용)
 	SttlWdrwStRequest            = "SE00600001" // 요청
 	SttlWdrwStWithdrawalComplete = "SE00600002" // 출금완료
 	SttlWdrwStWithdrawalRefusal  = "SE00600003" // 출금거부
+
+	// 입금	상태	코드			RcdStCd
+	RcdStCdInApc  = "SE00600001" // 입금 신청 중
+	RcdStCdInProc = "SE00600002" // 입금 처리 중
+	RcdStCdCplt   = "SE00600003" // 입금 완료
+	RcdStCdRej    = "SE00600004" // 입금 거부
 
 	// 구독	플랜	결제	수단	상태	코드	SscrpPlanPmtMetdStCd
 	SscrpPlanPmtMetdStRegistration = "SS00100001" // 등록

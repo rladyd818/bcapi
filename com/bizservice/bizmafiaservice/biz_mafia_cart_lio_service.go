@@ -34,7 +34,6 @@ import (
 //     2-3. 레디스 채팅방 정보 생성
 //     2-4. DB 채팅방 정보 생성
 //     2-5. DB 채팅방 사용자 정보
-//
 func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartChatRoomOpenReq) (bmlmafiacart.CartChatRoomOpenReply, bool, string, string) {
 
 	var (
@@ -88,6 +87,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		CartNo:         pRequest.CartNo,
 		CartChatRoomNo: cartChatRoomNo,
 		StrmYn:         pRequest.StrmYn,
+		StrmSt:         "",
 		StrmKy:         "",
 		StrmKyRcgnId:   "",
 		StrmUrl:        "",
@@ -129,7 +129,6 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 				}
 			}
 		}()
-
 		redisCartChat.StrmKy = ivsChannelInfo.StreamKey          // 스트리밍 송출 Key
 		redisCartChat.StrmKyRcgnId = ivsChannelInfo.StreamKeyArn // 스트리밍 송출 Key ARN
 		redisCartChat.StrmUrl = ivsChannelInfo.IngestEndpoint    // 스트리밍 송출 URL
@@ -1145,6 +1144,7 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->DeleteAndCreateStreamKey", "redisCartChat.ChnlRcgnId", redisCartChat.ChnlRcgnId, " strmKyArn: ", strmKyArn)
 		}
 
+		redisCartChat.StrmSt = "N"
 		redisCartChat.StrmKy = newStrmKy
 		redisCartChat.StrmKyRcgnId = newStrmKyArn
 

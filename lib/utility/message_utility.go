@@ -654,8 +654,8 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100010)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
-			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100011":
 		var pushMsgAL00100011 bmlmafiacommon.PushMsgAL00100011 // struct to map 변환용
@@ -698,8 +698,50 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100011)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
-			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100012":
+		var pushMsgAL00100012 bmlmafiacommon.PushMsgAL00100012 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100012)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100012->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100012->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100012 : 후원 알림
+		//type PushMsgAL00100012 struct {
+		//	CartNo string `json:"cartl_number"`              // 카르텔번호
+		//	Pint   string `json:"point" gorm:"column:pint"`  //포인트
+		//	Msg    string `json:"message" gorm:"column:msg"` //메시지
+		//}
+		//
+		//// PushMsgDataAL00100012 : 카르텔 개설 신청 결과 알림 메시지 데이터
+		//type PushMsgDataAL00100012 struct {
+		//	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+		//	CartNo    string `json:"cartl_number"`    // 카르텔번호
+		//}
+		//[후원] {HART} 하트를 후원 받았습니다
+		//{MSG}
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{HART}", pushMsgAL00100012.Pint, -1)      //포인트
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{MSG}", pushMsgAL00100012.Msg, -1) //메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100012 := bmlmafiacommon.PushMsgDataAL00100012{
+			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드가
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
+			CartNo:    pushMsgAL00100012.CartNo, //카르텔번호
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100012)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	default:
 

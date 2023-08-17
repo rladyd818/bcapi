@@ -5,11 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"gorm.io/gorm"
+	"strings"
 )
 
 // example
 //encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
+//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLogs(err)
 //return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
@@ -146,6 +147,11 @@ func (e *ErrNCode) SetErr(err error) *ErrNCode {
 	return e
 }
 
+func (e *ErrNCode) AddCauseMessages(msg ...string) *ErrNCode {
+	e.cause = e.cause + ", " + strings.Join(msg, ", ")
+	return e
+}
+
 // SetTag 테그 설정
 func (e *ErrNCode) SetTag(tag string) *ErrNCode {
 	e.tag = fmt.Sprint(e.stack) + tag
@@ -183,15 +189,17 @@ func (e *ErrNCode) Log() *ErrNCode {
 }
 
 // ErrorLog 단순 에러와 함께 로깅
-func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+func (e *ErrNCode) ErrorLogs(err error, args ...any) *ErrNCode {
 	var errMsg string
 	if err != nil {
 		e.SetErr(err)
 		errMsg = e.Err().Error()
 	} else {
-		errMsg = ""
+		if e.Err() != nil {
+			errMsg = e.Err().Error()
+		}
 	}
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg)
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg, fmt.Sprint(args...))
 	return e
 }
 
