@@ -477,7 +477,6 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	var title = h.title
 	h.contents = append(h.contents, message)
 	message = strings.Join(h.contents, "\n\n")
-	fmt.Println("lvl:", level)
 	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
