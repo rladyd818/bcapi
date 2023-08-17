@@ -287,7 +287,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSet.POST("/subscrpreceiveapplctdetilinfoinquiry", SscrpRcvApcDtlsInfoInqReq) // W-MNG-SET-01-002 구독 입금 신청 상세 정보 조회
 		rgMngApiSet.POST("/subscrpreceiveapplctsave", SscrpRcvApcSaveReq)                    // W-MNG-SET-01-003 구독 입금 신청 저장
 		rgMngApiSet.POST("/subscrpreceivecomplprocess", SscrpRcvCpltProcReq)                 // W-MNG-SET-01-004 구독 입금 완료 처리
-		rgMngApiSet.POST("/subscrpreceiverjtprocess", SscrpRcvRejProcReq)                    // W-MNG-SET-01-004 구독 입금 거부 부리
+		rgMngApiSet.POST("/subscrpreceiverjtprocess", SscrpRcvRejProcReq)                    // W-MNG-SET-01-004 구독 입금 거부 처리
 
 		// 후원 입금 관리
 		rgMngApiSet.POST("/spnshreceiveapplctlistinquiry", SposRcvApcListInqReq)          // W-MNG-SET-02-001 후원 입금 신청 목록 조회
