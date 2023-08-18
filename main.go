@@ -147,7 +147,7 @@ func main() {
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {
 	ginEngine.MaxMultipartMemory = 50 << 20 // 50 MiB
-	// } else {
+	// } else {됨
 	// 	ginEngine.MaxMultipartMemory = 8 << 20 // 8 MiB
 	// }
 

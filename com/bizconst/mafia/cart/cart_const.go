@@ -155,6 +155,7 @@ const (
 	MsgDvExit           = "CT00100010" // 채팅방 퇴장 메시지
 	MsgDvStrmStr        = "CT00100011" // 스트리밍 시작 메시지
 	MsgDvStrmEnd        = "CT00100012" // 스트리밍 종료 메시지
+	MsgDvCmplsExt       = "CT00100013" // 채팅방 강제 퇴장 메시지
 
 	// 채팅 메시지 액션 코드
 	MsgActCd001 = "CT00200001" // 스테이지에 스트림 게시
@@ -169,6 +170,11 @@ const (
 	MsgActCd010 = "CT00200010" // 진행자 권한
 	MsgActCd011 = "CT00200011" // 관리자 권한
 	MsgActCd012 = "CT00200012" // 일반 사용자 권한
+
+	// 채팅방참여상태코드
+	ChatRoomPtcnStCdIvtn     = "CT00300001"
+	ChatRoomPtcnStCdPtcn     = "CT00300002"
+	ChatRoomPtcnStCdCmplsExt = "CT00300003"
 
 	// request path
 	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"

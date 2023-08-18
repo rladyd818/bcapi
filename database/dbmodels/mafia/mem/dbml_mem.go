@@ -79,6 +79,7 @@ type MmbInfo struct {
 	ChgGoglOtimpKy   string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`                 // 변경구글OTP키
 	CphoneSefCertYn  string         `json:"mphone_self_certfc_fg" gorm:"column:cphone_sef_cert_yn; default:N"` // 휴대폰본인인증여부
 	CphoneSefCertdt  sql.NullTime   `json:"mphone_self_certfdate" gorm:"column:cphone_sef_certdt"`             // 휴대폰본인인증일
+	LgnErrTcnt       int64          `json:"login_error_times_count" gorm:"column:lgn_err_tcnt"`                //로그인오류횟수
 	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       // 수정일
 	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                       // 수정자
 }
@@ -115,6 +116,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.GoglOtimpRegYn = ""
 	mi.GoglOtimpKy = ""
 	mi.ChgGoglOtimpKy = ""
+	mi.LgnErrTcnt = 0
 	mi.Moddt = sql.NullTime{}
 	mi.Modifr = sql.NullString{}
 }
@@ -208,7 +210,8 @@ type MmbLgnHist struct {
 	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` // 회원소셜인증코드
 	LgnIp        string    `json:"login_ip" gorm:"column:lgn_ip"`                           // 로그인IP
 	LgnStCd      string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                // 로그인상태코드
-	LgnDvCd      string    `json:"login_div_code" gorm:"primary_key; column:lgn_dv_cd"`     // 로그인구분코드
+	LgnDvCd      string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`                  // 로그인구분코드
+	LgnInfo      string    `json:"login_info" gorm:"column:lgn_info"`                       //로그인정보
 }
 
 // TableName : mmb_lgn_hist
