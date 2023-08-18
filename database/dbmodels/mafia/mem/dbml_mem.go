@@ -208,7 +208,8 @@ type MmbLgnHist struct {
 	MmbSocCertCd string    `json:"member_social_certfc_code" gorm:"column:mmb_soc_cert_cd"` // 회원소셜인증코드
 	LgnIp        string    `json:"login_ip" gorm:"column:lgn_ip"`                           // 로그인IP
 	LgnStCd      string    `json:"login_state_code" gorm:"column:lgn_st_cd"`                // 로그인상태코드
-	LgnDvCd      string    `json:"login_div_code" gorm:"primary_key; column:lgn_dv_cd"`     // 로그인구분코드
+	LgnDvCd      string    `json:"login_div_code" gorm:"column:lgn_dv_cd"`                  // 로그인구분코드
+	LgnInfo      string    `json:"login_info" gorm:"column:lgn_info"`                       //로그인정보
 }
 
 // TableName : mmb_lgn_hist
