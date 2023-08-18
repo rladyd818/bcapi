@@ -627,3 +627,104 @@ func StrmEndReq(c *gin.Context) {
 		return
 	}
 }
+
+// ChatPtcnMmbCmplsExtReq
+// @Summary : CART-28-013 채팅 참여 회원 강제 퇴장 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func ChatPtcnMmbCmplsExtReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ChatPtcnMmbCmplsExtReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg := bizmafiaservice.ChatPtcnMmbCmplsExt(db, mmbInfo, reqInfo.D.(*bmlmafiacart.ChatPtcnMmbCmplsExtReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// ChatPtcnMmbListInqReq
+// @Summary : CART-28-013 채팅 참여 회원 목록 조회 요청
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func ChatPtcnMmbListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ChatPtcnMmbListInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.ChatPtcnMmbListInq(db, mmbInfo, reqInfo.D.(*bmlmafiacart.ChatPtcnMmbListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}

@@ -21,6 +21,7 @@ import (
 	"gorm.io/gorm/clause"
 	"net/url"
 	"path"
+	"sort"
 	"strings"
 )
 
@@ -1609,4 +1610,141 @@ func DeleteAndCreateStreamKey(channelArn string, orgStreamKeyArn string) (string
 		return "", "", err
 	}
 	return strmKy.Value, strmKy.StreamKeyArn, nil
+}
+
+// ChatPtcnMmbCmplsExt
+// @Summary : 채팅참여회원강제퇴장
+// @Description :
+func ChatPtcnMmbCmplsExt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.ChatPtcnMmbCmplsExtReq) (bool, string, string) {
+
+	// 카르텔 가입 확인
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg()
+	}
+
+	var cartChat dbmlmafiacart.CartChat
+	dbCartChat := db.Table("cart_chat")
+	dbCartChat = dbCartChat.Where("cart_chat_room_no = ? AND cart_chat_room_st_cd = ?", pRequest.CartChatRoomNo, bcnmafiacart.CartChatUsing)
+	if err := dbCartChat.Take(&cartChat).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->Take(&cartChat)", err.Error())
+		return false, bcnmafiacommon.E001203006, bcnmafiacommon.E001203006Msg
+	}
+
+	// 대상 회원정보 조회
+	resultFlag, _, _, extMmbInfo := GetMmbInfo(db, "", pRequest.ExtMmbNo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->GetMmbInfo", "mmbNo=", pRequest.ExtMmbNo)
+		return false, bcnmafiacommon.E001203024, bcnmafiacommon.E001203024Msg
+	}
+
+	// 본인 강제 퇴장 불가
+	if strings.Compare(pMmbInfo.MmbNo, extMmbInfo.MmbNo) == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "ChatPtcnMmbCmplsExt", "you can't let yourself go")
+		return false, bcnmafiacommon.E001203024, bcnmafiacommon.E001203024Msg
+	}
+
+	// 채팅방 진행자만 강제 퇴장 가능
+	if strings.Compare(pMmbInfo.MmbRegId, cartChat.ChatRoomPrgrMmbRegId) != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "ChatPtcnMmbCmplsExt", fmt.Sprintf("mmb_reg_id: %s, chat_room_prgr_mmb_reg_id: %s", pMmbInfo.MmbRegId, cartChat.ChatRoomPrgrMmbRegId))
+		return false, bcnmafiacommon.E001203024, bcnmafiacommon.E001203024Msg
+	}
+
+	dbCartChatUsrUpdate := db.Table("cart_chat_usr ccu")
+	dbCartChatUsrUpdate = dbCartChatUsrUpdate.Where("ccu.cart_chat_room_reg_id = ? AND ccu.mmb_reg_id = ?", cartChat.CartChatRoomRegId, extMmbInfo.MmbRegId)
+	if err := dbCartChatUsrUpdate.UpdateColumn("chat_room_ptcn_st_cd", bcnmafiacart.ChatRoomPtcnStCdCmplsExt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->UpdateColumn", err.Error())
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	if dbCartChatUsrUpdate.RowsAffected == 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->UpdateColumn")
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	var redisCartChat bmlmafiacart.RedisCartChat
+	if err := rClient.GetKey(cartChat.CartChatRoomRcgnId, &redisCartChat); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->GetKey", err.Error(), cartChat.CartChatRoomRcgnId)
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	// 스트리밍 참여 중인 경우 권한 회수
+	participantId, exist := redisCartChat.StagePtcnList[extMmbInfo.MmbNo]
+	if exist {
+		ivsClient := utility.IvsInit()
+		if err := ivsClient.DisconnectParticipant(redisCartChat.StageRcgnId, participantId, "malicious user"); err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", fmt.Sprintf("ivs stage arn: %s, participantId: %s", redisCartChat.StageRcgnId, participantId))
+		}
+		delete(redisCartChat.StagePtcnList, extMmbInfo.MmbNo)
+	}
+
+	cmplsExtMsg := bmlmafiacart.ChatMsg{
+		Command:     "s",
+		MsgType:     bcnmafiacart.MsgDvCmplsExt,
+		RecvMmbNo:   extMmbInfo.MmbNo,
+		RecvMmbNick: extMmbInfo.Nick,
+		// Ctt           :,
+	}
+
+	if err := kafkasdkservice.ProduceOnce(pRequest.CartChatRoomNo, cmplsExtMsg); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->ProduceOnce", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->ProduceOnce", fmt.Sprintf("failed to produce cmplsExtMsg, chat room: %s, target member: %s", pRequest.CartChatRoomNo, pRequest.ExtMmbNo))
+		return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	}
+
+	return true, "", ""
+}
+
+// ChatPtcnMmbListInq
+// @Summary : 채팅참여회원목록조회
+// @Description :
+func ChatPtcnMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.ChatPtcnMmbListInqReq) (bool, string, string, bmlmafiacart.ChatPtcnMmbListInqReply) {
+
+	var reply bmlmafiacart.ChatPtcnMmbListInqReply
+
+	// 카르텔 가입 확인
+	_, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
+	if enc != nil {
+		return false, enc.Code(), enc.Msg(), reply
+	}
+
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	chatMmbListRedisKey := bcnmafiacart.PrefixChatMmbList + pRequest.CartNo + pRequest.CartChatRoomNo
+	strPtcnMmbList, err := rClient.HGetAll(chatMmbListRedisKey)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkValidPtcn->HGetAll", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkValidPtcn->HGetAll", fmt.Sprintf("failed to get ptcn mmb list: CartChatRoomNo: %s", pRequest.CartChatRoomNo))
+		return false, bcnmafiacommon.E001203023, bcnmafiacommon.E001203023Msg, reply
+	}
+
+	var ptcnMmbList = make([]bmlmafiacart.PtcnMmbInfo, 0)
+	// 레디스에 저장된 참여회원목록을 응답에 추가
+	for _, strPtcnMmbInfo := range strPtcnMmbList {
+
+		var ptcnMmb bmlmafiacart.PtcnMmbInfo
+		if err := json.Unmarshal([]byte(strPtcnMmbInfo), &ptcnMmb); err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "checkValidPtcn->Unmarshal", err.Error())
+			return false, bcnmafiacommon.E001203023, bcnmafiacommon.E001203023Msg, reply
+		}
+
+		if len(pRequest.Srchw) == 0 ||
+			(len(pRequest.Srchw) != 0 && strings.Contains(ptcnMmb.Nick, pRequest.Srchw)) {
+			ptcnMmbList = append(ptcnMmbList, ptcnMmb)
+		}
+	}
+
+	// 카르텔회원구분코드 순 정렬 (개설자->운영자->멤버)
+	sort.Slice(ptcnMmbList, func(i, j int) bool {
+		return ptcnMmbList[i].CartMmbDvCd < ptcnMmbList[j].CartMmbDvCd
+	})
+
+	reply.PtcnMmbList = ptcnMmbList
+
+	return true, "", "", reply
 }

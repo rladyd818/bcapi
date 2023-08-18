@@ -155,6 +155,7 @@ const (
 	MsgDvExit           = "CT00100010" // 채팅방 퇴장 메시지
 	MsgDvStrmStr        = "CT00100011" // 스트리밍 시작 메시지
 	MsgDvStrmEnd        = "CT00100012" // 스트리밍 종료 메시지
+	MsgDvCmplsExt       = "CT00100013" // 채팅방 강제 퇴장 메시지
 
 	// 채팅 메시지 액션 코드
 	MsgActCd001 = "CT00200001" // 스테이지에 스트림 게시

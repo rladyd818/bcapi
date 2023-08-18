@@ -410,18 +410,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
 
-		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)           // CART-28-001 카르텔 채팅 방 개설 요청
-		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq) // CART-28-002 카르텔 채팅 방 정보 조회 요청
-		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)  // CART-28-003 카르텔 채팅 방 정보 수정 요청
-		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq) // CART-28-004 카르텔 채팅 방 목록 조회 요청
-		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq)  // CART-28-005 카르텔 채팅 방 참여 요청
-		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq)                // CART-28-006 스트리밍 권한 변경 요청
-		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq) // CART-28-007 채팅 사용자 권한 변경 요청
-		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)     // CART-28-008 카르텔 채팅 방 초대 요청
-		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)             // CART-28-009 카르텔 채팅 방 종료 요청
-		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
-		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
-		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)                        // CART-28-001 카르텔 채팅 방 개설 요청
+		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq)              // CART-28-002 카르텔 채팅 방 정보 조회 요청
+		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)               // CART-28-003 카르텔 채팅 방 정보 수정 요청
+		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq)              // CART-28-004 카르텔 채팅 방 목록 조회 요청
+		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq)               // CART-28-005 카르텔 채팅 방 참여 요청
+		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq)                             // CART-28-006 스트리밍 권한 변경 요청
+		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq)              // CART-28-007 채팅 사용자 권한 변경 요청
+		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)                  // CART-28-008 카르텔 채팅 방 초대 요청
+		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)                          // CART-28-009 카르텔 채팅 방 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)                        // CART-28-010 카르텔 채팅 방 퇴장 요청
+		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                                        // CART-28-011 스트리밍 시작 요청
+		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                                          // CART-28-012 스트리밍 종료 요청
+		rgAppApiCart.POST("/chttgparticipationmembercompulsoryexitrequest", ChatPtcnMmbCmplsExtReq) // CART-28-013 채팅 참여 회원 강제 퇴장 요청
+		rgAppApiCart.POST("/chttgparticipationmemberlistinquiryrequest", ChatPtcnMmbListInqReq)     // CART-28-014 채팅 참여 회원 목록 조회 요청
 	}
 
 	// 카르텔 구독
