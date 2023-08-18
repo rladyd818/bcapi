@@ -596,6 +596,7 @@ type RedisChatPtcnTkn struct {
 	MmbRegId         string    `json:"member_reg_id"`            // 회원등록ID
 	ProfNftCrdImgUrl string    `json:"profle_nft_card_img_url"`  // 프로필NFT카드이미지URL
 	ChatRoomUsrDvCd  string    `json:"chttg_room_user_div_code"` // 채팅방사용자구분코드
+	CartMmbDvCd      string    `json:"cartl_member_div_code"`    // 카르텔회원구분코드
 	CartMmbGrdNm     string    `json:"cartl_member_grade_name" ` // 카르텔회원등급명
 	IssTm            time.Time `json:"issue_time"`               // 발행시각
 }

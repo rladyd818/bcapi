@@ -14,6 +14,7 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
@@ -518,6 +519,11 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	var chatRoomUsrDvCd = bcnmafiacart.ChatUsrGen
+	if strings.Compare(pMmbInfo.MmbRegId, cartChat.ChatRoomPrgrMmbRegId) == 0 {
+		chatRoomUsrDvCd = bcnmafiacart.ChatUsrPrgr
+	}
+
 	// 채팅방 입장 조건 확인
 	switch cartChat.CartChatRoomDvCd {
 	case bcnmafiacart.CartChatDvCdOpen: // 오픈채팅방
@@ -533,7 +539,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 			cartChatUsr = dbmlmafiacart.CartChatUsr{
 				CartChatRoomRegId: cartChat.CartChatRoomRegId,
 				MmbRegId:          pMmbInfo.MmbRegId,
-				ChatRoomUsrDvCd:   bcnmafiacart.ChatUsrGen,
+				ChatRoomUsrDvCd:   chatRoomUsrDvCd,
 				ChatPtcnTkn:       bcnmafiacart.PrefixChatPtcnTkn + pMmbInfo.MmbRegId + pRequest.CartChatRoomNo,
 				ChatRoomPtcnStCd:  bcnmafiacart.ChatRoomPtcnStCdPtcn, // 참여중
 				PtcnDtm:           sql.NullTime{Time: srvrTime, Valid: true},
@@ -571,6 +577,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		Nick:             pMmbInfo.Nick,
 		ProfNftCrdImgUrl: profNftCrdImgUrl,
 		ChatRoomUsrDvCd:  cartChatUsr.ChatRoomUsrDvCd,
+		CartMmbDvCd:      cartNEntyV110.CartMmbDvCd,  // 카르텔회원구분코드
 		CartMmbGrdNm:     cartNEntyV110.CartMmbGrdNm, // 카르텔회원등급명
 		IssTm:            srvrTime,
 	}
