@@ -10,7 +10,7 @@ import (
 
 // example
 //encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLogs(err)
+//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorModeLogs(err)
 //return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
@@ -178,18 +178,27 @@ func (e *ErrNCode) Logging(tag string, args ...any) {
 
 // Logs 파라미터 들을 로깅
 func (e *ErrNCode) Logs(args ...any) *ErrNCode {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
+	if e.Err() != nil {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error(), fmt.Sprint(args...))
+	} else {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
+	}
 	return e
 }
 
 // Log 단순 오류코드만 로깅
 func (e *ErrNCode) Log() *ErrNCode {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
+	if e.Err() != nil {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error())
+	} else {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
+	}
+
 	return e
 }
 
-// ErrorLog 단순 에러와 함께 로깅
-func (e *ErrNCode) ErrorLogs(err error, args ...any) *ErrNCode {
+// ErrorModeLogs 단순 에러와 함께 로깅
+func (e *ErrNCode) ErrorModeLogs(err error, args ...any) *ErrNCode {
 	var errMsg string
 	if err != nil {
 		e.SetErr(err)
