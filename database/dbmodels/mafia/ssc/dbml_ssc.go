@@ -67,21 +67,22 @@ func (SscrpPlanImg) TableName() string {
 
 // SscrpPlanChgPtcl : 구독플랜변경내역
 type SscrpPlanChgPtcl struct {
-	Chgdt          time.Time    `json:"chgdate" gorm:"primary_key; column:chgdt"`                         //변경일
-	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
-	CartRegId      string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                           //카르텔등록ID
-	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                  //구독플랜번호
-	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                    //구독플랜명
-	SscrpPlanDestn string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`               //구독플랜설명
-	SscrpPlanLvl   int64        `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                  //구독플랜레벨
-	SscrpPlanStCd  string       `json:"subscrp_plan_state_code" gorm:"column:sscrp_plan_st_cd"`           //구독플랜상태코드
-	SscrpMmsCnt    int64        `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                 //구독개월수
-	SscrpAmt       int64        `json:"subscrp_amount" gorm:"column:sscrp_amt"`                           //구독금액
-	SscrpAmtVat    int64        `json:"subscrp_amount_vat" gorm:"column:sscrp_amt_vat"`                   //구독금액VAT
-	Regdt          time.Time    `json:"registdate" gorm:"column:regdt"`                                   // 등록일
-	Regr           string       `json:"regusr" gorm:"column:regr"`                                        // 등록자
-	Moddt          sql.NullTime `json:"moddate" gorm:"column:moddt"`                                      // 수정일
-	Modifr         string       `json:"modusr" gorm:"column:modifr"`                                      // 수정자
+	Chgdt              time.Time    `json:"chgdate" gorm:"primary_key; column:chgdt"`                             //변경일
+	SscrpPlanRegId     string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"`     //구독플랜등록ID
+	CartRegId          string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                               //카르텔등록ID
+	SscrpPlanChgHistNo string       `json:"subscrp_plan_chg_history_number" gorm:"column:sscrp_plan_chg_hist_no"` //구독플랜변경이력번호
+	SscrpPlanNo        string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                      //구독플랜번호
+	SscrpPlanNm        string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                        //구독플랜명
+	SscrpPlanDestn     string       `json:"subscrp_plan_desctn" gorm:"column:sscrp_plan_destn"`                   //구독플랜설명
+	SscrpPlanLvl       int64        `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                      //구독플랜레벨
+	SscrpPlanStCd      string       `json:"subscrp_plan_state_code" gorm:"column:sscrp_plan_st_cd"`               //구독플랜상태코드
+	SscrpMmsCnt        int64        `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                     //구독개월수
+	SscrpAmt           int64        `json:"subscrp_amount" gorm:"column:sscrp_amt"`                               //구독금액
+	SscrpAmtVat        int64        `json:"subscrp_amount_vat" gorm:"column:sscrp_amt_vat"`                       //구독금액VAT
+	Regdt              time.Time    `json:"registdate" gorm:"column:regdt"`                                       // 등록일
+	Regr               string       `json:"regusr" gorm:"column:regr"`                                            // 등록자
+	Moddt              sql.NullTime `json:"moddate" gorm:"column:moddt"`                                          // 수정일
+	Modifr             string       `json:"modusr" gorm:"column:modifr"`                                          // 수정자
 }
 
 // TableName : sscrp_plan_chg_ptcl
