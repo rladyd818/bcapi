@@ -11,11 +11,15 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/file"
+	"context"
 	"database/sql"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/disintegration/imaging"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -3650,6 +3654,90 @@ func SscrpPostMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	reply.BltnNo = postMvgReplyV110.BltnNo
 
 	return reply, true, "", ""
+}
+
+// SscrpPostApndFileDnld : "SSC-02-006	구독 게시글 첨부파일 다운로드"
+// @Summary :
+// @Description :
+func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileDnldReq) (
+	result *s3.GetObjectOutput, fileKey string, encNew *utility.ErrNCode) {
+
+	var (
+		myDbmlMmbInfo              dbmlmafiamem.MmbInfo
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		bmlMmbInfo *bmlmafiamem.MmbInfo
+
+		crdValid *gorm.DB
+		err      error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 회원정보조회
+	myDbmlMmbInfo.MmbNo = pRequest.MmbNo
+	crdValid = db.Find(&myDbmlMmbInfo, &myDbmlMmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000400079, bcnmafiacommon.E000400079Caus, bcnmafiacommon.E000400079Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000400080, bcnmafiacommon.E000400080Caus, bcnmafiacommon.E000400080Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+	crdValid = nil
+
+	// 로그인오류횟수 한도초과시 오류
+	if myDbmlMmbInfo.LgnErrTcnt > 4 {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+
+	utility.RecastStruct(myDbmlMmbInfo, &bmlMmbInfo)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	getCartNBrdNEntryNonCheckAuth(db, bmlMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// ex) s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
+	s3ImgPath := path.Join(pRequest.FileUpldCd, pRequest.CartNo, pRequest.BltnNo, pRequest.ApndFileDvCd, pRequest.ImgResolCd, pRequest.ImgPyDvCd, pRequest.ApndFileNm)
+
+	// S3 클라이언트 생성
+	s3Client := utility.AwsS3Client()
+
+	// S3에서 이미지 파일 읽기
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
+		Key:    aws.String(s3ImgPath),
+	}
+
+	result, err = s3Client.GetObject(context.Background(), input)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001701115, bcnmafiacommon.E001701115Caus, bcnmafiacommon.E001701115Msg).
+			SetErr(err).
+			Logs(input)
+		return
+	}
+
+	return
 }
 
 // SscrpBltnatclMvgSscrpBrdListInq : SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회

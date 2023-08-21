@@ -6096,6 +6096,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 			Logs(mmbInfo)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
 
 	// 로그인오류횟수 한도초과시 오류
 	if mmbInfo.LgnErrTcnt > 4 {
