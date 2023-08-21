@@ -110,6 +110,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-004	첨부 파일 등록 (multipart/form-data)
 	}
 
+	rgAppApiPinTkn := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiPinTkn.POST("/lgnpinnopintkncnfm", lgnPinNoPinTknCnfmReq) // MEM-05-004 로그인 핀번호 핀토큰 확인 요청
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
@@ -549,6 +554,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.chg_gogl_otimp_ky,
 					mi.cphone_sef_cert_yn,
 					mi.cphone_sef_certdt,
+					mi.lgn_err_tcnt,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -580,6 +586,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					chg_gogl_otimp_ky,
 					cphone_sef_cert_yn,
 					cphone_sef_certdt,
+					lgn_err_tcnt,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
@@ -697,6 +704,12 @@ func Validator() gin.HandlerFunc {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 로그인오류횟수 한도초과시 오류
+			if mmbInfo.LgnErrTcnt > 4 {
+				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
 				return
 			}
 

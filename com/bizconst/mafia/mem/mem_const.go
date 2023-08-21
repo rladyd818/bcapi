@@ -58,6 +58,7 @@ const (
 	// 토큰타입
 	TokenTypeB = "b"
 	TokenTypeP = "p"
+	TokenTypeS = "s"
 
 	// 회원상태코드
 	Nothing               = ""           // Nothing 비회원
