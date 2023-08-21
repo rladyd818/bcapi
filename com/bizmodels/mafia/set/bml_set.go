@@ -49,3 +49,27 @@ type SscrpSttlDtlsInfoInqReply struct {
 	WdrwComm      int64  `json:"withdrawal_commis"`       //출금수수료
 	RcvScheAmt    int64  `json:"receive_schedule_amount"` //입금예정금액
 }
+
+// 구독정산신청 요청
+type SscrpSttlApc struct {
+	MmbNo         string `json:"member_number" binding:"required"`           //회원번호
+	CartNo        string `json:"cartl_number" binding:"required"`            //카르텔번호
+	SttlApcAmt    int64  `json:"settle_applct_amount" binding:"required"`    //정산신청금액
+	SscrpPlanComm int64  `json:"subscrp_plan_commis" binding:"required"`     //구독플랜수수료
+	Vat           int64  `json:"vat" binding:"required"`                     //부가가치세
+	WdrwComm      int64  `json:"withdrawal_commis" binding:"required"`       //출금수수료
+	RcvScheAmt    int64  `json:"receive_schedule_amount" binding:"required"` //입금예정금액
+	FincoCd       string `json:"finaccom_code" binding:"required"`           //금융사코드
+	FinInfo       string `json:"finac_info" binding:"required"`              //금융정보
+	FinOwnrNm     string `json:"finac_owner_name" binding:"required"`        //금융소유자명
+}
+
+// 구독정산신청 회신
+type SscrpSttlApcReply struct {
+	CartNm        string `json:"cartl_name"`              //카르텔명
+	SttlApcAmt    int64  `json:"settle_applct_amount"`    //정산신청금액
+	SscrpPlanComm int64  `json:"subscrp_plan_commis"`     //구독플랜수수료
+	Vat           int64  `json:"vat"`                     //부가가치세
+	WdrwComm      int64  `json:"withdrawal_commis"`       //출금수수료
+	RcvScheAmt    int64  `json:"receive_schedule_amount"` //입금예정금액
+}

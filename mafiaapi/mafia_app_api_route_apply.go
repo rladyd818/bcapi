@@ -505,6 +505,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq) // SET-02-001 구독 정산 내역 목록
 		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq) // SET-02-002 구독 정산 상세 정보 조회
+		rgAppApiSetKD.POST("/sscrpsttlapc", SscrpSttlApcReq)                 // SET-02-003 구독 정산 신청
 	}
 
 	// // 테스트용
