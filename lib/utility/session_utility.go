@@ -1,6 +1,7 @@
 package utility
 
 import (
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bytes"
 	"strings"
 	"time"
@@ -39,6 +40,63 @@ func getSessionExpireTime(pCntnDvCd bcnmafiamem.CntnDv, pSessionExpireTime map[b
 		t = bcncommon.SessionExpireHoursPerDay
 	}
 	return t
+}
+
+// MakePinTkn 핀토큰 생성
+func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam) (reply bmlmafiacommon.MakePinTknRtn, encNew *ErrNCode) {
+	var (
+		pinTknSrc  string
+		err        error
+		pinTknInfo bmlmafiacommon.PinTknInfo
+		mmbInfo    dbmlmafiamem.MmbInfo
+	)
+
+	mmbInfo.MmbNo = pPinTkn.MmbNo
+	mmbInfo.MmbRegId = pPinTkn.MmbRegId
+
+	// 회원등록아이디가 없으면 테이블 조회
+	if len(mmbInfo.MmbRegId) < 1 && len(mmbInfo.MmbNo) > 0 {
+		db = db.Find(&mmbInfo, mmbInfo)
+		err = db.Error
+		if err != nil {
+			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+				SetErrCode(bcncommon.E000100024, bcncommon.E000100024Caus, bcncommon.E000100024Msg).
+				SetErr(err).
+				SetErr(err).Log()
+			return
+		}
+		if db.RowsAffected < 1 {
+			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+				SetErrCode(bcncommon.E000100025, bcncommon.E000100025Caus, bcncommon.E000100025Msg).
+				Log()
+			return
+		}
+	} else if len(mmbInfo.MmbRegId) < 1 && len(mmbInfo.MmbNo) < 1 {
+		// 모두 없다면 요청정보 오류
+		encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+			SetErrCode(bcncommon.E000100026, bcncommon.E000100026Caus, bcncommon.E000100026Msg).
+			Log()
+		return
+	} else {
+		// mmbInfo.MmbRegId 유효하므로 진행
+	}
+
+	pinTknInfo.MmbRegId = mmbInfo.MmbRegId
+	pinTknInfo.SessTkn = pPinTkn.SessTkn
+	pinTknInfo.TimeStamp = GetCurDBTime(db, bcncommon.TimeFormatMili)
+
+	// 핀토큰 정보 생성
+	pinTknSrc = strings.Join([]string{
+		pinTknInfo.MmbRegId,
+		pinTknInfo.SessTkn,
+		pinTknInfo.TimeStamp,
+	}, bcncommon.SessionInfoDvStr)
+
+	// 암호화 하여 반한
+	reply.PinTkn = bcnmafiamem.TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
+	reply.MmbInfo = mmbInfo
+
+	return
 }
 
 // MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
