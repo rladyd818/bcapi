@@ -980,3 +980,44 @@ func GetFilePathFromURL(fileURL string) (string, error) {
 
 	return dirPath, nil
 }
+
+// AppendD 응답 D 생성
+func AppendD(org, d interface{}) gin.H {
+	if d != nil {
+		if orgMap, isGinH := org.(gin.H); isGinH {
+			if val, ok := orgMap[bcncommon.CommonResultD]; ok {
+				if dMap, isGinH := d.(gin.H); isGinH {
+					merged := DeepMergeMaps(val.(gin.H), dMap)
+					orgMap[bcncommon.CommonResultD] = merged
+
+					// TODO: val("d") 암호화
+					NewEnc(nil, bcncommon.SystemLogDebug).Logging("encode d", merged)
+				}
+			}
+		}
+	}
+	return org.(gin.H)
+}
+
+// DeepMergeMaps 응답 D를 병합
+func DeepMergeMaps(org, d gin.H) gin.H {
+	merged := make(gin.H)
+
+	for k, v := range org {
+		merged[k] = v
+	}
+
+	for k, v := range d {
+		if existingVal, found := merged[k]; found {
+			if val, ok := v.(gin.H); ok {
+				merged[k] = DeepMergeMaps(existingVal.(gin.H), val)
+			} else {
+				merged[k] = v
+			}
+		} else {
+			merged[k] = v
+		}
+	}
+
+	return merged
+}

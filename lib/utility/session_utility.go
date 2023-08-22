@@ -3,6 +3,8 @@ package utility
 import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bytes"
+	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -95,6 +97,212 @@ func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam) (reply bmlm
 	// 암호화 하여 반한
 	reply.PinTkn = bcnmafiamem.TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
 	reply.MmbInfo = mmbInfo
+
+	return
+}
+
+func ParsePinTkn(pPinTkn string, encNew *ErrNCode) (pinTknInfo bmlmafiacommon.PinTknInfo) {
+	var parts []string
+
+	parts = strings.Split(pPinTkn, bcncommon.SessionInfoDvStr)
+	if len(parts) != 3 {
+		encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+			SetErrCode(bcncommon.E000100029, bcncommon.E000100029Caus, bcncommon.E000100029Msg).
+			Log()
+		return
+	}
+
+	pinTknInfo.MmbRegId = parts[0]
+	pinTknInfo.SessTkn = parts[1]
+	pinTknInfo.TimeStamp = parts[2]
+
+	return
+}
+
+// GetPTknFromPinTknAtRedis 핀토큰으로 레디스에서 핀토큰정보를 조회하여 p토큰과 p토큰정보 가져오기
+func GetPTknFromPinTknAtRedis(pPinTkn string, rClient *RedisClient, encNew *ErrNCode) (
+	sessTkn string, sessTknDecryptInfo bmlmafiacommon.WebAppTokenInfo) {
+	var (
+		aesDecVal, aesErr string
+		err               error
+		pinTknInfo        bmlmafiacommon.PinTknInfo
+		success           bool
+		errCd, errMsg     string
+	)
+
+	// 핀토큰가져오기
+	err = rClient.GetKey(pPinTkn, &pinTknInfo)
+	if err != nil {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> GetKey(pRequest.PinTkn, &pinTknInfo)").
+			SetErrCode(bcncommon.E000100001, "핀토큰가져오기 실패", bcncommon.E000100001Msg).
+			SetErr(err).
+			Logs(pPinTkn)
+		return
+	}
+
+	sessTkn = pinTknInfo.SessTkn
+
+	// 핀토큰 복호화
+	if len(sessTkn) < 1 {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> len(pinTknInfo.SessTkn) < 1").
+			SetErrCode(bcncommon.E000100002, "핀토큰가져왔지만 토큰 문제", bcncommon.E000100002Msg).
+			Logs(pPinTkn)
+		return
+	}
+
+	aesDecVal, aesErr = Ase256cbcDec(sessTkn[1:], bcnmafiacommon.AesKey)
+	if strings.Compare(aesErr, "err") == 0 {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> IsSame(aesErr, err)").
+			SetErrCode(bcncommon.E000100013, "핀토큰 복호화 오류", bcncommon.E000100013Msg).
+			Logs(pPinTkn)
+		return
+	}
+
+	// 복호화된 토큰을 핀토큰 구조체로
+	sessTknDecryptInfo, success, errCd, errMsg = TokenInfoSplit(aesDecVal)
+	if !success {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> IsSame(aesErr, err)").
+			SetErrCode(errCd, "세션토큰 복호화 오류", errMsg).
+			Logs(aesDecVal)
+		return
+	}
+
+	// p토큰 추출
+	sessTkn = pinTknInfo.SessTkn
+
+	return
+}
+
+// MakePinCertSessTkn 핀세션토큰 생성
+func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertSessTknParam) (reply bmlmafiacommon.MakePinCertSessTknRtn, encNew *ErrNCode) {
+	var (
+		pinCertSessTknSrc  string
+		err                error
+		pinCertSessTknInfo bmlmafiacommon.PinCertSessTknInfo
+		mmbInfo            dbmlmafiamem.MmbInfo
+	)
+
+	mmbInfo.MmbNo = pPinCertSessTkn.MmbNo
+	mmbInfo.MmbRegId = pPinCertSessTkn.MmbRegId
+
+	// 회원등록아이디가 없으면 테이블 조회
+	if len(mmbInfo.MmbRegId) < 1 && len(mmbInfo.MmbNo) > 0 {
+		db = db.Find(&mmbInfo, mmbInfo)
+		err = db.Error
+		if err != nil {
+			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+				SetErrCode(bcncommon.E000100024, bcncommon.E000100024Caus, bcncommon.E000100024Msg).
+				SetErr(err).
+				SetErr(err).Log()
+			return
+		}
+		if db.RowsAffected < 1 {
+			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+				SetErrCode(bcncommon.E000100025, bcncommon.E000100025Caus, bcncommon.E000100025Msg).
+				Log()
+			return
+		}
+	} else if len(mmbInfo.MmbRegId) < 1 && len(mmbInfo.MmbNo) < 1 {
+		// 모두 없다면 요청정보 오류
+		encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+			SetErrCode(bcncommon.E000100026, bcncommon.E000100026Caus, bcncommon.E000100026Msg).
+			Log()
+		return
+	} else {
+		// mmbInfo.MmbRegId 유효하므로 진행
+	}
+
+	pinCertSessTknInfo.MmbRegId = mmbInfo.MmbRegId
+	pinCertSessTknInfo.PinTkn = pPinCertSessTkn.PinTkn
+	pinCertSessTknInfo.ErrTcnt = pPinCertSessTkn.ErrTcnt
+	pinCertSessTknInfo.TimeStamp = GetCurDBTime(db, bcncommon.TimeFormatMili)
+
+	// 핀토큰 정보 생성
+	pinCertSessTknSrc = strings.Join([]string{
+		pinCertSessTknInfo.MmbRegId,
+		pinCertSessTknInfo.PinTkn,
+		strconv.Itoa(int(pinCertSessTknInfo.ErrTcnt)),
+		pinCertSessTknInfo.TimeStamp,
+	}, bcncommon.SessionInfoDvStr)
+
+	// 암호화 하여 반한
+	reply.PinCertSessTkn = bcnmafiamem.TokenTypeC + Ase256cbcEnc(pinCertSessTknSrc, bcnmafiacommon.AesKey)
+	reply.MmbInfo = mmbInfo
+
+	return
+}
+
+// ParsePinCertSessTkn 핀인증세션토큰을 복호화
+func ParsePinCertSessTkn(pPinCertSessTkn string, encNew *ErrNCode) (pinCertSessTknInfo bmlmafiacommon.PinCertSessTknInfo) {
+	var (
+		parts   []string
+		errTcnt int64
+	)
+
+	parts = strings.Split(pPinCertSessTkn, bcncommon.SessionInfoDvStr)
+	if len(parts) != 4 {
+		encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
+			SetErrCode(bcncommon.E000100028, bcncommon.E000100028Caus, bcncommon.E000100028Msg).
+			Log()
+		return
+	}
+
+	errTcnt = 0
+	fmt.Sscanf(parts[2], "%d", &errTcnt)
+
+	pinCertSessTknInfo.MmbRegId = parts[0]
+	pinCertSessTknInfo.PinTkn = parts[1]
+	pinCertSessTknInfo.ErrTcnt = errTcnt
+	pinCertSessTknInfo.TimeStamp = parts[3]
+
+	return
+}
+
+// GetPinTknInfoFromPinCertSessTknAtRedis 핀인증세션토큰으로부터 레디스에서 핀토큰 복호화정보 가져오기
+func GetPinTknInfoFromPinCertSessTknAtRedis(pPinCertSessTkn string, rClient *RedisClient, encNew *ErrNCode) (
+	pinTkn string, pinTknDecryptInfo bmlmafiacommon.PinTknInfo) {
+	var (
+		aesDecVal, aesErr string
+		err               error
+
+		pinCertSessTknInfo bmlmafiacommon.PinCertSessTknInfo
+	)
+
+	// 핀인증세션토큰정보 가져오기
+	err = rClient.GetKey(pPinCertSessTkn, &pinCertSessTknInfo)
+	if err != nil {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> GetKey(pRequest.PinTkn, &pinCertSessTknInfo)").
+			SetErrCode(bcncommon.E000100001, "핀토큰가져오기 실패", bcncommon.E000100001Msg).
+			SetErr(err).
+			Logs(pPinCertSessTkn)
+		return
+	}
+
+	// 핀토큰
+	pinTkn = pinCertSessTknInfo.PinTkn
+
+	// 핀토큰 존재여부 확인
+	if len(pinTkn) < 1 {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> len(pinCertSessTknInfo.SessTkn) < 1").
+			SetErrCode(bcncommon.E000100002, "핀토큰 가져왔지만 토큰 문제", bcncommon.E000100002Msg).
+			Logs(pinCertSessTknInfo)
+		return
+	}
+
+	// 핀토큰 복호화
+	aesDecVal, aesErr = Ase256cbcDec(pinTkn[1:], bcnmafiacommon.AesKey)
+	if strings.Compare(aesErr, "err") == 0 {
+		encNew.SetTag("LgnPinNoPinTknCnfm --> IsSame(aesErr, err)").
+			SetErrCode(bcncommon.E000100013, "핀토큰 복호화 오류", bcncommon.E000100013Msg).
+			Logs(pPinCertSessTkn)
+		return
+	}
+
+	// 복호화된 토큰을 핀토큰 구조체로
+	pinTknDecryptInfo = ParsePinTkn(aesDecVal, encNew)
+	if encNew.ErrCode() != nil {
+		return
+	}
 
 	return
 }

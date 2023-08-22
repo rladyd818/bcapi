@@ -1291,7 +1291,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               0,
 		PmtAmt:                planPrice.BigInt().Int64(),
 		TotDcAmt:              0,
@@ -1814,7 +1814,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               0,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              0,
@@ -1957,6 +1957,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	}
 
 	// 구독 결제정보 생성
+	sscrpPmtInfo.WltPmtTrscRegId = wltTrscInfo.TrscRegId
 	if err := tx.Create(&sscrpPmtInfo).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Create")
@@ -2257,7 +2258,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               srvrPlanPrice,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt, // 코인토큰일 때는 어떻게?
 		TotDcAmt:              0,
@@ -2843,7 +2844,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               0,
 		PmtAmt:                planPrice,
 		TotDcAmt:              discountAmt,
@@ -3465,7 +3466,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               0,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              discountAmt,
@@ -3588,6 +3589,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 회원 지갑 거래 정보 생성
+	sscrpPmtInfo.WltPmtTrscRegId = wltTrscInfo.TrscRegId
 	if err := tx.Create(&wltTrscInfo).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Create")
@@ -3996,7 +3998,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		SllPmtAmt:             decimal.Zero,
 		SllKy:                 "",
 		SllStCd:               "",
-		PintUseId:             "",
+		PintUseRegId:          "",
 		PmtPint:               withVatPrice,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              discountAmt,
