@@ -561,6 +561,8 @@ type CartPostSrchRsltForCartUnfySrchV120 struct {
 	SymptyCnt        int64                        `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                        `json:"comment_count"`           //댓글수
 	SymptyIconCd     string                       `json:"sympaty_icon_code"`       //공감아이콘코드
+	BdyRlseYn        string                       `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn     string                       `json:"comment_release_fg"`      // 댓글공개여부
 	Regdt            time.Time                    `json:"registdate"`              //등록일
 	PostListVotInfo                               //카르텔게시물투표정보
 	PostFileList     []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
@@ -664,6 +666,8 @@ type CartPostNFileForCartUnfySrchV120 struct {
 	SymptyIconCd     string    `json:"sympaty_icon_code"`       //공감아이콘코드
 	ComentCnt        int64     `json:"comment_count"`           //댓글수
 	SymptyCnt        int64     `json:"sympaty_count"`           //공감수
+	BdyRlseYn        string    `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn     string    `json:"comment_release_fg"`      // 댓글공개여부
 	Regdt            time.Time `json:"registdate"`              //등록일
 	PostListVotInfo            //카르텔게시물투표정보
 	BlockDate        string    // 회원 차단일
@@ -786,6 +790,8 @@ type PostForCartPostSrchV120 struct {
 	SymptyCnt        int64                        `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                        `json:"comment_count"`           //댓글수
 	Regdt            string                       `json:"registdate"`              //등록일
+	BdyRlseYn        string                       `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn     string                       `json:"comment_release_fg"`      // 댓글공개여부
 	PostListVotInfo                               //카르텔게시물투표정보
 	PostFileList     []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
 	MmbPostSscrpYn   string                       `json:"member_post_subscrp_fg"`        //회원게시물구독여부
@@ -863,6 +869,8 @@ type PostNFileForCartPostSrchV120 struct {
 	SymptyCnt            int64                                  `json:"sympaty_count"`           //공감수
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"`      // 댓글공개여부
 	PostListVotInfo                                             //카르텔게시물투표정보
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
@@ -984,6 +992,8 @@ type NtryCartNrstPostForCartMainInfoInqV120 struct {
 	SymptyCnt            int64                        `json:"sympaty_count"`           //공감수
 	ComentCnt            int64                        `json:"comment_count"`           //댓글수
 	Regdt                string                       `json:"registdate"`              //등록일
+	BdyRlseYn            string                       `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn         string                       `json:"comment_release_fg"`      // 댓글공개여부
 	PostListVotInfo                                   //카르텔게시물투표정보
 	PostFileList         []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
 	MmbPostSscrpYn       string                       `json:"member_post_subscrp_fg"`        //회원게시물구독여부
@@ -1044,6 +1054,8 @@ type NtryCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1073,6 +1085,8 @@ type NtryMmbCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1322,6 +1336,8 @@ type PostForCartInfoInqV120 struct {
 	SymptyIconCd     string                       `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt        int64                        `json:"sympaty_count"`           //공감수
 	ComentCnt        int64                        `json:"comment_count"`           //댓글수
+	BdyRlseYn        string                       `json:"bdy_release_fg"`          // 본문공개여부
+	ComentRlseYn     string                       `json:"comment_release_fg"`      // 댓글공개여부
 	Regdt            string                       `json:"registdate"`              //등록일
 	PostListVotInfo                               //카르텔게시물투표정보
 	PostFileList     []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
@@ -1529,6 +1545,8 @@ type PostForBltnAtclListInqV120 struct {
 	PostFileList    []PostFileForPostInfoInqV120 `json:"post_file_list"`
 	MmbPostSscrpYn  string                       `json:"member_post_subscrp_fg"`        //회원게시물구독여부
 	MySscrpPlanInfo MmbPostSscrpPlanInfo         `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
+	BdyRlseYn       string                       `json:"bdy_release_fg"`                // 본문공개여부
+	ComentRlseYn    string                       `json:"comment_release_fg"`            // 댓글공개여부
 }
 
 // PostNFileForBltnAtclListInqV110 게시물 목록
@@ -1569,6 +1587,8 @@ type PostNFileForBltnAtclListInqV120 struct {
 	SymptyCnt            int64                                  `json:"sympaty_count"`          //공감수
 	ComentCnt            int64                                  `json:"comment_count"`          //댓글수
 	Regdt                string                                 `json:"registdate"`             //등록일
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
 	PostListVotInfo                                             //카르텔게시물투표정보
 	FileApndYn           string                                 `json:"file_appendix_fg"`       //파일첨부여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
