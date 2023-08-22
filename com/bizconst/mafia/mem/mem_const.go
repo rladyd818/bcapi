@@ -23,8 +23,9 @@ const (
 	SmsSendMsg = "[MAFIA] Valid time is 3 minutes. The verification number is "
 
 	// 로그인상태코드
-	LgnStSucceed = "MB00300001" //	로그인성공
-	LgnStFailed  = "MB00300002" //	소셜인증오류
+	LgnStSucceed       LgnStCd = "MB00300001" //	로그인성공
+	LgnStFailed        LgnStCd = "MB00300002" //	소셜인증오류
+	LgnStPinCertFailed LgnStCd = "MB00300003" //	핀번호인증오류
 
 	// 소셜구분코드
 	Kko = "MB00400001"
@@ -59,6 +60,7 @@ const (
 	TokenTypeB = "b"
 	TokenTypeP = "p"
 	TokenTypeS = "s"
+	TokenTypeC = "c"
 
 	// 회원상태코드
 	Nothing               = ""           // Nothing 비회원
@@ -183,3 +185,5 @@ const (
 	ActiveSscrp = "SS00400001" // 구독중
 	ExpireSscrp = "SS00400002" // 구독종료
 )
+
+type LgnStCd string

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"runtime/debug"
 	"strconv"
 	"sync"
@@ -422,6 +423,10 @@ func (h *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 					"rladyd818@reappay.co.kr",
 					"minhenry747@reappay.co.kr",
 					"chronos@reappay.co.kr"})
+			//_, err := SendEmails("reappay@gmail.com", title, "", message,
+			//	[]string{
+			//		"minhenry747@reappay.co.kr",
+			//	})
 			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
 			if err != nil {
 				log.Println("Failed to send email:", err)
@@ -479,7 +484,7 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = h.title
 	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\r\n")
+	message = strings.Join(h.contents, "\r\n") + "\r\n\r\n"
 	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
@@ -518,44 +523,33 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 
 	var (
 		reqId, mmbNo, st, argsStr, lvlStr string
-		ri                                RequestInfo
-		logEvt                            *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
-		title                             string
-		contents                          []string
+
+		ri         RequestInfo
+		logEvt     *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+		title      string
+		contents   []string
+		hookYn     bool
+		mailHookYn bool
 	)
 
-	// 후킹 기본값 설정
-	hook.SetHookYn(false)
 	// main 에서 설정한 후크레벨에 따라 후킹설정. 후크팀즈는 항상 참
-	if logModeToZeroLog[pLogMode] >= HookLvl || pLogMode == bcncommon.SystemLogHookMSTeams {
-		// 후킹 설정
-		hook.SetHookYn(true)
-	}
+	hookYn = logModeToZeroLog[pLogMode] >= HookLvl || pLogMode == bcncommon.SystemLogHookMSTeams
+	hook.SetHookYn(hookYn)
+
 	// 메일은 운영에서만 사용
-	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
-		mailHook.SetHookYn(false)
-		if logModeToZeroLog[pLogMode] >= MailHookLvl {
-			// 후킹 설정
-			mailHook.SetHookYn(true)
-		}
-	}
+	mailHookYn = logModeToZeroLog[pLogMode] >= MailHookLvl
+	mailHookYn = true
+	mailHook.SetHookYn(mailHookYn)
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
-	switch pLogMode {
-	case bcncommon.SystemLogTrace:
-		logEvt = Logger.Trace()
-	case bcncommon.SystemLogDebug:
-		logEvt = Logger.Debug()
-	case bcncommon.SystemLogInfo:
-		logEvt = Logger.Info()
-	case bcncommon.SystemLogWarn:
-		logEvt = Logger.Warn()
-	case bcncommon.SystemLogError, bcncommon.SystemLogFatal, bcncommon.SystemLogPanic, bcncommon.SystemLogHookMSTeams:
-		// 로그레벨 fatal, panic 은 프로그램이 완전히 종료되므로 에러로 처리
-		logEvt = Logger.Error()
-	default:
-		logEvt = Logger.Debug()
+	if pLogMode == bcncommon.SystemLogFatal ||
+		pLogMode == bcncommon.SystemLogPanic ||
+		pLogMode == bcncommon.SystemLogHookMSTeams {
+		logEvt = Logger.WithLevel(zerolog.ErrorLevel)
+	} else {
+		logEvt = Logger.WithLevel(logModeToZeroLog[pLogMode])
 	}
+	logEvt.Caller()
 
 	// 계정정보에서 회원번호 및 세션토큰 가져오기
 	info, _ := json.Marshal(pInfo)
@@ -571,10 +565,10 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	st = ri.SessionToken
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
-	logEvt.Str("Key", pLogKey)
-	logEvt.Str("MmbNo", mmbNo)
-	logEvt.Str("T", st)
-	logEvt.Str("ReqID", reqId)
+	logEvt.Str("Key", pLogKey).
+		Str("MmbNo", mmbNo).
+		Str("T", st).
+		Str("ReqID", reqId)
 
 	// 웹훅 주소 - 시스템모드에 따른 기본값
 	targetUrl = webhookUrls[useConfig.LogSystemMode]
@@ -585,25 +579,54 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		lvlStr = "TEAMS"
 	}
 
+	pc, fn, line, _ := runtime.Caller(1)
+
 	// hook title
 	title = "[" + lvlStr + "] " + pLogKey
+
+	// hook contents
 	contents = []string{
-		strings.Join([]string{"* Member No.", mmbNo}, " : "),
-		strings.Join([]string{"* Token", st}, " : "),
-		strings.Join([]string{"* Gin Request ID", reqId}, " : ")}
+		formatLogContents(false, "Member No.", mmbNo),
+		formatLogContents(false, "Token", st),
+		formatLogContents(false, "Gin Request ID", reqId),
+		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+	}
+
 	h, _ := os.Hostname()
-	title = strings.Join([]string{"", h, useConfig.LogSystemMode + title}, " ::: ")
+	title = fmt.Sprintf("%s :: %s%s", h, useConfig.LogSystemMode, title)
 	hook.SetTitle(title)
 	hook.contents = contents
-	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
-		mailHook.SetTitle(title)
-		mailHook.contents = contents
+
+	// mailHook contents
+	contents = []string{
+		formatLogContents(true, "Member No.", mmbNo),
+		formatLogContents(true, "Token", st),
+		formatLogContents(true, "Gin Request ID", reqId),
+		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
 	}
+	mailHook.SetTitle(title)
+	mailHook.contents = contents
 
 	if len(args) > 0 {
 		argsStr = fmt.Sprint(args...)
 	}
 	logEvt.Msg(argsStr)
+}
+
+// 메일 컨텐츠로 변환
+func formatLogContents(html bool, heading, content string) string {
+	if html {
+		return fmt.Sprintf("<p><strong>%s</strong>: %s</p>", heading, content)
+	}
+	return fmt.Sprintf("* %s : %s", heading, content)
+}
+
+func getTail(str string, div string) string {
+	if str == "" {
+		return ""
+	}
+	funcStrs := strings.Split(str, div)
+	return funcStrs[len(funcStrs)-1]
 }
 
 // gin json log middleware

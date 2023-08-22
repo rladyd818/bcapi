@@ -105,8 +105,22 @@ type MakePinTknRtn struct {
 type PinCertSessTknInfo struct {
 	MmbRegId  string `json:"member_reg_id"`     //회원등록id
 	PinTkn    string `json:"pin_token"`         //핀토큰
-	ErrTcnt   string `json:"error_times_count"` //오류횟수
+	ErrTcnt   int64  `json:"error_times_count"` //오류횟수
 	TimeStamp string `json:"timestamp"`         //timestamp
+}
+
+// MakePinCertSessTknParam 핀인증세션토큰 생성 요청 파라미터
+type MakePinCertSessTknParam struct {
+	MmbNo    string `json:"member_number"`     //회원번호
+	MmbRegId string `json:"member_reg_id"`     //회원등록id
+	PinTkn   string `json:"pin_token"`         //핀토큰
+	ErrTcnt  int64  `json:"error_times_count"` //오류횟수
+}
+
+// MakePinCertSessTknRtn 핀인증세션토큰 생성 반환정보
+type MakePinCertSessTknRtn struct {
+	MmbInfo        dbmlmafiamem.MmbInfo
+	PinCertSessTkn string `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
 }
 
 // 삭제 예정

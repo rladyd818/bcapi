@@ -233,11 +233,12 @@ type LgnPinNoPinTknCnfmReq struct {
 	PinCertSessTkn string `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
 }
 type LgnPinNoPinTknCnfmReply struct {
-	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"` //구글OTP등록여부
-	SessTkn        string                           `json:"session_token"`    //세션토큰
-	MmbNo          string                           `json:"member_number"`    //회원번호
-	PinTkn         string                           `json:"pin_token"`        //핀토큰
-	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`   //UI설정정보
+	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"`                             //구글OTP등록여부
+	SessTkn        string                           `json:"session_token"`                                //세션토큰
+	MmbNo          string                           `json:"member_number"`                                //회원번호
+	PinTkn         string                           `json:"pin_token"`                                    //핀토큰
+	PinCertSessTkn string                           `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
+	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`                               //UI설정정보
 }
 
 // PinNoChgPinCertReq MEM-17-001 핀 번호 변경 핀 인증
@@ -247,6 +248,8 @@ type PinNoChgPinCertReq struct {
 }
 type PinNoChgSocCertCertReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
+}
+type PinNoChgSocCertCertReplyV120 struct {
 }
 
 // PinNoChgSaveReq MEM-17-002 핀번호 변경 저장
@@ -258,6 +261,8 @@ type PinNoChgSaveReq struct {
 type PinNoChgSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 }
+type PinNoChgSaveReplyV120 struct {
+}
 
 // GoglOtimpChgSocCertCnfmReq MEM-21-001 구글 OTP 변경 소셜 인증 확인
 type GoglOtimpChgSocCertCnfmReq struct {
@@ -267,6 +272,8 @@ type GoglOtimpChgSocCertCnfmReq struct {
 }
 type GoglOtimpChgSocCertCnfmReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
+}
+type GoglOtimpChgSocCertCnfmReplyV120 struct {
 }
 
 // GoglPtimpChgPinNoCnfmReq MEM-21-002 구글 OTP 변경 핀번호 확인
@@ -322,6 +329,10 @@ type PinNoLostSaveReq struct {
 type PinNoLostSaveReply struct {
 	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
+}
+type PinNoLostSaveReplyV120 struct {
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	MmbNo          string `json:"member_number"`    //회원번호
 }
 

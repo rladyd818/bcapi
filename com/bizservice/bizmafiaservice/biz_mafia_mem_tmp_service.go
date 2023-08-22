@@ -851,13 +851,13 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		crdValid = nil
 	}
 
-	// -------------3-6. [DB] 로그인 이력 저장
-	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
-	if enc != nil {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//// -------------3-6. [DB] 로그인 이력 저장
+	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, )
+	//if enc != nil {
+	//	tx.Rollback()
+	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 
 	// 상태코드 메시지
 	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
@@ -1060,13 +1060,13 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		crdValid = nil
 	}
 
-	// -------------3-6. [DB] 로그인 이력 저장
-	enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
-	if enc != nil {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//// -------------3-6. [DB] 로그인 이력 저장
+	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
+	//if enc != nil {
+	//	tx.Rollback()
+	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 
 	//// 상태코드 메시지
 	//err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
