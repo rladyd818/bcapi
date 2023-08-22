@@ -11467,8 +11467,12 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 				BltnNo: v.BltnNo,
 			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 			for i, w := range reply.CartPostSrchRslt {
+				if reply.CartPostSrchRslt[i].PostFileList == nil {
+					reply.CartPostSrchRslt[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+				}
 				if IsSame(v.BltnNo, w.BltnNo) {
 					reply.CartPostSrchRslt[i].PostFileList = postFiles
+					continue
 				}
 			}
 		}
@@ -12029,8 +12033,12 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 				BltnNo: v.BltnNo,
 			}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 			for i, w := range reply.PostList {
+				if reply.PostList[i].PostFileList == nil {
+					reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+				}
 				if IsSame(v.BltnNo, w.BltnNo) {
 					reply.PostList[i].PostFileList = postFiles
+					continue
 				}
 			}
 		}
@@ -12743,8 +12751,12 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					BltnNo: v.BltnNo,
 				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 				for i, w := range reply.NtryCartNrstPostList {
+					if reply.NtryCartNrstPostList[i].PostFileList == nil {
+						reply.NtryCartNrstPostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+					}
 					if IsSame(v.BltnNo, w.BltnNo) {
 						reply.NtryCartNrstPostList[i].PostFileList = postFiles
+						continue
 					}
 				}
 			}
@@ -13983,8 +13995,12 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					BltnNo: v.BltnNo,
 				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 				for i, w := range reply.PostList {
+					if reply.PostList[i].PostFileList == nil {
+						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+					}
 					if IsSame(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
+						continue
 					}
 				}
 			}
@@ -14532,8 +14548,12 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					BltnNo: v.BltnNo,
 				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 				for i, w := range reply.PostList {
+					if reply.PostList[i].PostFileList == nil {
+						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+					}
 					if IsSame(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
+						continue
 					}
 				}
 			}
@@ -19592,8 +19612,12 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					BltnNo: v.BltnNo,
 				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
 				for i, w := range reply.PostList {
+					if reply.PostList[i].PostFileList == nil {
+						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+					}
 					if IsSame(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
+						continue
 					}
 				}
 			}
