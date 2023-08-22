@@ -540,12 +540,20 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	mailHook.SetHookYn(mailHookYn)
 
 	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
-	if pLogMode == bcncommon.SystemLogFatal ||
-		pLogMode == bcncommon.SystemLogPanic ||
-		pLogMode == bcncommon.SystemLogHookMSTeams {
-		logEvt = Logger.WithLevel(zerolog.ErrorLevel)
-	} else {
-		logEvt = Logger.WithLevel(logModeToZeroLog[pLogMode])
+	switch pLogMode {
+	case bcncommon.SystemLogTrace:
+		logEvt = Logger.Trace()
+	case bcncommon.SystemLogDebug:
+		logEvt = Logger.Debug()
+	case bcncommon.SystemLogInfo:
+		logEvt = Logger.Info()
+	case bcncommon.SystemLogWarn:
+		logEvt = Logger.Warn()
+	case bcncommon.SystemLogError, bcncommon.SystemLogFatal, bcncommon.SystemLogPanic, bcncommon.SystemLogHookMSTeams:
+		// 로그레벨 fatal, panic 은 프로그램이 완전히 종료되므로 에러로 처리
+		logEvt = Logger.Error()
+	default:
+		logEvt = Logger.Debug()
 	}
 	logEvt.Caller()
 
