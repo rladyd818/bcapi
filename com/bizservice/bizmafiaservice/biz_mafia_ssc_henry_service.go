@@ -799,7 +799,7 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			encNew.SetTag("Commit").
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
 			return
@@ -1067,7 +1067,7 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			encNew.SetTag("Commit").
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
 			return
@@ -2479,7 +2479,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			encNew.SetTag("Commit").
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
 			return
@@ -3444,7 +3444,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			if isMovedFiles {
 				changePostFilesRollback(cartPost)
 			}
-			encNew.SetTag("Commit").
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
 			return
@@ -3700,7 +3700,7 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 	crdValid = nil
 
 	// 로그인오류횟수 한도초과시 오류
-	if myDbmlMmbInfo.LgnErrTcnt > 4 {
+	if myDbmlMmbInfo.LgnErrTcnt.Int64 > 4 {
 		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
 			SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
 			Logs(myDbmlMmbInfo)

@@ -5248,11 +5248,11 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 	utility.EncConverter(enc, encNew)
 
 	// 핀토큰 생성
-	pinTknRtn, encNew = utility.MakePinTkn(tx, bmlmafiacommon.MakePinTknParam{
+	pinTknRtn = utility.MakePinTkn(tx, bmlmafiacommon.MakePinTknParam{
 		MmbNo:    mmbInfo.MmbNo,
 		MmbRegId: mmbInfo.MmbRegId,
 		SessTkn:  sessTkn,
-	})
+	}, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -5798,24 +5798,15 @@ func LgnPin_NoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 }
 
 // AddCountMissedPin 회원의 핀번호 오류횟수 증가 처리
-func AddCountMissedPin(db *gorm.DB, pMmbRegId, pMmbNo string, pEncNew *utility.ErrNCode) (encNew *utility.ErrNCode) {
+func AddCountMissedPin(db *gorm.DB, pMmbRegId, pMmbNo string, encNew *utility.ErrNCode) {
 
 	var (
-		mmbInfo    dbmlmafiamem.MmbInfo
-		bmlMmbInfo bmlmafiamem.MmbInfo
-		srvrTime   time.Time
-		crdValid   *gorm.DB
-		err        error
+		mmbInfo  dbmlmafiamem.MmbInfo
+		srvrTime time.Time
+		crdValid *gorm.DB
+		err      error
 	)
 
-	// 요청 파라미터 검사
-	encNew = pEncNew
-	if pEncNew == nil {
-		// encNew 생성
-		bmlMmbInfo.MmbRegId = pMmbRegId
-		bmlMmbInfo.MmbNo = pMmbNo
-		encNew = utility.NewEnc(bmlMmbInfo, bcncommon.SystemLogDebug)
-	}
 	if len(pMmbRegId) < 1 {
 		if len(pMmbNo) < 1 {
 			encNew.SetTag("AddCountMissedPin --> len(pMmbRegId), len(pMmbNo)").
@@ -5848,7 +5839,7 @@ func AddCountMissedPin(db *gorm.DB, pMmbRegId, pMmbNo string, pEncNew *utility.E
 
 	mmbInfo.MmbRegId = pMmbRegId
 	// 로그인 오류횟수 추가
-	mmbInfo.LgnErrTcnt += 1
+	mmbInfo.LgnErrTcnt = sql.NullInt64{Int64: mmbInfo.LgnErrTcnt.Int64 + 1, Valid: true}
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pMmbRegId, Valid: true}
 	crdValid = db.Updates(&mmbInfo)
@@ -5937,7 +5928,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			encNew.SetTag("Commit").
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).SetErr(txErr).Log()
 			return
 		}
@@ -5954,7 +5945,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	// 핀번호 불일치
 	if mmbInfo.PinNo != pinHashStr {
 		// 핀번호 오류 횟수 증가 처리
-		encNew = AddCountMissedPin(tx, mmbInfo.MmbRegId, mmbInfo.MmbNo, encNew)
+		AddCountMissedPin(tx, mmbInfo.MmbRegId, mmbInfo.MmbNo, encNew)
 		if encNew.ErrCode() != nil {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
@@ -5985,7 +5976,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	mmbInfo.Modifr = sql.NullString{String: pWebAppTokenInfo.TokenMmbRegID, Valid: true}
 	// 로그인 오류횟수 초기화
-	mmbInfo.LgnErrTcnt = 0
+	mmbInfo.LgnErrTcnt = sql.NullInt64{Int64: 0, Valid: true}
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
@@ -6030,11 +6021,11 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	}
 
 	// 핀토큰 생성
-	makePinTknRtn, encNew = utility.MakePinTkn(tx, bmlmafiacommon.MakePinTknParam{
+	makePinTknRtn = utility.MakePinTkn(tx, bmlmafiacommon.MakePinTknParam{
 		MmbNo:    mmbInfo.MmbNo,
 		MmbRegId: mmbInfo.MmbRegId,
 		SessTkn:  sessTkn,
-	})
+	}, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -6048,8 +6039,8 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	return reply, true, "", ""
 }
 
-func DeleteNMakePinTkn(db *gorm.DB, pPinTkn string, rClient *utility.RedisClient, pMakePinTknParam bmlmafiacommon.MakePinTknParam) (
-	rMakePinTknRtn bmlmafiacommon.MakePinTknRtn, encNew *utility.ErrNCode) {
+func DeleteNMakePinTkn(db *gorm.DB, pPinTkn string, rClient *utility.RedisClient, pMakePinTknParam bmlmafiacommon.MakePinTknParam, encNew *utility.ErrNCode) (
+	rMakePinTknRtn bmlmafiacommon.MakePinTknRtn) {
 	var err error
 	// 핀토큰 삭제
 	err = rClient.DelKey(pPinTkn)
@@ -6060,11 +6051,12 @@ func DeleteNMakePinTkn(db *gorm.DB, pPinTkn string, rClient *utility.RedisClient
 	}
 
 	// 핀토큰 생성
-	return utility.MakePinTkn(db, pMakePinTknParam)
+	rMakePinTknRtn = utility.MakePinTkn(db, pMakePinTknParam, encNew)
+	return
 }
 
-func DeleteNMakePinCertSessTkn(db *gorm.DB, pPinertSessTkn string, rClient *utility.RedisClient, pMakePinCertSessTknParam bmlmafiacommon.MakePinCertSessTknParam) (
-	rMakePinCertSessTknRtn bmlmafiacommon.MakePinCertSessTknRtn, encNew *utility.ErrNCode) {
+func DeleteNMakePinCertSessTkn(db *gorm.DB, pPinertSessTkn string, rClient *utility.RedisClient, pMakePinCertSessTknParam bmlmafiacommon.MakePinCertSessTknParam, encNew *utility.ErrNCode) (
+	rMakePinCertSessTknRtn bmlmafiacommon.MakePinCertSessTknRtn) {
 	var err error
 	// 핀토큰 삭제
 	err = rClient.DelKey(pPinertSessTkn)
@@ -6075,7 +6067,8 @@ func DeleteNMakePinCertSessTkn(db *gorm.DB, pPinertSessTkn string, rClient *util
 	}
 
 	// 핀토큰 생성
-	return utility.MakePinCertSessTkn(db, pMakePinCertSessTknParam)
+	rMakePinCertSessTknRtn = utility.MakePinCertSessTkn(db, pMakePinCertSessTknParam, encNew)
+	return
 }
 
 // LgnPinNoPinTknCnfm MEM-05-004 로그인 핀번호 핀토큰 확인 요청
@@ -6124,7 +6117,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 	crdValid = nil
 
 	// 로그인오류횟수 한도초과시 오류
-	if mmbInfo.LgnErrTcnt > 4 {
+	if mmbInfo.LgnErrTcnt.Int64 > 4 {
 		encNew.SetTag("LgnPinNoPinTknCnfm --> Find(&mmbInfo, &mmbInfo)").
 			SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
 			Logs(mmbInfo)
@@ -6154,7 +6147,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 	defer rClient.Close()
 
 	// 회원의 핀번호 오류 횟수가 0인지 확인
-	if mmbInfo.LgnErrTcnt > 0 {
+	if mmbInfo.LgnErrTcnt.Int64 > 0 {
 		// 0보다 크면 핀인증세션토큰이 있어야만 함
 		if len(pRequest.PinCertSessTkn) < 0 {
 			encNew.SetTag("LgnPinNoPinTknCnfm --> len(pRequest.PinCertSessTkn) < 0").
@@ -6210,7 +6203,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 	// 핀번호 불일치
 	if mmbInfo.PinNo != pinHashStr {
 		// 핀번호 오류 횟수 증가 처리
-		encNew = AddCountMissedPin(tx, mmbInfo.MmbRegId, mmbInfo.MmbNo, encNew)
+		AddCountMissedPin(tx, mmbInfo.MmbRegId, mmbInfo.MmbNo, encNew)
 		if encNew.ErrCode() != nil {
 			return utility.MakeHResultInfo(encNew.Code(), encNew.Msg())
 		}
@@ -6220,12 +6213,12 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 
 		// 핀인증세셔토큰 체크
 		// 핀인증세션토큰 삭제
-		rMakePinCertSessTknRtn, encNew = DeleteNMakePinCertSessTkn(tx, pRequest.PinCertSessTkn, &rClient, bmlmafiacommon.MakePinCertSessTknParam{
+		rMakePinCertSessTknRtn = DeleteNMakePinCertSessTkn(tx, pRequest.PinCertSessTkn, &rClient, bmlmafiacommon.MakePinCertSessTknParam{
 			MmbNo:    mmbInfo.MmbNo,
 			MmbRegId: mmbInfo.MmbRegId,
 			PinTkn:   pRequest.PinTkn,
-			ErrTcnt:  mmbInfo.LgnErrTcnt,
-		})
+			ErrTcnt:  mmbInfo.LgnErrTcnt.Int64,
+		}, encNew)
 		if encNew.ErrCode() != nil {
 			return utility.MakeHResultInfo(encNew.Code(), encNew.Msg())
 		}
@@ -6256,11 +6249,11 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 
 	// 핀토큰 생성
 	// 핀토큰 삭제
-	makePinTknRtn, encNew = DeleteNMakePinTkn(tx, pRequest.PinTkn, &rClient, bmlmafiacommon.MakePinTknParam{
+	makePinTknRtn = DeleteNMakePinTkn(tx, pRequest.PinTkn, &rClient, bmlmafiacommon.MakePinTknParam{
 		MmbNo:    mmbInfo.MmbNo,
 		MmbRegId: mmbInfo.MmbRegId,
 		SessTkn:  sessTkn,
-	})
+	}, encNew)
 	if encNew.ErrCode() != nil {
 		return utility.MakeHResultInfo(encNew.Code(), encNew.Msg())
 	}
