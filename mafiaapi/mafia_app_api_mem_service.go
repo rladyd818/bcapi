@@ -1178,23 +1178,9 @@ func lgnPinNoPinTknCnfmReq(c *gin.Context) {
 			return
 		}
 
-		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPinNoPinTknCnfm(db, reqInfo.D.(*bmlmafiamem.LgnPinNoPinTknCnfmReq))
+		result := bizmafiaservice.LgnPinNoPinTknCnfm(db, reqInfo.D.(*bmlmafiamem.LgnPinNoPinTknCnfmReq))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   lgnReply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		c.JSON(http.StatusOK, result)
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

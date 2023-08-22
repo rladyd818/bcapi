@@ -73,3 +73,10 @@ type SscrpSttlApcReply struct {
 	WdrwComm      int64  `json:"withdrawal_commis"`       //출금수수료
 	RcvScheAmt    int64  `json:"receive_schedule_amount"` //입금예정금액
 }
+
+// 구독정산신청취소 요청
+type SscrpSttlApcCan struct {
+	MmbNo        string `json:"member_number" binding:"required"`                //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`                 //카르텔번호
+	SttlRcvApcNo string `json:"settle_receive_applct_number" binding:"required"` //정산입금신청번호
+}
