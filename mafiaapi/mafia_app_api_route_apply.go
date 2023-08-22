@@ -714,7 +714,7 @@ func Validator() gin.HandlerFunc {
 			}
 
 			// 로그인오류횟수 한도초과시 오류
-			if mmbInfo.LgnErrTcnt > 4 {
+			if mmbInfo.LgnErrTcnt.Int64 > 4 {
 				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
 				return
 			}
