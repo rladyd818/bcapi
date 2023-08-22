@@ -98,6 +98,12 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV004", "EV005"}) //
 	case "WM-SYS-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MG005", "MG001"}) //
+	case "WM-SYS-05":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "WL005"}) //
+	case "WM-SSC-02":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006", "SE007"}) //
+	case "WM-PINT-02":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006"}) //
 	default:
 	}
 

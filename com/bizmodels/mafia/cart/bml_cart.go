@@ -571,6 +571,36 @@ type StrmEndReq struct {
 	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
 }
 
+// ChatPtcnMmbCmplsExtReq : 채팅참여회원강제퇴장 요청
+type ChatPtcnMmbCmplsExtReq struct {
+	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
+	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
+	ExtMmbNo       string `json:"exit_member_number" binding:"required"`      // 퇴장회원번호
+}
+
+// ChatPtcnMmbListInqReq : 채팅참여회원목록조회 요청
+type ChatPtcnMmbListInqReq struct {
+	MmbNo          string `json:"member_number" binding:"required"`           // 회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            // 카르텔번호
+	CartChatRoomNo string `json:"cartl_chttg_room_number" binding:"required"` // 카르텔채팅방번호
+	Srchw          string `json:"srchtext" binding:"omitempty"`               // 검색어
+}
+
+// ChatPtcnMmbListInqReply : 채팅참여회원목록조회 회신
+type ChatPtcnMmbListInqReply struct {
+	PtcnMmbList []PtcnMmbInfo `json:"participation_member_list"` // 참여회원목록
+}
+
+// PtcnMmbInfo : 참여회원정보
+type PtcnMmbInfo struct {
+	MmbNo            string `json:"member_number"`           // 회원번호
+	Nick             string `json:"nickname"`                // 닉네임
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` // 프로필NFT카드이미지URL
+	CartMmbDvCd      string `json:"cartl_member_div_code"`   // 카르텔회원구분코드
+	CartMmbGrdNm     string `json:"cartl_member_grade_name"` // 카르텔회원등급명
+}
+
 // RedisCartChat : Redis 카르텔 채팅방
 type RedisCartChat struct {
 	CartNo         string            `json:"cartl_number"`              // 카르텔번호
@@ -596,6 +626,8 @@ type RedisChatPtcnTkn struct {
 	MmbRegId         string    `json:"member_reg_id"`            // 회원등록ID
 	ProfNftCrdImgUrl string    `json:"profle_nft_card_img_url"`  // 프로필NFT카드이미지URL
 	ChatRoomUsrDvCd  string    `json:"chttg_room_user_div_code"` // 채팅방사용자구분코드
+	CartMmbDvCd      string    `json:"cartl_member_div_code"`    // 카르텔회원구분코드
+	CartMmbGrdNm     string    `json:"cartl_member_grade_name" ` // 카르텔회원등급명
 	IssTm            time.Time `json:"issue_time"`               // 발행시각
 }
 
