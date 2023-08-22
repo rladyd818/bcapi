@@ -1,6 +1,7 @@
 package common
 
 import (
+	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"time"
 
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -78,6 +79,34 @@ type WebAppTokenInfo struct {
 	TokenCphoneNo     string        // 휴대폰번호
 	TokenTimeStamp    string        // timestamp
 	TokenTimeGap      time.Duration // time gap
+}
+
+// PinTknInfo 핀토큰
+type PinTknInfo struct {
+	MmbRegId  string `json:"member_reg_id"` //회원등록id
+	SessTkn   string `json:"session_token"` //세션토큰
+	TimeStamp string `json:"timestamp"`     //timestamp
+}
+
+// MakePinTknParam 핀토큰 생성 요청 파라미터
+type MakePinTknParam struct {
+	MmbNo    string `json:"member_number"` //회원번호
+	MmbRegId string `json:"member_reg_id"` //회원등록id
+	SessTkn  string `json:"session_token"` //세션토큰
+}
+
+// MakePinTknRtn 핀토큰 생성 반환정보
+type MakePinTknRtn struct {
+	MmbInfo dbmlmafiamem.MmbInfo
+	PinTkn  string `json:"pin_token"` //핀토큰
+}
+
+// PinCertSessTknInfo 핀인증세션토큰
+type PinCertSessTknInfo struct {
+	MmbRegId  string `json:"member_reg_id"`     //회원등록id
+	PinTkn    string `json:"pin_token"`         //핀토큰
+	ErrTcnt   string `json:"error_times_count"` //오류횟수
+	TimeStamp string `json:"timestamp"`         //timestamp
 }
 
 // 삭제 예정

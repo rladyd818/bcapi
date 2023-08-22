@@ -18373,7 +18373,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if err = tx.Error; err != nil {
 		encNew.SetTag("tx.Error").
 			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
-			ErrorLogs(err)
+			SetErr(err).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
@@ -18412,7 +18412,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		encNew.SetTag("SscrpPostReg --> Scan(&pushMsgTrmsInfos)").
 			SetErrCode(bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg).
 			SetTxCommitYn(true).
-			ErrorLogs(err)
+			SetErr(err).Log()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
@@ -18689,7 +18689,7 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if err = tx.Error; err != nil {
 		encNew.SetTag("tx.Error").
 			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
-			ErrorLogs(err)
+			SetErr(err).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
@@ -20819,7 +20819,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	if err = tx.Error; err != nil {
 		encNew.SetTag("tx.Error").
 			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
-			ErrorLogs(err)
+			SetErr(err).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
@@ -20861,7 +20861,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		encNew.SetTag("SscrpPostReg --> Scan(&pushMsgTrmsInfos)").
 			SetErrCode(bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg).
 			SetTxCommitYn(true).
-			ErrorLogs(err)
+			SetErr(err).Log()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
 
@@ -21144,7 +21144,7 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	if err = tx.Error; err != nil {
 		encNew.SetTag("tx.Error").
 			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
-			ErrorLogs(err)
+			SetErr(err).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 

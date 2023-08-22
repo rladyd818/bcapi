@@ -593,6 +593,47 @@ func pin_NoSaveReq(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V120:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSaveV120(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -1010,6 +1051,47 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V120:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPin_NoCnfmReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		// tokenInfo 존재 유무 확인
+		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+		val, ok := c.Get("tokenInfo")
+		if !ok || val == nil || val == "" {
+			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+		} else {
+			// tokenInfo 가져오기
+			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPin_NoCnfmV120(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.LgnPin_NoCnfmReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -1048,6 +1130,55 @@ func lgnReq(c *gin.Context) {
 		}
 
 		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.IdPwdLogn(db, tokenKey, appTokenInfo, lgnReq.D.(*bmlmafiamem.LgnReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   lgnReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// lgnPinNoPinTknCnfm : MEM-05-004 로그인 핀번호 핀토큰 확인 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func lgnPinNoPinTknCnfmReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPinNoPinTknCnfmReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		lgnReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnPinNoPinTknCnfm(db, reqInfo.D.(*bmlmafiamem.LgnPinNoPinTknCnfmReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

@@ -110,6 +110,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-004	첨부 파일 등록 (multipart/form-data)
 	}
 
+	rgAppApiPinTkn := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	{
+		rgAppApiPinTkn.POST("/lgnpinnopintkncnfm", lgnPinNoPinTknCnfmReq) // MEM-05-004 로그인 핀번호 핀토큰 확인 요청
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
@@ -410,18 +415,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
 		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
 
-		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)           // CART-28-001 카르텔 채팅 방 개설 요청
-		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq) // CART-28-002 카르텔 채팅 방 정보 조회 요청
-		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)  // CART-28-003 카르텔 채팅 방 정보 수정 요청
-		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq) // CART-28-004 카르텔 채팅 방 목록 조회 요청
-		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq)  // CART-28-005 카르텔 채팅 방 참여 요청
-		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq)                // CART-28-006 스트리밍 권한 변경 요청
-		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq) // CART-28-007 채팅 사용자 권한 변경 요청
-		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)     // CART-28-008 카르텔 채팅 방 초대 요청
-		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)             // CART-28-009 카르텔 채팅 방 종료 요청
-		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)           // CART-28-010 카르텔 채팅 방 퇴장 요청
-		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                           // CART-28-011 스트리밍 시작 요청
-		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                             // CART-28-012 스트리밍 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)                        // CART-28-001 카르텔 채팅 방 개설 요청
+		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq)              // CART-28-002 카르텔 채팅 방 정보 조회 요청
+		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)               // CART-28-003 카르텔 채팅 방 정보 수정 요청
+		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq)              // CART-28-004 카르텔 채팅 방 목록 조회 요청
+		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq)               // CART-28-005 카르텔 채팅 방 참여 요청
+		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq)                             // CART-28-006 스트리밍 권한 변경 요청
+		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq)              // CART-28-007 채팅 사용자 권한 변경 요청
+		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)                  // CART-28-008 카르텔 채팅 방 초대 요청
+		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)                          // CART-28-009 카르텔 채팅 방 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)                        // CART-28-010 카르텔 채팅 방 퇴장 요청
+		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                                        // CART-28-011 스트리밍 시작 요청
+		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                                          // CART-28-012 스트리밍 종료 요청
+		rgAppApiCart.POST("/chttgparticipationmembercompulsoryexitrequest", ChatPtcnMmbCmplsExtReq) // CART-28-013 채팅 참여 회원 강제 퇴장 요청
+		rgAppApiCart.POST("/chttgparticipationmemberlistinquiryrequest", ChatPtcnMmbListInqReq)     // CART-28-014 채팅 참여 회원 목록 조회 요청
 	}
 
 	// 카르텔 구독
@@ -436,7 +443,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostchange", sscrpPostChg)                                                       // SSC-02-003	구독 게시물 수정 요청
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
-		rgAppApiSsc.POST("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)                                // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 
@@ -473,6 +479,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartsscrpplanpintupgrd", CartSscrpPlanPintUpgrdReq)             // SSC-06-014 카르텔 구독 플랜 포인트 업그레이드
 	}
 
+	rgAppApiGetFunc := r.Group("/ssc")
+	{
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld) // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+	}
+
 	// 포인트
 	rgAppApiPint := r.Group("/pint").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
@@ -497,6 +508,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiSetKD := r.Group("/set").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
 	{
 		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq) // SET-02-001 구독 정산 내역 목록
+		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq) // SET-02-002 구독 정산 상세 정보 조회
+		rgAppApiSetKD.POST("/sscrpsttlapc", SscrpSttlApcReq)                 // SET-02-003 구독 정산 신청
 	}
 
 	// // 테스트용
@@ -546,6 +559,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					mi.chg_gogl_otimp_ky,
 					mi.cphone_sef_cert_yn,
 					mi.cphone_sef_certdt,
+					mi.lgn_err_tcnt,
 					mi.moddt,
 					mi.modifr,
 					mi.sys_noti_notc_yn,
@@ -577,6 +591,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 					chg_gogl_otimp_ky,
 					cphone_sef_cert_yn,
 					cphone_sef_certdt,
+					lgn_err_tcnt,
 					moddt,
 					modifr,
 					sys_noti_notc_yn,
@@ -694,6 +709,12 @@ func Validator() gin.HandlerFunc {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
 				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 로그인오류횟수 한도초과시 오류
+			if mmbInfo.LgnErrTcnt > 4 {
+				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
 				return
 			}
 

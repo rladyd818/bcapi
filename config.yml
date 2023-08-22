@@ -3,6 +3,8 @@ system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
+# log_system_mode : REL, STG, DEV, LOC
+log_system_mode: "LOC"
 real_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"

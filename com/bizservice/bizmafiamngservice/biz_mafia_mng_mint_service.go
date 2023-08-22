@@ -2124,14 +2124,90 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				randCartNftItemImgInfoList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
+				if strings.Compare("NONE", randCartNftItemImgInfoTmp.ImgNm) != 0 {
+					randCartNftItemImgInfoList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
+				}
 			}
 
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->randCartNftItemImgInfoList", randCartNftItemImgInfoList)
 
 			// 아이템 이미지 병합  ====================================================================================================
+			// 마피아카드아이템 랜덤 목록 이미지 병합 loop
+			var iCnt int = 0
+			var baseImage []*gim.Grid
+			var mergeImages []*gim.Grid
+
+			for _, itemImg := range randCartNftItemImgInfoList {
+
+				if iCnt == 0 {
+					if len(itemImg.ImgNm) > 0 {
+						baseImage = []*gim.Grid{
+							{
+								ImageFilePath: useConfig.LocalUploadFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
+							},
+						}
+					} else {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->baseImage", baseImage)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->mergeImages", mergeImages)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->len(itemImg.ImgNm)", itemImg.ImgNm)
+						return false, bcncommon.E000100001, bcncommon.E000100001Msg
+					}
+				} else {
+					curMergeImages := gim.Grid{
+						ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
+						OffsetX:       0,
+						OffsetY:       0,
+					}
+
+					mergeImages = append(mergeImages, &curMergeImages)
+				}
+
+				iCnt++
+			}
+
+			baseImage[0].Grids = mergeImages
+
+			rgba, err := gim.New(baseImage, 1, 1).Merge()
+			if err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->randCartNftItemImgInfoList->gim", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// save the output to jpg or png
+			var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
+			curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/cartnftimage/" + strconv.Itoa(int(issQnt)) + ".png"
+			file, err := os.Create(curImgFileNmCreTmp)
+
+			err = png.Encode(file, rgba)
+			if err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->randCartNftItemImgInfoList->gim->png.Encode", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 병합 이미지 Hash 생성
+			curImgFile, fileErr := os.ReadFile(curImgFileNmCreTmp)
+			if fileErr != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->ReadFile", fileErr.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			fileHasher := sha512.New()
+			fileHasher.Write(curImgFile)
+			imgHash := hex.EncodeToString(fileHasher.Sum(nil))
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->pMafCrdItemImgList->h.Sum(nil)", imgHash)
 
 			// 기 등록 Hash 체크  ====================================================================================================
+			var hashCnt int64 = 0
+			db.Table("cart_nft").Where("cmbn_rcgn_value = ?", imgHash).Count(&hashCnt)
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->hashCnt", hashCnt)
+
+			// 기 등록된 조합식별값(hash) 체크
+			if hashCnt > 0 {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->hashCnt", hashCnt)
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			// Json 파일 생성  ====================================================================================================
 

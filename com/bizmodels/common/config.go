@@ -5,6 +5,7 @@ type APIConfig struct {
 	SystemRunMode string  `yaml:"system_run_mode"`
 	SystemVersion string  `yaml:"system_version"`
 	SystemMode    string  `yaml:"system_mode"`
+	LogSystemMode string  `yaml:"log_system_mode"`
 	RealService   Service `yaml:"real_service"`
 	DevService    Service `yaml:"dev_service"`
 	LocalService  Service `yaml:"local_service"`
@@ -15,6 +16,7 @@ type SysUseConfig struct {
 	SystemRunMode string
 	SystemVersion string
 	SystemMode    string
+	LogSystemMode string
 
 	SystemLogFlag      string
 	SystemLogMode      string

@@ -76,6 +76,7 @@ type PintChagPmtInfo struct {
 	PgOrdrNo         sql.NullString `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                   // PG주문번호
 	PmtCancldt       sql.NullTime   `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                               // 결제취소일
 	LegtCanTrsnNo    sql.NullString `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`              // 법정화폐취소트랜잭션번호
+	PmtCanRsn        string         `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                               //결제취소사유
 }
 
 // TableName : pint_chag_pmt_info

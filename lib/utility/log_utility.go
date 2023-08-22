@@ -283,7 +283,7 @@ func InitLogger() {
 		Caller().
 		Logger()
 	//// define log format : 시스템 모드에 따른 로그 출력방식 정의
-	//switch useConfig.SystemMode {
+	//switch useConfig.LogSystemMode {
 	//case bcncommon.SystemModeLocal:
 	//	// simple format
 	//	Logger = zerolog.New(output)
@@ -356,7 +356,7 @@ func InitLogger() {
 	}
 	Logger = Logger.Hook(&hook)
 
-	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		// Hook logs
 		mailHook = MailHook{
 			hookYn: true,
@@ -376,9 +376,10 @@ var (
 	wg        sync.WaitGroup
 	mstClient = goteamsnotify.NewTeamsClient()
 	// webhookUrls 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
-	webhookUrls = map[string]string{"REL": "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		"DEV":                                  "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		"LOC":                                  "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
+	webhookUrls = map[string]string{bcncommon.SystemModeReal: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		bcncommon.SystemModeStage:              "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/abde89b8e2714f9bb02456b98ee4dff3/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		bcncommon.SystemModeDev:                "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
+		bcncommon.SystemModeLocal:              "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
 		string(bcncommon.SystemLogHookMSTeams): "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22",
 	}
 	targetUrl string
@@ -409,7 +410,7 @@ func (h *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = h.title
 	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\n\n")
+	message = strings.Join(h.contents, "\r\n")
 	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
@@ -478,13 +479,12 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = h.title
 	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\n\n")
-	fmt.Println("lvl:", level)
+	message = strings.Join(h.contents, "\r\n")
 	if h.hookYn && len(message) > 0 {
 		wg.Add(1)
 		go func() {
 			if err := notifyMSTeams(title, message); err != nil {
-				if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeLocal) != 0 {
+				if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeLocal) != 0 {
 					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
 				}
 			}
@@ -526,12 +526,13 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 
 	// 후킹 기본값 설정
 	hook.SetHookYn(false)
-	// main 에서 설정한 후크레벨에 따라 후킹설정
+	// main 에서 설정한 후크레벨에 따라 후킹설정. 후크팀즈는 항상 참
 	if logModeToZeroLog[pLogMode] >= HookLvl || pLogMode == bcncommon.SystemLogHookMSTeams {
 		// 후킹 설정
 		hook.SetHookYn(true)
 	}
-	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	// 메일은 운영에서만 사용
+	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		mailHook.SetHookYn(false)
 		if logModeToZeroLog[pLogMode] >= MailHookLvl {
 			// 후킹 설정
@@ -576,10 +577,10 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	logEvt.Str("ReqID", reqId)
 
 	// 웹훅 주소 - 시스템모드에 따른 기본값
-	targetUrl = webhookUrls[useConfig.SystemMode]
+	targetUrl = webhookUrls[useConfig.LogSystemMode]
 	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
 	// 팀즈후킹채널로의 로깅은 운영만 로깅하도록 함. 개발 및 로컬에서는 해당 서버로그채널로 로깅됨
-	if pLogMode == bcncommon.SystemLogHookMSTeams && strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	if pLogMode == bcncommon.SystemLogHookMSTeams && strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		targetUrl = webhookUrls[string(bcncommon.SystemLogHookMSTeams)]
 		lvlStr = "TEAMS"
 	}
@@ -591,10 +592,10 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		strings.Join([]string{"* Token", st}, " : "),
 		strings.Join([]string{"* Gin Request ID", reqId}, " : ")}
 	h, _ := os.Hostname()
-	title = strings.Join([]string{"", h, useConfig.SystemMode + title}, " ::: ")
+	title = strings.Join([]string{"", h, useConfig.LogSystemMode + title}, " ::: ")
 	hook.SetTitle(title)
 	hook.contents = contents
-	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		mailHook.SetTitle(title)
 		mailHook.contents = contents
 	}
