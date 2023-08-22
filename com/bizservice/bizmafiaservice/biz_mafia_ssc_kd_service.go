@@ -1957,6 +1957,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	}
 
 	// 구독 결제정보 생성
+	sscrpPmtInfo.WltPmtTrscRegId = wltTrscInfo.TrscRegId
 	if err := tx.Create(&sscrpPmtInfo).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Create")
@@ -3588,6 +3589,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 회원 지갑 거래 정보 생성
+	sscrpPmtInfo.WltPmtTrscRegId = wltTrscInfo.TrscRegId
 	if err := tx.Create(&wltTrscInfo).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Create")
