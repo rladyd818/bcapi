@@ -45,7 +45,7 @@ func getSessionExpireTime(pCntnDvCd bcnmafiamem.CntnDv, pSessionExpireTime map[b
 }
 
 // MakePinTkn 핀토큰 생성
-func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam) (reply bmlmafiacommon.MakePinTknRtn, encNew *ErrNCode) {
+func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam, encNew *ErrNCode) (reply bmlmafiacommon.MakePinTknRtn) {
 	var (
 		pinTknSrc  string
 		err        error
@@ -93,6 +93,7 @@ func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam) (reply bmlm
 		pinTknInfo.SessTkn,
 		pinTknInfo.TimeStamp,
 	}, bcncommon.SessionInfoDvStr)
+	pinTknSrc = fmt.Sprintf("%s%s%s%s%s", pinTknInfo.MmbRegId, bcncommon.SessionInfoDvStr, pinTknInfo.SessTkn, bcncommon.SessionInfoDvStr, pinTknInfo.TimeStamp)
 
 	// 암호화 하여 반한
 	reply.PinTkn = bcnmafiamem.TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
@@ -174,7 +175,7 @@ func GetPTknFromPinTknAtRedis(pPinTkn string, rClient *RedisClient, encNew *ErrN
 }
 
 // MakePinCertSessTkn 핀세션토큰 생성
-func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertSessTknParam) (reply bmlmafiacommon.MakePinCertSessTknRtn, encNew *ErrNCode) {
+func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertSessTknParam, encNew *ErrNCode) (reply bmlmafiacommon.MakePinCertSessTknRtn) {
 	var (
 		pinCertSessTknSrc  string
 		err                error
@@ -224,6 +225,14 @@ func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertS
 		strconv.Itoa(int(pinCertSessTknInfo.ErrTcnt)),
 		pinCertSessTknInfo.TimeStamp,
 	}, bcncommon.SessionInfoDvStr)
+	pinCertSessTknSrc = fmt.Sprintf("%s%s%s%s%s%s%s",
+		pinCertSessTknInfo.MmbRegId,
+		bcncommon.SessionInfoDvStr,
+		pinCertSessTknInfo.PinTkn,
+		bcncommon.SessionInfoDvStr,
+		strconv.Itoa(int(pinCertSessTknInfo.ErrTcnt)),
+		bcncommon.SessionInfoDvStr,
+		pinCertSessTknInfo.TimeStamp)
 
 	// 암호화 하여 반한
 	reply.PinCertSessTkn = bcnmafiamem.TokenTypeC + Ase256cbcEnc(pinCertSessTknSrc, bcnmafiacommon.AesKey)
