@@ -218,7 +218,7 @@ type SscrpPmtInfo struct {
 	SllPmtAmt             decimal.Decimal `json:"sell_payment_amount" gorm:"column:sll_pmt_amt"`                               //매도결제금액
 	SllKy                 string          `json:"sell_key" gorm:"column:sll_ky"`                                               //매도키
 	SllStCd               string          `json:"sell_state_code" gorm:"column:sll_st_cd"`                                     //매도상태코드
-	PintUseId             string          `json:"point_use_id" gorm:"column:pint_use_id"`                                      //포인트사용ID
+	PintUseRegId          string          `json:"point_use_id" gorm:"column:pint_use_reg_id"`                                  //포인트사용등록ID
 	PmtPint               int64           `json:"payment_point" gorm:"column:pmt_pint"`                                        //결제포인트
 	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                        //결제금액
 	TotDcAmt              int64           `json:"tot_dc_amount" gorm:"column:tot_dc_amt"`                                      //총할인금액
