@@ -51,7 +51,7 @@ var (
 		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlError, zerolog.WarnLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.WarnLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogError:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogFatal:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
