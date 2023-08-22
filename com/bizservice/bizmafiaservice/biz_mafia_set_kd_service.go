@@ -39,6 +39,7 @@ func SscrpSttlPtclListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SE006' AND use_yn = 'Y') cc2 ON cc2.com_cd = cmsra.rcv_st_cd")
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id")
 	dbSttlRcvApc = dbSttlRcvApc.Where("c.cart_no = ? AND cmsra.mmb_reg_id = ? AND YEAR(cmsra.rcv_apcdt) = ?", pSscrpSttlPtclListInq.CartNo, pMmbInfo.MmbRegId, pSscrpSttlPtclListInq.RcvApcYear)
+	dbSttlRcvApc = dbSttlRcvApc.Order("cmsra.rcv_apcdt DESC")
 	dbSttlRcvApc = dbSttlRcvApc.Scan(&ret.SscrpSttlPtclList)
 	if err := dbSttlRcvApc.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlPtclListInqReqInfo-->dbSttlRcvApc.Scan")
@@ -106,9 +107,31 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSscrpSttlApc.CartNo)
 	dbCartInfo = dbCartInfo.Take(&cartInfo)
 	if err := dbCartInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->dbSttlRcvApc.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbSttlRcvApc.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
+	// 카르텔 회원 정산 현황 데이터가 있는지 확인
+	var isExistSttlStat bool
+	dbIsExistsSttlStat := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_mmb_sttl_stat
+			WHERE cart_reg_id = ? AND mmb_reg_id = ?
+		)
+	`, cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbIsExistsSttlStat = dbIsExistsSttlStat.Take(&isExistSttlStat)
+	if err := dbIsExistsSttlStat.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsExistsSttlStat.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100006)
+		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100006Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
+	if !isExistSttlStat {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsExistsSttlStat.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100006)
+		return false, bcnmafiacommon.E002100006, bcnmafiacommon.E002100006Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
 	// 백분율
@@ -120,7 +143,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	// 플랜 수수료 = (플랜 수수료율 / 100) * 정산 신청 금액
 	sscrpPlanComm := cartInfo.SscrpPlanCommRt.Div(dec100).Mul(sttlApcAmtDec).Floor()
 	if sscrpPlanComm.BigInt().Int64() != pSscrpSttlApc.SscrpPlanComm {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->compare sscrp_plan_comm")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->compare sscrp_plan_comm")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -128,7 +151,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	// 부가세 = (부가세율3.3고정 / 100) * 정산 신청 금액
 	vat := decimal.NewFromFloat(3.3).Div(dec100).Mul(sttlApcAmtDec).Floor()
 	if vat.BigInt().Int64() != pSscrpSttlApc.Vat {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->compare vat")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->compare vat")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -139,7 +162,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	// 최종 정산 금액(입금예정금액) = 정산 신청 금액 - 총 수수료 - 출금수수료
 	rcvScheAmt := sttlApcAmtDec.Sub(totalComm).Sub(decimal.NewFromInt(1000))
 	if rcvScheAmt.BigInt().Int64() != pSscrpSttlApc.RcvScheAmt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->compare vat")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->compare vat")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -153,7 +176,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	dbCartMmbGrdInfo = dbCartMmbGrdInfo.Where("mtci.cart_reg_id = ? AND mtci.mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
 	dbCartMmbGrdInfo = dbCartMmbGrdInfo.Take(&sttlTgtCd)
 	if err := dbCartMmbGrdInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->dbCartMmbGrdInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbCartMmbGrdInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -172,7 +195,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Where("cart_reg_id = ? AND mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
 	dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Take(&cartMmbSttlStat)
 	if err := dbCartMmbSttlStatInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->dbCartMmbSttlStatInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbCartMmbSttlStatInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -183,17 +206,17 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	// 2. 총 결제 금액은 총 정산 결제 금액, 정산 예정 결제 금액, 미정산 결제 금액을 모두 더한 값과 같아야함
 	cartMmbSttlStatUpdate := db.Exec(`
 		UPDATE cart_mmb_sttl_stat
-		SET sttl_sche_pmt_amt = ?, usttl_pmt_amt = ?
+		SET sttl_sche_pmt_amt = ?, usttl_pmt_amt = ?, moddt = ?
 		WHERE 0 <= ? AND tot_pmt_amt = tot_sttl_pmt_amt + ? + ? AND cart_reg_id = ? AND mmb_reg_id = ?
-	`, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, cartMmbSttlStat.UsttlPmtAmt, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	`, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, srvrTime, cartMmbSttlStat.UsttlPmtAmt, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, cartInfo.CartRegId, pMmbInfo.MmbRegId)
 	if err := cartMmbSttlStatUpdate.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->cartMmbSttlStatUpdate.Exec")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->cartMmbSttlStatUpdate.Exec")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
 	if cartMmbSttlStatUpdate.RowsAffected == 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->cartMmbSttlStatUpdate.Exec result 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->cartMmbSttlStatUpdate.Exec result 0")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -208,14 +231,14 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	`, pMmbInfo.MmbRegId, pSscrpSttlApc.FincoCd, pSscrpSttlApc.FinInfo, pSscrpSttlApc.FinOwnrNm)
 	dbIsCorrectFinInfo = dbIsCorrectFinInfo.Take(&isCorrectFinInfo)
 	if err := dbIsCorrectFinInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->dbIsCorrectFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsCorrectFinInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
 	// 요청으로 들어온 금융정보와 쿼리결과가 다를 때
 	if !isCorrectFinInfo {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->dbIsCorrectFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsCorrectFinInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100004)
 		return false, bcnmafiacommon.E002100004, bcnmafiacommon.E002100004Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -249,7 +272,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	}
 
 	if err := db.Create(&sttlRcvApcInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlDtlsInfoInqReqInfo-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->db.Create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
@@ -262,4 +285,131 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	ret.WdrwComm = pSscrpSttlApc.WdrwComm
 
 	return true, "", "", ret
+}
+
+// SscrpSttlApcReqInfo : 구독 정산 신청 취소
+// @Summary : 구독 정산을 신청을 취소한다
+// @Description :
+func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlApcCan *bmlmafiaset.SscrpSttlApcCan) (bool, string, string) {
+
+	// 카르텔에 설정된 플랜 수수료 쿼리
+	var cartInfo dbmlmafiacart.Cart
+	dbCartInfo := db.Select("cart_reg_id, sscrp_plan_comm_rt, cart_nm")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSscrpSttlApcCan.CartNo)
+	dbCartInfo = dbCartInfo.Take(&cartInfo)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->dbSttlRcvApc.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	// 회원 정산 입금 신청 데이터 쿼리
+	var sttlRcvApcInfo dbmlmafiaset.CartMmbSttlRcvApc
+	dbSttlRcvApcInfo := db.Select(`
+		cart_sttl_rcv_apc_reg_id,
+		sttl_apc_pmt_amt,
+		plan_comm,
+		vat,
+		rcv_comm,
+		rcv_sche_amt
+	`)
+	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Table("cart_mmb_sttl_rcv_apc")
+	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Where("sttl_rcv_apc_no = ? AND rcv_st_cd = 'SE00600001' AND cart_reg_id = ? AND mmb_reg_id = ?", pSscrpSttlApcCan.SttlRcvApcNo, cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Take(&sttlRcvApcInfo)
+	if err := dbSttlRcvApcInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->dbSttlRcvApcInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 회원 정산 입금 신청 데이터를 취소상태로 업데이트
+	dbSttlRcvApcUpdate := tx.Exec(`
+		UPDATE cart_mmb_sttl_rcv_apc
+		SET rcv_st_cd = 'SE00600004', rcv_rejdt = ?, rcv_rej_rsn = '구독 정산 신청 취소 요청', moddt = ?
+		WHERE rcv_st_cd = 'SE00600001' AND cart_sttl_rcv_apc_reg_id = ?
+	`, srvrTime, srvrTime, sttlRcvApcInfo.CartSttlRcvApcRegId)
+	if err := dbSttlRcvApcUpdate.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	if dbSttlRcvApcUpdate.RowsAffected == 0 {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec result 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	// 정산신청결제금액 = 플랜수수료 + 부가세 + 출금수수료 + 입금예정금액
+	sttlApcPmtAmt := sttlRcvApcInfo.RcvComm + sttlRcvApcInfo.Vat + sttlRcvApcInfo.PlanComm + sttlRcvApcInfo.RcvScheAmt
+
+	// 취소할 회원 정산 입금 신청 데이터를 역산
+	if sttlRcvApcInfo.SttlApcPmtAmt != sttlApcPmtAmt {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->compare sttl_apc_pmt_amt")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	// 카르텔 회원 정산 현황 데이터 쿼리
+	var cartMmbSttlStat dbmlmafiaset.CartMmbSttlStat
+	dbCartMmbSttlStatInfo := db.Select(`
+		tot_pmt_amt,
+		tot_sttl_pmt_amt,
+		sttl_sche_pmt_amt - ? as sttl_sche_pmt_amt,
+		tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt - ?) as usttl_pmt_amt
+	`, sttlApcPmtAmt, sttlApcPmtAmt)
+	dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Table("cart_mmb_sttl_stat")
+	dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Where("cart_reg_id = ? AND mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Take(&cartMmbSttlStat)
+	if err := dbCartMmbSttlStatInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->dbCartMmbSttlStatInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	// 카르텔 회원 정산 현황을 '회원 정산 입금 신청'데이터를 기반으로 롤백
+	// 업데이트 가능 조건
+	// 1. 미정산 결제 금액 계산 결과가 0보다 작으면 안됨
+	// 2. 총 결제 금액은 총 정산 결제 금액, 미정산 결제 금액을 더한 값에 정산된 금액을 뺀 값과 같아야함
+	dbMmbSttlStatUpdate := tx.Exec(`
+		UPDATE cart_mmb_sttl_stat
+		SET sttl_sche_pmt_amt = ?, usttl_pmt_amt = ?, moddt = ?
+		WHERE 0 <= ? AND  tot_pmt_amt = tot_sttl_pmt_amt + ? + ? AND cart_reg_id = ? AND mmb_reg_id = ?
+	`, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, srvrTime, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.SttlSchePmtAmt, cartMmbSttlStat.UsttlPmtAmt, cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	if err := dbMmbSttlStatUpdate.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	if dbMmbSttlStatUpdate.RowsAffected == 0 {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->dbMmbSttlStatUpdate.Exec result 0")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg
+	}
+
+	return true, "", ""
 }
