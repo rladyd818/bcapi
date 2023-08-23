@@ -3790,12 +3790,12 @@ func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	//// 요청으로 들어온 알림여부 값 체크
 	//if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
-	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "notcYn-->Compare", "'notcYn' is not Y or N")
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "notcYn-->Compare", "'notcYn' is not Y or N")
 	//	return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
 	//}
 	if strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 && strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->BrdTypCd-->Compare")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001201151)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->BrdTypCd-->Compare")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, bcnmafiacommon.E001201151)
 		return false, bcnmafiacommon.E001201151, bcnmafiacommon.E001201151Msg
 	}
 
@@ -3804,8 +3804,8 @@ func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	err := d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
 	// 에러
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->Updates", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001201152, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, bcnmafiacommon.E001201152, err.Error())
 		return false, bcnmafiacommon.E001201152, bcnmafiacommon.E001201152Msg
 	}
 
@@ -13596,7 +13596,7 @@ func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		var scoreInt int64 // 카르텔 점수
 		scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.VistScor, pMmbInfo, ntryCart.CartRegId, srvrTime)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartInfoInq --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
 			//return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -14217,7 +14217,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		var scoreInt int64 // 카르텔 점수
 		scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.VistScor, pMmbInfo, ntryCart.CartRegId, srvrTime)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartInfoInq --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
 			//return reply, false, enc.Code(), enc.Msg()
 		}
 
@@ -18456,7 +18456,7 @@ func PostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEntyV110.CartRegId, srvrTime)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PostReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
 		//return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -20948,7 +20948,7 @@ func CartNotiMttrRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEntyV110.CartRegId, srvrTime)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotiMttrReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
 		//return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -21971,7 +21971,7 @@ func OnlneCherRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	var scoreInt int64 // 카르텔 점수
 	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, cartNBrdNEntyV110.CartRegId, srvrTime)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "OnlneCherReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "OnlneCherReg --> GetScorAndAddHistoryV110", enc.TxSucess(), enc.Name(), enc.Error())
 		//return reply, false, enc.Code(), enc.Msg()
 	}
 
