@@ -79,7 +79,7 @@ type MmbInfo struct {
 	ChgGoglOtimpKy   string         `json:"chg_gogle_otp_key" gorm:"column:chg_gogl_otimp_ky"`                 // 변경구글OTP키
 	CphoneSefCertYn  string         `json:"mphone_self_certfc_fg" gorm:"column:cphone_sef_cert_yn; default:N"` // 휴대폰본인인증여부
 	CphoneSefCertdt  sql.NullTime   `json:"mphone_self_certfdate" gorm:"column:cphone_sef_certdt"`             // 휴대폰본인인증일
-	LgnErrTcnt       int64          `json:"login_error_times_count" gorm:"column:lgn_err_tcnt"`                //로그인오류횟수
+	LgnErrTcnt       sql.NullInt64  `json:"login_error_times_count" gorm:"column:lgn_err_tcnt"`                //로그인오류횟수
 	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                       // 수정일
 	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                       // 수정자
 }
@@ -116,7 +116,7 @@ func (mi *MmbInfo) InitMmbInfo() {
 	mi.GoglOtimpRegYn = ""
 	mi.GoglOtimpKy = ""
 	mi.ChgGoglOtimpKy = ""
-	mi.LgnErrTcnt = 0
+	mi.LgnErrTcnt = sql.NullInt64{}
 	mi.Moddt = sql.NullTime{}
 	mi.Modifr = sql.NullString{}
 }
