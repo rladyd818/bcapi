@@ -99,6 +99,18 @@ func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam, encNew *Err
 	reply.PinTkn = bcnmafiamem.TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
 	reply.MmbInfo = mmbInfo
 
+	// 토큰 저장
+	rClient := RedisInit()
+
+	err = rClient.SetKey(reply.PinTkn, &pinTknInfo, 0)
+	if err != nil {
+		encNew.SetTag("MakePinTkn --> SetKey(reply.PinTkn, &pinTknInfo, 0)").
+			SetErrCode(bcncommon.E000100030, bcncommon.E000100030Caus, bcncommon.E000100030Msg).
+			SetErr(err).
+			Logs(mmbInfo.MmbStCd)
+		return
+	}
+
 	return
 }
 
@@ -237,6 +249,18 @@ func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertS
 	// 암호화 하여 반한
 	reply.PinCertSessTkn = bcnmafiamem.TokenTypeC + Ase256cbcEnc(pinCertSessTknSrc, bcnmafiacommon.AesKey)
 	reply.MmbInfo = mmbInfo
+
+	// 토큰 저장
+	rClient := RedisInit()
+
+	err = rClient.SetKey(reply.PinCertSessTkn, &pinCertSessTknInfo, 0)
+	if err != nil {
+		encNew.SetTag("MakePinCertSessTkn --> SetKey(reply.PinCertSessTkn, &pinCertSessTknInfo, 0)").
+			SetErrCode(bcncommon.E000100031, bcncommon.E000100031Caus, bcncommon.E000100031Msg).
+			SetErr(err).
+			Logs(mmbInfo.MmbStCd)
+		return
+	}
 
 	return
 }

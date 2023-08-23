@@ -12,11 +12,13 @@ const (
 	SystemModeLocal             = "LOC"
 	SystemPageLimit             = 10
 
-	CommonResultR       = "r"
-	CommonResultD       = "d"
-	CommonResultSuccess = "OK"
-	CommonResultError   = "ERR"
-	CommonResulInfo     = "resultinfo"
+	CommonResultR                            = "r"
+	CommonResultD                            = "d"
+	CommonResultSuccess                      = "OK"
+	CommonResultError                        = "ERR"
+	CommonResulInfo                          = "resultinfo"
+	CommonResultTypeSuccess CommonResultType = "OK"
+	CommonResultTypeError   CommonResultType = "ERR"
 
 	AesKey            = "58319350306934260623980855345172" // 서버용
 	AesPmtKey         = "75164813795084524910630855348519" // 서버용 결제
@@ -42,7 +44,10 @@ const (
 	SystemUsr = "SYS00000001"
 )
 
-type SystemLogMode string
+type (
+	SystemLogMode    string
+	CommonResultType string
+)
 
 // API 버전
 const (
@@ -149,11 +154,26 @@ const (
 	E000100026Caus = "회원번호, 회원등록아이디 없이 핀토큰 생성 요청된 오류"
 	E000100026Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
 	E000100027     = "E000100027"
-	E000100027Msg  = "핀번호 인증 시도의 제한한도를 초과하여 더 이상 계정을 사용할 수 없습니다. 소셜 로그인 인증으로 계정잠금을 해제 후 이용하시기 바랍니다."
+	E000100027Msg  = "핀번호 인증 시도의 제한한도를 초과하여 더 이상 계정을 사용할 수 없습니다. 소셜 로그인 인증으로 계정잠금을 해제 후 이용하시기 바랍니다. 만약, 본인이 시도하지 않았고 증상이 반복된다면 고객센터에 문의 바랍니다."
 	E000100028     = "E000100028"
 	E000100028Caus = "핀토큰 디코딩 오류"
 	E000100028Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
 	E000100029     = "E000100029"
 	E000100029Caus = "핀인증세션토큰 디코딩 오류"
 	E000100029Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100030     = "E000100030"
+	E000100030Caus = "핀토큰 레디스 저장 오류"
+	E000100030Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100031     = "E000100031"
+	E000100031Caus = "핀인증세션토큰 레디스 저장 오류"
+	E000100031Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100032     = "E000100032"
+	E000100032Caus = "MEM-05-004 로그인 핀번호 핀토큰 확인 요청 <5회> 핀번호 오류"
+	E000100032Msg  = "계정이 잠겨 더 이상 시도할 수 없습니다. 핀번호 찾기로 핀번호를 재설정하시기 바랍니다."
+	E000100033     = "E000100033"
+	E000100033Caus = "핀인증세션토큰정보의 핀토큰이 요청정보의 핀토큰과 일치하지 않음"
+	E000100033Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100034     = "E000100034"
+	E000100034Caus = "MEM-05-004 로그인 핀번호 핀토큰 확인 요청 <5회> 핀번호 오류"
+	E000100034Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
 )
