@@ -134,6 +134,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/subscrpplancoinpaymentinfo", SscrpPlanCoinPmtInfoReq)                               // W-MNG-MEM-11-008 구독 플랜 코인 결제 정보
 		rgMngApiMem.POST("/subscrpplanleglterpaymentinfo", SscrpPlanLegtPmtInfoReq)                            // W-MNG-MEM-11-009 구독 플랜 법정화폐 결제 정보
 		rgMngApiMem.POST("/subscrpplanpointpaymentinfo", SscrpPlanPintPmtInfoReq)                              // W-MNG-MEM-11-010 구독 플랜 포인트 결제 정보
+		rgMngApiMem.POST("/membermangementcartlsubscrpplanchgparticulars", MmbMgntCartSscrpPlanChgPtclReq)     // W-MNG-MEM-11-011 회원 관리 카르텔 구독 플랜 변경 내역
+		rgMngApiMem.POST("/membermangementcartlsubscrpplanchginfo", MmbMgntCartSscrpPlanChgInfoReq)            // W-MNG-MEM-11-012 회원 관리 카르텔 구독 플랜 변경 정보
 
 		// 포인트
 		rgMngApiMem.POST("/memberpointinfoinquiryrequest", MmbPintInfoInqReq)                              // W-MNG-MEM-12-001 회원 포인트 정보 조회 요청
