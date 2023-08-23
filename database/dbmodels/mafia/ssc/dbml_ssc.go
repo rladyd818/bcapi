@@ -124,22 +124,23 @@ func (MmbSscrpPlan) TableName() string {
 
 // MmbSscrpPlanChgHist : 회원구독플랜변경이력
 type MmbSscrpPlanChgHist struct {
-	Chgdt          time.Time    `json:"chgdate" gorm:"primary_key; column:chgday"`                        //변경일
-	MmbRegId       string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`              //회원등록ID
-	SscrpPlanRegId string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"` //구독플랜등록ID
-	MmbSscrpStCd   string       `json:"member_subscrp_state_code" gorm:"column:mmb_sscrp_st_cd"`          //회원구독상태코드
-	Strdt          time.Time    `json:"startdt" gorm:"column:strdt"`                                      //시작일
-	Enddt          time.Time    `json:"enddate" gorm:"column:enddt"`                                      //종료일
-	SscrpPlanChgCd string       `json:"subscrp_plan_chg_code" gorm:"column:sscrp_plan_chg_cd"`            //구독플랜변경코드
-	SscrpPlanNo    string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                  //구독플랜번호
-	SscrpPlanNm    string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                    //구독플랜명
-	SscrpPlanLvl   int64        `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                  //구독플랜레벨
-	SscrpMmsCnt    int64        `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                 //구독개월수
-	SscrpAmt       int64        `json:"subscrp_amount" gorm:"column:sscrp_amt"`                           //구독금액
-	Regdt          time.Time    `json:"registdate" gorm:"column:regdt"`                                   //등록일
-	Regr           string       `json:"regusr" gorm:"column:regr"`                                        //등록자
-	Moddt          sql.NullTime `json:"moddate" gorm:"column:moddt"`                                      // 수정일
-	Modifr         string       `json:"modusr" gorm:"column:modifr"`                                      // 수정자
+	Chgdt              time.Time    `json:"chgdate" gorm:"primary_key; column:chgday"`                            //변경일
+	MmbRegId           string       `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                  //회원등록ID
+	SscrpPlanRegId     string       `json:"subscrp_plan_reg_id" gorm:"primary_key; column:sscrp_plan_reg_id"`     //구독플랜등록ID
+	SscrpPlanChgHistNo string       `json:"subscrp_plan_chg_history_number" gorm:"column:sscrp_plan_chg_hist_no"` //구독플랜변경이력번호
+	MmbSscrpStCd       string       `json:"member_subscrp_state_code" gorm:"column:mmb_sscrp_st_cd"`              //회원구독상태코드
+	Strdt              time.Time    `json:"startdt" gorm:"column:strdt"`                                          //시작일
+	Enddt              time.Time    `json:"enddate" gorm:"column:enddt"`                                          //종료일
+	SscrpPlanChgCd     string       `json:"subscrp_plan_chg_code" gorm:"column:sscrp_plan_chg_cd"`                //구독플랜변경코드
+	SscrpPlanNo        string       `json:"subscrp_plan_number" gorm:"column:sscrp_plan_no"`                      //구독플랜번호
+	SscrpPlanNm        string       `json:"subscrp_plan_name" gorm:"column:sscrp_plan_nm"`                        //구독플랜명
+	SscrpPlanLvl       int64        `json:"subscrp_plan_level" gorm:"column:sscrp_plan_lvl"`                      //구독플랜레벨
+	SscrpMmsCnt        int64        `json:"subscrp_months_count" gorm:"column:sscrp_mms_cnt"`                     //구독개월수
+	SscrpAmt           int64        `json:"subscrp_amount" gorm:"column:sscrp_amt"`                               //구독금액
+	Regdt              time.Time    `json:"registdate" gorm:"column:regdt"`                                       //등록일
+	Regr               string       `json:"regusr" gorm:"column:regr"`                                            //등록자
+	Moddt              sql.NullTime `json:"moddate" gorm:"column:moddt"`                                          // 수정일
+	Modifr             string       `json:"modusr" gorm:"column:modifr"`                                          // 수정자
 }
 
 // TableName : mmb_sscrp_plan_chg_hist
