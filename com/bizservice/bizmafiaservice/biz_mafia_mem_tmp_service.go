@@ -736,7 +736,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.RecastStruct(mmbInfo, &pMmbInfo)
+	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {
@@ -945,7 +945,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.RecastStruct(mmbInfo, &pMmbInfo)
+	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {

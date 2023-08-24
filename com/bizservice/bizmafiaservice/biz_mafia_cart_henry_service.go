@@ -10686,7 +10686,7 @@ func CartMainUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
 
-	utility.RecastStruct(carts, &reply.CartSrchRslt)
+	_ = utility.RecastStruct(carts, &reply.CartSrchRslt)
 
 	if len(reply.CartSrchRslt) < 1 || reply.CartSrchRslt == nil {
 		reply.CartSrchRslt = make([]bmlmafiacart.CartSrchRsltForCartMainUnfySrchV120, 0)
@@ -10919,7 +10919,7 @@ func AllCartListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainUnfySrch --> Scan(&carts)", carts)
 
-	utility.RecastStruct(carts, &reply.CartList)
+	_ = utility.RecastStruct(carts, &reply.CartList)
 
 	if len(reply.CartList) < 1 || reply.CartList == nil {
 		reply.CartList = make([]bmlmafiacart.CartForAllCartListInqV120, 0)
@@ -11516,7 +11516,7 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> Scan(&postsNFiles)", postNPlans)
 
 	// 게시물
-	utility.RecastStruct(postNPlans, &reply.CartPostSrchRslt)
+	_ = utility.RecastStruct(postNPlans, &reply.CartPostSrchRslt)
 
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -12129,7 +12129,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartPostSrch --> Scan(&postsNFiles)", postNPlans)
 
 	// 게시물
-	utility.RecastStruct(postNPlans, &reply.PostList)
+	_ = utility.RecastStruct(postNPlans, &reply.PostList)
 
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -12600,7 +12600,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	crdValid = nil
 	subQ = nil
 
-	utility.RecastStruct(mmbCartPlanLists, &reply.MmbCartList)
+	_ = utility.RecastStruct(mmbCartPlanLists, &reply.MmbCartList)
 	for i, v := range mmbCartPlanLists {
 		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanNo = v.SscrpPlanNo
 		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanNm = v.SscrpPlanNm
@@ -12887,7 +12887,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Find(&ntryCartNrstPosts)", postNPlans)
 
 	// 게시물
-	utility.RecastStruct(postNPlans, &reply.NtryCartNrstPostList)
+	_ = utility.RecastStruct(postNPlans, &reply.NtryCartNrstPostList)
 
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -13274,7 +13274,7 @@ func CartInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	for i, u := range cartInfoNChatRooms {
 		if i == 0 {
-			utility.RecastStruct(u, &reply.CartInfoForCartInfoInqV110)
+			_ = utility.RecastStruct(u, &reply.CartInfoForCartInfoInqV110)
 		}
 		cartChatRoom.CartChatRoomNo = u.CartChatRoomNo
 		reply.CartChatRoomList = append(reply.CartChatRoomList, cartChatRoom)
@@ -13782,7 +13782,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	for i, u := range cartInfoPlanNChatRooms {
 		if i == 0 {
-			utility.RecastStruct(u, &reply)
+			_ = utility.RecastStruct(u, &reply)
 		}
 		cartChatRoom.CartChatRoomNo = u.CartChatRoomNo
 		reply.CartChatRoomList = append(reply.CartChatRoomList, cartChatRoom)
@@ -14128,7 +14128,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&postNFiles)", postNPlans)
 
 	// 게시물
-	utility.RecastStruct(postNPlans, &reply.PostList)
+	_ = utility.RecastStruct(postNPlans, &reply.PostList)
 
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -14716,7 +14716,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
 
 	// 게시물
-	utility.RecastStruct(postList, &reply.PostList)
+	_ = utility.RecastStruct(postList, &reply.PostList)
 	// 조회된 정보가 달라 수동 컨버팅
 	for _, pl := range postList {
 		postNPlan.CartPostRegId = pl.PostRegId
@@ -14990,10 +14990,10 @@ func CartMenuInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMenuInq --> Scan(&brdInfos)", brdInfos)
 
-	utility.RecastStruct(brdInfos, &reply.BrdList)
+	_ = utility.RecastStruct(brdInfos, &reply.BrdList)
 
 	for i, v := range brdInfos {
-		utility.RecastStruct(v, &reply.BrdList[i].BrdAuth)
+		_ = utility.RecastStruct(v, &reply.BrdList[i].BrdAuth)
 	}
 
 	if len(reply.BrdList) < 1 || reply.BrdList == nil {
@@ -16221,7 +16221,7 @@ func BrdChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 				// 등급번호가 같을 때
 				if IsSame(v.CartMmbGrdNo, w.CartMmbGrdNo) {
 					// 변경사항 비교를 위해 요청정보와 동일한 구조체로 변환
-					utility.RecastStruct(w, &brdAuthForBrdChg)
+					_ = utility.RecastStruct(w, &brdAuthForBrdChg)
 					// 변경사항이 있는지 확인 후 다르다면 요청정보의 정보로 업데이트
 					if !IsSame(v, brdAuthForBrdChg) {
 						cartBrdAuthInfo.InitCartBrdAuthInfo()
@@ -17412,7 +17412,7 @@ func PostComentInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(postComentInfo, &reply.PostComentInfoForPostComentInfoInq)
+	_ = utility.RecastStruct(postComentInfo, &reply.PostComentInfoForPostComentInfoInq)
 
 	return reply, true, "", ""
 }
@@ -18149,7 +18149,7 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	utility.RecastStruct(pRequest, &req)
+	_ = utility.RecastStruct(pRequest, &req)
 
 	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
@@ -18157,7 +18157,7 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(post, &reply)
+	_ = utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -18588,7 +18588,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -18904,7 +18904,7 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -19832,7 +19832,7 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartInfoInq --> Scan(&postNFiles)", postNPlans)
 
 	// 게시물
-	utility.RecastStruct(postNPlans, &reply.PostList)
+	_ = utility.RecastStruct(postNPlans, &reply.PostList)
 
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -20627,7 +20627,7 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	utility.RecastStruct(pRequest, &req)
+	_ = utility.RecastStruct(pRequest, &req)
 
 	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
 	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
@@ -20635,7 +20635,7 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(post, &reply)
+	_ = utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -21083,7 +21083,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostRegistration(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -21408,7 +21408,7 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()

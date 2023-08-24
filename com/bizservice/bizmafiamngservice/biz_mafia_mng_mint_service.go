@@ -2132,7 +2132,6 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->randCartNftItemImgInfoList", randCartNftItemImgInfoList)
 
 			// 아이템 이미지 병합  ====================================================================================================
-			// 마피아카드아이템 랜덤 목록 이미지 병합 loop
 			var iCnt int = 0
 			var baseImage []*gim.Grid
 			var mergeImages []*gim.Grid
@@ -2143,7 +2142,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					if len(itemImg.ImgNm) > 0 {
 						baseImage = []*gim.Grid{
 							{
-								ImageFilePath: useConfig.LocalUploadFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
+								ImageFilePath: useConfig.LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
 							},
 						}
 					} else {
@@ -2154,7 +2153,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					}
 				} else {
 					curMergeImages := gim.Grid{
-						ImageFilePath: useConfig.LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
+						ImageFilePath: useConfig.LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
 						OffsetX:       0,
 						OffsetY:       0,
 					}
@@ -2174,9 +2173,17 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			}
 
 			// save the output to jpg or png
-			var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-			curImgFileNmCreTmp = useConfig.LocalUploadFilePath + "/cartnftimage/" + strconv.Itoa(int(issQnt)) + ".png"
-			file, err := os.Create(curImgFileNmCreTmp)
+			var curImgFileNmUrl string = ""     // 이미지 경로 임시
+			var curImgFileNm string = ""        // 이미지 파일 임시
+			var curImgFileNmFullUrl string = "" // 이미지 경로 전체 임시
+			curImgFileNmUrl = useConfig.LocalUploadFilePath + "/cartnft/"
+			curImgFileNm = strconv.Itoa(int(issQnt)) + ".png"
+			curImgFileNmFullUrl = curImgFileNmUrl + curImgFileNm
+			file, err := os.Create(curImgFileNmFullUrl)
+			if err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->curImgFileNmFullUrlTmp os.Create", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 
 			err = png.Encode(file, rgba)
 			if err != nil {
@@ -2185,7 +2192,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			}
 
 			// 병합 이미지 Hash 생성
-			curImgFile, fileErr := os.ReadFile(curImgFileNmCreTmp)
+			curImgFile, fileErr := os.ReadFile(curImgFileNmFullUrl)
 			if fileErr != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->ReadFile", fileErr.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -2209,13 +2216,80 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 
-			// Json 파일 생성  ====================================================================================================
-
 			// 카르텔 NFT 민팅  ====================================================================================================
+
+			// 카르텔 NFT 민팅 Wait ====================================================================================================
+			time.Sleep(15 * time.Minute)
 
 			// 카르텔 NFT 정보 생성  ====================================================================================================
 
+			// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
+			var cartNftFileUpUrl string = "BC00100003/CM00700013" + "/" + "카르텔번호" + "/CM00700022/" + "카르텔NFT번호" + "/"
+
 			// 카르텔 NFT 이미지 업로드  ====================================================================================================
+			fImage, err := os.Open(curImgFileNmFullUrl) // 업로드 이미지 생성
+			imageS3Client := utility.AwsS3Client()
+			imageUploader := manager.NewUploader(imageS3Client)
+
+			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Key:    aws.String(cartNftFileUpUrl + curImgFileNm),
+				Body:   fImage,
+			})
+			if err != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			curImgUrl := uploadOutput.Location
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->curImgUrl", curImgUrl)
+
+			// 카르텔 NFT Json 파일 생성  ====================================================================================================
+			// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
+			var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
+			var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
+			nft1155JsonProperty.Property = ""
+			nft1155JsonProperties = append(nft1155JsonProperties, nft1155JsonProperty)
+
+			nft1155Json := bmlmafiamngnft.Nft1155Json{
+				Name:        "NftNm",
+				Description: "NftDestn",
+				Image:       "curImgUrl",
+				Properties:  nft1155JsonProperties,
+			}
+
+			metadataJson, err := json.MarshalIndent(nft1155Json, "", " ")
+			if err != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			var nft1155JsonFileUrl string
+			var nft1155JsonFileNm string
+			nft1155JsonFileNm = strconv.Itoa(int(issQnt)) + ".json"
+			nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnft/" + nft1155JsonFileNm
+
+			err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+			if err != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 카르텔 NFT Json 업로드  ====================================================================================================
+			jsons3Client := utility.AwsS3Client()
+			jsonUploader := manager.NewUploader(jsons3Client)
+
+			jsonFile, err := os.Open(nft1155JsonFileUrl)
+
+			uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
+				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
+				Key:    aws.String(cartNftFileUpUrl + nft1155JsonFileNm),
+				Body:   jsonFile,
+			})
+			if err != nil {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
 
 			// 카르텔 NFT 카테고리 맵핑 정보 생성  ====================================================================================================
 
