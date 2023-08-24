@@ -742,6 +742,11 @@ func MakeHResultInfo(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
 }
 
+// MakeHResultCustomInfo : 기본 응답에서 성공구분코드를 커스텀
+func MakeHResultCustomInfo(resultDv bcncommon.CommonResultType, errCd string, errMsg string) gin.H {
+	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(string(resultDv), errCd, errMsg)}
+}
+
 // MakeHashForSignup target string to hash with member reg id
 func MakeHashForSignup(mmbRegId string, target string) string {
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
@@ -993,6 +998,9 @@ func AppendD(org, d interface{}) gin.H {
 					// TODO: val("d") 암호화
 					NewEnc(nil, bcncommon.SystemLogDebug).Logging("encode d", merged)
 				}
+			} else {
+				// orgMap에 bcncommon.CommonResultD 키가 없는 경우 새로운 맵을 생성하고 d 값을 넣어준다.
+				orgMap[bcncommon.CommonResultD] = d
 			}
 		}
 	}
@@ -1010,7 +1018,11 @@ func DeepMergeMaps(org, d gin.H) gin.H {
 	for k, v := range d {
 		if existingVal, found := merged[k]; found {
 			if val, ok := v.(gin.H); ok {
-				merged[k] = DeepMergeMaps(existingVal.(gin.H), val)
+				if existingValMap, ok := existingVal.(gin.H); ok {
+					merged[k] = DeepMergeMaps(existingValMap, val)
+				} else {
+					merged[k] = v
+				}
 			} else {
 				merged[k] = v
 			}

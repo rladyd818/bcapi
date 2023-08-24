@@ -58,8 +58,34 @@ func PrettyString(str string) (string, error) {
 	return prettyJSON.String(), nil
 }
 
-// GinRequestLogMiddleware gin 요청 로깅 미들웨어
-func GinRequestLogMiddleware() gin.HandlerFunc {
+// GinGetRequestLogMiddleware gin GET 요청 로깅 미들웨어
+func GinGetRequestLogMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var (
+			reqInfo RequestInfo
+		)
+
+		reqInfo.ReqId = requestid.Get(c)
+		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
+		// 요청 토큰
+		PrintLog(reqInfo, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
+
+		// 쿼리 파라미터를 키와 값으로 예쁘게 출력
+		queryParams := c.Request.URL.Query()
+		queryString := ""
+		for key, values := range queryParams {
+			for _, value := range values {
+				queryString += fmt.Sprintf(" %s=%s ", key, value)
+			}
+		}
+
+		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
+	}
+}
+
+// GinPostRequestLogMiddleware gin 요청 로깅 미들웨어
+func GinPostRequestLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var (
 			byteBody []byte
@@ -100,8 +126,8 @@ func GinRequestLogMiddleware() gin.HandlerFunc {
 	}
 }
 
-// GinResponseBodyLogMiddleware gin 응답 본문 로깅 미들웨어
-func GinResponseBodyLogMiddleware() gin.HandlerFunc {
+// GinPostResponseBodyLogMiddleware gin 응답 본문 로깅 미들웨어
+func GinPostResponseBodyLogMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var (
 			res     string

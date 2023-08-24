@@ -736,7 +736,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.RecastStruct(mmbInfo, &pMmbInfo)
+	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {
@@ -945,7 +945,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	utility.RecastStruct(mmbInfo, &pMmbInfo)
+	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
 	// 회원조회 실패시
 	if len(mmbInfo.MmbRegId) < 1 {
@@ -2156,18 +2156,18 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 	// 값이 존재하면 복호화
 	aesDecVal, aesErr := utility.Ase256cbcDec(pRequest.Token[1:], bcnmafiacommon.AesKey)
 	if strings.Compare(aesErr, "err") == 0 {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pRequest.Token)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->pTkn : ", pRequest.Token)
 		return reply, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 보안토큰 문자열 구조체 변환
 	tokenInfoTmp, resultFlag, errCd, errMsg := utility.TokenInfoSplit(aesDecVal)
 	if !resultFlag {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->resultFlag", resultFlag)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->errCd", errCd)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->errMsg", errMsg)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->aesDecVal", aesDecVal)
 		return reply, false, errCd, errMsg
 	}
 
@@ -2182,9 +2182,9 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 	defer rClient.Close()
 	err = rClient.GetKey(pRequest.Token, &reply.RedisTokenInfo)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->GetKey(pRequest.Token, reply.RedisTokenInfo)", err.Error())
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", pRequest.Token)
-		utility.PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", reply.RedisTokenInfo)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->GetKey(pRequest.Token, reply.RedisTokenInfo)", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", pRequest.Token)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", reply.RedisTokenInfo)
 		return reply, false, err.Error(), ""
 	}
 

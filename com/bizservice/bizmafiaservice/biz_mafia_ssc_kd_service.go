@@ -19,6 +19,7 @@ import (
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // CartSscrpPlanListInqReqInfo : 카르텔 구독 플랜 목록 조회
@@ -584,7 +585,7 @@ func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS002' AND use_yn = 'Y') cc1 ON cc1.com_cd = sp.sscrp_plan_st_cd")
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
-	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND mmb_sscrp_st_cd = 'SS00400001'", pCartSscrpPosbPlanListInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPosbPlanListInq.SscrpPlanNo)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()", pCartSscrpPosbPlanListInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPosbPlanListInq.SscrpPlanNo)
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Limit(1).Find(&ret)
 	if err := dbCurSscrpPlanInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "dbSscrpPlanInfo-->dbCurSscrpPlanInfo.Scan")
@@ -688,7 +689,7 @@ func CartSscrpPlanPchInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Table("sscrp_plan sp")
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPlanPchInfoInq.CartNo)
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
-	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND mmb_sscrp_st_cd = 'SS00400001'", pCartSscrpPlanPchInfoInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPlanPchInfoInq.SscrpPlanNo)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()", pCartSscrpPlanPchInfoInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPlanPchInfoInq.SscrpPlanNo)
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Limit(1).Find(&ret)
 	if err := dbCurSscrpPlanInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPchInfoInqReqInfo-->dbCurSscrpPlanInfo.Find")
@@ -1246,22 +1247,6 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		MmbSscrpStCd:   "SS00400001",
 		Strdt:          srvrTime,
 		Enddt:          enddt,
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -1304,7 +1289,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	// 회원의 이전 구독 데이터가 있는지 확인
 	var prevMmbSscrpInfo dbmlmafiassc.MmbSscrpPlan
 	dbPrevMmbSscrpInfo := db.Table("mmb_sscrp_plan")
-	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND mmb_sscrp_st_cd != 'SS00400001'", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND DATE(enddt) <= CURDATE()", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
 	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Limit(1).Find(&prevMmbSscrpInfo)
 	if err := dbPrevMmbSscrpInfo.Error; err != nil {
 		tx.Rollback()
@@ -1320,7 +1305,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 			SELECT EXISTS(
 				SELECT 1
 				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001'
+				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
 			)
 		`, pMmbInfo.MmbRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
@@ -1340,7 +1325,6 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		}
 
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300001"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300001"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300001"
 
 		// 회원 구독 플랜 데이터 생성
@@ -1352,7 +1336,6 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		}
 	} else {
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300002"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300002"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300002"
 
 		// 회원 구독 데이터 업데이트
@@ -1363,14 +1346,45 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 		}
-	}
 
-	// 회원 구독 플랜 변경 이력 데이터 생성
-	if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->tx.Create")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+		// 회원 구독 플랜 변경 이력
+		mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+			Chgdt:        srvrTime,
+			MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+			SscrpPlanNo:  sscrpPlanInfo.SscrpPlanNo,
+			Regdt:        srvrTime,
+		}
+
+		// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+		dbPrevSscrpAmt := db.Select(`
+			mmb_reg_id,
+			sscrp_plan_reg_id,
+			strdt,
+			enddt,
+			sscrp_plan_chg_cd,
+			sscrp_plan_nm,
+			sscrp_plan_lvl,
+			sscrp_mms_cnt,
+			sscrp_amt
+		`)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+		if err := dbPrevSscrpAmt.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->dbPrevSscrpAmt.Take")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+		}
+
+		// 회원 구독 플랜 변경 이력 데이터 생성
+		if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->tx.Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+		}
 	}
 
 	// 구독 결제정보 1차 생성
@@ -1381,10 +1395,43 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+	}
+
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->tx.Clauses")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 	}
 
@@ -1464,12 +1511,14 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 	}
 
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
-		isCompl = false
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->dbPrevMmbSscrpInfo.Find")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			isCompl = false
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->dbPrevMmbSscrpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
+		}
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -1769,22 +1818,6 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		MmbSscrpStCd:   "SS00400001",
 		Strdt:          srvrTime,
 		Enddt:          enddt,
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -1859,7 +1892,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	// 회원의 이전 구독 데이터가 있는지 확인
 	var prevMmbSscrpInfo dbmlmafiassc.MmbSscrpPlan
 	dbPrevMmbSscrpInfo := db.Table("mmb_sscrp_plan")
-	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND mmb_sscrp_st_cd != 'SS00400001'", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND DATE(enddt) <= CURDATE()", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
 	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Limit(1).Find(&prevMmbSscrpInfo)
 	if err := dbPrevMmbSscrpInfo.Error; err != nil {
 		tx.Rollback()
@@ -1875,7 +1908,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 			SELECT EXISTS(
 				SELECT 1
 				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001'
+				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
 			)
 		`, pMmbInfo.MmbRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
@@ -1895,7 +1928,6 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		}
 
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300001"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300001"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300001"
 
 		// 회원 구독 플랜 데이터 생성
@@ -1907,7 +1939,6 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		}
 	} else {
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300002"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300002"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300002"
 
 		// 회원 구독 데이터 업데이트
@@ -1918,14 +1949,45 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 		}
-	}
 
-	// 회원 구독 플랜 변경 이력 데이터 생성
-	if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Create")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		// 회원 구독 플랜 변경 이력
+		mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+			Chgdt:        srvrTime,
+			MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+			SscrpPlanNo:  sscrpPlanInfo.SscrpPlanNo,
+			Regdt:        srvrTime,
+		}
+
+		// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+		dbPrevSscrpAmt := db.Select(`
+			mmb_reg_id,
+			sscrp_plan_reg_id,
+			strdt,
+			enddt,
+			sscrp_plan_chg_cd,
+			sscrp_plan_nm,
+			sscrp_plan_lvl,
+			sscrp_mms_cnt,
+			sscrp_amt
+		`)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+		if err := dbPrevSscrpAmt.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->dbPrevSscrpAmt.Take")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		}
+
+		// 회원 구독 플랜 변경 이력 데이터 생성
+		if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		}
 	}
 
 	// 회원 지갑 거래 정보 생성
@@ -1965,19 +2027,54 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->dbPrevMmbSscrpInfo.Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->tx.Clauses")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+	}
+
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->dbPrevMmbSscrpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		}
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -2213,22 +2310,6 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		MmbSscrpStCd:   "SS00400001",
 		Strdt:          srvrTime,
 		Enddt:          enddt,
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -2271,7 +2352,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 	// 회원의 이전 구독 데이터가 있는지 확인
 	var prevMmbSscrpInfo dbmlmafiassc.MmbSscrpPlan
 	dbPrevMmbSscrpInfo := db.Table("mmb_sscrp_plan")
-	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND mmb_sscrp_st_cd != 'SS00400001'", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND DATE(enddt) <= CURDATE()", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
 	dbPrevMmbSscrpInfo = dbPrevMmbSscrpInfo.Limit(1).Find(&prevMmbSscrpInfo)
 	if err := dbPrevMmbSscrpInfo.Error; err != nil {
 		tx.Rollback()
@@ -2287,7 +2368,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 			SELECT EXISTS(
 				SELECT 1
 				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001'
+				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
 			)
 		`, pMmbInfo.MmbRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
@@ -2307,7 +2388,6 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		}
 
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300001"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300001"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300001"
 
 		// 회원 구독 플랜 데이터 생성
@@ -2319,7 +2399,6 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		}
 	} else {
 		mmbSscrpPlanInfo.SscrpPlanChgCd = "SS00300002"
-		mmbSscrpPlanChgHist.SscrpPlanChgCd = "SS00300002"
 		sscrpPmtInfo.SscrpPlanChgCd = "SS00300002"
 
 		// 회원 구독 데이터 업데이트
@@ -2330,14 +2409,45 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 		}
-	}
 
-	// 회원 구독 플랜 변경 이력 데이터 생성
-	if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->tx.Create")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		// 회원 구독 플랜 변경 이력
+		mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+			Chgdt:        srvrTime,
+			MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+			SscrpPlanNo:  sscrpPlanInfo.SscrpPlanNo,
+			Regdt:        srvrTime,
+		}
+
+		// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+		dbPrevSscrpAmt := db.Select(`
+			mmb_reg_id,
+			sscrp_plan_reg_id,
+			strdt,
+			enddt,
+			sscrp_plan_chg_cd,
+			sscrp_plan_nm,
+			sscrp_plan_lvl,
+			sscrp_mms_cnt,
+			sscrp_amt
+		`)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+		dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+		if err := dbPrevSscrpAmt.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->dbPrevSscrpAmt.Take")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		}
+
+		// 회원 구독 플랜 변경 이력 데이터 생성
+		if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->tx.Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		}
 	}
 
 	// 구독 결제정보 1차 생성
@@ -2348,10 +2458,43 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+	}
+
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->tx.Clauses")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
@@ -2364,12 +2507,14 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->dbPrevMmbSscrpInfo.Find")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->dbPrevMmbSscrpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		}
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -2434,7 +2579,7 @@ func CartSscrpPlanUpgrdInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Table("sscrp_plan sp")
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPlanUpgrdInfoInq.CartNo)
 	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Joins("JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
-	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND mmb_sscrp_st_cd = 'SS00400001'", pCartSscrpPlanUpgrdInfoInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPlanUpgrdInfoInq.CurSscrpPlanNo)
+	dbCurSscrpPlanInfo = dbCurSscrpPlanInfo.Where("cart_no = ? AND msp.mmb_reg_id = ? AND sp.sscrp_plan_no = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()", pCartSscrpPlanUpgrdInfoInq.CartNo, pMmbInfo.MmbRegId, pCartSscrpPlanUpgrdInfoInq.CurSscrpPlanNo)
 	row := dbCurSscrpPlanInfo.Row()
 	if err := row.Scan(&sscrpPlanInfo.SscrpPlanRegId, &sscrpPlanInfo.CartRegId, &sscrpPlanInfo.SscrpPlanLvl, &sscrpPlanInfo.SscrpAmt, &ret.CurSscrpPlanNo, &ret.CurSscrpPlanNm, &ret.CurSscrpEnddt); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanUpgrdInfoInqReqInfo-->dbSscrpPlanInfo.Row")
@@ -2467,7 +2612,7 @@ func CartSscrpPlanUpgrdInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var enddt time.Time
 	dbSscrpEnddtInfo := db.Select("enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
-	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ? ", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
+	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE() AND sscrp_plan_reg_id = ? ", pMmbInfo.MmbRegId, sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&enddt)
 	if err := dbSscrpEnddtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanUpgrdInfoInqReqInfo-->dbSscrpEnddtInfo.Take")
@@ -2566,7 +2711,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
 	dbSscrpEnddtInfo := db.Select("strdt, enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
-	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE() AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curMmbSscrpPlanInfo)
 	if err := dbSscrpEnddtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanUpgrdInfoInqReqInfo-->dbSscrpEnddtInfo.Take")
@@ -2797,23 +2942,6 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Strdt:          srvrTime,
 		Enddt:          enddt,
 		SscrpPlanChgCd: "SS00300004",
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanChgCd: "SS00300004",
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -2915,13 +3043,33 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
 
-	// 회원 현재 구독 플랜 변경 이력 업데이트(구독 종료날짜)
-	if err := tx.Table("mmb_sscrp_plan_chg_hist").Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND chgday = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId, curMmbSscrpPlanInfo.Strdt).Updates(map[string]interface{}{
-		"mmb_sscrp_st_cd": "SS00400002",
-		"moddt":           srvrTime,
-	}).Error; err != nil {
+	// 회원 구독 플랜 변경 이력
+	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+		Chgdt:        srvrTime,
+		MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+		SscrpPlanNo:  pCartSscrpPlanSttrMnyUpgrd.CurSscrpPlanNo,
+		Regdt:        srvrTime,
+	}
+
+	// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+	dbPrevSscrpAmt := db.Select(`
+		mmb_reg_id,
+		sscrp_plan_reg_id,
+		strdt,
+		enddt,
+		sscrp_plan_chg_cd,
+		sscrp_plan_nm,
+		sscrp_plan_lvl,
+		sscrp_mms_cnt,
+		sscrp_amt
+	`)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+	if err := dbPrevSscrpAmt.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->tx.Updates")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->dbPrevSscrpAmt.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
@@ -2942,10 +3090,43 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
+	}
+
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->tx.Clauses")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
 
@@ -3024,13 +3205,14 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
-
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
-		isCompl = false
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->dbPrevMmbSscrpInfo.Create")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			isCompl = false
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->dbPrevMmbSscrpInfo.Create")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
+		}
 	}
 
 	// 구독 결제 할인 정보 데이터 생성
@@ -3136,7 +3318,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
 	dbSscrpEnddtInfo := db.Select("strdt, enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
-	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE() AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curMmbSscrpPlanInfo)
 	if err := dbSscrpEnddtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->dbSscrpEnddtInfo.Take")
@@ -3419,23 +3601,6 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Strdt:          srvrTime,
 		Enddt:          enddt,
 		SscrpPlanChgCd: "SS00300004",
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanChgCd: "SS00300004",
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -3569,13 +3734,33 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
-	// 회원 현재 구독 플랜 변경 이력 업데이트(구독 종료날짜)
-	if err := tx.Table("mmb_sscrp_plan_chg_hist").Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ? AND chgday = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId, curMmbSscrpPlanInfo.Strdt).Updates(map[string]interface{}{
-		"mmb_sscrp_st_cd": "SS00400002",
-		"moddt":           srvrTime,
-	}).Error; err != nil {
+	// 회원 구독 플랜 변경 이력
+	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+		Chgdt:        srvrTime,
+		MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+		SscrpPlanNo:  pCartSscrpPlanCoinTknUpgrd.CurSscrpPlanNo,
+		Regdt:        srvrTime,
+	}
+
+	// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+	dbPrevSscrpAmt := db.Select(`
+			mmb_reg_id,
+			sscrp_plan_reg_id,
+			strdt,
+			enddt,
+			sscrp_plan_chg_cd,
+			sscrp_plan_nm,
+			sscrp_plan_lvl,
+			sscrp_mms_cnt,
+			sscrp_amt
+		`)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+	if err := dbPrevSscrpAmt.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Updates")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->dbPrevSscrpAmt.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
@@ -3625,19 +3810,54 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->dbPrevMmbSscrpInfo.Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Clauses")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
+	}
+
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->dbPrevMmbSscrpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
+		}
 	}
 
 	// 구독 결제 할인 정보 데이터 생성
@@ -3738,7 +3958,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	var curMmbSscrpPlanInfo dbmlmafiassc.MmbSscrpPlan
 	dbSscrpEnddtInfo := db.Select("strdt, enddt")
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Table("mmb_sscrp_plan")
-	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Where("mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE() AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpEnddtInfo = dbSscrpEnddtInfo.Take(&curMmbSscrpPlanInfo)
 	if err := dbSscrpEnddtInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbSscrpEnddtInfo.Take")
@@ -3951,23 +4171,6 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		Strdt:          srvrTime,
 		Enddt:          enddt,
 		SscrpPlanChgCd: "SS00300004",
-		// Regdt:          srvrTime,
-	}
-
-	// 회원 구독 플랜 변경 이력
-	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
-		Chgdt:          srvrTime,
-		MmbRegId:       pMmbInfo.MmbRegId,
-		SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
-		MmbSscrpStCd:   "SS00400001",
-		Strdt:          srvrTime,
-		Enddt:          enddt,
-		SscrpPlanChgCd: "SS00300004",
-		SscrpPlanNo:    sscrpPlanInfo.SscrpPlanNo,
-		SscrpPlanNm:    sscrpPlanInfo.SscrpPlanNm,
-		SscrpPlanLvl:   sscrpPlanInfo.SscrpPlanLvl,
-		SscrpMmsCnt:    1,
-		SscrpAmt:       sscrpPlanInfo.SscrpAmt,
 		Regdt:          srvrTime,
 	}
 
@@ -4064,7 +4267,38 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	// 회원 업그레이드 구독 데이터 생성
 	if err := tx.Create(&mmbSscrpPlanInfo).Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->tx.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+	}
+
+	// 회원 구독 플랜 변경 이력
+	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+		Chgdt:        srvrTime,
+		MmbSscrpStCd: mmbSscrpPlanInfo.MmbSscrpStCd,
+		SscrpPlanNo:  pCartSscrpPlanPintUpgrd.CurSscrpPlanNo,
+		Regdt:        srvrTime,
+	}
+
+	// 이전 구독했던 플랜의 결제 정보를 기반으로 스냅샷
+	dbPrevSscrpAmt := db.Select(`
+		mmb_reg_id,
+		sscrp_plan_reg_id,
+		strdt,
+		enddt,
+		sscrp_plan_chg_cd,
+		sscrp_plan_nm,
+		sscrp_plan_lvl,
+		sscrp_mms_cnt,
+		sscrp_amt
+	`)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Table("sscrp_pmt_info")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Where("mmb_reg_id = ? AND sscrp_plan_reg_id = ?", pMmbInfo.MmbRegId, curSscrpPlanInfo.SscrpPlanRegId)
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Order("pmtdt DESC")
+	dbPrevSscrpAmt = dbPrevSscrpAmt.Take(&mmbSscrpPlanChgHist)
+	if err := dbPrevSscrpAmt.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbPrevSscrpAmt.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
@@ -4085,10 +4319,43 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
 
-	// 1차 커밋
-	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->tx.Commit", "sscrpPmtRegID", sscrpPmtRegID)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+	}
+
+	// 카르텔 회원 정산 데이터 생성
+	mmbSttlStat := dbmlmafiassc.CartMmbSttlStat{
+		CartRegId:      cartInfo.CartRegId,
+		MmbRegId:       cartOwnerMmbRegID,
+		TotPmtAmt:      sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    sscrpPmtInfo.SttlPmtAmt.BigInt().Int64(),
+		Regdt:          srvrTime,
+	}
+
+	upsert := tx.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "cart_reg_id"}, {Name: "mmb_reg_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{
+			"tot_pmt_amt":   gorm.Expr("tot_pmt_amt + ?", sscrpPmtInfo.SttlPmtAmt.String()),
+			"usttl_pmt_amt": gorm.Expr("tot_pmt_amt - (tot_sttl_pmt_amt + sttl_sche_pmt_amt)"),
+		}),
+	}).Create(&mmbSttlStat)
+
+	if err := upsert.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->tx.Clauses")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
 
@@ -4101,12 +4368,14 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
 
-	// 구독 게시판을 즐겨찾기로 등록
-	if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbPrevMmbSscrpInfo.Find")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+	if mmbCartBrdMkmksInfo != nil {
+		// 구독 게시판을 즐겨찾기로 등록
+		if err := tx.Create(&mmbCartBrdMkmksInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbPrevMmbSscrpInfo.Find")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
+			return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+		}
 	}
 
 	// 구독 결제 할인 정보 데이터 생성

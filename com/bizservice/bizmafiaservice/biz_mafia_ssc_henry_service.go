@@ -322,7 +322,7 @@ func getPostNPlans(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.E
 
 	for i, v := range postSscrpPlanInfos {
 		if i == 0 {
-			utility.RecastStruct(v, &cartPost)
+			_ = utility.RecastStruct(v, &cartPost)
 
 			// 게시물 상태에 따른 오류 처리
 			enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
@@ -425,12 +425,12 @@ func getCartNEntryNonAuthCheck(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 		return
 	}
 
-	utility.RecastStruct(cartNEntryV110, &pCart)
-	utility.RecastStruct(cartNEntryV110, &pMmbNtryCartInfo)
-	utility.RecastStruct(cartNEntryV110, &pMmbNtryCartAdminInfo)
-	utility.RecastStruct(cartNEntryV110, &pCartMmbGrd)
-	utility.RecastStruct(cartNEntryV110, &pSscrpPlan)
-	utility.RecastStruct(cartNEntryV110, &pMmbSscrpPlan)
+	_ = utility.RecastStruct(cartNEntryV110, &pCart)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbNtryCartInfo)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbNtryCartAdminInfo)
+	_ = utility.RecastStruct(cartNEntryV110, &pCartMmbGrd)
+	_ = utility.RecastStruct(cartNEntryV110, &pSscrpPlan)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbSscrpPlan)
 
 }
 
@@ -455,12 +455,12 @@ func getCartNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
 		return
 	}
 
-	utility.RecastStruct(cartNEntryV110, &pCart)
-	utility.RecastStruct(cartNEntryV110, &pMmbNtryCartInfo)
-	utility.RecastStruct(cartNEntryV110, &pMmbNtryCartAdminInfo)
-	utility.RecastStruct(cartNEntryV110, &pCartMmbGrd)
-	utility.RecastStruct(cartNEntryV110, &pSscrpPlan)
-	utility.RecastStruct(cartNEntryV110, &pMmbSscrpPlan)
+	_ = utility.RecastStruct(cartNEntryV110, &pCart)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbNtryCartInfo)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbNtryCartAdminInfo)
+	_ = utility.RecastStruct(cartNEntryV110, &pCartMmbGrd)
+	_ = utility.RecastStruct(cartNEntryV110, &pSscrpPlan)
+	_ = utility.RecastStruct(cartNEntryV110, &pMmbSscrpPlan)
 
 	return
 }
@@ -494,14 +494,14 @@ func getCartNBrdNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.Mmb
 		return
 	}
 
-	utility.RecastStruct(cartNBrdNEntyV110, &pCart)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCart)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
 
 	return
 }
@@ -529,14 +529,14 @@ func getCartNBrdNEntryNonCheckAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, e
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNonCheckAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
-	utility.RecastStruct(cartNBrdNEntyV110, &pCart)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCart)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
 
 	return
 }
@@ -569,14 +569,14 @@ func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, 
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryCheckPostAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
-	utility.RecastStruct(cartNBrdNEntyV110, &pCart)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
-	utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
-	utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
-	utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCart)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartAdminInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartMmbGrd)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCartBrdAuthInfo)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
+	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
 
 	checkPostAuth(pAction, pMmbInfo, pCartBrdAuthInfo, enc)
 
@@ -908,7 +908,7 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	// 카르텔 플랜이 없으면 카르텔 플랜 생성
 	if countCartSscrpPlans < 1 {
 		for _, w := range cartSscrpPlanBascInfos {
-			utility.RecastStruct(w, &cartSscrpPlan)
+			_ = utility.RecastStruct(w, &cartSscrpPlan)
 
 			cartSscrpPlan.SscrpPlanRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdSscrpPlan, bcnmafiacart.SuffixRegId4)
 			cartSscrpPlan.CartRegId = myDbmlCart.CartRegId
@@ -1278,12 +1278,12 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 마지막 슬라이스부터 처리하는데 초기화 - 인덱스가 0부터기 때문에 1 더함
 		if v.ApndFilePatIdx == 0 {
 			// 게시물 파일 정보 응답에 저장
-			utility.RecastStruct(v, &postFiles[postFileIdx])
+			_ = utility.RecastStruct(v, &postFiles[postFileIdx])
 			// 첨부파일 슬라이스 초기화
 			postFiles[postFileIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
 		}
 
-		utility.RecastStruct(v, &postApndFilePat)
+		_ = utility.RecastStruct(v, &postApndFilePat)
 		if v.PostApndFilePatCnt > 0 {
 			postFiles[postFileIdx].PostApndFilePatList[v.ApndFilePatIdx] = postApndFilePat
 		}
@@ -1291,14 +1291,14 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		//// 배열 초기화
 		//if len(postFiles[idx].PostApndFilePatList) < 1 {
 		//	// 게시물 파일 정보 응답에 저장
-		//	utility.RecastStruct(v, &postFiles[idx])
+		//	_ = utility.RecastStruct(v, &postFiles[idx])
 		//	// 첨부파일 슬라이스 초기화
 		//	postFiles[idx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
 		//}
 		//for _, w := range postFiles {
 		//	// 데이터베이스에서 조회한 첨부파일 목록을 반환할 첨부파일에 캐스트
 		//	if IsSame(v.PostApndFileIdx, w.PostApndFileIdx) {
-		//		utility.RecastStruct(v, &postApndFilePat)
+		//		_ = utility.RecastStruct(v, &postApndFilePat)
 		//		postFiles[idx].PostApndFilePatList = append(postFiles[v.ApndFilePatIdx].PostApndFilePatList, postApndFilePat)
 		//	}
 		//}
@@ -1810,7 +1810,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	utility.RecastStruct(pRequest, &req)
+	_ = utility.RecastStruct(pRequest, &req)
 
 	// 비회원 - 게시판 공개여부에 의해 조회 가능여부 판단 - 조회 가능하다면 본문/댓글 공개여부에 따라 내용 처리
 	// 회원 - 운영자 - 원본보기 가능
@@ -1843,7 +1843,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	//postInfo.ComentTotCnt = post.ComentTotCnt //댓글총수
 	//postInfo.ComentWrtgYn = post.ComentWrtgYn //댓글작성여부
 
-	utility.RecastStruct(post, &reply)
+	_ = utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
 	reply.ComentList = coments
@@ -2128,7 +2128,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 		// 요청 파일목록 기준으로 파일 및 데이터베이스 처리
 		for _, v := range pRequest.PostFileList {
-			utility.RecastStruct(v, &reqPostFile)
+			_ = utility.RecastStruct(v, &reqPostFile)
 			// 구독게시물 여부에 따른 분기.
 			if existsPlan {
 				destFullUrl, filenameExt, postFileThumns = postFileSscrpProcess(tx, encNew, postFileProcessParam{
@@ -2359,7 +2359,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, myDbmlCart.CartRegId, srvrTime)
 	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPostReg --> GetScorAndAddHistoryV110", encNew.TxSucess(), encNew.Name(), encNew.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> GetScorAndAddHistoryV110", encNew.TxSucess(), encNew.Name(), encNew.Error())
 		//return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -2493,7 +2493,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -2622,7 +2622,7 @@ func postFileProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProce
 				postFileThumn.InitPostFileThumn()
 
 				// 생성할 썸네일 정보
-				utility.RecastStruct(postFileBaseThumn, &postFileThumn)
+				_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
 
 				// 해상도 설정
 				postFileThumn.ImgResolCd = string(x)
@@ -2780,7 +2780,7 @@ func postFileSscrpProcess(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFile
 				postFileThumn.InitPostFileThumn()
 
 				// 생성할 썸네일 정보
-				utility.RecastStruct(postFileBaseThumn, &postFileThumn)
+				_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
 
 				destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
 					pParam.CartNo,                  // 카르텔번호
@@ -3103,7 +3103,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							postFileMergedThumns = concatTwoSlice(postFileMergedThumns, postFileThumns)
 							postFileThumns = []dbmlmafiacart.PostFileThumn{}
 
-							utility.RecastStruct(pf, &postMergedFile)
+							_ = utility.RecastStruct(pf, &postMergedFile)
 							postMergedFile.CartPostRegId = cartPost.CartPostRegId
 							postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 							postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
@@ -3458,7 +3458,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return
 	}
 
-	utility.RecastStruct(pRequest, &commonReq)
+	_ = utility.RecastStruct(pRequest, &commonReq)
 	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -3707,7 +3707,7 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 		return
 	}
 
-	utility.RecastStruct(myDbmlMmbInfo, &bmlMmbInfo)
+	_ = utility.RecastStruct(myDbmlMmbInfo, &bmlMmbInfo)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
 	getCartNBrdNEntryNonCheckAuth(db, bmlMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
@@ -4218,7 +4218,7 @@ func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-	utility.RecastStruct(postSscrpPlanInfo, &reply)
+	_ = utility.RecastStruct(postSscrpPlanInfo, &reply)
 
 	// 게시물 구독 여부
 	reply.PostSscrpYn = bcnmafiacart.FlagN
