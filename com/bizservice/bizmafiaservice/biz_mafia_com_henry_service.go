@@ -597,7 +597,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BltnAtclListInq --> Scan(&postList)", postList)
 
 	// 게시물
-	utility.RecastStruct(postList, &reply.PostList)
+	_ = utility.RecastStruct(postList, &reply.PostList)
 	// 조회된 정보가 달라 수동 컨버팅
 	for _, pl := range postList {
 		postNPlan.CartPostRegId = pl.PostRegId
