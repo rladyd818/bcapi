@@ -464,3 +464,51 @@ func SttlFincoListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFin
 
 	return true, "", "", ret
 }
+
+// SttlFinInfoRegReqInfo : 정산 금융 정보 등록
+// @Summary : 회원의 정산 금융 정보를 등록한다
+// @Description :
+func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoReg *bmlmafiaset.SttlFinInfoReg) (bool, string, string) {
+
+	// 이전 금융정보가 있는지 확인
+	var isExistsFinInfo bool
+	dbIsExistsFinInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM mmb_sttl_fin_info
+			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+		)
+	`, pMmbInfo.MmbRegId)
+	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
+	if err := dbIsExistsFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->dbIsExistsFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100009)
+		return false, bcnmafiacommon.E002100009, bcnmafiacommon.E002100009Msg
+	}
+
+	if isExistsFinInfo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->isExistsFinInfo check")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	mmbSttlFinInfo := dbmlmafiaset.MmbSttlFinInfo{
+		MmbRegId:  pMmbInfo.MmbRegId,
+		FinDvCd:   "FI00200001", // 은행
+		FincoCd:   pSttlFinInfoReg.FincoCd,
+		UseYn:     "Y",
+		FinInfo:   pSttlFinInfoReg.FinInfo,
+		FinOwnrNm: pSttlFinInfoReg.FinOwnrNm,
+		Regdt:     srvrTime,
+	}
+
+	if err := db.Create(&mmbSttlFinInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	return true, "", ""
+}

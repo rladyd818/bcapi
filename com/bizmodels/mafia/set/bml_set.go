@@ -108,3 +108,11 @@ type Finco struct {
 type SttlFincoListInqReply struct {
 	FincoList []Finco `json:"finaccom_list"` //금융사목록
 }
+
+// 정산금융정보등록 요청
+type SttlFinInfoReg struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	FincoCd   string `json:"finaccom_code" binding:"required"`    //금융사코드
+	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
+}
