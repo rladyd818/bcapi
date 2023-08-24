@@ -605,7 +605,7 @@ type CartMmbGrdInfo struct {
 	ACrdHoldEndCnt    int64          `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           // A카드보유종료수
 	GenCrdHoldStrCnt  int64          `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` // 일반카드보유시작수
 	GenCrdHoldEndCnt  int64          `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   // 일반카드보유종료수
-	Regdt             string         `json:"registdate" gorm:"column:regdt"`                                      // 등록일
+	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                      // 등록일
 	Regr              string         `json:"regusr" gorm:"column:regr"`                                           // 등록자
 	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                         // 수정일
 	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                         // 수정자
@@ -635,17 +635,21 @@ func (CartBaseBrdAuthSettp) TableName() string {
 
 // CartBaseBrd : 카르텔기본게시판
 type CartBaseBrd struct {
-	BrdTypCd         string    `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"`       // 게시판유형코드
-	RegSeq           int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                  // 등록SEQ
-	BrdNm            string    `json:"board_name" gorm:"column:brd_nm"`                             // 게시판명
-	ApndImgFileCnt   int64     `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     // 첨부이미지파일수
-	ApndVideoFileCnt int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` // 첨부동영상파일수
-	SrtSeq           int64     `json:"sort_seqen" gorm:"column:srt_seq"`                            // 정렬순서
-	RlseYn           string    `json:"release_fg" gorm:"column:rlse_yn"`                            // 공개여부
-	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                              // 등록일
-	Regr             string    `json:"regusr" gorm:"column:regr"`                                   // 등록자
-	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                 // 수정일
-	Modifr           string    `json:"modusr" gorm:"column:modifr"`                                 // 수정자
+	BrdTypCd         string         `json:"board_type_code" gorm:"primary_key; column:brd_typ_cd"`       //게시판유형코드
+	RegSeq           int64          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                  //등록SEQ
+	BrdNm            string         `json:"board_name" gorm:"column:brd_nm"`                             //게시판명
+	ApndImgFileCnt   int64          `json:"appendix_img_file_count" gorm:"column:apnd_img_file_cnt"`     //첨부이미지파일수
+	ApndVideoFileCnt int64          `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` //첨부동영상파일수
+	SrtSeq           int64          `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
+	RlseYn           string         `json:"release_fg" gorm:"column:rlse_yn"`                            //공개여부
+	BrdStCd          string         `json:"board_state_code" gorm:"column:brd_st_cd"`                    //게시판상태코드
+	AutoRegYn        string         `json:"automation_reg_fg" gorm:"column:auto_reg_yn"`                 //자동등록여부
+	BrdNmFixdTypCd   string         `json:"board_name_fixed_type_code" gorm:"column:brd_nm_fixd_typ_cd"` //게시판명고정유형코드
+	FixdBrdNmCd      string         `json:"fixed_board_name_code" gorm:"column:fixd_brd_nm_cd"`          //고정게시판명코드
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                              // 등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                   // 등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                 // 수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                 // 수정자
 }
 
 // TableName : cart_base_brd
