@@ -417,7 +417,7 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 // SttlFinInfoInqReqInfo : 정산 금융 정보 조회
 // @Summary : 회원의 정산 금융 정보를 조회한다
 // @Description :
-func SttlFinInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlApcCan *bmlmafiaset.SttlFinInfoInq) (bool, string, string, bmlmafiaset.SttlFinInfoInqReply) {
+func SttlFinInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoInq *bmlmafiaset.SttlFinInfoInq) (bool, string, string, bmlmafiaset.SttlFinInfoInqReply) {
 	var ret bmlmafiaset.SttlFinInfoInqReply
 
 	dbSttlFinInfo := db.Select(`
@@ -432,8 +432,34 @@ func SttlFinInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttl
 	dbSttlFinInfo = dbSttlFinInfo.Limit(1).Find(&ret)
 	if err := dbSttlFinInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoInqReqInfo-->dbSttlFinInfo.Find")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
-		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg, bmlmafiaset.SttlFinInfoInqReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100007)
+		return false, bcnmafiacommon.E002100007, bcnmafiacommon.E002100007Msg, bmlmafiaset.SttlFinInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// SttlFincoListInqReqInfo : 정산 금융사 목록 조회
+// @Summary : 정산 금융사 정보를 조회한다
+// @Description :
+func SttlFincoListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFincoListInq *bmlmafiaset.SttlFincoListInq) (bool, string, string, bmlmafiaset.SttlFincoListInqReply) {
+	var ret bmlmafiaset.SttlFincoListInqReply
+
+	dbSttlFinInfo := db.Select(`
+		com_cd as finco_cd,
+		com_cd_nm as finco_nm
+	`)
+	dbSttlFinInfo = dbSttlFinInfo.Table("com_cd_info")
+	dbSttlFinInfo = dbSttlFinInfo.Where("com_cd_grp_id = 'FI001' AND use_yn = 'Y'")
+	dbSttlFinInfo = dbSttlFinInfo.Scan(&ret.FincoList)
+	if err := dbSttlFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->dbSttlFinInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100008)
+		return false, bcnmafiacommon.E002100008, bcnmafiacommon.E002100008Msg, bmlmafiaset.SttlFincoListInqReply{}
+	}
+
+	if ret.FincoList == nil {
+		ret.FincoList = make([]bmlmafiaset.Finco, 0)
 	}
 
 	return true, "", "", ret

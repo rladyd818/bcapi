@@ -93,3 +93,18 @@ type SttlFinInfoInqReply struct {
 	FinInfo   string `json:"finac_info"`       //금융정보
 	FinOwnrNm string `json:"finac_owner_name"` //금융소유자명
 }
+
+// 정산금융사목록조회 요청
+type SttlFincoListInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+type Finco struct {
+	FincoCd string `json:"finaccom_code"` //금융사코드
+	FincoNm string `json:"finaccom_name"` //금융사명
+}
+
+// 정산금융사목록조회 회신
+type SttlFincoListInqReply struct {
+	FincoList []Finco `json:"finaccom_list"` //금융사목록
+}
