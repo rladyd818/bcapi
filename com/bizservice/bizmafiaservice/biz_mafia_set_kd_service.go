@@ -413,3 +413,28 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 
 	return true, "", ""
 }
+
+// SttlFinInfoInqReqInfo : 정산 금융 정보 조회
+// @Summary : 회원의 정산 금융 정보를 조회한다
+// @Description :
+func SttlFinInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlApcCan *bmlmafiaset.SttlFinInfoInq) (bool, string, string, bmlmafiaset.SttlFinInfoInqReply) {
+	var ret bmlmafiaset.SttlFinInfoInqReply
+
+	dbSttlFinInfo := db.Select(`
+		msfi.finco_cd,
+		cc1.com_cd_nm as finco_nm,
+		msfi.fin_info,
+		msfi.fin_ownr_nm
+	`)
+	dbSttlFinInfo = dbSttlFinInfo.Table("mmb_sttl_fin_info msfi")
+	dbSttlFinInfo = dbSttlFinInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'FI001' AND use_yn = 'Y') cc1 ON cc1.com_cd = msfi.finco_cd")
+	dbSttlFinInfo = dbSttlFinInfo.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbSttlFinInfo = dbSttlFinInfo.Limit(1).Find(&ret)
+	if err := dbSttlFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoInqReqInfo-->dbSttlFinInfo.Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100005)
+		return false, bcnmafiacommon.E002100005, bcnmafiacommon.E002100005Msg, bmlmafiaset.SttlFinInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}

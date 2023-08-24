@@ -80,3 +80,16 @@ type SscrpSttlApcCan struct {
 	CartNo       string `json:"cartl_number" binding:"required"`                 //카르텔번호
 	SttlRcvApcNo string `json:"settle_receive_applct_number" binding:"required"` //정산입금신청번호
 }
+
+// 정산금융정보조회 요청
+type SttlFinInfoInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 정산금융정보조회 회신
+type SttlFinInfoInqReply struct {
+	FincoCd   string `json:"finaccom_code"`    //금융사코드
+	FincoNm   string `json:"finaccom_name"`    //금융사명
+	FinInfo   string `json:"finac_info"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name"` //금융소유자명
+}
