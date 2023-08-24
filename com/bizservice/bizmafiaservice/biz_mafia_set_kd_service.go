@@ -481,13 +481,13 @@ func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 	`, pMmbInfo.MmbRegId)
 	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
 	if err := dbIsExistsFinInfo.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->dbIsExistsFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->dbIsExistsFinInfo.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100009)
 		return false, bcnmafiacommon.E002100009, bcnmafiacommon.E002100009Msg
 	}
 
 	if isExistsFinInfo {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->isExistsFinInfo check")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->isExistsFinInfo check")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
 		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
 	}
@@ -505,7 +505,55 @@ func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 	}
 
 	if err := db.Create(&mmbSttlFinInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	return true, "", ""
+}
+
+// SttlFinInfoChgReqInfo : 정산 금융 정보 수정
+// @Summary : 회원의 정산 금융 정보를 수정한다
+// @Description :
+func SttlFinInfoChgReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoChg *bmlmafiaset.SttlFinInfoChg) (bool, string, string) {
+
+	// 이전 금융정보가 있는지 확인
+	var isExistsFinInfo bool
+	dbIsExistsFinInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM mmb_sttl_fin_info
+			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+		)
+	`, pMmbInfo.MmbRegId)
+	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
+	if err := dbIsExistsFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbIsExistsFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100009)
+		return false, bcnmafiacommon.E002100009, bcnmafiacommon.E002100009Msg
+	}
+
+	if !isExistsFinInfo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->isExistsFinInfo check")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100011)
+		return false, bcnmafiacommon.E002100011, bcnmafiacommon.E002100011Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	mmbSttlFinInfo := dbmlmafiaset.MmbSttlFinInfo{
+		FincoCd:   pSttlFinInfoChg.FincoCd,
+		FinInfo:   pSttlFinInfoChg.FinInfo,
+		FinOwnrNm: pSttlFinInfoChg.FinOwnrNm,
+		Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSttlFinInfoUpdate := db.Table("mmb_sttl_fin_info")
+	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Where("mmb_reg_id = ? AND fin_dv_cd = 'FI00200001' AND use_yn = 'Y'", pMmbInfo.MmbRegId)
+	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Updates(&mmbSttlFinInfo)
+	if err := dbSttlFinInfoUpdate.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbSttlFinInfoUpdate.Updates")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
 		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
 	}

@@ -516,6 +516,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlfininfoinq", SttlFinInfoInqReq)     // SET-01-001 정산 금융 정보 조회
 		rgAppApiSetKD.POST("/sttlfincolistinq", SttlFincoListInqReq) // SET-01-002 정산 금융사 목록 조회
 		rgAppApiSetKD.POST("/sttlfininforeg", SttlFinInfoRegReq)     // SET-01-003 정산 금융 정보 등록
+		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)     // SET-01-004 정산 금융 정보 수정
 	}
 
 	// // 테스트용

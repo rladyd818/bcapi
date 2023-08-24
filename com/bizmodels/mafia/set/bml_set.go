@@ -116,3 +116,11 @@ type SttlFinInfoReg struct {
 	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
 	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
 }
+
+// 정산금융정보수정 요청
+type SttlFinInfoChg struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	FincoCd   string `json:"finaccom_code" binding:"required"`    //금융사코드
+	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
+}
