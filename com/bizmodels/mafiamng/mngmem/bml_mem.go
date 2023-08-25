@@ -349,7 +349,7 @@ type CartSscrpPlanPmtPtclList struct {
 	SscrpTrm    string `json:"subscrp_term"`         // 구독기간
 	SscrpMmsCnt int64  `json:"subscrp_months_count"` // 구독개월수
 	SscrpAmt    int64  `json:"subscrp_amount"`       // 구독금액
-	DcAmt       int64  `json:"dc_amount"`            // 할인금액
+	TotDcAmt    int64  `json:"tot_dc_amount"`        // 총할인금액
 	PmtAmt      int64  `json:"payment_amount"`       // 결제금액
 	PmtTypCd    string `json:"payment_type_code"`    // 결제유형코드
 	PmtStNm     string `json:"payment_state_name"`   // 결제상태명
@@ -357,9 +357,9 @@ type CartSscrpPlanPmtPtclList struct {
 
 // MmbMgntCartSscrpPlanPmtPtclReply - 회원관리카르텔구독플랜결제내역회신
 type MmbMgntCartSscrpPlanPmtPtclReply struct {
-	CartSscrpPlanPmtPtclList []CartSscrpPlanPmtPtclList `json:"cartl_subscrp_plan_payment_particulars_list"` // 카르텔구독플랜결제내역목록
 	CountInfo
-	PageInfo *page.SimplyPageInfo `json:"page_info"` // 페이지정보
+	CartSscrpPlanPmtPtclList []CartSscrpPlanPmtPtclList `json:"cartl_subscrp_plan_payment_particulars_list"` // 카르텔구독플랜결제내역목록
+	PageInfo                 *page.SimplyPageInfo       `json:"page_info"`                                   // 페이지정보
 }
 
 // MmbMgntCartSscrpPlanPmtInfoReq - 회원관리카르텔구독플랜결제정보요청
@@ -380,7 +380,7 @@ type MmbMgntCartSscrpPlanPmtInfoReply struct {
 	PmtTyp         string `json:"payment_type"`            // 결제유형
 	SscrpPlanChgDv string `json:"subscrp_plan_chg_div"`    // 구독플랜변경구분
 	PmtStNm        string `json:"payment_state_name"`      // 결제상태명
-	PmtAmt         string `json:"payment_amount"`          // 결제금액
+	SscrpAmt       int64  `json:"subscrp_amount"`          // 구독금액
 	TotDcAmt       int64  `json:"tot_dc_amount"`           // 총할인금액
 	DcAfPmtAmt     int64  `json:"dc_after_payment_amount"` // 할인후결제금액
 	Vat            int64  `json:"vat"`                     // vat
