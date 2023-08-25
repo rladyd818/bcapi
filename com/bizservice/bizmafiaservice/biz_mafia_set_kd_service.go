@@ -560,3 +560,59 @@ func SttlFinInfoChgReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 
 	return true, "", ""
 }
+
+// SttlEpctRvnInfoInqReqInfo : 정산 예상 수익 정보 조회
+// @Summary : 회원의 정산 예상 수익 정보를 조회한다
+// @Description :
+func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlEpctRvnInfoInq *bmlmafiaset.SttlEpctRvnInfoInq) (bool, string, string, bmlmafiaset.SttlEpctRvnInfoInqReply) {
+	var ret bmlmafiaset.SttlEpctRvnInfoInqReply
+
+	// 카르텔 정보
+	var cartInfo dbmlmafiacart.Cart
+	dbCartInfo := db.Select("cart_reg_id")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSttlEpctRvnInfoInq.CartNo)
+	dbCartInfo = dbCartInfo.Take(&cartInfo)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbCartInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 구독 정산 금액(미정산결제금액)
+	dbMmbSttlStat := db.Select("cmss.usttl_pmt_amt")
+	dbMmbSttlStat = dbMmbSttlStat.Table("cart_mmb_sttl_stat cmss")
+	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_reg_id = cmss.cart_reg_id")
+	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN mmb_ntry_cart_info mnci ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id")
+	dbMmbSttlStat = dbMmbSttlStat.Where("cmss.cart_reg_id = ? AND cmss.mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbMmbSttlStat = dbMmbSttlStat.Take(&ret.SscrpEpctRvn)
+	if err := dbMmbSttlStat.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbMmbSttlStat.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 총 예상 수익 = 구독 정산 금액 + 후원 정산 금액
+	// ret.TotEpctRvn = ret.SscrpEpctRvn +
+
+	ret.TotEpctRvn = ret.SscrpEpctRvn
+
+	// 계산 일시
+	srvrTime, _ := utility.GetSrvrTime(db)
+	ret.CalcDtm = srvrTime.Format("2006.01.02 15:04:05")
+
+	return true, "", "", ret
+}
