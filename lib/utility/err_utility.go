@@ -250,11 +250,11 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 		errMode = bcncommon.SystemLogDebug
 	}
 
-	// 에러가 있으면 에러로그로
-	if err != nil {
-		errMsg = err.Error()
-		errMode = bcncommon.SystemLogError
-	}
+	//// 에러가 있으면 에러로그로
+	//if err != nil {
+	//	errMsg = err.Error()
+	//	errMode = bcncommon.SystemLogError
+	//}
 
 	PrintLog(info, errMode, e.tag, e.code, e.cause, e.msg, errMsg)
 
