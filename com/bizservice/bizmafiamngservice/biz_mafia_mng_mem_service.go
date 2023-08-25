@@ -532,7 +532,7 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanDtlsInq-->MmbMgntCartSscrpPlanDtls-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303002, err.Error())
-		return false, bcnmafiamngcommon.ME000303002, bcnmafiamngcommon.ME000302001Msg, resp
+		return false, bcnmafiamngcommon.ME000303002, bcnmafiamngcommon.ME000303002Msg, resp
 	}
 
 	return true, "", "", resp
@@ -550,7 +550,7 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	// 수정전 회원 구독 플랜 조회
+	// 수정전 플랜구독상태코드 조회
 	d2 := db.Select(`
 			msp.mmb_sscrp_st_cd AS mmb_sscrp_st_cd
 		`).
@@ -559,9 +559,9 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 						WHERE sscrp_plan_reg_id = (SELECT sp.sscrp_plan_reg_id FROM sscrp_plan sp WHERE sp.sscrp_plan_no = ?) AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS msp`, pRequest.SscrpPlanNo, pRequest.MmbNo)
 
 	if err := d2.Find(&planChgBefMmbSscrpStCd).Error; err != nil {
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
-		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->planChgBefMmbSscrpStCd-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303010, err.Error())
+		return false, bcnmafiamngcommon.ME000303010, bcnmafiamngcommon.ME000303003Msg
 	}
 
 	// 결제 당시 플랜 명, 레벨 가격, 개월수 조회(결제쪽에서 가져옴 - 변경당시 개설자가 플랜가격, 이름 변동시 문제됨)
@@ -580,9 +580,9 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 		Joins(`INNER JOIN sscrp_pmt_info spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
 		Order(`pmtdt DESC`)
 	if err := d3.Take(&sscrpPmtDBInfo).Error; err != nil {
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
-		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->sscrpPmtDBInfo-->Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303011, err.Error())
+		return false, bcnmafiamngcommon.ME000303011, bcnmafiamngcommon.ME000303003Msg
 	}
 
 	// 트랜잭션 시작
@@ -615,9 +615,9 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 	// 회원 업그레이드 구독 플랜 변경 이력 데이터 생성
 	if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303003, err.Error())
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->mmbSscrpPlanChgHist-->Create", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303012, err.Error())
+		return false, bcnmafiamngcommon.ME000303012, bcnmafiamngcommon.ME000303003Msg
 	}
 
 	d1 := db.Table("mmb_sscrp_plan").
@@ -632,16 +632,16 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 	}).Error
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303003, err.Error())
-		return false, bcnmafiamngcommon.ME000303003, bcnmafiamngcommon.ME000303003Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->mmbSscrpPlan-->Update", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303013, err.Error())
+		return false, bcnmafiamngcommon.ME000303013, bcnmafiamngcommon.ME000303003Msg
 	}
 
 	// 커밋
 	if err := tx.Commit().Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303003, err.Error())
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Commit", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303014, err.Error())
+		return false, bcnmafiamngcommon.ME000303014, bcnmafiamngcommon.ME000303014Msg
 	}
 
 	return true, "", ""
@@ -659,14 +659,14 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 			COUNT(spi.sscrp_pmt_reg_id) AS all_numcas
 				`).
 		Table(`(SELECT cart_reg_id FROM cart WHERE cart_no = ?) c`, pRequest.CartNo).
-		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
+		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
 		Joins("INNER JOIN sscrp_pmt_info spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.pmt_st_cd")
 
 	if err := d1.Find(&resp.CountInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
-		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303004, err.Error())
+		return false, bcnmafiamngcommon.ME000303004, bcnmafiamngcommon.ME000303004Msg, resp
 	}
 
 	d2 := db.Select(`
@@ -675,21 +675,21 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		CONCAT(DATE_FORMAT(spi.sscrp_strdt, '%Y-%m-%d'), '~', DATE_FORMAT(spi.sscrp_enddt, '%Y-%m-%d')) AS sscrp_trm,
 		spi.sscrp_mms_cnt AS sscrp_mms_cnt,
 		spi.sscrp_amt AS sscrp_amt,
-		spi.tot_dc_amt AS dc_amt,
+		spi.tot_dc_amt AS tot_dc_amt,
 		spi.lst_pmt_amt AS pmt_amt,
 		spi.pmt_typ_cd AS pmt_typ_cd,
 		cc2.com_cd_nm AS pmt_st_nm
 				`).
 		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
-		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
+		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
 		Joins("INNER JOIN sscrp_pmt_info spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.pmt_st_cd")
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartSscrpPlanPmtPtclList)
 	if err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
-		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+		return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -721,7 +721,6 @@ func MmbMgntCartSscrpPlanPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		spi.tot_dc_amt AS tot_dc_amt,
 		spi.dc_apcl_pmt_amt AS dc_af_pmt_amt,
 		spi.dc_apcl_pmt_amt_adtx AS vat,
-		spi.lst_pmt_amt AS pmt_amt,
 		spi.lst_pmt_amt AS lst_pmt_amt,
 		spi.sttl_pmt_amt AS sttl_pmt_amt
 				`).
@@ -754,7 +753,7 @@ func MmbMgntCartSscrpPlanPmtDc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, 
 		spd.cotrt_dcrt AS cotrt_dcrt,
 		spd.cotrt_dc_amt AS cotrt_dc_amt,
 		spd.fltrt_dc_amt AS fltrt_dc_amt,
-		spd.regdt AS regdt,
+		DATE_FORMAT(spd.regdt, '%Y-%m-%d %T') AS regdt,
 		spi.tot_dc_amt AS tot_dc_amt
 				`).
 		Table("(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
@@ -873,7 +872,7 @@ func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			spi.pmt_pint AS pmt_pint,
 			spi.pmt_pint * p.pint_cvs_amt AS legt_cvs_amt
 			`).
-		Table(`(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Table(`(SELECT pint_use_reg_id, pmt_pint FROM sscrp_pmt_info WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
 		Joins(`INNER JOIN pint_use pu ON pu.pint_use_reg_id = spi.pint_use_reg_id AND pu.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
 		Joins(`INNER JOIN pint p ON p.pint_reg_id = pu.pint_reg_id`)
 
@@ -905,13 +904,14 @@ func MmbMgntCartSscrpPlanChgPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 				`).
 		Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
 		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
-		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND mspch.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo)
+		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND mspch.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
+		Order("mspch.regdt DESC")
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartSscrpPlanChgPtclList)
 	if err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700005, err.Error())
-		return false, bcnmafiamngcommon.ME000700005, bcnmafiamngcommon.ME000700005Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanChgPtcl-->Scan", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303015, err.Error())
+		return false, bcnmafiamngcommon.ME000303015, bcnmafiamngcommon.ME000303015Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -938,17 +938,17 @@ func MmbMgntCartSscrpPlanChgInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		CONCAT(DATE_FORMAT(mspch.strdt, '%Y-%m-%d'), ' ~ ', DATE_FORMAT(mspch.enddt, '%Y-%m-%d')) AS sscrp_trm,
 		mspch.sscrp_amt AS sscrp_amt,
 		mspch.mmb_sscrp_st_cd AS sscrp_st,
-		mspch.sscrp_plan_chg_cd AS sscrp_paln_chg_dv,
+		mspch.sscrp_plan_chg_cd AS sscrp_plan_chg_dv,
 		mspch.sscrp_plan_lvl AS sscrp_plan_lvl
 				`).
-		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
+		Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
 		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
-		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND spi.pmt_no = ? AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.CartNo, pRequest.MmbNo)
+		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND mspch.sscrp_plan_chg_hist_no = ? AND mspch.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.SscrpPlanChgHistNo, pRequest.MmbNo)
 
 	if err := d1.Find(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
-		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanChgInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303016, err.Error())
+		return false, bcnmafiamngcommon.ME000303016, bcnmafiamngcommon.ME000303016Msg, resp
 	}
 
 	return true, "", "", resp
