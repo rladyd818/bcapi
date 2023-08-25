@@ -124,3 +124,17 @@ type SttlFinInfoChg struct {
 	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
 	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
 }
+
+// 정산예상수익정보조회 요청
+type SttlEpctRvnInfoInq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// 정산예상수익정보조회 회신
+type SttlEpctRvnInfoInqReply struct {
+	TotEpctRvn   string `json:"tot_expectation_revenues"`     //총예상수익
+	SscrpEpctRvn string `json:"subscrp_expectation_revenues"` //구독예상수익
+	SposEpctRvn  string `json:"spnsh_expectation_revenues"`   //후원예상수익
+	CalcDtm      string `json:"calculation_daytime"`          //계산일시
+}
