@@ -413,3 +413,206 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 
 	return true, "", ""
 }
+
+// SttlFinInfoInqReqInfo : 정산 금융 정보 조회
+// @Summary : 회원의 정산 금융 정보를 조회한다
+// @Description :
+func SttlFinInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoInq *bmlmafiaset.SttlFinInfoInq) (bool, string, string, bmlmafiaset.SttlFinInfoInqReply) {
+	var ret bmlmafiaset.SttlFinInfoInqReply
+
+	dbSttlFinInfo := db.Select(`
+		msfi.finco_cd,
+		cc1.com_cd_nm as finco_nm,
+		msfi.fin_info,
+		msfi.fin_ownr_nm
+	`)
+	dbSttlFinInfo = dbSttlFinInfo.Table("mmb_sttl_fin_info msfi")
+	dbSttlFinInfo = dbSttlFinInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'FI001' AND use_yn = 'Y') cc1 ON cc1.com_cd = msfi.finco_cd")
+	dbSttlFinInfo = dbSttlFinInfo.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbSttlFinInfo = dbSttlFinInfo.Limit(1).Find(&ret)
+	if err := dbSttlFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoInqReqInfo-->dbSttlFinInfo.Find")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100007)
+		return false, bcnmafiacommon.E002100007, bcnmafiacommon.E002100007Msg, bmlmafiaset.SttlFinInfoInqReply{}
+	}
+
+	return true, "", "", ret
+}
+
+// SttlFincoListInqReqInfo : 정산 금융사 목록 조회
+// @Summary : 정산 금융사 정보를 조회한다
+// @Description :
+func SttlFincoListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFincoListInq *bmlmafiaset.SttlFincoListInq) (bool, string, string, bmlmafiaset.SttlFincoListInqReply) {
+	var ret bmlmafiaset.SttlFincoListInqReply
+
+	dbSttlFinInfo := db.Select(`
+		com_cd as finco_cd,
+		com_cd_nm as finco_nm
+	`)
+	dbSttlFinInfo = dbSttlFinInfo.Table("com_cd_info")
+	dbSttlFinInfo = dbSttlFinInfo.Where("com_cd_grp_id = 'FI001' AND use_yn = 'Y'")
+	dbSttlFinInfo = dbSttlFinInfo.Scan(&ret.FincoList)
+	if err := dbSttlFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFincoListInqReqInfo-->dbSttlFinInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100008)
+		return false, bcnmafiacommon.E002100008, bcnmafiacommon.E002100008Msg, bmlmafiaset.SttlFincoListInqReply{}
+	}
+
+	if ret.FincoList == nil {
+		ret.FincoList = make([]bmlmafiaset.Finco, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// SttlFinInfoRegReqInfo : 정산 금융 정보 등록
+// @Summary : 회원의 정산 금융 정보를 등록한다
+// @Description :
+func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoReg *bmlmafiaset.SttlFinInfoReg) (bool, string, string) {
+
+	// 이전 금융정보가 있는지 확인
+	var isExistsFinInfo bool
+	dbIsExistsFinInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM mmb_sttl_fin_info
+			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+		)
+	`, pMmbInfo.MmbRegId)
+	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
+	if err := dbIsExistsFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->dbIsExistsFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100009)
+		return false, bcnmafiacommon.E002100009, bcnmafiacommon.E002100009Msg
+	}
+
+	if isExistsFinInfo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->isExistsFinInfo check")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	mmbSttlFinInfo := dbmlmafiaset.MmbSttlFinInfo{
+		MmbRegId:  pMmbInfo.MmbRegId,
+		FinDvCd:   "FI00200001", // 은행
+		FincoCd:   pSttlFinInfoReg.FincoCd,
+		UseYn:     "Y",
+		FinInfo:   pSttlFinInfoReg.FinInfo,
+		FinOwnrNm: pSttlFinInfoReg.FinOwnrNm,
+		Regdt:     srvrTime,
+	}
+
+	if err := db.Create(&mmbSttlFinInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->db.Create")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	return true, "", ""
+}
+
+// SttlFinInfoChgReqInfo : 정산 금융 정보 수정
+// @Summary : 회원의 정산 금융 정보를 수정한다
+// @Description :
+func SttlFinInfoChgReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinInfoChg *bmlmafiaset.SttlFinInfoChg) (bool, string, string) {
+
+	// 이전 금융정보가 있는지 확인
+	var isExistsFinInfo bool
+	dbIsExistsFinInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM mmb_sttl_fin_info
+			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+		)
+	`, pMmbInfo.MmbRegId)
+	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
+	if err := dbIsExistsFinInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbIsExistsFinInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100009)
+		return false, bcnmafiacommon.E002100009, bcnmafiacommon.E002100009Msg
+	}
+
+	if !isExistsFinInfo {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->isExistsFinInfo check")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100011)
+		return false, bcnmafiacommon.E002100011, bcnmafiacommon.E002100011Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	mmbSttlFinInfo := dbmlmafiaset.MmbSttlFinInfo{
+		FincoCd:   pSttlFinInfoChg.FincoCd,
+		FinInfo:   pSttlFinInfoChg.FinInfo,
+		FinOwnrNm: pSttlFinInfoChg.FinOwnrNm,
+		Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSttlFinInfoUpdate := db.Table("mmb_sttl_fin_info")
+	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Where("mmb_reg_id = ? AND fin_dv_cd = 'FI00200001' AND use_yn = 'Y'", pMmbInfo.MmbRegId)
+	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Updates(&mmbSttlFinInfo)
+	if err := dbSttlFinInfoUpdate.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbSttlFinInfoUpdate.Updates")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100010)
+		return false, bcnmafiacommon.E002100010, bcnmafiacommon.E002100010Msg
+	}
+
+	return true, "", ""
+}
+
+// SttlEpctRvnInfoInqReqInfo : 정산 예상 수익 정보 조회
+// @Summary : 회원의 정산 예상 수익 정보를 조회한다
+// @Description :
+func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlEpctRvnInfoInq *bmlmafiaset.SttlEpctRvnInfoInq) (bool, string, string, bmlmafiaset.SttlEpctRvnInfoInqReply) {
+	var ret bmlmafiaset.SttlEpctRvnInfoInqReply
+
+	// 카르텔 정보
+	var cartInfo dbmlmafiacart.Cart
+	dbCartInfo := db.Select("cart_reg_id")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSttlEpctRvnInfoInq.CartNo)
+	dbCartInfo = dbCartInfo.Take(&cartInfo)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbCartInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 카르텔 개설자 쿼리
+	var cartOwnerMmbRegID string
+	dbCartOwnerInfo := db.Select("mmb_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
+	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
+	if err := dbCartOwnerInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbCartOwnerInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 구독 정산 금액(미정산결제금액)
+	dbMmbSttlStat := db.Select("cmss.usttl_pmt_amt")
+	dbMmbSttlStat = dbMmbSttlStat.Table("cart_mmb_sttl_stat cmss")
+	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_reg_id = cmss.cart_reg_id")
+	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN mmb_ntry_cart_info mnci ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id")
+	dbMmbSttlStat = dbMmbSttlStat.Where("cmss.cart_reg_id = ? AND cmss.mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbMmbSttlStat = dbMmbSttlStat.Take(&ret.SscrpEpctRvn)
+	if err := dbMmbSttlStat.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbMmbSttlStat.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+
+	// 총 예상 수익 = 구독 정산 금액 + 후원 정산 금액
+	// ret.TotEpctRvn = ret.SscrpEpctRvn +
+
+	ret.TotEpctRvn = ret.SscrpEpctRvn
+
+	// 계산 일시
+	srvrTime, _ := utility.GetSrvrTime(db)
+	ret.CalcDtm = srvrTime.Format("2006.01.02 15:04:05")
+
+	return true, "", "", ret
+}
