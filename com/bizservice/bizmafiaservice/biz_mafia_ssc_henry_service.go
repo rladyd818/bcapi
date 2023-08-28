@@ -2646,7 +2646,7 @@ type postFileProcessParam struct {
 // CopyPostFileOriginal 일반 게시물첨부파일의 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
 func CopyPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessParam) (
-	destSize1FullUrl, filenameExt string) {
+	destSize1FileFullUrl, filenameExt string) {
 	var (
 		err      error
 		exists   bool
@@ -2684,13 +2684,17 @@ func CopyPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessParam)
 		return
 	}
 	// 대상 파일들을 목적지 디렉토리로 복제
-	_, err = pParam.S3Info.CopyObject(pParam.UrlElement.Path, destPath)
+	_, err = pParam.S3Info.CopyObjectEmpty(pParam.UrlElement.Path, destPath)
 	if err != nil {
 		encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
 			SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus, bcnmafiacommon.E001201170Msg).
 			SetErr(err).Log()
 		return
 	}
+
+	destSize1FileFullUrl = pParam.DestDomainUri + path.Join(destPath, pParam.UrlElement.FileNameExt)
+	filenameExt = pParam.UrlElement.FileNameExt
+
 	// 삭제처리는 썸네일 처리가 있을 수 있어 나중에 처리
 	//// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
 	//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
