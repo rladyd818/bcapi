@@ -14067,7 +14067,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
 						, if(cp.sscrp_post_inq_yn = ?
-								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, cp.ctt)
+								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) = ?, ?, cp.ctt)
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')
 							)														                       Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
@@ -19771,7 +19771,7 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
 						, if(a.sscrp_post_inq_yn = ?
-								, if(if(a.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, a.ctt)
+								, if(if(a.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) = ?, ?, a.ctt)
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')
 							)														                       Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
