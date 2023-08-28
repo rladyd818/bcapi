@@ -37,15 +37,21 @@ import (
 func init() {
 }
 
+type ImgResolution struct {
+	Width  int
+	Height int
+}
+
 var (
+
 	// MapResolWidthNHeight 해상도별 픽셀
-	MapResolWidthNHeight = map[bcnmafiacart.ImgResol][2]int{
-		bcnmafiacart.ImgResolSize1:    {0, 0},
-		bcnmafiacart.ImgResolSize60:   {60, 60},
-		bcnmafiacart.ImgResolSize100:  {100, 100},
-		bcnmafiacart.ImgResolSize375:  {375, 250},
-		bcnmafiacart.ImgResolSize600:  {600, 400},
-		bcnmafiacart.ImgResolSize1920: {1920, 300},
+	MapResolWidthNHeight = map[bcnmafiacart.ImgResol]ImgResolution{
+		bcnmafiacart.ImgResolSize1:    {Width: 0, Height: 0},
+		bcnmafiacart.ImgResolSize60:   {Width: 60, Height: 60},
+		bcnmafiacart.ImgResolSize100:  {Width: 100, Height: 100},
+		bcnmafiacart.ImgResolSize375:  {Width: 375, Height: 250},
+		bcnmafiacart.ImgResolSize600:  {Width: 600, Height: 400},
+		bcnmafiacart.ImgResolSize1920: {Width: 1920, Height: 300},
 	}
 
 	// PostFileImgResolCds 게시물 첨부파일 이미지의 생성해야할 이미지 목록 - 해상도가 동일할 수 있으므로 중복을 피하기 위해 map 으로 구성함
@@ -1912,67 +1918,119 @@ type MakeThumbnailPostFileImgParam struct {
 	DestBucketName     string                // 목적지 버킷명
 	DestDomainUriNPath string                // 목적지의 파일명을 제외한 도메인 및 경로
 	DestPathNFile      string                // 목적지의 전체 경로
+	DestFullUrl        string                // 목적지의 전체 경로
 	Resolution         bcnmafiacart.ImgResol // 이미지의 해상도
+	FilenameExt        string
 }
 
-// MakeThumbnailPostFileImg 게시물 첨부파일 이미지의 썸네일 생성. 리사이즈만 함.
-func MakeThumbnailPostFileImg(pParam MakeThumbnailPostFileImgParam, postFileThumn *dbmlmafiacart.PostFileThumn) (err error, errMsg string) {
+// MakeResizeThumbnailPostFileImg 게시물 첨부파일 이미지의 썸네일 생성. 리사이즈만 함.
+func MakeResizeThumbnailPostFileImg(pParam MakeThumbnailPostFileImgParam, postFileThumn *dbmlmafiacart.PostFileThumn) (resizedImg image.Image, err error) {
 	var (
-		isImage        bool
-		size           int64
-		img            image.Image
-		baseResolWidth int
-		//baseResolHeight int
-		width      int
-		ratio      float64
-		resizedImg *image.NRGBA
+		imgConvertReply   utility.ImgConvertReply
+		imgConvertRequest utility.ImgConvertRequest
 	)
 
-	// 1. 이미지 파일 검사
-	// 이미지 파일인지 확인
-	isImage, err = IsImageURL(pParam.TargetFullUrl)
-	if err != nil {
-		errMsg = "컨텐츠를 확인하는 중 오류가 발생하였습니다."
-		return
-	}
-	if !isImage {
-		errMsg = "입력된 URL이 이미지 파일이 아닙니다."
-		err = fmt.Errorf(errMsg+" %s\n", pParam.TargetFullUrl)
-		return
-	}
+	imgConvertRequest.OrgBckNm = pParam.TargetBucketName
+	imgConvertRequest.OrgUrl = pParam.TargetFullUrl
+	imgConvertRequest.DestBckNm = pParam.DestBucketName
+	imgConvertRequest.DestUrl = pParam.DestFullUrl
+	imgConvertRequest.ImgResolWidth = MapResolWidthNHeight[pParam.Resolution].Width
+	imgConvertRequest.ImgResolHeight = MapResolWidthNHeight[pParam.Resolution].Height
+	imgConvertRequest.BlurSigma = bcnmafiacart.BlurSigmaSscrpPostFileImage
+	imgConvertRequest.SliceHeight = imgConvertRequest.ImgResolHeight
+	imgConvertReply, err = utility.ImgResize(imgConvertRequest)
 
-	// 2. 요청의 임시디렉토리 파일 이미지 다운로드 및 이미지 회전 자동 적용
-	img, size, err = utility.S3GetImgFile(pParam.TargetFullUrl, pParam.TargetBucketName)
-	if err != nil {
-		errMsg = "이미지를 다운로드하는 중 오류가 발생했습니다."
-		return
-	}
-
-	// 4. 이미지 리사이즈 후 이미지 슬라이스가 필요한 경우 슬라이스 후 저장
-	// 이미지의 가로 사이즈
-	imgWidth := img.Bounds().Dx()
-
-	baseResolWidth = MapResolWidthNHeight[pParam.Resolution][0]
-	//baseResolHeight = MapResolWidthNHeight[pParam.Resolution][1]
-
-	// 이미지 가로 비율 계산
-	ratio = float64(baseResolWidth) / float64(imgWidth)
-
-	// 이미지 가로 사이즈 조정
-	width = int(float64(imgWidth) * ratio)
-
-	// 이미지 정비율 확대 또는 축소
-	resizedImg = imaging.Resize(img, width, 0, imaging.Lanczos)
-
-	err = utility.S3SaveImg(pParam.DestBucketName, pParam.DestPathNFile, resizedImg)
-	if err != nil {
-		errMsg = "이미지 파일을 저장하는 중 오류가 발생했습니다."
-		return
-	}
-
-	postFileThumn.FileSz = size
+	postFileThumn.FileSz = imgConvertReply.ImgSize
 	postFileThumn.ImgResolCd = string(pParam.Resolution)
 	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+
+	resizedImg = imgConvertReply.Img
+
+	return
+}
+
+// MakeSliceResizedThumbnailPostFileImg 게시물 첨부파일 이미지 > 리사이즈 > 슬라이스
+func MakeSliceResizedThumbnailPostFileImg(img image.Image, pParam MakeThumbnailPostFileImgParam, postFileThumns []*dbmlmafiacart.PostFileThumn) (
+	sliceResizedImgs []image.Image, err error) {
+
+	var (
+		postFileThumn dbmlmafiacart.PostFileThumn
+		headOutput    *s3.HeadObjectOutput
+	)
+
+	sliceResizedImgs = utility.SliceImg(img, MapResolWidthNHeight[pParam.Resolution].Width)
+
+	for i, v := range sliceResizedImgs {
+		err = utility.S3SaveImg(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt, v)
+		if err != nil {
+			return
+		}
+
+		// 저장된 파일의 헤더 가져오기
+		headOutput, err = utility.S3GetObjectHead(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt)
+
+		postFileThumn.FileSz = headOutput.ContentLength
+		postFileThumn.ImgResolCd = string(pParam.Resolution)
+		postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+		postFileThumn.ImgThumnSeq = int64(i) + 1
+
+		postFileThumns = append(postFileThumns, &postFileThumn)
+	}
+
+	return
+}
+
+// MakeBlurResizedThumbnailPostFileImg 게시물 첨부파일 이미지 > 리사이즈 > 플러
+func MakeBlurResizedThumbnailPostFileImg(resizedImg image.Image, pParam MakeThumbnailPostFileImgParam, postFileThumn *dbmlmafiacart.PostFileThumn) (
+	bluredResizedImg image.Image, err error) {
+
+	var headOutput *s3.HeadObjectOutput
+
+	bluredResizedImg = utility.BlurImage(resizedImg, bcnmafiacart.BlurSigmaSscrpPostFileImage)
+
+	err = utility.S3SaveImg(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt, bluredResizedImg)
+	if err != nil {
+		return
+	}
+
+	// 저장된 파일의 헤더 가져오기
+	headOutput, err = utility.S3GetObjectHead(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt)
+
+	postFileThumn.FileSz = headOutput.ContentLength
+	postFileThumn.ImgResolCd = string(pParam.Resolution)
+	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+	postFileThumn.ImgThumnSeq = 1
+
+	return
+}
+
+// MakeSliceBluredResizedThumbnailPostFileImg 게시물 첨부파일 이미지 > 리사이즈 > 플러 > 슬라이스
+func MakeSliceBluredResizedThumbnailPostFileImg(bluredResizedImg image.Image, pParam MakeThumbnailPostFileImgParam, postFileThumns []*dbmlmafiacart.PostFileThumn) (
+	sliceBluredResizedImgs []image.Image, err error) {
+
+	var (
+		postFileThumn dbmlmafiacart.PostFileThumn
+		headOutput    *s3.HeadObjectOutput
+	)
+
+	sliceBluredResizedImgs = utility.SliceImg(bluredResizedImg, MapResolWidthNHeight[pParam.Resolution].Width)
+
+	for i, v := range sliceBluredResizedImgs {
+		err = utility.S3SaveImg(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt, v)
+		if err != nil {
+			return
+		}
+
+		// 저장된 파일의 헤더 가져오기
+		headOutput, err = utility.S3GetObjectHead(pParam.DestBucketName, pParam.DestDomainUriNPath+"/"+pParam.FilenameExt)
+
+		postFileThumn.FileSz = headOutput.ContentLength
+		postFileThumn.ImgResolCd = string(pParam.Resolution)
+		postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+		postFileThumn.ImgThumnSeq = int64(i) + 1
+
+		postFileThumns = append(postFileThumns, &postFileThumn)
+	}
 
 	return
 }
@@ -2166,14 +2224,14 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
-	//-- 첨부파일 여부에 따른 첨부파일 등록. 원본과 썸네일만 처리
+	//-- 첨부파일 처리
 	if existsFile {
 		// postFile 테이블에는 이미지를 포함한 첨부파일의 원본이 저장됨
 		// PostFileThumn 테이블에는 이미지의 썸네일만 저장됨
 		var (
 			postFile       dbmlmafiacart.PostFile
 			postFiles      []dbmlmafiacart.PostFile
-			postFileThumns []dbmlmafiacart.PostFileThumn
+			postFileThumns []*dbmlmafiacart.PostFileThumn
 
 			reqPostFile bmlmafiacart.PostFileForPostChgV120
 			param       postFileProcessParam
@@ -2192,7 +2250,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 첨부파일구분코드 검사
 			existComCd, err = ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
 			if !existComCd {
-				encNew.SetTag("CopySscrpPostFileOriginal --> v.PostApndFileDvCd").
+				encNew.SetTag("CopyOriginalSscrpPostFile --> v.PostApndFileDvCd").
 					SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+err.Error(), bcnmafiacommon.E001201996Msg).
 					SetErr(err)
 				return
@@ -2216,8 +2274,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
 
 				// 원본 파일처리 - 파일을 가공
-				destFullUrl, filenameExt = CopySscrpPostFileOriginal(encNew, param)
+				destFullUrl, filenameExt = CopyOriginalSscrpPostFile(encNew, param)
 				// 썸네일 처리
+				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+					postFileThumns = CreateThumbnailsSscrpPostFile(encNew, param)
+				}
 			} else {
 				// 일반게시물의 버킷
 				param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
@@ -2225,13 +2286,18 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 				// 비구독 일반 게시물의 첨부파일 처리
 				// 원본 파일처리
-				destFullUrl, filenameExt = CopyPostFileOriginal(encNew, param)
+				destFullUrl, filenameExt = CopyOriginalPostFile(encNew, param)
 				// 썸네일 처리
+				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+					postFileThumns = CreateThumbnailsPostFile(encNew, param)
+				}
 			}
 			if encNew.ErrCode() != nil {
 				encNew.SetTag("SscrpPostReg --> postFileProcess()").Log()
 				return
 			}
+			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
+			//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
 
 			// 게시물 첨부파일 정보
 			postFile.InitPostFile()
@@ -2643,9 +2709,9 @@ type postFileProcessParam struct {
 	UrlElement     UrlElement                          // 요청의 fullurl 을 분해한 정보(버킷명, 리전, 경로, 등....파일명)
 }
 
-// CopyPostFileOriginal 일반 게시물첨부파일의 처리
+// CopyOriginalPostFile 일반 게시물첨부파일의 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
-func CopyPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessParam) (
+func CopyOriginalPostFile(encNew *utility.ErrNCode, pParam postFileProcessParam) (
 	destSize1FullUrl, filenameExt string) {
 	var (
 		err      error
@@ -2691,130 +2757,136 @@ func CopyPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessParam)
 			SetErr(err).Log()
 		return
 	}
-	// 삭제처리는 썸네일 처리가 있을 수 있어 나중에 처리
-	//// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
-	//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
 	return
 }
 
-// CreateThumbnailsFromPostFile 일반 게시물첨부파일의 처리
+// CreateThumbnailsPostFile 일반 게시물첨부 이미지파일의 썸네일 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
-func CreateThumbnailsFromPostFile(encNew *utility.ErrNCode, pParam postFileProcessParam) (
-	destSize1FullUrl, filenameExt string) {
+func CreateThumbnailsPostFile(encNew *utility.ErrNCode, pParam postFileProcessParam) (
+	postFileThumns []*dbmlmafiacart.PostFileThumn) {
 	var (
-		filename, ext  string
-		destBucketName string
-		destDomainUri  string // 버킷이 포함된 s3 domain uri
-		destPath       string // uri 제외한 s3를 위한 최종 저장될 경로 - 파일명을 제외한 경로만
-		errMsg         string
+		destBucketName     string
+		destDomainUri      string // 버킷이 포함된 s3 domain uri
+		destPath           string // uri 제외한 s3를 위한 최종 저장될 경로 - 파일명을 제외한 경로만
+		destSize1PathNFile string // uri 제외한 s3를 위한 최종 저장될 경로 - 원본
+		errMsg             string
+		isImage            bool
+		thumbnailSeq       int64 = 1
 
-		postFileThumn     dbmlmafiacart.PostFileThumn
-		postFileThumns    []dbmlmafiacart.PostFileThumn
-		postFileBaseThumn dbmlmafiacart.PostFileThumn
+		resizedImg image.Image
+
+		postFileThumn       dbmlmafiacart.PostFileThumn
+		postFileBaseThumn   dbmlmafiacart.PostFileThumn
+		postFileSliceThumns []*dbmlmafiacart.PostFileThumn
 
 		thumbnailBaseInfo MakeThumbnailPostFileImgParam // 생성할 썸네일의 기본정보. 여기에 해상도를 추가하여 생성함수 호출
 
 		err error
 	)
 
-	// 트랜잭션시작
-	// * 썸네일 데이터베이스 모델 만들기
-	// ** 비블러 이미지 생성
-	// ** 블러 이미지 생성
-	// *** 블러 이미지의 슬라이스 대상여부 확인
-	// **** 술러아스 처리
-	// **** 슬라이스 비 대상의 처리
-	// * 데이터베이스 커밋
-	// * 썸네일 파일처리 (데이터베이스 모델 만든 데이터 기반으로 구현)
-	// ** 비블러 이미지 생성
-	// ** 블러 이미지 생성
-	// *** 블러 이미지의 슬라이스 대상여부 확인
-	// **** 술러아스 처리
-	// **** 슬라이스 비 대상의 처리
+	// 썸네일 디비모델 공통
+	postFileBaseThumn.CartPostRegId = pParam.CartPostRegId
+	postFileBaseThumn.RegSeq = pParam.ReqPostFile.PostApndFileIdx
+	// 이미지를 슬라이스 하지 않기 때문에 항상 0임
+	postFileBaseThumn.ImgThumnSeq = thumbnailSeq
+	postFileBaseThumn.ApndFileDvCd = pParam.ReqPostFile.PostApndFileDvCd
+	postFileBaseThumn.FileNm = pParam.UrlElement.FileNameExt
+	postFileBaseThumn.Regdt = pParam.SrvrTime
+	postFileBaseThumn.Regr = pParam.MmbRegId
 
-	// 저장소 파일 처리
-	{ // 썸네일 처리
-		// 썸네일 디비모델 공통
-		postFileBaseThumn.CartPostRegId = pParam.CartPostRegId
-		postFileBaseThumn.RegSeq = pParam.ReqPostFile.PostApndFileIdx
-		// 이미지를 슬라이스 하지 않기 때문에 항상 0임
-		postFileBaseThumn.ImgThumnSeq = 0
-		postFileBaseThumn.ApndFileDvCd = pParam.ReqPostFile.PostApndFileDvCd
-		postFileBaseThumn.FileNm = filename + ext
-		postFileBaseThumn.Regdt = pParam.SrvrTime
-		postFileBaseThumn.Regr = pParam.MmbRegId
+	// 썸네일 테이블의 원본이미지 : 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드	이미지해상도코드(원본)	유료구분코드
+	destSize1PathNFile = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
+		pParam.CartNo,                       // 카르텔번호
+		pParam.BltnNo,                       // 게시번호
+		pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
+		bcnmafiacart.ImgSize1,               // 이미지해상도코드(원본)
+		pParam.UrlElement.FileNameExt)       // 파일명+확장자
+	postFileBaseThumn.FileLogicPath = destDomainUri + destSize1PathNFile
+	// 원본 파일처리는 CopyOriginalSscrpPostFile()에서 처리되었으므로 파일처리는 다시하지 않음
+	// 원본 썸네일 데이터 적재
+	postFileThumns = append(postFileThumns, &postFileBaseThumn)
 
-		// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
-		for x, _ := range PostFileImgResolCds {
-			// 썸네일 모델 초기화
-			postFileThumn.InitPostFileThumn()
+	// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
+	for x, _ := range PostFileImgResolCds {
 
-			// 생성할 썸네일 정보
-			_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
-
-			// 해상도 설정
-			postFileThumn.ImgResolCd = string(x)
-
-			destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
-				pParam.CartNo,                       // 카르텔번호
-				pParam.BltnNo,                       // 게시번호
-				pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
-				string(x))                           // 이미지해상도코드
-
-			// 썸네일생성함수 파라미터 설정
-			thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
-				TargetBucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-				TargetFullUrl:      pParam.ReqPostFile.PostFileUrl,
-				DestBucketName:     destBucketName,
-				DestDomainUriNPath: destDomainUri + destPath,
-				DestPathNFile:      path.Join(destPath, filename+ext),
-				Resolution:         x,
-			}
-
-			// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
-			err, errMsg = MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
-			if err != nil {
-				encNew.SetTag("postFileProcess --> MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
-					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
-					AddCauseMessages(errMsg).
-					SetErr(err)
-				return
-			}
-
-			// 반환된 썸네일 데이터 적재
-			postFileThumns = append(postFileThumns, postFileThumn)
+		// 1. 이미지 파일 검사
+		// 이미지 파일인지 확인
+		isImage, err = IsImageURL(pParam.ReqPostFile.PostFileUrl)
+		if err != nil {
+			encNew.SetTag("CreateThumbnailsPostFile --> IsImageURL(pParam.ReqPostFile.PostFileUrl)").
+				SetErrCode(bcnmafiacommon.E001201173, bcnmafiacommon.E001201173Caus, bcnmafiacommon.E001201173Msg+":"+pParam.UrlElement.FileNameExt).
+				AddCauseMessages("컨텐츠를 확인하는 중 오류가 발생하였습니다.").
+				SetErr(err).
+				Log()
+			return
 		}
-	}
+		if !isImage {
+			encNew.SetTag("CreateThumbnailsPostFile --> IsImageURL(pParam.ReqPostFile.PostFileUrl)").
+				SetErrCode(bcnmafiacommon.E001201174, bcnmafiacommon.E001201174Caus, bcnmafiacommon.E001201174Msg+":"+pParam.UrlElement.FileNameExt).
+				AddCauseMessages("입력된 URL이 이미지 파일이 아닙니다.").
+				SetErr(err).
+				Logs(fmt.Errorf(errMsg+" %s\n", pParam.ReqPostFile.PostFileUrl))
+			return
+		}
 
-	// 아래 원본 처리 후 파일이 삭제되기 때문에 썸네일 처리 후 원본처리 해야함!!!!!!!!!!!!!!
-	{ // 동일 버킷 내에서의 오브젝트 처리
-		// upload file
-		destSize1FullUrl, err = pParam.S3Info.MoveObjectName(pParam.ReqPostFile.PostFileUrl, "",
-			bcnmafiamem.FileUploadPostFile,      // 파일업로드코드
+		// 썸네일 모델 초기화
+		postFileThumn.InitPostFileThumn()
+
+		// 생성할 썸네일 정보
+		_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
+		postFileThumn.ImgThumnSeq = thumbnailSeq + 1
+
+		// 해상도 설정
+		postFileThumn.ImgResolCd = string(x)
+
+		destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
 			pParam.CartNo,                       // 카르텔번호
 			pParam.BltnNo,                       // 게시번호
 			pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
-			bcnmafiacart.ImgSize1)               // 이미지해상도코드(원본)
+			string(x))                           // 이미지해상도코드
+
+		// 썸네일생성함수 파라미터 설정
+		thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
+			TargetBucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+			TargetFullUrl:      pParam.ReqPostFile.PostFileUrl,
+			DestBucketName:     destBucketName,
+			DestDomainUriNPath: destDomainUri + destPath,
+			DestPathNFile:      path.Join(destPath, pParam.UrlElement.FileNameExt),
+			Resolution:         x,
+			FilenameExt:        pParam.UrlElement.FileNameExt,
+		}
+
+		// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
+		resizedImg, err = MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
 		if err != nil {
-			encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
-				SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus+err.Error(), bcnmafiacommon.E001201170Msg).
-				SetErr(err).
-				Logs(pParam.ReqPostFile.PostFileUrl, "",
-					bcnmafiamem.FileUploadPostFile,      // 파일업로드코드
-					pParam.CartNo,                       // 카르텔번호
-					pParam.BltnNo,                       // 게시번호
-					pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
-					filename+ext)                        // 파일명+확장자
+			encNew.SetTag("postFileProcess --> MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+				SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+				SetErr(err)
 			return
 		}
+
+		// 반환된 썸네일 데이터 적재
+		postFileThumns = append(postFileThumns, &postFileThumn)
+
+		// 리사이즈된 파일의 슬라이스 처리
+		_, err = MakeSliceResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, postFileSliceThumns)
+		if err != nil {
+			encNew.SetTag("postFileProcess --> MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+				SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+				SetErr(err)
+			return
+		}
+
+		// 최종 모든 썸네일 정보를 합쳐서 반환
+		postFileThumns = append(postFileThumns, postFileSliceThumns...)
 	}
 
 	return
 }
 
-// CopySscrpPostFileOriginal 구독 게시물첨부파일의 처리
+// CopyOriginalSscrpPostFile 구독 게시물첨부파일의 원본 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
-func CopySscrpPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessParam) (
+func CopyOriginalSscrpPostFile(encNew *utility.ErrNCode, pParam postFileProcessParam) (
 	destSize1FullUrl, filenameExt string) {
 	var (
 		destSize1PathNFile string // uri 제외한 s3를 위한 최종 저장될 경로 - 원본
@@ -2858,142 +2930,158 @@ func CopySscrpPostFileOriginal(encNew *utility.ErrNCode, pParam postFileProcessP
 	return
 }
 
-// CreateThumbnailsFromSscrpPostFile 구독 게시물첨부파일의 썸네일 처리
+// CreateThumbnailsSscrpPostFile 구독 게시물첨부 이미지파일의 썸네일 생성 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
-func CreateThumbnailsFromSscrpPostFile(tx *gorm.DB, encNew *utility.ErrNCode, pParam postFileProcessParam) (
-	destSize1FullUrl, filenameExt string, postFileThumns []dbmlmafiacart.PostFileThumn) {
+func CreateThumbnailsSscrpPostFile(encNew *utility.ErrNCode, pParam postFileProcessParam) (
+	postFileThumns []*dbmlmafiacart.PostFileThumn) {
+
 	var (
-		postFileThumn     dbmlmafiacart.PostFileThumn
-		postFileBaseThumn dbmlmafiacart.PostFileThumn
+		postFileThumn       dbmlmafiacart.PostFileThumn
+		postFileBaseThumn   dbmlmafiacart.PostFileThumn
+		postFileSliceThumn  dbmlmafiacart.PostFileThumn
+		postFileSliceThumns []*dbmlmafiacart.PostFileThumn
 
 		thumbnailBaseInfo MakeThumbnailPostFileImgParam // 생성할 썸네일의 기본정보. 여기에 해상도를 추가하여 생성함수 호출
 
-		filename, ext      string
 		destBucketName     string
 		destDomainUri      string // 버킷이 포함된 s3 domain uri
 		destPath           string // uri 제외한 s3를 위한 최종 저장될 경로 - 파일명을 제외한 경로만
 		destSize1PathNFile string // uri 제외한 s3를 위한 최종 저장될 경로 - 원본
 		errMsg             string
+		isImage            bool
+		thumbnailSeq       int64 = 1
+
+		resizedImg, bluredResizedImg image.Image
 
 		err error
 	)
 
-	v := pParam.ReqPostFile
+	// 썸네일 디비모델 공통
+	postFileBaseThumn.CartPostRegId = pParam.CartPostRegId
+	postFileBaseThumn.RegSeq = pParam.ReqPostFile.PostApndFileIdx
+	// 이미지를 슬라이스 하지 않기 때문에 항상 0임
+	postFileBaseThumn.ImgThumnSeq = thumbnailSeq
+	postFileBaseThumn.ApndFileDvCd = pParam.ReqPostFile.PostApndFileDvCd
+	postFileBaseThumn.FileNm = pParam.UrlElement.FileNameExt
+	postFileBaseThumn.Regdt = pParam.SrvrTime
+	postFileBaseThumn.Regr = pParam.MmbRegId
 
-	// 구독 게시물의 버킷
-	destBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
-	// 버킷이 포함된 s3 domain uri
-	destDomainUri = utility.MakeBucketDomainUri(destBucketName, useConfig.AwsBucketInfoAwsRegion)
+	// 썸네일 테이블의 원본이미지 : 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드	이미지해상도코드(원본)	유료구분코드
+	destSize1PathNFile = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
+		pParam.CartNo,                       // 카르텔번호
+		pParam.BltnNo,                       // 게시번호
+		pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
+		bcnmafiacart.ImgSize1,               // 이미지해상도코드(원본)
+		string(bcnmafiacart.ImgSscrpY),      // 유료구분코드
+		pParam.UrlElement.FileNameExt)       // 파일명+확장자
+	postFileBaseThumn.FileLogicPath = destDomainUri + destSize1PathNFile
+	// 원본 파일처리는 CopyOriginalSscrpPostFile()에서 처리되었으므로 파일처리는 다시하지 않음
+	// 원본 썸네일 데이터 적재
+	postFileThumns = append(postFileThumns, &postFileBaseThumn)
 
-	// 첨부파일의 파일명 가져오기
-	filename, ext, err = GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)
-	if err != nil {
-		encNew.SetTag("CopySscrpPostFileOriginal --> GetLimitFileNameNExtFromUrl(v.PostFileUrl, 40)").
-			SetErrCode(bcnmafiacommon.E001201168, bcnmafiacommon.E001201168Caus+err.Error(), bcnmafiacommon.E001201168Msg).
-			SetErr(err)
-		return
-	}
+	// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
+	for x, _ := range PostFileImgResolCds {
 
-	// 첨부파일구분코드 검사
-	b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
-	if !b {
-		encNew.SetTag("CopySscrpPostFileOriginal --> v.PostApndFileDvCd").
-			SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+e.Error(), bcnmafiacommon.E001201996Msg).
-			SetErr(e)
-		return
-	}
-
-	// 파일구분에 따른 경로 분기 : 이미지와 이미지 외로 구분
-	if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-
-		// 1 원본저장
-		// 2 해상도별 슬라이스 저장
-		// 3 해상도별 슬라이스 + 블러 저장
-
-		{ // 원본을 경로 처리 - 이미지와 일반 파일의 경로가 다르기 때문
-			// 이미지 : 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드	이미지해상도코드(원본)	유료구분코드
-			destSize1PathNFile = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
-				pParam.CartNo,                  // 카르텔번호
-				pParam.BltnNo,                  // 게시번호
-				v.PostApndFileDvCd,             // 첨부파일구분코드
-				bcnmafiacart.ImgSize1,          // 이미지해상도코드(원본)
-				string(bcnmafiacart.ImgSscrpY), // 유료구분코드
-				filename+ext)                   // 파일명+확장자
-			destSize1FullUrl = destDomainUri + destSize1PathNFile
-		}
-
-		{ // 썸네일 처리
-			// 썸네일 디비모델 공통
-			postFileBaseThumn.CartPostRegId = pParam.CartPostRegId
-			postFileBaseThumn.RegSeq = v.PostApndFileIdx
-			// 이미지를 슬라이스 하지 않기 때문에 항상 0임
-			postFileBaseThumn.ImgThumnSeq = 1
-			postFileBaseThumn.ApndFileDvCd = v.PostApndFileDvCd
-			postFileBaseThumn.FileNm = filename + ext
-			postFileBaseThumn.Regdt = pParam.SrvrTime
-			postFileBaseThumn.Regr = pParam.MmbRegId
-
-			// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
-			for x, _ := range PostFileImgResolCds {
-				// 썸네일 모델 초기화
-				postFileThumn.InitPostFileThumn()
-
-				// 생성할 썸네일 정보
-				_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
-
-				destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
-					pParam.CartNo,                  // 카르텔번호
-					pParam.BltnNo,                  // 게시번호
-					v.PostApndFileDvCd,             // 첨부파일구분코드
-					string(x),                      // 이미지해상도코드
-					string(bcnmafiacart.ImgSscrpY)) //유료구분코드
-
-				// 썸네일생성함수 파라미터 설정
-				thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
-					TargetBucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
-					TargetFullUrl:      v.PostFileUrl,
-					DestBucketName:     destBucketName,
-					DestDomainUriNPath: destDomainUri + destPath,
-					DestPathNFile:      path.Join(destPath, filename+ext),
-					Resolution:         x,
-				}
-
-				// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
-				err, errMsg = MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
-				if err != nil {
-					encNew.SetTag("CopySscrpPostFileOriginal --> MakeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
-						SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
-						AddCauseMessages(errMsg).
-						SetErr(err)
-					return
-				}
-
-				// 반환된 썸네일 데이터 적재
-				postFileThumns = append(postFileThumns, postFileThumn)
-			}
-		}
-	} else {
-		{ // 원본을 경로 처리 - 이미지와 일반 파일의 경로가 다르기 때문
-			// 그외 : 파일업로드코드	카르텔번호	게시번호	첨부파일구분코드	유료구분코드
-			destSize1PathNFile = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
-				pParam.CartNo,                  // 카르텔번호
-				pParam.BltnNo,                  // 게시번호
-				v.PostApndFileDvCd,             // 첨부파일구분코드
-				string(bcnmafiacart.ImgSscrpY), // 유료구분코드
-				filename+ext)                   // 파일명+확장자
-			destSize1FullUrl = destDomainUri + destSize1PathNFile
-		}
-	}
-
-	{ // 원본파일의 저장
-		_, err = pParam.S3Info.CopyObjectToDifferentBucket(v.PostFileUrl, destSize1PathNFile, destBucketName)
+		// 1. 이미지 파일 검사
+		// 이미지 파일인지 확인
+		isImage, err = IsImageURL(pParam.ReqPostFile.PostFileUrl)
 		if err != nil {
-			encNew.SetTag("SscrpPostReg --> CopyObject()").
-				SetErrCode(bcncommon.E000100009, bcncommon.E000100009Caus+err.Error(), bcncommon.E000100009Msg).
-				SetErr(err)
+			encNew.SetTag("postFileProcess --> MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+				SetErrCode(bcnmafiacommon.E001201173, bcnmafiacommon.E001201173Caus, bcnmafiacommon.E001201173Msg+":"+pParam.UrlElement.FileNameExt).
+				AddCauseMessages("컨텐츠를 확인하는 중 오류가 발생하였습니다.").
+				SetErr(err).
+				Log()
 			return
 		}
+		if !isImage {
+			encNew.SetTag("postFileProcess --> MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+				SetErrCode(bcnmafiacommon.E001201174, bcnmafiacommon.E001201174Caus, bcnmafiacommon.E001201174Msg+":"+pParam.UrlElement.FileNameExt).
+				AddCauseMessages("입력된 URL이 이미지 파일이 아닙니다.").
+				SetErr(err).
+				Logs(fmt.Errorf(errMsg+" %s\n", pParam.ReqPostFile.PostFileUrl))
+			return
+		}
+
+		// 썸네일 모델 초기화
+		postFileThumn.InitPostFileThumn()
+
+		// 생성할 썸네일 정보
+		_ = utility.RecastStruct(postFileBaseThumn, &postFileThumn)
+		postFileThumn.ImgThumnSeq = thumbnailSeq + 1
+
+		// 해상도 설정
+		postFileThumn.ImgResolCd = string(x)
+
+		destPath = path.Join(bcnmafiamem.FileUploadPostFile, // 파일업로드코드
+			pParam.CartNo,                       // 카르텔번호
+			pParam.BltnNo,                       // 게시번호
+			pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
+			string(x),                           // 이미지해상도코드
+			string(bcnmafiacart.ImgSscrpY))      //유료구분코드
+
+		// 썸네일생성함수 파라미터 설정
+		thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
+			TargetBucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+			TargetFullUrl:      pParam.ReqPostFile.PostFileUrl,
+			DestBucketName:     destBucketName,
+			DestDomainUriNPath: destDomainUri + destPath,
+			DestPathNFile:      path.Join(destPath, pParam.UrlElement.FileNameExt),
+			Resolution:         x,
+			FilenameExt:        pParam.UrlElement.FileNameExt,
+		}
+
+		{ // 썸네일 리사이즈
+			// 저장소에 해당 첨부파일에 대한 썸네일 생성 및 데이터베이스 모델에 파일의 경로, 사이즈 등의 값을 채워 반환
+			resizedImg, err = MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)
+			if err != nil {
+				encNew.SetTag("CopyOriginalSscrpPostFile --> MakeResizeThumbnailPostFileImg(thumbnailBaseInfo, &postFileThumn)").
+					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+					SetErr(err)
+				return
+			}
+
+			// 반환된 썸네일 데이터 적재
+			postFileThumns = append(postFileThumns, &postFileThumn)
+		}
+
+		{ // 리사이즈 > 슬라이스
+			// 리사이즈된 파일의 슬라이스 처리
+			_, err = MakeSliceResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, postFileSliceThumns)
+			if err != nil {
+				encNew.SetTag("postFileProcess --> MakeSliceResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, postFileSliceThumns)").
+					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+					SetErr(err)
+				return
+			}
+
+			// 썸네일 정보를 합쳐서 반환
+			postFileThumns = append(postFileThumns, postFileSliceThumns...)
+		}
+
+		{ // 리사이즈 파일의 블러
+			bluredResizedImg, err = MakeBlurResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, &postFileSliceThumn)
+			if err != nil {
+				encNew.SetTag("postFileProcess --> MakeBlurResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, &postFileSliceThumn)").
+					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+					SetErr(err)
+				return
+			}
+		}
+
+		{ // 리사이즈 파일의 블러 슬라이스
+			_, err = MakeSliceBluredResizedThumbnailPostFileImg(bluredResizedImg, thumbnailBaseInfo, postFileSliceThumns)
+			if err != nil {
+				encNew.SetTag("postFileProcess --> MakeBlurResizedThumbnailPostFileImg(resizedImg, thumbnailBaseInfo, &postFileSliceThumn)").
+					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+					SetErr(err)
+				return
+			}
+
+			// 썸네일 정보를 합쳐서 반환
+			postFileThumns = append(postFileThumns, postFileSliceThumns...)
+		}
 	}
+
 	return
 }
 
@@ -3239,7 +3327,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							// 파일이 변경되어 데이터 merge
 							// 구독게시물 여부에 따른 분기.
 							//if existsPlan {
-							//	destFullUrl, filenameExt, postFileThumns = CopySscrpPostFileOriginal(tx, encNew, postFileProcessParam{
+							//	destFullUrl, filenameExt, postFileThumns = CopyOriginalSscrpPostFile(tx, encNew, postFileProcessParam{
 							//		S3Info:        s3.S3Info,
 							//		SrvrTime:      srvrTime,
 							//		CartNo:        myDbmlCart.CartNo, // 카르텔번호
@@ -3299,7 +3387,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 				if !existsFile {
 					// 구독게시물 여부에 따른 분기.
 					//if existsPlan {
-					//	destFullUrl, filenameExt, postFileThumns = CopySscrpPostFileOriginal(tx, encNew, postFileProcessParam{
+					//	destFullUrl, filenameExt, postFileThumns = CopyOriginalSscrpPostFile(tx, encNew, postFileProcessParam{
 					//		S3Info:        s3.S3Info,
 					//		SrvrTime:      srvrTime,
 					//		CartNo:        myDbmlCart.CartNo, // 카르텔번호
