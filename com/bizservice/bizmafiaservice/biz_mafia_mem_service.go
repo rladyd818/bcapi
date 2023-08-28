@@ -5937,15 +5937,6 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 로그인오류횟수 한도초과시 오류
-	if mmbInfo.LgnErrTcnt.Int64 > 4 {
-		encNew.SetMode(bcncommon.SystemLogError).
-			SetTag("LgnPin_NoCnfmV120 --> Find(&mmbInfo, &mmbInfo)").
-			SetErrCode(bcncommon.E000100032, bcncommon.E000100032Caus, bcncommon.E000100032Msg).
-			Logs(mmbInfo)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 

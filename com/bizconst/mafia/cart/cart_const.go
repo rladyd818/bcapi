@@ -16,6 +16,9 @@ const (
 	BackupDirName = "backup"
 	DeleteDirName = "deltarget"
 
+	// 구독게시물 첨부파일 블러의 가우시안 커널 표준 편차
+	BlurSigmaSscrpPostFileImage = 10
+
 	// rules : RegId
 	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
 	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID

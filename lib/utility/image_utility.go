@@ -12,7 +12,6 @@ import (
 	"github.com/nfnt/resize"
 	"github.com/rwcarlsen/goexif/exif"
 
-	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	"html/template"
 	"image"
 	"image/color"
@@ -121,68 +120,77 @@ type ImgChargDvCdList struct {
 
 // ImgConvertRequest : 이미지변환요청
 type ImgConvertRequest struct {
-	BckNm            string             // 버킷명
-	OrgUrl           string             // 원본URL
-	ApndFileImgPath  string             // 첨부파일이미지경로
-	ImgResolCd       string             // 이미지해상도코드
-	BlurGrade        float64            // 블러강도
-	SliceHeight      int                // 슬라이스높이
-	ImgChargDvCdList []ImgChargDvCdList // 이미지유료구분코드
+	OrgBckNm       string  // 버킷명
+	OrgUrl         string  // 원본URL
+	DestBckNm      string  // 버킷명
+	DestUrl        string  // 원본URL
+	ImgResolWidth  int     // 이미지해상도코드
+	ImgResolHeight int     // 이미지해상도코드
+	BlurSigma      float64 // 블러 가우시안 커널 표준 편차
+	SliceHeight    int     // 슬라이스높이
 }
 
 // ImgConvertReply : 이미지변환응답
 type ImgConvertReply struct {
-	ImgChargDvCd string // 이미지유료구분코드
-	ImgSeq       int    // 이미지순서
-	ImgURL       string // 이미지URL
+	Img     image.Image
+	ImgSeq  int // 이미지순서
+	ImgSize int64
 }
 
-// // ImgResize : 리사이즈처리함수
-// func ImgResize(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
-//
-//	getImgFile, err := S3GetImgFile(pRequest.OrgUrl, pRequest.BckNm)
-//	if err != nil {
-//
-//	}
-//
-//	resizeImg := ResizeImg(getImgFile, pRequest.ImgResolCd)
-//
-//	resizeImgs := make([]image.Image, 0)
-//	resizeImgs = append(resizeImgs, resizeImg)
-//
-//	S3SaveImg(pRequest.BckNm, resizeImgs)
-//	return
-// }
-//
-// // ImgBlur : 블러처리함수
-// func ImgBlur(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
-//	getImgFile, err := S3GetImgFile(pRequest.OrgUrl, pRequest.BckNm)
-//	if err != nil {
-//
-//	}
-//
-//	blurImg := BlurImage(getImgFile, pRequest.BlurGrade)
-//
-//	blurImgs := make([]image.Image, 0)
-//	blurImgs = append(blurImgs, blurImg)
-//
-//	S3SaveImg(pRequest.BckNm, blurImgs)
-//	return
-// }
-//
-// // ImgSlice : 슬라이스처리함수
-// func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
-//
-//	getImgFile, err := S3GetImgFile(pRequest.OrgUrl, pRequest.BckNm)
-//	if err != nil {
-//
-//	}
-//	sliceImg := SliceImg(getImgFile, pRequest.SliceHeight)
-//	// 오리지널URL에서 슬라이스 하였으니 슬라이스별로 번호 붙여서 저장해야함
-//	S3SaveImg(pRequest.BckNm, sliceImg)
-//	return
-// }
-//
+// ImgResize : 리사이즈처리함수
+func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
+
+	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	if err != nil {
+		return
+	}
+
+	resp.Img = ResizeImg(img, pRequest.ImgResolWidth)
+	resp.ImgSeq = 1
+	resp.ImgSize = size
+
+	return resp, S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, resp.Img)
+}
+
+// ImgBlur : 블러처리함수
+func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
+
+	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	if err != nil {
+		return
+	}
+
+	resp.Img = BlurImage(img, pRequest.BlurSigma)
+	resp.ImgSeq = 1
+	resp.ImgSize = size
+
+	return resp, S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, resp.Img)
+	return
+}
+
+// ImgSlice : 슬라이스처리함수
+func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
+	var respImg ImgConvertReply
+
+	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	if err != nil {
+		return
+	}
+
+	slices := SliceImg(img, pRequest.SliceHeight)
+
+	for i, v := range slices {
+		respImg.Img = v
+		respImg.ImgSeq = i + 1
+		respImg.ImgSize = size
+		resp = append(resp, respImg)
+
+		err = S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, v)
+	}
+
+	return
+}
+
 // // ImgResizeSlice : 리사이즈,슬라이스처리함수
 // func ImgResizeSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //
@@ -623,6 +631,17 @@ func imageOrientation(w io.Reader) (bool, float64) {
 	return true, rotation
 }
 
+func S3GetObjectHead(bucketName, objectKey string) (headOutput *s3.HeadObjectOutput, err error) {
+	S3Client := AwsS3Client()
+
+	headInput := &s3.HeadObjectInput{
+		Bucket: aws.String(bucketName),
+		Key:    aws.String(objectKey),
+	}
+
+	return S3Client.HeadObject(context.TODO(), headInput)
+}
+
 // AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
 func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err error) {
 	var (
@@ -664,17 +683,7 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err e
 }
 
 // 이미지 리사이즈 처리
-func ResizeImg(pImg image.Image, pImgResolCd string) image.Image {
-
-	var pWidth int
-
-	switch pImgResolCd {
-	case bcnmafiacart.ImgSize375:
-		pWidth = 375
-	case bcnmafiacart.ImgSize600:
-		pWidth = 600
-	}
-
+func ResizeImg(pImg image.Image, pWidth int) image.Image {
 	// 리사이징
 	resizedImg := resize.Resize(uint(pWidth), 0, pImg, resize.Lanczos3)
 	// resizedImg := imaging.Resize(pImg, pWidth, 0, imaging.Lanczos)
@@ -683,14 +692,14 @@ func ResizeImg(pImg image.Image, pImgResolCd string) image.Image {
 
 // 이미지 블러 처리
 func BlurImage(pImage image.Image, pSigma float64) image.Image {
-	blurredImages := imaging.Blur(pImage, pSigma)
+	blurredImage := imaging.Blur(pImage, pSigma)
 
 	// 이미지 배열일 경우 매개변수와 응답을 []image.Image 변경해준다
 	// for i, img := range images {
 	//	blurredImages[i] = imaging.Blur(img0, 10.0)
 	// }
 
-	return blurredImages
+	return blurredImage
 }
 
 // 이미지 슬라이스 처리
