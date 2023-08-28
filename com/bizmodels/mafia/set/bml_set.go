@@ -5,6 +5,7 @@ type SscrpSttlPtclListInq struct {
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	RcvApcYear string `json:"receive_applct_year" binding:"required"` //입금신청년
+	RcvStCd    string `json:"receive_state_code" binding:"omitempty"` //입금상태코드
 }
 
 type SscrpSttlPtc struct {
@@ -137,4 +138,18 @@ type SttlEpctRvnInfoInqReply struct {
 	SscrpEpctRvn string `json:"subscrp_expectation_revenues"` //구독예상수익
 	SposEpctRvn  string `json:"spnsh_expectation_revenues"`   //후원예상수익
 	CalcDtm      string `json:"calculation_daytime"`          //계산일시
+}
+
+// 정산수수료기준정보조회 요청
+type SttlCommBascInfoInq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// 정산수수료기준정보조회 회신
+type SttlCommBascInfoInqReply struct {
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate"`     //구독플랜수수료율
+	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate"` //포인트출금수수료율
+	VatRt           string `json:"vat_rate"`                     //부가가치세율
+	WdrwComm        int64  `json:"withdrawal_commis"`            //출금수수료
 }

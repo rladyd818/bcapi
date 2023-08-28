@@ -513,11 +513,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sscrpsttlapccan", SscrpSttlApcCanReq)           // SET-02-004 구독 정산 신청 취소
 
 		// 공통
-		rgAppApiSetKD.POST("/sttlfininfoinq", SttlFinInfoInqReq)         // SET-01-001 정산 금융 정보 조회
-		rgAppApiSetKD.POST("/sttlfincolistinq", SttlFincoListInqReq)     // SET-01-002 정산 금융사 목록 조회
-		rgAppApiSetKD.POST("/sttlfininforeg", SttlFinInfoRegReq)         // SET-01-003 정산 금융 정보 등록
-		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)         // SET-01-004 정산 금융 정보 수정
-		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq) // SET-01-005 정산 예상 수익 정보 조회
+		rgAppApiSetKD.POST("/sttlfininfoinq", SttlFinInfoInqReq)           // SET-01-001 정산 금융 정보 조회
+		rgAppApiSetKD.POST("/sttlfincolistinq", SttlFincoListInqReq)       // SET-01-002 정산 금융사 목록 조회
+		rgAppApiSetKD.POST("/sttlfininforeg", SttlFinInfoRegReq)           // SET-01-003 정산 금융 정보 등록
+		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)           // SET-01-004 정산 금융 정보 수정
+		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq)   // SET-01-005 정산 예상 수익 정보 조회
+		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq) // SET-01-006 정산 수수료 기준 정보 조회
 	}
 
 	// // 테스트용
