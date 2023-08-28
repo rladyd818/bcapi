@@ -631,8 +631,8 @@ func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttl
 	dbCartInfo = dbCartInfo.Take(&ret)
 	if err := dbCartInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlCommBascInfoInqReqInfo-->dbCartInfo.Take")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
-		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlCommBascInfoInqReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100013)
+		return false, bcnmafiacommon.E002100013, bcnmafiacommon.E002100013Msg, bmlmafiaset.SttlCommBascInfoInqReply{}
 	}
 
 	ret.VatRt = decimal.NewFromFloat(bcnmafiaset.VatRt).BigFloat().String()
