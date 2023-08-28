@@ -122,8 +122,8 @@ type ImgChargDvCdList struct {
 type ImgConvertRequest struct {
 	OrgBckNm       string  // 버킷명
 	OrgUrl         string  // 원본URL
-	DestBckNm      string  // 버킷명
-	DestUrl        string  // 원본URL
+	DestBckNm      string  // 목적지 버킷명
+	DestPathNFile  string  // 목적지 uri 제외한 경로+파일명
 	ImgResolWidth  int     // 이미지해상도코드
 	ImgResolHeight int     // 이미지해상도코드
 	BlurSigma      float64 // 블러 가우시안 커널 표준 편차
@@ -132,39 +132,42 @@ type ImgConvertRequest struct {
 
 // ImgConvertReply : 이미지변환응답
 type ImgConvertReply struct {
-	Img     image.Image
-	ImgSeq  int // 이미지순서
-	ImgSize int64
+	Img         image.Image
+	ImgSeq      int // 이미지순서
+	ImgSize     int64
+	ContentType *string
 }
 
 // ImgResize : 리사이즈처리함수
 func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
 	if err != nil {
 		return
 	}
 
 	resp.Img = ResizeImg(img, pRequest.ImgResolWidth)
 	resp.ImgSeq = 1
-	resp.ImgSize = size
+	resp.ImgSize = output.ContentLength
+	resp.ContentType = output.ContentType
 
-	return resp, S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, resp.Img)
+	return resp, S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, resp.Img, output.ContentType)
 }
 
 // ImgBlur : 블러처리함수
 func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
 	if err != nil {
 		return
 	}
 
 	resp.Img = BlurImage(img, pRequest.BlurSigma)
 	resp.ImgSeq = 1
-	resp.ImgSize = size
+	resp.ImgSize = output.ContentLength
+	resp.ContentType = output.ContentType
 
-	return resp, S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, resp.Img)
+	return resp, S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, resp.Img, output.ContentType)
 	return
 }
 
@@ -172,7 +175,7 @@ func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 	var respImg ImgConvertReply
 
-	img, size, err := S3GetImgFile(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
 	if err != nil {
 		return
 	}
@@ -182,10 +185,11 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 	for i, v := range slices {
 		respImg.Img = v
 		respImg.ImgSeq = i + 1
-		respImg.ImgSize = size
+		respImg.ImgSize = output.ContentLength
+		respImg.ContentType = output.ContentType
 		resp = append(resp, respImg)
 
-		err = S3SaveImg(pRequest.DestBckNm, pRequest.DestUrl, v)
+		err = S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, v, output.ContentType)
 	}
 
 	return
@@ -631,15 +635,51 @@ func imageOrientation(w io.Reader) (bool, float64) {
 	return true, rotation
 }
 
-func S3GetObjectHead(bucketName, objectKey string) (headOutput *s3.HeadObjectOutput, err error) {
+func S3GetObject(bucketName, objectKey string) (headOutput *s3.GetObjectOutput, err error) {
 	S3Client := AwsS3Client()
 
-	headInput := &s3.HeadObjectInput{
+	headInput := &s3.GetObjectInput{
 		Bucket: aws.String(bucketName),
 		Key:    aws.String(objectKey),
 	}
 
-	return S3Client.HeadObject(context.TODO(), headInput)
+	return S3Client.GetObject(context.TODO(), headInput)
+}
+
+// S3GetImgOfObject AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
+func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.GetObjectOutput, err error) {
+	var (
+		bckDmn   string
+		byteBody []byte
+	)
+
+	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
+	pOrgUrl = strings.ReplaceAll(pOrgUrl, bckDmn, "")
+
+	S3Client := AwsS3Client()
+
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(pBckNm),
+		Key:    aws.String(pOrgUrl),
+	}
+
+	output, err = S3Client.GetObject(context.TODO(), input)
+	if err != nil {
+		return
+	}
+
+	byteBody, err = io.ReadAll(output.Body)
+	if err != nil {
+		return
+	}
+
+	// 이미지 디코딩
+	imgimg, err = imaging.Decode(io.NopCloser(bytes.NewBuffer(byteBody)), imaging.AutoOrientation(true))
+	if err != nil {
+		return
+	}
+
+	return
 }
 
 // AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
@@ -703,9 +743,7 @@ func BlurImage(pImage image.Image, pSigma float64) image.Image {
 }
 
 // 이미지 슬라이스 처리
-func SliceImg(pImage image.Image, pSliceHeight int) []image.Image {
-
-	var res []image.Image
+func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 
 	bounds := pImage.Bounds()
 	imgWidth := bounds.Max.X  // 이미지 너비 (픽셀단위)
@@ -720,24 +758,29 @@ func SliceImg(pImage image.Image, pSliceHeight int) []image.Image {
 
 		numSlicesY := imgHeight / pSliceHeight
 
-		// 마지막 슬라이스의 높이 계산
-		lastSliceHeight := imgHeight % pSliceHeight
+		if numSlicesY > 0 {
+			// 마지막 슬라이스의 높이 계산
+			lastSliceHeight := imgHeight % pSliceHeight
 
-		for i, y := 0, 0; y <= numSlicesY; y++ {
+			for i, y := 0, 0; y <= numSlicesY; y++ {
 
-			var curSliceHeight int // 현재슬라이스높이
-			if y == numSlicesY && lastSliceHeight > 0 {
-				// 마지막 슬라이스의 높이가 0보다 큰 경우
-				curSliceHeight = lastSliceHeight
-			} else {
-				curSliceHeight = pSliceHeight
+				var curSliceHeight int // 현재슬라이스높이
+				if y == numSlicesY && lastSliceHeight > 0 {
+					// 마지막 슬라이스의 높이가 0보다 큰 경우
+					curSliceHeight = lastSliceHeight
+				} else {
+					curSliceHeight = pSliceHeight
+				}
+
+				sliceRect := image.Rect(0, y*pSliceHeight, imgWidth, y*pSliceHeight+curSliceHeight)
+
+				slice := imaging.Crop(pImage, sliceRect)
+				res = append(res, slice)
+				i++
 			}
-
-			sliceRect := image.Rect(0, y*pSliceHeight, imgWidth, y*pSliceHeight+curSliceHeight)
-
-			slice := imaging.Crop(pImage, sliceRect)
-			res = append(res, slice)
-			i++
+		} else {
+			// 슬라이스할 필요 없을 때는 요청 이미지 그대로 반환
+			res = append(res, pImage)
 		}
 	}
 	return res
@@ -759,6 +802,39 @@ func S3SaveImg(pBckNm, pTgtUrl string, pImage image.Image) (err error) {
 		Bucket: aws.String(pBckNm),
 		Body:   bytes.NewReader(buf.Bytes()),
 		Key:    aws.String(pTgtUrl),
+	}
+
+	putOutput, err := S3Client.PutObject(context.TODO(), putInput)
+	if err != nil {
+		return
+	}
+
+	// 에러가 없지만 객체가 생성되지 않은 경우 처리
+	if putOutput == nil {
+		return fmt.Errorf("failed to put object to S3: object not created")
+	}
+
+	return
+}
+
+// S3SaveImageObject 이미지 바이너리를 S3 저장소에 저장
+// pTgtUrl : 도메인을 제외한 경로+파일명
+func S3SaveImageObject(pBckNm, pTgtUrl string, pImage image.Image, pType *string) (err error) {
+
+	S3Client := AwsS3Client()
+
+	buf := new(bytes.Buffer)
+	err = encodeImage(buf, pImage, filepath.Ext(pTgtUrl))
+	if err != nil {
+		return
+	}
+
+	putInput := &s3.PutObjectInput{
+		Bucket:        aws.String(pBckNm),
+		Body:          bytes.NewReader(buf.Bytes()),
+		Key:           aws.String(pTgtUrl),
+		ContentLength: int64(buf.Len()), // 컨텐츠의 길이 설정
+		ContentType:   pType,
 	}
 
 	putOutput, err := S3Client.PutObject(context.TODO(), putInput)
