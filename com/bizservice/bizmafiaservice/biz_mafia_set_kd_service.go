@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiaset "bcapi/com/bizconst/mafia/set"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiaset "bcapi/com/bizmodels/mafia/set"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -613,6 +614,29 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 	// 계산 일시
 	srvrTime, _ := utility.GetSrvrTime(db)
 	ret.CalcDtm = srvrTime.Format("2006.01.02 15:04:05")
+
+	return true, "", "", ret
+}
+
+// SttlCommBascInfoInqReqInfo : 정산 수수료 기준 정보 조회
+// @Summary : 정산 수수료 기준 정보를 조회한다
+// @Description :
+func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlCommBascInfoInq *bmlmafiaset.SttlCommBascInfoInq) (bool, string, string, bmlmafiaset.SttlCommBascInfoInqReply) {
+	var ret bmlmafiaset.SttlCommBascInfoInqReply
+
+	// 플랜 & 후원 정산 수수료 정보
+	dbCartInfo := db.Select("cart_reg_id, sscrp_plan_comm_rt, pint_wdrw_comm_rt")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSttlCommBascInfoInq.CartNo)
+	dbCartInfo = dbCartInfo.Take(&ret)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlCommBascInfoInqReqInfo-->dbCartInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlCommBascInfoInqReply{}
+	}
+
+	ret.VatRt = decimal.NewFromFloat(bcnmafiaset.VatRt).BigFloat().String()
+	ret.WdrwComm = bcnmafiaset.WdrwComm
 
 	return true, "", "", ret
 }
