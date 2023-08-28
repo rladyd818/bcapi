@@ -1347,6 +1347,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postFiles[postFileIdx].PostApndFilePatList[v.ApndFilePatIdx] = postApndFilePat
 		}
 
+		// TODO file list
+
 		//// 배열 초기화
 		//if len(postFiles[idx].PostApndFilePatList) < 1 {
 		//	// 게시물 파일 정보 응답에 저장
@@ -4114,9 +4116,9 @@ func SscrpPostCpySscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRe
 						, if(mmb_cart_brd_bkmk.cart_brd_reg_id is null, 'N', 'Y') 	BrdBkmkYn
 						`).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
-		// TODO 조회할 대상 게시판 조건 필요. 일반게시판만 가능한가?
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd = ? and brd_no != ?) cb`,
-			myDbmlCart.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal, pRequest.CurSscrpBrdNo).
+		// 일반, 구독게시판에서만 복사 가능함
+		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and (brd_typ_cd = ? or brd_typ_cd = ?)) cb`,
+			myDbmlCart.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeSscrp).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and (cart_st_cd = ? || cart_st_cd = ?)) c
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).
