@@ -5,6 +5,7 @@ type SscrpSttlPtclListInq struct {
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	RcvApcYear string `json:"receive_applct_year" binding:"required"` //입금신청년
+	RcvStCd    string `json:"receive_state_code" binding:"omitempty"` //입금상태코드
 }
 
 type SscrpSttlPtc struct {

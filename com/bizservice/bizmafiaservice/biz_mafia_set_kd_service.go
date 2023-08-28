@@ -10,6 +10,7 @@ import (
 	dbmlmafiaset "bcapi/database/dbmodels/mafia/set"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strings"
 
 	"github.com/shopspring/decimal"
 
@@ -40,6 +41,9 @@ func SscrpSttlPtclListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SE006' AND use_yn = 'Y') cc2 ON cc2.com_cd = cmsra.rcv_st_cd")
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id")
 	dbSttlRcvApc = dbSttlRcvApc.Where("c.cart_no = ? AND cmsra.mmb_reg_id = ? AND YEAR(cmsra.rcv_apcdt) = ?", pSscrpSttlPtclListInq.CartNo, pMmbInfo.MmbRegId, pSscrpSttlPtclListInq.RcvApcYear)
+	if strings.Compare(pSscrpSttlPtclListInq.RcvStCd, "") != 0 {
+		dbSttlRcvApc = dbSttlRcvApc.Where("cmsra.rcv_st_cd = ?", pSscrpSttlPtclListInq.RcvStCd)
+	}
 	dbSttlRcvApc = dbSttlRcvApc.Order("cmsra.rcv_apcdt DESC")
 	dbSttlRcvApc = dbSttlRcvApc.Scan(&ret.SscrpSttlPtclList)
 	if err := dbSttlRcvApc.Error; err != nil {
