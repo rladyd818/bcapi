@@ -317,8 +317,8 @@ func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectO
 	})
 }
 
-// CopyObject copies an object in a bucket to a subfolder in the same bucket.
-func (s *S3Info) CopyObjectEmpty(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
+// CopyObjectFilterEmptyPath copies an object in a bucket to a subfolder in the same bucket.
+func (s *S3Info) CopyObjectFilterEmptyPath(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
 	// 중요!! CopySource escape 해야 함.
 	targetPath = PathEscapeEmpty(targetPath)
 	return s.S3Client.CopyObject(context.Background(), &s3.CopyObjectInput{

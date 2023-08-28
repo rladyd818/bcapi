@@ -8677,6 +8677,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailBoardpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
@@ -8711,6 +8713,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
 		// SSC-02-001	구독 게시물 정보 조회
 		bcnmafiacart.PathtailSubscrppostinfoinquiry: {
@@ -8865,6 +8869,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailBoardpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
@@ -8899,6 +8905,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// SSC-02-001	구독 게시물 정보 조회
 		bcnmafiacart.PathtailSubscrppostinfoinquiry: {
@@ -14059,7 +14067,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
 						, if(cp.sscrp_post_inq_yn = ?
-								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, cp.ctt)
+								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) = ?, ?, cp.ctt)
 								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')
 							)														                       Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
