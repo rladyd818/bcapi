@@ -625,7 +625,7 @@ func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttl
 	var ret bmlmafiaset.SttlCommBascInfoInqReply
 
 	// 플랜 & 후원 정산 수수료 정보
-	dbCartInfo := db.Select("cart_reg_id, sscrp_plan_comm_rt, pint_wdrw_comm_rt")
+	dbCartInfo := db.Select("sscrp_plan_comm_rt, pint_wdrw_comm_rt")
 	dbCartInfo = dbCartInfo.Table("cart")
 	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSttlCommBascInfoInq.CartNo)
 	dbCartInfo = dbCartInfo.Take(&ret)
