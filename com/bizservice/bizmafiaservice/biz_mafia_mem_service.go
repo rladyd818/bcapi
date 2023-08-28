@@ -5986,6 +5986,16 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		if encNew.ErrCode() != nil {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
+
+		// 로그인오류횟수 한도초과시 오류
+		if mmbInfo.LgnErrTcnt.Int64 > 4 {
+			encNew.SetMode(bcncommon.SystemLogError).
+				SetTag("LgnPin_NoCnfmV120 --> Find(&mmbInfo, &mmbInfo)").
+				SetErrCode(bcncommon.E000100032, bcncommon.E000100032Caus, bcncommon.E000100032Msg).
+				Logs(mmbInfo)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+
 		encNew.SetTag("LgnPin_NoCnfmV120 --> MakeHashForSignup()").
 			SetErrCode(bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg).
 			Logs("mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
