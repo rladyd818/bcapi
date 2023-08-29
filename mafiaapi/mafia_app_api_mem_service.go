@@ -2,7 +2,6 @@ package mafiaapi
 
 import (
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -1181,8 +1180,6 @@ func lgnPinNoPinTknCnfmReq(c *gin.Context) {
 
 		result := bizmafiaservice.LgnPinNoPinTknCnfm(db, reqInfo.D.(*bmlmafiamem.LgnPinNoPinTknCnfmReq))
 
-		fmt.Println("~~~~~~~~~")
-		fmt.Println(result[bcncommon.CommonResulInfo].(bmlcommon.ComResultDetailInfo).ResultDivCD)
 		c.JSON(http.StatusOK, result)
 	default:
 		// 오류 회신 : 400 오류
