@@ -3,12 +3,14 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiaset "bcapi/com/bizconst/mafia/set"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiaset "bcapi/com/bizmodels/mafia/set"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiaset "bcapi/database/dbmodels/mafia/set"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strings"
 
 	"github.com/shopspring/decimal"
 
@@ -39,6 +41,9 @@ func SscrpSttlPtclListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SE006' AND use_yn = 'Y') cc2 ON cc2.com_cd = cmsra.rcv_st_cd")
 	dbSttlRcvApc = dbSttlRcvApc.Joins("JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id")
 	dbSttlRcvApc = dbSttlRcvApc.Where("c.cart_no = ? AND cmsra.mmb_reg_id = ? AND YEAR(cmsra.rcv_apcdt) = ?", pSscrpSttlPtclListInq.CartNo, pMmbInfo.MmbRegId, pSscrpSttlPtclListInq.RcvApcYear)
+	if strings.Compare(pSscrpSttlPtclListInq.RcvStCd, "") != 0 {
+		dbSttlRcvApc = dbSttlRcvApc.Where("cmsra.rcv_st_cd = ?", pSscrpSttlPtclListInq.RcvStCd)
+	}
 	dbSttlRcvApc = dbSttlRcvApc.Order("cmsra.rcv_apcdt DESC")
 	dbSttlRcvApc = dbSttlRcvApc.Scan(&ret.SscrpSttlPtclList)
 	if err := dbSttlRcvApc.Error; err != nil {
@@ -613,6 +618,29 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 	// 계산 일시
 	srvrTime, _ := utility.GetSrvrTime(db)
 	ret.CalcDtm = srvrTime.Format("2006.01.02 15:04:05")
+
+	return true, "", "", ret
+}
+
+// SttlCommBascInfoInqReqInfo : 정산 수수료 기준 정보 조회
+// @Summary : 정산 수수료 기준 정보를 조회한다
+// @Description :
+func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlCommBascInfoInq *bmlmafiaset.SttlCommBascInfoInq) (bool, string, string, bmlmafiaset.SttlCommBascInfoInqReply) {
+	var ret bmlmafiaset.SttlCommBascInfoInqReply
+
+	// 플랜 & 후원 정산 수수료 정보
+	dbCartInfo := db.Select("sscrp_plan_comm_rt, pint_wdrw_comm_rt")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ?", pSttlCommBascInfoInq.CartNo)
+	dbCartInfo = dbCartInfo.Take(&ret)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlCommBascInfoInqReqInfo-->dbCartInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100013)
+		return false, bcnmafiacommon.E002100013, bcnmafiacommon.E002100013Msg, bmlmafiaset.SttlCommBascInfoInqReply{}
+	}
+
+	ret.VatRt = decimal.NewFromFloat(bcnmafiaset.VatRt).BigFloat().String()
+	ret.WdrwComm = bcnmafiaset.WdrwComm
 
 	return true, "", "", ret
 }

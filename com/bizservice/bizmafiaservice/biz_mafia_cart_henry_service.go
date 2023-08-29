@@ -8677,6 +8677,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailBoardpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
@@ -8711,6 +8713,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
 		// SSC-02-001	구독 게시물 정보 조회
 		bcnmafiacart.PathtailSubscrppostinfoinquiry: {
@@ -8865,6 +8869,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailBoardpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
@@ -8899,6 +8905,8 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailMemberentrycartlpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// SSC-02-001	구독 게시물 정보 조회
 		bcnmafiacart.PathtailSubscrppostinfoinquiry: {
@@ -14058,10 +14066,25 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, mi.nick                                                                          PostMmbNick
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
-						, if(cp.sscrp_post_inq_yn = ?
-								, if(if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, cp.ctt)
-								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cp.ctt, '')
-							)														                       Ctt
+						-- 게시물 공개가 아니라면
+						 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, ''))
+							 , if(cp.sscrp_post_inq_yn = ?
+								 -- 게시물 공개가 아니고 구독게시판이 아니면 공백
+								, if(if(cb.brd_typ_cd != ?
+										, ?
+										-- 구독게시판이면 운영자인지 확인해서
+										, if(cbai.admn_auth_yn = ?
+											-- 운영자면 Y
+											, ?
+											-- 운영자가 아닌데, 구독플랜이 없으면 N, 있으면 Y
+											, if(isnull(pp.sscrp_plan_reg_id), ?, ?))
+										) != ?
+									-- 결과가 Y가 아니라면(N이면) 구독독려
+									, ?
+									-- 결과가 Y이면 게시글 내용 봄
+									, cp.ctt)
+							, cp.ctt
+							), '')                                                                                   Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, cp.coment_tot_cnt                                                                ComentCnt
@@ -14089,6 +14112,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			// --구독여부 확인
 			// 구독게시판이 아니면 항상 빈값
 			bcnmafiacart.CartBrdTypeSscrp,
+			bcnmafiacart.FlagY,
 			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
 			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// --구독여부 확인 끝
@@ -14135,7 +14159,6 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			// TODO 향후 첨부파일 조회해서 블러처리 필요.
 			if !IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) && len(v.Ctt) > 0 {
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
 					MmbNo:  pRequest.MmbNo,
@@ -19762,10 +19785,25 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						, a.nick                                                                          PostMmbNick
 						, mmb_blk.blk_mmb_reg_id
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
-						, if(a.sscrp_post_inq_yn = ?
-								, if(if(a.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) != ?, ?, a.ctt)
-								, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')
-							)														                       Ctt
+						-- 게시물 공개가 아니라면
+						 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, ''))
+							 , if(a.sscrp_post_inq_yn = ?
+								 -- 게시물 공개가 아니고 구독게시판이 아니면 공백
+								, if(if(a.brd_typ_cd != ?
+										, ?
+										-- 구독게시판이면 운영자인지 확인해서
+										, if(cbai.admn_auth_yn = ?
+											-- 운영자면 Y
+											, ?
+											-- 운영자가 아닌데, 구독플랜이 없으면 N, 있으면 Y
+											, if(isnull(pp.sscrp_plan_reg_id), ?, ?))
+										) != ?
+									-- 결과가 Y가 아니라면(N이면) 구독독려
+									, ?
+									-- 결과가 Y이면 게시글 내용 봄
+									, a.ctt)
+							, a.ctt
+							), '')                                                                                   Ctt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -19793,6 +19831,7 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			// --구독여부 확인
 			// 구독게시판이 아니면 항상 빈값
 			bcnmafiacart.CartBrdTypeSscrp,
+			bcnmafiacart.FlagY,
 			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
 			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// --구독여부 확인 끝
@@ -19839,7 +19878,6 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			// TODO 향후 첨부파일 조회해서 블러처리 필요.
 			if !IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) && len(v.Ctt) > 0 {
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
 					MmbNo:  pRequest.MmbNo,

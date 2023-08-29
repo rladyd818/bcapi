@@ -317,6 +317,17 @@ func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectO
 	})
 }
 
+// CopyObjectFilterEmptyPath copies an object in a bucket to a subfolder in the same bucket.
+func (s *S3Info) CopyObjectFilterEmptyPath(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
+	// 중요!! CopySource escape 해야 함.
+	targetPath = PathEscapeEmpty(targetPath)
+	return s.S3Client.CopyObject(context.Background(), &s3.CopyObjectInput{
+		Bucket:     aws.String(s.BucketName),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
+		Key:        aws.String(destPath),
+	})
+}
+
 // GetBucketNPathForUrl full url 로부터 버킷명과 디렉토리 가져오기
 func GetBucketNPathForUrl(inputUrl string) (bucket, outputPath string) {
 	var (
