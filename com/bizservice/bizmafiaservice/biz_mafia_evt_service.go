@@ -346,6 +346,7 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 								mmbCartBrdBkmk.InitMmbCartBrdBkmk()
 								mmbCartBrdBkmk.CartBrdRegId = v.CartBrdRegId
 								mmbCartBrdBkmk.MmbRegId = mmbInfo.MmbRegId
+								mmbCartBrdBkmk.BrdBkmkStCd = "CA03500002"
 								mmbCartBrdBkmk.Regdt = srvrTime
 								mmbCartBrdBkmk.Regr = mmbInfo.MmbRegId
 								// 카르텔 게시판 즐겨찾기 자동등록 목록
@@ -930,19 +931,39 @@ func ExtnVotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqI
 				var mmbCartBrdBkmks []dbmlmafiacart.MmbCartBrdBkmk
 				var mmbCartBrdBkmk dbmlmafiacart.MmbCartBrdBkmk
 
-				cartBrd.CartRegId = cartRegIdTmp
-				cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
-				cartBrd.AutoRegYn = bcnmafiacart.FlagY
-				if err = db.Find(&cartBrds, &cartBrd).Error; err != nil {
+				//cartBrd.CartRegId = cartRegIdTmp
+				//cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing
+				//cartBrd.AutoRegYn = bcnmafiacart.FlagY
+				//if err = db.Find(&cartBrds, &cartBrd).Error; err != nil {
+				//	utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd)", err.Error())
+				//	utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd):cartBrd", cartBrd)
+				//	return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
+				//}
+
+				d1 := db.Select(`
+				cb.cart_brd_reg_id, cb.cart_reg_id, cb.brd_typ_cd, cb.brd_no, cb.brd_nm, cb.brd_st_cd, cb.apnd_img_file_cnt, cb.apnd_video_file_cnt, cb.srt_seq, cb.rlse_yn, cb.auto_reg_yn
+				`)
+				d1 = d1.Table("cart_brd cb")
+				d1 = d1.Where(" cb.brd_st_cd = 'CA00800002'")
+				d1 = d1.Where(" cb.rlse_yn = 'Y'")
+				d1 = d1.Where(" cb.auto_reg_yn = 'Y'")
+				d1 = d1.Where(" cb.cart_reg_id = ?", cartRegIdTmp)
+				d1 = d1.Where(" cb.cart_brd_reg_id not in (select cart_brd_reg_id from mmb_cart_brd_bkmk where mmb_reg_id = ? )", pMmbInfo.MmbRegId)
+
+				// 정보 검색
+				if err := d1.Scan(&cartBrds).Error; err != nil {
+					tx.Rollback()
 					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd)", err.Error())
 					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->Find(&cartBrd, &cartBrd):cartBrd", cartBrd)
 					return false, bcnmafiacommon.E001500005, bcnmafiacommon.E001500005Msg
 				}
+
 				if len(cartBrds) > 0 {
 					for _, v := range cartBrds {
 						mmbCartBrdBkmk.InitMmbCartBrdBkmk()
 						mmbCartBrdBkmk.CartBrdRegId = v.CartBrdRegId
 						mmbCartBrdBkmk.MmbRegId = pMmbInfo.MmbRegId
+						mmbCartBrdBkmk.BrdBkmkStCd = "CA03500002"
 						mmbCartBrdBkmk.Regdt = srvrTime
 						mmbCartBrdBkmk.Regr = pMmbInfo.MmbRegId
 						// 카르텔 게시판 즐겨찾기 자동등록 목록
