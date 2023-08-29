@@ -282,6 +282,7 @@ func getPriceDirect(ctx *coinSyncCtxType, legtDvCd string) (err error) {
 		bcnmafiacommon.CoinTknKlay:     "klay-token",
 		bcnmafiacommon.CoinTknEthReap:  "reapchain",
 		bcnmafiacommon.CoinTknKlayMafi: "metamafia",
+		bcnmafiacommon.CoinTknMatic:    "matic-network",
 	}
 
 	ids := ""
