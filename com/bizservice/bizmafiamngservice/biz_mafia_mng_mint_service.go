@@ -2138,11 +2138,13 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 
 			for _, itemImg := range randCartNftItemImgInfoList {
 
+				var imageFilePath string = useConfig.LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath
+
 				if iCnt == 0 {
 					if len(itemImg.ImgNm) > 0 {
 						baseImage = []*gim.Grid{
 							{
-								ImageFilePath: useConfig.LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
+								ImageFilePath: imageFilePath,
 							},
 						}
 					} else {
@@ -2153,7 +2155,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					}
 				} else {
 					curMergeImages := gim.Grid{
-						ImageFilePath: useConfig.LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath,
+						ImageFilePath: imageFilePath,
 						OffsetX:       0,
 						OffsetY:       0,
 					}
@@ -2267,7 +2269,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			var nft1155JsonFileUrl string
 			var nft1155JsonFileNm string
 			nft1155JsonFileNm = strconv.Itoa(int(issQnt)) + ".json"
-			nft1155JsonFileUrl = useConfig.LocalUploadFilePath + "/cartnft/" + nft1155JsonFileNm
+			nft1155JsonFileUrl = curImgFileNmUrl + nft1155JsonFileNm
 
 			err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
 			if err != nil {
