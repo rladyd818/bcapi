@@ -2049,7 +2049,7 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 	d1 = d1.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND c.cart_no = ? AND mi.mmb_no = ?", pMmbCmplsWtddtInfoReq.CartNo, pMmbCmplsWtddtInfoReq.WtddtMmbNo)
 	err = d1.Find(&cartMmbGrd).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbStop-->stopMmbGrd", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbCmplsWtddt-->CmplsWtddtMmbGrd-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205008, err.Error())
 		return false, bcnmafiacommon.E001205008, bcnmafiacommon.E001205008Msg, res
 	}
@@ -2082,9 +2082,9 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 				"cart_acqs_scor":      int64(0),          // 카르텔취득점수
 				"noti_notc_yn":        "",                // 공지글알림여부
 				"coment_notc_yn":      "",                // 댓글알림여부
-				"vist_tcnt":           int64(0),          //방문횟수
-				"nrst_vistdt":         &sql.NullTime{},   //최근방문일
-				"mmb_grd_ag_calc_yn":  "",                //회원등급재계산여부
+				"vist_tcnt":           int64(0),          // 방문횟수
+				"nrst_vistdt":         &sql.NullTime{},   // 최근방문일
+				"mmb_grd_ag_calc_yn":  "",                // 회원등급재계산여부
 				"moddt":               srvrTime,          // 수정일
 				"modifr":              pMmbInfo.MmbRegId, // 수정자
 			}).Error
@@ -2103,10 +2103,10 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 						WHERE mmb_cart_brd_bkmk.mmb_reg_id = (SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AND cart_brd.cart_reg_id = ?
 							`, pMmbCmplsWtddtInfoReq.WtddtMmbNo, resp.CartRegId).Error
 			if err != nil {
-				//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->CncrnDel-->Delete", err.Error())
-				//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbCmplsWtddt-->mmbCartBrdBkmk-->Delete", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205058, err.Error())
 				tx.Rollback()
-				return false, bcnmafiacommon.E001205008, bcnmafiacommon.E001205008Msg, res
+				return false, bcnmafiacommon.E001205058, bcnmafiacommon.E001205008Msg, res
 			}
 
 			// 강제탈퇴시 해당 카르텔 인원 -1
@@ -2274,7 +2274,7 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 
 	if err := dbSelCartMmbGrdCd.Find(&cartWtddtMmbInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->mmbNtryCart", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return false, bcnmafiacommon.E001205023, bcnmafiacommon.E001205059Msg
 	}
 
 	// 카르텔 상태코드 조회
@@ -2285,7 +2285,7 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 	d1 = d1.Where(`c.cart_no = ?`, pCartWtddtInfoReq.CartNo)
 	if err := d1.Find(&cartStCd).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->cartStCd-->Find", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return false, bcncommon.E000100001, bcnmafiacommon.E001205059Msg
 	}
 
 	// 카르텔이 운영중 상태일때만 탈퇴가능
@@ -2345,7 +2345,7 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->cartAuthInfo-->Updates", err.Error())
 				tx.Rollback()
-				return false, "CM00000001", bcncommon.E000100001Msg
+				return false, bcnmafiacommon.E001205060, bcnmafiacommon.E001205059Msg
 			}
 
 			// 게시판 즐겨찾기 초기화
@@ -2356,10 +2356,10 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 						WHERE mmb_cart_brd_bkmk.mmb_reg_id = ? AND cart_brd.cart_reg_id = ?
 							`, pMmbInfo.MmbRegId, cartWtddtMmbInfo.CartRegId).Error
 			if err != nil {
-				//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->CncrnDel-->Delete", err.Error())
-				//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->mmbCartBrdBkmk-->Delete", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205058, err.Error())
 				tx.Rollback()
-				return false, bcnmafiacommon.E001205008, bcnmafiacommon.E001205008Msg
+				return false, bcnmafiacommon.E001205058, bcnmafiacommon.E001205059Msg
 			}
 
 			// 카르텔탈퇴시 가입한 카르텔 인원 -1
