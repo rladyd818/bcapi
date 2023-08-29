@@ -96,6 +96,10 @@ const (
 	CartBrdUnused  = "CA00800003" // 미사용
 	CartBrdDeleted = "CA00800004" // 삭제
 
+	// 게시판즐겨찾기상태코드
+	CartBrdBkmkStN CartBrdBkmkSt = "CA03500001" //	해제
+	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
+
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
 	CartPosting      = "CA00900002" // 게시중
@@ -414,4 +418,5 @@ type (
 	ImgResol      string // 이미지 유료 구분
 	BrdTypes      string // 게시판 유형
 	ApndFileTypes string // 첨부파일 유형
+	CartBrdBkmkSt string // 카르텔 게시판 북마크 상태
 )
