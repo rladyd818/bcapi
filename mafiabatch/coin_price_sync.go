@@ -129,10 +129,11 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 func getPriceListFromCoinGecko(legtDvCd string) (priceList map[string]legtPriceList, err error) {
 	// add coinGecko's coin/token API-id below!
 	apiIds := map[string]string{
-		coinTknCdEth:    "ethereum",
-		coinTknCdKlaytn: "klay-token",
-		coinTknCdReap:   "reapchain",
-		coinTknCdMafi:   "metamafia",
+		coinTknCdEth:     "ethereum",
+		coinTknCdKlaytn:  "klay-token",
+		coinTknCdReap:    "reapchain",
+		coinTknCdMafi:    "metamafia",
+		coinTknCdPolygon: "matic-network",
 	}
 
 	ids := ""
@@ -228,10 +229,11 @@ func getPriceListFromCoinMarketCap(legtDvCd string) (priceList map[string]legtPr
 func getPriceFromCoinMarketCap(convert string) (legtPrices legtPriceList, err error) {
 	// add coinMarketCap's coin/token API-id below!
 	apiIds := map[string]string{
-		coinTknCdEth:    "1027",
-		coinTknCdKlaytn: "4256",
-		coinTknCdReap:   "7677",
-		coinTknCdMafi:   "24442",
+		coinTknCdEth:     "1027",
+		coinTknCdKlaytn:  "4256",
+		coinTknCdReap:    "7677",
+		coinTknCdMafi:    "24442",
+		coinTknCdPolygon: "3890",
 	}
 
 	ids := ""
