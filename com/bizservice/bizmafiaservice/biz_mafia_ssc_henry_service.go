@@ -2958,13 +2958,14 @@ func (pParam *postFileProcessParam) CreateThumbnailsPostFile(encNew *utility.Err
 
 		// 썸네일생성함수 파라미터 설정
 		thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
-			DestBucketName:     pParam.DestBucketName,
-			DestDomainUriNPath: pParam.DestDomainUri + destPath,
-			DestDir:            destPath,
-			DestPathNFile:      destPathNFile,
-			DestFullUrl:        pParam.DestDomainUri + destPathNFile,
-			Resolution:         x,
-			TargetUrlElement:   pParam.TargetUrlElement,
+			DestBucketName:       pParam.DestBucketName,
+			DestDomainUriNPath:   pParam.DestDomainUri + "/" + destPath,
+			DestDomainUriNDBPath: pParam.DestDomainUri + "/" + destPath,
+			DestDir:              destPath,
+			DestPathNFile:        destPathNFile,
+			DestFullUrl:          pParam.DestDomainUri + destPathNFile,
+			Resolution:           x,
+			TargetUrlElement:     pParam.TargetUrlElement,
 		}
 
 		// 리사이즈 파일을 저장하면 안됨. 리사이즈의 슬라이스 전 파일은 슬라이스 후 슬라이스 유무에 따라서 저장됨
