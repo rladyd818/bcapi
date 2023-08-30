@@ -20,23 +20,25 @@ const (
 	BlurSigmaSscrpPostFileImage = 10
 
 	// rules : RegId
-	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
-	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID
-	PrefixRegIdPost        = "CC" // 카르텔게시물등록ID
-	PrefixRegIdComment     = "CM" // 댓글등록ID
-	PrefixRegIdVot         = "V"  // 게시물투표등록ID
-	PrefixRegIdVotItem     = "VC" // 투포항목등록ID
-	PrefixRegIdCartChat    = "CI" // 카르텔채팅방등록ID
-	PrefixRegIdSscrpPlan   = "SD" // 구독플랜등록ID
+	PrefixRegIdNoticemttrs    = "BD" // 공지사항등록ID
+	PrefixRegIdCarBrd         = "CB" // 카르텔게시판등록ID
+	PrefixRegIdPost           = "CC" // 카르텔게시물등록ID
+	PrefixRegIdComment        = "CM" // 댓글등록ID
+	PrefixRegIdVot            = "V"  // 게시물투표등록ID
+	PrefixRegIdVotItem        = "VC" // 투포항목등록ID
+	PrefixRegIdCartChat       = "CI" // 카르텔채팅방등록ID
+	PrefixRegIdSscrpPlan      = "SD" // 구독플랜등록ID
+	PrefixRegIdCartSposRcvApc = "SC" // 카르텔후원입금신청등록ID
 
-	SuffixRegId4           = 4
-	SuffixRegIdNoticemttrs = 4 // 공지사항등록ID
-	SuffixRegIdCarBrd      = 4 // 카르텔게시판등록ID
-	SuffixRegIdPost        = 4 // 카르텔게시물등록ID
-	SuffixRegIdComment     = 4 // 댓글등록ID
-	SuffixRegIdVot         = 5 // 게시물투표등록ID
-	SuffixRegIdVotItem     = 4 // 투포항목등록ID
-	SuffixRegIdCartChat    = 3 // 카르텔채팅방등록ID
+	SuffixRegId4              = 4
+	SuffixRegIdNoticemttrs    = 4 // 공지사항등록ID
+	SuffixRegIdCarBrd         = 4 // 카르텔게시판등록ID
+	SuffixRegIdPost           = 4 // 카르텔게시물등록ID
+	SuffixRegIdComment        = 4 // 댓글등록ID
+	SuffixRegIdVot            = 5 // 게시물투표등록ID
+	SuffixRegIdVotItem        = 4 // 투포항목등록ID
+	SuffixRegIdCartChat       = 3 // 카르텔채팅방등록ID
+	SuffixRegIdCartSposRcvApc = 4 // 카르텔후원입금신청등록ID
 
 	// rules : no
 	PrefixString         = ""
@@ -45,6 +47,7 @@ const (
 	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
 	PrefixChatMmbList    = "CCRML" // 채팅회원목록
 	PrefixSscrpPlan      = "SP"    // 구독플랜
+	PrefixPintRcvApc     = "PN"    // 포인트입금신청번호
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17

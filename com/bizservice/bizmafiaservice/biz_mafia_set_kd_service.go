@@ -10,6 +10,7 @@ import (
 	dbmlmafiaset "bcapi/database/dbmodels/mafia/set"
 	"bcapi/lib/utility"
 	"database/sql"
+	"strconv"
 	"strings"
 
 	"github.com/shopspring/decimal"
@@ -610,10 +611,17 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
 	}
 
-	// 총 예상 수익 = 구독 정산 금액 + 후원 정산 금액
-	// ret.TotEpctRvn = ret.SscrpEpctRvn +
+	// 후원 정산 금액
+	ok, _, _, cartMmbHoldSposPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, pMmbInfo.MmbRegId, cartInfo.CartRegId)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->GetCartMmbHoldSposPintInfo")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
+		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
+	}
+	ret.SposEpctRvn = strconv.FormatInt(cartMmbHoldSposPint.SposHoldPint, 10)
 
-	ret.TotEpctRvn = ret.SscrpEpctRvn
+	// 총 예상 수익 = 구독 정산 금액 + 후원 정산 금액
+	ret.TotEpctRvn = ret.SscrpEpctRvn + ret.SposEpctRvn
 
 	// 계산 일시
 	srvrTime, _ := utility.GetSrvrTime(db)
