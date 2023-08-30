@@ -2212,6 +2212,22 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->hashCnt", hashCnt)
 
+			// smart contract 정보 조회  ====================================================================================================
+			var smctrtInfo dbmlmafianft.SmctrtInfo
+
+			dSmctrtInfo := db.Select(`
+						smctrt_reg_id, blkchn_dv_cd, smctrt_cd, smctrt_nm, smctrt_st_cd, trsn_id, smctrt_addr, regdt, regr, moddt, modifr
+						`)
+			dSmctrtInfo = dSmctrtInfo.Table("smctrt_info")
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_reg_id = ?", cartNftMingInfo.SmctrtRegId)
+			dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", cartNftMingInfo.BlkchnDvCd)
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
+			err = dSmctrtInfo.Find(&smctrtInfo).Error
+			if err != nil {
+				utility.PrintLog("", bcncommon.SystemLogError, "PolygonMinttMing-->smctrtInfo", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
 			// 기 등록된 조합식별값(hash) 체크
 			if hashCnt > 0 {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->hashCnt", hashCnt)
@@ -2219,88 +2235,426 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			}
 
 			// 카르텔 NFT 민팅  ====================================================================================================
+			cartNftMintReq := PolyCartNftMintReq{
+				BlkchnDvCd:       cartNftMingInfo.BlkchnDvCd, //블록체인구분코드
+				SmctrtAddr:       smctrtInfo.SmctrtAddr,      //스마트컨트랙트주소
+				CartRegId:        cartNftMingInfo.CartRegId,  //카르텔등록ID
+				CartNftKindRegId: "",                         //카르텔NFT종류등록ID
+				CartNftCtgrRegId: "",                         //카르텔nft카테고리등록id
+				CartNftNm:        "",                         //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
+				CartNftDestn:     "",                         //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
+				CmbnRcgnValue:    imgHash,                    //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
+				DupCunt:          hashCnt,
+			}
 
-			// 카르텔 NFT 민팅 Wait ====================================================================================================
-			time.Sleep(15 * time.Minute)
+			resultFlag, errCd, errMsg, cartNftNo := PolyCartNftCre(db, pAdmnInfo, cartNftMintReq, pClient)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->resultFlag", resultFlag)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->resultFlag", errCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->resultFlag", errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->mafCrdMingReply", cartNftNo)
 
-			// 카르텔 NFT 정보 생성  ====================================================================================================
+			//var resultFlag bool = false
 
-			// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
-			var cartNftFileUpUrl string = "BC00100003/CM00700013" + "/" + "카르텔번호" + "/CM00700022/" + "카르텔NFT번호" + "/"
+			// 민팅 성공
+			if resultFlag {
 
-			// 카르텔 NFT 이미지 업로드  ====================================================================================================
-			fImage, err := os.Open(curImgFileNmFullUrl) // 업로드 이미지 생성
-			imageS3Client := utility.AwsS3Client()
-			imageUploader := manager.NewUploader(imageS3Client)
+				// 카르텔 NFT 민팅 Wait ====================================================================================================
+				time.Sleep(15 * time.Minute)
 
-			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
-				Key:    aws.String(cartNftFileUpUrl + curImgFileNm),
-				Body:   fImage,
-			})
-			if err != nil {
+				// 카르텔 NFT 정보 생성  ====================================================================================================
+
+				// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
+				var cartNftFileUpUrl string = "BC00100003/CM00700013" + "/" + "카르텔번호" + "/CM00700022/" + "카르텔NFT번호" + "/"
+
+				// 카르텔 NFT 이미지 업로드  ====================================================================================================
+				fImage, err := os.Open(curImgFileNmFullUrl) // 업로드 이미지 생성
+				imageS3Client := utility.AwsS3Client()
+				imageUploader := manager.NewUploader(imageS3Client)
+
+				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Key:    aws.String(cartNftFileUpUrl + curImgFileNm),
+					Body:   fImage,
+				})
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				curImgUrl := uploadOutput.Location
+
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->curImgUrl", curImgUrl)
+
+				// 카르텔 NFT Json 파일 생성  ====================================================================================================
+				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
+				var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
+				var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
+				nft1155JsonProperty.Property = ""
+				nft1155JsonProperties = append(nft1155JsonProperties, nft1155JsonProperty)
+
+				nft1155Json := bmlmafiamngnft.Nft1155Json{
+					Name:        "NftNm",
+					Description: "NftDestn",
+					Image:       "curImgUrl",
+					Properties:  nft1155JsonProperties,
+				}
+
+				metadataJson, err := json.MarshalIndent(nft1155Json, "", " ")
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				var nft1155JsonFileUrl string
+				var nft1155JsonFileNm string
+				nft1155JsonFileNm = strconv.Itoa(int(issQnt)) + ".json"
+				nft1155JsonFileUrl = curImgFileNmUrl + nft1155JsonFileNm
+
+				err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 NFT Json 업로드  ====================================================================================================
+				jsons3Client := utility.AwsS3Client()
+				jsonUploader := manager.NewUploader(jsons3Client)
+
+				jsonFile, err := os.Open(nft1155JsonFileUrl)
+
+				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
+					Key:    aws.String(cartNftFileUpUrl + nft1155JsonFileNm),
+					Body:   jsonFile,
+				})
+				if err != nil {
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
+
+				// 카르텔 NFT 카테고리 맵핑 정보 생성  ====================================================================================================
+
+				// 카르텔 NFT 민팅 정보 업데이트  ====================================================================================================
+			} else {
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
-
-			curImgUrl := uploadOutput.Location
-
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->curImgUrl", curImgUrl)
-
-			// 카르텔 NFT Json 파일 생성  ====================================================================================================
-			// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
-			var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
-			var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
-			nft1155JsonProperty.Property = ""
-			nft1155JsonProperties = append(nft1155JsonProperties, nft1155JsonProperty)
-
-			nft1155Json := bmlmafiamngnft.Nft1155Json{
-				Name:        "NftNm",
-				Description: "NftDestn",
-				Image:       "curImgUrl",
-				Properties:  nft1155JsonProperties,
-			}
-
-			metadataJson, err := json.MarshalIndent(nft1155Json, "", " ")
-			if err != nil {
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			var nft1155JsonFileUrl string
-			var nft1155JsonFileNm string
-			nft1155JsonFileNm = strconv.Itoa(int(issQnt)) + ".json"
-			nft1155JsonFileUrl = curImgFileNmUrl + nft1155JsonFileNm
-
-			err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
-			if err != nil {
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			// 카르텔 NFT Json 업로드  ====================================================================================================
-			jsons3Client := utility.AwsS3Client()
-			jsonUploader := manager.NewUploader(jsons3Client)
-
-			jsonFile, err := os.Open(nft1155JsonFileUrl)
-
-			uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
-				Key:    aws.String(cartNftFileUpUrl + nft1155JsonFileNm),
-				Body:   jsonFile,
-			})
-			if err != nil {
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg
-			}
-
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
-
-			// 카르텔 NFT 카테고리 맵핑 정보 생성  ====================================================================================================
-
-			// 카르텔 NFT 민팅 정보 업데이트  ====================================================================================================
-
 		}
 	}
 
 	return true, "", ""
+}
+
+// 카르텔 NFT 민팅 요청
+type PolyCartNftMintReq struct {
+	BlkchnDvCd       string `json:"blockchain_div_code"`                    //블록체인구분코드
+	SmctrtAddr       string `json:"smartcontract_address"`                  //스마트컨트랙트주소
+	CartRegId        string `json:"cartl_reg_id"`                           //카르텔등록ID
+	CartNftKindRegId string `json:"cartl_nft_kind_reg_id"`                  //카르텔NFT종류등록ID
+	CartNftCtgrRegId string `json:"cartl_nft_catgy_reg_id"`                 //카르텔nft카테고리등록id
+	CartNftNm        string `json:"cartl_nft_name"`                         //카르텔NFT명
+	CartNftDestn     string `json:"cartl_nft_desctn"`                       //카르텔NFT설명
+	CmbnRcgnValue    string `json:"combination_recognition_value"`          //조합식별값
+	DupCunt          int64  `json:"duplicate_count" gorm:"column:dup_cunt"` //중복개수
+}
+
+// PolyCartNftCre : 카르텔 NFT 생성
+// @Summary :
+// @Description :
+func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMintReq PolyCartNftMintReq, pWeb3client web3.Client) (bool, string, string, string) {
+
+	// redis에서 카드 트랜잭션 처리에 사용할 업무지갑번호를 찾음
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+
+	var idx int
+	bizWltRedisKey := "BWTX" + pCartNftMintReq.BlkchnDvCd + "BC00700003"
+	getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
+	if getKeyErr != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetKey", "redisKey", bizWltRedisKey)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
+	var bizWlts []dbmlmafiacommon.BizWlt
+	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
+	if err := dbBizWlts.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	if dbBizWlts.RowsAffected == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan result")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// redis에서 찾은 지갑번호(idx)가 실제 운영중인 업무지갑 갯수보다 큰 경우
+	if idx >= len(bizWlts) {
+		idx = 0
+	}
+	bizWltRegID := bizWlts[idx].BizWltRegId
+	bizWltAddr := "0x" + bizWlts[idx].WltAddr
+
+	// 스마트컨트랙트 정보 가져옴
+	var smctrtInfo dbmlmafianft.SmctrtInfo
+	dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pCartNftMintReq.SmctrtAddr, pCartNftMintReq.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
+	if err := dbSmctrtInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbSmctrtInfo.Take", "smartcontract_code", pCartNftMintReq.SmctrtAddr)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	keyPath := filepath.Join(pCartNftMintReq.BlkchnDvCd, bizWltAddr, bizWltAddr+".json")
+	password, errMsg := klaytnsdkutility.GetPassword(bizWlts[idx].WltPsw, bcnmafiacommon.Wk)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetPassword")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+		Account:      bizWltAddr,
+		To:           smctrtInfo.SmctrtAddr,
+		FuncName:     "mint",
+		Path:         keyPath,
+		ContractType: smctrtInfo.SmctrtCd,
+		Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+		Password:     password,
+	}
+
+	// 업무지갑 계정으로 민팅
+	refValueInt, parseIntErr := strconv.ParseInt("0", 10, 0)
+	if parseIntErr != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt", "grade", "0")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+	var grade uint8
+	if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
+		grade = uint8(refValueInt)
+	} else {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", "0")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
+	if strings.Compare(errMsg, "") != 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	time.Sleep(time.Second * 10) // klay mint 지연 시간 발생 : 민팅 오류 발생으로 추가함
+
+	var (
+		txStatus = bcnmafiacommon.TxStatusP
+		receipt  *klaytnsdkbmlcommon.ReceiptNew
+		err      error
+	)
+
+	for i := 0; i < 3; i++ {
+		time.Sleep(1 * time.Second)
+
+		isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, pWeb3client)
+		if isChecked {
+			receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
+			txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
+
+			// 성공 혹은 실패일 때는 루프 탈출
+			if strings.Compare(txStatus, bcnmafiacommon.TxStatusP) != 0 {
+				break
+			}
+		}
+	}
+
+	// DB 시간 조회
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 등록ID 생성
+	nftCrdRegId := utility.MakeBizID("CN", 4)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->nftCrdRegId=", nftCrdRegId)
+
+	// 카르텔NFT번호 생성
+	cartNftNo := utility.MakeBizNumber("CN", 18)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->cartNftNo=", cartNftNo)
+
+	// 트랜잭션 Start
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 카르텔 NFT 생성
+	cartNft := dbmlmafiacart.CartNft{
+		CartNftRegId:     nftCrdRegId,                      //카르텔NFT등록ID
+		CartRegId:        pCartNftMintReq.CartRegId,        //카르텔등록ID
+		CartMingNftRegId: "",                               //카르텔민팅NFT등록ID
+		CartNftKindRegId: pCartNftMintReq.CartNftKindRegId, //카르텔NFT종류등록ID
+		SaleNftCrdRegId:  "",                               //판매NFT카드등록ID
+		CartNftNo:        cartNftNo,                        //카르텔NFT번호
+		CartNftIssNo:     "",                               //카르텔NFT발행번호
+		CartNftIssSeq:    0,                                //카르텔NFT발행SEQ
+		CartNftNm:        pCartNftMintReq.CartNftNm,        //카르텔NFT명
+		CartNftDestn:     pCartNftMintReq.CartNftDestn,     //카르텔NFT설명
+		CartNftStCd:      "",                               //카르텔NFT상태코드
+		BizWltRegId:      bizWltRegID,                      //업무지갑등록ID
+		BlkchnDvCd:       pCartNftMintReq.BlkchnDvCd,       //블록체인구분코드
+		SmctrtRegId:      smctrtInfo.SmctrtRegId,           //스마트컨트랙트등록ID
+		TrsnId:           "",                               //트랜잭션ID
+		NftTknId:         0,                                //NFT토큰ID
+		CurOwnrMmbRegId:  "",                               //현재소유자회원등록ID
+		CmbnRcgnValue:    pCartNftMintReq.CmbnRcgnValue,    //조합식별값
+		Regdt:            srvrTime,                         //등록일
+		Regr:             "",                               //등록자
+		LrgqRegSeq:       0,                                //대량등록SEQ
+		DupCunt:          pCartNftMintReq.DupCunt,          //중복개수
+	}
+
+	switch txStatus {
+	case bcnmafiacommon.TxStatusP:
+		// pending일 때 처리
+		cartNft.TrsnId = txInfo.Hash.String()[2:]
+		cartNft.CartNftStCd = "NF00300008"
+
+		hashString := txInfo.Hash.Hex()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "CartNftCre-->pending job", hashString+" is pending")
+
+		rClient := utility.RedisInit()
+		defer rClient.Close()
+
+		redisValue := klaytnsdkbmlcommon.ValuesForBatch{
+			NftCrdRegId: nftCrdRegId,
+			Function:    "mint",
+		}
+		if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
+		}
+	case bcnmafiacommon.TxStatusS:
+		// 성공일 때 처리
+		abiMap := klaytnsdkservice.GetAbiMap()
+		ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.SmctrtCd])
+
+		if ok {
+			var targetLog klaytnsdkbmlcommon.EventLogs
+			for _, log := range logs {
+				if strings.Compare(log.Name, "TransferSingle") == 0 {
+					targetLog = log
+					break
+				}
+			}
+
+			for _, param := range targetLog.Params {
+				if strings.Compare(param.Name, "id") == 0 {
+					_tokenId, err := strconv.ParseInt(param.Value, 0, 64)
+					if err != nil {
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+						return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+					}
+
+					cartNft.NftTknId = _tokenId
+					break
+				}
+			}
+			cartNft.TrsnId = txInfo.Hash.String()[2:]
+			cartNft.CartNftStCd = "NF00300003"
+		}
+	case bcnmafiacommon.TxStatusF:
+		// 실패일 때 처리
+		cartNft.TrsnId = txInfo.Hash.String()[2:]
+		cartNft.CartNftStCd = "NF00300010"
+	}
+
+	// 업무지갑 밸런스 가져옴
+	balance, err := pWeb3client.GetBalance(context.TODO(), bizWltAddr, nil)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	var coinTknBalance string
+
+	balanceStr := balance.String()
+	if strings.Compare(balanceStr, "0") == 0 {
+		coinTknBalance = "0.0"
+	} else {
+		base := balanceStr[:len(balanceStr)-18]
+		back := balanceStr[len(base):]
+
+		coinTknBalance = base + "." + back
+	}
+
+	// 체인상 실제 보유 밸런스
+	holdBalance, err := decimal.NewFromString(coinTknBalance)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->>NewFromString", "balance", coinTknBalance)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 업무 지갑에 보유코인수량 변경 반영
+	dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlts[idx].BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
+		"hold_coin_qnt": holdBalance,
+		"moddt":         srvrTime,
+		"modifr":        "",
+	})
+
+	if err := dbBizWltUpdateTransfer.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 카르텔NFT 정보 생성
+	if err := tx.Create(&cartNft).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbmlmafianft.NftCrd", cartNft)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 카르텔 NFT 카테고리 맵핑 정보 생성
+	cartNftCtgrMapp := dbmlmafiacart.CartNftCtgrMapp{
+		CartNftRegId:     nftCrdRegId,                      //카르텔NFT등록ID
+		CartNftCtgrRegId: pCartNftMintReq.CartNftCtgrRegId, //카르텔nft카테고리등록id
+		Regdt:            srvrTime,                         //등록일
+		Regr:             "",                               //등록자
+	}
+	if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
+		return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, ""
+	}
+
+	// 회신 정보 생성
+
+	// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
+	idx++
+	setKeyErr := rClient.SetKey(bizWltRedisKey, idx, 0)
+	// 에러이지만 업무지갑 분배 실패를 서비스동작 실패로 볼 이유는 없으므로 로그만 생성
+	if setKeyErr != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->SetKey", setKeyErr.Error())
+	}
+
+	return true, "", "", cartNftNo
+
 }
 
 //

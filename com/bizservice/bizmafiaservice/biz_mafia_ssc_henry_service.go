@@ -186,7 +186,8 @@ type UrlElement struct {
 	FilenameExt   string   // 파일명 + 확장자
 }
 
-// GetSplitUrl url 을 분해
+// GetSplitFileUrl url 을 분해
+// 파일 url 형식에 맞지 않으면 잘못된 데이터를 반환할 수 있음에 유의. 예를 들어 마지막 파일명이 없다거나, 확장자가 없는 경우 등
 // 예시)
 // Full URL: https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700015/CA01000001/M2624894316526298664/LnfgDsc2WD/RUZITmNKUVVjQUlfYWNYLmpwZw==.jpg
 // Bucket Name: mafia-d-file
@@ -199,7 +200,7 @@ type UrlElement struct {
 // File Name: RUZITmNKUVVjQUlfYWNYLmpwZw==
 // Extension: .jpg
 // File Name with Extension: RUZITmNKUVVjQUlfYWNYLmpwZw==.jpg
-func GetSplitUrl(fullUrl string) (re UrlElement) {
+func GetSplitFileUrl(fullUrl string) (re UrlElement) {
 
 	re.FullUrl = fullUrl
 
@@ -572,14 +573,14 @@ func getCartNBrdNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.Mmb
 	cartNBrdNEntyV110, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pCartNo, pCartBrdNo, pCartMngAuthTy)
 	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNAdmnInfoNGrd4Admin --> getCartNBrdNEntryNAdmnInfo()", enc.Error())
 		enc.SetStack("getCartNBrdNEntryNAdmnInfoNGrd4Admin --> getCartNBrdNEntryNAdmnInfo()")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNAdmnInfoNGrd4Admin --> getCartNBrdNEntryNAdmnInfo()", encNew.ErrCode().Error())
 		return
 	}
 
 	// 구독게시판 여부 확인
 	if strings.Compare(cartNBrdNEntyV110.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
-		enc = enc.SetTag("SscrpBrdChg --> Compare(cartNBrdNEntyV110.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)").
+		encNew = encNew.SetTag("SscrpBrdChg --> Compare(cartNBrdNEntyV110.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)").
 			SetErrCode(bcnmafiacommon.E001701013, bcnmafiacommon.E001701013Caus, bcnmafiacommon.E001701013Msg).
 			Logs("myDbmlCartBrd.BrdTypCd : " + cartNBrdNEntyV110.BrdTypCd)
 		return
@@ -1266,6 +1267,14 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		encNew.SetTag("SscrpBrdDel --> Updates(myDbmlCartBrd)").
 			SetErrCode(bcnmafiacommon.E001201997, bcnmafiacommon.E001201997Caus, bcnmafiacommon.E001201997Msg).
 			SetErr(err).
+			Logs(myDbmlCartBrd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 구독 게시판만 삭제 가능
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
+		encNew.SetTag("SscrpBrdDel --> Updates(myDbmlCartBrd)").
+			SetErrCode(bcnmafiacommon.E001201116, bcnmafiacommon.E001201116Caus, bcnmafiacommon.E001201116Msg).
 			Logs(myDbmlCartBrd)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -2335,7 +2344,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			param.CartPostRegId = cartPost.CartPostRegId
 			param.MmbRegId = pMmbInfo.MmbRegId
 			param.ReqPostFile = reqPostFile
-			param.TargetUrlElement = GetSplitUrl(v.PostFileUrl)
+			param.TargetUrlElement = GetSplitFileUrl(v.PostFileUrl)
 
 			// 썸네일 디비모델 공통
 			postFileBaseThumn.CartPostRegId = param.CartPostRegId
@@ -3472,7 +3481,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							param.CartPostRegId = cartPost.CartPostRegId
 							param.MmbRegId = pMmbInfo.MmbRegId
 							param.ReqPostFile = reqPostFile
-							param.TargetUrlElement = GetSplitUrl(reqPostFile.PostFileUrl)
+							param.TargetUrlElement = GetSplitFileUrl(reqPostFile.PostFileUrl)
 
 							// 썸네일 디비모델 공통
 							postFileBaseThumn.CartPostRegId = param.CartPostRegId
@@ -3583,7 +3592,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					param.CartPostRegId = cartPost.CartPostRegId
 					param.MmbRegId = pMmbInfo.MmbRegId
 					param.ReqPostFile = reqPostFile
-					param.TargetUrlElement = GetSplitUrl(reqPostFile.PostFileUrl)
+					param.TargetUrlElement = GetSplitFileUrl(reqPostFile.PostFileUrl)
 
 					// 썸네일 디비모델 공통
 					postFileBaseThumn.CartPostRegId = param.CartPostRegId
@@ -4281,9 +4290,9 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	// ex) s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
 	// 이미지유료구분코드 유무에 따른 경로 설정
 	// 가장 앞에 "/" 제거
-	s3ImgPath := (GetSplitUrl(pRequest.ApndFileUrl).Dir)[1:]
+	s3ImgPath := GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm).Dir[1:]
 	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
-	if IsSame(pRequest.ImgPyDvCd, bcnmafiacart.ImgSscrpY) {
+	if IsSame(pRequest.ImgPyDvCd, string(bcnmafiacart.ImgSscrpY)) {
 		s3ImgPath = path.Join(s3ImgPath, pRequest.ImgPyDvCd)
 	}
 	s3ImgPath = path.Join(s3ImgPath, pRequest.ApndFileNm)
