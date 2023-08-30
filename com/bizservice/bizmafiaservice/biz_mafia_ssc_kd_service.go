@@ -3060,7 +3060,9 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	mmbSscrpPlanInfoUpsert := tx.Clauses(clause.OnConflict{
 		Columns: []clause.Column{{Name: "mmb_reg_id"}, {Name: "sscrp_plan_reg_id"}},
 		DoUpdates: clause.Assignments(map[string]interface{}{
-			"mmb_sscrp_st_cd": "SS00400002",
+			"mmb_sscrp_st_cd": "SS00400001",
+			"strdt":           srvrTime,
+			"enddt":           enddt,
 			"moddt":           srvrTime,
 		}),
 	}).Create(&mmbSscrpPlanInfo)
@@ -3766,7 +3768,9 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	mmbSscrpPlanInfoUpsert := tx.Clauses(clause.OnConflict{
 		Columns: []clause.Column{{Name: "mmb_reg_id"}, {Name: "sscrp_plan_reg_id"}},
 		DoUpdates: clause.Assignments(map[string]interface{}{
-			"mmb_sscrp_st_cd": "SS00400002",
+			"mmb_sscrp_st_cd": "SS00400001",
+			"strdt":           srvrTime,
+			"enddt":           enddt,
 			"moddt":           srvrTime,
 		}),
 	}).Create(&mmbSscrpPlanInfo)
