@@ -281,6 +281,16 @@ type SscrpPostCpySscrpBrdListInqReply struct {
 	SscrpBrdList []SscrpBrdList4SscrpBltnatclMvgSscrpBrdListInqReply `json:"subscrp_board_list"` // 구독게시판목록
 }
 
+// SscrpPostApndFileUrlDnldReq "SSC-02-009	구독 게시글 첨부파일 Url 다운로드"
+type SscrpPostApndFileUrlDnldReq struct {
+	MmbNo       string `form:"member_number" binding:"required"`       // 회원번호
+	CartNo      string `form:"cartl_number" binding:"required"`        // 카르텔번호
+	BrdNo       string `form:"board_number" binding:"required"`        // 게시판번호
+	ApndFileUrl string `form:"appendix_file_url" binding:"required"`   // 첨부파일URL
+	ApndFileNm  string `form:"appendix_file_name" binding:"omitempty"` // 첨부파일명
+	ImgPyDvCd   string `form:"img_pay_div_code" binding:"omitempty"`   // 이미지유료구분코드
+}
+
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"
 type SscrpPostComentListInqReq = bmlmafiacart.PostComentListInqReq
 type SscrpPostComentListInqReply struct {
