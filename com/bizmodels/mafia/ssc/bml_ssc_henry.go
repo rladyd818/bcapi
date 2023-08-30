@@ -286,7 +286,7 @@ type SscrpPostApndFileUrlDnldReq struct {
 	MmbNo       string `form:"member_number" binding:"required"`       // 회원번호
 	CartNo      string `form:"cartl_number" binding:"required"`        // 카르텔번호
 	BrdNo       string `form:"board_number" binding:"required"`        // 게시판번호
-	ApndFileUrl string `form:"appendix_file_url" binding:"required"`   // 첨부파일URL
+	ApndFileUrl string `form:"appendix_file_url" binding:"required"`   // 첨부파일URL - 파일명+확장자 를 제외한 uri+path 만으로 구성됨
 	ApndFileNm  string `form:"appendix_file_name" binding:"omitempty"` // 첨부파일명
 	ImgPyDvCd   string `form:"img_pay_div_code" binding:"omitempty"`   // 이미지유료구분코드
 }
