@@ -2273,16 +2273,11 @@ type PostComentDclReplyV110 struct {
 
 // PostComentInfoInqReq CART-15-006	댓글 정보 조회
 type PostComentInfoInqReq struct {
-	// required: true
-	MmbNo string `json:"member_number" binding:"required"` // 회원번호
-	// required: true
-	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
-	// required: true
-	BrdNo string `json:"board_number" binding:"required"` // 게시판번호
-	// required: true
-	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
-	// required: true
-	ComentNo string `json:"comment_number" binding:"required"` // 댓글번호
+	MmbNo    string `json:"member_number" binding:"required"`   // 회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`    // 카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`    // 게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"` // 게시번호
+	ComentNo string `json:"comment_number" binding:"required"`  // 댓글번호
 }
 type PostComentInfoInqReply struct {
 	ComentNo                  string `json:"comment_number"`                         // 댓글번호

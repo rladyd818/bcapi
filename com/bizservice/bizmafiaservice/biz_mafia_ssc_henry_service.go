@@ -4639,6 +4639,7 @@ func PostCommentInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 // SscrpPostComentInfoInq : "SSC-03-002	구독 게시물 댓글 정보 조회"
 // @Summary :
 // @Description :
+// @Param SscrpPostComentInfoInqReq body ssc.SscrpPostComentInfoInqReq true "SscrpPostComentInfoInqReq"
 func SscrpPostComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostComentInfoInqReq) (
 	reply bmlmafiassc.SscrpPostComentInfoInqReply, yn bool, errCd string, errMsg string) {
 

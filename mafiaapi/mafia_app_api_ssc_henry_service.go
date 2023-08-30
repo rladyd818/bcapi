@@ -621,7 +621,6 @@ func sscrpPostComentListInq(c *gin.Context) {
 // @Router /ssc/subscrppostcommentinfoinquiry [post]
 // @Param v header string true "Version (e.g., 1.0.0)" default "1.0.0"
 // @Param a header string false "Token"
-// @Param SscrpPostComentInfoInqReq body ssc.SscrpPostComentInfoInqReq true "SscrpPostComentInfoInqReq"
 // @Security ApiKeyAuth
 // @Security OAuth2Implicit[write, read]
 // @Header 200 {string} v "1.0.0"
