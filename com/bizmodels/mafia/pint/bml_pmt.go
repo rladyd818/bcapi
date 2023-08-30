@@ -54,21 +54,21 @@ type PintUnfyUtlzPtclInqReply struct {
 }
 
 type PintAcmlPtcl struct {
-	PintAcmlNo    string    `json:"point_accumulate_number"`           // 포인트적립번호
-	PintAcmlCd    string    `json:"point_accumulate_code"`             // 포인트적립코드
-	PintAcmlCdNm  string    `json:"point_accumulate_code_name"`        // 포인트적립코드명
-	PintAcmlDestn string    `json:"point_accumulate_desctn,omitempty"` // 포인트적립설명
-	AcmlPint      int64     `json:"accumulate_point"`                  // 적립포인트
-	PintAcmldt    time.Time `json:"point_accumulatedate"`              // 포인트적립일
+	PintAcmlNo    string `json:"point_accumulate_number"`           // 포인트적립번호
+	PintAcmlCd    string `json:"point_accumulate_code"`             // 포인트적립코드
+	PintAcmlCdNm  string `json:"point_accumulate_code_name"`        // 포인트적립코드명
+	PintAcmlDestn string `json:"point_accumulate_desctn,omitempty"` // 포인트적립설명
+	AcmlPint      int64  `json:"accumulate_point"`                  // 적립포인트
+	PintAcmldt    string `json:"point_accumulatedate"`              // 포인트적립일
 }
 
 type PintUsePtcl struct {
-	PintUseNo    string    `json:"point_use_number"`    // 포인트사용번호
-	PintUseCd    string    `json:"point_use_code"`      // 포인트사용코드
-	PintUseCdNm  string    `json:"point_use_code_name"` // 포인트사용코드명
-	PintUseDestn string    `json:"point_use_desctn"`    // 포인트사용설명
-	UsePint      int64     `json:"use_point"`           // 사용포인트
-	PintUsedy    time.Time `json:"point_useday"`        // 포인트사용일
+	PintUseNo    string `json:"point_use_number"`    // 포인트사용번호
+	PintUseCd    string `json:"point_use_code"`      // 포인트사용코드
+	PintUseCdNm  string `json:"point_use_code_name"` // 포인트사용코드명
+	PintUseDestn string `json:"point_use_desctn"`    // 포인트사용설명
+	UsePint      int64  `json:"use_point"`           // 사용포인트
+	PintUsedy    string `json:"point_useday"`        // 포인트사용일
 }
 
 // PintPmtPtclListInqReq 포인트결제내역목록조회 요청

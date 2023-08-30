@@ -58,7 +58,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cci.com_cd AS PintAcmlCd,
 		cci.com_cd_nm AS PintAcmlCdNm,
 		pa.acml_pint AS AcmlPint,
-		pa.pint_acmldt AS PintAcmldt,
+		DATE_FORMAT(pa.pint_acmldt, '%Y.%m.%d %T') AS PintAcmldt,
 		CASE
 			WHEN pa.pint_acml_cd = 'PT00300001' THEN (SELECT CONCAT(cci.com_cd_nm, '/', cci2.com_cd_nm))
 			WHEN pa.pint_acml_cd = 'PT00300004' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
@@ -85,7 +85,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cci.com_cd AS PintUseCd,
 		cci.com_cd_nm AS PintUseCdNm,
 		pu.use_pint AS UsePint,
-		pu.pint_usedy AS PintUsedy,
+		DATE_FORMAT(pu.pint_usedy, '%Y.%m.%d %T') AS PintUsedy,
 		CASE
 			WHEN pu.pint_use_cd = 'PT00500001' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.com_cd_nm))
 			WHEN pu.pint_use_cd = 'PT00500002' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
