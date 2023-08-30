@@ -18556,7 +18556,7 @@ func PostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostRegV120 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
-func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReq) (bmlmafiacart.PostRegReplyV110, bool, string, string) {
+func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV120) (bmlmafiacart.PostRegReplyV110, bool, string, string) {
 
 	var (
 		reply       bmlmafiacart.PostRegReplyV110
@@ -21066,7 +21066,7 @@ func CartNotiMttrRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // CartNotiMttrRegV120 : CART-19-003	공지사항  등록  요청
 // @Summary :
 // @Description :
-func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReq) (
+func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReqV120) (
 	bmlmafiacart.CartNotiMttrRegReplyV110, bool, string, string) {
 	var (
 		reply       bmlmafiacart.CartNotiMttrRegReplyV110
