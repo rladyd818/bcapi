@@ -2308,6 +2308,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			//ext         string
 			filenameExt  string
 			destUriNPath string // 데이터베이스를 위한 최종 저장될 경로 - 원본
+			destFullUrl  string // 데이터베이스를 위한 최종 저장될 경로 - 원본
 			existComCd   bool
 		)
 
@@ -2353,17 +2354,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
 
 				// 원본 파일처리 - 파일을 가공
-				destUriNPath, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
+				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
 				if encNew.ErrCode() != nil {
 					return
 				}
-				// 원본
-				postFileThumn = postFileBaseThumn
-				postFileThumn.FileLogicPath = destUriNPath
-				postFileThumn.FileNm = filenameExt
-				postFileThumn.ImgThumnSeq = 1
-				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
-				postFileThumns = append(postFileThumns, postFileThumn)
 
 				// 썸네일 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
@@ -2381,17 +2375,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 				// 비구독 일반 게시물의 첨부파일 처리
 				// 원본 파일처리
-				destUriNPath, filenameExt = param.CopyOriginalPostFile(encNew)
+				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
 				if encNew.ErrCode() != nil {
 					return
 				}
-				// 원본
-				postFileThumn = postFileBaseThumn
-				postFileThumn.FileLogicPath = destUriNPath
-				postFileThumn.FileNm = filenameExt
-				postFileThumn.ImgThumnSeq = 1
-				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
-				postFileThumns = append(postFileThumns, postFileThumn)
 
 				// 썸네일 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
@@ -2403,6 +2390,16 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					//}()
 				}
 			}
+			// 원본
+			postFileThumn = postFileBaseThumn
+			// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
+			// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
+			postFileThumn.FileLogicPath = destUriNPath
+			postFileThumn.FileNm = filenameExt
+			postFileThumn.ImgThumnSeq = 1
+			postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
+			postFileThumns = append(postFileThumns, postFileThumn)
+
 			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
 			//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
 
@@ -2411,7 +2408,9 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			postFile.CartPostRegId = cartPost.CartPostRegId
 			postFile.RegSeq = v.PostApndFileIdx
 			postFile.ApndFileDvCd = v.PostApndFileDvCd
-			postFile.FileLogicPath = destUriNPath
+			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
+			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
+			postFile.FileLogicPath = destFullUrl
 			postFile.FileNm = filenameExt
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -2826,7 +2825,7 @@ type postFileProcessParam struct {
 // CopyOriginalPostFile 일반 게시물첨부파일의 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
 func (pParam *postFileProcessParam) CopyOriginalPostFile(encNew *utility.ErrNCode) (
-	destUriNPath, filenameExt string) {
+	destUriNPath, destFullUrl, filenameExt string) {
 	var (
 		err           error
 		exists        bool
@@ -2878,6 +2877,7 @@ func (pParam *postFileProcessParam) CopyOriginalPostFile(encNew *utility.ErrNCod
 	}
 
 	destUriNPath = pParam.DestDomainUri + destPath
+	destFullUrl = pParam.DestDomainUri + destPathNFile
 	filenameExt = pParam.TargetUrlElement.FilenameExt
 
 	return
@@ -3002,7 +3002,7 @@ func (pParam *postFileProcessParam) CreateThumbnailsPostFile(encNew *utility.Err
 // CopyOriginalSscrpPostFile 구독 게시물첨부파일의 원본 처리
 // postFileThumns 데이터베이스에 저장할 썸네일 목록
 func (pParam *postFileProcessParam) CopyOriginalSscrpPostFile(encNew *utility.ErrNCode) (
-	destUriNPath, filenameExt string) {
+	destUriNPath, destFullUrl, filenameExt string) {
 	var (
 		destSize1Path      string // uri 및 파일명을 제외한 s3를 위한 최종 저장될 경로 - 원본
 		destSize1PathNFile string // uri 제외한 s3를 위한 최종 저장될 경로 - 원본
@@ -3043,6 +3043,7 @@ func (pParam *postFileProcessParam) CopyOriginalSscrpPostFile(encNew *utility.Er
 	}
 
 	destUriNPath = pParam.DestDomainUri + destSize1Path
+	destFullUrl = pParam.DestDomainUri + destSize1PathNFile
 	filenameExt = pParam.TargetUrlElement.FilenameExt
 
 	return
