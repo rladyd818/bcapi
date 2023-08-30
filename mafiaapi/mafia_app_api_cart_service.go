@@ -3270,7 +3270,7 @@ func postRegReq(c *gin.Context) {
 		}
 	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostRegReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostRegReqV120)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -3280,12 +3280,12 @@ func postRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostRegV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostRegV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReqV120))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.PostRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.PostRegReqV120).CartNo,
 			})
 		}
 
@@ -4188,7 +4188,7 @@ func cartNotiMttrRegReq(c *gin.Context) {
 		}
 	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartNotiMttrRegReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartNotiMttrRegReqV120)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -4198,12 +4198,12 @@ func cartNotiMttrRegReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrRegV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrRegV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV120))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV120).CartNo,
 			})
 		}
 
