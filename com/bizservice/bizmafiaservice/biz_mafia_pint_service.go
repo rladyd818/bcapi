@@ -78,7 +78,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		DATE_FORMAT(pa.pint_acmldt, '%Y.%m.%d %T') AS PintAcmldt,
 		CASE
 			WHEN pa.pint_acml_cd = 'PT00300001' THEN (SELECT CONCAT(cci.com_cd_nm, '/', cci2.com_cd_nm))
-			WHEN pa.pint_acml_cd = 'PT00300004' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
+			WHEN pa.pint_acml_cd = 'PT00300004' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.com_cd_nm))
 	   		ELSE cci.com_cd_nm
 	    END AS PintAcmlDestn`)
 	dbPintAcmls = dbPintAcmls.Table("pint_acml pa")
@@ -87,9 +87,9 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = pa.cart_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pa.reln_ky = pcpi.pint_chag_pmt_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_typ_cd")
-	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ?  AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)                                                                   // 하트
-	dbPintAcmls = dbPintAcmls.Where("pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ? AND pa.pint_acml_cd IN (?) ", bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId, getPintAcmlCdForMmbHoldPint()) // 후원을 제외한 적립
-	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)                                                       // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
+	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ?  AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 하트
+	dbPintAcmls = dbPintAcmls.Where("pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
+	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
 	dbPintAcmls = dbPintAcmls.Order("pa.pint_acmldt DESC")
 	if err := dbPintAcmls.Scan(&reply.PintAcmlPtclList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintUnfyUtlzPtclInq->Scan", err.Error())
@@ -105,7 +105,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		DATE_FORMAT(pu.pint_usedy, '%Y.%m.%d %T') AS PintUsedy,
 		CASE
 			WHEN pu.pint_use_cd = 'PT00500001' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.com_cd_nm))
-			WHEN pu.pint_use_cd = 'PT00500002' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.refn_value_1))
+			WHEN pu.pint_use_cd = 'PT00500002' THEN (SELECT CONCAT(c.cart_nm, ' ', cci.com_cd_nm))
 			WHEN pu.pint_use_cd = 'PT00500004' THEN cci.refn_value_1
 			WHEN pu.pint_use_cd = 'PT00500005' THEN cci.refn_value_1
 	   		ELSE cci.com_cd_nm
@@ -115,8 +115,8 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.reln_ky = s.spos_reg_id")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
-	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)                                                               // 하트
-	dbPintUses = dbPintUses.Where("pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ? AND pu.pint_use_cd IN (?)", bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId, getPintUseCdForMmbHoldPint()) // 출금신청을 제외한 사용
+	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 하트
+	dbPintUses = dbPintUses.Where("pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintUses = dbPintUses.Order("pu.pint_usedy DESC")
 	if err := dbPintUses.Scan(&reply.PintUsePtclList).Error; err != nil {
