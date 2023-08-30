@@ -438,8 +438,6 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 			return
 		}
 
-		req.FilePatIdx -= 1
-
 		result, _, encNew = bizmafiaservice.SscrpPostApndFileDnld(db, req)
 
 		// 정상 처리 및 오류 정보 회신
@@ -552,6 +550,51 @@ func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
 			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// sscrpPostApndFileUrlDnld : "SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - 파일 스트림"
+// @Summary :
+// @Description
+func sscrpPostApndFileUrlDnld(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		var (
+			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
+			//fileKey string
+			result *s3.GetObjectOutput
+			encNew *utility.ErrNCode
+		)
+
+		// 요청 파라미터를 구조체에 매핑
+		if err := c.ShouldBindQuery(&req); err != nil {
+			c.JSON(400, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		result, _, encNew = bizmafiaservice.SscrpPostApndFileUrlDnld(db, req)
+
+		// 정상 처리 및 오류 정보 회신
+		if encNew.ErrCode() != nil {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, encNew.Code(), encNew.Msg()),
+			})
+			return
+		} else {
+			// 파일 다운로드 응답 설정
+			c.DataFromReader(200, result.ContentLength, *result.ContentType, result.Body, nil)
 			return
 		}
 	default:
