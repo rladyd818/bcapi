@@ -911,7 +911,8 @@ func SscrpPlanCoinTknPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbIn
 	withVatPrice := planPrice.Add(vat)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
 
-	ret.CoinTknQnt = withVatPrice.String()
+	ret.CoinTknQnt = planPrice.String()
+	ret.VatIclsCoinTknQnt = withVatPrice.String()
 
 	return true, "", "", ret
 }
@@ -988,20 +989,23 @@ func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.SscrpPlanPintPriceInfoInqReply{}
 	}
 
+	planPrice := decimal.NewFromInt(pSscrpPlanPintPriceInfoInq.SscrpPlanPrice)
+
 	// VAT
-	vat := decimal.NewFromInt(pSscrpPlanPintPriceInfoInq.SscrpPlanPrice).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	vat := planPrice.Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->vat", "VAT", vat.String())
 
 	// VAT포함 총 가격
-	withVatPrice := decimal.NewFromInt(pSscrpPlanPintPriceInfoInq.SscrpPlanPrice).Add(vat)
+	withVatPrice := planPrice.Add(vat)
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "SscrpPlanCoinTknPriceInfoInqReqInfo-->withVatPrice", "VAT포함 총 가격", withVatPrice.String())
 
 	// 포인트 정보 쿼리
 	dbPointInfo := db.Select(`
 		pint_reg_no,
 		? DIV pint_cvs_amt as pint,
+		? DIV pint_cvs_amt as vat_icls_pint,
 		pint_nm
-	`, withVatPrice)
+	`, planPrice, withVatPrice)
 	dbPointInfo = dbPointInfo.Table("pint")
 	dbPointInfo = dbPointInfo.Where("pint_nm = '하트'")
 	dbPointInfo = dbPointInfo.Take(&ret)
@@ -1657,8 +1661,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	// 서버의 플랜 가격과 요청으로 들어온 플랜 가격 비교
 	if sscrpPlanInfo.SscrpAmt != pCartSscrpPlanCoinTknPch.SscrpPlanPrice {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->compare sscrp plan price")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006)
-		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100013)
+		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
 	srvrPlanPrice := coinBasePrice.Mul(decimal.NewFromInt(pCartSscrpPlanCoinTknPch.SscrpPlanPrice))
@@ -1712,8 +1716,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	// 플랜 구매에 필요한 코인토큰 개수보다 보유량이 적을 때
 	if withVatPrice.Cmp(wltInfo.HoldCoinQnt) > 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknPchReqInfo-->balance Cmp")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, "보유: "+wltInfo.HoldCoinQnt.String()+", 총 가격: "+srvrPlanPrice.String())
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800011, "보유: "+wltInfo.HoldCoinQnt.String()+", 총 가격: "+srvrPlanPrice.String())
+		return false, bcnmafiacommon.E001800011, bcnmafiacommon.E001800011Msg, bmlmafiassc.CartSscrpPlanCoinTknPchReply{}
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -2220,15 +2224,15 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 	// 서버에서 계산한 포인트와 요청으로 들어온 포인트 비교
 	if pCartSscrpPlanPintPch.Pint != srvrPlanPrice {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->compare price", "client", pCartSscrpPlanPintPch.Pint, "server", srvrPlanPrice)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100013)
+		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
 	// 판매 포인트 수 보다 보유 포인트 수가 작을 때
 	if srvrPlanPrice > mmbHoldPintInfo.HoldPint {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->compare point")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, "보유: ", mmbHoldPintInfo.HoldPint, ", 총 가격: ", srvrPlanPrice)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800013, "보유: ", mmbHoldPintInfo.HoldPint, ", 총 가격: ", srvrPlanPrice)
+		return false, bcnmafiacommon.E001800013, bcnmafiacommon.E001800013Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
 	srvrPlanPriceDec := decimal.NewFromInt(srvrPlanPrice)
@@ -3473,8 +3477,8 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	// 플랜 업그레이드에 필요한 코인토큰 개수보다 보유량이 적을 때
 	if withVatPrice.Cmp(wltInfo.HoldCoinQnt) > 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->balance Cmp")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, "보유: "+wltInfo.HoldCoinQnt.String()+", 총 가격: "+srvrPlanPrice.String())
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800011, "보유: "+wltInfo.HoldCoinQnt.String()+", 총 가격: "+srvrPlanPrice.String())
+		return false, bcnmafiacommon.E001800011, bcnmafiacommon.E001800011Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
 	}
 
 	// srvrTime, _ := utility.GetSrvrTime(db)
@@ -4015,8 +4019,8 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	// 서버의 플랜 가격과 요청으로 들어온 플랜 가격 비교
 	if sscrpPlanInfo.SscrpAmt != pCartSscrpPlanPintUpgrd.SscrpPlanPrice {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->compare sscrp plan price")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800006)
-		return false, bcnmafiacommon.E001800006, bcnmafiacommon.E001800006Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100013)
+		return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
 
 	// 포인트 정보 쿼리
@@ -4071,8 +4075,8 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	// 판매 포인트 수 보다 보유 포인트 수가 작을 때
 	if withVatPrice > mmbHoldPintInfo.HoldPint {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->compare point")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, "보유: ", mmbHoldPintInfo.HoldPint, ", 총 가격: ", withVatPrice)
-		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800013, "보유: ", mmbHoldPintInfo.HoldPint, ", 총 가격: ", withVatPrice)
+		return false, bcnmafiacommon.E001800013, bcnmafiacommon.E001800013Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
 	}
 
 	var regSeq int64

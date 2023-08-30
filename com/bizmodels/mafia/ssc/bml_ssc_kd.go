@@ -224,10 +224,11 @@ type SscrpPlanCoinTknPriceInfoInq struct {
 
 // 구독플랜코인토큰가격정보조회 회신
 type SscrpPlanCoinTknPriceInfoInqReply struct {
-	CoinTknQnt string `json:"coin_token_quantity"` //코인토큰수량
-	BlkchnDvCd string `json:"blockchain_div_code"` //블록체인구분코드
-	CoinTknCd  string `json:"coin_token_code"`     //코인토큰코드
-	CoinTknNm  string `json:"coin_token_name"`     //코인토큰명
+	CoinTknQnt        string `json:"coin_token_quantity"`          //코인토큰수량
+	VatIclsCoinTknQnt string `json:"vat_incl_coin_token_quantity"` //VAT포함코인토큰수량
+	BlkchnDvCd        string `json:"blockchain_div_code"`          //블록체인구분코드
+	CoinTknCd         string `json:"coin_token_code"`              //코인토큰코드
+	CoinTknNm         string `json:"coin_token_name"`              //코인토큰명
 }
 
 // 구독플랜포인트가격정보조회 요청
@@ -241,9 +242,10 @@ type SscrpPlanPintPriceInfoInq struct {
 
 // 구독플랜포인트가격정보조회 회신
 type SscrpPlanPintPriceInfoInqReply struct {
-	Pint      int64  `json:"point"`            //포인트
-	PintRegNo string `json:"point_reg_number"` //포인트등록번호
-	PintNm    string `json:"point_name"`       //포인트명
+	Pint        int64  `json:"point"`            //포인트
+	VatIclsPint int64  `json:"vat_incl_point"`   //VAT포함포인트
+	PintRegNo   string `json:"point_reg_number"` //포인트등록번호
+	PintNm      string `json:"point_name"`       //포인트명
 }
 
 // 카르텔구독플랜법정화폐구매 요청
