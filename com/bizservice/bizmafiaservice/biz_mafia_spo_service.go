@@ -265,14 +265,14 @@ func GetCartMmbHoldSposPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgt
 	}
 
 	// pint_acml 테이블의 '적립완료' 포인트 조회(후원, 출금거부)
-	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintAcmlCdSpos, bcnmafiapint.PintAcmlCdWdrwRej})
+	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, pTrgtMmbRegId, pint.PintRegId, pCartRegId, []string{bcnmafiapint.PintAcmlCdSpos, bcnmafiapint.PintAcmlCdWdrwRej})
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
 	}
 
 	// pint_use 테이블의 '사용완료' 포인트 조회(후원정산)
-	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pTrgtMmbRegId, pint.PintRegId, []string{bcnmafiapint.PintUseCdSposPintSttl})
+	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, pTrgtMmbRegId, pint.PintRegId, pCartRegId, []string{bcnmafiapint.PintUseCdSposPintSttl})
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetCartMmbHoldSposPintInfo->GetUsePintInfo", errCd, errMsg)
 		return false, errCd, errMsg, bmlmafiapint.CartMmbHoldSposPintInfo{}
