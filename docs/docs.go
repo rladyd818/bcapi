@@ -95,15 +95,6 @@ const docTemplate = `{
                         "description": "Token",
                         "name": "a",
                         "in": "header"
-                    },
-                    {
-                        "description": "SscrpPostComentInfoInqReq",
-                        "name": "SscrpPostComentInfoInqReq",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/ssc.SscrpPostComentInfoInqReq"
-                        }
                     }
                 ],
                 "responses": {
@@ -135,23 +126,23 @@ const docTemplate = `{
             ],
             "properties": {
                 "board_number": {
-                    "description": "required: true",
+                    "description": "게시판번호",
                     "type": "string"
                 },
                 "bulletin_number": {
-                    "description": "required: true",
+                    "description": "게시번호",
                     "type": "string"
                 },
                 "cartl_number": {
-                    "description": "required: true",
+                    "description": "카르텔번호",
                     "type": "string"
                 },
                 "comment_number": {
-                    "description": "required: true",
+                    "description": "댓글번호",
                     "type": "string"
                 },
                 "member_number": {
-                    "description": "required: true",
+                    "description": "회원번호",
                     "type": "string"
                 }
             }

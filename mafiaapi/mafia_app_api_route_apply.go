@@ -481,7 +481,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	rgAppApiGetFunc := r.Group("/ssc").Use(utility.GinGetRequestLogMiddleware())
 	{
-		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld) // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)       // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld) // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - 파일 스트림
 	}
 
 	// 포인트
