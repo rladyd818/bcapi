@@ -11,8 +11,9 @@ type MmbHoldPintInqReq struct {
 
 // MmbHoldPintInqReply 회원보유포인트조회 응답
 type MmbHoldPintInqReply struct {
-	PintNm   string `json:"point_name"`    // 포인트명
-	HoldPint string `json:"holding_point"` // 보유포인트
+	PintNm       string `json:"point_name"`          // 포인트명
+	HoldPint     string `json:"holding_point"`       // 보유포인트
+	HoldSposPint string `json:"holding_spnsh_point"` // 보유후원포인트
 }
 
 // MmbHoldPintInfo : 회원보유포인트
