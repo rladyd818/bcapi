@@ -317,6 +317,17 @@ func (s *S3Info) CopyObject(targetPath string, destPath string) (*s3.CopyObjectO
 	})
 }
 
+// CopyObjectFilterEmptyPath copies an object in a bucket to a subfolder in the same bucket.
+func (s *S3Info) CopyObjectFilterEmptyPath(targetPath string, destPath string) (*s3.CopyObjectOutput, error) {
+	// 중요!! CopySource escape 해야 함.
+	targetPath = PathEscapeEmpty(targetPath)
+	return s.S3Client.CopyObject(context.Background(), &s3.CopyObjectInput{
+		Bucket:     aws.String(s.BucketName),
+		CopySource: aws.String(fmt.Sprintf("%v/%v", s.BucketName, targetPath)),
+		Key:        aws.String(destPath),
+	})
+}
+
 // GetBucketNPathForUrl full url 로부터 버킷명과 디렉토리 가져오기
 func GetBucketNPathForUrl(inputUrl string) (bucket, outputPath string) {
 	var (
@@ -482,7 +493,7 @@ func (s *S3Info) DeleteAll(awsBucketName, awsDirectory string) (err error) {
 // pDestDirs : 버킷네임을 지외한 복사 목적지의 경로의 디렉토리 명들
 //
 //	댓글 이미지의 경우 예시) 파일업로드코드,	카르텔번호,	게시번호,	게시물투표번호,	댓글번호
-func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, pDestDirs ...string) (destFileUrl string, err error) {
+func (s *S3Info) MoveObjectName(pTargetUrl string, pDestDirs ...string) (destFileUrl string, err error) {
 	var (
 		delObjs                                           []string
 		targetPath, targetDir, targetObjectName, destPath string
@@ -499,16 +510,8 @@ func (s *S3Info) MoveObjectName(pTargetUrl string, pDestNameWithoutExt string, p
 		return
 	}
 
-	if len(pDestNameWithoutExt) > 0 {
-		// pDestNameWithoutExt 가 빈문자열이 아닌 경우 파일명은 pDestNameWithoutExt, pTargetUrl과 동일한 확장자 사용
-		// targetPath의 확장자만 추출
-		targetPathSlice := strings.Split(pTargetUrl, ".")
-		// 파일 복제 최종 위치
-		destPath = strings.Join(pDestDirs, "/") + "/" + pDestNameWithoutExt + "." + targetPathSlice[len(targetPathSlice)-1]
-	} else {
-		// pDestNameWithoutExt 가 "" 빈문자열인 경우 pTargetUrl과 동일한 파일명 사용
-		destPath = strings.Join(pDestDirs, "/") + "/" + targetObjectName
-	}
+	// uri 를 제외한 목적지 경로
+	destPath = strings.Join(pDestDirs, "/") + "/" + targetObjectName
 
 	// 임시디렉토리 파일을 명명규칙에 따른 디렉토리로 복제
 	_, err = s.CopyObject(targetPath, destPath)

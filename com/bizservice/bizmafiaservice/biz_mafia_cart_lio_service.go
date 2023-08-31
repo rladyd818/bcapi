@@ -41,10 +41,10 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var (
 		reply bmlmafiacart.CartChatRoomOpenReply
 
-		cartChat        dbmlmafiacart.CartChat
-		cartChatImg     dbmlmafiacart.CartChatImg
-		cartChatUsrList []dbmlmafiacart.CartChatUsr
-		redisCartChat   bmlmafiacart.RedisCartChat
+		cartChat    dbmlmafiacart.CartChat
+		cartChatImg dbmlmafiacart.CartChatImg
+		// cartChatUsrList []dbmlmafiacart.CartChatUsr
+		redisCartChat bmlmafiacart.RedisCartChat
 	)
 
 	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
@@ -212,43 +212,43 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->Create(&cartChatImg)", err)
 		return reply, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
-
-	// DB 채팅 사용자 정보 목록 추가 (개설자)
-	cartChatUsrList = append(cartChatUsrList, dbmlmafiacart.CartChatUsr{
-		CartChatRoomRegId: cartChatRoomRegId,
-		MmbRegId:          pMmbInfo.MmbRegId,
-		ChatRoomUsrDvCd:   bcnmafiacart.ChatUsrPrgr,
-	})
-
-	// DB 채팅 사용자 정보 목록 추가 (초대 회원)
-	for _, ivtnMmb := range pRequest.IvtnMmbList {
-
-		resultFlag, _, _, ivtnMmbInfo := GetMmbInfo(db, "", ivtnMmb.IvtnMmbNo)
-		if !resultFlag {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->GetMmbInfo", "mmbNo=", ivtnMmb.IvtnMmbNo)
-			continue
-		}
-
-		_, enc = getCartNEntryWithCheckMemberV110(db, &ivtnMmbInfo, pRequest.CartNo)
-		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", "MmbNo=", ivtnMmb.IvtnMmbNo, "CartNo=", pRequest.CartNo)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", enc.Code(), enc.Msg())
-			continue
-		}
-
-		cartChatUsrList = append(cartChatUsrList, dbmlmafiacart.CartChatUsr{
-			CartChatRoomRegId: cartChatRoomRegId,
-			MmbRegId:          ivtnMmbInfo.MmbRegId,
-			ChatRoomUsrDvCd:   bcnmafiacart.ChatUsrGen,
-			PtcnReqDtm:        sql.NullTime{Time: srvrTime, Valid: true},
-		})
-	}
-
-	if err := tx.Table(`cart_chat_usr`).Create(&cartChatUsrList).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->Create(&cartChatUsrList)", err)
-		tx.Rollback()
-		return reply, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
-	}
+	//
+	// // DB 채팅 사용자 정보 목록 추가 (개설자)
+	// cartChatUsrList = append(cartChatUsrList, dbmlmafiacart.CartChatUsr{
+	// 	CartChatRoomRegId: cartChatRoomRegId,
+	// 	MmbRegId:          pMmbInfo.MmbRegId,
+	// 	ChatRoomUsrDvCd:   bcnmafiacart.ChatUsrPrgr,
+	// })
+	//
+	// // DB 채팅 사용자 정보 목록 추가 (초대 회원)
+	// for _, ivtnMmb := range pRequest.IvtnMmbList {
+	//
+	// 	resultFlag, _, _, ivtnMmbInfo := GetMmbInfo(db, "", ivtnMmb.IvtnMmbNo)
+	// 	if !resultFlag {
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->GetMmbInfo", "mmbNo=", ivtnMmb.IvtnMmbNo)
+	// 		continue
+	// 	}
+	//
+	// 	_, enc = getCartNEntryWithCheckMemberV110(db, &ivtnMmbInfo, pRequest.CartNo)
+	// 	if enc != nil {
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", "MmbNo=", ivtnMmb.IvtnMmbNo, "CartNo=", pRequest.CartNo)
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->getCartNEntryWithCheckMemberV110", enc.Code(), enc.Msg())
+	// 		continue
+	// 	}
+	//
+	// 	cartChatUsrList = append(cartChatUsrList, dbmlmafiacart.CartChatUsr{
+	// 		CartChatRoomRegId: cartChatRoomRegId,
+	// 		MmbRegId:          ivtnMmbInfo.MmbRegId,
+	// 		ChatRoomUsrDvCd:   bcnmafiacart.ChatUsrGen,
+	// 		PtcnReqDtm:        sql.NullTime{Time: srvrTime, Valid: true},
+	// 	})
+	// }
+	//
+	// if err := tx.Table(`cart_chat_usr`).Create(&cartChatUsrList).Error; err != nil {
+	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->Create(&cartChatUsrList)", err)
+	// 	tx.Rollback()
+	// 	return reply, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+	// }
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error

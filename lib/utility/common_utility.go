@@ -954,6 +954,18 @@ func PathEscape(pathStr string) string {
 	return strings.Join(escapeKeySlice, "/")
 }
 
+// PathEscape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathEscape
+func PathEscapeEmpty(pathStr string) string {
+	var escapeKeySlice []string
+	keySlice := strings.Split(pathStr, "/")
+	for _, v := range keySlice {
+		if v != "" {
+			escapeKeySlice = append(escapeKeySlice, url.PathEscape(v))
+		}
+	}
+	return strings.Join(escapeKeySlice, "/")
+}
+
 // PathUnescape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathUnescape
 func PathUnescape(pathStr string) (escapeKey string, err error) {
 	var (

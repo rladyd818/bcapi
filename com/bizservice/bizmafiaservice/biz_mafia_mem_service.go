@@ -5978,7 +5978,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		// -------------3-6. [DB] 로그인 이력 저장
 		enc = saveMmbLgnHistV110(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, bcnmafiamem.LgnStPinCertFailed)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHistV110", enc.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "LgnPin_NoCnfmV120 --> saveMmbLgnHistV110", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
 		}
 		// 핀번호 오류 횟수 증가 처리
@@ -5986,7 +5986,17 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		if encNew.ErrCode() != nil {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
-		encNew.SetTag("LgnPin_NoCnfm --> MakeHashForSignup()").
+
+		// 로그인오류횟수 한도초과시 오류
+		if mmbInfo.LgnErrTcnt.Int64 > 4 {
+			encNew.SetMode(bcncommon.SystemLogError).
+				SetTag("LgnPin_NoCnfmV120 --> Find(&mmbInfo, &mmbInfo)").
+				SetErrCode(bcncommon.E000100032, bcncommon.E000100032Caus, bcncommon.E000100032Msg).
+				Logs(mmbInfo)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+
+		encNew.SetTag("LgnPin_NoCnfmV120 --> MakeHashForSignup()").
 			SetErrCode(bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg).
 			Logs("mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -5999,7 +6009,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		Find(&uiSettpList)
 	err = crdValid.Error
 	if err != nil {
-		encNew.SetTag("LgnPin_NoCnfm --> Find(&uiSettpList)").
+		encNew.SetTag("LgnPin_NoCnfmV120 --> Find(&uiSettpList)").
 			SetErrCode(bcnmafiacommon.E000400058, bcnmafiacommon.E000400058Caus, bcnmafiacommon.E000400058Msg).
 			SetErr(err).
 			Logs(mmbInfo.MmbRegId)
@@ -6007,7 +6017,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	}
 	crdValid = nil
 
-	utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfm --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "LgnPin_NoCnfmV120 --> pTokenKey", pTokenKey, "\npTokenInfo", pWebAppTokenInfo, "\npMmbInfo", &mmbInfo, "\npMsgi", &msgi)
 
 	// -------------4. 회원상태 변경 저장
 	mmbInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -6017,14 +6027,14 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	crdValid = tx.Updates(&mmbInfo)
 	err = crdValid.Error
 	if err != nil {
-		encNew.SetTag("LgnPin_NoCnfm --> Updates(&mmbInfo)").
+		encNew.SetTag("LgnPin_NoCnfmV120 --> Updates(&mmbInfo)").
 			SetErrCode(bcnmafiacommon.E000400028, bcnmafiacommon.E000400028Caus, bcnmafiacommon.E000400028Msg).
 			SetErr(err).
 			Logs(mmbInfo)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("LgnPin_NoCnfm --> Updates(&mmbInfo)").
+		encNew.SetTag("LgnPin_NoCnfmV120 --> Updates(&mmbInfo)").
 			SetErrCode(bcnmafiacommon.E000400029, bcnmafiacommon.E000400029Caus, bcnmafiacommon.E000400029Msg).
 			Logs(mmbInfo)
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -6035,7 +6045,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
 		Limit(1).Find(&comCdInfo).Error
 	if err != nil {
-		encNew.SetTag("LgnPin_NoCnfm --> Find(&comCdInfo)").
+		encNew.SetTag("LgnPin_NoCnfmV120 --> Find(&comCdInfo)").
 			SetErrCode(bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg).
 			SetErr(err).
 			Logs(mmbInfo.MmbStCd)
@@ -6050,7 +6060,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	// -------------3-9. [Redis] 앱세션토큰 저장
 	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
-		encNew.SetTag("LgnPin_NoCnfm --> Find(&comCdInfo)").
+		encNew.SetTag("LgnPin_NoCnfmV120 --> Find(&comCdInfo)").
 			SetErrCode(enc.Code(), enc.Name(), enc.Msg()).
 			SetErr(enc.Err()).
 			Logs(mmbInfo.MmbStCd)
@@ -6345,7 +6355,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 		encNew.SetTag("LgnPinNoPinTknCnfm --> MakeHashForSignup()").
 			SetErrCode(bcnmafiacommon.E000400038, bcnmafiacommon.E000400038Caus, bcnmafiacommon.E000400038Msg).
 			Logs("mmbInfo.PinNo", mmbInfo.PinNo, "pinHashStr", pinHashStr)
-		return utility.AppendD(utility.MakeHResultInfo(encNew.Code(), encNew.Msg()), reply)
+		return utility.AppendD(utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, encNew.Code(), encNew.Msg()), reply)
 	}
 
 	// ----------- 핀번호 인증이 성공하면 세션토큰들 갱신

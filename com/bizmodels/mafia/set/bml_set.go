@@ -5,6 +5,7 @@ type SscrpSttlPtclListInq struct {
 	MmbNo      string `json:"member_number" binding:"required"`       //회원번호
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	RcvApcYear string `json:"receive_applct_year" binding:"required"` //입금신청년
+	RcvStCd    string `json:"receive_state_code" binding:"omitempty"` //입금상태코드
 }
 
 type SscrpSttlPtc struct {
@@ -79,4 +80,76 @@ type SscrpSttlApcCan struct {
 	MmbNo        string `json:"member_number" binding:"required"`                //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`                 //카르텔번호
 	SttlRcvApcNo string `json:"settle_receive_applct_number" binding:"required"` //정산입금신청번호
+}
+
+// 정산금융정보조회 요청
+type SttlFinInfoInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 정산금융정보조회 회신
+type SttlFinInfoInqReply struct {
+	FincoCd   string `json:"finaccom_code"`    //금융사코드
+	FincoNm   string `json:"finaccom_name"`    //금융사명
+	FinInfo   string `json:"finac_info"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name"` //금융소유자명
+}
+
+// 정산금융사목록조회 요청
+type SttlFincoListInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+type Finco struct {
+	FincoCd string `json:"finaccom_code"` //금융사코드
+	FincoNm string `json:"finaccom_name"` //금융사명
+}
+
+// 정산금융사목록조회 회신
+type SttlFincoListInqReply struct {
+	FincoList []Finco `json:"finaccom_list"` //금융사목록
+}
+
+// 정산금융정보등록 요청
+type SttlFinInfoReg struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	FincoCd   string `json:"finaccom_code" binding:"required"`    //금융사코드
+	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
+}
+
+// 정산금융정보수정 요청
+type SttlFinInfoChg struct {
+	MmbNo     string `json:"member_number" binding:"required"`    //회원번호
+	FincoCd   string `json:"finaccom_code" binding:"required"`    //금융사코드
+	FinInfo   string `json:"finac_info" binding:"required"`       //금융정보
+	FinOwnrNm string `json:"finac_owner_name" binding:"required"` //금융소유자명
+}
+
+// 정산예상수익정보조회 요청
+type SttlEpctRvnInfoInq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// 정산예상수익정보조회 회신
+type SttlEpctRvnInfoInqReply struct {
+	TotEpctRvn   string `json:"tot_expectation_revenues"`     //총예상수익
+	SscrpEpctRvn string `json:"subscrp_expectation_revenues"` //구독예상수익
+	SposEpctRvn  string `json:"spnsh_expectation_revenues"`   //후원예상수익
+	CalcDtm      string `json:"calculation_daytime"`          //계산일시
+}
+
+// 정산수수료기준정보조회 요청
+type SttlCommBascInfoInq struct {
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+}
+
+// 정산수수료기준정보조회 회신
+type SttlCommBascInfoInqReply struct {
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate"`     //구독플랜수수료율
+	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate"` //포인트출금수수료율
+	VatRt           string `json:"vat_rate"`                     //부가가치세율
+	WdrwComm        int64  `json:"withdrawal_commis"`            //출금수수료
 }

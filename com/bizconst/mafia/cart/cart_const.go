@@ -16,6 +16,9 @@ const (
 	BackupDirName = "backup"
 	DeleteDirName = "deltarget"
 
+	// 구독게시물 첨부파일 블러의 가우시안 커널 표준 편차
+	BlurSigmaSscrpPostFileImage = 10
+
 	// rules : RegId
 	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
 	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID
@@ -92,6 +95,10 @@ const (
 	CartBrdUsing   = "CA00800002" // 사용
 	CartBrdUnused  = "CA00800003" // 미사용
 	CartBrdDeleted = "CA00800004" // 삭제
+
+	// 게시판즐겨찾기상태코드
+	CartBrdBkmkStN CartBrdBkmkSt = "CA03500001" //	해제
+	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
@@ -411,4 +418,5 @@ type (
 	ImgResol      string // 이미지 유료 구분
 	BrdTypes      string // 게시판 유형
 	ApndFileTypes string // 첨부파일 유형
+	CartBrdBkmkSt string // 카르텔 게시판 북마크 상태
 )
