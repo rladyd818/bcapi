@@ -517,7 +517,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 	}
 
 	dbMmbWlt := db.Table("mmb_wlt wlt").Select("mmb_reg_id, wlt_psw, now() AS srvr_time")
-	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", mmbWltAddr, coinTknCd)
+	dbMmbWlt = dbMmbWlt.Where("wlt_addr = ? AND coin_tkn_cd = ?", mmbWltAddr, coinTknCd)
 	dbMmbWlt = dbMmbWlt.Limit(1).Find(&wltInfo)
 	if dbMmbWlt.Error != nil {
 		return "", strdt, dbMmbWlt.Error
