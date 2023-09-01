@@ -502,7 +502,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 후원
 	rgAppApiSpo := r.Group("/spo").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshrequest", SposReq)                                  // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq) // SPO-01-002 후원 내역 목록 조회 요청
+		rgAppApiSpo.POST("/spnshstatisticsinquiryrequest", SposSttcInqReq)          // SPO-01-003 후원 통계 조회 요청
 	}
 
 	// 정산
