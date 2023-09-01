@@ -704,6 +704,7 @@ type CartNft struct {
 	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                   // 수정자
 	LrgqRegSeq       int64        `json:"lagq_reg_seq" gorm:"column:lrgq_reg_seq"`                       // 대량등록SEQ
 	DupCunt          int64        `json:"duplicate_count" gorm:"column:dup_cunt"`                        // 중복개수
+	NftSwpYn         string       `json:"nft_swap_fg" gorm:"column:nft_swp_yn"`                          //NFT스왑여부
 }
 
 // TableName : cart_nft

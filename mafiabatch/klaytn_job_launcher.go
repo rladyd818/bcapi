@@ -413,7 +413,7 @@ func bachGathTrsnJobInit(w *batch.Work, ctx context.Context, job *jobItem) error
 
 		dbSrch := db.Table("mmb_wlt_cntz_info cntz")
 		dbSrch = dbSrch.Select("cntz_apv_yn")
-		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001'", job.mmbWltAddr, job.coinTknCd)
+		dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", job.mmbWltAddr, job.coinTknCd)
 		dbSrch = dbSrch.Joins("INNER JOIN smctrt_info smctrt ON smctrt_addr = ?", "0x"+job.smctrtAddr)
 		dbSrch = dbSrch.Where("cntz.wlt_reg_seq = wlt.wlt_reg_seq AND cntz.smctrt_reg_id = smctrt.smctrt_reg_id")
 		dbSrch = dbSrch.Limit(1).Find(&cntzApvYn)
@@ -695,7 +695,7 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 					INSERT INTO mmb_wlt_cntz_info (mmb_reg_id, wlt_reg_seq, smctrt_reg_id, cntz_apv_yn)
 					SELECT wlt.mmb_reg_id, wlt.wlt_reg_seq, smctrt.smctrt_reg_id, 'Y'
 					FROM mmb_wlt wlt, smctrt_info smctrt
-					WHERE wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001' and smctrt.smctrt_addr = ?
+					WHERE wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND smctrt.smctrt_addr = ?
 					ON DUPLICATE KEY UPDATE cntz_apv_yn = 'Y'
 				`, job.mmbWltAddr, job.coinTknCd, "0x"+job.smctrtAddr)
 				if txCntz.Error != nil {
