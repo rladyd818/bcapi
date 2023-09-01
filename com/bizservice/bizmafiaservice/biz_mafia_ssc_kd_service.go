@@ -14,6 +14,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"net/http"
+	"net/url"
+	"path"
 	"strings"
 	"time"
 
@@ -46,7 +48,7 @@ func CartSscrpPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		sp.sscrp_plan_st_cd,
 		cc1.com_cd_nm as sscrp_plan_st_nm,
 		sp.sscrp_plan_lvl,
-		spi.img_phyc_path,
+		spi.img_logic_path as img_phyc_path,
 		sp.sscrp_amt
 	`)
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
@@ -98,7 +100,7 @@ func CartSscrpPlanDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 		sp.sscrp_plan_st_cd,
 		cc1.com_cd_nm as sscrp_plan_st_nm,
 		spi.img_resol_cd,
-		spi.img_phyc_path,
+		spi.img_logic_path as img_phyc_path,
 		sp.sscrp_mms_cnt,
 		sp.sscrp_amt
 	`)
@@ -380,15 +382,35 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	if err := dbIsExistsImgInfo.Take(&isExistsImg).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo-->dbIsExistsImgInfo.Take")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800001, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, err.Error())
 		return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+	}
+
+	var imgFilePath string
+	if strings.Compare(pCartSscrpPlanSave.ImgFilePath, "") != 0 {
+		_, fileName := path.Split(pCartSscrpPlanSave.ImgFilePath)
+		pTgtUrl := path.Join("CM00700023", pCartSscrpPlanSave.CartNo, pCartSscrpPlanSave.SscrpPlanNo, fileName)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
+		if !ok {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->AwsS3CopyDeleteFile")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, errMsg)
+			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+		}
+
+		u, err := url.Parse(pCartSscrpPlanSave.ImgFilePath)
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->Parse")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, errMsg)
+			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
+		}
+		imgFilePath = strings.Replace(pCartSscrpPlanSave.ImgFilePath, u.EscapedPath(), "/"+pTgtUrl, -1)
 	}
 
 	if isExistsImg {
 		// 구독 플랜 이미지 업데이트
 		sscrpPlanImgInfo := dbmlmafiassc.SscrpPlanImg{
-			ImgPhycPath: pCartSscrpPlanSave.ImgFilePath,
-			Moddt:       sql.NullTime{Time: srvrTime, Valid: true},
+			ImgLogicPath: imgFilePath,
+			Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
 		}
 		dbSscrpPlanImgUpdates := tx.Table("sscrp_plan_img")
 		dbSscrpPlanImgUpdates = dbSscrpPlanImgUpdates.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
@@ -403,7 +425,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 		sscrpPlanImgInfo := dbmlmafiassc.SscrpPlanImg{
 			SscrpPlanRegId: sscrpPlanInfo.SscrpPlanRegId,
 			ImgResolCd:     "CM00300064",
-			ImgPhycPath:    pCartSscrpPlanSave.ImgFilePath,
+			ImgLogicPath:   imgFilePath,
 			Regdt:          srvrTime,
 		}
 
@@ -576,7 +598,7 @@ func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 		sp.sscrp_plan_nm as cur_sscrp_plan_nm,
 		cc1.com_cd_nm as cur_sscrp_plan_st_nm,
 		sp.sscrp_plan_lvl as cur_sscrp_plan_lvl,
-		spi.img_phyc_path as cur_sscrp_plan_img_url,
+		spi.img_logic_path as cur_sscrp_plan_img_url,
 		DATE_FORMAT(msp.enddt, '%Y-%m-%d') as cur_sscrp_enddt,
 		sp.sscrp_amt as cur_sscrp_plan_price
 	`)
@@ -600,7 +622,7 @@ func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 		sp.sscrp_plan_st_cd,
 		cc1.com_cd_nm as sscrp_plan_st_nm,
 		sp.sscrp_plan_lvl,
-		spi.img_phyc_path,
+		spi.img_logic_path as img_phyc_path,
 		sp.sscrp_amt
 	`)
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
@@ -711,7 +733,7 @@ func CartSscrpPlanPchInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		sp.sscrp_plan_destn,
 		sp.sscrp_amt as sscrp_plan_price,
 		sp.sscrp_plan_lvl,
-		spi.img_phyc_path as sscrp_plan_img_url
+		spi.img_logic_path as sscrp_plan_img_url
 	`)
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPlanPchInfoInq.CartNo)
@@ -1076,7 +1098,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	}
 
 	// 구독 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
@@ -1603,7 +1625,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	}
 
 	// 구독 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
@@ -2164,7 +2186,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 	}
 
 	// 구독 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
@@ -2615,7 +2637,7 @@ func CartSscrpPlanUpgrdInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		sp.sscrp_plan_destn,
 		sp.sscrp_amt as sscrp_plan_price,
 		sp.sscrp_plan_lvl,
-		spi.img_phyc_path as sscrp_plan_img_url
+		spi.img_logic_path as sscrp_plan_img_url
 	`)
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Joins("JOIN (SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ?) c ON c.cart_reg_id = sp.cart_reg_id", pCartSscrpPlanUpgrdInfoInq.CartNo)
@@ -2741,7 +2763,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 업그레이드 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
@@ -3356,7 +3378,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	// 업그레이드 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
@@ -4013,7 +4035,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	}
 
 	// 구독 플랜 이미지 쿼리
-	dbSscrpPlanImgInfo := db.Select("img_phyc_path")
+	dbSscrpPlanImgInfo := db.Select("img_logic_path")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Table("sscrp_plan_img")
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Where("sscrp_plan_reg_id = ?", sscrpPlanInfo.SscrpPlanRegId)
 	dbSscrpPlanImgInfo = dbSscrpPlanImgInfo.Limit(1).Find(&ret.SscrpPlanImgUrl)
