@@ -23,7 +23,7 @@ const polygonSyncPeriodRecon = time.Minute
 
 const polygonBlockNum2Process = 27
 const polygonBlockNum2ProcessFast = 55
-const polygonSafeBlkBufNum = 128 // 128 blocks = 256 seconds
+const polygonSafeBlkBufNum = 150 // 150 blocks = 300 seconds
 const polygonNodeSyncRtnNum = 32
 const polygonRetryThr = 3
 const polygonReconThr = uint8(30)
