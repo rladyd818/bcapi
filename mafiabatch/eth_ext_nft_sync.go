@@ -138,6 +138,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 		ToBlock:   new(big.Int).SetUint64(latestBlockNum),
 	}
 
+	trial := 1
 	for {
 		eventLogs, err = client.FilterLogs(ctx, query)
 		if err == nil {
@@ -152,7 +153,12 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 				query.ToBlock = new(big.Int).SetUint64(latestBlockNum)
 			}
 		} else {
-			return ethExtNftSyncPeriodError, err
+			if trial >= 3 {
+				return ethExtNftSyncPeriodError, err
+			} else {
+				trial++
+				time.Sleep(3 * time.Second)
+			}
 		}
 	}
 
