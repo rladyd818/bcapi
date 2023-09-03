@@ -408,9 +408,6 @@ func (w *Work) timerLauncher() (delay time.Duration, err error) {
 	w.mu.Unlock()
 
 	delay, err = w.tf(w, newRtn.ctx)
-	if err != nil && delay > 0 {
-		logef("TimerFunc FAILED! (%s)", err)
-	}
 
 	w.mu.Lock()
 	w.routineList.Remove(elem)
