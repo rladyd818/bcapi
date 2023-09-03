@@ -322,7 +322,7 @@ loop:
 		case <-timer.C:
 			newDelay, err := w.timerLauncher()
 			if err != nil && err != io.EOF {
-				logef("Work(%p,%s) - TimerFunc got failed (%s)", w, w.tag, err)
+				logwf("Work(%p,%s) - TimerFunc got failed (%s)", w, w.tag, err)
 			}
 
 			if newDelay > 0 {
@@ -387,7 +387,7 @@ func (w *Work) workLauncher(arg interface{}) {
 
 	err := w.pf(w, newRtn.ctx, arg)
 	if err != nil {
-		logef("PeriodicFunc FAILED! (%s)", err)
+		logwf("PeriodicFunc FAILED! (%s)", err)
 	}
 
 	w.mu.Lock()
