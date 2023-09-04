@@ -247,6 +247,7 @@ type ActInfoRlseReq struct {
 // BlkMmbListReq : 차단회원목록요청
 type BlkMmbListReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -279,10 +280,10 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    string `json:"notice_number" gorm:"column:noti_no"`   //공지번호
-	NotiTitle string `json:"notice_title" gorm:"column:noti_title"` //공지제목
-	Regdt     string `json:"registdate" gorm:"column:regdt"`        //등록일
-	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
+	NotiNo    string `json:"notice_number"` //공지번호
+	NotiTitle string `json:"notice_title"`  //공지제목
+	Regdt     string `json:"registdate"`    //등록일
+	NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
 }
 
 // NotiMttrListReply : 공지사항목록회신
