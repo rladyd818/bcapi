@@ -268,9 +268,6 @@ const (
 	ImgSscrpY ImgDv = "CM01200002" //	구독 - 구독하여 보여지는 원본 이미지
 	ImgCommon ImgDv = ""           //	일반게시물의 이미지
 
-	// 구독 이미지 블러 sigma
-	ImgBlurSigma float64 = 10
-
 	// 운영자 임명 상태 코드
 	AdminAppottStY = "CA00500001"
 	AdminAppottStN = "CA00500002"
