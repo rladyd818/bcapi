@@ -448,6 +448,8 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 			})
 			return
 		} else {
+			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
+			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
 			c.DataFromReader(200, result.ContentLength, *result.ContentType, result.Body, nil)
 			return
@@ -583,7 +585,7 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 			return
 		}
 
-		result, _, encNew = bizmafiaservice.SscrpPostApndFileUrlDnld(db, req)
+		result, encNew = bizmafiaservice.SscrpPostApndFileUrlDnld(db, req)
 
 		// 정상 처리 및 오류 정보 회신
 		if encNew.ErrCode() != nil {
@@ -593,8 +595,10 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 			})
 			return
 		} else {
+			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
+			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
-			c.DataFromReader(200, result.ContentLength, *result.ContentType, result.Body, nil)
+			c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
 			return
 		}
 	default:

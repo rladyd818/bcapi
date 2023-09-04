@@ -4231,7 +4231,7 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 // @Summary :
 // @Description :
 func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileUrlDnldReq) (
-	result *s3.GetObjectOutput, fileKey string, encNew *utility.ErrNCode) {
+	result *s3.GetObjectOutput, encNew *utility.ErrNCode) {
 
 	var (
 		myDbmlMmbInfo              dbmlmafiamem.MmbInfo
