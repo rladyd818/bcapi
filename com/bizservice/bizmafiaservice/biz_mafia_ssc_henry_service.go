@@ -231,9 +231,10 @@ func GetSplitFileUrl(fullUrl string) (re UrlElement) {
 
 	fileNameParts := strings.Split(fileName, ".")
 	if len(fileNameParts) > 1 {
-		re.FileName = strings.Join(fileNameParts[:len(fileNameParts)-1], ".")
-		re.Ext = "." + fileNameParts[len(fileNameParts)-1]
+		fileNameParts = fileNameParts[:len(fileNameParts)-1]
 	}
+	re.FileName = strings.Join(fileNameParts, ".")
+	re.Ext = filepath.Ext(fullUrl)
 
 	// 호스트에서 버킷명과 리전 추출
 	hostParts := strings.Split(u.Host, ".")
@@ -2370,12 +2371,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 				// 썸네일 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-					//go func() {
+					// 구독썸네일
 					param.CreateThumbnailsSscrpPostFile(encNew, &postFileThumns)
 					if encNew.ErrCode() != nil {
 						return
 					}
-					//}()
 				}
 			} else {
 				// 일반게시물의 버킷
@@ -2391,12 +2391,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 				// 썸네일 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-					//go func() {
 					param.CreateThumbnailsPostFile(encNew, &postFileThumns)
 					if encNew.ErrCode() != nil {
 						return
 					}
-					//}()
 				}
 			}
 			// 원본
@@ -3130,9 +3128,10 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 			pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
 			string(x))                           // 이미지해상도코드
 
+		//// 무료용
 		// s3 파일이 저장될 경로
 		destPath = path.Join(destDBPath,
-			string(bcnmafiacart.ImgSscrpY)) //유료구분코드
+			string(bcnmafiacart.ImgSscrpN)) //유료구분코드
 
 		destPathNFile = path.Join(destPath, pParam.TargetUrlElement.FilenameExt)
 
@@ -3179,6 +3178,25 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 
 			imgConvertReplys = nil
 			postFileSliceThumns = nil
+		}
+
+		//// 유료용
+		// s3 파일이 저장될 경로
+		destPath = path.Join(destDBPath,
+			string(bcnmafiacart.ImgSscrpY)) //유료구분코드
+
+		destPathNFile = path.Join(destPath, pParam.TargetUrlElement.FilenameExt)
+
+		// 썸네일생성함수 파라미터 설정
+		thumbnailBaseInfo = MakeThumbnailPostFileImgParam{
+			DestBucketName:       pParam.DestBucketName,
+			DestDomainUriNPath:   pParam.DestDomainUri + destPath,
+			DestDomainUriNDBPath: pParam.DestDomainUri + destDBPath,
+			DestDir:              destPath,
+			DestPathNFile:        destPathNFile,
+			DestFullUrl:          pParam.DestDomainUri + destPathNFile,
+			Resolution:           x,
+			TargetUrlElement:     pParam.TargetUrlElement,
 		}
 
 		{ // 리사이즈 파일의 블러
@@ -4251,6 +4269,7 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 		filenameExt   string
 		filename, ext string
 		urlElem       UrlElement
+		partsLen      int
 
 		crdValid *gorm.DB
 		err      error
@@ -4317,7 +4336,10 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	if IsEmptyString(pRequest.ImgPyDvCd) {
 		// 빈 문자열이면 원본
 		parts = strings.Split(s3FilePath, "/")
-		parts = parts[:len(parts)-1]
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
 		parts = append(parts, bcnmafiacart.ImgSize1, string(bcnmafiacart.ImgSscrpY))
 		s3FilePath = path.Join(parts...)
 
@@ -4328,11 +4350,19 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 		// 원본이므로 요청의 파일명에 "_" 제거
 		parts = strings.Split(pRequest.ApndFileNm, ".")
-		filename = strings.Join(parts[:len(parts)-1], ".")
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
+		filename = strings.Join(parts, ".")
 
 		// 파일명의 변경
 		parts = strings.Split(filename, "_")
-		filename = strings.Join(parts[:len(parts)-1], "_")
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
+		filename = strings.Join(parts, "_")
 		filenameExt = filename + ext
 	}
 	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
