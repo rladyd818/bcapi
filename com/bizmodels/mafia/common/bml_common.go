@@ -489,7 +489,13 @@ type PushCM00900009 struct {
 // AppVerInfoReq : 앱버전정보요청
 type AppVerInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
-	AppVer string `json:"app_version" binding:"required"`   // 앱버전
+	AppVer string `json:"app_version" binding:"omitempty"`  // 앱버전
+}
+
+// AppVerInfo : 앱버전정보
+type AppVerInfo struct {
+	ComCd     string `json:"common_code"`     //공통코드
+	RefnValue string `json:"reference_value"` //참조값
 }
 
 // AppVerInfoReply : 앱버전정보회신
