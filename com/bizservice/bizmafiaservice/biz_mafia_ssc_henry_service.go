@@ -4246,6 +4246,12 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 		bmlMmbInfo *bmlmafiamem.MmbInfo
 
+		parts         []string
+		s3FilePath    string
+		filenameExt   string
+		filename, ext string
+		urlElem       UrlElement
+
 		crdValid *gorm.DB
 		err      error
 	)
@@ -4287,17 +4293,52 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 		return
 	}
 
-	// ex) s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
+	// 요청정보 검사 - 이미지유료구분코드가 없으면 허용 문자열이 아니면 오류
+	if !(IsSame(bcnmafiacart.ImgDv(pRequest.ImgPyDvCd), bcnmafiacart.ImgSscrpY) ||
+		IsSame(bcnmafiacart.ImgDv(pRequest.ImgPyDvCd), bcnmafiacart.ImgSscrpN) ||
+		// 빈문자열일 경우 원본
+		IsEmptyString(pRequest.ImgPyDvCd)) {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+
+	// ex) s3FilePath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
 	// 이미지유료구분코드 유무에 따른 경로 설정
 	// 가장 앞에 "/" 제거
-	s3ImgPath := GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm).Dir[1:]
-	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
-	if IsSame(pRequest.ImgPyDvCd, string(bcnmafiacart.ImgSscrpY)) {
-		s3ImgPath = path.Join(s3ImgPath, pRequest.ImgPyDvCd)
-	}
-	s3ImgPath = path.Join(s3ImgPath, pRequest.ApndFileNm)
+	urlElem = GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm)
+	s3FilePath = urlElem.Dir[1:]
 
-	encNew.Logging("SscrpPostApndFileUrlDnld --> s3ImgPath", s3ImgPath)
+	// 원본의 경우 파일명 가공이 필요하기에 별도의 변수에 넣음
+	filenameExt = pRequest.ApndFileNm
+
+	// 이미지유료구분코드 여부
+	if IsEmptyString(pRequest.ImgPyDvCd) {
+		// 빈 문자열이면 원본
+		parts = strings.Split(s3FilePath, "/")
+		parts = parts[:len(parts)-1]
+		parts = append(parts, bcnmafiacart.ImgSize1, string(bcnmafiacart.ImgSscrpY))
+		s3FilePath = path.Join(parts...)
+
+		parts = nil
+
+		// 확장자
+		ext = filepath.Ext(pRequest.ApndFileNm)
+
+		// 원본이므로 요청의 파일명에 "_" 제거
+		parts = strings.Split(pRequest.ApndFileNm, ".")
+		filename = strings.Join(parts[:len(parts)-1], ".")
+
+		// 파일명의 변경
+		parts = strings.Split(filename, "_")
+		filename = strings.Join(parts[:len(parts)-1], "_")
+		filenameExt = filename + ext
+	}
+	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
+	s3FilePath = path.Join(s3FilePath, pRequest.ImgPyDvCd, filenameExt)
+
+	encNew.Logging("SscrpPostApndFileUrlDnld --> s3FilePath", s3FilePath)
 
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
@@ -4305,7 +4346,7 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
 		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
-		Key:    aws.String(s3ImgPath),
+		Key:    aws.String(s3FilePath),
 	}
 
 	result, err = s3Client.GetObject(context.Background(), input)
