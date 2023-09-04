@@ -318,15 +318,22 @@ func ProfMafCrdSettpReqJob(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfMafCr
 // @Description : 해당회원의 친구목록 각 친구별 프로필이미지, 상태메시지 친구알림, 친구취소
 func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmafiamem.FrndListReq) (bool, string, string, bmlmafiamem.FrndListReply) {
 
-	var frndListReply bmlmafiamem.FrndListReply
+	var (
+		frndListReply bmlmafiamem.FrndListReply
 
-	subQuery := db.Select("mmb_reg_id, mmb_no, nick, st_msg").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
-	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC"))
-	dbFrndList = dbFrndList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn")
-	dbFrndList = dbFrndList.Table("(?) as mi", subQuery)
-	dbFrndList = dbFrndList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
-	dbFrndList = dbFrndList.Joins("INNER JOIN mmb_frnd mf ON mf.mmb_frnd_reg_id = mi.mmb_reg_id AND mf.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbFrndList = dbFrndList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mf.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005' AND mi.nick LIKE ?", pFrndListReq.MmbNo, "%"+strings.TrimSpace(pFrndListReq.Srchw)+"%")
+		escStr = bcnmafiacart.EscStr
+	)
+
+	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC")).
+		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn").
+		Table("(SELECT mmb_reg_id, mmb_frnd_reg_id, regdt, notc_yn FROM mmb_frnd WHERE mmb_reg_id = ?) as mf", pMmbInfo.MmbRegId).
+		Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mf.mmb_frnd_reg_id AND mpi.img_resol_cd = 'CM00300001'").
+		Joins("INNER JOIN mmb_info mi ON mf.mmb_frnd_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+
+	if len(pFrndListReq.Srchw) > 0 {
+		dbFrndList = dbFrndList.Where(`mi.nick LIKE ? ESCAPE ?`, utility.GetLikeSearchSrchw(pFrndListReq.Srchw, escStr), escStr)
+	}
+
 	if err := dbFrndList.Scan(&frndListReply.FrndList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FrndListInq-->FrndList", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700004, err.Error())
@@ -446,9 +453,9 @@ func NotiAtclNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclNotcR
 	}
 	// 공지글알림설정
 	srvrTime, _ := utility.GetSrvrTime(db)
-	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pNotiAtclNotcReq.CartNo)
+
 	dbNotiAtclNotc := db.Table("mmb_ntry_cart")
-	dbNotiAtclNotc = dbNotiAtclNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
+	dbNotiAtclNotc = dbNotiAtclNotc.Where("mmb_reg_id = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)", pMmbInfo.MmbRegId, pNotiAtclNotcReq.CartNo)
 	err := dbNotiAtclNotc.Updates(map[string]interface{}{
 		"noti_notc_yn": notiNotcYn,
 		"moddt":        srvrTime,
@@ -564,15 +571,22 @@ func ActInfoRlseSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pActInfoRlseReq
 // @Description : 차단한 회원 목록 - 프로필이미지, 닉네임, 상태메시지, 차단해제버튼
 func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bmlmafiamem.BlkMmbListReq) (bool, string, string, bmlmafiamem.BlkMmbListReply) {
 
-	var blkMmbListReply bmlmafiamem.BlkMmbListReply
+	var (
+		blkMmbListReply bmlmafiamem.BlkMmbListReply
 
-	subQuery := db.Select("mmb_reg_id, mmb_no, nick, st_msg").Table("mmb_info").Where("mmb_st_cd = 'MB00500005'")
-	dbNblkMmbList := db.Scopes(utility.MblePaginate(int(pBlkMmbListReq.PageNo), int(pBlkMmbListReq.Pagerecnum), "mb.blkfrddt ASC"))
-	dbNblkMmbList = dbNblkMmbList.Select("mi.mmb_no, mi.nick, mi.st_msg, mpi.file_logic_path as img_logic_path")
-	dbNblkMmbList = dbNblkMmbList.Table("(?) as mi", subQuery)
-	dbNblkMmbList = dbNblkMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_blk mb ON mb.blk_mmb_reg_id = mi.mmb_reg_id AND mb.mmb_reg_id = ?", pMmbInfo.MmbRegId)
-	dbNblkMmbList = dbNblkMmbList.Joins("INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.mmb_reg_id AND mi2.mmb_no = ? AND mi2.mmb_st_cd = 'MB00500005'", pBlkMmbListReq.MmbNo)
+		escStr = bcnmafiacart.EscStr
+	)
+
+	dbNblkMmbList := db.Scopes(utility.MblePaginate(int(pBlkMmbListReq.PageNo), int(pBlkMmbListReq.Pagerecnum), "mb.blkfrddt ASC")).
+		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '')").
+		Table("(SELECT mmb_reg_id, blk_mmb_reg_id FROM mmb_blk WHERE mmb_reg_id = ?) as mb", pMmbInfo.MmbRegId).
+		Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mb.blk_mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'").
+		Joins("INNER JOIN mmb_info mi ON mb.blk_mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
+
+	if len(pBlkMmbListReq.Srchw) > 0 {
+		dbNblkMmbList = dbNblkMmbList.Where(`mi.nick LIKE ? ESCAPE ?`, utility.GetLikeSearchSrchw(pBlkMmbListReq.Srchw, escStr), escStr)
+	}
+
 	if err := dbNblkMmbList.Scan(&blkMmbListReply.BlkMmbList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BlkMmbListInq-->blkMmbList MmbNo : ", pBlkMmbListReq.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700009, err.Error())
@@ -592,8 +606,7 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 // @Description : 차단했던 회원을 차단 해제 Delete
 func BlkMmbSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCartListReq *bmlmafiamem.BlkMmbSettpReq) (bool, string, string) {
 
-	subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd = 'MB00500005'", pNotiNotcCartListReq.BlkMmbNo)
-	err := db.Where("mmb_reg_id = ? AND blk_mmb_reg_id = (?)", pMmbInfo.MmbRegId, subQuery).Delete(dbmlmafiamem.MmbBlk{}).Error
+	err := db.Where("mmb_reg_id = ? AND blk_mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pMmbInfo.MmbRegId, pNotiNotcCartListReq.BlkMmbNo).Delete(dbmlmafiamem.MmbBlk{}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BlkMmbSettp-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700010, err.Error())
@@ -613,14 +626,19 @@ func NotiMttrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiMttrListReq
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 	//dbNotiMttrList := db.Scopes(utility.MblePaginate(int(pNotiMttrListReq.PageNo), int(pNotiMttrListReq.Pagerecnum), "nm.regdt DESC"))
-	dbNotiMttrList := db.Select("nm.noti_no, nm.noti_title, DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt, IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as 'newNoti'", srvrTime).Table("noti_mttr nm").Order(`nm.regdt DESC, nm.moddt DESC`)
+	d1 := db.Select(`
+			nm.noti_no AS noti_no,
+			nm.noti_title AS noti_title,
+			DATE_FORMAT(nm.regdt, '%Y-%m-%d %h:%i:%s') as regdt,
+			IF(DATEDIFF(?, nm.regdt) <= 3, 'Y', 'N') as new_reg_yn`, srvrTime).
+		Table("noti_mttr nm").Order(`nm.regdt DESC, nm.moddt DESC`)
 	//if err := dbNotiMttrList.Scan(&notiMttrListReply.NotiMttrList).Error; err != nil {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList", dbNotiMttrList.Error.Error())
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700011, err.Error())
 	//	return false, bcnmafiacommon.E000700011, bcnmafiacommon.E000700011Msg, bmlmafiamem.NotiMttrListReply{}
 	//}
 
-	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbNotiMttrList, pNotiMttrListReq.PageNo, pNotiMttrListReq.Pagerecnum, &notiMttrListReply.NotiMttrList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pNotiMttrListReq.PageNo, pNotiMttrListReq.Pagerecnum, &notiMttrListReply.NotiMttrList)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NotiMttrListInq-->notiMttrList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700011, err.Error())
@@ -1270,9 +1288,8 @@ func NotiAtclNotcSettpV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiAtclN
 	}
 	// 공지글알림설정
 	srvrTime, _ := utility.GetSrvrTime(db)
-	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pNotiAtclNotcReq.CartNo)
 	dbNotiAtclNotc := db.Table("mmb_ntry_cart_info")
-	dbNotiAtclNotc = dbNotiAtclNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
+	dbNotiAtclNotc = dbNotiAtclNotc.Where("mmb_reg_id = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)", pMmbInfo.MmbRegId, pNotiAtclNotcReq.CartNo)
 	err := dbNotiAtclNotc.Updates(map[string]interface{}{
 		"noti_notc_yn": notiNotcYn,
 		"moddt":        srvrTime,
@@ -1334,9 +1351,8 @@ func ComentNotcSettpV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pComentNotcR
 
 	// 댓글알림설정
 	srvrTime, _ := utility.GetSrvrTime(db)
-	subquery := db.Select("cart_reg_id").Table("cart").Where("cart_no = ?", pComentNotcReq.CartNo)
 	dbComentNotc := db.Table("mmb_ntry_cart_info")
-	dbComentNotc = dbComentNotc.Where("mmb_reg_id = ? AND cart_reg_id = (?)", pMmbInfo.MmbRegId, subquery)
+	dbComentNotc = dbComentNotc.Where("mmb_reg_id = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)", pMmbInfo.MmbRegId, pComentNotcReq.CartNo)
 	err := dbComentNotc.Updates(map[string]interface{}{
 		"coment_notc_yn": comentNotcYn,
 		"moddt":          srvrTime,
