@@ -621,8 +621,8 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 		var (
-			req         *bmlmafiassc.SscrpPostApndFileUrlDnldReq
-			result      *s3.GetObjectOutput
+			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
+			//result      *s3.GetObjectOutput
 			encNew      *utility.ErrNCode
 			blobData    []byte
 			filenameExt string
@@ -660,7 +660,7 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			c.Writer.WriteHeader(http.StatusOK)
 			c.Writer.Write(blobData)
 
-			defer result.Body.Close()
+			//defer result.Body.Close()
 			return
 		}
 	default:
