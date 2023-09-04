@@ -24,6 +24,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"image"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
@@ -4380,6 +4381,164 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	}
 
 	result, err = s3Client.GetObject(context.Background(), input)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001701115, bcnmafiacommon.E001701115Caus, bcnmafiacommon.E001701115Msg).
+			SetErr(err).
+			Logs(input)
+		return
+	}
+
+	return
+}
+
+// SscrpPostApndFileUrlDnldBlb : "SSC-02-010	구독 게시글 첨부파일 URL 다운로드 - blob"
+// @Summary :
+// @Description :
+func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileUrlDnldReq) (
+	blobData []byte, filenameExt string, encNew *utility.ErrNCode) {
+
+	var (
+		myDbmlMmbInfo              dbmlmafiamem.MmbInfo
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		bmlMmbInfo *bmlmafiamem.MmbInfo
+
+		result *s3.GetObjectOutput
+
+		parts      []string
+		s3FilePath string
+
+		filename, ext string
+		urlElem       UrlElement
+		partsLen      int
+
+		crdValid *gorm.DB
+		err      error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 회원정보조회
+	myDbmlMmbInfo.MmbNo = pRequest.MmbNo
+	crdValid = db.Find(&myDbmlMmbInfo, &myDbmlMmbInfo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000400079, bcnmafiacommon.E000400079Caus, bcnmafiacommon.E000400079Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000400080, bcnmafiacommon.E000400080Caus, bcnmafiacommon.E000400080Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+	crdValid = nil
+
+	// 로그인오류횟수 한도초과시 오류
+	if myDbmlMmbInfo.LgnErrTcnt.Int64 > 4 {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+
+	_ = utility.RecastStruct(myDbmlMmbInfo, &bmlMmbInfo)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	getCartNBrdNEntryNonCheckAuth(db, bmlMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 요청정보 검사 - 이미지유료구분코드가 없으면 허용 문자열이 아니면 오류
+	if !(IsSame(bcnmafiacart.ImgDv(pRequest.ImgPyDvCd), bcnmafiacart.ImgSscrpY) ||
+		IsSame(bcnmafiacart.ImgDv(pRequest.ImgPyDvCd), bcnmafiacart.ImgSscrpN) ||
+		// 빈문자열일 경우 원본
+		IsEmptyString(pRequest.ImgPyDvCd)) {
+		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
+			Logs(myDbmlMmbInfo)
+		return
+	}
+
+	// ex) s3FilePath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
+	// 이미지유료구분코드 유무에 따른 경로 설정
+	// 가장 앞에 "/" 제거
+	urlElem = GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm)
+	s3FilePath = urlElem.Dir[1:]
+
+	// 원본의 경우 파일명 가공이 필요하기에 별도의 변수에 넣음
+	filenameExt = pRequest.ApndFileNm
+
+	// 이미지유료구분코드 여부
+	if IsEmptyString(pRequest.ImgPyDvCd) {
+		// 빈 문자열이면 원본
+		parts = strings.Split(s3FilePath, "/")
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
+		parts = append(parts, bcnmafiacart.ImgSize1, string(bcnmafiacart.ImgSscrpY))
+		s3FilePath = path.Join(parts...)
+
+		parts = nil
+
+		// 확장자
+		ext = filepath.Ext(pRequest.ApndFileNm)
+
+		// 원본이므로 요청의 파일명에 "_" 제거
+		parts = strings.Split(pRequest.ApndFileNm, ".")
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
+		filename = strings.Join(parts, ".")
+
+		// 파일명의 변경
+		parts = strings.Split(filename, "_")
+		partsLen = len(parts)
+		if partsLen > 1 {
+			parts = parts[:len(parts)-1]
+		}
+		filename = strings.Join(parts, "_")
+		filenameExt = filename + ext
+	}
+	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
+	s3FilePath = path.Join(s3FilePath, pRequest.ImgPyDvCd, filenameExt)
+
+	encNew.Logging("SscrpPostApndFileUrlDnld --> s3FilePath", s3FilePath)
+
+	// S3 클라이언트 생성
+	s3Client := utility.AwsS3Client()
+
+	// S3에서 이미지 파일 읽기
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
+		Key:    aws.String(s3FilePath),
+	}
+
+	result, err = s3Client.GetObject(context.Background(), input)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001701115, bcnmafiacommon.E001701115Caus, bcnmafiacommon.E001701115Msg).
+			SetErr(err).
+			Logs(input)
+		return
+	}
+
+	// S3 오브젝트 내용을 바이트 슬라이스로 읽기
+	blobData, err = io.ReadAll(result.Body)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001701115, bcnmafiacommon.E001701115Caus, bcnmafiacommon.E001701115Msg).

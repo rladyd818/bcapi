@@ -7,6 +7,7 @@ import (
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
+	"fmt"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -452,6 +453,7 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
 			c.DataFromReader(200, result.ContentLength, *result.ContentType, result.Body, nil)
+			defer result.Body.Close()
 			return
 		}
 	default:
@@ -599,6 +601,66 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
 			c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
+			defer result.Body.Close()
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// sscrpPostApndFileUrlDnldBlb : "SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob"
+// @Summary :
+// @Description
+func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		var (
+			req         *bmlmafiassc.SscrpPostApndFileUrlDnldReq
+			result      *s3.GetObjectOutput
+			encNew      *utility.ErrNCode
+			blobData    []byte
+			filenameExt string
+		)
+
+		// 요청 파라미터를 구조체에 매핑
+		if err := c.ShouldBindQuery(&req); err != nil {
+			c.JSON(400, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		blobData, filenameExt, encNew = bizmafiaservice.SscrpPostApndFileUrlDnldBlb(db, req)
+
+		// 정상 처리 및 오류 정보 회신
+		if encNew.ErrCode() != nil {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, encNew.Code(), encNew.Msg()),
+			})
+			return
+		} else {
+			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
+			//c.Writer.Header().Set("Content-Type", *result.ContentType)
+			// 파일 다운로드 응답 설정
+			//c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
+
+			// 응답 헤더 설정
+			c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filenameExt))
+			c.Header("Content-Type", "application/octet-stream")
+			c.Header("Content-Length", fmt.Sprintf("%d", len(blobData)))
+
+			// 바이트 슬라이스를 응답 바디로 쓰기
+			c.Writer.WriteHeader(http.StatusOK)
+			c.Writer.Write(blobData)
+
+			defer result.Body.Close()
 			return
 		}
 	default:
