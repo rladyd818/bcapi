@@ -1577,24 +1577,24 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 		actInfoRlseYn        string // 활동정보공개여부
 	)
 
-	// 조회하는 회원의 활동정보공개 여부
-	d1 := db.Select("act_info_rlse_yn").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbNtryCartListReq.InqMmbNo)
-	if err := d1.Find(&actInfoRlseYn).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", d1.Error.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700016, err.Error())
-		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
+	// 조회하는 회원의 회원정보 조회
+	ok, errCd, errMsg, InqMmbInfo := GetMmbInfo(db, "", pMmbNtryCartListReq.InqMmbNo)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbInfoInqV110->GetMmbInfo", errCd, errMsg)
+		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
 	// 조회대상의 활동정보공개가 Y일때
-	if strings.Compare(actInfoRlseYn, "Y") == 0 {
+	if strings.Compare(InqMmbInfo.ActInfoRlseYn, "Y") == 0 {
 
 		// 회원의 가입한 카르텔 목록조회
-		subQuery := db.Select("mmb_reg_id").Table("mmb_info").Where("mmb_no = ? AND mmb_st_cd IN ('MB00500005')", pMmbNtryCartListReq.InqMmbNo)
-		dbMmbNtryCartList := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
-		dbMmbNtryCartList = dbMmbNtryCartList.Select("c.cart_no, c.cart_nm, ci.img_logic_path").Table("cart c").Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002'")
-		dbMmbNtryCartList = dbMmbNtryCartList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND mnci.mmb_reg_id = (?) AND mnci.cart_ntry_st_cd = 'CA00300004'", subQuery)
-		if err := dbMmbNtryCartList.Scan(&mmbNtryCartListReply.CartSrchRslt).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", dbMmbNtryCartList.Error.Error())
+		d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
+		d2 = d2.Select("c.cart_no, c.cart_nm, ci.img_logic_path").
+			Table("(SELECT cart_reg_id, ntry_aprdt FROM mmb_ntry_cart_info WHERE cart_ntry_st_cd = 'CA00300004' AND mmb_reg_id = ?) AS mnci", InqMmbInfo.MmbRegId).
+			Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002'").
+			Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
+		if err := d2.Scan(&mmbNtryCartListReply.CartSrchRslt).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", d2.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700016, err.Error())
 			return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 		}
