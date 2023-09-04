@@ -93,14 +93,14 @@ type NftCrdListReply struct {
 	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
 }
 
-// NFT메인정보조회 - 보유마피아카드목록
+// NFT카드목록회신V110 - 보유마피아카드목록
 type HoldMafCrdList struct {
 	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //NFT카드번호
 	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"` //NFT카드이미지URL
 	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"` //NFT카드구분코드
 }
 
-// NFT메인정보조회 - 보유카르텔NFT목록
+// NFT카드목록회신V110 - 보유카르텔NFT목록
 type HoldCartNftList struct {
 	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
 	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
