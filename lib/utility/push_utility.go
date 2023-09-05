@@ -62,9 +62,13 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 			return false, bcnmafiacommon.E001300001, bcnmafiacommon.E001300001Msg
 		}
 
-		pPushId = mmbDvic.PushId
-
-		isPushFlag = true
+		if len(mmbDvic.PushId) > 0 {
+			pPushId = mmbDvic.PushId
+			isPushFlag = true
+		} else {
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase-->len(mmbDvic.PushId) > 0", "")
+			return false, bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg
+		}
 	}
 
 	if isPushFlag {
