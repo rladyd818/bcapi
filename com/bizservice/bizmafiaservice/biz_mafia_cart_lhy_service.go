@@ -1679,7 +1679,7 @@ func CartAdminAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			"cart_noti_mttr_reg_yn": pRequest.CartNotiMttrRegYn, // 공지사항등록여부
 			"cart_brd_cre_yn":       pRequest.CartBrdCreYn,      // 게시판생성여부
 			"cart_mmb_grd_mgnt_yn":  pRequest.CartMmbGrdMgntYn,  // 카르텔회원등급관리여부
-			"cart_sscrp_brd_cre_yn": pRequest.CartSscrpBrdCreYn, // 카르텔구독게시판생성여부
+			"cart_sscrp_brd_cre_yn": "N",                        // 카르텔구독게시판생성여부
 			"moddt":                 srvrTime,                   // 수정일
 			"modifr":                pMmbInfo.MmbRegId,          // 수정자
 		}).Error
