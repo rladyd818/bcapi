@@ -4571,7 +4571,12 @@ func (el *ApndUrlElement) BuildSscrpApndFileUrl() string {
 // SetImgSscrpDvCd 이미지유료구분코드 변경
 func (el *ApndUrlElement) SetImgSscrpDvCd(dvCd bcnmafiacart.ApndFileTypes) {
 	el.ImgSscrpDvCd = string(dvCd)
-	el.DestPath = path.Join(el.FileUploadCd, el.CartNo, el.BltnNo, el.ApndFileDvCd, el.ImgSscrpDvCd)
+	// 이미지일 때
+	if IsSame(el.ApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+		el.DestPath = path.Join(el.FileUploadCd, el.CartNo, el.BltnNo, el.ApndFileDvCd, el.ImgResolCd, el.ImgSscrpDvCd)
+	} else {
+		el.DestPath = path.Join(el.FileUploadCd, el.CartNo, el.BltnNo, el.ApndFileDvCd, el.ImgSscrpDvCd)
+	}
 	el.DestPathNFile = path.Join(el.DestPath, el.FilenameExt)
 }
 
