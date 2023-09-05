@@ -186,6 +186,7 @@ type CartWtddtMmbGrdCd struct {
 // CartWtddtMmbInfo : 카르텔탈퇴회원정보
 type CartWtddtMmbInfo struct {
 	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       // 카르텔등록ID
+	CartStCd        string `json:"cartl_state_code" gorm:"column:cart_st_cd"`                 //카르텔상태코드
 	CartNtryStCd    string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`      // 카르텔가입상태코드
 	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        // 카르텔회원구분코드
 	AdminAppottStCd string `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"` // 운영자임명상태코드                        //운영자임명상태코드
