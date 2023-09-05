@@ -17,6 +17,7 @@ import (
 	"bcapi/lib/utility/file"
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -4265,12 +4266,7 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 		bmlMmbInfo *bmlmafiamem.MmbInfo
 
-		parts         []string
-		s3FilePath    string
-		filenameExt   string
-		filename, ext string
-		urlElem       UrlElement
-		partsLen      int
+		u *ApndUrlElement
 
 		crdValid *gorm.DB
 		err      error
@@ -4324,52 +4320,21 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 		return
 	}
 
-	// ex) s3FilePath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
-	// 이미지유료구분코드 유무에 따른 경로 설정
-	// 가장 앞에 "/" 제거
-	urlElem = GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm)
-	s3FilePath = urlElem.Dir[1:]
+	u = new(ApndUrlElement)
 
-	// 원본의 경우 파일명 가공이 필요하기에 별도의 변수에 넣음
-	filenameExt = pRequest.ApndFileNm
-
-	// 이미지유료구분코드 여부
-	if IsEmptyString(pRequest.ImgPyDvCd) {
-		// 빈 문자열이면 원본
-		parts = strings.Split(s3FilePath, "/")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		parts = append(parts, bcnmafiacart.ImgSize1, string(bcnmafiacart.ImgSscrpY))
-		s3FilePath = path.Join(parts...)
-
-		parts = nil
-
-		// 확장자
-		ext = filepath.Ext(pRequest.ApndFileNm)
-
-		// 원본이므로 요청의 파일명에 "_" 제거
-		parts = strings.Split(pRequest.ApndFileNm, ".")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		filename = strings.Join(parts, ".")
-
-		// 파일명의 변경
-		parts = strings.Split(filename, "_")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		filename = strings.Join(parts, "_")
-		filenameExt = filename + ext
+	// url 파싱
+	if IsSame(pRequest.ApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+		err = u.ParseApndImgUrl(pRequest.ApndFileUrl)
+	} else {
+		// 이미지 이외의 파일
+		err = u.ParseApndFileUrl(pRequest.ApndFileUrl)
 	}
-	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
-	s3FilePath = path.Join(s3FilePath, pRequest.ImgPyDvCd, filenameExt)
+	if err != nil {
+		encNew.Logging("u", u)
+	}
 
-	encNew.Logging("SscrpPostApndFileUrlDnld --> s3FilePath", s3FilePath)
+	// 이미지인 경우만 이미지유료구분코드가 적용됨. 일반파일은 항상 원본임
+	u.SetImgSscrpDvCd(bcnmafiacart.ApndFileTypes(pRequest.ImgPyDvCd))
 
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
@@ -4377,7 +4342,7 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
 		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
-		Key:    aws.String(s3FilePath),
+		Key:    aws.String(u.DestPathNFile),
 	}
 
 	result, err = s3Client.GetObject(context.Background(), input)
@@ -4390,6 +4355,229 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 	}
 
 	return
+}
+
+/*
+Scheme = {string} "https"
+Host = {string} "mafia-d-sc-file.s3.ap-northeast-2.amazonaws.com"
+Bucket = {string} "mafia-d-sc-file"
+Region = {string} "ap-northeast-2"
+Dir = {string} "CM00700003/80174675597291550500/65400767469772253419/CA01000001/CM00300001/CM01200002"
+DestPath = {string} "CM00700003/80174675597291550500/65400767469772253419/CA01000001/CM00300001/CM01200002"
+DestPathNFile = {string} "CM00700003/80174675597291550500/65400767469772253419/CA01000001/CM00300001/CM01200002/NTQ5ODk2XzY2OTU2M180MTUyLmpwZw==.jpg"
+PathNFile = {string} "/CM00700003/80174675597291550500/65400767469772253419/CA01000001/CM00300001/CM01200002/NTQ5ODk2XzY2OTU2M180MTUyLmpwZw==.jpg"
+FileUploadCd = {string} "CM00700003"
+CartNo = {string} "80174675597291550500"
+BltnNo = {string} "65400767469772253419"
+ApndFileDvCd = {string} "CA01000001"
+ImgResolCd = {string} "CM00300001"
+ImgSscrpDvCd = {string} "CM01200002"
+FilenameExt = {string} "NTQ5ODk2XzY2OTU2M180MTUyLmpwZw==.jpg"
+Filename = {string} "NTQ5ODk2XzY2OTU2M180MTUyLmpwZw=="
+Ext = {string} "NTQ5ODk2XzY2OTU2M180MTUyLmpwZw=="
+*/
+type ApndUrlElement struct {
+	Scheme        string // http, https
+	Host          string // host mafia-d-sc-file.s3.ap-northeast-2.amazonaws.com
+	Bucket        string // mafia-d-sc-file
+	Region        string // ap-northeast-2
+	Dir           string // 이미지유료구분코드가 가공되지 않은 경로
+	DestPath      string // 이미지유료구분코드를 가공한 경로 - 서비스 처리시 목적경로
+	DestPathNFile string // 이미지유료구분코드를 가공한 경로 - 서비스 처리시 목적경로
+	PathNFile     string
+	FileUploadCd  string // 파일업로드코드 CM00700003
+	CartNo        string
+	BltnNo        string
+	ApndFileDvCd  string // CA01000004
+	ImgResolCd    string // 이미지해상도코드
+	ImgSscrpDvCd  string // 이미지유료구분코드
+	FilenameExt   string
+	Filename      string
+	Ext           string
+}
+
+// ParseApndImgUrl 게시물 첨부 이미지파일의 url 파싱
+func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
+	var (
+		u             *url.URL
+		hostParts     []string
+		pathParts     []string
+		fileNameParts []string
+		endIdx        int
+	)
+
+	// 주어진 URL을 파싱합니다.
+	u, err = url.Parse(fullUrl)
+	if err != nil {
+		return
+	}
+
+	re.Scheme = u.Scheme
+	re.Host = u.Host
+	re.PathNFile = u.Path
+
+	// host
+	hostParts = strings.Split(u.Host, ".")
+	re.Bucket = hostParts[0]
+	re.Region = hostParts[2]
+
+	// path
+	pathParts = strings.Split(u.Path, "/")
+	re.Dir = path.Join(pathParts[:len(pathParts)-1]...)
+	re.FileUploadCd = pathParts[1]
+	re.CartNo = pathParts[2]
+	re.BltnNo = pathParts[3]
+	// 첨부파일구분코드 유효체크
+	switch pathParts[4] {
+	case bcnmafiacart.PostApndFileImg:
+	case bcnmafiacart.PostApndFileVideo:
+	case bcnmafiacart.PostApndFileSondsc:
+	case bcnmafiacart.PostApndFile:
+	default:
+		err = errors.New("is not ApndFileTypes")
+		return
+	}
+	re.ApndFileDvCd = pathParts[4]
+	// 이미지해상도코드 유효체크
+	switch pathParts[5] {
+	case bcnmafiacart.ImgSize1:
+	case bcnmafiacart.ImgSize60:
+	case bcnmafiacart.ImgSize100:
+	case bcnmafiacart.ImgSize375:
+	case bcnmafiacart.ImgSize600:
+	case bcnmafiacart.ImgSize1920:
+	default:
+		err = errors.New("is not ImgResol")
+		return
+	}
+	re.ImgResolCd = pathParts[5]
+	// 이미지유료구분코드 유효체크
+	switch pathParts[6] {
+	case string(bcnmafiacart.ImgSscrpN):
+	case string(bcnmafiacart.ImgSscrpY):
+	default:
+		// 우효하지 않으면,
+		// 마지막 인자가 아니라면 오류
+		if len(pathParts)-1 > 6 {
+			err = errors.New("is not ImgSscrpDv")
+			return
+		}
+	}
+	// 마지막인지 확인 - 이미지유료구분코드가 있을 수도 없을 수도 있기 때문. 없는 경우는 분할파일인 경우임
+	if len(pathParts)-1 > 6 {
+		re.ImgSscrpDvCd = pathParts[6]
+		endIdx = 7
+	} else {
+		endIdx = 6
+	}
+	re.DestPath = path.Join(re.FileUploadCd, re.CartNo, re.BltnNo, re.ApndFileDvCd, re.ImgResolCd, re.ImgSscrpDvCd)
+
+	// 마지막은 파일명처리
+	re.FilenameExt = pathParts[endIdx]
+	fileNameParts = strings.Split(re.FilenameExt, ".")
+	if len(fileNameParts) > 1 {
+		fileNameParts = fileNameParts[:len(fileNameParts)-1]
+	}
+	re.Filename = strings.Join(fileNameParts, ".")
+	re.Ext = fileNameParts[len(fileNameParts)-1]
+
+	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
+
+	return
+}
+
+// ParseApndFileUrl 게시물 첨부파일의 url 파싱
+func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
+	var (
+		u             *url.URL
+		hostParts     []string
+		pathParts     []string
+		fileNameParts []string
+		endIdx        int
+	)
+
+	// 주어진 URL을 파싱합니다.
+	u, err = url.Parse(fullUrl)
+	if err != nil {
+		return
+	}
+
+	re.Scheme = u.Scheme
+	re.Host = u.Host
+	re.PathNFile = u.Path
+
+	// host
+	hostParts = strings.Split(u.Host, ".")
+	re.Bucket = hostParts[0]
+	re.Region = hostParts[2]
+
+	// path
+	pathParts = strings.Split(u.Path, "/")
+	re.Dir = path.Join(pathParts[:len(pathParts)-1]...)
+	re.FileUploadCd = pathParts[1]
+	re.CartNo = pathParts[2]
+	re.BltnNo = pathParts[3]
+	// 첨부파일구분코드 유효체크
+	switch pathParts[4] {
+	case bcnmafiacart.PostApndFileImg:
+	case bcnmafiacart.PostApndFileVideo:
+	case bcnmafiacart.PostApndFileSondsc:
+	case bcnmafiacart.PostApndFile:
+	default:
+		err = errors.New("is not ApndFileTypes")
+		return
+	}
+	re.ApndFileDvCd = pathParts[4]
+	// 이미지유료구분코드 유효체크
+	switch pathParts[5] {
+	case string(bcnmafiacart.ImgSscrpN):
+	case string(bcnmafiacart.ImgSscrpY):
+	default:
+		// 우효하지 않으면,
+		// 마지막 인자가 아니라면 오류
+		if len(pathParts)-1 > 5 {
+			err = errors.New("is not ImgSscrpDv")
+			return
+		}
+	}
+	// 마지막인지 확인 - 이미지유료구분코드가 있을 수도 없을 수도 있기 때문. 없는 경우는 분할파일인 경우임
+	if len(pathParts)-1 > 5 {
+		re.ImgSscrpDvCd = pathParts[5]
+		endIdx = 6
+	} else {
+		endIdx = 5
+	}
+	re.DestPath = path.Join(re.FileUploadCd, re.CartNo, re.BltnNo, re.ApndFileDvCd, re.ImgSscrpDvCd)
+
+	// 마지막은 파일명처리
+	re.FilenameExt = pathParts[endIdx]
+	fileNameParts = strings.Split(re.FilenameExt, ".")
+	if len(fileNameParts) > 1 {
+		fileNameParts = fileNameParts[:len(fileNameParts)-1]
+	}
+	re.Filename = strings.Join(fileNameParts, ".")
+	re.Ext = fileNameParts[len(fileNameParts)-1]
+
+	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
+
+	return
+}
+
+// BuildSscrpApndFileUrl 구독 첨부파일 목적 경로 조립
+func (el *ApndUrlElement) BuildSscrpApndFileUrl() string {
+	return el.Scheme + "://" + el.Host + "/" + el.DestPathNFile
+}
+
+// SetImgSscrpDvCd 이미지유료구분코드 변경
+func (el *ApndUrlElement) SetImgSscrpDvCd(dvCd bcnmafiacart.ApndFileTypes) {
+	el.ImgSscrpDvCd = string(dvCd)
+	// 이미지일 때
+	if IsSame(el.ApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+		el.DestPath = path.Join(el.FileUploadCd, el.CartNo, el.BltnNo, el.ApndFileDvCd, el.ImgResolCd, el.ImgSscrpDvCd)
+	} else {
+		el.DestPath = path.Join(el.FileUploadCd, el.CartNo, el.BltnNo, el.ApndFileDvCd, el.ImgSscrpDvCd)
+	}
+	el.DestPathNFile = path.Join(el.DestPath, el.FilenameExt)
 }
 
 // SscrpPostApndFileUrlDnldBlb : "SSC-02-010	구독 게시글 첨부파일 URL 다운로드 - blob"
@@ -4413,12 +4601,7 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 		result *s3.GetObjectOutput
 
-		parts      []string
-		s3FilePath string
-
-		filename, ext string
-		urlElem       UrlElement
-		partsLen      int
+		u *ApndUrlElement
 
 		crdValid *gorm.DB
 		err      error
@@ -4426,36 +4609,38 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
-	// 회원정보조회
-	myDbmlMmbInfo.MmbNo = pRequest.MmbNo
-	crdValid = db.Find(&myDbmlMmbInfo, &myDbmlMmbInfo)
-	err = crdValid.Error
-	if err != nil {
-		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
-			SetErrCode(bcnmafiacommon.E000400079, bcnmafiacommon.E000400079Caus, bcnmafiacommon.E000400079Msg).
-			Logs(myDbmlMmbInfo)
-		return
-	}
-	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
-			SetErrCode(bcnmafiacommon.E000400080, bcnmafiacommon.E000400080Caus, bcnmafiacommon.E000400080Msg).
-			Logs(myDbmlMmbInfo)
-		return
-	}
-	crdValid = nil
+	{ // validator 를 거치지 않기 때문에 확인하는 회원정보
+		// 회원정보조회
+		myDbmlMmbInfo.MmbNo = pRequest.MmbNo
+		crdValid = db.Find(&myDbmlMmbInfo, &myDbmlMmbInfo)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+				SetErrCode(bcnmafiacommon.E000400079, bcnmafiacommon.E000400079Caus, bcnmafiacommon.E000400079Msg).
+				Logs(myDbmlMmbInfo)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+				SetErrCode(bcnmafiacommon.E000400080, bcnmafiacommon.E000400080Caus, bcnmafiacommon.E000400080Msg).
+				Logs(myDbmlMmbInfo)
+			return
+		}
+		crdValid = nil
 
-	// 로그인오류횟수 한도초과시 오류
-	if myDbmlMmbInfo.LgnErrTcnt.Int64 > 4 {
-		encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
-			SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
-			Logs(myDbmlMmbInfo)
-		return
+		// 로그인오류횟수 한도초과시 오류
+		if myDbmlMmbInfo.LgnErrTcnt.Int64 > 4 {
+			encNew.SetTag("AddCountMissedPin --> Find(&mmbInfo, &mmbInfo)").
+				SetErrCode(bcncommon.E000100027, "", bcncommon.E000100027Msg).
+				Logs(myDbmlMmbInfo)
+			return
+		}
 	}
 
 	_ = utility.RecastStruct(myDbmlMmbInfo, &bmlMmbInfo)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryNonCheckAuth(db, bmlMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo,
+	getCartNBrdNEntryCheckPostAuth(db, bmlMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
 	if encNew.ErrCode() != nil {
 		return
@@ -4472,52 +4657,21 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 		return
 	}
 
-	// ex) s3FilePath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
-	// 이미지유료구분코드 유무에 따른 경로 설정
-	// 가장 앞에 "/" 제거
-	urlElem = GetSplitFileUrl(pRequest.ApndFileUrl + "/" + pRequest.ApndFileNm)
-	s3FilePath = urlElem.Dir[1:]
+	u = new(ApndUrlElement)
 
-	// 원본의 경우 파일명 가공이 필요하기에 별도의 변수에 넣음
-	filenameExt = pRequest.ApndFileNm
-
-	// 이미지유료구분코드 여부
-	if IsEmptyString(pRequest.ImgPyDvCd) {
-		// 빈 문자열이면 원본
-		parts = strings.Split(s3FilePath, "/")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		parts = append(parts, bcnmafiacart.ImgSize1, string(bcnmafiacart.ImgSscrpY))
-		s3FilePath = path.Join(parts...)
-
-		parts = nil
-
-		// 확장자
-		ext = filepath.Ext(pRequest.ApndFileNm)
-
-		// 원본이므로 요청의 파일명에 "_" 제거
-		parts = strings.Split(pRequest.ApndFileNm, ".")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		filename = strings.Join(parts, ".")
-
-		// 파일명의 변경
-		parts = strings.Split(filename, "_")
-		partsLen = len(parts)
-		if partsLen > 1 {
-			parts = parts[:len(parts)-1]
-		}
-		filename = strings.Join(parts, "_")
-		filenameExt = filename + ext
+	// url 파싱
+	if IsSame(pRequest.ApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+		err = u.ParseApndImgUrl(pRequest.ApndFileUrl)
+	} else {
+		// 이미지 이외의 파일
+		err = u.ParseApndFileUrl(pRequest.ApndFileUrl)
 	}
-	// 구독게시물의 첨부파일이면 이미지유료구분코드를 경로에 추가
-	s3FilePath = path.Join(s3FilePath, pRequest.ImgPyDvCd, filenameExt)
+	if err != nil {
+		encNew.Logging("u", u)
+	}
 
-	encNew.Logging("SscrpPostApndFileUrlDnld --> s3FilePath", s3FilePath)
+	// 이미지인 경우만 이미지유료구분코드가 적용됨. 일반파일은 항상 원본임
+	u.SetImgSscrpDvCd(bcnmafiacart.ApndFileTypes(pRequest.ImgPyDvCd))
 
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
@@ -4525,7 +4679,7 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
 		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
-		Key:    aws.String(s3FilePath),
+		Key:    aws.String(u.DestPathNFile),
 	}
 
 	result, err = s3Client.GetObject(context.Background(), input)

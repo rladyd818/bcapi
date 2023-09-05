@@ -3057,15 +3057,15 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 
 	pMmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-	// 요청정보 누락 검사
-	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 {
-		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
-	}
-
 	// 각 공급자별 처리
 	if strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SendSocAplRevoke --> Compare(pMmbSocCertCd, bcnmafiamem.Apl)", "애플이 아니므로 아무런 처리 없음.")
 		return
+	}
+
+	// 요청정보 누락 검사
+	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 {
+		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
 	}
 
 	// 애플 인증코드(authorization code)

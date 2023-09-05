@@ -6,6 +6,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiaspo "bcapi/com/bizconst/mafia/spo"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	bmlmafiaspo "bcapi/com/bizmodels/mafia/spo"
@@ -41,12 +42,13 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	}
 
 	// 카르텔개설자 등록ID 조회
-	var cartMasterMmbRegId string
-	dbCartMasterRegId := db.Select("mmb_reg_id").Table("mmb_ntry_cart_info mnci")
+	var cartMasterMmbInfo bmlmafiamem.MmbInfo
+	dbCartMasterRegId := db.Select("mi.mmb_no, mi.mmb_reg_id").Table("mmb_ntry_cart_info mnci")
 	dbCartMasterRegId = dbCartMasterRegId.Joins("JOIN cart_mmb_grd cmg ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id")
+	dbCartMasterRegId = dbCartMasterRegId.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id")
 	dbCartMasterRegId = dbCartMasterRegId.Where("cmg.cart_reg_id = ? AND cmg.cart_mmb_dv_cd = ?", cartNEntyV110.CartRegId, bcnmafiacart.CartMmbDvMaster)
 	dbCartMasterRegId = dbCartMasterRegId.Group("cmg.cart_mmb_grd_reg_id")
-	if err := dbCartMasterRegId.Scan(&cartMasterMmbRegId).Error; err != nil {
+	if err := dbCartMasterRegId.Scan(&cartMasterMmbInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Scan(&cartMasterMmbRegId)", err.Error())
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
 	}
@@ -87,7 +89,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	}
 
 	// 카르텔 개설자의 후원 보유 포인트 조회
-	ok, errCd, errMsg, masterHoldPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, cartMasterMmbRegId, cartNEntyV110.CartRegId)
+	ok, errCd, errMsg, masterHoldPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, cartMasterMmbInfo.MmbRegId, cartNEntyV110.CartRegId)
 	if !ok {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->GetCartMmbHoldSposPintInfo", errCd, errMsg)
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
@@ -116,7 +118,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	spos := dbmlmafiaspo.Spos{
 		SposRegId:    utility.MakeBizID(bcnmafiaspo.PrefixRegIdSpos, bcnmafiaspo.SuffixRegId4),
 		PintRegId:    pintRegId,
-		SposMmbRegId: cartMasterMmbRegId,
+		SposMmbRegId: cartMasterMmbInfo.MmbRegId,
 		MmbRegId:     pMmbInfo.MmbRegId,
 		SposNo:       utility.MakeBizNumber(bcnmafiaspo.PrefixNoSpos, bcnmafiaspo.SuffixNo18),
 		Sposdy:       srvrTime,
@@ -155,7 +157,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	pintAcml := dbmlmafiapint.PintAcml{
 		PintAcmlRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintAcml, bcnmafiapint.SuffixRegId4),
 		PintAcmlNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintAcml, bcnmafiapint.SuffixNo18),
-		MmbRegId:      cartMasterMmbRegId, // 카르텔 개설자
+		MmbRegId:      cartMasterMmbInfo.MmbRegId, // 카르텔 개설자
 		PintRegId:     pintRegId,
 		PintAcmlCd:    bcnmafiapint.PintAcmlCdSpos,   // 후원
 		PintAcmlStCd:  bcnmafiapint.PintAcmlStCdCplt, // 적립완료
@@ -212,7 +214,7 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 	txCartMmbHoldSposPintUpdate := tx.Exec(`
 		UPDATE cart_mmb_hold_spos_pint 
 		SET spos_hold_pint = spos_hold_pint + ?
-		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND cart_reg_id = ? AND spos_hold_pint = ?`, pRequest.SposPint, cartMasterMmbRegId, pintRegId, cartNEntyV110.CartRegId, masterHoldPint.SposHoldPint)
+		WHERE mmb_reg_id = ? AND pint_reg_id = ? AND cart_reg_id = ? AND spos_hold_pint = ?`, pRequest.SposPint, cartMasterMmbInfo.MmbRegId, pintRegId, cartNEntyV110.CartRegId, masterHoldPint.SposHoldPint)
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Exec", err.Error())
@@ -232,6 +234,23 @@ func Spos(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaspo.SposR
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->Commit Error", txErr.Error())
 		return false, bcnmafiacommon.E002000002, bcnmafiacommon.E002000002Msg, reply
+	}
+
+	// 카르텔 개설자에게 Push 알람 전송
+	var pushMsgData bmlmafiacommon.PushMsgAL00100012
+	pushMsgData.CartNo = pRequest.CartNo
+	pushMsgData.SposPint = strconv.FormatInt(spos.SposPint, 10)
+	pushMsgData.SposMsg = spos.SposMsg
+
+	resultFlag, errMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "Spos->ConvertStructToMap(pushMsgData)", errMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg = utility.MsgTrms(db, bcnmafiacart.NotcTyCdSpos, pMmbInfo.MmbRegId, cartMasterMmbInfo.MmbNo, cartMasterMmbInfo.MmbRegId, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogWarn, "Spos->MsgTrms", errCd, errMsg)
 	}
 
 	reply.Nick = pMmbInfo.Nick

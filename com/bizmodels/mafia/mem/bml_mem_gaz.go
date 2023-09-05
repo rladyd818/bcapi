@@ -357,9 +357,9 @@ type LgoutReqInfo struct {
 
 // WtddtReqInfo : 탈퇴요청정보
 type WtddtReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"omitempty"`       //소셜인증코드
+	MmbNo        string `json:"member_number" binding:"required"`              //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"omitempty"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"omitempty"`        //소셜인증코드
 }
 
 // WtddtMmbNtryCartInfo : 탈퇴회원가입카르텔정보
