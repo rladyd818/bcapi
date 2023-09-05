@@ -3789,11 +3789,21 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Description : 친구가 새글작성시 알림
 func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdActvStSettpReqInfo) (bool, string, string) {
 
-	// // 요청으로 들어온 알림여부 값 체크
-	// if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
-	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "notcYn-->Compare", "'notcYn' is not Y or N")
-	//	return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
-	// }
+	// 로그인한 회원의 권한체크
+	resp, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->cartAdminAuthInfo-->loginMmbAuth, loginMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205027, err.Error())
+		return false, bcnmafiacommon.E001205027, bcnmafiacommon.E001201151Msg
+	}
+
+	// 로그인 회원이 개설자 또는 운영자(게시판 관리여부 Y)가 아닐때 조회 금지
+	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.CartBrdCreYn, "Y") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0) {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
+	}
+
 	if strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 && strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->BrdTypCd-->Compare")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, bcnmafiacommon.E001201151)
@@ -3802,7 +3812,7 @@ func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	// 게시판 활성 상태 업데이트
 	d1 := db.Table(`cart_brd`).Where(`brd_no = ? AND brd_typ_cd = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)`, pRequest.BrdNo, pRequest.BrdTypCd, pRequest.CartNo)
-	err := d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
+	err = d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
 	// 에러
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->Updates", err.Error())
