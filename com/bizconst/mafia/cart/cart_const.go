@@ -405,10 +405,6 @@ const (
 	SscrpPlanChgNew         = "SS00300001" // 신규
 	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
 	SscrpPlanChgPlanUpgrade = "SS00300003" // 플랜 업그레이드
-
-	// 회원구독상태코드
-	MmbSscrpStSubscribing     = "SS00400001" //	구독 중
-	MmbSscrpStEndSubscription = "SS00400002" //	구독 종료
 )
 
 type (

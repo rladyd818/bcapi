@@ -9458,7 +9458,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
+				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	}
@@ -9950,7 +9950,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
+				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	}
