@@ -1593,7 +1593,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 									and msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId)
 		}
 	}
-	err = crdValid.Find(&post).Error
+	crdValid = db.Find(&post)
+	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("InqPostInfo --> Find(&postInfo)").
 			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
