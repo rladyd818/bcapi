@@ -265,8 +265,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 구독
 	rgMngApiSsc := r.Group("/ssc").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		//  입금 관리
-		rgMngApiSsc.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+		//  구독 결제 관리
+		rgMngApiSsc.POST("/subscrppaymentlistinquiry", SscrpPmtListInqReq) // W-MNG-SSC-01-001 구독 결제 목록 조회
+		rgMngApiSsc.POST("/subscrppaymentinfoinquiry", SscrpPmtInfoInqReq) // W-MNG-SSC-01-002 구독 결제 정보 조회
+		//rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)                      // W-MNG-SSC-01-003 구독 결제 취소
 	}
 
 	// 포인트
