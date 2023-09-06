@@ -337,11 +337,6 @@ type MmbMgntCartSscrpPlanPmtPtclReq struct {
 	Pagerecnum  int64  `json:"pagerecnum" binding:"required"`          // 페이지당출력레코드수
 }
 
-// 회원관리카르텔구독플랜결제내역회신 - 개수정보
-type CountInfo struct {
-	AllNumcas int64 `json:"all_numcase"` //전체건수
-}
-
 // 회원관리카르텔구독플랜결제내역회신 - 카르텔구독플랜결제내역목록
 type CartSscrpPlanPmtPtclList struct {
 	Pmtdt       string `json:"pmtdate"`              // 결제일
@@ -357,7 +352,6 @@ type CartSscrpPlanPmtPtclList struct {
 
 // MmbMgntCartSscrpPlanPmtPtclReply - 회원관리카르텔구독플랜결제내역회신
 type MmbMgntCartSscrpPlanPmtPtclReply struct {
-	CountInfo
 	CartSscrpPlanPmtPtclList []CartSscrpPlanPmtPtclList `json:"cartl_subscrp_plan_payment_particulars_list"` // 카르텔구독플랜결제내역목록
 	PageInfo                 *page.SimplyPageInfo       `json:"page_info"`                                   // 페이지정보
 }
@@ -379,8 +373,8 @@ type PmtDtlsInfo struct {
 	SscrpMmsCnt    int64  `json:"subscrp_months_count"`    // 구독개월수
 	PmtTyp         string `json:"payment_type"`            // 결제유형
 	SscrpPlanChgDv string `json:"subscrp_plan_chg_div"`    // 구독플랜변경구분
-	PmtStNm        string `json:"payment_state_name"`      // 결제상태명
-	SscrpAmt       int64  `json:"subscrp_amount"`          // 구독금액
+	PmtSt          string `json:"payment_state"`           // 결제상태
+	PmtAmt         int64  `json:"payment_amount"`          //제결제금액
 	TotDcAmt       int64  `json:"tot_dc_amount"`           // 총할인금액
 	DcAfPmtAmt     int64  `json:"dc_after_payment_amount"` // 할인후결제금액
 	Vat            int64  `json:"vat"`                     // vat
@@ -390,18 +384,18 @@ type PmtDtlsInfo struct {
 
 // 회원관리카르텔구독플랜결제정보회신 - 결제할인정보
 type PmtDcInfo struct {
-	DcDvCdNm   string `json:"dc_div_code_name"`    // 할인구분코드명
-	DcMthdCdNm string `json:"dc_method_code_name"` // 할인방식코드명
-	DcTgtAmt   int64  `json:"dc_target_amount"`    // 할인대상금액
-	CotrtDcrt  string `json:"conttrate_dicntrate"` // 정율할인율
-	FltrtDcAmt int64  `json:"flatrate_dc_amount"`  // 정액할인금액
-	DcAmt      int64  `json:"dc_amount"`           // 할인금액
-	Regdt      string `json:"registdate"`          // 등록일
-	TotDcAmt   int64  `json:"tot_dc_amount"`       // 총할인금액
+	DcDv       string `json:"dc_div"`              //할인구분
+	DcMthd     string `json:"dc_method"`           //할인방식
+	DcTgtAmt   int64  `json:"dc_target_amount"`    //할인대상금액
+	CotrtDcrt  string `json:"conttrate_dicntrate"` //정율할인율
+	CotrtDcAmt int64  `json:"conttrate_dc_amount"` //정율할인금액
+	FltrtDcAmt int64  `json:"flatrate_dc_amount"`  //정액할인금액
+	Regdt      string `json:"registdate"`          //등록일
+	TotDcAmt   int64  `json:"tot_dc_amount"`       //총할인금액
 }
 
 // 회원관리카르텔구독플랜결제정보회신 - 결제계산정보
-type PmtCalcInfoList struct {
+type PmtCalcInfo struct {
 	SscrpPlanNm     string `json:"subscrp_plan_name"`        // 구독플랜명
 	SscrpAmt        int64  `json:"subscrp_amount"`           // 구독금액
 	SscrpdtCnt      int64  `json:"subscrpdate_count"`        // 구독일수
@@ -412,37 +406,47 @@ type PmtCalcInfoList struct {
 	Regdt           string `json:"registdate"`               // 등록일
 }
 
-// 회원관리카르텔구독플랜결제정보회신 - 결제정보
-type PmtInfo struct {
-	BlkchnDvCd   string `json:"blockchain_div_code"`       // 블록체인구분코드
-	CoinTknCd    string `json:"coin_token_code"`           // 코인토큰코드
-	CoinQnt      string `json:"coin_quantity"`             // 코인수량
-	SllCoinMrkp  string `json:"sell_coin_markp"`           // 매도코인시세
-	SllPmtAmt    string `json:"sell_payment_amount"`       // 매도결제금액
-	SllKy        string `json:"sell_key"`                  // 매도키
-	SllSt        string `json:"sell_state"`                // 매도상태
-	PmtMetdNo    string `json:"payment_mthd_number"`       // 결제수단번호
-	PmtMetdDvCd  string `json:"payment_mthd_div_code"`     // 결제수단구분코드
-	PmtMetdNm    string `json:"payment_mthd_name"`         // 결제수단명
-	PmtMetdRegNo string `json:"payment_mthd_reg_number"`   // 결제수단등록번호
-	PmtApvNo     string `json:"payment_approval_number"`   // 결제승인번호
-	ItlmMmsCnt   int64  `json:"installment_months_count"`  // 할부개월수
-	TxNo         string `json:"trx_number"`                // Tx번호
-	PgTrscNo     string `json:"pg_transaction_number"`     // PG거래번호
-	PgOrdrNo     string `json:"pg_order_number"`           // PG주문번호
-	PmtCancldt   string `json:"payment_canceldate"`        // 결제취소일
-	PmtCanTxNo   string `json:"payment_ccl_trx_number"`    // 결제취소tx번호
-	PintNm       string `json:"point_name"`                // 포인트명
-	PmtPint      int64  `json:"payment_point"`             // 결제포인트
-	LegtCvsAmt   int64  `json:"leglter_conversion_amount"` // 법정화폐환산금액
+// 회원관리카르텔구독플랜결제정보회신 - 코인결제정보
+type CoinPmtInfo struct {
+	BlkchnDv    string `json:"blockchain_div"`      // 블록체인구분
+	CoinTknNm   string `json:"coin_token_name"`     // 코인토큰코드
+	CoinQnt     string `json:"coin_quantity"`       // 코인수량
+	SllCoinMrkp string `json:"sell_coin_markp"`     // 매도코인시세
+	SllPmtAmt   string `json:"sell_payment_amount"` // 매도결제금액
+	SllKy       string `json:"sell_key"`            // 매도키
+	SllSt       string `json:"sell_state"`          // 매도상태
+}
+
+// 회원관리카르텔구독플랜결제정보회신 - 법정화폐결제정보
+type LegtPmtInfo struct {
+	PmtMetdNo    string `json:"payment_mthd_number"`      //결제수단번호
+	PmtMetdDv    string `json:"payment_mthd_div"`         //결제수단구분
+	PmtMetdNm    string `json:"payment_mthd_name"`        //결제수단명
+	PmtMetdRegNo string `json:"payment_mthd_reg_number"`  //결제수단등록번호
+	PmtApvNo     string `json:"payment_approval_number"`  //결제승인번호
+	ItlmMmsCnt   int64  `json:"installment_months_count"` //할부개월수
+	TxNo         string `json:"trx_number"`               //Tx번호
+	PgTrscNo     string `json:"pg_transaction_number"`    //PG거래번호
+	PgOrdrNo     string `json:"pg_order_number"`          //PG주문번호
+	PmtCancldt   string `json:"payment_canceldate"`       //결제취소일
+	PmtCanTxNo   string `json:"payment_ccl_trx_number"`   //결제취소Tx번호
+}
+
+// 회원관리카르텔구독플랜결제정보회신 - 포인트결제정보
+type PintPmtInfo struct {
+	PintNm     string `json:"point_name"`                //포인트명
+	PmtPint    int64  `json:"payment_point"`             //결제포인트
+	LegtCvsAmt int64  `json:"leglter_conversion_amount"` //법정화폐환산금액
 }
 
 // MmbMgntCartSscrpPlanPmtInfoReply - 회원관리카르텔구독플랜결제정보회신
 type MmbMgntCartSscrpPlanPmtInfoReply struct {
-	PmtDtlsInfo PmtDtlsInfo       // 결제상세정보
-	PmtDcInfo   PmtDcInfo         // 결제할인정보
-	PmtCalcInfo []PmtCalcInfoList // 결제계산정보
-	PmtInfo     PmtInfo           // 결제정보
+	PmtDtlsInfo PmtDtlsInfo   `json:"payment_detil_info"`       //결제상세정보
+	PmtDcInfo   PmtDcInfo     `json:"payment_dc_info"`          //결제할인정보
+	PmtCalcInfo []PmtCalcInfo `json:"payment_calculation_info"` //결제계산정보
+	CoinPmtInfo CoinPmtInfo   `json:"coin_payment_info"`        //코인결제정보
+	LegtPmtInfo LegtPmtInfo   `json:"leglter_payment_info"`     //법정화폐결제정보
+	PintPmtInfo PintPmtInfo   `json:"point_payment_info"`       //포인트결제정보
 }
 
 // MmbMgntCartSscrpPlanChgPtclReq - 회원관리카르텔구독플랜변경내역요청
