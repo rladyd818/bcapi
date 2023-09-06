@@ -4890,7 +4890,7 @@ func SscrpBltnatclMvgSscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cb.brd_nm 												BrdNm
 						, if(mmb_cart_brd_bkmk.brd_bkmk_st_cd = ?, ?, ?) 	BrdBkmkYn
 						`,
-		bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
 		// 구독 게시판으로만 이동 가능
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd = ? and brd_no != ?) cb`,
@@ -4971,7 +4971,7 @@ func SscrpPostCpySscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRe
 						, com_cd_info.com_cd_nm 									BrdTypNm
 						, cb.brd_nm 												BrdNm
 						, if(mmb_cart_brd_bkmk.brd_bkmk_st_cd = ?, ?, ?) 	BrdBkmkYn
-						`, bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+						`, bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
 		// 일반, 구독게시판에서만 복사 가능함
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and (brd_typ_cd = ? or brd_typ_cd = ?)) cb`,
