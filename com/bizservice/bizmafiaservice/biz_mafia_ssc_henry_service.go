@@ -1328,7 +1328,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							 , ?				                                                              					PostApndFileImgResolCd
 							 , if(isnull(psp.sscrp_plan_reg_id), '', if(psp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id, ? , ?)) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
-							 , pft.cnt													                      					PostApndFilePatCnt
+							 , count(pf.reg_seq)										                      					PostApndFilePatCnt
 							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
 							`, imgSizeMap, bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
@@ -1348,9 +1348,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?) msp
     							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, pMmbInfo.MmbRegId).
 		// 썸네일 : 해당하는 해상도만 조회
-		Joins(`left join (select count(*) cnt, cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
+		Joins(`left join (select cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
                        and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
+		Group(`pf.reg_seq`).
 		Order(`pf.reg_seq asc`)
 	err = crdValid.Find(&postApndFiles).Error
 	if err != nil {
