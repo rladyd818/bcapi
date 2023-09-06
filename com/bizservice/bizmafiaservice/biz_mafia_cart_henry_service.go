@@ -3789,11 +3789,21 @@ func BrdListIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Description : 친구가 새글작성시 알림
 func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdActvStSettpReqInfo) (bool, string, string) {
 
-	// // 요청으로 들어온 알림여부 값 체크
-	// if strings.Compare(notcYn, "Y") != 0 && strings.Compare(notcYn, "N") != 0 {
-	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "notcYn-->Compare", "'notcYn' is not Y or N")
-	//	return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
-	// }
+	// 로그인한 회원의 권한체크
+	resp, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "BrdActvStSettp-->cartAdminAuthInfo-->loginMmbAuth, loginMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205027, err.Error())
+		return false, bcnmafiacommon.E001205027, bcnmafiacommon.E001201151Msg
+	}
+
+	// 로그인 회원이 개설자 또는 운영자(게시판 관리여부 Y)가 아닐때 조회 금지
+	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.CartBrdCreYn, "Y") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0) {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
+	}
+
 	if strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) != 0 && strings.Compare(pRequest.BrdTypCd, bcnmafiacart.CartBrdTypeSingleLine) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->BrdTypCd-->Compare")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, bcnmafiacommon.E001201151)
@@ -3802,7 +3812,7 @@ func BrdActvStSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	// 게시판 활성 상태 업데이트
 	d1 := db.Table(`cart_brd`).Where(`brd_no = ? AND brd_typ_cd = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)`, pRequest.BrdNo, pRequest.BrdTypCd, pRequest.CartNo)
-	err := d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
+	err = d1.Update(`brd_st_cd`, pRequest.BrdStCd).Error
 	// 에러
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdActvStSettp-->Updates", err.Error())
@@ -12645,7 +12655,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			bcnmafiacart.CartBrdUsing).
 		// 북마크 게시판
 		Joins(`inner join (select * from mmb_cart_brd_bkmk where mmb_reg_id = ? and brd_bkmk_st_cd = ?) mcbb
-					on mcbb.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY)
+					on mcbb.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartBrdBkmkStY)
 
 	sscrpBrdQ = db.Select(`cb.cart_brd_reg_id
 								,cart_reg_id
@@ -14993,7 +15003,7 @@ func CartMenuInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cbai.mvg	 				MvgYn
 						, cbai.admn_auth_yn	 		AdmnAuthYn
 						`,
-		bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cart_brd`, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cart_brd.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
@@ -17698,7 +17708,7 @@ func RegBrdInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						, cb.brd_nm 												BrdNm
 						, if(mmb_cart_brd_bkmk.brd_bkmk_st_cd = ?, ? ,?) 	BrdBkmkYn
 						`,
-		bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
+		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 현재 관리자 페이지가 없기 때문에 생성되자마자 등록 상태가 아닌 사용 상태임. 추후 관리자 페이지가 구현되면 절차가 바뀔 수 있음.
 		// 일반, story 게시판으로의 이동만 가능
 		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) cb`,

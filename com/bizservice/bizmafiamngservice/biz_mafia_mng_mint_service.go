@@ -2002,7 +2002,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 	)
 
 	// 민팅 현황 테이블 조회
-	d := db.Select("cart_nft_ming_reg_id, cart_reg_id, cart_nft_ming_no, cart_nft_ming_nm, blkchn_dv_cd, cart_nft_ming_st_cd, nft_ming_dv_cd, nft_file_cre_dv_cd, nft_file_stog_dv_cd, nft_file_wdth_len, nft_file_vrtn_len, tot_ming_cunt, ming_cplt_cunt")
+	d := db.Select("cart_nft_ming_reg_id, cart_reg_id, smctrt_reg_id, cart_nft_ming_no, cart_nft_ming_nm, blkchn_dv_cd, cart_nft_ming_st_cd, nft_ming_dv_cd, nft_file_cre_dv_cd, nft_file_stog_dv_cd, nft_file_wdth_len, nft_file_vrtn_len, tot_ming_cunt, ming_cplt_cunt")
 	d = d.Table("cart_nft_ming_info")
 	rows, err := d.Scan(&cartNftMingInfoList).Rows()
 	defer func(rows *sql.Rows) {
@@ -2178,7 +2178,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			var curImgFileNmUrl string = ""     // 이미지 경로 임시
 			var curImgFileNm string = ""        // 이미지 파일 임시
 			var curImgFileNmFullUrl string = "" // 이미지 경로 전체 임시
-			curImgFileNmUrl = useConfig.LocalUploadFilePath + "/cartnft/"
+			curImgFileNmUrl = useConfig.LocalTempFilePath + "/cartnft/"
 			curImgFileNm = strconv.Itoa(int(issQnt)) + ".png"
 			curImgFileNmFullUrl = curImgFileNmUrl + curImgFileNm
 			file, err := os.Create(curImgFileNmFullUrl)
@@ -2213,12 +2213,13 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->hashCnt", hashCnt)
 
 			// smart contract 정보 조회  ====================================================================================================
-			var smctrtInfo dbmlmafianft.SmctrtInfo
+			var smctrtInfo dbmlmafiacart.CartSmctrtInfo
 
 			dSmctrtInfo := db.Select(`
-						smctrt_reg_id, blkchn_dv_cd, smctrt_cd, smctrt_nm, smctrt_st_cd, trsn_id, smctrt_addr, regdt, regr, moddt, modifr
-						`)
-			dSmctrtInfo = dSmctrtInfo.Table("smctrt_info")
+						cart_reg_id, smctrt_reg_id, smctrt_no, blkchn_dv_cd, cart_smctrt_cd, smctrt_nm, smctrt_st_cd, trsn_id, smctrt_addr, abi_file_path, regdt, regr, moddt, modifr
+			`)
+			dSmctrtInfo = dSmctrtInfo.Table("cart_smctrt_info")
+			dSmctrtInfo = dSmctrtInfo.Where("cart_reg_id = ?", cartNftMingInfo.CartRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("smctrt_reg_id = ?", cartNftMingInfo.SmctrtRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", cartNftMingInfo.BlkchnDvCd)
 			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
@@ -2369,22 +2370,22 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	bizWltRedisKey := "BWTX" + pCartNftMintReq.BlkchnDvCd + "BC00700003"
 	getKeyErr := rClient.GetKey(bizWltRedisKey, &idx)
 	if getKeyErr != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetKey", "redisKey", bizWltRedisKey)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->GetKey", "redisKey", bizWltRedisKey)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, getKeyErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
 	var bizWlts []dbmlmafiacommon.BizWlt
-	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Order("regdt").Scan(&bizWlts)
+	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Where("blkchn_dv_cd = 'BC00100003'").Order("regdt").Scan(&bizWlts)
 	if err := dbBizWlts.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbBizWlts.Scan")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	if dbBizWlts.RowsAffected == 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWlts.Scan result")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbBizWlts.Scan result")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, dbBizWlts.RowsAffected)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2397,10 +2398,18 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	bizWltAddr := "0x" + bizWlts[idx].WltAddr
 
 	// 스마트컨트랙트 정보 가져옴
-	var smctrtInfo dbmlmafianft.SmctrtInfo
-	dbSmctrtInfo := db.Table("smctrt_info").Where("smctrt_addr = ? AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", pCartNftMintReq.SmctrtAddr, pCartNftMintReq.BlkchnDvCd).Order("regdt DESC").Take(&smctrtInfo)
-	if err := dbSmctrtInfo.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbSmctrtInfo.Take", "smartcontract_code", pCartNftMintReq.SmctrtAddr)
+	var smctrtInfo dbmlmafiacart.CartSmctrtInfo
+
+	dSmctrtInfo := db.Select(`
+						cart_reg_id, smctrt_reg_id, smctrt_no, blkchn_dv_cd, cart_smctrt_cd, smctrt_nm, smctrt_st_cd, trsn_id, smctrt_addr, abi_file_path, regdt, regr, moddt, modifr
+			`)
+	dSmctrtInfo = dSmctrtInfo.Table("cart_smctrt_info")
+	dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", pCartNftMintReq.BlkchnDvCd)
+	dSmctrtInfo = dSmctrtInfo.Where("smctrt_addr = ?", pCartNftMintReq.SmctrtAddr)
+	dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
+	err := dSmctrtInfo.Find(&smctrtInfo).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->CartSmctrtInfo", "smartcontract_code", pCartNftMintReq.SmctrtAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2418,7 +2427,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		To:           smctrtInfo.SmctrtAddr,
 		FuncName:     "mint",
 		Path:         keyPath,
-		ContractType: smctrtInfo.SmctrtCd,
+		ContractType: smctrtInfo.SmctrtNo,
 		Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
 		Password:     password,
 	}
@@ -2426,7 +2435,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	// 업무지갑 계정으로 민팅
 	refValueInt, parseIntErr := strconv.ParseInt("0", 10, 0)
 	if parseIntErr != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt", "grade", "0")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ParseInt", "grade", "0")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2434,14 +2443,14 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
 		grade = uint8(refValueInt)
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", "0")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->type cast int64 to uint8 failed", "grade", "0")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2451,7 +2460,6 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	var (
 		txStatus = bcnmafiacommon.TxStatusP
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
-		err      error
 	)
 
 	for i := 0; i < 3; i++ {
@@ -2474,11 +2482,11 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 
 	// 등록ID 생성
 	nftCrdRegId := utility.MakeBizID("CN", 4)
-	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->nftCrdRegId=", nftCrdRegId)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolyCartNftCre-->nftCrdRegId=", nftCrdRegId)
 
 	// 카르텔NFT번호 생성
 	cartNftNo := utility.MakeBizNumber("CN", 18)
-	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "CartNftCre-->cartNftNo=", cartNftNo)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolyCartNftCre-->cartNftNo=", cartNftNo)
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -2521,7 +2529,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		cartNft.CartNftStCd = "NF00300008"
 
 		hashString := txInfo.Hash.Hex()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "CartNftCre-->pending job", hashString+" is pending")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "PolyCartNftCre-->pending job", hashString+" is pending")
 
 		rClient := utility.RedisInit()
 		defer rClient.Close()
@@ -2531,18 +2539,18 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 			Function:    "mint",
 		}
 		if err := rClient.SetKey("K"+hashString, redisValue, 0); err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob-->SetKey", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->MafCrdMingReqJob-->SetKey", "transaction '"+hashString+"' setKey error")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->MafCrdMingReqJob-->SetKey", err.Error())
 		}
 	case bcnmafiacommon.TxStatusS:
 		// 성공일 때 처리
 		abiMap := klaytnsdkservice.GetAbiMap()
-		ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.SmctrtCd])
+		ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.CartSmctrtCd])
 
 		if ok {
 			var targetLog klaytnsdkbmlcommon.EventLogs
 			for _, log := range logs {
-				if strings.Compare(log.Name, "TransferSingle") == 0 {
+				if strings.Compare(log.Name, "PolyCartNftCre-->TransferSingle") == 0 {
 					targetLog = log
 					break
 				}
@@ -2552,7 +2560,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 				if strings.Compare(param.Name, "id") == 0 {
 					_tokenId, err := strconv.ParseInt(param.Value, 0, 64)
 					if err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 						return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 					}
@@ -2573,7 +2581,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	// 업무지갑 밸런스 가져옴
 	balance, err := pWeb3client.GetBalance(context.TODO(), bizWltAddr, nil)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2593,7 +2601,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	// 체인상 실제 보유 밸런스
 	holdBalance, err := decimal.NewFromString(coinTknBalance)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->>NewFromString", "balance", coinTknBalance)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->NewFromString", "balance", coinTknBalance)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2607,14 +2615,14 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 
 	if err := dbBizWltUpdateTransfer.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	// 카르텔NFT 정보 생성
 	if err := tx.Create(&cartNft).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->dbmlmafianft.NftCrd", cartNft)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbmlmafianft.NftCrd", cartNft)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
@@ -2628,7 +2636,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		Regr:             "",                               //등록자
 	}
 	if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
 		tx.Rollback()
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
@@ -2638,7 +2646,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->Commit Error")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->Commit Error")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
 		return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, ""
 	}
@@ -2650,7 +2658,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	setKeyErr := rClient.SetKey(bizWltRedisKey, idx, 0)
 	// 에러이지만 업무지갑 분배 실패를 서비스동작 실패로 볼 이유는 없으므로 로그만 생성
 	if setKeyErr != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->SetKey", setKeyErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->SetKey", setKeyErr.Error())
 	}
 
 	return true, "", "", cartNftNo

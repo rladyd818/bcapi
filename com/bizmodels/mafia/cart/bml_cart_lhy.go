@@ -170,14 +170,13 @@ type CartUndbosAuthPlcyInqReply struct {
 
 // CartAdminAuthPlcyInqReply : 카르텔운영자권한정책조회 회신
 type CartAdminAuthPlcyInqReply struct {
-	CartAllAuthYn     string                 `json:"cartl_all_authority_fg" gorm:"column:cart_all_auth_yn"`               //카르텔전체권한여부
-	CartAdminMgntYn   string                 `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`           //카르텔운영자관리여부
-	CartMmbMgntYn     string                 `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`            //카르텔회원관리여부
-	CartNotiMttrRegYn string                 `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`       //카르텔공지사항등록여부
-	CartBrdCreYn      string                 `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`               //카르텔게시판생성여부
-	CartMmbGrdMgntYn  string                 `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"`  //카르텔회원등급관리여부
-	CartSscrpBrdCreYn string                 `json:"cartl_subscrp_board_creation_fg" gorm:"column:cart_sscrp_brd_cre_yn"` // 카르텔구독게시판생성여부
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"`                                         //카르텔회원등급변경정보
+	CartAllAuthYn     string                 `json:"cartl_all_authority_fg" gorm:"column:cart_all_auth_yn"`              //카르텔전체권한여부
+	CartAdminMgntYn   string                 `json:"cartl_admin_mangement_fg" gorm:"column:cart_admin_mgnt_yn"`          //카르텔운영자관리여부
+	CartMmbMgntYn     string                 `json:"cartl_member_mangement_fg" gorm:"column:cart_mmb_mgnt_yn"`           //카르텔회원관리여부
+	CartNotiMttrRegYn string                 `json:"cartl_notice_mttrs_reg_fg" gorm:"column:cart_noti_mttr_reg_yn"`      //카르텔공지사항등록여부
+	CartBrdCreYn      string                 `json:"cartl_board_creation_fg" gorm:"column:cart_brd_cre_yn"`              //카르텔게시판생성여부
+	CartMmbGrdMgntYn  string                 `json:"cartl_member_grade_mangement_fg" gorm:"column:cart_mmb_grd_mgnt_yn"` //카르텔회원등급관리여부
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"`                                        //카르텔회원등급변경정보
 }
 
 // BrdDelAuthChgList : 게시판삭제권한수정목록
@@ -209,7 +208,6 @@ type CartAdminAuthSaveReq struct {
 	CartNotiMttrRegYn string `json:"cartl_notice_mttrs_reg_fg" binding:"required"`       //카르텔공지사항등록여부
 	CartBrdCreYn      string `json:"cartl_board_creation_fg" binding:"required"`         //카르텔게시판생성여부
 	CartMmbGrdMgntYn  string `json:"cartl_member_grade_mangement_fg" binding:"required"` //카르텔회원등급관리여부
-	CartSscrpBrdCreYn string `json:"cartl_subscrp_board_creation_fg" binding:"required"` //카르텔구독게시판생성여부
 }
 
 // CartAdminAuthSaveReply : 카르텔운영자권한저장 회신
