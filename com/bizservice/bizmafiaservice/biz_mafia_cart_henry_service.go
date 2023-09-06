@@ -11460,7 +11460,7 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  					BlkMmbYn
 					 , a.title
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
@@ -12069,7 +12069,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  					BlkMmbYn
 					 , a.nick                                                                           Nick
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
@@ -12822,7 +12822,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , nci.file_logic_path                                                  ProfNftCrdImgUrl
 					 , micp.nick                                                            Nick
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
