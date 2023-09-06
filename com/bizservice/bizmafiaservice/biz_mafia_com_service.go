@@ -1390,47 +1390,51 @@ func AppVerInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlma
 		SrvAppVer string
 	)
 
-	// 앱의 최신 서버앱버전
-	d1 := db.Select("avi.app_ver").
-		Table("(SELECT app_ver, app_ver_st_cd FROM app_ver_info WHERE mble_os_cd = ? AND app_ver_st_cd = 'AP00200002') AS avi", pWebAppTokenInfo.TokenMbleOsCd).
-		Order("avi.app_ver DESC LIMIT 1")
-	if err := d1.Find(&SrvAppVer).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AppVerInq-->Select", err.Error())
-		return false, bcnmafiacommon.E000700020, bcnmafiacommon.E000700020Msg, bmlmafiacommon.AppVerInfoReply{}
-	}
+	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, "CM00500001") == 0 {
 
-	// 업데이트 코드
-	d2 := db.Select("cc.com_cd AS com_cd, cc.refn_value_1 AS refn_value").
-		Table(`(SELECT com_cd, refn_value_1 FROM com_cd_info WHERE com_cd_grp_id = 'AP003' AND use_yn = 'Y') AS cc`).
-		Joins("INNER JOIN app_ver_info avi ON cc.com_cd = avi.update_cd").
-		Where("avi.app_ver = ? AND avi.mble_os_cd = ?", pRequest.AppVer, pWebAppTokenInfo.TokenMbleOsCd)
-
-	if err := d2.Find(&appVrInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UpdtCd-->Find", err.Error())
-		return false, bcnmafiacommon.E000700021, bcnmafiacommon.E000700021Msg, bmlmafiacommon.AppVerInfoReply{}
-	}
-
-	// 서버앱버전과 현재앱버전이 같을 떄
-	if strings.Compare(pRequest.AppVer, SrvAppVer) == 0 {
-
-		res := bmlmafiacommon.AppVerInfoReply{
-			UpdateCd:  appVrInfo.ComCd,
-			UpdateMsg: appVrInfo.RefnValue,
+		// 앱의 최신 서버앱버전
+		d1 := db.Select("avi.app_ver").
+			Table("(SELECT app_ver, app_ver_st_cd FROM app_ver_info WHERE mble_os_cd = ? AND app_ver_st_cd = 'AP00200002') AS avi", pWebAppTokenInfo.TokenMbleOsCd).
+			Order("avi.app_ver DESC LIMIT 1")
+		if err := d1.Find(&SrvAppVer).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AppVerInq-->Select", err.Error())
+			return false, bcnmafiacommon.E000700020, bcnmafiacommon.E000700020Msg, bmlmafiacommon.AppVerInfoReply{}
 		}
 
-		return true, "", "", res
+		// 업데이트 코드
+		d2 := db.Select("cc.com_cd AS com_cd, cc.refn_value_1 AS refn_value").
+			Table(`(SELECT com_cd, refn_value_1 FROM com_cd_info WHERE com_cd_grp_id = 'AP003' AND use_yn = 'Y') AS cc`).
+			Joins("INNER JOIN app_ver_info avi ON cc.com_cd = avi.update_cd").
+			Where("avi.app_ver = ? AND avi.mble_os_cd = ?", pRequest.AppVer, pWebAppTokenInfo.TokenMbleOsCd)
 
-		// 서버앱버전이 현재앱버전보다 높을 떄
-	} else if strings.Compare(pRequest.AppVer, SrvAppVer) < 0 {
-
-		res := bmlmafiacommon.AppVerInfoReply{
-			UpdateCd:  appVrInfo.ComCd,
-			UpdateMsg: appVrInfo.RefnValue,
-			UpdateUrl: "",
+		if err := d2.Find(&appVrInfo).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UpdtCd-->Find", err.Error())
+			return false, bcnmafiacommon.E000700021, bcnmafiacommon.E000700021Msg, bmlmafiacommon.AppVerInfoReply{}
 		}
 
-		return true, "", "", res
+		// 서버앱버전과 현재앱버전이 같을 떄
+		if strings.Compare(pRequest.AppVer, SrvAppVer) == 0 {
+
+			res := bmlmafiacommon.AppVerInfoReply{
+				UpdateCd:  appVrInfo.ComCd,
+				UpdateMsg: appVrInfo.RefnValue,
+			}
+
+			return true, "", "", res
+
+			// 서버앱버전이 현재앱버전보다 높을 떄
+		} else if strings.Compare(pRequest.AppVer, SrvAppVer) < 0 {
+
+			res := bmlmafiacommon.AppVerInfoReply{
+				UpdateCd:  appVrInfo.ComCd,
+				UpdateMsg: appVrInfo.RefnValue,
+				UpdateUrl: "",
+			}
+
+			return true, "", "", res
+		}
 	}
+
 	return true, "", "", bmlmafiacommon.AppVerInfoReply{}
 }
 

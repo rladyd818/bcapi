@@ -255,11 +255,11 @@ func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	newPwd := utility.MakeNumRandom(4)
 
-	// 로그인한 관리자 폰번 요청 폰번 비교
+	// 로그인한 관리자 폰번과 요청 폰번 비교
 	if strings.Compare(pAdmnInfo.CphoneNo, pRequest.CphoneNo) != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnPwdInitSmsCertReq-->cPhoneNo-->Compare")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800004)
-		return false, bcnmafiamngcommon.ME001800004, bcnmafiamngcommon.ME001800004Msg
+		return false, bcnmafiamngcommon.ME001800004, bcnmafiamngcommon.ME001800006Msg
 	}
 
 	// 관리자에게 신규 비밀번호 전송
@@ -295,55 +295,52 @@ func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // @Description :
 func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnNewRegReq) (bool, string, string) {
 	var (
-		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList
+		dbAdmnLgnId string //db관리자로그인ID
 	)
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	// 기존 관리자 로그인 ID 조회
-	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005'`).Scan(&admnLgnIdList).Error
-	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
-		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
-	}
-
-	// 생성되는 로그인 ID가 기존것과 겹치는지 확인
-	for _, AdminLgnIdList := range admnLgnIdList {
-		if pRequest.NewAdmnLgnId == AdminLgnIdList.LgnId {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Compare")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
-			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
-		}
-	}
-
 	// 요청정보 확인
-	if len(pRequest.NewAdmnNm) > 0 && len(pRequest.NewAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
-
-		AdminNewReg := dbmlmafiamng.AdmnInfo{
-			AdmnRegId: utility.MakeBizID("AD", 18),
-			AdmnNo:    utility.MakeBizNumber("A", 19),
-			AdmnNm:    pRequest.NewAdmnNm,
-			LgnId:     pRequest.NewAdmnLgnId,
-			LgnPwd:    utility.MakeHash("000000"),
-			AdmnStCd:  pRequest.AdmnStCd,
-			Eml:       pRequest.Eml,
-			CphoneNo:  pRequest.CphoneNo,
-			NrstCondt: "",
-			Regdt:     srvrTime,
-			Regr:      pAdmnInfo.AdmnRegId,
-			Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
-			Modifr:    sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
-		}
-		if err := db.Create(&AdminNewReg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
-			return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
-		}
-
-	} else {
+	if len(pRequest.NewAdmnNm) == 0 || len(pRequest.NewAdmnLgnId) == 0 || len(pRequest.AdmnStCd) == 0 || len(pRequest.Eml) == 0 || len(pRequest.CphoneNo) == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Request Check")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
 		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	// 요청 로그인 ID 조회
+	d1 := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND lgn_id = ?`, pRequest.NewAdmnLgnId)
+	if err := d1.Find(&dbAdmnLgnId).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800009Msg
+	}
+
+	// ID 존재여부에 따른 처리
+	if d1.RowsAffected > 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->RowsAffected")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+		return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
+	}
+
+	// 관리자 신규 등록
+	AdminNewReg := dbmlmafiamng.AdmnInfo{
+		AdmnRegId: utility.MakeBizID("AD", 18),
+		AdmnNo:    utility.MakeBizNumber("A", 19),
+		AdmnNm:    pRequest.NewAdmnNm,
+		LgnId:     pRequest.NewAdmnLgnId,
+		LgnPwd:    utility.MakeHash("000000"),
+		AdmnStCd:  pRequest.AdmnStCd,
+		Eml:       pRequest.Eml,
+		CphoneNo:  pRequest.CphoneNo,
+		NrstCondt: "",
+		Regdt:     srvrTime,
+		Regr:      pAdmnInfo.AdmnRegId,
+		Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:    sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
+	}
+	if err := db.Create(&AdminNewReg).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->Create", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800009, err.Error())
+		return false, bcnmafiamngcommon.ME001800009, bcnmafiamngcommon.ME001800009Msg
 	}
 
 	return true, "", ""
@@ -355,54 +352,61 @@ func AdmnNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 func AdmnInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AdmnSaveReqInfo) (bool, string, string) {
 
 	var (
-		admnLgnIdList []bmlmafiamngsys.AdmnLgnIdList //관리자로그인ID목록
+		dbAdmnLgnId string //db관리자로그인ID
+		adminStCd   string //관리자상태코드
 	)
 
-	if strings.Compare(pRequest.AdmnStCd, "MG00100005") == 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->adminStCd-->Check")
+	// 요청정보 확인
+	if len(pRequest.SaveAdmnNo) == 0 || len(pRequest.SaveAdmnNm) == 0 || len(pRequest.SaveAdmnLgnId) == 0 || len(pRequest.AdmnStCd) == 0 || len(pRequest.Eml) == 0 || len(pRequest.CphoneNo) == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
+		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	// 업데이트 대상 관리자 상태 조회
+	err := db.Select(`admn_st_cd`).Table(`admn_info`).Where(`admn_no = ?`, pRequest.SaveAdmnNo).Find(&adminStCd).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->adminStCd-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800015, err.Error())
+		return false, bcnmafiamngcommon.ME001800015, bcnmafiamngcommon.ME001800011Msg
+	}
+
+	if strings.Compare(adminStCd, "MG00100005") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->adminStCd-->Check")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800014)
 		return false, bcnmafiamngcommon.ME001800014, bcnmafiamngcommon.ME001800014Msg
 	}
 
-	// 기존 관리자 로그인 ID 조회(수정전 ID제외)
-	err := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND admn_no != ?`, pRequest.SaveAdmnNo).Scan(&admnLgnIdList).Error
-	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Scan", err.Error())
+	// 요청한 로그인 ID 조회
+	d1 := db.Select(`lgn_id`).Table(`admn_info`).Where(`admn_st_cd != 'MG00100005' AND lgn_id = ?`, pRequest.SaveAdmnLgnId).Limit(1)
+	if err := d1.Find(&dbAdmnLgnId).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
-		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
+		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800011Msg
 	}
 
-	// 저장하는 로그인 ID가 기존것과 겹치는지 확인
-	for _, AdminLgnIdList := range admnLgnIdList {
-		if pRequest.SaveAdmnLgnId == AdminLgnIdList.LgnId {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->lgnId-->Compare")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
-			return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
-		}
+	// ID 존재여부에 따른 처리
+	if d1.RowsAffected > 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->RowsAffected")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800008)
+		return false, bcnmafiamngcommon.ME001800008, bcnmafiamngcommon.ME001800008Msg
 	}
 
-	// 요청정보 확인
-	if len(pRequest.SaveAdmnNo) > 0 && len(pRequest.SaveAdmnNm) > 0 && len(pRequest.SaveAdmnLgnId) > 0 && len(pRequest.AdmnStCd) > 0 && len(pRequest.Eml) > 0 && len(pRequest.CphoneNo) > 0 {
-		// 요청상태 업데이트
-		srvrTime, _ := utility.GetSrvrTime(db)
-		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.SaveAdmnNo)
-		err := d1.Updates(map[string]interface{}{
-			"admn_nm":    pRequest.SaveAdmnNm,
-			"lgn_id":     pRequest.SaveAdmnLgnId,
-			"admn_st_cd": pRequest.AdmnStCd,
-			"eml":        pRequest.Eml,
-			"cphone_no":  pRequest.CphoneNo,
-			"moddt":      srvrTime,
-			"modifr":     pAdmnInfo.AdmnRegId,
-		}).Error
-		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500003, err.Error())
-			return false, bcnmafiamngcommon.ME001500003, bcnmafiamngcommon.ME001500003Msg
-		}
-	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->RequstCheck")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011)
+	// 요청상태 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d2 := db.Table("admn_info").Where("admn_no = ?", pRequest.SaveAdmnNo)
+	err = d2.Updates(map[string]interface{}{
+		"admn_nm":    pRequest.SaveAdmnNm,
+		"lgn_id":     pRequest.SaveAdmnLgnId,
+		"admn_st_cd": pRequest.AdmnStCd,
+		"eml":        pRequest.Eml,
+		"cphone_no":  pRequest.CphoneNo,
+		"moddt":      srvrTime,
+		"modifr":     pAdmnInfo.AdmnRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoSave-->admnInfo-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800011, err.Error())
 		return false, bcnmafiamngcommon.ME001800011, bcnmafiamngcommon.ME001800011Msg
 	}
 
@@ -417,40 +421,39 @@ func AdmnInfoDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		adminStCd string // 관리자상태코드
 	)
 
-	// 삭제대상 관리자 상태 조회
-	err := db.Select(`admn_st_cd`).Table(`admn_info`).Where(`admn_no = ?`, pRequest.DelAdmnNo).Find(&adminStCd).Error
-	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->lgnId-->Scan", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800007, err.Error())
-		return false, bcnmafiamngcommon.ME001800007, bcnmafiamngcommon.ME001800007Msg
-	}
-
 	// 요청정보 확인
 	if len(pRequest.DelAdmnNo) > 0 {
-
-		if strings.Compare(adminStCd, "MG00100005") == 0 {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->adminStCd-->Check")
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800013)
-			return false, bcnmafiamngcommon.ME001800013, bcnmafiamngcommon.ME001800013Msg
-		}
-
-		// 요청상태 업데이트
-		srvrTime, _ := utility.GetSrvrTime(db)
-		d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.DelAdmnNo)
-		err := d1.Updates(map[string]interface{}{
-			"admn_st_cd": "MG00100005",
-			"moddt":      srvrTime,
-			"modifr":     pAdmnInfo.AdmnRegId,
-		}).Error
-		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->Delete", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800012, err.Error())
-			return false, bcnmafiamngcommon.ME001800012, bcnmafiamngcommon.ME001800012Msg
-		}
-	} else {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->RequstCheck")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800010)
 		return false, bcnmafiamngcommon.ME001800010, bcnmafiamngcommon.ME001800010Msg
+	}
+
+	// 삭제대상 관리자 상태 조회
+	err := db.Select(`admn_st_cd`).Table(`admn_info`).Where(`admn_no = ?`, pRequest.DelAdmnNo).Find(&adminStCd).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnNewReg-->adminStCd-->Find", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800015, err.Error())
+		return false, bcnmafiamngcommon.ME001800015, bcnmafiamngcommon.ME001800012Msg
+	}
+
+	if strings.Compare(adminStCd, "MG00100005") == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->adminStCd-->Check")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800013)
+		return false, bcnmafiamngcommon.ME001800013, bcnmafiamngcommon.ME001800013Msg
+	}
+
+	// 요청상태 업데이트
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d1 := db.Table("admn_info").Where("admn_no = ?", pRequest.DelAdmnNo)
+	err = d1.Updates(map[string]interface{}{
+		"admn_st_cd": "MG00100005",
+		"moddt":      srvrTime,
+		"modifr":     pAdmnInfo.AdmnRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AdmnInfoDel-->Delete", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001800012, err.Error())
+		return false, bcnmafiamngcommon.ME001800012, bcnmafiamngcommon.ME001800012Msg
 	}
 
 	return true, "", ""
@@ -735,39 +738,37 @@ func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 요청정보 확인
-	if len(pRequest.BlkchnDvCd) > 0 && len(pRequest.CoinTknCd) > 0 && pRequest.ExtnWdrwStrTcnt >= 0 && pRequest.ExtnWdrwEndTcnt >= 0 && len(pRequest.MaxWdrwPosbQnt) > 0 && len(pRequest.ExtnWdrwProcStCd) > 0 {
-
-		// 요청으로 들어온 최대 출금 가능 수량 파싱
-		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
-		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->MaxWdrwPosbQnt-->Parse", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
-			return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100004Msg
-		}
-
-		ExtnWdrwPlcyReg := dbmlmafiawlt.ExtnWdrwPlcy{
-			ExtnWdrwPlcyNo:   utility.MakeBizNumber("WP", 18),
-			BlkchnDvCd:       pRequest.BlkchnDvCd,
-			CoinTknCd:        pRequest.CoinTknCd,
-			ExtnWdrwStrTcnt:  pRequest.ExtnWdrwStrTcnt,
-			ExtnWdrwEndTcnt:  pRequest.ExtnWdrwEndTcnt,
-			MaxWdrwPosbQnt:   maxWdrwPosbQnt,
-			Regdt:            srvrTime,
-			Regr:             pAdmnInfo.AdmnRegId,
-			Moddt:            sql.NullTime{Time: srvrTime, Valid: true},
-			Modifr:           sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
-			ExtnWdrwProcStCd: pRequest.ExtnWdrwProcStCd,
-		}
-		if err := db.Create(&ExtnWdrwPlcyReg).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->Create", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100004, err.Error())
-			return false, bcnmafiamngcommon.ME002100004, bcnmafiamngcommon.ME002100004Msg
-		}
-
-	} else {
+	if len(pRequest.BlkchnDvCd) == 0 || len(pRequest.CoinTknCd) == 0 || pRequest.ExtnWdrwStrTcnt < 0 || pRequest.ExtnWdrwEndTcnt < 0 || len(pRequest.MaxWdrwPosbQnt) == 0 || len(pRequest.ExtnWdrwProcStCd) == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->Request Check")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100005)
 		return false, bcnmafiamngcommon.ME002100005, bcnmafiamngcommon.ME002100005Msg
+	}
+
+	// 요청으로 들어온 최대 출금 가능 수량 파싱
+	maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->MaxWdrwPosbQnt-->Parse", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
+		return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100004Msg
+	}
+
+	ExtnWdrwPlcyReg := dbmlmafiawlt.ExtnWdrwPlcy{
+		ExtnWdrwPlcyNo:   utility.MakeBizNumber("WP", 18),
+		BlkchnDvCd:       pRequest.BlkchnDvCd,
+		CoinTknCd:        pRequest.CoinTknCd,
+		ExtnWdrwStrTcnt:  pRequest.ExtnWdrwStrTcnt,
+		ExtnWdrwEndTcnt:  pRequest.ExtnWdrwEndTcnt,
+		MaxWdrwPosbQnt:   maxWdrwPosbQnt,
+		Regdt:            srvrTime,
+		Regr:             pAdmnInfo.AdmnRegId,
+		Moddt:            sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:           sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true},
+		ExtnWdrwProcStCd: pRequest.ExtnWdrwProcStCd,
+	}
+	if err := db.Create(&ExtnWdrwPlcyReg).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcyReg-->Create", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100004, err.Error())
+		return false, bcnmafiamngcommon.ME002100004, bcnmafiamngcommon.ME002100004Msg
 	}
 
 	return true, "", ""
@@ -779,37 +780,34 @@ func ExtnWdrwPlcyReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 func ExtnWdrwPlcySave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.ExtnWdrwPlcySaveReqInfo) (bool, string, string) {
 
 	// 요청정보 확인
-	if len(pRequest.BlkchnDvCd) > 0 && len(pRequest.CoinTknCd) > 0 && pRequest.ExtnWdrwStrTcnt >= 0 && pRequest.ExtnWdrwEndTcnt >= 0 && len(pRequest.MaxWdrwPosbQnt) > 0 && len(pRequest.ExtnWdrwProcStCd) > 0 {
-
-		// 요처으로 들어온 최대 출금 가능 수량 파싱
-		maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
-		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->MaxWdrwPosbQnt-->Parse", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
-			return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100006Msg
-		}
-
-		srvrTime, _ := utility.GetSrvrTime(db)
-		d1 := db.Table("extn_wdrw_plcy").Where("extn_wdrw_plcy_no = ?", pRequest.ExtnWdrwPlcyNo)
-		err = d1.Updates(map[string]interface{}{
-			"extn_wdrw_str_tcnt":   pRequest.ExtnWdrwStrTcnt,
-			"extn_wdrw_end_tcnt":   pRequest.ExtnWdrwEndTcnt,
-			"max_wdrw_posb_qnt":    maxWdrwPosbQnt,
-			"moddt":                srvrTime,
-			"modifr":               pAdmnInfo.AdmnRegId,
-			"extn_wdrw_proc_st_cd": pRequest.ExtnWdrwProcStCd,
-		}).Error
-		if err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->Update", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100006, err.Error())
-			return false, bcnmafiamngcommon.ME002100006, bcnmafiamngcommon.ME002100006Msg
-		}
-	} else {
+	if len(pRequest.BlkchnDvCd) == 0 || len(pRequest.CoinTknCd) == 0 || pRequest.ExtnWdrwStrTcnt < 0 || pRequest.ExtnWdrwEndTcnt < 0 || len(pRequest.MaxWdrwPosbQnt) == 0 || len(pRequest.ExtnWdrwProcStCd) == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->RequstCheck")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100005)
 		return false, bcnmafiamngcommon.ME002100005, bcnmafiamngcommon.ME002100005Msg
 	}
+	// 요처으로 들어온 최대 출금 가능 수량 파싱
+	maxWdrwPosbQnt, err := decimal.NewFromString(pRequest.MaxWdrwPosbQnt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->MaxWdrwPosbQnt-->Parse", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100003, err.Error())
+		return false, bcnmafiamngcommon.ME002100003, bcnmafiamngcommon.ME002100006Msg
+	}
 
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d1 := db.Table("extn_wdrw_plcy").Where("extn_wdrw_plcy_no = ?", pRequest.ExtnWdrwPlcyNo)
+	err = d1.Updates(map[string]interface{}{
+		"extn_wdrw_str_tcnt":   pRequest.ExtnWdrwStrTcnt,
+		"extn_wdrw_end_tcnt":   pRequest.ExtnWdrwEndTcnt,
+		"max_wdrw_posb_qnt":    maxWdrwPosbQnt,
+		"moddt":                srvrTime,
+		"modifr":               pAdmnInfo.AdmnRegId,
+		"extn_wdrw_proc_st_cd": pRequest.ExtnWdrwProcStCd,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "ExtnWdrwPlcySave-->Update", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002100006, err.Error())
+		return false, bcnmafiamngcommon.ME002100006, bcnmafiamngcommon.ME002100006Msg
+	}
 	return true, "", ""
 }
 
