@@ -9458,7 +9458,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
+				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	}
@@ -9950,7 +9950,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.MmbSscrpStSubscribing,
+				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
 				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	}
@@ -11460,7 +11460,7 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  					BlkMmbYn
 					 , a.title
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
@@ -12069,7 +12069,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  					BlkMmbYn
 					 , a.nick                                                                           Nick
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),
@@ -12822,7 +12822,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , nci.file_logic_path                                                  ProfNftCrdImgUrl
 					 , micp.nick                                                            Nick
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mb.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mb.blk_mmb_reg_id, '')),

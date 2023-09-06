@@ -3176,10 +3176,10 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 			pParam.ReqPostFile.PostApndFileDvCd, // 첨부파일구분코드
 			string(x))                           // 이미지해상도코드
 
-		//// 무료용
+		//// 플랜 가입자용
 		// s3 파일이 저장될 경로
 		destPath = path.Join(destDBPath,
-			string(bcnmafiacart.ImgSscrpN)) //유료구분코드
+			string(bcnmafiacart.ImgSscrpY)) //유료구분코드
 
 		destPathNFile = path.Join(destPath, pParam.TargetUrlElement.FilenameExt)
 
@@ -3228,10 +3228,10 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 			postFileSliceThumns = nil
 		}
 
-		//// 유료용
+		//// 플랜 미가입자용
 		// s3 파일이 저장될 경로
 		destPath = path.Join(destDBPath,
-			string(bcnmafiacart.ImgSscrpY)) //유료구분코드
+			string(bcnmafiacart.ImgSscrpN)) //유료구분코드
 
 		destPathNFile = path.Join(destPath, pParam.TargetUrlElement.FilenameExt)
 

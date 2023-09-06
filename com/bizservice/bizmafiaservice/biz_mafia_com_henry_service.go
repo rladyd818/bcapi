@@ -515,7 +515,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					 , mmb_blk.blk_mmb_reg_id
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	BlkMmbYn
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')),
