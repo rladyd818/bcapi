@@ -53,11 +53,6 @@ type AdmnDtlsInfoReply struct {
 	NrstCondt  string `json:"nrt_conndate"`          //최근접속일
 }
 
-// AdmnLgnIdList - 관리자로그인ID목록
-type AdmnLgnIdList struct {
-	LgnId string `json:"login_id"` //로그인ID
-}
-
 // AdmnPwdInitReq - 관리자비밀번호초기화요청
 type AdmnPwdInitReq struct {
 	AdmnNo    string `json:"admin_number" binding:"required"`        //관리자번호
@@ -194,7 +189,7 @@ type DelAuthList struct {
 // AdmnAuthDelReqInfo - 관리자권한삭제요청정보
 type AdmnAuthDelReqInfo struct {
 	AdmnNoInfo                //관리자 번호
-	DelAuthList []DelAuthList `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 []DelAuthList  `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록 `json:"reg_authority_list" binding:"required"` //등록권한목록
+	DelAuthList []DelAuthList `json:"delete_authority_list" binding:"omitempty"` //삭제권한목록
 }
 
 // ExtnWdrwPlcyListReq - 외부출금정책목록요청
