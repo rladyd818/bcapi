@@ -1124,7 +1124,9 @@ func SscrpBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 			Logs(cartBrdAdminGrdAuthInfo)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
 	encNew.Logging("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)", cartBrdAdminGrdAuthInfo)
+
 	// 운영자 관리 권한 설정여부가 구독게시판운영자권한의 관리권한과 같으면 이미 설정된 상태이므로 변경사항이 없는 것임
 	if !(strings.Compare(pRequest.AdminSscrpBrdMgntAuthYn, cartBrdAdminGrdAuthInfo.AdmnAuthYn) == 0) {
 		cartBrdAuthDoUpdate = true
@@ -1393,6 +1395,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				SetErr(err).
 				Logs(postFileThumn)
 		}
+		crdValid = nil
 
 		for _, w := range postFileThumns {
 			postApndFilePat.ApndFilePatIdx = w.ImgThumnSeq
@@ -1729,6 +1732,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						Logs(postVot)
 					return
 				}
+				crdValid = nil
 			}
 		}
 	}
@@ -1882,6 +1886,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 				SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).Logs("post.CartPostStCd", post.CartPostStCd)
 			return
 		}
+		crdValid = nil
 
 		if len(postSscrpPlans) < 1 || postSscrpPlans == nil {
 			postSscrpPlans = make([]bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply, 0)
@@ -2253,6 +2258,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				Logs("postSscrpPlans", postSscrpPlans)
 			return
 		}
+		crdValid = nil
 		encNew.Logging("SscrpPostReg --> Find(&postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
@@ -2833,7 +2839,7 @@ type postFileProcessParam struct {
 }
 
 // CopyOriginalPostFile 일반 게시물첨부파일의 처리
-// postFileThumns 데이터베이스에 저장할 썸네일 목록
+// 임시디렉토릴에서 목적경로로 파일 복사
 func (pParam *postFileProcessParam) CopyOriginalPostFile(encNew *utility.ErrNCode) (
 	destUriNPath, destFullUrl, filenameExt string) {
 	var (
@@ -2841,7 +2847,26 @@ func (pParam *postFileProcessParam) CopyOriginalPostFile(encNew *utility.ErrNCod
 		exists        bool
 		destPath      string
 		destPathNFile string
+		u             *ApndUrlElement
 	)
+
+	// 임시디렉토리의 파일이 맞는지 확인
+	u = new(ApndUrlElement)
+	err = u.ParseTmpFileUrl(pParam.ReqPostFile.PostFileUrl)
+	if err != nil {
+		encNew.SetTag("SscrpPostReg --> u.ParseApndImgUrl(pParam.ReqPostFile.PostFileUrl)").
+			SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus, bcnmafiacommon.E001201170Msg).
+			SetErr(err).Log()
+		return
+	}
+
+	// 임시디렉토리가 아니면 오류
+	if !IsSame(u.FileUploadCd, bcnmafiamem.FileUploadUpldFile) {
+		encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
+			SetErrCode(bcnmafiacommon.E001201175, bcnmafiacommon.E001201175Caus, bcnmafiacommon.E001201175Msg).
+			SetErr(err).Log()
+		return
+	}
 
 	// 저장소 파일 처리
 	// 파일구분에 따른 경로 분기 : 이미지와 이미지 외로 구분
@@ -3018,7 +3043,26 @@ func (pParam *postFileProcessParam) CopyOriginalSscrpPostFile(encNew *utility.Er
 		destSize1PathNFile string // uri 제외한 s3를 위한 최종 저장될 경로 - 원본
 
 		err error
+		u   *ApndUrlElement
 	)
+
+	// 임시디렉토리의 파일이 맞는지 확인
+	u = new(ApndUrlElement)
+	err = u.ParseTmpFileUrl(pParam.ReqPostFile.PostFileUrl)
+	if err != nil {
+		encNew.SetTag("SscrpPostReg --> u.ParseApndImgUrl(pParam.ReqPostFile.PostFileUrl)").
+			SetErrCode(bcnmafiacommon.E001201170, bcnmafiacommon.E001201170Caus, bcnmafiacommon.E001201170Msg).
+			SetErr(err).Log()
+		return
+	}
+
+	// 임시디렉토리가 아니면 오류
+	if !IsSame(u.FileUploadCd, bcnmafiamem.FileUploadUpldFile) {
+		encNew.SetTag("SscrpPostReg --> s3.S3Info.MoveObjectName()").
+			SetErrCode(bcnmafiacommon.E001201175, bcnmafiacommon.E001201175Caus, bcnmafiacommon.E001201175Msg).
+			SetErr(err).Log()
+		return
+	}
 
 	// 파일구분에 따른 경로 분기 : 이미지와 이미지 외로 구분
 	if IsSame(pParam.ReqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
@@ -3371,6 +3415,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 				Logs("postSscrpPlans", postSscrpPlans)
 			return
 		}
+		crdValid = nil
 		encNew.Logging("SscrpPostReg --> Find(&postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
@@ -3392,6 +3437,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			Logs("cartPost", cartPost)
 		return
 	}
+	crdValid = nil
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
@@ -3435,6 +3481,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			postDeleteFiles      []dbmlmafiacart.PostFile // 기존 게시물파일에서 삭제파일목록
 			latestFiles          []dbmlmafiacart.PostFile
 			postFileThumns       []dbmlmafiacart.PostFileThumn
+			postDeleteFileThumn  dbmlmafiacart.PostFileThumn
 			postFileMergedThumns []dbmlmafiacart.PostFileThumn
 			postFileBaseThumn    dbmlmafiacart.PostFileThumn
 
@@ -3479,6 +3526,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 								postMergedFile = pf
 								// 이전 순번과 비교할 필요도 없음.
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
+								postMergedFiles = append(postMergedFiles, postMergedFile)
 							}
 						} else {
 							// 기존파일 삭제 - 이건 보류함 롤백해야할 수 있음
@@ -3493,6 +3541,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 									SetErr(err)
 								return
 							}
+
 							param.S3Info = s3.S3Info
 							param.SrvrTime = srvrTime
 							param.CartNo = myDbmlCart.CartNo
@@ -3568,8 +3617,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							postMergedFile.FileNm = filenameExt
 							postMergedFile.Regdt = srvrTime
 							postMergedFile.Regr = pMmbInfo.MmbRegId
+							postMergedFiles = append(postMergedFiles, postMergedFile)
 						}
-						postMergedFiles = append(postMergedFiles, postMergedFile)
 					}
 				}
 
@@ -3684,6 +3733,20 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 		}
 
 		if len(postDeleteFiles) > 0 {
+			// 삭제 파일의 썸네일들을 삭제
+			for _, v := range postDeleteFiles {
+				crdValid = tx.Where(`cart_post_reg_id = ? and reg_seq = ?`, v.CartPostRegId, v.RegSeq).Delete(&postDeleteFileThumn)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("SscrpPostChg --> Delete(&postDeleteFiles)").
+						SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
+						SetErr(err).
+						Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+					return
+				}
+			}
+			crdValid = nil
+
 			// 삭제할 파일 디비삭제
 			crdValid = tx.Delete(&postDeleteFiles)
 			err = crdValid.Error
@@ -3700,6 +3763,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
 				return
 			}
+			crdValid = nil
 		}
 
 		if len(postMergedFiles) > 0 || len(postCreateFiles) > 0 {
@@ -3714,9 +3778,22 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
 				return
 			}
+			crdValid = nil
 		}
 
 		// 썸네일 디비업데이트
+		if len(postFileMergedThumns) > 0 {
+			crdValid = tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&postFileMergedThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+					SetErrCode(bcnmafiacommon.E001701117, bcnmafiacommon.E001701117Caus, bcnmafiacommon.E001701117Msg).
+					SetErr(err).
+					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+				return
+			}
+			crdValid = nil
+		}
 	}
 
 	if existsPlan {
@@ -3733,6 +3810,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 				Logs("sscrpPlansOfPost", sscrpPlansOfPost)
 			return
 		}
+		crdValid = nil
 
 		// 조회된 게시물구독플랜에서 요청의 게시물구독플랜에 없는 플랜을 삭제할 목록으로 등록
 		var existsPostSscrpPlanNo bool
@@ -3786,6 +3864,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					Logs("addDbmlPostSscrpPlans", addDbmlPostSscrpPlans)
 				return
 			}
+			crdValid = nil
 			encNew.Logging("SscrpPostChg --> Find(&addDbmlPostSscrpPlans)", pRequest.PostSscrpPlanList, addDbmlPostSscrpPlans)
 		}
 
@@ -4041,6 +4120,8 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			Logs("cartPost", cartPost)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
+
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
 	utility.EncConverter(enc, encNew)
@@ -4475,6 +4556,65 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 
 	// 마지막은 파일명처리
 	re.FilenameExt = pathParts[endIdx]
+	fileNameParts = strings.Split(re.FilenameExt, ".")
+	if len(fileNameParts) > 1 {
+		fileNameParts = fileNameParts[:len(fileNameParts)-1]
+	}
+	re.Filename = strings.Join(fileNameParts, ".")
+	re.Ext = fileNameParts[len(fileNameParts)-1]
+
+	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
+
+	return
+}
+
+// ParseApndImgUrl 게시물 첨부 이미지파일의 url 파싱
+// https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700015/CA01000004/M2624894316526298664/nfgDsc2WD8/W-GEkOGFs-GGqOGEkuGFpeGEjuGFpeGGvF0gSW9UIOGEkeGFs-GGr-GEheGFouGGuuGEkeGFqeGGtywg4YSH4YW14YSD4YWi4YSG4YWn4YarwrfhhIPhhbXhhIzhhbXhhJDhhaXhhq8g4YSJ4YWh4YSS4YWsIOGEi-GFoeGHgeGEg-GFoeGGvOGEgOGFteGGq-GEg-GFoS5wZGY=.pdf
+func (re *ApndUrlElement) ParseTmpFileUrl(fullUrl string) (err error) {
+	var (
+		u             *url.URL
+		hostParts     []string
+		pathParts     []string
+		fileNameParts []string
+	)
+
+	// 주어진 URL을 파싱합니다.
+	u, err = url.Parse(fullUrl)
+	if err != nil {
+		return
+	}
+
+	re.Scheme = u.Scheme
+	re.Host = u.Host
+	re.PathNFile = u.Path
+
+	// host
+	hostParts = strings.Split(u.Host, ".")
+	re.Bucket = hostParts[0]
+	re.Region = hostParts[2]
+
+	// path
+	pathParts = strings.Split(u.Path, "/")
+	re.Dir = path.Join(pathParts[:len(pathParts)-1]...)
+	re.FileUploadCd = pathParts[1]
+	// 첨부파일구분코드 유효체크
+	switch pathParts[2] {
+	case bcnmafiacart.PostApndFileImg:
+	case bcnmafiacart.PostApndFileVideo:
+	case bcnmafiacart.PostApndFileSondsc:
+	case bcnmafiacart.PostApndFile:
+	default:
+		err = errors.New("is not ApndFileTypes")
+		return
+	}
+	re.ApndFileDvCd = pathParts[2]
+
+	// pathParts[3] : 회원번호
+
+	re.DestPath = path.Join(re.FileUploadCd, re.ApndFileDvCd)
+
+	// 마지막은 파일명처리
+	re.FilenameExt = pathParts[4]
 	fileNameParts = strings.Split(re.FilenameExt, ".")
 	if len(fileNameParts) > 1 {
 		fileNameParts = fileNameParts[:len(fileNameParts)-1]
