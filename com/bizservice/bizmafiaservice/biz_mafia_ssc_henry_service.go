@@ -1510,6 +1510,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cart_brd.brd_no 													BrdNo
 						, cart_brd.brd_typ_cd 												BrdTypCd
 						, cart_post.bltn_no 												BltnNo
+						, cart_post.title	 												PostTitle
 						, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), cart_post.ctt, '')	PostCtt
 						, mmb_info.mmb_no 													PostMmbNo
 						, mmb_info.mmb_st_cd 												PostMmbStCd

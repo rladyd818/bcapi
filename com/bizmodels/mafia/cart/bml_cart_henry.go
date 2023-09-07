@@ -2505,6 +2505,7 @@ type PostInfoForPostInfoInqV120 struct {
 	BrdNo                   string `json:"board_number"`                        // 게시판번호
 	BrdTypCd                string `json:"board_type_code"`                     // 게시판유형코드
 	BltnNo                  string `json:"bulletin_number"`                     // 게시번호
+	PostTitle               string `json:"post_title"`                          //게시물제목
 	PostCtt                 string `json:"post_contents"`                       // 게시물내용
 	PostMmbNo               string `json:"post_member_number"`                  // 게시물회원번호
 	PostMmbStCd             string `json:"post_member_state_code"`              // 게시회원상태코드
