@@ -1691,7 +1691,7 @@ func CartMmbListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListR
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 회원목록조회
 	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbListInq-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbListInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbListInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, cartMmbListReply
 	}
@@ -1708,11 +1708,16 @@ func CartMmbListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListR
 
 	dbCartMmbList := db.Scopes(utility.MblePaginate(int(pCartMmbListReq.PageNo), int(pCartMmbListReq.Pagerecnum), "cmg.cart_mmb_dv_cd ASC, cmg.auth_seq DESC, ntry_aprdt DESC"))
 	dbCartMmbList = dbCartMmbList.Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, cmg.cart_mmb_dv_cd, cmg.cart_mmb_grd_nm")
-	dbCartMmbList = dbCartMmbList.Table("(SELECT mmb_reg_id, mmb_no, nick FROM mmb_info WHERE mmb_st_cd = 'MB00500005') as mi")
+	dbCartMmbList = dbCartMmbList.Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = 'CA00100002') AS c", pCartMmbListReq.CartNo)
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
+	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 	dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'")
-	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
-	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
-	dbCartMmbList = dbCartMmbList.Joins("INNER JOIN cart c ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ? AND mi.nick LIKE ?", pCartMmbListReq.CartNo, "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
+	dbCartMmbList = dbCartMmbList.Joins("LEFT OUTER JOIN cart_mmb_grd cmg ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id")
+
+	if len(pCartMmbListReq.Srchw) > 0 {
+		dbCartMmbList = dbCartMmbList.Where("mi.nick LIKE ?", "%"+strings.TrimSpace(pCartMmbListReq.Srchw)+"%")
+	}
+
 	if err = dbCartMmbList.Scan(&cartMmbListReply.CartActMmbListV110).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbListInq-->cartMmbList", dbCartMmbList.Error.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205003, err.Error())
@@ -1767,7 +1772,7 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 
 	// 개설자, 운영자(운영 임명코드, 회원관리여부 Y)의 경우 가입승인
 	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
 	}
@@ -2465,6 +2470,15 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 	}
 
+	// 현재시간
+	srvrTime, _ := utility.GetSrvrTime(db)
+	// 개설자인 경우만 카르텔 수정
+	if strings.Compare(resp.CartAllAuthYn, "Y") != 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", resp)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
+		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
+	}
+
 	// 카르텔 이미지 DB 정보 조회
 	d1 := db.Select(`
 				cpi.img_logic_path as cart_prof_img_url,
@@ -2482,14 +2496,6 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 	}
 
-	// 현재시간
-	srvrTime, _ := utility.GetSrvrTime(db)
-	// 개설자인 경우만 카르텔 수정
-	if strings.Compare(resp.CartAllAuthYn, "Y") != 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", resp)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
-		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
-	}
 	// 트랜잭션 Start
 	tx := db.Begin()
 	defer func() {
@@ -2900,8 +2906,8 @@ func CartSettpInfoInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpI
 	)
 
 	// 카르텔 활동 상태
-	d2 := db.Select("mnci.cart_ntry_st_cd").Table("cart c")
-	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_no = ? AND mnci.mmb_reg_id = ?", pCartSettpInfoReq.CartNo, pMmbInfo.MmbRegId)
+	d2 := db.Select("mnci.cart_ntry_st_cd").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) AS c", pCartSettpInfoReq.CartNo)
+	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND mnci.mmb_reg_id = ?", pCartSettpInfoReq.CartNo, pMmbInfo.MmbRegId)
 	d2 = d2.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
@@ -3028,8 +3034,8 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 	)
 
 	// 카르텔 활동 상태
-	d2 := db.Select("mnci.cart_ntry_st_cd").Table("cart c")
-	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_no = ? AND mnci.mmb_reg_id = ?", pCartNotcInqInfoReq.CartNo, pMmbInfo.MmbRegId)
+	d2 := db.Select("mnci.cart_ntry_st_cd").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) AS c", pCartNotcInqInfoReq.CartNo)
+	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND mnci.mmb_reg_id = ?", pCartNotcInqInfoReq.CartNo, pMmbInfo.MmbRegId)
 	d2 = d2.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
@@ -3043,8 +3049,8 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, cartNotcInqInfoReply
 	}
 
-	d1 := db.Select("c.cart_nm, mnci.noti_notc_yn, mnci.coment_notc_yn").Table("cart c")
-	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND c.cart_no = ?", pCartNotcInqInfoReq.CartNo)
+	d1 := db.Select("c.cart_nm, mnci.noti_notc_yn, mnci.coment_notc_yn").Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) AS c", pCartNotcInqInfoReq.CartNo)
+	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id")
 	d1 = d1.Where("mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	if err := d1.Find(&cartNotcInqInfoRep).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNotcInq-->cartNo : ", pCartNotcInqInfoReq.CartNo, err.Error())
@@ -3062,92 +3068,3 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 
 	return true, "", "", cartNotcInqInfoReply
 }
-
-//// ResizeImage : 이미지 리사ㅣㅇ지ㅣㅇ
-//// @Summary : MAF_076
-//// @Description : 개별카르텔에서의 알림(댓글, 공지) 확인
-//func ResizeImage(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
-//
-//	//// 시분초 string
-//	//nowTime := time.Now().Format("20060102150405")
-//	//filename := "https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700015/CA01000001/M7346445785213283603/pLnfgDsc2W/c2ltYmEucG5n.png"
-//	//ext := path.Ext(filename)
-//	//pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+nowTime+ext)
-//	//rslt, _, errMsg := utility.AwsS3ResizeBlurSliceImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], filename, pTgtUrl, 8, 320, 100)
-//	//if !rslt {
-//	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
-//	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700032, errMsg)
-//	//	return false, bcnmafiacommon.E000700032, bcnmafiacommon.E000700003Msg
-//	//}
-//
-//	//filePath := "/Users/gajae/Downloads/camdown.jpg"
-//	//
-//	//// 이미지 파일 열기
-//	//srcImg, err := imaging.Open(filePath)
-//	//if err != nil {
-//	//	panic(err)
-//	//}
-//	//
-//	//buf := new(bytes.Buffer)
-//	//err = jpeg.Encode(buf, srcImg, nil)
-//	//if err != nil {
-//	//	return false, "", ""
-//	//}
-//	//
-//	//bufReader := bytes.NewReader(buf.Bytes())
-//	////bufClone := bytes.NewBuffer(ByteBody)
-//	//x, err := exif.Decode(bufReader)
-//	//
-//	//if err != nil {
-//	//	fmt.Println("Error decoding EXIF data:", err)
-//	//}
-//	//var rotation float64 = 0
-//	//
-//	//if x != nil {
-//	//	orientationRaw, err := x.Get("Orientation")
-//	//
-//	//	if err == nil {
-//	//		orientation := orientationRaw.String()
-//	//
-//	//		if orientation == "3" {
-//	//			rotation = 180
-//	//		} else if orientation == "6" {
-//	//			rotation = 270
-//	//		} else if orientation == "8" {
-//	//			rotation = 90
-//	//		}
-//	//	}
-//	//}
-//	//
-//	//switch rotation {
-//	//case 180:
-//	//	srcImg = imaging.Rotate180(srcImg)
-//	//case 270:
-//	//	srcImg = imaging.Rotate270(srcImg)
-//	//case 90:
-//	//	srcImg = imaging.Rotate90(srcImg)
-//	//}
-//
-//	var img image.Image
-//
-//	img, err := utility.S3GetImgFile("https://mafia-d-file.s3.ap-northeast-2.amazonaws.com/CM00700014/M7346445785213283603/camdown.jpeg", useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-//
-//	//// 이미지 리사이즈
-//	//resizedImg := imaging.Resize(srcImg, 100, 100, imaging.Lanczos)
-//
-//	// 리사이즈된 이미지 저장
-//	err = imaging.Save(img, "/Users/gajae/Downloads/output123.jpg")
-//	if err != nil {
-//		panic(err)
-//	}
-//
-//	//resizingImg := resize.Resize(100, 100, srcImg, resize.Lanczos3)
-//
-//	//// 리사이즈된 이미지 저장
-//	//err = imaging.Save(resizingImg, "/Users/gajae/Downloads/output2.jpg")
-//	//if err != nil {
-//	//	panic(err)
-//	//}
-//
-//	return true, "", ""
-//}
