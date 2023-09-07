@@ -2839,6 +2839,19 @@ type postFileProcessParam struct {
 	TargetUrlElement UrlElement                          // 요청의 fullurl 을 분해한 정보(버킷명, 리전, 경로, 등....파일명)
 }
 
+func (pParam *postFileProcessParam) Init() {
+	pParam.DestBucketName = ""
+	pParam.DestDomainUri = ""
+	pParam.CartNo = ""
+	pParam.BrdNo = ""
+	pParam.BltnNo = ""
+	pParam.BrdTypCd = ""
+	pParam.CartPostRegId = ""
+	pParam.MmbRegId = ""
+	pParam.ReqPostFile = bmlmafiacart.PostFileForPostChgV120{} // 요청첨부파일정보
+	pParam.TargetUrlElement = UrlElement{}                     // 요청의 fullurl 을 분해한 정보(버킷명, 리전, 경로, 등....파일명)
+}
+
 // CopyOriginalPostFile 일반 게시물첨부파일의 처리
 // 임시디렉토릴에서 목적경로로 파일 복사
 func (pParam *postFileProcessParam) CopyOriginalPostFile(encNew *utility.ErrNCode) (
@@ -3506,9 +3519,17 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 						return
 					}
 
+					param.Init()
 					postMergedFile.InitPostFile()
+					postFileBaseThumn.InitPostFileThumn()
+
 					// 이번 순번과 동일한 정렬번호면 수정
 					if IsSame(pf.RegSeq, reqPostFile.PostApndFileChgBefIdx) {
+						// 기존 0번째 파일은 삭제됨. 1번부터 시작되도록 변경함
+						if pf.RegSeq == 0 {
+							postDeleteFiles = append(postDeleteFiles, pf)
+						}
+
 						existsFile = true
 
 						// 파일의 변경이 없는지 확인
@@ -3554,71 +3575,80 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							param.ReqPostFile = reqPostFile
 							param.TargetUrlElement = GetSplitFileUrl(reqPostFile.PostFileUrl)
 
-							// 썸네일 디비모델 공통
-							postFileBaseThumn.CartPostRegId = param.CartPostRegId
-							postFileBaseThumn.RegSeq = param.ReqPostFile.PostApndFileIdx
-							// 이미지를 슬라이스 하지 않기 때문에 항상 0임
-							postFileBaseThumn.ApndFileDvCd = param.ReqPostFile.PostApndFileDvCd
-							postFileBaseThumn.FileNm = param.TargetUrlElement.FilenameExt
-							postFileBaseThumn.Regdt = param.SrvrTime
-							postFileBaseThumn.Regr = param.MmbRegId
+							// 경로가 임시디렉토리이면 파일처리하고, 임시디렉토리가 아닌 기존 파일이면 데이터베이스만 변경
+							if IsSame(param.TargetUrlElement.Paths[0], bcnmafiamem.FileUploadUpldFile) {
 
-							// 구독게시물 여부에 따른 분기
-							// 데이터베이스에 저장할 데이터도 함께 생성해 냄
-							if existsPlan {
-								// 구독게시물의 버킷
-								param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
-								param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+								// 썸네일 디비모델 공통
+								postFileBaseThumn.CartPostRegId = param.CartPostRegId
+								postFileBaseThumn.RegSeq = param.ReqPostFile.PostApndFileIdx
+								// 이미지를 슬라이스 하지 않기 때문에 항상 0임
+								postFileBaseThumn.ApndFileDvCd = param.ReqPostFile.PostApndFileDvCd
+								postFileBaseThumn.FileNm = param.TargetUrlElement.FilenameExt
+								postFileBaseThumn.Regdt = param.SrvrTime
+								postFileBaseThumn.Regr = param.MmbRegId
 
-								// 원본 파일처리 - 파일을 가공
-								_, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
-								if encNew.ErrCode() != nil {
-									return
-								}
+								// 구독게시물 여부에 따른 분기
+								// 데이터베이스에 저장할 데이터도 함께 생성해 냄
+								if existsPlan {
+									// 구독게시물의 버킷
+									param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
 
-								// 썸네일 처리
-								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-									//go func() {
-									param.CreateThumbnailsSscrpPostFile(encNew, &postFileThumns)
+									// 원본 파일처리 - 파일을 가공
+									_, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
 									if encNew.ErrCode() != nil {
 										return
 									}
-									//}()
+
+									// 썸네일 처리
+									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+										//go func() {
+										param.CreateThumbnailsSscrpPostFile(encNew, &postFileThumns)
+										if encNew.ErrCode() != nil {
+											return
+										}
+										//}()
+									}
+								} else {
+									// 일반게시물의 버킷
+									param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+
+									// 비구독 일반 게시물의 첨부파일 처리
+									// 원본 파일처리
+									_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
+									if encNew.ErrCode() != nil {
+										return
+									}
+
+									// 썸네일 처리
+									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+										//go func() {
+										param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+										if encNew.ErrCode() != nil {
+											return
+										}
+										//}()
+									}
 								}
+								postFileMergedThumns = concatTwoSlice(postFileMergedThumns, postFileThumns)
+								postFileThumns = []dbmlmafiacart.PostFileThumn{}
+
+								_ = utility.RecastStruct(pf, &postMergedFile)
+								postMergedFile.CartPostRegId = cartPost.CartPostRegId
+								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
+								postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
+								postMergedFile.FileLogicPath = destFullUrl
+								postMergedFile.FileNm = filenameExt
+								postMergedFile.Regdt = srvrTime
+								postMergedFile.Regr = pMmbInfo.MmbRegId
+								postMergedFiles = append(postMergedFiles, postMergedFile)
 							} else {
-								// 일반게시물의 버킷
-								param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
-								param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
-
-								// 비구독 일반 게시물의 첨부파일 처리
-								// 원본 파일처리
-								_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
-								if encNew.ErrCode() != nil {
-									return
-								}
-
-								// 썸네일 처리
-								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-									//go func() {
-									param.CreateThumbnailsPostFile(encNew, &postFileThumns)
-									if encNew.ErrCode() != nil {
-										return
-									}
-									//}()
-								}
+								// 임시디렉토리가 아니라면 순번만 변경해서 merge
+								_ = utility.RecastStruct(pf, &postMergedFile)
+								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
+								postMergedFiles = append(postMergedFiles, postMergedFile)
 							}
-							postFileMergedThumns = concatTwoSlice(postFileMergedThumns, postFileThumns)
-							postFileThumns = []dbmlmafiacart.PostFileThumn{}
-
-							_ = utility.RecastStruct(pf, &postMergedFile)
-							postMergedFile.CartPostRegId = cartPost.CartPostRegId
-							postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
-							postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
-							postMergedFile.FileLogicPath = destFullUrl
-							postMergedFile.FileNm = filenameExt
-							postMergedFile.Regdt = srvrTime
-							postMergedFile.Regr = pMmbInfo.MmbRegId
-							postMergedFiles = append(postMergedFiles, postMergedFile)
 						}
 					}
 				}
@@ -3635,6 +3665,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			for _, reqPostFile := range pRequest.PostFileList {
 				existsFile = false
 				postCreateFile.InitPostFile()
+				param.Init()
+				postFileBaseThumn.InitPostFileThumn()
 
 				// 신규 여부를 확인하기 위해 기존 첨부파일에 존재하는지 확인
 				for _, pf := range postFiles {
@@ -4465,8 +4497,8 @@ type ApndUrlElement struct {
 	Bucket        string // mafia-d-sc-file
 	Region        string // ap-northeast-2
 	Dir           string // 이미지유료구분코드가 가공되지 않은 경로
-	DestPath      string // 이미지유료구분코드를 가공한 경로 - 서비스 처리시 목적경로
-	DestPathNFile string // 이미지유료구분코드를 가공한 경로 - 서비스 처리시 목적경로
+	DestPath      string // 구독이미지다운로드시 사용됨. SetImgSscrpDvCd() 에서 생성됨
+	DestPathNFile string // 구독이미지다운로드시 사용됨. SetImgSscrpDvCd() 에서 생성됨
 	PathNFile     string
 	FileUploadCd  string // 파일업로드코드 CM00700003
 	CartNo        string
@@ -4553,7 +4585,6 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 	} else {
 		endIdx = 6
 	}
-	re.DestPath = path.Join(re.FileUploadCd, re.CartNo, re.BltnNo, re.ApndFileDvCd, re.ImgResolCd, re.ImgSscrpDvCd)
 
 	// 마지막은 파일명처리
 	re.FilenameExt = pathParts[endIdx]
@@ -4563,8 +4594,6 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 	}
 	re.Filename = strings.Join(fileNameParts, ".")
 	re.Ext = fileNameParts[len(fileNameParts)-1]
-
-	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
 
 	return
 }
@@ -4594,9 +4623,10 @@ func (re *ApndUrlElement) ParseTmpFileUrl(fullUrl string) (err error) {
 	re.Bucket = hostParts[0]
 	re.Region = hostParts[2]
 
-	// path
+	// path - /CM00700015/CA01000001/M2624894316526298664/fHK5a84jjJ/MjZBWVdKRDZLVF8yLmpwZw==.jpg
 	pathParts = strings.Split(u.Path, "/")
 	re.Dir = path.Join(pathParts[:len(pathParts)-1]...)
+	// pathParts[0] 비어 있음
 	re.FileUploadCd = pathParts[1]
 	// 첨부파일구분코드 유효체크
 	switch pathParts[2] {
@@ -4611,19 +4641,16 @@ func (re *ApndUrlElement) ParseTmpFileUrl(fullUrl string) (err error) {
 	re.ApndFileDvCd = pathParts[2]
 
 	// pathParts[3] : 회원번호
-
-	re.DestPath = path.Join(re.FileUploadCd, re.ApndFileDvCd)
+	// pathParts[4] : 랜덤문자
 
 	// 마지막은 파일명처리
-	re.FilenameExt = pathParts[4]
+	re.FilenameExt = pathParts[5]
 	fileNameParts = strings.Split(re.FilenameExt, ".")
+	re.Ext = "." + fileNameParts[len(fileNameParts)-1]
 	if len(fileNameParts) > 1 {
 		fileNameParts = fileNameParts[:len(fileNameParts)-1]
 	}
 	re.Filename = strings.Join(fileNameParts, ".")
-	re.Ext = fileNameParts[len(fileNameParts)-1]
-
-	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
 
 	return
 }
@@ -4694,20 +4721,15 @@ func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
 	// 마지막은 파일명처리
 	re.FilenameExt = pathParts[endIdx]
 	fileNameParts = strings.Split(re.FilenameExt, ".")
+	re.Ext = "." + fileNameParts[len(fileNameParts)-1]
 	if len(fileNameParts) > 1 {
 		fileNameParts = fileNameParts[:len(fileNameParts)-1]
 	}
 	re.Filename = strings.Join(fileNameParts, ".")
-	re.Ext = fileNameParts[len(fileNameParts)-1]
 
 	re.DestPathNFile = path.Join(re.DestPath, re.FilenameExt)
 
 	return
-}
-
-// BuildSscrpApndFileUrl 구독 첨부파일 목적 경로 조립
-func (el *ApndUrlElement) BuildSscrpApndFileUrl() string {
-	return el.Scheme + "://" + el.Host + "/" + el.DestPathNFile
 }
 
 // SetImgSscrpDvCd 이미지유료구분코드 변경
