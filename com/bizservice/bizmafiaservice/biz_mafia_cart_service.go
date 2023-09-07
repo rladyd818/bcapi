@@ -1938,7 +1938,7 @@ func CartMmbStopV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq 
 
 	// 정지대상의 카르텔회원등급 확인
 	d1 := db.Select("cmg.cart_mmb_dv_cd, mncai.admin_appott_st_cd")
-	d1 = d1.Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = 'CA00100002')", pMmbStopInfoReq.CartNo)
+	d1 = d1.Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = 'CA00100002') AS c", pMmbStopInfoReq.CartNo)
 	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 	d1 = d1.Joins("LEFT OUTER JOIN mmb_ntry_cart_admin_info mncai ON mnci.mmb_reg_id = mncai.mmb_reg_id")
 	d1 = d1.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
@@ -2004,8 +2004,8 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 
 	// 강제탈퇴대상의 카르텔회원등급 확인
 	d1 := db.Select("cmg.cart_mmb_dv_cd, mncai.admin_appott_st_cd")
-	d1 = d1.Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) AS c", pMmbCmplsWtddtInfoReq.CartNo)
-	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND mnci.cart_ntry_st_cd = 'CA00300004'")
+	d1 = d1.Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = 'CA00100002') AS c", pMmbCmplsWtddtInfoReq.CartNo)
+	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id AND mnci.cart_ntry_st_cd = 'CA00300004'")
 	d1 = d1.Joins("INNER JOIN mmb_ntry_cart_admin_info mncai ON mnci.cart_reg_id = mncai.cart_reg_id")
 	d1 = d1.Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
 	d1 = d1.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_no = ?", pMmbCmplsWtddtInfoReq.WtddtMmbNo)
@@ -3037,7 +3037,7 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 		return false, bcnmafiacommon.E001205018, bcnmafiacommon.E001205018Msg, cartNotcInqInfoReply
 	}
 	// 활동상태가 활동중일때만 알림조회
-	if strings.Compare(cartActSt, "CA00300004") == 0 {
+	if strings.Compare(cartActSt, "CA00300004") != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotcInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205019Msg)
 		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, cartNotcInqInfoReply

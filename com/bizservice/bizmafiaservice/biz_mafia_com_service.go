@@ -1578,7 +1578,6 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 
 	var (
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
-		actInfoRlseYn        string // 활동정보공개여부
 	)
 
 	// 조회하는 회원의 회원정보 조회
@@ -1588,9 +1587,8 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
-	// 조회대상의 활동정보공개가 Y일때
-	if strings.Compare(InqMmbInfo.ActInfoRlseYn, "Y") == 0 {
-
+	switch InqMmbInfo.ActInfoRlseYn {
+	case "Y":
 		// 회원의 가입한 카르텔 목록조회
 		d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
 		d2 = d2.Select("c.cart_no, c.cart_nm, ci.img_logic_path").
@@ -1608,12 +1606,41 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 			mmbNtryCartListReply.CartSrchRslt = make([]bmlmafiacommon.CartSrchRslt, 0)
 		}
 
-	} else {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", actInfoRlseYn)
+	case "N":
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if mmbNtryCartListReply.CartSrchRslt == nil {
+			mmbNtryCartListReply.CartSrchRslt = make([]bmlmafiacommon.CartSrchRslt, 0)
+		}
+
+	default:
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbInfoInq-->actInfoRlseYn : ", InqMmbInfo.ActInfoRlseYn)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000600009)
-		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
+		return false, bcnmafiacommon.E000600009, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
+
 	}
 
+	//// 조회대상의 활동정보공개가 Y일때
+	//if strings.Compare(InqMmbInfo.ActInfoRlseYn, "Y") == 0 {
+	//
+	//	// 회원의 가입한 카르텔 목록조회
+	//	d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
+	//	d2 = d2.Select("c.cart_no, c.cart_nm, ci.img_logic_path").
+	//		Table("(SELECT cart_reg_id, ntry_aprdt FROM mmb_ntry_cart_info WHERE cart_ntry_st_cd = 'CA00300004' AND mmb_reg_id = ?) AS mnci", InqMmbInfo.MmbRegId).
+	//		Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002'").
+	//		Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
+	//	if err := d2.Scan(&mmbNtryCartListReply.CartSrchRslt).Error; err != nil {
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", d2.Error.Error())
+	//		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700016, err.Error())
+	//		return false, bcnmafiacommon.E000700016, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
+	//	}
+	//
+	//	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	//	if mmbNtryCartListReply.CartSrchRslt == nil {
+	//		mmbNtryCartListReply.CartSrchRslt = make([]bmlmafiacommon.CartSrchRslt, 0)
+	//	}
+	//
+	//}
 	return true, "", "", mmbNtryCartListReply
 }
 
