@@ -2910,7 +2910,7 @@ func CartSettpInfoInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSettpI
 	}
 
 	// 카르텔활동상태가 활동중일 경우만
-	if strings.Compare(cartActSt, "CA00300004") == 0 {
+	if strings.Compare(cartActSt, "CA00300004") != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartSettpInfoInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205019Msg)
 		return false, bcnmafiacommon.E001205019, bcnmafiacommon.E001205019Msg, bmlmafiacart.CartSettpInfoReplyV110{}
