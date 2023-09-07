@@ -651,6 +651,8 @@ func (ExtnMingNftReg) TableName() string {
 type CartNftMingInfo struct {
 	CartNftMingRegId string         `json:"cartl_nft_mintg_reg_id" gorm:"primary_key; column:cart_nft_ming_reg_id"` //카르텔NFT민팅등록ID
 	CartRegId        string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
+	CartNftKindRegId string         `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`               //카르텔NFT종류등록ID
+	CartNftCtgrRegId string         `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔NFT카테고리등록ID
 	SmctrtRegId      string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                       //스마트컨트랙트등록ID
 	CartNftMingNo    string         `json:"cartl_nft_mintg_number" gorm:"column:cart_nft_ming_no"`                  //카르텔NFT민팅번호
 	CartNftMingNm    string         `json:"cartl_nft_mintg_name" gorm:"column:cart_nft_ming_nm"`                    //카르텔NFT민팅명
