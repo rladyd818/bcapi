@@ -654,6 +654,7 @@ type CartNftMingInfo struct {
 	SmctrtRegId      string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                       //스마트컨트랙트등록ID
 	CartNftMingNo    string         `json:"cartl_nft_mintg_number" gorm:"column:cart_nft_ming_no"`                  //카르텔NFT민팅번호
 	CartNftMingNm    string         `json:"cartl_nft_mintg_name" gorm:"column:cart_nft_ming_nm"`                    //카르텔NFT민팅명
+	CartNftMingDestn string         `json:"cartl_nft_mintg_desctn" gorm:"column:cart_nft_ming_destn"`               //카르텔NFT민팅설명
 	BlkchnDvCd       string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                         //블록체인구분코드
 	CartNftMingStCd  string         `json:"cartl_nft_mintg_state_code" gorm:"column:cart_nft_ming_st_cd"`           //카르텔NFT민팅상태코드
 	NftMingDvCd      string         `json:"nft_mintg_div_code" gorm:"column:nft_ming_dv_cd"`                        //NFT민팅구분코드
