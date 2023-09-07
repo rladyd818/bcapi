@@ -789,3 +789,14 @@ type CartNftItemImg struct {
 func (CartNftItemImg) TableName() string {
 	return "cart_nft_item_img"
 }
+
+// CartMingNftPrbtReg : 카르텔민팅NFT확률등록
+type CartMingNftPrbtReg struct {
+	CartNftItemRegId string `json:"cartl_nft_item_reg_id" gorm:"column:cart_nft_item_reg_id"` //카르텔NFT아이템등록ID
+	CreCnt           int64  `json:"creation_count" gorm:"column:cre_cnt"`                     //생성수
+}
+
+// TableName : cart_ming_nft_prbt_reg
+func (CartMingNftPrbtReg) TableName() string {
+	return "cart_ming_nft_prbt_reg"
+}
