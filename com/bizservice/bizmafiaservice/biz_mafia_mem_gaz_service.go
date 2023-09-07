@@ -579,7 +579,7 @@ func BlkMmbListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pBlkMmbListReq *bm
 
 	dbNblkMmbList := db.Scopes(utility.MblePaginate(int(pBlkMmbListReq.PageNo), int(pBlkMmbListReq.Pagerecnum), "mb.blkfrddt ASC")).
 		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '')").
-		Table("(SELECT mmb_reg_id, blk_mmb_reg_id FROM mmb_blk WHERE mmb_reg_id = ?) as mb", pMmbInfo.MmbRegId).
+		Table("(SELECT mmb_reg_id, blk_mmb_reg_id, blkfrddt FROM mmb_blk WHERE mmb_reg_id = ?) as mb", pMmbInfo.MmbRegId).
 		Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mb.blk_mmb_reg_id AND mpi.img_resol_cd = 'CM00300001'").
 		Joins("INNER JOIN mmb_info mi ON mb.blk_mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 

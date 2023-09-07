@@ -1867,7 +1867,8 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							apnd_img_file_cnt,
 							apnd_video_file_cnt,
 							srt_seq,
-							rlse_yn
+							rlse_yn,
+							auto_reg_yn
 						)
 						SELECT
 							cnft.fn_get_biz_reg_id('CB',6),
@@ -1879,7 +1880,8 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							apnd_img_file_cnt,
 							apnd_video_file_cnt,
 							srt_seq,
-							rlse_yn
+							rlse_yn,
+							auto_reg_yn
 						FROM cnft.cart_base_brd
 					`, cartRegId).Error
 

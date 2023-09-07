@@ -361,7 +361,7 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 	if err := d1.Find(&rwrdQntSum).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->rwrdQntSum-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000006, err.Error())
-		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+		return false, bcnmafiacommon.E001000006, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
 	}
 
 	// 인출 합계
@@ -369,7 +369,7 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 	if err := d2.Find(&witdrQntSum).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->witdrQntSum-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000007, err.Error())
-		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+		return false, bcnmafiacommon.E001000007, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
 	}
 
 	// 총 보상 수량
@@ -377,7 +377,7 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 	if err := d3.Find(&totRwrdQnt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->totRwrdQnt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000008, err.Error())
-		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+		return false, bcnmafiacommon.E001000008, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
 	}
 
 	// 총 인출 수량
@@ -385,7 +385,7 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 	if err := d4.Find(&totWitdrQnt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->totWitdrQnt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000009, err.Error())
-		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+		return false, bcnmafiacommon.E001000009, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
 	}
 
 	// 합계 == 총 수량이 같을 때 '총보상수량 - 총인출수량'
@@ -397,7 +397,7 @@ func StkRwrdWitdrInfoInq(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrInfoReq,
 
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StkRwrdWitdrInfoInq-->tot != Sum")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001000010)
-		return false, bcnmafiacommon.E001000005, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
+		return false, bcnmafiacommon.E001000010, bcnmafiacommon.E001000005Msg, bmlmafiastk.StkRwrdWitdrInfoReply{}
 	}
 
 	return true, "", "", resp
