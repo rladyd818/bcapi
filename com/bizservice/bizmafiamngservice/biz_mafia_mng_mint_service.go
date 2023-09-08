@@ -2334,14 +2334,15 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 
 			// 카르텔 NFT 민팅  ====================================================================================================
 			cartNftMintReq := PolyCartNftMintReq{
-				BlkchnDvCd:       cartNftMingInfo.BlkchnDvCd, //블록체인구분코드
-				SmctrtAddr:       smctrtInfo.SmctrtAddr,      //스마트컨트랙트주소
-				CartRegId:        cartNftMingInfo.CartRegId,  //카르텔등록ID
-				CartNftKindRegId: "",                         //카르텔NFT종류등록ID
-				CartNftCtgrRegId: "",                         //카르텔nft카테고리등록id
-				CartNftNm:        "",                         //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
-				CartNftDestn:     "",                         //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
-				CmbnRcgnValue:    imgHash,                    //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
+				CartMingNftRegId: cartNftMingInfo.CartNftMingRegId, // 카르텔NFT민팅등록ID
+				BlkchnDvCd:       cartNftMingInfo.BlkchnDvCd,       //블록체인구분코드
+				SmctrtAddr:       smctrtInfo.SmctrtAddr,            //스마트컨트랙트주소
+				CartRegId:        cartNftMingInfo.CartRegId,        //카르텔등록ID
+				CartNftKindRegId: cartNftMingInfo.CartNftKindRegId, //카르텔NFT종류등록ID
+				CartNftCtgrRegId: cartNftMingInfo.CartNftCtgrRegId, //카르텔nft카테고리등록id
+				CartNftNm:        cartNftMingInfo.CartNftMingNm,    //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
+				CartNftDestn:     cartNftMingInfo.CartNftMingDestn, //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
+				CmbnRcgnValue:    imgHash,                          //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
 				DupCunt:          hashCnt,
 			}
 
@@ -2517,6 +2518,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 
 // 카르텔 NFT 민팅 요청
 type PolyCartNftMintReq struct {
+	CartMingNftRegId string `json:"cartl_mintg_nft_reg_id"`                 // 카르텔민팅NFT등록ID
 	BlkchnDvCd       string `json:"blockchain_div_code"`                    //블록체인구분코드
 	SmctrtAddr       string `json:"smartcontract_address"`                  //스마트컨트랙트주소
 	CartRegId        string `json:"cartl_reg_id"`                           //카르텔등록ID
@@ -2626,16 +2628,12 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
-	time.Sleep(time.Minute * 5) // 안전하게 영수증 조회 를 위해 지연 시간 발생
-
 	var (
 		txStatus = bcnmafiacommon.TxStatusP
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
 	)
 
-	for i := 0; i < 3; i++ {
-		time.Sleep(1 * time.Second)
-
+	for i := 0; i < 100; i++ {
 		isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, pWeb3client)
 		if isChecked {
 			receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
@@ -2646,6 +2644,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 				break
 			}
 		}
+		time.Sleep(time.Minute * 1)
 	}
 
 	// DB 시간 조회
@@ -2659,19 +2658,19 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	cartNftNo := utility.MakeBizNumber("CN", 18)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolyCartNftCre-->cartNftNo=", cartNftNo)
 
-	// 트랜잭션 Start
-	tx := db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-		}
-	}()
+	//// 트랜잭션 Start
+	//tx := db.Begin()
+	//defer func() {
+	//	if r := recover(); r != nil {
+	//		tx.Rollback()
+	//	}
+	//}()
 
 	// 카르텔 NFT 생성
 	cartNft := dbmlmafiacart.CartNft{
 		CartNftRegId:     nftCrdRegId,                      //카르텔NFT등록ID
 		CartRegId:        pCartNftMintReq.CartRegId,        //카르텔등록ID
-		CartMingNftRegId: "",                               //카르텔민팅NFT등록ID
+		CartMingNftRegId: pCartNftMintReq.CartMingNftRegId, //카르텔민팅NFT등록ID
 		CartNftKindRegId: pCartNftMintReq.CartNftKindRegId, //카르텔NFT종류등록ID
 		SaleNftCrdRegId:  "",                               //판매NFT카드등록ID
 		CartNftNo:        cartNftNo,                        //카르텔NFT번호
@@ -2691,6 +2690,26 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		Regr:             "",                               //등록자
 		LrgqRegSeq:       0,                                //대량등록SEQ
 		DupCunt:          pCartNftMintReq.DupCunt,          //중복개수
+	}
+
+	// 카르텔NFT 정보 생성
+	if err := db.Create(&cartNft).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbmlmafianft.NftCrd", cartNft)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
+
+	// 카르텔 NFT 카테고리 맵핑 정보 생성
+	cartNftCtgrMapp := dbmlmafiacart.CartNftCtgrMapp{
+		CartNftRegId:     nftCrdRegId,                      //카르텔NFT등록ID
+		CartNftCtgrRegId: pCartNftMintReq.CartNftCtgrRegId, //카르텔nft카테고리등록id
+		Regdt:            srvrTime,                         //등록일
+		Regr:             "",                               //등록자
+	}
+	if err := db.Create(&cartNftCtgrMapp).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	switch txStatus {
@@ -2749,15 +2768,16 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		cartNft.CartNftStCd = "NF00300010"
 	}
 
+	// 카르텔 NFT 정보 수정
+
 	// 업무지갑 밸런스 가져옴
+	var coinTknBalance string
+
 	balance, err := pWeb3client.GetBalance(context.TODO(), bizWltAddr, nil)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->GetBalance", "biz_wlt_addr", bizWltAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
-
-	var coinTknBalance string
 
 	balanceStr := balance.String()
 	if strings.Compare(balanceStr, "0") == 0 {
@@ -2774,55 +2794,19 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->NewFromString", "balance", coinTknBalance)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
 	// 업무 지갑에 보유코인수량 변경 반영
-	dbBizWltUpdateTransfer := tx.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlts[idx].BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
+	dbBizWltUpdateTransfer := db.Table("biz_wlt").Where("biz_wlt_reg_id = ? AND blkchn_dv_cd = ?", bizWlts[idx].BizWltRegId, bcnmafiacommon.ChainKlaytn).UpdateColumns(map[string]interface{}{
 		"hold_coin_qnt": holdBalance,
 		"moddt":         srvrTime,
 		"modifr":        "",
 	})
 
 	if err := dbBizWltUpdateTransfer.Error; err != nil {
-		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbBizWltUpdateTransfer UpdateColumns", "biz_wlt_reg_id", bizWlts[idx].BizWltRegId, "hold_coin_qnt", holdBalance.String())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
-
-	// 카르텔NFT 정보 생성
-	if err := tx.Create(&cartNft).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->dbmlmafianft.NftCrd", cartNft)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-		tx.Rollback()
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
-	}
-
-	// 카르텔 NFT 카테고리 맵핑 정보 생성
-	cartNftCtgrMapp := dbmlmafiacart.CartNftCtgrMapp{
-		CartNftRegId:     nftCrdRegId,                      //카르텔NFT등록ID
-		CartNftCtgrRegId: pCartNftMintReq.CartNftCtgrRegId, //카르텔nft카테고리등록id
-		Regdt:            srvrTime,                         //등록일
-		Regr:             "",                               //등록자
-	}
-	if err := tx.Create(&cartNftCtgrMapp).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->cartNftCtgrMapp create err", cartNftCtgrMapp)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
-		tx.Rollback()
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
-	}
-
-	// 트랜잭션 COMMIT or 오류시 Rollback
-	txErr := tx.Commit().Error
-	if txErr != nil {
-		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->Commit Error")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, txErr.Error())
-		return false, bcnmafiamngcommon.ME000400008, bcnmafiamngcommon.ME000400008Msg, ""
-	}
-
-	// 회신 정보 생성
 
 	// 다음 업무지갑을 가져올 수 있도록 idx를 1만큼 증가
 	idx++
