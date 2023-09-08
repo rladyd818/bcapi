@@ -111,3 +111,52 @@ func SscrpPmtInfoInqReq(c *gin.Context) {
 		return
 	}
 }
+
+//// SscrpPmtCanReq : 구독 결제 취소 요청
+//// @Summary :
+//// @Description
+//// @Accept  json
+//// @Produce  json
+//// @Param mmb_no body string  true "mafia member number"
+//// @Success 200 {object} object "응답"
+//// @Failure 400 {string} string "http status 400"
+//func SscrpPmtCanReq(c *gin.Context) {
+//	db := c.MustGet("db").(*gorm.DB)
+//
+//	// API 버전 1.0.0 처리
+//	switch c.Request.Header.Get(bcncommon.HeaderV) {
+//	case bcncommon.V100:
+//
+//		// 요청정보
+//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngssc.SscrpPmtCanReqInfo)}
+//
+//		// json 요청정보 바인딩
+//		if err := c.BindJSON(&reqInfo); err != nil {
+//			c.AbortWithStatus(400)
+//			return
+//		}
+//
+//		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+//
+//		resultFlag, errCd, errMsg := bizmafiamngservice.SscrpPmtCan(db, admnInfo, reqInfo.D.(*bmlmafiamngssc.SscrpPmtCanReqInfo))
+//
+//		// 정상 처리 및 오류 정보 회신
+//		if resultFlag {
+//			// 정상 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+//			})
+//			return
+//		} else {
+//			// 오류 회신
+//			c.JSON(http.StatusOK, gin.H{
+//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+//			})
+//			return
+//		}
+//	default:
+//		// 오류 회신 : 400 오류
+//		c.AbortWithStatus(400)
+//		return
+//	}
+//}

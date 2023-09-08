@@ -75,8 +75,6 @@ func SscrpPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			d1 = d1.Where(`spi.pmt_typ_cd = "PM00300002"`)
 		case "PM00300003":
 			d1 = d1.Where(`spi.pmt_typ_cd = "PM00300003"`)
-		case "PM00300004":
-			d1 = d1.Where(`spi.pmt_typ_cd = "PM00300004"`)
 		}
 	}
 
@@ -315,3 +313,40 @@ func SscrpPmtInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	}
 	return true, "", "", resp
 }
+
+//// SscrpPmtCan : 구독결제취소
+//// @Summary :
+//// @Description :
+//func SscrpPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngssc.SscrpPmtCanReqInfo) (bool, string, string) {
+//
+//	var (
+//		pmtTypCd string //결제유형코드
+//	)
+//	// 결제 번호에 따른 결제 유형 조회
+//	d1 := db.Select(`pmt_typ_cd`).Table(`sscrp_pmt_info`).Where(`pmt_no = ?`, pRequest.PmtNo)
+//	if err := d1.Find(&pmtTypCd).Error; err != nil {
+//		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtCan-->pmtTypCd-->Find")
+//		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303007, err.Error())
+//		return false, bcnmafiamngcommon.ME000303007, bcnmafiamngcommon.ME000303007Msg
+//	}
+//
+//	// 유행 케이스 별 취소 진행
+//	switch pmtTypCd {
+//	//신용카드취소 = pg에 직접쏴야함 구독결제정보원장 업데이트
+//	case bcnmafiacart.PmtTypCreditCard:
+//	//코인취소 = 취소회원의 지갑에 결제했던 양만큼의 코인 다시 넣어주고, 지갑거래내역 생성, 구독결제정보 지갑결제취소거래등록ID생성
+//	case bcnmafiacart.PmtTypCoin:
+//	//포인트취소 = 결제정보에서 결제했던 포인트 만큼 다시 포인트 넣어주면되나?
+//	case bcnmafiacart.PmtTypPoint:
+//		//// 완료된 구독 플랜 포인트 결제 정보 조회
+//		//var cpltChagPmtInfo dbmlmafiassc.SscrpPmtInfo
+//		//dbPintChagPmtInfo := db.Table("sscrp_pmt_info spi")
+//		//dbPintChagPmtInfo = dbPintChagPmtInfo.Where("pcpi.chag_pmt_no = ? AND pmt_st_cd = ?", pRequest.ChagPmtNo, bcnmafiacart.PmtStCompletePayment)
+//		//if err := dbPintChagPmtInfo.Take(&cpltChagPmtInfo).Error; err != nil {
+//		//	//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303007, err.Error())
+//		//	return false, bcnmafiacommon.E001900010, bcnmafiacommon.E001900010Msg
+//		//}
+//	}
+//
+//	return true, "", ""
+//}
