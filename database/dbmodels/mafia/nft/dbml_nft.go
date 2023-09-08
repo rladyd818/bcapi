@@ -778,7 +778,7 @@ func (CartNftItemInfo) TableName() string {
 // CartNftItemImg : 카르텔NFT아이템이미지
 type CartNftItemImg struct {
 	CartNftItemRegId  string         `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`   //카르텔NFT아이템등록ID
-	CartNftItemImgSeq string         `json:"cartl_nft_item_img_seq" gorm:"primary_key; column:cart_nft_item_img_seq"` //카르텔NFT아이템이미지SEQ
+	CartNftItemImgSeq int64          `json:"cartl_nft_item_img_seq" gorm:"primary_key; column:cart_nft_item_img_seq"` //카르텔NFT아이템이미지SEQ
 	ImgNm             string         `json:"img_name" gorm:"column:img_nm"`                                           //이미지명
 	ImgLogicPath      string         `json:"img_logic_path" gorm:"column:img_logic_path"`                             //이미지논리경로
 	ImgPhycPath       string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                              //이미지물리경로
