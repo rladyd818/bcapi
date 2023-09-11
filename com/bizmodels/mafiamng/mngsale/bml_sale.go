@@ -42,3 +42,27 @@ type SaleMgntListInqReply struct {
 	SaleList []Sale               `json:"sl_list"`   //판매목록
 	PageInfo *page.SimplyPageInfo `json:"page_info"` //페이지정보
 }
+
+// 판매상세정보조회 요청
+type SaleDtlsInfoInq struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	CartNo        string `json:"cartl_number" binding:"required"`        //카르텔번호
+}
+
+// 판매상세정보조회 회신
+type SaleDtlsInfoInqReply struct {
+	CartNo      string `json:"cartl_number"`      //카르텔번호
+	CartNm      string `json:"cartl_name"`        //카르텔명
+	SaleNm      string `json:"sl_name"`           //판매명
+	SaleTypCd   string `json:"sl_type_code"`      //판매유형코드
+	SaleTypNm   string `json:"sl_type_name"`      //판매유형명
+	SaleStCd    string `json:"sl_state_code"`     //판매상태코드
+	SaleStNm    string `json:"sl_state_name"`     //판매상태명
+	SaleStrdt   string `json:"sl_startdt"`        //판매시작일
+	SaleEnddt   string `json:"sl_enddate"`        //판매종료일
+	SaleGud     string `json:"sl_guide"`          //판매안내
+	DcSaleYn    string `json:"dc_sl_fg"`          //할인판매여부
+	SaleQnt     int64  `json:"sl_quantity"`       //판매수량
+	SaleCpltQnt int64  `json:"sl_compl_quantity"` //판매완료수량
+}

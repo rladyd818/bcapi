@@ -385,6 +385,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	rgMngApiSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiSale.POST("/salemgntlistinq", SaleMgntListInqReq)
+		rgMngApiSale.POST("/saledtlsinfoinq", SaleDtlsInfoInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
