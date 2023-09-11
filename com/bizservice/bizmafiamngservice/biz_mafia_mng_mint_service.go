@@ -2436,46 +2436,37 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					Attributes  []Attribute `json:"attributes"`
 				}
 
-				var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
+				var attributes []Attribute
 
 				// Json propertys 정보 생성
 				for _, jsonItemImg := range randCartNftItemImgInfoJsonList {
 					var jsonAttributeTmp Attribute
 					jsonAttributeTmp.TraitType = jsonItemImg.ImgNm
 					jsonAttributeTmp.AttValue = jsonItemImg.CartNftItemDestn
-
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->jsonAttributeTmp", jsonAttributeTmp)
-
-					jsonAttributeTmpByte, _ := json.Marshal(jsonAttributeTmp)
-					if err != nil {
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonMinttMing-->jsonAttributeTmpByte", jsonAttributeTmpByte)
-						return false, bcncommon.E000100001, bcncommon.E000100001Msg
-					}
-
-					var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
-					nft1155JsonProperty.Property = string(jsonAttributeTmpByte)
-					nft1155JsonProperties = append(nft1155JsonProperties, nft1155JsonProperty)
+					attributes = append(attributes, jsonAttributeTmp)
 				}
 
-				nft1155Json := bmlmafiamngnft.Nft1155Json{
-					Name:        cartNftMingInfo.CartNftMingNm,
+				nftJsonName := strings.Replace(cartNftMingInfo.CartNftMingNm, "$CHG_STRING1$", strconv.Itoa(int(cartNftTmp.NftTknId)), -1) // nft명
+
+				nftJson := NftJsonInfo{
+					NftName:     nftJsonName,
 					Description: cartNftMingInfo.CartNftMingDestn,
-					Image:       curImgUrl,
-					Properties:  nft1155JsonProperties,
+					ImageURL:    curImgUrl,
+					Attributes:  attributes,
 				}
 
-				metadataJson, err := json.MarshalIndent(nft1155Json, "", " ")
+				metadataJson, err := json.MarshalIndent(nftJson, "", " ")
 				if err != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->json.MarshalIndent nft1155Json", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				var nft1155JsonFileUrl string
-				var nft1155JsonFileNm string
-				nft1155JsonFileNm = strconv.Itoa(int(cartNftTmp.NftTknId)) + ".json"
-				nft1155JsonFileUrl = curImgFileNmUrl + nft1155JsonFileNm
+				var nftJsonFileUrl string
+				var nftJsonFileNm string
+				nftJsonFileNm = strconv.Itoa(int(cartNftTmp.NftTknId)) + ".json"
+				nftJsonFileUrl = curImgFileNmUrl + nftJsonFileNm
 
-				err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
+				err = os.WriteFile(nftJsonFileUrl, metadataJson, 0644)
 				if err != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->JsonFile WriteFile", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -2485,11 +2476,11 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				jsons3Client := utility.AwsS3Client()
 				jsonUploader := manager.NewUploader(jsons3Client)
 
-				jsonFile, err := os.Open(nft1155JsonFileUrl)
+				jsonFile, err := os.Open(nftJsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
-					Key:    aws.String(cartNftFileUpUrl + nft1155JsonFileNm),
+					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
 					Body:   jsonFile,
 				})
 				if err != nil {
@@ -2733,7 +2724,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		if ok {
 			var targetLog klaytnsdkbmlcommon.EventLogs
 			for _, log := range logs {
-				if strings.Compare(log.Name, "PolyCartNftCre-->TransferSingle") == 0 {
+				if strings.Compare(log.Name, "TransferSingle") == 0 {
 					targetLog = log
 					break
 				}
@@ -2761,12 +2752,16 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		cartNft.CartNftStCd = "NF00300010"
 	}
 
+	cartNftName := strings.Replace(pCartNftMintReq.CartNftNm, "$CHG_STRING1$", strconv.Itoa(int(cartNft.NftTknId)), -1) // nft명
+
 	// 카르텔 NFT 정보 수정
 	err = db.Exec(`
 					UPDATE cart_nft SET
+					cart_nft_nm = ?,
+					nft_tkn_id = ?,
 					trsn_id = ?,
 					cart_nft_st_cd = ?
-					WHERE cart_nft_reg_id = ?`, cartNft.TrsnId, cartNft.CartNftStCd, nftCrdRegId).Error
+					WHERE cart_nft_reg_id = ?`, cartNftName, cartNft.NftTknId, cartNft.TrsnId, cartNft.CartNftStCd, nftCrdRegId).Error
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->cart_nft update", "cartNft", cartNft)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
