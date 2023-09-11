@@ -14,6 +14,7 @@ import (
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
+	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility"
 	"context"
 	"crypto/sha512"
@@ -2636,7 +2637,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	for i := 0; i < 100; i++ {
 		isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, pWeb3client)
 		if isChecked {
-			receipt, err = klaytnsdkservice.GetTransactionReceiptNew(txInfo.Hash)
+			receipt, err = polygonsdkservice.GetTransactionReceiptNew(txInfo.Hash)
 			txStatus = klaytnsdkservice.CheckReceiptStatus(txInfo.Hash.String(), receipt, err)
 
 			// 성공 혹은 실패일 때는 루프 탈출
@@ -2657,14 +2658,6 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	// 카르텔NFT번호 생성
 	cartNftNo := utility.MakeBizNumber("CN", 18)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolyCartNftCre-->cartNftNo=", cartNftNo)
-
-	//// 트랜잭션 Start
-	//tx := db.Begin()
-	//defer func() {
-	//	if r := recover(); r != nil {
-	//		tx.Rollback()
-	//	}
-	//}()
 
 	// 카르텔 NFT 생성
 	cartNft := dbmlmafiacart.CartNft{
@@ -2735,7 +2728,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	case bcnmafiacommon.TxStatusS:
 		// 성공일 때 처리
 		abiMap := klaytnsdkservice.GetAbiMap()
-		ok, logs := klaytnsdkservice.GetEventLogs(*receipt, abiMap[smctrtInfo.CartSmctrtCd])
+		ok, logs := polygonsdkservice.GetNftEventLogs(*receipt, abiMap[smctrtInfo.SmctrtNo])
 
 		if ok {
 			var targetLog klaytnsdkbmlcommon.EventLogs
@@ -2769,6 +2762,16 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	}
 
 	// 카르텔 NFT 정보 수정
+	err = db.Exec(`
+					UPDATE cart_nft SET
+					trsn_id = ?,
+					cart_nft_st_cd = ?
+					WHERE cart_nft_reg_id = ?`, cartNft.TrsnId, cartNft.CartNftStCd, nftCrdRegId).Error
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->cart_nft update", "cartNft", cartNft)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	}
 
 	// 업무지갑 밸런스 가져옴
 	var coinTknBalance string

@@ -527,6 +527,64 @@ func GetEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []kl
 	return true, logs
 }
 
+// GetNftEventLogs : receipt의 event log를 읽어서 반환하는 함수, 0번째 이벤트만 체크
+// @Summary :
+// @Description :
+func GetNftEventLogs(receipt klaytnsdkbmlcommon.ReceiptNew, abi string) (bool, []klaytnsdkbmlcommon.EventLogs) {
+	var logs []klaytnsdkbmlcommon.EventLogs
+	parsedAbi, _ := klaytnsdkutility.GetParsedAbi(abi)
+
+	logItem := receipt.Logs[0]
+
+	log := klaytnsdkbmlcommon.EventLogs{}
+	log.Address = common.Address(logItem.Address)
+
+	topicZero := ethcommon.BytesToHash(logItem.Topics[0].Bytes())
+	event, err := parsedAbi.EventByID(topicZero)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", "topicZero: "+topicZero.String())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->EventByID", err.Error())
+		return false, []klaytnsdkbmlcommon.EventLogs{}
+	}
+	log.Name = event.Name
+	dataList, err := parsedAbi.Unpack(event.Name, logItem.Data)
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", "event.Name: "+event.Name)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetTxStatusAndEventLogs-->Unpack", err.Error())
+		return false, []klaytnsdkbmlcommon.EventLogs{}
+	}
+
+	params := make([]klaytnsdkbmlcommon.Param, 0, len(event.Inputs))
+	topicIndex := 1 // indexed value are put in topic
+	dataIndex := 0  // no indexed value are put in data
+	for _, input := range event.Inputs {
+		param := klaytnsdkbmlcommon.Param{}
+
+		param.Name = input.Name
+		param.Type = input.Type.String()
+		var value interface{}
+		if input.Indexed {
+			value = logItem.Topics[topicIndex]
+			topicIndex++
+		} else {
+			value = dataList[dataIndex]
+			dataIndex++
+		}
+		param.Value = fmt.Sprintf("%v", value)
+
+		params = append(params, param)
+	}
+	log.Params = params
+
+	logs = append(logs, log)
+
+	if logs == nil {
+		logs = make([]klaytnsdkbmlcommon.EventLogs, 0)
+	}
+
+	return true, logs
+}
+
 // CheckTxHash : 트랜잭션의 hash로 블록생성여부를 확인하는 함수
 // @Summary :
 // @Description :
