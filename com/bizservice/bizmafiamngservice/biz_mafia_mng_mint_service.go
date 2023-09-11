@@ -2168,7 +2168,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnici.cart_nft_item_cmbn_reg_id = cnmcci.cart_nft_item_cmbn_reg_id")
 			dmcnmci = dmcnmci.Joins("inner join cart_nft_ming_ctgr_info cnmci on cnmcci.cart_nft_ming_ctgr_reg_id = cnmci.cart_nft_ming_ctgr_reg_id")
 			dmcnmci = dmcnmci.Where("cnici.cart_nft_item_cmbn_reg_id = ?", cartNftItemCmbnInfo.CartNftItemCmbnRegId)
-			dmcnici = dmcnici.Order("cnmci.srt_seq")
+			dmcnmci = dmcnmci.Order("cnmci.srt_seq")
 			ctgrRows, err := dmcnmci.Scan(&cartNftMingCtgrList).Rows()
 			defer func(ctgrRows *sql.Rows) {
 				err := ctgrRows.Close()
