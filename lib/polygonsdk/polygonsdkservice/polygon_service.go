@@ -160,7 +160,12 @@ func GetLatestBlockNumber(client web3.Client, ctx context.Context) (uint64, erro
 
 	block, err := client.GetBlockByNumber(ctx, nil, false)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err.Error())
+		if strings.Compare(err.Error(), "server returned non-empty transaction list but block header indicates no transactions") == 0 {
+			// print warning log since this is not real error (known polygon issue)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "GetLatestBlockNumber->GetBlockByNumber", err.Error())
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "GetLatestBlockNumber->GetBlockByNumber", err.Error())
+		}
 		return 0, err
 	}
 
@@ -178,7 +183,12 @@ func GetBlockByNumber(client web3.Client, bNumber uint64, includeTxs bool, ctx c
 	blockNumber := new(big.Int).SetUint64(bNumber)
 	block, err := client.GetBlockByNumber(ctx, blockNumber, includeTxs)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err.Error())
+		if strings.Compare(err.Error(), "server returned non-empty transaction list but block header indicates no transactions") == 0 {
+			// print warning log since this is not real error (known polygon issue)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "GetBlockByNumber->GetBlockByNumber", err.Error())
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "GetBlockByNumber->GetBlockByNumber", err.Error())
+		}
 		return &web3.Block{}, err
 	}
 
