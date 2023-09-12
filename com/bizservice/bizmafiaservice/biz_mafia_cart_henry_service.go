@@ -11336,7 +11336,7 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 개설자이면 구독중으로, 운영권한이 설정된 경우 운영자도 함께 구독중으로 설정되어야 함. 프론트의 요청사항임.
 	// 카르텔 게시물 검색. 카르텔 상태 : 운영중, 게시판 상태 : 사용중, 게시물을 게시한 사람의 상태는 체크하지 않음
@@ -11959,7 +11959,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cart_post.regdt desc`)).
 		Select(`cart.cart_reg_id
@@ -12741,7 +12741,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 가입한 카르텔의 북마크 게시판에 대한 최근 게시글
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.NrstPostListPage.PageNo), int(pRequest.NrstPostListPage.Pagerecnum), `cp.regdt desc`)).
@@ -13959,7 +13959,7 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	crdValid = db.
@@ -14582,7 +14582,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc`)).
@@ -19655,7 +19655,7 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
