@@ -1981,6 +1981,19 @@ func PolygonNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt boo
 		for i := 1; i <= int(cartMingNftPrbtRegInfo.CreCnt-1); i++ {
 			srvrTime, _ := utility.GetSrvrTime(db)
 
+			var cartNftMingCtgrItemCnntInfo dbmlmafianft.CartNftMingCtgrItemCnntInfo
+
+			// 카테고리 맵핑 정보 조회
+			dCartNftItemImg := db.Select(`
+			cart_nft_ming_ctgr_reg_id, cart_nft_item_reg_id, regdt, regr
+			`)
+			dCartNftItemImg = dCartNftItemImg.Table("cart_nft_ming_ctgr_item_cnnt_info")
+			dCartNftItemImg = dCartNftItemImg.Where("cart_nft_item_reg_id = ?", cartMingNftPrbtRegInfo.CartNftItemRegId)
+			if err := dCartNftItemImg.First(&cartNftMingCtgrItemCnntInfo).Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfo", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
 			// 등록ID 생성
 			cartNftItemRegId := utility.MakeBizID("KI", 4)
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNftPrbtCre-->cartNftItemRegId=", cartNftItemRegId)
@@ -2019,6 +2032,18 @@ func PolygonNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt boo
 			}
 			if err := db.Create(&cartNftItemImgTmp).Error; err != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftItemImgTmp", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 카르텔NFT카테고리맵핑 정보 생성
+			cartNftMingCtgrItemCnntInfoTmp := dbmlmafianft.CartNftMingCtgrItemCnntInfo{
+				CartNftMingCtgrRegId: cartNftMingCtgrItemCnntInfo.CartNftMingCtgrRegId, //카르텔NFT아이템등록ID
+				CartNftItemRegId:     cartNftItemRegId,                                 //카르텔NFT아이템번호
+				Regdt:                srvrTime,                                         // 등록일
+				Regr:                 "",                                               // 등록자
+			}
+			if err := db.Create(&cartNftMingCtgrItemCnntInfoTmp).Error; err != nil {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfoTmp", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
 		}
@@ -2219,11 +2244,14 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
-				if strings.Compare("NONE", randCartNftItemImgInfoTmp.ImgNm) != 0 {
+				if strings.Compare("NONE", randCartNftItemImgInfoTmp.ImgNm) == 0 {
+					randCartNftItemImgInfoTmp.CartNftItemEngNm = cartNftMingCtgrInfo.MingCtgrEngNm + " " + randCartNftItemImgInfoTmp.CartNftItemEngNm
+				} else {
 					randCartNftItemImgInfoList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
 				}
 
-				randCartNftItemImgInfoJsonList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
+				randCartNftItemImgInfoJsonList = append(randCartNftItemImgInfoJsonList, randCartNftItemImgInfoTmp)
+
 			}
 
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing-->randCartNftItemImgInfoList", randCartNftItemImgInfoList)
@@ -2441,7 +2469,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				// Json propertys 정보 생성
 				for _, jsonItemImg := range randCartNftItemImgInfoJsonList {
 					var jsonAttributeTmp Attribute
-					jsonAttributeTmp.TraitType = jsonItemImg.ImgNm
+					jsonAttributeTmp.TraitType = jsonItemImg.CartNftItemEngNm
 					jsonAttributeTmp.AttValue = jsonItemImg.CartNftItemDestn
 					attributes = append(attributes, jsonAttributeTmp)
 				}
@@ -2479,7 +2507,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				jsonFile, err := os.Open(nftJsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
+					Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
 					Body:   jsonFile,
 				})
