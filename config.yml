@@ -309,9 +309,9 @@ dev_service:
     pg_test_yn: "Y"
   kafka_info:
     kafka_nodes:
-      - 13.124.232.200:5793
-      - 3.34.171.127:5793
-      - 43.202.96.211:5793
+      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9093
+      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9103
+      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9113
   ivs_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLUAGSZCAG"

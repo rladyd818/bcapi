@@ -164,3 +164,9 @@ type SscrpPmtInfoReply struct {
 	CoinPmtCanWltTrscInfo CoinPmtCanWltTrscInfo `json:"coin_payment_ccl_wallet_transaction_info"` //코인결제취소지갑거래정보
 	PintPmtCanAcmlInfo    PintPmtCanAcmlInfo    `json:"point_payment_ccl_accumulate_info"`        //포인트결제취소적립정보
 }
+
+// SscrpPmtCanReqInfo - 구독결제취소요청정보
+type SscrpPmtCanReqInfo struct {
+	AdmnNo string `json:"admin_number" binding:"required"`   //관리자번호
+	PmtNo  string `json:"payment_number" binding:"required"` //결제번호
+}

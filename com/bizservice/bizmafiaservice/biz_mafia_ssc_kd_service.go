@@ -1314,8 +1314,8 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		PmtPint:               0,
 		PmtAmt:                planPrice.BigInt().Int64(),
 		TotDcAmt:              0,
-		DcApclPmtAmt:          0,
-		DcApclPmtAmtAdtx:      0,
+		DcApclPmtAmt:          planPrice.BigInt().Int64(),
+		DcApclPmtAmtAdtx:      vat.BigInt().Int64(),
 		LstPmtAmt:             withVatPrice.BigInt().Int64(),
 		SttlPmtAmt:            withVatPrice,
 	}
@@ -1893,8 +1893,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		PmtPint:               0,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              0,
-		DcApclPmtAmt:          0,
-		DcApclPmtAmtAdtx:      0,
+		DcApclPmtAmt:          sscrpPlanInfo.SscrpAmt,
+		DcApclPmtAmtAdtx:      legtVat.BigInt().Int64(),
 		LstPmtAmt:             legtWithVat.BigInt().Int64(),
 		SttlPmtAmt:            legtWithVat,
 	}
@@ -2387,8 +2387,8 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		PmtPint:               srvrPlanPrice,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt, // 코인토큰일 때는 어떻게?
 		TotDcAmt:              0,
-		DcApclPmtAmt:          0,
-		DcApclPmtAmtAdtx:      0,
+		DcApclPmtAmt:          sscrpPlanInfo.SscrpAmt,
+		DcApclPmtAmtAdtx:      vat,
 		LstPmtAmt:             sscrpPlanInfo.SscrpAmt, // 코인토큰일 때 최종 매도금액?
 		SttlPmtAmt:            withVatPriceDec,
 	}
@@ -3020,7 +3020,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		PmtAmt:                planPrice,
 		TotDcAmt:              discountAmt,
 		DcApclPmtAmt:          srvrUpgrdPlanPrice,
-		DcApclPmtAmtAdtx:      withVatPrice.BigInt().Int64(),
+		DcApclPmtAmtAdtx:      vat.BigInt().Int64(),
 		LstPmtAmt:             withVatPrice.BigInt().Int64(),
 		SttlPmtAmt:            withVatPrice,
 	}
@@ -3696,7 +3696,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              discountAmt,
 		DcApclPmtAmt:          srvrUpgrdPlanPrice,
-		DcApclPmtAmtAdtx:      legtWithVat.BigInt().Int64(),
+		DcApclPmtAmtAdtx:      legtVat.BigInt().Int64(),
 		LstPmtAmt:             legtWithVat.BigInt().Int64(),
 		SttlPmtAmt:            legtWithVat,
 	}
@@ -4280,7 +4280,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		PmtAmt:                sscrpPlanInfo.SscrpAmt,
 		TotDcAmt:              discountAmt,
 		DcApclPmtAmt:          srvrUpgrdLegtPrice,
-		DcApclPmtAmtAdtx:      legtWithVat.BigInt().Int64(),
+		DcApclPmtAmtAdtx:      legtVat.BigInt().Int64(),
 		LstPmtAmt:             legtWithVat.BigInt().Int64(),
 		SttlPmtAmt:            legtWithVat,
 	}

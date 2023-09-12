@@ -1,0 +1,68 @@
+package mngsale
+
+import "bcapi/lib/utility/page"
+
+// 판매관리목록조회 요청
+type SaleMgntListInq struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`                    //관리자번호
+	CartNm             string `json:"cartl_name" binding:"required"`                      //카르텔명
+	SaleNm             string `json:"sl_name" binding:"omitempty"`                        //판매명
+	SaleTypCd          string `json:"sl_type_code" binding:"omitempty"`                   //판매유형코드
+	SaleStCd           string `json:"sl_state_code" binding:"omitempty"`                  //판매상태코드
+	DcSaleYn           string `json:"dc_sl_fg" binding:"omitempty"`                       //할인판매여부
+	SaleStrdt          string `json:"sl_startdt" binding:"required"`                      //판매시작일
+	SaleEnddt          string `json:"sl_enddate" binding:"required"`                      //판매종료일
+	SaleSrchStrQnt     int64  `json:"sl_search_start_quantity" binding:"omitempty"`       //판매검색시작수량
+	SaleSrchEndQnt     int64  `json:"sl_search_end_quantity" binding:"omitempty"`         //판매검색종료수량
+	SaleCpltSrchStrQnt int64  `json:"sl_compl_search_start_quantity" binding:"omitempty"` //판매완료검색시작수량
+	SaleCpltSrchEndQnt int64  `json:"sl_compl_search_end_quantity" binding:"omitempty"`   //판매완료검색종료수량
+	PageNo             int64  `json:"page_number" binding:"required"`                     //페이지번호
+	Pagerecnum         int64  `json:"pagerecnum" binding:"required"`                      //페이지당출력레코드수
+}
+
+type Sale struct {
+	CartNftSaleNo string `json:"cartl_nft_sl_number"` //카르텔NFT판매번호
+	CartNo        string `json:"cartl_number"`        //카르텔번호
+	CartNm        string `json:"cartl_name"`          //카르텔명
+	SaleNm        string `json:"sl_name"`             //판매명
+	SaleTypCd     string `json:"sl_type_code"`        //판매유형코드
+	SaleTypNm     string `json:"sl_type_name"`        //판매유형명
+	SaleStCd      string `json:"sl_state_code"`       //판매상태코드
+	SaleStNm      string `json:"sl_state_name"`       //판매상태명
+	SaleStrdt     string `json:"sl_startdt"`          //판매시작일
+	SaleEnddt     string `json:"sl_enddate"`          //판매종료일
+	SaleQnt       int64  `json:"sl_quantity"`         //판매수량
+	SaleCpltQnt   int64  `json:"sl_compl_quantity"`   //판매완료수량
+	Regdt         string `json:"registdate"`          //등록일
+	Moddt         string `json:"moddate"`             //수정일
+}
+
+// 판매관리목록조회 회신
+type SaleMgntListInqReply struct {
+	SaleList []Sale               `json:"sl_list"`   //판매목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"` //페이지정보
+}
+
+// 판매상세정보조회 요청
+type SaleDtlsInfoInq struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	CartNo        string `json:"cartl_number" binding:"required"`        //카르텔번호
+}
+
+// 판매상세정보조회 회신
+type SaleDtlsInfoInqReply struct {
+	CartNo      string `json:"cartl_number"`      //카르텔번호
+	CartNm      string `json:"cartl_name"`        //카르텔명
+	SaleNm      string `json:"sl_name"`           //판매명
+	SaleTypCd   string `json:"sl_type_code"`      //판매유형코드
+	SaleTypNm   string `json:"sl_type_name"`      //판매유형명
+	SaleStCd    string `json:"sl_state_code"`     //판매상태코드
+	SaleStNm    string `json:"sl_state_name"`     //판매상태명
+	SaleStrdt   string `json:"sl_startdt"`        //판매시작일
+	SaleEnddt   string `json:"sl_enddate"`        //판매종료일
+	SaleGud     string `json:"sl_guide"`          //판매안내
+	DcSaleYn    string `json:"dc_sl_fg"`          //할인판매여부
+	SaleQnt     int64  `json:"sl_quantity"`       //판매수량
+	SaleCpltQnt int64  `json:"sl_compl_quantity"` //판매완료수량
+}
