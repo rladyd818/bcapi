@@ -436,7 +436,7 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //		// 마지막 슬라이스의 높이 계산
 //		lastSliceHeight := imgHeight % pSliceHeight
 //
-//		for i, y := 0, 0; y <= numSlicesY; y++ {
+//		for i, y := 0, 0; y < numSlicesY; y++ {
 //
 //			var curSliceHeight int // 현재슬라이스높이
 //			if y == numSlicesY && lastSliceHeight > 0 {
@@ -561,7 +561,7 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //		// 마지막 슬라이스의 높이 계산
 //		lastSliceHeight := imgHeight % pRequest.SliceHeight
 //
-//		for i, y := 0, 0; y <= numSlicesY; y++ {
+//		for i, y := 0, 0; y < numSlicesY; y++ {
 //
 //			var curSliceHeight int // 현재슬라이스높이
 //			if y == numSlicesY && lastSliceHeight > 0 {
@@ -762,7 +762,7 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 			// 마지막 슬라이스의 높이 계산
 			lastSliceHeight := imgHeight % pSliceHeight
 
-			for i, y := 0, 0; y <= numSlicesY; y++ {
+			for i, y := 0, 0; y < numSlicesY; y++ {
 
 				var curSliceHeight int // 현재슬라이스높이
 				if y == numSlicesY && lastSliceHeight > 0 {
