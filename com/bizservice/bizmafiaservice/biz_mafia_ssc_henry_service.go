@@ -1439,6 +1439,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		srvrTime, votEndDtm time.Time
 		enc                 *utility.ErrNCode
 		err                 error
+		preValid            *gorm.DB
 		crdValid            *gorm.DB
 		subQFrom            *gorm.DB
 		subQParent          *gorm.DB
@@ -1570,8 +1571,31 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
 		Joins(`left join post_vot
 					on post_vot.cart_post_reg_id = cart_post.cart_post_reg_id`)
-	// 공개가 아닌 경우 권한 체크
-	if IsFalse(myDbmlCartBrd.RlseYn) {
+	preValid = crdValid.Find(&post)
+	err = preValid.Error
+	if err != nil {
+		encNew.SetTag("InqPostInfo --> Find(&postInfo)").
+			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
+		return
+	}
+	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
+	if crdValid.RowsAffected < 1 {
+		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
+		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
+			IsFalse(myDbmlCartBrd.RlseYn) {
+			encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
+				SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
+			return
+		} else {
+			// 구독게시판이 아니라면 권한 문제임
+			encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
+				SetErrCode(bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg).Log()
+			return
+		}
+	}
+	preValid = nil
+	// 게시물이 공개가 아닌 경우 권한 체크
+	if IsFalse(post.BdyRlseYn) {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -1593,30 +1617,30 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
     							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id
 									and msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId)
 		}
-	}
-	crdValid = crdValid.Find(&post)
-	err = crdValid.Error
-	if err != nil {
-		encNew.SetTag("InqPostInfo --> Find(&postInfo)").
-			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
-		return
-	}
-	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
-	if crdValid.RowsAffected < 1 {
-		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
-		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
-			IsFalse(myDbmlCartBrd.RlseYn) {
-			encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
-				SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
-			return
-		} else {
-			// 구독게시판이 아니라면 권한 문제임
-			encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
-				SetErrCode(bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg).Log()
+		crdValid = crdValid.Find(&post)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("InqPostInfo --> Find(&postInfo)").
+				SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
 			return
 		}
+		// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
+		if crdValid.RowsAffected < 1 {
+			// 구독게시판인지 여부 확인 후 구독플랜 구매유도
+			if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
+				IsFalse(myDbmlCartBrd.RlseYn) {
+				encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
+					SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
+				return
+			} else {
+				// 구독게시판이 아니라면 권한 문제임
+				encNew.SetTag("InqPostInfo --> len(postInfo.CartPostRegId)").
+					SetErrCode(bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg).Log()
+				return
+			}
+		}
+		crdValid = nil
 	}
-	crdValid = nil
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
@@ -2123,7 +2147,8 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceBluredResizedThumbnailPostF
 
 // PostRegistration 게시물 등록 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터에 게시판 유형에 따라 처리됨.
-// 				pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
+//
+//	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
 func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3 *file.S3InfoForUpdateSingleDir,
 	pRequest bmlmafiassc.PostRegistrationReq) (reply bmlmafiassc.PostRegistrationReply) {
 
