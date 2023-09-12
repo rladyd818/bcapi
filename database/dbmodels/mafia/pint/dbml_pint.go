@@ -67,6 +67,7 @@ type PintChagPmtInfo struct {
 	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                // 결제요청일
 	PmtCpldt         sql.NullTime   `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     // 결제완료일
 	PmtStCd          string         `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 // 결제상태코드
+	IsdPmtStCd       string         `json:"inside_payment_state_code" gorm:"column:isd_pmt_st_cd"`                      //내부결제상태코드
 	PmtMetdRegId     string         `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
 	PmtAmt           int64          `json:"payment_amount" gorm:"column:pmt_amt"`                                       // 결제금액
 	LegtPmtApvNo     sql.NullString `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`              // 법정화폐결제승인번호
