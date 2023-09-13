@@ -1330,13 +1330,16 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							 , ?				                                                              					PostApndFileImgResolCd
 							 , if(isnull(psp.sscrp_plan_reg_id), '',
 									if(isnull(mnci.mmb_reg_id), ?,
-										if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?))) 	PostApndFileImgPyDvCd
+										if(cbai.admn_auth_yn = ?, ?,
+											if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)))) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
 							 , count(pf.reg_seq)										                      					PostApndFilePatCnt
 							, if(isnull(nullif(mb.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
 							`, imgSizeMap,
 		// 요청회원의 카르텔 가입정보가 없다면 비구독
 		bcnmafiacart.ImgSscrpY,
+		// 관리 권한이 있다면 구독
+		bcnmafiacart.FlagY, bcnmafiacart.ImgSscrpY,
 		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		// 게시물 상태 게시중
@@ -1363,6 +1366,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 요청회원의 카르텔 가입정보
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
 						on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		// 요청회원의 게시판 권한 정보
+		Joins(`left join cart_brd_auth_info cbai
+						on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
+							and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
 		// 회원구독플랜
 		Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?
                                            and mmb_sscrp_st_cd = ?
