@@ -1234,20 +1234,20 @@ func (CartNftSaleImg) TableName() string {
 
 // CartNftSaleDcInfo : 카르텔NFT판매할인정보
 type CartNftSaleDcInfo struct {
-	CartNftSalePriceRegId string          `json:"cartl_nft_sl_price_reg_id" gorm:"column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
-	RegSeq                int64           `json:"reg_seq" gorm:"column:reg_seq"`                                      //등록SEQ
-	DcTypCd               string          `json:"dc_type_code" gorm:"column:dc_typ_cd"`                               //할인유형코드
-	DcNm                  string          `json:"dc_name" gorm:"column:dc_nm"`                                        //할인명
-	DcStCd                string          `json:"dc_state_code" gorm:"column:dc_st_cd"`                               //할인상태코드
-	DcStrdt               time.Time       `json:"dc_startdt" gorm:"column:dc_strdt"`                                  //할인시작일
-	DcEnddt               time.Time       `json:"dc_enddate" gorm:"column:dc_enddt"`                                  //할인종료일
-	DcDvCd                string          `json:"dc_div_code" gorm:"column:dc_dv_cd"`                                 //할인구분코드
-	DcAmt                 int64           `json:"dc_amount" gorm:"column:dc_amt"`                                     //할인액
-	DcRt                  decimal.Decimal `json:"dc_rate" gorm:"column:dc_rt"`                                        //할인율
-	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
-	Regr                  string          `json:"regusr" gorm:"column:regr"`                                          //등록자
-	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                        //수정일
-	Modifr                sql.NullString  `json:"modusr" gorm:"column:modifr"`                                        //수정자
+	CartNftSalePriceRegId string          `json:"cartl_nft_sl_price_reg_id" gorm:"primary_key; column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
+	RegSeq                int64           `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                                      //등록SEQ
+	SaleDcNo              string          `json:"sl_dc_number" gorm:"column:sale_dc_no"`                                           //판매할인번호
+	DcTypCd               string          `json:"dc_type_code" gorm:"column:dc_typ_cd"`                                            //할인유형코드
+	DcNm                  string          `json:"dc_name" gorm:"column:dc_nm"`                                                     //할인명
+	DcStCd                string          `json:"dc_state_code" gorm:"column:dc_st_cd"`                                            //할인상태코드
+	DcStrdt               time.Time       `json:"dc_startdt" gorm:"column:dc_strdt"`                                               //할인시작일
+	DcEnddt               time.Time       `json:"dc_enddate" gorm:"column:dc_enddt"`                                               //할인종료일
+	DcMthdCd              string          `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                                         //할인방식코드
+	DcAmt                 int64           `json:"dc_amount" gorm:"column:dc_amt"`                                                  //할인액
+	DcRt                  decimal.Decimal `json:"dc_rate" gorm:"column:dc_rt"`                                                     //할인율	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
+	Regr                  string          `json:"regusr" gorm:"column:regr"`                                                       //등록자
+	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                                     //수정일
+	Modifr                sql.NullString  `json:"modusr" gorm:"column:modifr"`                                                     //수정자
 }
 
 // TableName : cart_nft_sale_dc_info
