@@ -3035,7 +3035,7 @@ func CartNotcInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNotcInqInfo
 
 	// 카르텔 활동 상태
 	d2 := db.Select("mnci.cart_ntry_st_cd").Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) AS c", pCartNotcInqInfoReq.CartNo)
-	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND mnci.mmb_reg_id = ?", pCartNotcInqInfoReq.CartNo, pMmbInfo.MmbRegId)
+	d2 = d2.Joins("INNER JOIN mmb_ntry_cart_info mnci ON mnci.cart_reg_id = c.cart_reg_id AND mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	d2 = d2.Joins("INNER JOIN mmb_info mi ON mi.mmb_reg_id = mnci.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'")
 	if err := d2.Find(&cartActSt).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSettpInfoInq-->CartActSt-->Find", err.Error())
