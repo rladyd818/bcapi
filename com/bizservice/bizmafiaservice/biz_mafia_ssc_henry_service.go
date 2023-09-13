@@ -1579,7 +1579,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		return
 	}
 	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
-	if crdValid.RowsAffected < 1 {
+	if preValid.RowsAffected < 1 {
 		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
 		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
 			IsFalse(myDbmlCartBrd.RlseYn) {
@@ -1594,8 +1594,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		}
 	}
 	preValid = nil
-	// 게시물이 공개가 아닌 경우 권한 체크
-	if IsFalse(post.BdyRlseYn) {
+	// 권한 체크 - 맴버인 경우
+	if len(myDbmlMmbNtryCartInfo.MmbRegId) > 0 {
 		// 요청자의 카르텔 가입상태 참여중
 		crdValid = crdValid.Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = cart.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -1604,7 +1604,13 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 					on cbai.cart_brd_reg_id = cart_brd.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY)
 		// 구독 게시판인 경우 구독 확인
-		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
+		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
+			// 게시판 공개가 아닐 때
+			IsSame(myDbmlCartBrd.RlseYn, bcnmafiacart.FlagN) &&
+			// 게시물 내용 공개가 아닐 때
+			IsSame(post.BdyRlseYn, bcnmafiacart.FlagN) &&
+			// 관리 권한이 없을 때
+			IsSame(myDbmlCartBrdAuthInfo.AdmnAuthYn, bcnmafiacart.FlagN) {
 			// 게시물 구독 플랜 : 게시물 번호
 			crdValid = crdValid.Joins(`inner join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
 					 			on psp.cart_post_reg_id = cart_post.cart_post_reg_id`, pRequest.BltnNo).
