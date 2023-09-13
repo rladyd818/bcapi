@@ -1328,27 +1328,52 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	// 비구독게시물은 pf.file_logic_path 값만 채워짐 - 경로+파일명까지 포함되어 있음.
 	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         					PostApndFileDvCd
 							 , ?				                                                              					PostApndFileImgResolCd
-							 , if(isnull(psp.sscrp_plan_reg_id), '', if(psp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id, ? , ?)) 	PostApndFileImgPyDvCd
+							 , if(isnull(psp.sscrp_plan_reg_id), '',
+									if(isnull(mnci.mmb_reg_id), ?,
+										if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?))) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
 							 , count(pf.reg_seq)										                      					PostApndFilePatCnt
-							, if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
-							`, imgSizeMap, bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
+							, if(isnull(nullif(mb.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
+							`, imgSizeMap,
+		// 요청회원의 카르텔 가입정보가 없다면 비구독
+		bcnmafiacart.ImgSscrpY,
+		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		// 게시물 상태 게시중
 		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ? and file_apnd_yn = ? and file_tot_cnt > 0) cp
 					on cp.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId, bcnmafiacart.CartPosting, bcnmafiacart.FlagY).
+		// 게시판 상태 : 사용중
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
+			pRequest.BrdNo, bcnmafiacart.CartBrdUsing).
+		// 카르텔 상태 운영중
+		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
+					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시자 회원 정보
-		Joins(`inner join (select * from mmb_info) mmb_info
-					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+		Joins(`inner join (select * from mmb_info) mi
+					on mi.mmb_reg_id = cp.mmb_reg_id`).
 		// 차단자
-		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mmb_blk
-         			on mmb_blk.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
+         			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 게시물의 플랜
 		Joins(`left join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
 					 			on psp.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
+		// 게시물의 구독 플랜 정보
+		Joins(`left join sscrp_plan pspp on pspp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`).
+		// 요청회원의 카르텔 가입정보
+		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
+						on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
 		// 회원구독플랜
-		Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?) msp
-    							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?
+                                           and mmb_sscrp_st_cd = ?
+                                           and (date_format(strdt, ?) <
+                                                date_format(now(), ?) and
+                                                date_format(enddt, ?) >
+                                                date_format(now(), ?))) msp
+    							on msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
+			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat).
+		// 회원의 구독 플랜 정보
+		Joins(`left join sscrp_plan mspp on mspp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id`).
 		// 썸네일 : 해당하는 해상도만 조회
 		Joins(`left join (select cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
@@ -1619,9 +1644,15 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 								on sp.cart_reg_id = cart.cart_reg_id
 									and sp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, bcnmafiacart.SscrpPlanStSale, myDbmlCart.CartRegId).
 				// 회원구독플랜
-				Joins(`inner join (select * from mmb_sscrp_plan where mmb_reg_id = ?) msp
-    							on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id
-									and msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId)
+				Joins(`left join (select * from mmb_sscrp_plan where mmb_reg_id = ?
+                                           and mmb_sscrp_st_cd = ?
+                                           and (date_format(strdt, ?) <
+                                                date_format(now(), ?) and
+                                                date_format(enddt, ?) >
+                                                date_format(now(), ?))) msp
+                                        on msp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id
+									and msp.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
+					bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat)
 		}
 		crdValid = crdValid.Find(&post)
 		err = crdValid.Error
