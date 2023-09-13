@@ -1,4 +1,4 @@
-package stk
+package pmt
 
 import (
 	"database/sql"
@@ -26,4 +26,20 @@ type MmbLegtPmtMetdInfo struct {
 // TableName : mmb_legt_pmt_metd_info
 func (MmbLegtPmtMetdInfo) TableName() string {
 	return "mmb_legt_pmt_metd_info"
+}
+
+// PmtMnyGearInfo : 결제화폐연동정보
+type PmtMnyGearInfo struct {
+	PmtMnyCd   string         `json:"payment_money_code" gorm:"primary_key; column:pmt_mny_cd"` //결제화폐코드
+	CoinTknCd  string         `json:"coin_token_code" gorm:"column:coin_tkn_cd"`                //코인토큰코드
+	BlkchnDvCd string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`           //블록체인구분코드
+	Regdt      time.Time      `json:"registdate" gorm:"column:regdt"`                           //등록일
+	Regr       string         `json:"regusr" gorm:"column:regr"`                                //등록자
+	Moddt      sql.NullTime   `json:"moddate" gorm:"column:moddt"`                              //수정일
+	Modifr     sql.NullString `json:"modusr" gorm:"column:modifr"`                              //수정자
+}
+
+// TableName : pmt_mny_gear_info
+func (PmtMnyGearInfo) TableName() string {
+	return "pmt_mny_gear_info"
 }
