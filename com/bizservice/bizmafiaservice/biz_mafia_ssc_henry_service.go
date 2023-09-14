@@ -2189,6 +2189,20 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceBluredResizedThumbnailPostF
 	return
 }
 
+// DeletePostTempFile 게시물을 등록/수정 후 임시파일을 삭제
+func DeletePostTempFile(s3file *file.S3InfoForUpdateSingleDir, postFiles []bmlmafiacart.PostFileForPostRegV120) (err error) {
+	var (
+		postFileUrls []string
+	)
+
+	for _, v := range postFiles {
+		postFileUrls = append(postFileUrls, v.PostFileUrl)
+	}
+
+	_, err = s3file.S3Info.DeleteObjects(postFileUrls)
+	return
+}
+
 // PostRegistration 게시물 등록 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터에 게시판 유형에 따라 처리됨.
 //
@@ -2838,6 +2852,13 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		err = DeletePostTempFile(s3, commonReq.PostFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -3383,12 +3404,11 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
-		cartPost           dbmlmafiacart.CartPost
-		sscrpPlan          dbmlmafiassc.SscrpPlan
-		postSscrpPlans     []dbmlmafiassc.SscrpPlan
-		dbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan
-		postFile           dbmlmafiacart.PostFile
-		postFiles          []dbmlmafiacart.PostFile
+		cartPost       dbmlmafiacart.CartPost
+		sscrpPlan      dbmlmafiassc.SscrpPlan
+		postSscrpPlans []dbmlmafiassc.SscrpPlan
+		postFile       dbmlmafiacart.PostFile
+		postFiles      []dbmlmafiacart.PostFile
 
 		sscrpPlansOfPost []dbmlmafiassc.SscrpPlan // 게시물의 구독 플랜
 
@@ -3949,8 +3969,14 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 
 		if len(addPostSscrpPlans) > 0 {
 			// 추가할 게시물구독플랜의 구독플랜등록아이디를 조회한 후 게시물구독플랜 목록 만들기
-			crdValid = tx.Select(`sscrp_plan.sscrp_plan_reg_id, ?, ?, ?`, cartPost.CartPostRegId, srvrTime, pMmbInfo.MmbRegId).
-				Find(&addDbmlPostSscrpPlans, addPostSscrpPlans)
+			crdValid = tx.Select(`sp.sscrp_plan_reg_id	SscrpPlanRegId
+									, ? 						CartPostRegId
+									, now()						Regdt
+									, ?							Regr`,
+				cartPost.CartPostRegId, pMmbInfo.MmbRegId).
+				Table(`(select * from sscrp_plan where cart_reg_id = ?) sp`, myDbmlCart.CartRegId).
+				Where(`sscrp_plan_no in ?`, addPostSscrpPlans).
+				Find(&addDbmlPostSscrpPlans)
 			err = crdValid.Error
 			if err != nil {
 				encNew.SetTag("SscrpPostChg --> Find(&addDbmlPostSscrpPlans)").
@@ -4000,10 +4026,10 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					Logs(err)
 				return
 			}
-			if crdValid.RowsAffected != int64(len(dbmlPostSscrpPlans)) {
+			if crdValid.RowsAffected != int64(len(addDbmlPostSscrpPlans)) {
 				encNew.SetTag("SscrpPostChg --> Create(&addDbmlPostSscrpPlans)").
 					SetErrCode(bcnmafiacommon.E001701104, bcnmafiacommon.E001701104Caus, bcnmafiacommon.E001701104Msg).
-					Logs(dbmlPostSscrpPlans)
+					Logs(addDbmlPostSscrpPlans)
 				return
 			}
 			crdValid = nil
@@ -4087,13 +4113,9 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	reply bmlmafiassc.SscrpPostChgReply, yn bool, errCd string, errMsg string) {
 
 	var (
-		cartPost dbmlmafiacart.CartPost
-
 		commonReq   bmlmafiassc.PostEditReq
 		commonReply bmlmafiassc.PostEditReply
 		encNew      *utility.ErrNCode
-
-		isMovedFiles bool
 
 		err   error
 		tx    *gorm.DB
@@ -4111,9 +4133,6 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -4121,9 +4140,6 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
-				if isMovedFiles {
-					changePostFilesRollback(cartPost)
-				}
 				return
 			}
 		}
@@ -4131,9 +4147,6 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -4153,8 +4166,15 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-
-	cartPost = *commonReply.DbmlCartPost
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		var postFileList []bmlmafiacart.PostFileForPostRegV120
+		_ = utility.RecastStruct(commonReq.PostFileList, &postFileList)
+		err = DeletePostTempFile(s3, postFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd

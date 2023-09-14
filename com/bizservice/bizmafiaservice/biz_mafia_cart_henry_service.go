@@ -18630,6 +18630,13 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		err = DeletePostTempFile(s3, commonReq.PostFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -18880,13 +18887,9 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	var (
 		reply bmlmafiacart.PostChgReplyV110
 
-		cartPost dbmlmafiacart.CartPost
-
 		commonReq   bmlmafiassc.PostEditReq
 		commonReply bmlmafiassc.PostEditReply
 		encNew      *utility.ErrNCode
-
-		isMovedFiles bool
 
 		err   error
 		tx    *gorm.DB
@@ -18904,9 +18907,6 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -18914,9 +18914,6 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
-				if isMovedFiles {
-					changePostFilesRollback(cartPost)
-				}
 				return
 			}
 		}
@@ -18924,9 +18921,6 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -18946,8 +18940,15 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-
-	cartPost = *commonReply.DbmlCartPost
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		var postFileList []bmlmafiacart.PostFileForPostRegV120
+		_ = utility.RecastStruct(commonReq.PostFileList, &postFileList)
+		err = DeletePostTempFile(s3, postFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
@@ -21140,6 +21141,13 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		err = DeletePostTempFile(s3, commonReq.PostFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	pushMsgData.CartNm = commonReply.DbmlCart.CartNm
 	pushMsgData.NotiTitle = commonReply.DbmlCartPost.Title.String
@@ -21403,10 +21411,6 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		commonReply bmlmafiassc.PostEditReply
 		encNew      *utility.ErrNCode
 
-		cartPost dbmlmafiacart.CartPost
-
-		isMovedFiles bool
-
 		err   error
 		tx    *gorm.DB
 		txErr error
@@ -21423,9 +21427,6 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
@@ -21433,9 +21434,6 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
 			if !encNew.TxSucess() {
 				tx.Rollback()
-				if isMovedFiles {
-					changePostFilesRollback(cartPost)
-				}
 				return
 			}
 		}
@@ -21443,9 +21441,6 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if isMovedFiles {
-				changePostFilesRollback(cartPost)
-			}
 			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
 				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
 				Logs(txErr)
@@ -21465,8 +21460,15 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-
-	cartPost = *commonReply.DbmlCartPost
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		var postFileList []bmlmafiacart.PostFileForPostRegV120
+		_ = utility.RecastStruct(commonReq.PostFileList, &postFileList)
+		err = DeletePostTempFile(s3, postFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
 
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
