@@ -4413,7 +4413,7 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	s3ImgFullUrl := utility.MakeBucketDomainUri(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile], useConfig.AwsBucketInfoAwsRegion) + "/" + s3ImgPath
+	s3ImgFullUrl := utility.MakeBucketDomainUri(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile], useConfig.AwsBucketInfoAwsRegion) + s3ImgPath
 	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(s3ImgFullUrl)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
@@ -4542,19 +4542,19 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(pRequest.ApndFileUrl)
+	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
 			SetErr(err).
-			Logs(pRequest.ApndFileUrl)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 	if !exists {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
 			SetErr(err).
-			Logs(pRequest.ApndFileUrl)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 
@@ -4563,7 +4563,7 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
-		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
+		Bucket: aws.String(u.Bucket),
 		Key:    aws.String(u.DestPathNFile),
 	}
 
@@ -4946,19 +4946,19 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(pRequest.ApndFileUrl)
+	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
 			SetErr(err).
-			Logs(pRequest.ApndFileUrl)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 	if !exists {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
 			SetErr(err).
-			Logs(pRequest.ApndFileUrl)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 
@@ -4967,7 +4967,7 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
-		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
+		Bucket: aws.String(u.Bucket),
 		Key:    aws.String(u.DestPathNFile),
 	}
 
