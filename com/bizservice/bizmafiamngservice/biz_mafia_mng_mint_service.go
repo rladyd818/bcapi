@@ -2245,10 +2245,13 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				}
 
 				if strings.Compare("NONE", randCartNftItemImgInfoTmp.ImgNm) == 0 {
-					randCartNftItemImgInfoTmp.CartNftItemEngNm = cartNftMingCtgrInfo.MingCtgrEngNm + " " + randCartNftItemImgInfoTmp.CartNftItemEngNm
+					//randCartNftItemImgInfoTmp.CartNftItemEngNm = cartNftMingCtgrInfo.MingCtgrEngNm + " " + randCartNftItemImgInfoTmp.CartNftItemEngNm
 				} else {
 					randCartNftItemImgInfoList = append(randCartNftItemImgInfoList, randCartNftItemImgInfoTmp)
 				}
+
+				randCartNftItemImgInfoTmp.CartNftItemDestn = randCartNftItemImgInfoTmp.CartNftItemEngNm
+				randCartNftItemImgInfoTmp.CartNftItemEngNm = cartNftMingCtgrInfo.MingCtgrEngNm
 
 				randCartNftItemImgInfoJsonList = append(randCartNftItemImgInfoJsonList, randCartNftItemImgInfoTmp)
 

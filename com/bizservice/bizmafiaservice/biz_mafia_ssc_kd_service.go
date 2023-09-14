@@ -1338,10 +1338,12 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		dbIsExistsPrevSscrpInfo := db.Raw(`
 			SELECT EXISTS(
 				SELECT 1
-				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
+				FROM mmb_sscrp_plan msp
+				JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id
+				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+				WHERE msp.mmb_reg_id = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(msp.enddt) >= CURDATE() AND c.cart_reg_id = ?
 			)
-		`, pMmbInfo.MmbRegId)
+		`, pMmbInfo.MmbRegId, cartInfo.CartRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
 		if err := dbIsExistsPrevSscrpInfo.Error; err != nil {
 			tx.Rollback()
@@ -1949,10 +1951,12 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		dbIsExistsPrevSscrpInfo := db.Raw(`
 			SELECT EXISTS(
 				SELECT 1
-				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
+				FROM mmb_sscrp_plan msp
+				JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id
+				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+				WHERE msp.mmb_reg_id = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(msp.enddt) >= CURDATE() AND c.cart_reg_id = ?
 			)
-		`, pMmbInfo.MmbRegId)
+		`, pMmbInfo.MmbRegId, cartInfo.CartRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
 		if err := dbIsExistsPrevSscrpInfo.Error; err != nil {
 			tx.Rollback()
@@ -2412,9 +2416,11 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 			SELECT EXISTS(
 				SELECT 1
 				FROM mmb_sscrp_plan
-				WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = 'SS00400001' AND DATE(enddt) >= CURDATE()
+				JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id
+				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
+				WHERE msp.mmb_reg_id = ? AND msp.mmb_sscrp_st_cd = 'SS00400001' AND DATE(msp.enddt) >= CURDATE() AND c.cart_reg_id = ?
 			)
-		`, pMmbInfo.MmbRegId)
+		`, pMmbInfo.MmbRegId, cartInfo.CartRegId)
 		dbIsExistsPrevSscrpInfo = dbIsExistsPrevSscrpInfo.Take(&isExistsPrevSscrp)
 		if err := dbIsExistsPrevSscrpInfo.Error; err != nil {
 			tx.Rollback()
