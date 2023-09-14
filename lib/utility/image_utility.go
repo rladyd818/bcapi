@@ -11,6 +11,9 @@ import (
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
 	"github.com/rwcarlsen/goexif/exif"
+	"golang.org/x/image/bmp"
+	"golang.org/x/image/tiff"
+	"image/gif"
 
 	"html/template"
 	"image"
@@ -601,11 +604,19 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 // }
 
 func encodeImage(w io.Writer, img image.Image, ext string) error {
+	ext = strings.ToLower(ext)
+
 	switch ext {
 	case ".jpg", ".jpeg":
 		return jpeg.Encode(w, img, nil)
 	case ".png":
 		return png.Encode(w, img)
+	case ".gif":
+		return gif.Encode(w, img, nil)
+	case ".bmp":
+		return bmp.Encode(w, img)
+	case ".tiff", ".tif":
+		return tiff.Encode(w, img, nil)
 	default:
 		return fmt.Errorf("unsupported image format: %s", ext)
 	}

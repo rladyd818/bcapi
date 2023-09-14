@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"io"
 	"log"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
@@ -627,6 +628,31 @@ func (s *S3Info) HeadObject(pTargetUrl string) (*s3.HeadObjectOutput, error) {
 		Bucket: aws.String(s.BucketName),
 		Key:    aws.String(pTargetUrl),
 	})
+}
+
+// GetContentType S3에서 파일을 읽어들여 컨텐츠 타입을 판별하는 함수
+func (s *S3Info) GetContentType(pTargetUrl string) (string, error) {
+	// S3에서 객체 가져오기
+	resp, err := s.S3Client.GetObject(context.Background(), &s3.GetObjectInput{
+		Bucket: aws.String(s.BucketName),
+		Key:    aws.String(pTargetUrl),
+	})
+
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	// 객체 내용을 읽어들여 바이트 슬라이스로 저장
+	objectBytes, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+
+	// 바이트 슬라이스에서 컨텐츠 타입을 추출
+	contentType := http.DetectContentType(objectBytes)
+
+	return contentType, nil
 }
 
 // NftCardMove : S3 NFT Card 이미지 를 대상 이미지 폴더로 이동
