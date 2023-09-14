@@ -4411,6 +4411,25 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 	// ex) s3ImgPath = "CM00700003/80174675597291550500/16308812906351488996/CA01000001/CM00300001/CM01200002/NzQ3MjI5XzY0ODAxM18zMTEzLnBuZw==.png"
 	s3ImgPath := path.Join(pRequest.FileUpldCd, pRequest.CartNo, pRequest.BltnNo, pRequest.ApndFileDvCd, pRequest.ImgResolCd, pRequest.ImgPyDvCd, pRequest.ApndFileNm)
 
+	// 해당 파일 존재 유무 확인
+	var exists bool
+	s3ImgFullUrl := utility.MakeBucketDomainUri(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile], useConfig.AwsBucketInfoAwsRegion) + "/" + s3ImgPath
+	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(s3ImgFullUrl)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
+			SetErr(err).
+			Logs(s3ImgFullUrl)
+		return
+	}
+	if !exists {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
+			SetErr(err).
+			Logs(s3ImgFullUrl)
+		return
+	}
+
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
 
@@ -4520,6 +4539,24 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 	// 이미지인 경우만 이미지유료구분코드가 적용됨. 일반파일은 항상 원본임
 	u.SetImgSscrpDvCd(bcnmafiacart.ApndFileTypes(pRequest.ImgPyDvCd))
+
+	// 해당 파일 존재 유무 확인
+	var exists bool
+	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(pRequest.ApndFileUrl)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
+			SetErr(err).
+			Logs(pRequest.ApndFileUrl)
+		return
+	}
+	if !exists {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
+			SetErr(err).
+			Logs(pRequest.ApndFileUrl)
+		return
+	}
 
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
@@ -4906,6 +4943,24 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 	// 이미지인 경우만 이미지유료구분코드가 적용됨. 일반파일은 항상 원본임
 	u.SetImgSscrpDvCd(bcnmafiacart.ApndFileTypes(pRequest.ImgPyDvCd))
+
+	// 해당 파일 존재 유무 확인
+	var exists bool
+	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(pRequest.ApndFileUrl)
+	if err != nil {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
+			SetErr(err).
+			Logs(pRequest.ApndFileUrl)
+		return
+	}
+	if !exists {
+		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
+			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
+			SetErr(err).
+			Logs(pRequest.ApndFileUrl)
+		return
+	}
 
 	// S3 클라이언트 생성
 	s3Client := utility.AwsS3Client()
