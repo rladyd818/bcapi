@@ -1634,7 +1634,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
 	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
-	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.mncsr.regdt DESC")
+	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())

@@ -169,7 +169,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
 		// rgAppApiNft.POST("/unioncardmemberairdrp", StartUninCrdAirdp) // 유니온카드 회원 에어드롭
 		//rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
-		rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre) // 윤지성 NFT 생성
+		//rgAppApiNft.POST("/cartynftprobabilitycreation", PolygonYNftMinttMingPrbtCre) // 윤지성 NFT 확률 정보 생성
+		//rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre)                // 윤지성 NFT 생성
 
 		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
@@ -265,8 +266,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 구독
 	rgMngApiSsc := r.Group("/ssc").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		//  입금 관리
-		rgMngApiSsc.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+		//  구독 결제 관리
+		rgMngApiSsc.POST("/subscrppaymentlistinquiry", SscrpPmtListInqReq) // W-MNG-SSC-01-001 구독 결제 목록 조회
+		rgMngApiSsc.POST("/subscrppaymentinfoinquiry", SscrpPmtInfoInqReq) // W-MNG-SSC-01-002 구독 결제 정보 조회
+		//rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)             // W-MNG-SSC-01-003 구독 결제 취소
 	}
 
 	// 포인트
@@ -376,6 +379,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/cartlstakgrewardpolicydelete", cartStkRwrdPlcyDel)                   // W-MNG-STK-03-010	카르텔 스테이킹 보상 정책 삭제
 		rgMngApiStk.POST("/cartlsmartcontractlistinquiry", cartSmctrtListInq)                   // W-MNG-STK-03-011	카르텔 스마트컨트랙트 목록 조회
 		rgMngApiStk.POST("/cartlnftkindlistinquiry", cartNftKindListInq)                        // W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
+	}
+
+	// 관리자 판매 관리
+	rgMngApiSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgMngApiSale.POST("/salemgntlistinq", SaleMgntListInqReq)
+		rgMngApiSale.POST("/saledtlsinfoinq", SaleDtlsInfoInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())

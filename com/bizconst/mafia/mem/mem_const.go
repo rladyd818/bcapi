@@ -180,10 +180,6 @@ const (
 	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
 	FileUploadUpldFile        = "CM00700015" // 임시업로드파일
 	FileUploadCartChatRoomImg = "CM00700016" // 카르텔채팅방이미지
-
-	// 구독 상태 코드
-	ActiveSscrp = "SS00400001" // 구독중
-	ExpireSscrp = "SS00400002" // 구독종료
 )
 
 type LgnStCd string

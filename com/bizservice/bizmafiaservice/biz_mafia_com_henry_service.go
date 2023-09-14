@@ -418,7 +418,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 플랜 레벨 하위 포함
 		Joins(`inner join (?) psp
                     on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl >= psp.sscrp_plan_lvl`, pspQ)
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cp.regdt desc`)).
@@ -515,7 +515,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					 , mmb_blk.blk_mmb_reg_id
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	BlkMmbYn
 					 , if(a.sscrp_post_inq_yn = ?,
-							if(a.MmbPostSscrpYn = ? and a.admn_auth_yn = ?,
+							if(a.MmbPostSscrpYn = ? or a.admn_auth_yn = ?,
 								if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, ''),
 								?),
 							if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')),

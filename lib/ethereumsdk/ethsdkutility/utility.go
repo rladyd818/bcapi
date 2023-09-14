@@ -456,9 +456,9 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->signedTx.Data()", signedTx.Data())
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->signedTx.To().Hex()", signedTx.To().Hex())
 
-		if msg, err := signedTx.AsMessage(ethtypes.NewEIP155Signer(chainID), big.NewInt(1)); err == nil {
+		if msg, err := ethtypes.Sender(ethtypes.NewEIP155Signer(chainID), signedTx); err == nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "TransferEth->AsMessage", err)
-			utility.PrintLog(nil, bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg.From().Hex())
+			utility.PrintLog(nil, bcncommon.SystemLogError, "TransferEth->msg.From().Hex()", msg)
 			return rtnVal, err
 		}
 

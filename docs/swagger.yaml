@@ -3,19 +3,19 @@ definitions:
   ssc.SscrpPostComentInfoInqReq:
     properties:
       board_number:
-        description: 'required: true'
+        description: 게시판번호
         type: string
       bulletin_number:
-        description: 'required: true'
+        description: 게시번호
         type: string
       cartl_number:
-        description: 'required: true'
+        description: 카르텔번호
         type: string
       comment_number:
-        description: 'required: true'
+        description: 댓글번호
         type: string
       member_number:
-        description: 'required: true'
+        description: 회원번호
         type: string
     required:
     - board_number
@@ -76,12 +76,6 @@ paths:
         in: header
         name: a
         type: string
-      - description: SscrpPostComentInfoInqReq
-        in: body
-        name: SscrpPostComentInfoInqReq
-        required: true
-        schema:
-          $ref: '#/definitions/ssc.SscrpPostComentInfoInqReq'
       produces:
       - application/json
       responses:

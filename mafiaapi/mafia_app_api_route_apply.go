@@ -481,7 +481,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	rgAppApiGetFunc := r.Group("/ssc").Use(utility.GinGetRequestLogMiddleware())
 	{
-		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld) // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
+		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
 	}
 
 	// 포인트
@@ -501,7 +503,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 후원
 	rgAppApiSpo := r.Group("/spo").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshrequest", SposReq)                                  // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq) // SPO-01-002 후원 내역 목록 조회 요청
+		rgAppApiSpo.POST("/spnshstatisticsinquiryrequest", SposSttcInqReq)          // SPO-01-003 후원 통계 조회 요청
 	}
 
 	// 정산
@@ -519,6 +523,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)           // SET-01-004 정산 금융 정보 수정
 		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq)   // SET-01-005 정산 예상 수익 정보 조회
 		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq) // SET-01-006 정산 수수료 기준 정보 조회
+	}
+
+	rgAppApiSetLio := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiSetLio.POST("/spossttlptcllistinq", SposSttlPtclListInqReq) // SET-03-001 후원 정산 내역 목록
+		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq) // SET-03-002 후원 정산 상세 정보 조회
+		rgAppApiSetLio.POST("/spossttlapc", SposSttlApcReq)                 // SET-03-003 후원 정산 신청
+		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq)           // SET-03-004 후원 정산 신청 취소
 	}
 
 	// // 테스트용
