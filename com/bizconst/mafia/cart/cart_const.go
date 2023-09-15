@@ -349,6 +349,19 @@ const (
 	SllStOnSale  = "PM00500001" // 매도중
 	SllStSoldOut = "PM00500002" // 매도완료
 
+	IsdPmtStShoppingBasket   = "PM00900001" // 장바구니
+	IsdPmtStPaying           = "PM00900002" // 결제중
+	IsdPmtStIapVrfcCplt      = "PM00900003" // 인앱검증완료
+	IsdPmtStPmtCplt          = "PM00900004" // 결제완료
+	IsdPmtStRefdReq          = "PM00900005" // 환불요청
+	IsdPmtStRefdInProgress   = "PM00900006" // 환불중
+	IsdPmtStRefdCplt         = "PM00900007" // 환불완료
+	IsdPmtStRefdFlr          = "PM00900008" // 환불실패
+	IsdPmtStPmtCanReq        = "PM00900009" // 결제취소요청
+	IsdPmtStPmtCanInProgress = "PM00900010" // 결제취소중
+	IsdPmtStPmtCan           = "PM00900011" // 결제취소
+	IsdPmtStPmtFlr           = "PM00900012" // 결제실패
+
 	// 정산대상코드			SttlTgtCd
 	SttlTgtMafiaSystem = "SE00100001" // 마피아시스템
 	SttlTgtFounder     = "SE00100002" // 개설자

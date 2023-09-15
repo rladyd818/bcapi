@@ -152,3 +152,52 @@ type CrdtcrdPmtCanReq struct {
 	MmbNo     string `json:"member_number" binding:"required"`        // 회원번호
 	ChagPmtNo string `json:"charg_payment_number" binding:"required"` // 충전결제번호
 }
+
+// PintIosIapPchStrReq 포인트IOS인앱구매시작 요청
+type PintIosIapPchStrReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
+	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
+	Pin_No     string `json:"pinnumber" binding:"required"`            // 핀번호
+	ChagPint   int64  `json:"charg_point" binding:"required"`          // 충전포인트
+	ChagPmtAmt int64  `json:"charg_payment_amount" binding:"required"` // 충전결제금액
+}
+
+// PintIosIapPchStrReply 포인트IOS인앱구매시작 응답
+type PintIosIapPchStrReply struct {
+	IapPriceId string `json:"inapp_price_id"`                          // 인앱가격ID
+	ChagPmtAmt string `json:"charg_payment_amount" binding:"required"` // 충전결제금액
+}
+
+// PintIosIapPchVrfcReq 포인트IOS인앱구매검증 요청
+type PintIosIapPchVrfcReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
+	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
+	PchId      string `json:"purchase_id" binding:"required"`          // 구매ID
+	ChagPint   int64  `json:"charg_point" binding:"required"`          // 충전포인트
+	ChagPmtAmt int64  `json:"charg_payment_amount" binding:"required"` // 충전결제금액
+}
+
+// PintIosIapPchVrfcReply 포인트IOS인앱구매검증 응답
+type PintIosIapPchVrfcReply struct {
+	ChagPmtNo string `json:"charg_payment_number"` // 충전결제번호
+}
+
+// PintIosIapPchCpltReq 포인트IOS인앱구매완료 요청
+type PintIosIapPchCpltReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
+	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
+	ChagPmtNo  string `json:"charg_payment_number" binding:"required"` // 충전결제번호
+}
+
+// PintIosIapPchCpltReply 포인트IOS인앱구매완료 응답
+type PintIosIapPchCpltReply struct {
+	ChagPint   string `json:"charg_point"`                             // 충전포인트
+	ChagPmtAmt string `json:"charg_payment_amount" binding:"required"` // 충전결제금액
+}
+
+type InAppPurchaseKeyInfo struct {
+	IapPrivateKey string `json:"iap_private_key"`
+	KeyId         string `json:"key_id"`
+	BundleId      string `json:"bundle_id"`
+	Issuer        string `json:"issuer"`
+}
