@@ -522,12 +522,6 @@ func PintIosIapPchStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	var reply bmlmafiapint.PintIosIapPchStrReply
 
-	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
-	if strings.Compare(pMmbInfo.PinNo, hashPinNo) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PintIosIapPchStr->Compare", "incorrect pin number")
-		return false, bcnmafiacommon.E001900012, bcnmafiacommon.E001900012Msg, reply
-	}
-
 	if !(pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvApp && pMmbInfo.MbleOsCd == bcnmafiamem.MblOsApl) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchStr->incorrect req for Apple IAP", fmt.Sprintf("CntnDvCd=%s, MbleOsCd=%s", pMmbInfo.CntnDvCd, pMmbInfo.MbleOsCd))
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply

@@ -157,7 +157,6 @@ type CrdtcrdPmtCanReq struct {
 type PintIosIapPchStrReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
 	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
-	Pin_No     string `json:"pinnumber" binding:"required"`            // 핀번호
 	ChagPint   int64  `json:"charg_point" binding:"required"`          // 충전포인트
 	ChagPmtAmt int64  `json:"charg_payment_amount" binding:"required"` // 충전결제금액
 }
