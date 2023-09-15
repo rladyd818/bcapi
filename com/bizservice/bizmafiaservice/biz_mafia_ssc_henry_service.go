@@ -421,7 +421,7 @@ func getPostNPlans(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.E
 
 			// 게시물 상태에 따른 오류 처리
 			enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
-			encNew.EncConverter(enc)
+			utility.EncConverter(enc, encNew)
 			if encNew.ErrCode() != nil {
 				return
 			}
@@ -515,7 +515,7 @@ func getCartNEntryNonAuthCheck(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 	)
 
 	cartNEntryV110, enc = getCartNEntryV110(db, pMmbInfo, pCartNo)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		return
 	}
@@ -543,7 +543,7 @@ func getCartNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
 	)
 
 	cartNEntryV110, enc = getCartNEntryNAdmnInfo(db, pMmbInfo, pCartNo, pCartMngAuthTy)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNEntryNAdmnInfoNGrd4Admin --> getCartNEntryNAdmnInfo()", enc.Error())
 		enc.SetStack("getCartNEntryNAdmnInfoNGrd4Admin --> getCartNEntryNAdmnInfo()")
@@ -574,7 +574,7 @@ func getCartNBrdNEntryNAdmnInfoNGrd4Admin(db *gorm.DB, pMmbInfo *bmlmafiamem.Mmb
 	)
 
 	cartNBrdNEntyV110, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pCartNo, pCartBrdNo, pCartMngAuthTy)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		enc.SetStack("getCartNBrdNEntryNAdmnInfoNGrd4Admin --> getCartNBrdNEntryNAdmnInfo()")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNAdmnInfoNGrd4Admin --> getCartNBrdNEntryNAdmnInfo()", encNew.ErrCode().Error())
@@ -616,7 +616,7 @@ func getCartNBrdNEntryNonCheckAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, e
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEntyV110, enc = getCartNBrdNEntryV110(db, pMmbInfo, pCartNo, pCartBrdNo)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNonCheckAuth --> getCartNBrdNEntryV110()", enc.Error())
 		enc.SetStack("getCartNBrdNEntryNonCheckAuth --> getCartNBrdNEntryV110()")
@@ -656,7 +656,7 @@ func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, 
 
 	//-- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEntyV110, enc = getCartNBrdNEntryAfterCheckPostAuthV110(db, pMmbInfo, pCartNo, pCartBrdNo, pAction)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryCheckPostAuth --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
 		enc.SetStack("getCartNBrdNEntryNonCheckAuth --> getCartNBrdNEntryV110()")
@@ -1329,7 +1329,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         					PostApndFileDvCd
 							 , ?				                                                              					PostApndFileImgResolCd
 							 , if(isnull(psp.sscrp_plan_reg_id), '',
-									if(isnull(mnci.mmb_reg_id), ?,					개설자이면 항상 구독중으로 반환
+									if(isnull(mnci.mmb_reg_id), ?,
 										if(cbai.admn_auth_yn = ?, ?,
 											if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)))) 	PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
@@ -1530,7 +1530,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 
 			// 게시물에 대한 회원의 권한 체크
 			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
-			encNew.EncConverter(enc)
+			utility.EncConverter(enc, encNew)
 			if encNew.ErrCode() != nil {
 				return
 			}
@@ -1688,7 +1688,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Err().Error())
 		return
@@ -2711,7 +2711,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		enc      *utility.ErrNCode
 	)
 	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, myDbmlCart.CartRegId, srvrTime)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> GetScorAndAddHistoryV110", encNew.TxSucess(), encNew.Name(), encNew.Error())
 		//return reply, false, enc.Code(), enc.Msg()
@@ -3545,7 +3545,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		return
 	}
@@ -4247,13 +4247,13 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	// 게시물 상태에 따른 오류 처리
 	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	// 게시판 권한 확인
 	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
-	encNew.EncConverter(enc)
+	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		// 자신의 글인지 확인
 		if strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) != 0 {
