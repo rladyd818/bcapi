@@ -67,8 +67,8 @@ type PintChagPmtInfo struct {
 	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                // 결제요청일
 	PmtCpldt         sql.NullTime   `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     // 결제완료일
 	PmtStCd          string         `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 // 결제상태코드
-	IsdPmtStCd       string         `json:"inside_payment_state_code" gorm:"column:isd_pmt_st_cd"`                      //내부결제상태코드
-	PmtMetdRegId     string         `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
+	IsdPmtStCd       string         `json:"inside_payment_state_code" gorm:"column:isd_pmt_st_cd"`                      // 내부결제상태코드
+	PmtMetdRegId     sql.NullString `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
 	PmtAmt           int64          `json:"payment_amount" gorm:"column:pmt_amt"`                                       // 결제금액
 	LegtPmtApvNo     sql.NullString `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`              // 법정화폐결제승인번호
 	ItlmMmsCnt       int64          `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                        // 할부개월수
@@ -77,7 +77,7 @@ type PintChagPmtInfo struct {
 	PgOrdrNo         sql.NullString `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                   // PG주문번호
 	PmtCancldt       sql.NullTime   `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                               // 결제취소일
 	LegtCanTrsnNo    sql.NullString `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`              // 법정화폐취소트랜잭션번호
-	PmtCanRsn        string         `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                               //결제취소사유
+	PmtCanRsn        sql.NullString `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                               // 결제취소사유
 }
 
 // TableName : pint_chag_pmt_info

@@ -101,7 +101,7 @@ func PintWdrwRejWithTx(tx *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMmbRegId
 // @Description :
 func GetCartMmbHoldSposPintInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pTrgtMmbRegId string, pCartRegId string) (bool, string, string, bmlmafiamngspo.CartMmbHoldSposPintInfo) {
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 한 종류의 포인트(불렛)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
 	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy).Find(&pint)
 	if err := dbPint.Error; err != nil {

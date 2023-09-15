@@ -111,6 +111,8 @@ type SysUseConfig struct {
 
 	MafiChatDomain   string
 	MafiChatProtocol string
+
+	AppStoreKeyInfo AppStoreKeyInfo
 }
 
 type Service struct {
@@ -145,6 +147,7 @@ type Service struct {
 	IvsInfo            IvsInfo            `yaml:"ivs_info"`
 	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
+	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
 }
 
 type ServiceNetwork struct {
@@ -299,4 +302,9 @@ type AwsSesInfo struct {
 type MafiChat struct {
 	Domain   string `yaml:"domain"`
 	Protocol string `yaml:"protocol"`
+}
+
+type AppStoreKeyInfo struct {
+	SecretName string `yaml:"secret_name"`
+	TestYn     bool   `yaml:"test_yn"`
 }

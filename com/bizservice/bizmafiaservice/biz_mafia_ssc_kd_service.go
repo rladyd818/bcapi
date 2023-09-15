@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -1037,7 +1038,7 @@ func SscrpPlanPintPriceInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		pint_nm
 	`, planPrice, withVatPrice)
 	dbPointInfo = dbPointInfo.Table("pint")
-	dbPointInfo = dbPointInfo.Where("pint_nm = '하트'")
+	dbPointInfo = dbPointInfo.Where("pint_st_cd = ? AND pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
 	dbPointInfo = dbPointInfo.Take(&ret)
 	if err := dbPointInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanPintPriceInfoInqReqInfo-->dbPointInfo.Scan")
@@ -1475,10 +1476,10 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 	var cardCate string
 	switch mmbLegtPmtMetdInfo.PmtMetdDvCd {
 	case "PM00100001":
-		//개인
+		// 개인
 		cardCate = "0"
 	case "PM00100002":
-		//법인
+		// 법인
 		cardCate = "1"
 	}
 
@@ -2245,7 +2246,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 	// 포인트 정보 쿼리
 	var pintInfo dbmlmafiapint.Pint
 	dbPintInfo := db.Table("pint")
-	dbPintInfo = dbPintInfo.Where("pint_nm = '하트'")
+	dbPintInfo = dbPintInfo.Where("pint_st_cd = ? AND pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
 	dbPintInfo = dbPintInfo.Take(&pintInfo)
 	if err := dbPintInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintPchReqInfo-->dbPintInfo.Take")
@@ -3056,7 +3057,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			RematSscrpAmt:   discountAmt,
 			SscrpPmtAmt:     0,
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 		{
 			SscrpPmtRegId:   sscrpPmtRegID,
@@ -3069,7 +3070,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			RematSscrpAmt:   0,
 			SscrpPmtAmt:     withVatPrice.BigInt().Int64(),
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 	}
 
@@ -3192,10 +3193,10 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var cardCate string
 	switch mmbLegtPmtMetdInfo.PmtMetdDvCd {
 	case "PM00100001":
-		//개인
+		// 개인
 		cardCate = "0"
 	case "PM00100002":
-		//법인
+		// 법인
 		cardCate = "1"
 	}
 
@@ -3732,7 +3733,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			RematSscrpAmt:   discountAmt,
 			SscrpPmtAmt:     0,
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 		{
 			SscrpPmtRegId:   sscrpPmtRegID,
@@ -3745,7 +3746,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 			RematSscrpAmt:   0,
 			SscrpPmtAmt:     legtWithVat.BigInt().Int64(),
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 	}
 
@@ -4096,7 +4097,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	// 포인트 정보 쿼리
 	var pintInfo dbmlmafiapint.Pint
 	dbPintInfo := db.Table("pint")
-	dbPintInfo = dbPintInfo.Where("pint_nm = '하트'")
+	dbPintInfo = dbPintInfo.Where("pint_st_cd = ? AND pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
 	dbPintInfo = dbPintInfo.Take(&pintInfo)
 	if err := dbPintInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->dbPintInfo.Take")
@@ -4316,7 +4317,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 			RematSscrpAmt:   discountAmt,
 			SscrpPmtAmt:     0,
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 		{
 			SscrpPmtRegId:   sscrpPmtRegID,
@@ -4329,7 +4330,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 			RematSscrpAmt:   0,
 			SscrpPmtAmt:     legtWithVat.BigInt().Int64(),
 			Regdt:           srvrTime,
-			Regr:            "", //등록자
+			Regr:            "", // 등록자
 		},
 	}
 

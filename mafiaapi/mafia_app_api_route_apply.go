@@ -495,8 +495,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiPint.POST("/pointpaymentdetilparticularsinquiryrequest", PintPmtDtlsPtclInqReq)      // PINT-01-004 포인트 결제 상세 내역 조회 요청
 
 		// 포인트 충전
-		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq) // PINT-02-001 포인트 충전 정보 목록 조회 요청
-		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)              // PINT-02-002 포인트 법정화폐 구매 요청
+		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq)       // PINT-02-001 포인트 충전 정보 목록 조회 요청
+		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)                    // PINT-02-002 포인트 법정화폐 구매 요청
+		rgAppApiPint.POST("/pointiosinapppurchasestartrequest", PintIosIapPchStrReq)         // PINT-02-003 포인트 IOS 인앱 구매 시작 요청
+		rgAppApiPint.POST("/pointiosinapppurchaseverificationrequest", PintIosIapPchVrfcReq) // PINT-02-004 포인트 IOS 인앱 구매 검증 요청
+		rgAppApiPint.POST("/pointiosinapppurchasecomplrequest", PintIosIapPchCpltReq)        // PINT-02-005 포인트 IOS 인앱 구매 완료 요청
 
 	}
 

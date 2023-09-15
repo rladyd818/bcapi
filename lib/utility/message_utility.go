@@ -52,29 +52,29 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->Marshal", "json.Marshal error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->Marshal", "json.Marshal error")
 		return false, "json.Marshal error", "MsgTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->notc_tmpl->select", "get info error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
 	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->MsgDataTrnf", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->uMsgDataTrnf", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->MsgDataTrnf", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
 	msgData, err := json.Marshal(pushMsgData)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->pushMsgData jsonMarshal", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->pushMsgData jsonMarshal", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
@@ -95,15 +95,15 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 	}
 
 	if err := db.Create(&mmbNotc).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->mmbNotc", err.Error())
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->mmbNotc", err.Error())
 		return false, "PushFirebase error", err.Error()
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
@@ -123,22 +123,22 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->Marshal", "json.Marshal error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->Marshal", "json.Marshal error")
 		return false, "json.Marshal error", "MsgMassTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->notc_tmpl->select", "get info error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
 	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->MsgDataTrnf", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->uMsgDataTrnf", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->MsgDataTrnf", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
@@ -156,8 +156,8 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 		if _, present := pushNotcPool[element.MmbRegId]; !present {
 			msgData, err := json.Marshal(pushMsgData)
 			if err != nil {
-				PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
-				PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
+				PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
+				PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
 				return false, "PushFirebase error", errMsg
 			}
 
@@ -181,16 +181,16 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 	}
 
 	if err := db.Create(&mmbNotcs).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->mmbNotc", err.Error())
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->mmbNotc", err.Error())
 		return false, "MsgMassTrms error", err.Error()
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
 		return false, "MsgMassTrms error", errMsg
 	}
 
@@ -215,7 +215,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100001)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -233,7 +233,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100001)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100002":
@@ -242,7 +242,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100002)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -289,7 +289,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100002)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100003":
@@ -298,7 +298,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100003)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -327,7 +327,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100003)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100004":
@@ -336,7 +336,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100004)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -368,7 +368,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100004)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100005":
@@ -377,7 +377,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100005)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -407,7 +407,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100005)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100006":
@@ -416,7 +416,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100006)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -459,7 +459,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100006)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100007":
@@ -468,7 +468,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100007)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -513,7 +513,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100007)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100008":
@@ -522,7 +522,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100008)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -567,7 +567,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100008)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100009":
@@ -576,7 +576,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100009)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -610,7 +610,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100009)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100010":
@@ -619,7 +619,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100010)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100010->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100010->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100010->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -654,7 +654,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100010)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100011":
@@ -663,7 +663,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100011)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100011->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100011->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100011->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -698,7 +698,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100011)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100012":
@@ -707,7 +707,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100012)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100012->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100012->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100012->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
@@ -725,7 +725,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
 		//	CartNo    string `json:"cartl_number"`    // 카르텔번호
 		// }
-		// [후원] {HART} 하트를 후원 받았습니다
+		// [후원] {HART} 불렛을 후원 받았습니다
 		// {SPOS_MSG}
 		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{HART}", pushMsgAL00100012.SposPint, -1) // 포인트
 		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{SPOS_MSG}", pushMsgAL00100012.SposMsg, -1)  // 메시지
@@ -740,7 +740,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100012)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	default:
