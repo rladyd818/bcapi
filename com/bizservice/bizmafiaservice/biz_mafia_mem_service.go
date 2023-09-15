@@ -5166,6 +5166,8 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 		rClient utility.RedisClient
 	)
 
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 	// redis client
