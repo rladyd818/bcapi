@@ -767,16 +767,21 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 	// 이미지 슬라이스(슬라이싱할 높이만큼)
 	if pSliceHeight > 0 {
 
+		// 슬라이스 개수 - 작으면 0, 같으면 1, 크면 1초과
 		numSlicesY := imgHeight / pSliceHeight
 
-		if numSlicesY > 0 {
-			// 마지막 슬라이스의 높이 계산
-			lastSliceHeight := imgHeight % pSliceHeight
+		// 높이가 클 때 슬라이스
+		if numSlicesY > 1 {
 
-			for i, y := 0, 0; y < numSlicesY; y++ {
+			var curSliceHeight int // 현재슬라이스높이
+			for y := 0; y <= numSlicesY; y++ {
 
-				var curSliceHeight int // 현재슬라이스높이
-				if y == numSlicesY && lastSliceHeight > 0 {
+				if y == numSlicesY {
+					// 마지막 슬라이스의 높이 계산
+					lastSliceHeight := imgHeight % pSliceHeight
+					if lastSliceHeight < 1 {
+						return
+					}
 					// 마지막 슬라이스의 높이가 0보다 큰 경우
 					curSliceHeight = lastSliceHeight
 				} else {
@@ -787,14 +792,13 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 
 				slice := imaging.Crop(pImage, sliceRect)
 				res = append(res, slice)
-				i++
 			}
 		} else {
 			// 슬라이스할 필요 없을 때는 요청 이미지 그대로 반환
 			res = append(res, pImage)
 		}
 	}
-	return res
+	return
 }
 
 // S3SaveImg 이미지 바이너리를 S3 저장소에 저장
