@@ -208,6 +208,13 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 
 	var dt time.Time
 
+	// 한국 시간대로 로드
+	loc, err := time.LoadLocation("Asia/Seoul")
+	if err != nil {
+		enc = enc.NewTxSuccess(pAdmnInfo, "EvntSave --> LoadLocation(\"Asia/Seoul\")", bcnmafiamngcommon.ME001109997, bcnmafiamngcommon.ME001109997Caus, bcnmafiamngcommon.ME001109997Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
 	// 날짜 포맷 검사
 	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntStrdt)
 	if err != nil {
@@ -215,7 +222,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 시작일
-	evntInfo.EvntStrdt = dt
+	evntInfo.EvntStrdt = time.Date(dt.Year(), dt.Month(), dt.Day(), 9, 0, 0, 0, loc)
 
 	// 날짜 포맷 검사
 	dt, err = time.Parse(bcncommon.TimeFormatDay, pRequest.EvntEnddt)
@@ -224,7 +231,7 @@ func EvntSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmngev
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 종료일
-	evntInfo.EvntEnddt = dt
+	evntInfo.EvntEnddt = time.Date(dt.Year(), dt.Month(), dt.Day(), 23, 59, 59, 0, loc)
 
 	evntInfo.EvntPrnTypCd = pRequest.EvntPrnTypCd
 
