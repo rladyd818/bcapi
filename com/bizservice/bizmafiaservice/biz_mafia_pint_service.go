@@ -26,7 +26,7 @@ import (
 )
 
 // MmbHoldPintInq PINT-01-001 회원 보유 포인트 조회 요청
-// @Summary : 보유 포인트(하트) 조회
+// @Summary : 보유 포인트(불렛) 조회
 // @Description : mmb_hold_pint의 보유량과 acml_pint, use_pint의 수량을 정산하여 비교함
 func MmbHoldPintInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapint.MmbHoldPintInqReq) (bool, string, string, bmlmafiapint.MmbHoldPintInqReply) {
 
@@ -92,7 +92,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = pa.cart_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN pint_chag_pmt_info pcpi ON pa.reln_ky = pcpi.pint_chag_pmt_reg_id")
 	dbPintAcmls = dbPintAcmls.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci2 ON cci2.com_cd = pcpi.pmt_typ_cd")
-	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ?  AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 하트
+	dbPintAcmls = dbPintAcmls.Where("p.pint_st_cd = ?  AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 불렛
 	dbPintAcmls = dbPintAcmls.Where("pa.pint_acml_st_cd = ? AND pa.mmb_reg_id = ?", bcnmafiapint.PintAcmlStCdCplt, pMmbInfo.MmbRegId)
 	dbPintAcmls = dbPintAcmls.Where("YEAR(pa.pint_acmldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
 	dbPintAcmls = dbPintAcmls.Order("pa.pint_acmldt DESC")
@@ -120,7 +120,7 @@ func PintUnfyUtlzPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	dbPintUses = dbPintUses.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_1 FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pu.pint_use_cd")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN spos s ON pu.reln_ky = s.spos_reg_id")
 	dbPintUses = dbPintUses.Joins("LEFT OUTER JOIN cart c ON c.cart_reg_id = s.cart_reg_id")
-	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 하트
+	dbPintUses = dbPintUses.Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy) // 불렛
 	dbPintUses = dbPintUses.Where("pu.pint_use_st_cd = ? AND pu.mmb_reg_id = ?", bcnmafiapint.PintUseStCdCplt, pMmbInfo.MmbRegId)
 	dbPintUses = dbPintUses.Where("YEAR(pu.pint_usedy) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr)
 	dbPintUses = dbPintUses.Order("pu.pint_usedy DESC")
@@ -390,7 +390,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		BillingToken: mmbLegtPmtMetdInfo.PmtTkn,        // 빌키
 		BuyerTel:     pMmbInfo.CphoneNo,                // 휴대폰번호
 		CardCate:     cardCate,                         // 개인 법인 구분
-		GoodsName:    pintChagInfo.PintChagNm,          // 상품명 	 ex) 100 하트
+		GoodsName:    pintChagInfo.PintChagNm,          // 상품명 	 ex) 100 불렛
 		Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
 		Installment:  "0",                              // 할부개월수
 		ProductType:  1,                                // 1: 디지털컨텐츠
@@ -1132,7 +1132,7 @@ func PintAcmlProcWithTx(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbHoldPint 
 // @Description :
 func GetMmbHoldPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId string) (bool, string, string, bmlmafiapint.MmbHoldPintInfo) {
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 한 종류의 포인트(불렛)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
 	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pint)
 	if err := dbPint.Error; err != nil {

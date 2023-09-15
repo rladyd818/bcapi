@@ -317,7 +317,7 @@ func SposSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiasp
 		return false, bcnmafiacommon.E002000007, bcnmafiacommon.E002000007Msg, reply
 	}
 
-	// 총 누적 후원 하트 수량 조회
+	// 총 누적 후원 불렛 수량 조회
 	dbTotSposPint := db.Select("IFNULL(SUM(spos_pint), '0') AS TotCmltSposPint")
 	dbTotSposPint = dbTotSposPint.Table("spos s")
 	dbTotSposPint = dbTotSposPint.Where("spos_mmb_reg_id = ? AND cart_reg_id = ?", pMmbInfo.MmbRegId, cartNEntyV110.CartRegId)
@@ -368,7 +368,7 @@ func SposSttcInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiasp
 // @Description :
 func GetCartMmbHoldSposPintInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pTrgtMmbRegId string, pCartRegId string) (bool, string, string, bmlmafiapint.CartMmbHoldSposPintInfo) {
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 한 종류의 포인트(불렛)만 존재하는 것으로 가정함
 	var pint dbmlmafiapint.Pint
 	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy).Find(&pint)
 	if err := dbPint.Error; err != nil {

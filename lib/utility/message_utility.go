@@ -725,7 +725,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
 		//	CartNo    string `json:"cartl_number"`    // 카르텔번호
 		// }
-		// [후원] {HART} 하트를 후원 받았습니다
+		// [후원] {HART} 불렛을 후원 받았습니다
 		// {SPOS_MSG}
 		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{HART}", pushMsgAL00100012.SposPint, -1) // 포인트
 		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{SPOS_MSG}", pushMsgAL00100012.SposMsg, -1)  // 메시지
