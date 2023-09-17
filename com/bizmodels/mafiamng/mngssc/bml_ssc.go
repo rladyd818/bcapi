@@ -24,6 +24,8 @@ type SscrpPmtListReqInfo struct {
 
 // 구독결제목록회신 - 구독결제목록
 type SscrpPmtList struct {
+	MmbNo       string `json:"member_number"`        //회원번호
+	CartNo      string `json:"cartl_number"`         //카르텔번호
 	CartNm      string `json:"cartl_name"`           //카르텔명
 	PlanNm      string `json:"plan_name"`            //플랜명
 	Nick        string `json:"nickname"`             //닉네임
@@ -46,11 +48,13 @@ type SscrpPmtListReply struct {
 // SscrpPmtInfoReq - 구독결제정보요청
 type SscrpPmtInfoReq struct {
 	AdmnNo string `json:"admin_number" binding:"required"`   //관리자번호
+	MmbNo  string `json:"member_number" binding:"required"`  //회원번호
 	PmtNo  string `json:"payment_number" binding:"required"` //결제번호
 }
 
 // 구독결제정보회신 - 결제상세정보
 type PmtDtlsInfo struct {
+	CartNo         string `json:"cartl_number"`            //카르텔번호
 	CartNm         string `json:"cartl_name"`              //카르텔명
 	Nick           string `json:"nickname"`                //닉네임
 	MmbNo          string `json:"member_number"`           //회원번호
@@ -63,12 +67,12 @@ type PmtDtlsInfo struct {
 	PmtTyp         string `json:"payment_type"`            //결제유형
 	SscrpPlanChgDv string `json:"subscrp_plan_chg_div"`    //구독플랜변경구분
 	PmtSt          string `json:"payment_state"`           //결제상태
-	PmtAmt         string `json:"payment_amount"`          //결제금액
+	PmtAmt         int64  `json:"payment_amount"`          //결제금액
 	TotDcAmt       int64  `json:"tot_dc_amount"`           //총할인금액
 	DcAfPmtAmt     int64  `json:"dc_after_payment_amount"` //할인후결제금액
 	Vat            int64  `json:"vat"`                     //vat
 	LstPmtAmt      int64  `json:"last_payment_amount"`     //최종결제금액
-	SttlPmtAmt     int64  `json:"settle_payment_amount"`   //정산결제금액
+	SttlPmtAmt     string `json:"settle_payment_amount"`   //정산결제금액
 	PmtCancldt     string `json:"payment_canceldate"`      //결제취소일
 	PmtCanRsn      string `json:"payment_ccl_reason"`      //결제취소사유
 }
@@ -90,7 +94,7 @@ type PmtCalcInfo struct {
 	SscrpPlanNm     string `json:"subscrp_plan_name"`        //구독플랜명
 	SscrpAmt        int64  `json:"subscrp_amount"`           //구독금액
 	SscrpdtCnt      int64  `json:"subscrpdate_count"`        //구독일수
-	OpdycAmt        int64  `json:"opdaycalc_amount"`         //일할금액
+	OpdycAmt        string `json:"opdaycalc_amount"`         //일할금액
 	RematSscrpdtCnt int64  `json:"remant_subscrpdate_count"` //남은구독일수
 	RematSscrpAmt   int64  `json:"remant_subscrp_amount"`    //남은구독금액
 	SscrpPmtAmt     int64  `json:"subscrp_payment_amount"`   //구독결제금액
@@ -99,8 +103,8 @@ type PmtCalcInfo struct {
 
 // 구독결제정보회신 - 코인결제정보
 type CoinPmtInfo struct {
-	BlkchnDv    string `json:"blockchain_div"`      //블록체인구분
-	CoinTknNm   string `json:"coin_token_name"`     //코인토큰명
+	BlkchnDvCd  string `json:"blockchain_div_code"` //블록체인구분코드
+	CoinTknCd   string `json:"coin_token_code"`     //코인토큰코드
 	CoinQnt     string `json:"coin_quantity"`       //코인수량
 	SllCoinMrkp string `json:"sell_coin_markp"`     //매도코인시세
 	SllPmtAmt   string `json:"sell_payment_amount"` //매도결제금액
@@ -132,15 +136,15 @@ type PintPmtInfo struct {
 
 // 구독결제정보회신 - 코인결제취소지갑거래정보
 type CoinPmtCanWltTrscInfo struct {
-	WltTrscNo int64  `json:"wallet_transaction_number"` //지갑거래번호
-	BlkchnDv  string `json:"blockchain_div"`            //블록체인구분
-	CoinTknNm string `json:"coin_token_name"`           //코인토큰명
-	Trmsdt    string `json:"tranmsndt"`                 //전송일
-	WltNmSt   string `json:"wallet_name_state"`         //지갑명상태
-	WltAddr   string `json:"wallet_address"`            //지갑주소
-	WltTrscDv string `json:"wallet_transaction_div"`    //지갑거래구분
-	TrscSt    string `json:"transaction_state"`         //거래상태
-	CoinQnt   string `json:"coin_quantity"`             //코인수량
+	WltTrscNo  int64  `json:"wallet_transaction_number"` //지갑거래번호
+	BlkchnDvCd string `json:"blockchain_div_code"`       //블록체인구분코드
+	CoinTknCd  string `json:"coin_token_code"`           //코인토큰코드
+	Trmsdt     string `json:"tranmsndt"`                 //전송일
+	WltNmSt    string `json:"wallet_name_state"`         //지갑명상태
+	WltAddr    string `json:"wallet_address"`            //지갑주소
+	WltTrscDv  string `json:"wallet_transaction_div"`    //지갑거래구분
+	TrscSt     string `json:"transaction_state"`         //거래상태
+	CoinQnt    string `json:"coin_quantity"`             //코인수량
 }
 
 // 구독결제정보회신 - 포인트결제취소적립정보
@@ -167,6 +171,9 @@ type SscrpPmtInfoReply struct {
 
 // SscrpPmtCanReqInfo - 구독결제취소요청정보
 type SscrpPmtCanReqInfo struct {
-	AdmnNo string `json:"admin_number" binding:"required"`   //관리자번호
-	PmtNo  string `json:"payment_number" binding:"required"` //결제번호
+	AdmnNo    string `json:"admin_number" binding:"required"`       //관리자번호
+	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
+	CartNo    string `json:"cartl_number" binding:"required"`       //카르텔번호
+	PmtNo     string `json:"payment_number" binding:"required"`     //결제번호
+	PmtCanRsn string `json:"payment_ccl_reason" binding:"required"` //결제취소사유
 }
