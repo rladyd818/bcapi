@@ -3,9 +3,9 @@ package cart
 // 공통코드
 const (
 	DBDateTimeFormat           = "%Y-%m-%d %H:%i:%S"
-	SscrpPostNeedJoinPlan      = "비공개 구독 게시글 입니다. 구독 플랜을 가입하시면 함께 보실 수 있어요."
+	SscrpPostNeedJoinPlan      = "비공개 구독 게시글 입니다. 구독플랜을 구독하시면 함께 보실 수 있어요."
 	BlkPost                    = "차단한 회원의 게시글 입니다. 게시물을 조회하고 싶으시면 게시자를 차단 해제하여야 합니다."
-	SscrpPostNeedJoinPlanNCart = "비공개 구독 게시글 입니다. 카르텔 가입 후 구독 플랜을 가입하시면 함께 보실 수 있어요."
+	SscrpPostNeedJoinPlanNCart = "비공개 구독 게시글 입니다. 카르텔 가입 후 구독플랜을 구독하시면 함께 보실 수 있어요."
 
 	// 검색 escape 문자열
 	EscStr = "#"

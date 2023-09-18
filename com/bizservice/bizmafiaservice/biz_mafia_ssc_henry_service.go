@@ -1328,19 +1328,85 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	// 비구독게시물은 pf.file_logic_path 값만 채워짐 - 경로+파일명까지 포함되어 있음.
 	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         					PostApndFileDvCd
 							 , ?				                                                              					PostApndFileImgResolCd
-							 , if(isnull(psp.sscrp_plan_reg_id), '',
-									if(isnull(mnci.mmb_reg_id), ?,
-										if(cbai.admn_auth_yn = ?, ?,
-											if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)))) 	PostApndFileImgPyDvCd
+							-- 게시자가 요청자의 차단회원인지 확인
+							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
+								-- 차단회원의 게시물이 아니면
+								,
+									-- 구독게시판 여부 확인
+									if(cb.brd_typ_cd != ?
+										-- 구독게시판이 아니면 컨첸츠 조회
+										, ''
+										-- 구독게시판이면
+										,
+											-- 요청자가 운영자, 개설자 인지 여부 확인
+											if(cbai.admn_auth_yn = ?
+												-- 운영, 개설자면 컨텐츠 조회
+												, ?
+												-- 운영, 개설자가 아니면 
+												,
+													-- 플랜 구독자여부 확인
+													if(isnull(pp.sscrp_plan_reg_id)
+														-- 플랜구독자가 아니면 
+														, ''
+														-- 플랜구독자면
+														, 
+															-- 플랜 레벨 확인
+															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)
+													)
+											)
+									)
+								-- 차단회원이면 차단된 게시물 안내
+								,''
+							)                                                                                   PostApndFileImgPyDvCd
 							 , pf.reg_seq                                                                    					PostApndFileIdx
 							 , count(pf.reg_seq)										                      					PostApndFilePatCnt
-							, if(isnull(nullif(mb.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
-							`, imgSizeMap,
-		// 요청회원의 카르텔 가입정보가 없다면 비구독
+							-- 게시자가 요청자의 차단회원인지 확인
+							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
+								-- 차단회원의 게시물이 아니면
+								,
+									-- 구독게시판 여부 확인
+									if(cb.brd_typ_cd != ?
+										-- 구독게시판이 아니면 컨첸츠 조회
+										, pf.file_logic_path
+										-- 구독게시판이면
+										,
+											-- 요청자가 운영자, 개설자 인지 여부 확인
+											if(cbai.admn_auth_yn = ?
+												-- 운영, 개설자면 컨텐츠 조회
+												, pf.file_logic_path
+												-- 운영, 개설자가 아니면 
+												,
+													-- 플랜 구독자여부 확인
+													if(isnull(pp.sscrp_plan_reg_id)
+														-- 플랜구독자가 아니면 
+														, ''
+														-- 플랜구독자면
+														, 
+															-- 플랜 레벨 확인
+															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, pf.file_logic_path , '')
+													)
+											)
+									)
+								-- 차단회원이면 차단된 게시물 안내
+								,''
+							)
+							 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
+							`,
+		// PostApndFileImgResolCd
+		imgSizeMap,
+		// 구독게시판
+		bcnmafiacart.CartBrdTypeSscrp,
+		// 요청자가 운영자, 개설자 인지 여부
+		bcnmafiacart.FlagY,
+		// 운영, 개설자면 컨텐츠 조회
 		bcnmafiacart.ImgSscrpY,
-		// 관리 권한이 있다면 구독
-		bcnmafiacart.FlagY, bcnmafiacart.ImgSscrpY,
-		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN).
+		// 플랜 레벨 확인
+		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN,
+		// 구독게시판
+		bcnmafiacart.CartBrdTypeSscrp,
+		// 운영, 개설자면 컨텐츠 조회
+		bcnmafiacart.ImgSscrpY,
+	).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		// 게시물 상태 게시중
 		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ? and file_apnd_yn = ? and file_tot_cnt > 0) cp
