@@ -2502,25 +2502,27 @@ type PostInfoInqReplyV120 struct {
 type PostInfoForPostInfoInqV120 struct {
 	CartPostRegId           string
 	CartPostStCd            string
-	BrdNo                   string `json:"board_number"`                        // 게시판번호
-	BrdTypCd                string `json:"board_type_code"`                     // 게시판유형코드
-	BltnNo                  string `json:"bulletin_number"`                     // 게시번호
-	PostTitle               string `json:"post_title"`                          //게시물제목
-	PostCtt                 string `json:"post_contents"`                       // 게시물내용
-	PostMmbNo               string `json:"post_member_number"`                  // 게시물회원번호
-	PostMmbStCd             string `json:"post_member_state_code"`              // 게시회원상태코드
-	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` // 게시물회원프로필NFT카드이미지URL
-	PostMmbNick             string `json:"post_member_nickname"`                // 게시물회원닉네임
-	PostRegdt               string `json:"post_registdate"`                     // 게시물등록일
-	FileApndYn              string `json:"file_appendix_fg"`                    // 파일첨부여부
-	PostListVotInfo                // 카르텔게시물투표정보
-	FileTotCnt              int64  `json:"file_tot_count"`                  // 파일총수
-	ComentTotCnt            int64  `json:"comment_tot_count"`               // 댓글총수
-	ComentWrtgYn            string `json:"comment_writing_fg"`              // 댓글작성여부
-	BlkMmbYn                string `json:"blok_member_fg"`                  // 차단회원여부
-	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"` // 투표참여인원수
-	BdyRlseYn               string `json:"bdy_release_fg"`                  // 본문공개여부
-	ComentRlseYn            string `json:"comment_release_fg"`              // 댓글공개여부
+	BrdNo                   string                                 `json:"board_number"`                        // 게시판번호
+	BrdTypCd                string                                 `json:"board_type_code"`                     // 게시판유형코드
+	BltnNo                  string                                 `json:"bulletin_number"`                     // 게시번호
+	PostTitle               string                                 `json:"post_title"`                          //게시물제목
+	PostCtt                 string                                 `json:"post_contents"`                       // 게시물내용
+	PostMmbNo               string                                 `json:"post_member_number"`                  // 게시물회원번호
+	PostMmbStCd             string                                 `json:"post_member_state_code"`              // 게시회원상태코드
+	PostMmbProfNftCrdImgUrl string                                 `json:"post_member_profle_nft_card_img_url"` // 게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string                                 `json:"post_member_nickname"`                // 게시물회원닉네임
+	PostRegdt               string                                 `json:"post_registdate"`                     // 게시물등록일
+	FileApndYn              string                                 `json:"file_appendix_fg"`                    // 파일첨부여부
+	PostListVotInfo                                                // 카르텔게시물투표정보
+	FileTotCnt              int64                                  `json:"file_tot_count"`                  // 파일총수
+	ComentTotCnt            int64                                  `json:"comment_tot_count"`               // 댓글총수
+	ComentWrtgYn            string                                 `json:"comment_writing_fg"`              // 댓글작성여부
+	BlkMmbYn                string                                 `json:"blok_member_fg"`                  // 차단회원여부
+	VotPtcnPpleCnt          int64                                  `json:"vote_participation_people_count"` // 투표참여인원수
+	BdyRlseYn               string                                 `json:"bdy_release_fg"`                  // 본문공개여부
+	ComentRlseYn            string                                 `json:"comment_release_fg"`              // 댓글공개여부
+	MmbPostSscrpYn          string                                 `json:"member_post_subscrp_fg"`          //회원게시물구독여부
+	MmbPostSscrpPlanInfo    `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 
 // PostFileForPostInfoInq 게시물파일목록
