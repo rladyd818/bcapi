@@ -99,6 +99,9 @@ type SscrpPostInfoInqReply struct {
 
 	BdyRlseYn    string `json:"bdy_release_fg"`     // 본문공개여부
 	ComentRlseYn string `json:"comment_release_fg"` // 댓글공개여부
+
+	MmbPostSscrpYn                    string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
+	bmlmafiacart.MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 type PostSscrpPlanList4SscrpPostInfoInqReply struct {
 	SscrpPlanNo string `json:"subscrp_plan_number"` // 구독플랜번호
