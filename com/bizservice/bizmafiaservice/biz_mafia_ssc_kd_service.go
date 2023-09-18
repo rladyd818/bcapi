@@ -1881,7 +1881,7 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		PmtTypCd:              pmtMetdBascInfo.PmtTypCd,
 		PmtNo:                 utility.MakeBizNumber("PM", 18),
 		Pmtdt:                 srvrTime,
-		PmtStCd:               "PM00400002",
+		PmtStCd:               "PM00400003",
 		SscrpPlanPmtMetdRegId: pmtMetdSettpInfo.SscrpPlanPmtMetdRegId,
 		BlkchnDvCd:            pCartSscrpPlanCoinTknPch.BlkchnDvCd,
 		CoinTknCd:             pCartSscrpPlanCoinTknPch.CoinTknCd,
@@ -2280,7 +2280,11 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		return false, bcnmafiacommon.E001800013, bcnmafiacommon.E001800013Msg, bmlmafiassc.CartSscrpPlanPintPchReply{}
 	}
 
-	withVatPriceDec := decimal.NewFromInt(withVatPrice)
+	legtVat := decimal.NewFromInt(sscrpPlanInfo.SscrpAmt).Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanPintPchReqInfo-->legtVat", "legtVat", legtVat.String())
+
+	legtWithVat := decimal.NewFromInt(sscrpPlanInfo.SscrpAmt).Add(legtVat)
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartSscrpPlanPintUpgrdReqInfo-->legtVat", "legtWithVat", legtWithVat.String())
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 	enddt := srvrTime.AddDate(0, 0, 30)
@@ -2377,7 +2381,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		PmtTypCd:              pmtMetdBascInfo.PmtTypCd,
 		PmtNo:                 utility.MakeBizNumber("PM", 18),
 		Pmtdt:                 srvrTime,
-		PmtStCd:               "PM00400002",
+		PmtStCd:               "PM00400003",
 		SscrpPlanPmtMetdRegId: pmtMetdSettpInfo.SscrpPlanPmtMetdRegId,
 		BlkchnDvCd:            "",
 		CoinTknCd:             "",
@@ -2393,9 +2397,9 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		PmtAmt:                sscrpPlanInfo.SscrpAmt, // 코인토큰일 때는 어떻게?
 		TotDcAmt:              0,
 		DcApclPmtAmt:          sscrpPlanInfo.SscrpAmt,
-		DcApclPmtAmtAdtx:      vat,
+		DcApclPmtAmtAdtx:      legtVat.BigInt().Int64(),
 		LstPmtAmt:             sscrpPlanInfo.SscrpAmt, // 코인토큰일 때 최종 매도금액?
-		SttlPmtAmt:            withVatPriceDec,
+		SttlPmtAmt:            legtWithVat,
 	}
 
 	// 회원의 이전 구독 데이터가 있는지 확인
@@ -3687,7 +3691,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		PmtTypCd:              pmtMetdBascInfo.PmtTypCd,
 		PmtNo:                 utility.MakeBizNumber("PM", 18),
 		Pmtdt:                 srvrTime,
-		PmtStCd:               "PM00400002",
+		PmtStCd:               "PM00400003",
 		SscrpPlanPmtMetdRegId: pmtMetdSettpInfo.SscrpPlanPmtMetdRegId,
 		BlkchnDvCd:            pCartSscrpPlanCoinTknUpgrd.BlkchnDvCd,
 		CoinTknCd:             pCartSscrpPlanCoinTknUpgrd.CoinTknCd,
@@ -4271,7 +4275,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 		PmtTypCd:              pmtMetdBascInfo.PmtTypCd,
 		PmtNo:                 utility.MakeBizNumber("PM", 18),
 		Pmtdt:                 srvrTime,
-		PmtStCd:               "PM00400002",
+		PmtStCd:               "PM00400003",
 		SscrpPlanPmtMetdRegId: pmtMetdSettpInfo.SscrpPlanPmtMetdRegId,
 		BlkchnDvCd:            "",
 		CoinTknCd:             "",
