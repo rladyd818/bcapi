@@ -5090,10 +5090,13 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 						, cart_img.img_logic_path 	CartImgUrl
 						, cart.cart_nm 				CartNm
 						`).
+		// 카르텔 : 운영중
 		Table(`(select * from cart where cart_st_cd = ?) cart`, bcnmafiacart.CartUsing).
+		// 카르텔 이미지
 		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
 					on cart_img.cart_reg_id = cart.cart_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
+		// 추천 카르텔
 		Joins(`inner join rcmd_cart
 					on rcmd_cart.cart_reg_id = cart.cart_reg_id`).
 		Order(`rcmd_cart.srt_seq asc`).
@@ -5152,7 +5155,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		Group(`c.cart_reg_id`)
 
 	// 카르텔 목록 및 나의 카르텔과 점수
-	// 정렬 우선순위 : 가입한 카르텔의 회원점수가 가장 개설한 카르텔 > 높은점수 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명 ---> 마피아 오피셜 카르텔의 카르텔 번호 하드코딩
+	// 정렬 우선순위 : '마피아 카르텔'(카르텔번호 하드코딩) > 개설한 카르텔 > 가입한 카르텔의 회원점수가 가장 높은 카르텔 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
 	crdValid = db.Select(`c.cart_no 																		CartNo
 							, c.img_logic_path 																CartImgUrl
 							, c.cart_nm 																		CartNm
