@@ -481,3 +481,18 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 
 	return true, "", ""
 }
+
+// SaleImgDelReqInfo : 판매 이미지 삭제
+// @Summary : 판매 이미지를 삭제한다.
+// @Description :
+func SaleImgDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgDel *bmlmafiamngsale.SaleImgDel) (bool, string, string) {
+
+	dbSaleImgDelete := db.Where("cart_nft_sale_no = ?", pSaleImgDel.CartNftSaleImgNo).Delete(&dbmlmafiasale.CartNftSaleInfo{})
+	if err := dbSaleImgDelete.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgDelReqInfo-->dbSaleImgDelete.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	return true, "", ""
+}

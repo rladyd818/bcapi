@@ -393,6 +393,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 판매 이미지
 		rgMngApiSale.POST("/saleimglistinq", SaleImgListInqReq)
+		rgMngApiSale.POST("/saleimgsave", SaleImgSaveReq)
+		rgMngApiSale.POST("/saleimgdel", SaleImgDelReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())

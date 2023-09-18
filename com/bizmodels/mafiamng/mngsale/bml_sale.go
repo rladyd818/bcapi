@@ -132,3 +132,9 @@ type SaleImgSave struct {
 	CartNftXpsPsnCd  string `json:"cartl_nft_exposure_position_code" binding:"required"` //카르텔NFT노출위치코드
 	ImgFilePath      string `json:"img_file_path" binding:"required"`                    //이미지파일경로
 }
+
+// 판매이미지삭제 요청
+type SaleImgDel struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`            //관리자번호
+	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number" binding:"required"` //카르텔NFT판매이미지번호
+}
