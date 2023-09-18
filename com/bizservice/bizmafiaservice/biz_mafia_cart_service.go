@@ -1394,7 +1394,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
-	if (strings.Compare(res.CartMmbDvCd, "CA02500001") != 0 && strings.Compare(res.CartAllAuthYn, "Y") != 0) || (strings.Compare(res.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") != 0) {
+	if !(strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 && strings.Compare(res.CartAllAuthYn, "Y") == 0) || !(strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205000)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
@@ -1637,7 +1637,7 @@ func ApvWatgMmbListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pApvWatgMm
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 승인대기회원목록조회
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ApvWatgMmbListInq-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ApvWatgMmbListInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, apvWatgMmbListReply
@@ -1690,7 +1690,7 @@ func CartMmbListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbListR
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 회원목록조회
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbListInq-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbListInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, cartMmbListReply
@@ -1771,7 +1771,7 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 개설자, 운영자(운영 임명코드, 회원관리여부 Y)의 경우 가입승인
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) && !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -1886,7 +1886,7 @@ func CartMmbApvDelV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvDelInfo
 	}
 
 	// 개설자, 운영자(운영 임명코드, 회원관리여부 Y)의 경우 승인거부(삭제)
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApvDel-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApvDel-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -1956,7 +1956,7 @@ func CartMmbStopV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbStopInfoReq 
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 회원정지
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbStop-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbStop-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -2024,7 +2024,7 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)가 아니면 불가능
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbCmplsWtddt-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbCmplsWtddt-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -2127,7 +2127,7 @@ func CartStopMmbListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartStop
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 정지회원목록조회
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbStop-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbStop-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, bmlmafiacart.CartStopMmbListReply{}
@@ -2187,7 +2187,7 @@ func CartStopMmbRlsV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartMmbStopR
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 개설자, 운영자(운영자 임명코드, 회원관리여부 Y)의 경우 회원정지해제
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(resp.CartMmbMgntYn, "Y") != 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartStopMmbRls-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartStopMmbRls-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -2380,7 +2380,7 @@ func CartClseV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *b
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 카르텔 개설자일 경우만 카르텔 폐쇄
-	if strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 && strings.Compare(pMmbInfo.MmbStCd, "MB00500005") != 0 {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 && strings.Compare(pMmbInfo.MmbStCd, "MB00500005") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartClse-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartClse-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
@@ -2473,7 +2473,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 	// 현재시간
 	srvrTime, _ := utility.GetSrvrTime(db)
 	// 개설자인 경우만 카르텔 수정
-	if strings.Compare(resp.CartAllAuthYn, "Y") != 0 && strings.Compare(resp.CartMmbDvCd, "CA02500001") != 0 {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartChg-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg

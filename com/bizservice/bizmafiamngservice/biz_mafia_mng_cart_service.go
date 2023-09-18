@@ -1379,13 +1379,6 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		errCd, errMsg  string
 	)
 
-	// 요청정보 확인
-	if len(cartOpenReqProcDBInfo.CartNm) == 0 || len(pRequest.ReqStCd) == 0 || len(cartOpenReqProcDBInfo.CncrnSphrCd) == 0 || len(cartOpenReqProcDBInfo.NtryApvYn) == 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
-		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
-	}
-
 	// 개설요청한 정보 조회
 	d1 := db.Select(`
 				cor.cart_nm AS cart_nm,
@@ -1414,6 +1407,13 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
 	}
 
+	// 요청정보 확인
+	if len(cartOpenReqProcDBInfo.CartNm) == 0 || len(pRequest.ReqStCd) == 0 || len(cartOpenReqProcDBInfo.CncrnSphrCd) == 0 || len(cartOpenReqProcDBInfo.NtryApvYn) == 0 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
+		return false, bcnmafiamngcommon.ME001500007, bcnmafiamngcommon.ME001500007Msg
+	}
+
 	if strings.Compare(cartOpenReqProcDBInfo.CartOpenReqStCd, "CA02700006") == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->CartOpenReqStCd-->Compare")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500030)
@@ -1430,7 +1430,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 	}
 
 	// 요청정보가 개설완료, 개설불가(개설요청회신 필수) 경우에만 처리 가능
-	if strings.Compare(pRequest.ReqStCd, "CA02700006") != 0 || strings.Compare(pRequest.ReqStCd, "CA02700005") != 0 {
+	if !(strings.Compare(pRequest.ReqStCd, "CA02700006") == 0 || strings.Compare(pRequest.ReqStCd, "CA02700005") == 0) {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenReqSt : ", pRequest.ReqStCd)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500009)
 		return false, bcnmafiamngcommon.ME001500009, bcnmafiamngcommon.ME001500009Msg
@@ -2010,8 +2010,8 @@ func CartOpenReqNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 		return false, bcnmafiacommon.E000700049, bcnmafiacommon.E000700046Msg
 	}
 
-	// 개설검토중 상태로만 신규등록 가능
-	if strings.Compare(pRequest.ReqStCd, "CA02700004") == 0 {
+	// 개설검토중 상태가 아니면 신규등록 불가
+	if strings.Compare(pRequest.ReqStCd, "CA02700004") != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqNewReg-->ReqStCd : ", pRequest.ReqStCd)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500011)
 		return false, bcnmafiamngcommon.ME001500011, bcnmafiamngcommon.ME001500011Msg
