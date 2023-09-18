@@ -2,12 +2,18 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngsale "bcapi/com/bizmodels/mafiamng/mngsale"
+	dbmlmafiasale "bcapi/database/dbmodels/mafia/sale"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
+	"database/sql"
+	"net/url"
+	"path"
 	"strings"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -150,4 +156,328 @@ func SaleDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	}
 
 	return true, "", "", ret
+}
+
+// SaleInfoRegReqInfo : 판매 정보 등록
+// @Summary : 판매 정보를 등록한다.
+// @Description :
+func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInfoReg *bmlmafiamngsale.SaleInfoReg) (bool, string, string) {
+
+	// 카르텔 정보 확인
+	var isExistsCart bool
+	dbIsExistsCart := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pSaleInfoReg.CartNo)
+	if err := dbIsExistsCart.Take(&isExistsCart).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->dbIsExistsCart.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	saleStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoReg.SaleStrdt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	saleEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoReg.SaleEnddt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	saleInfo := dbmlmafiasale.CartNftSaleInfo{
+		CartNftSaleRegId: utility.MakeBizID("", 4),
+		CartNftSaleNo:    utility.MakeBizNumber("", 18),
+		SaleNm:           pSaleInfoReg.SaleNm,
+		SaleTypCd:        pSaleInfoReg.SaleTypCd,
+		SaleStCd:         pSaleInfoReg.SaleStCd,
+		SaleStrdt:        saleStrdt,
+		SaleEnddt:        saleEnddt,
+		SaleGud:          pSaleInfoReg.SaleGud,
+		DcSaleYn:         pSaleInfoReg.DcSaleYn,
+		SaleQnt:          pSaleInfoReg.SaleQnt,
+		SaleCpltQnt:      0,
+		// SrtSeq: ,
+		Regdt:  srvrTime,
+		Regr:   "",
+		Moddt:  sql.NullTime{},
+		Modifr: "",
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Create(&saleInfo).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->tx.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	dbSaleInfoUpdate := tx.Exec(`
+		UPDATE cart_nft_sale_info
+		SET srt_seq = MAX(srt_seq) + 1
+		WEHRE cart_nft_sale_no = ?
+	`, saleInfo.CartNftSaleNo)
+	if err := dbSaleInfoUpdate.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->tx.Exec")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	return true, "", ""
+}
+
+// SaleInfoChgReqInfo : 판매 정보 수정
+// @Summary : 판매 정보를 수정한다.
+// @Description :
+func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInfoChg *bmlmafiamngsale.SaleInfoChg) (bool, string, string) {
+
+	// 카르텔 정보 확인
+	var isExistsCart bool
+	dbIsExistsCart := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pSaleInfoChg.CartNo)
+	if err := dbIsExistsCart.Take(&isExistsCart).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoChgReqInfo-->dbIsExistsCart.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
+		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	saleStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoChg.SaleStrdt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
+		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
+	}
+
+	saleEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoChg.SaleEnddt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
+		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
+	}
+
+	saleInfo := dbmlmafiasale.CartNftSaleInfo{
+		SaleNm:      pSaleInfoChg.SaleNm,
+		SaleTypCd:   pSaleInfoChg.SaleTypCd,
+		SaleStCd:    pSaleInfoChg.SaleStCd,
+		SaleStrdt:   saleStrdt,
+		SaleEnddt:   saleEnddt,
+		SaleGud:     pSaleInfoChg.SaleGud,
+		DcSaleYn:    pSaleInfoChg.DcSaleYn,
+		SaleQnt:     pSaleInfoChg.SaleQnt,
+		SaleCpltQnt: 0,
+		// SrtSeq: ,
+		Moddt: sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSaleInfoUpdate := db.Table("cart_nft_sale_info").Where("cart_nft_sale_no = ?", pSaleInfoChg.CartNftSaleNo).Updates(&saleInfo)
+	if err := dbSaleInfoUpdate.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->dbSaleInfoUpdate.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
+		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
+	}
+
+	return true, "", ""
+}
+
+// SaleInfoDelReqInfo : 판매 정보 삭제
+// @Summary : 판매 정보를 삭제한다.
+// @Description :
+func SaleInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInfoDel *bmlmafiamngsale.SaleInfoDel) (bool, string, string) {
+
+	// 카르텔 정보 확인
+	var isExistsCart bool
+	dbIsExistsCart := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart
+			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
+		)
+	`, pSaleInfoDel.CartNo)
+	if err := dbIsExistsCart.Take(&isExistsCart).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbIsExistsCart.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	dbSaleInfoDelete := db.Where("cart_nft_sale_no = ?", pSaleInfoDel.CartNftSaleNo).Delete(&dbmlmafiasale.CartNftSaleInfo{})
+	if err := dbSaleInfoDelete.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSaleInfoDelete.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	return true, "", ""
+}
+
+// SaleImgListInqReqInfo : 판매 이미지 목록 조회
+// @Summary : 판매 이미지 목록을 조회한다.
+// @Description :
+func SaleImgListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgListInq *bmlmafiamngsale.SaleImgListInq) (bool, string, string, bmlmafiamngsale.SaleImgListInqReply) {
+	var ret bmlmafiamngsale.SaleImgListInqReply
+
+	dbSaleImgInfo := db.Select(`
+		cart_nft_sale_no,
+		cart_nft_sale_img_no,
+		cart_nft_xps_psn_cd,
+		img_resol_cd,
+		file_logic_path as img_file_path
+	`)
+	dbSaleImgInfo = dbSaleImgInfo.Table("cart_nft_sale_img cnsimg")
+	dbSaleImgInfo = dbSaleImgInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbSaleImgInfo = dbSaleImgInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleImgListInq.CartNftSaleNo)
+	dbSaleImgInfo = dbSaleImgInfo.Scan(&ret.CartNftSaleImgList)
+	if err := dbSaleImgInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgListInqReqInfo-->dbSaleImgInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400006, err.Error())
+		return false, bcnmafiamngcommon.ME002400006, bcnmafiamngcommon.ME002400006Msg, bmlmafiamngsale.SaleImgListInqReply{}
+	}
+
+	// NULL 방지 코드
+	if ret.CartNftSaleImgList == nil {
+		ret.CartNftSaleImgList = make([]bmlmafiamngsale.CartNftSaleImg, 0)
+	}
+
+	return true, "", "", ret
+}
+
+// SaleImgSaveReqInfo : 판매 이미지 저장
+// @Summary : 판매 이미지를 저장한다.
+// @Description :
+func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgSave *bmlmafiamngsale.SaleImgSave) (bool, string, string) {
+
+	var cartNftSaleInfo dbmlmafiasale.CartNftSaleInfo
+	dbSaleInfo := db.Select("cart_nft_sale_reg_id")
+	dbSaleInfo = dbSaleInfo.Table("cart_nft_sale_info")
+	dbSaleInfo = dbSaleInfo.Where("cart_nft_sale_no = ?", pSaleImgSave.CartNftSaleNo)
+	dbSaleInfo = dbSaleInfo.Take(&cartNftSaleInfo)
+	if err := dbSaleInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->dbSaleInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+		return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+	}
+
+	var saleImg dbmlmafiasale.CartNftSaleImg
+	dbSaleImgInfo := db.Select("cart_nft_sale_img_no, cart_nft_xps_psn_cd")
+	dbSaleImgInfo = dbSaleImgInfo.Table("cart_nft_sale_img")
+	dbSaleImgInfo = dbSaleImgInfo.Where("cart_nft_sale_img_no = ?", pSaleImgSave.CartNftSaleImgNo)
+	dbSaleImgInfo = dbSaleImgInfo.Limit(1).Find(&saleImg)
+	if err := dbSaleImgInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->dbIsExistsImg.Find")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+		return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+	}
+
+	var imgFilePath string
+	if strings.Compare(pSaleImgSave.ImgFilePath, "") != 0 {
+		_, fileName := path.Split(pSaleImgSave.ImgFilePath)
+		pTgtUrl := path.Join(pSaleImgSave.CartNftXpsPsnCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaleImgSave.ImgFilePath, pTgtUrl)
+		if !ok {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->utility.AwsS3CopyDeleteFile")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, errMsg)
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+
+		u, err := url.Parse(pSaleImgSave.ImgFilePath)
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->Parse")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, errMsg)
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+		imgFilePath = strings.Replace(pSaleImgSave.ImgFilePath, u.EscapedPath(), "/"+pTgtUrl, -1)
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	if strings.Compare(saleImg.CartNftSaleImgNo, "") != 0 {
+		saleImgInfo := dbmlmafiasale.CartNftSaleImg{
+			FileLogicPath: imgFilePath,
+			Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+		}
+		dbSaleImgUpdates := tx.Table("cart_nft_sale_img")
+		dbSaleImgUpdates = dbSaleImgUpdates.Where("cart_nft_sale_img_no = ?", saleImg.CartNftSaleImgNo)
+		dbSaleImgUpdates = dbSaleImgUpdates.Updates(&saleImgInfo)
+		if err := dbSaleImgUpdates.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->dbSaleImgUpdates.Updates")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+	} else {
+		cartNftSaleImg := dbmlmafiasale.CartNftSaleImg{
+			CartNftSaleRegId: utility.MakeBizID("", 18),
+			CartNftXpsPsnCd:  pSaleImgSave.CartNftXpsPsnCd,
+			ImgResolCd:       "CM00300001",
+			CartNftSaleImgNo: utility.MakeBizNumber("", 4),
+			FilePhycPath:     "",
+			FileLogicPath:    imgFilePath,
+			Regdt:            srvrTime,
+			Regr:             "",
+			Moddt:            sql.NullTime{},
+			Modifr:           "",
+		}
+
+		if err := tx.Create(&cartNftSaleImg).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->db.Create")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+
+		dbSaleImgUpdate := tx.Table("cart_nft_sale_img")
+		dbSaleImgUpdate = dbSaleImgUpdate.Where("cart_nft_sale_img_no = ?", cartNftSaleImg.CartNftSaleImgNo)
+		dbSaleImgUpdate = dbSaleImgUpdate.Update("reg_seq", gorm.Expr("IFNULL(MAX(reg_seq), 0) + 1"))
+		if err := dbSaleImgUpdate.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->dbSaleImgUpdate.Update")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->tx.Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+		return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+	}
+
+	return true, "", ""
 }

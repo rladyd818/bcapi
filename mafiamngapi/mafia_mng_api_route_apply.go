@@ -384,8 +384,15 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 관리자 판매 관리
 	rgMngApiSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
+		// 판매 관리
 		rgMngApiSale.POST("/salemgntlistinq", SaleMgntListInqReq)
 		rgMngApiSale.POST("/saledtlsinfoinq", SaleDtlsInfoInqReq)
+		rgMngApiSale.POST("/saleinforeg", SaleInfoRegReq)
+		rgMngApiSale.POST("/saleinfochg", SaleInfoChgReq)
+		rgMngApiSale.POST("/saleinfodel", SaleInfoDelReq)
+
+		// 판매 이미지
+		rgMngApiSale.POST("/saleimglistinq", SaleImgListInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
