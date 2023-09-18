@@ -417,9 +417,12 @@ const (
 	SscrpStPitchEnd    = "SS00400002" // 구종 종료
 
 	// 구독	플랜	변경	코드			SscrpPlanChgCd
-	SscrpPlanChgNew         = "SS00300001" // 신규
-	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
-	SscrpPlanChgPlanUpgrade = "SS00300003" // 플랜 업그레이드
+	SscrpPlanChgNew           = "SS00300001" // 신규
+	SscrpPlanChgAgainSscrp    = "SS00300002" // 재구독
+	SscrpPlanChgExtension     = "SS00300002" // 기간 연장
+	SscrpPlanChgPlanUpgrade   = "SS00300004" // 플랜 업그레이드
+	SscrpPlanChgPaymentCancel = "SS00300005" // 결제 취소
+	SscrpPlanChgAdminChg      = "SS00300006" // 관리자 변경
 )
 
 type (

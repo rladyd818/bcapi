@@ -269,7 +269,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		//  구독 결제 관리
 		rgMngApiSsc.POST("/subscrppaymentlistinquiry", SscrpPmtListInqReq) // W-MNG-SSC-01-001 구독 결제 목록 조회
 		rgMngApiSsc.POST("/subscrppaymentinfoinquiry", SscrpPmtInfoInqReq) // W-MNG-SSC-01-002 구독 결제 정보 조회
-		//rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)             // W-MNG-SSC-01-003 구독 결제 취소
+		rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)             // W-MNG-SSC-01-003 구독 결제 취소
 	}
 
 	// 포인트
@@ -384,8 +384,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 관리자 판매 관리
 	rgMngApiSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
+		// 판매 관리
 		rgMngApiSale.POST("/salemgntlistinq", SaleMgntListInqReq)
 		rgMngApiSale.POST("/saledtlsinfoinq", SaleDtlsInfoInqReq)
+		rgMngApiSale.POST("/saleinforeg", SaleInfoRegReq)
+		rgMngApiSale.POST("/saleinfochg", SaleInfoChgReq)
+		rgMngApiSale.POST("/saleinfodel", SaleInfoDelReq)
+
+		// 판매 이미지
+		rgMngApiSale.POST("/saleimglistinq", SaleImgListInqReq)
+		rgMngApiSale.POST("/saleimgsave", SaleImgSaveReq)
+		rgMngApiSale.POST("/saleimgdel", SaleImgDelReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())

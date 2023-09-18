@@ -66,3 +66,75 @@ type SaleDtlsInfoInqReply struct {
 	SaleQnt     int64  `json:"sl_quantity"`       //판매수량
 	SaleCpltQnt int64  `json:"sl_compl_quantity"` //판매완료수량
 }
+
+// 판매정보등록 요청
+type SaleInfoReg struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`  //관리자번호
+	CartNo    string `json:"cartl_number" binding:"required"`  //카르텔번호
+	CartNm    string `json:"cartl_name" binding:"required"`    //카르텔명
+	SaleNm    string `json:"sl_name" binding:"required"`       //판매명
+	SaleTypCd string `json:"sl_type_code" binding:"required"`  //판매유형코드
+	SaleStCd  string `json:"sl_state_code" binding:"required"` //판매상태코드
+	SaleStrdt string `json:"sl_startdt" binding:"required"`    //판매시작일
+	SaleEnddt string `json:"sl_enddate" binding:"required"`    //판매종료일
+	SaleGud   string `json:"sl_guide" binding:"omitempty"`     //판매안내
+	DcSaleYn  string `json:"dc_sl_fg" binding:"omitempty"`     //할인판매여부
+	SaleQnt   int64  `json:"sl_quantity" binding:"required"`   //판매수량
+}
+
+// 판매정보수정 요청
+type SaleInfoChg struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	CartNo        string `json:"cartl_number" binding:"required"`        //카르텔번호
+	CartNm        string `json:"cartl_name" binding:"required"`          //카르텔명
+	SaleNm        string `json:"sl_name" binding:"required"`             //판매명
+	SaleTypCd     string `json:"sl_type_code" binding:"required"`        //판매유형코드
+	SaleStCd      string `json:"sl_state_code" binding:"required"`       //판매상태코드
+	SaleStrdt     string `json:"sl_startdt" binding:"required"`          //판매시작일
+	SaleEnddt     string `json:"sl_enddate" binding:"required"`          //판매종료일
+	SaleGud       string `json:"sl_guide" binding:"omitempty"`           //판매안내
+	DcSaleYn      string `json:"dc_sl_fg" binding:"omitempty"`           //할인판매여부
+	SaleQnt       int64  `json:"sl_quantity" binding:"required"`         //판매수량
+}
+
+// 판매정보수정 요청
+type SaleInfoDel struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	CartNo        string `json:"cartl_number" binding:"required"`        //카르텔번호
+}
+
+// 판매이미지목록조회 요청
+type SaleImgListInq struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+}
+
+type CartNftSaleImg struct {
+	CartNftSaleNo    string `json:"cartl_nft_sl_number"`              //카르텔NFT판매번호
+	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number"`          //카르텔NFT판매이미지번호
+	CartNftXpsPsnCd  string `json:"cartl_nft_exposure_position_code"` //카르텔NFT노출위치코드
+	ImgResolCd       string `json:"img_resolu_code"`                  //이미지해상도코드
+	ImgFilePath      string `json:"img_file_path"`                    //이미지파일경로
+}
+
+// 판매이미지목록조회 회신
+type SaleImgListInqReply struct {
+	CartNftSaleImgList []CartNftSaleImg `json:"cartl_nft_sl_img_list"` //카르텔NFT판매이미지목록
+}
+
+// 판매이미지저장 요청
+type SaleImgSave struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`
+	CartNftSaleNo    string `json:"cartl_nft_sl_number" binding:"required"`              //카르텔NFT판매번호        //관리자번호
+	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number" binding:"required"`          //카르텔NFT판매이미지번호
+	CartNftXpsPsnCd  string `json:"cartl_nft_exposure_position_code" binding:"required"` //카르텔NFT노출위치코드
+	ImgFilePath      string `json:"img_file_path" binding:"required"`                    //이미지파일경로
+}
+
+// 판매이미지삭제 요청
+type SaleImgDel struct {
+	AdmnNo           string `json:"admin_number" binding:"required"`            //관리자번호
+	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number" binding:"required"` //카르텔NFT판매이미지번호
+}
