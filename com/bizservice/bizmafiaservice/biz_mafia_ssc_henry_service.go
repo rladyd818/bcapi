@@ -1347,7 +1347,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 													-- 플랜 구독자여부 확인
 													if(isnull(mspp.sscrp_plan_reg_id)
 														-- 플랜구독자가 아니면 
-														, ''
+														, ?
 														-- 플랜구독자면
 														, 
 															-- 플랜 레벨 확인
@@ -1399,6 +1399,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 요청자가 운영자, 개설자 인지 여부
 		bcnmafiacart.FlagY,
 		// 운영, 개설자면 컨텐츠 조회
+		bcnmafiacart.ImgSscrpY,
+		// 플랜구독자가 아니면
 		bcnmafiacart.ImgSscrpY,
 		// 플랜 레벨 확인
 		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN,
