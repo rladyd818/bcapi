@@ -4297,12 +4297,15 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.CartPostSrchRslt {
 					if reply.CartPostSrchRslt[i].PostFileList == nil {
 						reply.CartPostSrchRslt[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
@@ -4642,6 +4645,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
            			, cbai.admn_auth_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
+						, cbai.admn_auth_yn																	AdminAuthYn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -4707,6 +4711,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					 , a.BlockDate
 				   , a.sscrp_post_inq_yn 	BdyRlseYn
 				   , a.sscrp_coment_inq_yn 	ComentRlseYn
+				   , a.AdminAuthYn
 					, a.MmbPostSscrpYn MmbPostSscrpYn
 					, a.SscrpPlanNo SscrpPlanNo
 					, a.SscrpPlanNm SscrpPlanNm
@@ -4764,12 +4769,15 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
@@ -5081,6 +5089,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
 			, pp.sscrp_plan_reg_id
+						, cbai.admn_auth_yn																	AdminAuthYn
 			, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 			, pp.sscrp_plan_no                           SscrpPlanNo
 			, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -5187,6 +5196,8 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)	VotStNm
 				   , a.sscrp_post_inq_yn 	BdyRlseYn
 				   , a.sscrp_coment_inq_yn 	ComentRlseYn
+
+						, a.AdminAuthYn
 					, a.MmbPostSscrpYn MmbPostSscrpYn
 					, a.SscrpPlanNo SscrpPlanNo
 					, a.SscrpPlanNm SscrpPlanNm
@@ -5266,12 +5277,15 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: v.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.NtryCartNrstPostList {
 					if reply.NtryCartNrstPostList[i].PostFileList == nil {
 						reply.NtryCartNrstPostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
@@ -6063,18 +6077,19 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 							-- 차단회원이면 차단된 게시물 안내
 							,?
 						)                                                                                   Ctt
-						, mps.sympty_icon_cd                                                               SymptyIconCd
-						, mps_post.cnt                                                                     SymptyCnt
-						, cp.coment_tot_cnt                                                                ComentCnt
-						, cp.regdt								                                           Regdt
-						, cp.vot_yn								                                           VotYn
-						, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))							MmbVotStCd
-						, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))							MmbVotStNm
+						, mps.sympty_icon_cd                                                               	SymptyIconCd
+						, mps_post.cnt                                                                     	SymptyCnt
+						, cp.coment_tot_cnt                                                                	ComentCnt
+						, cp.regdt								                                           	Regdt
+						, cp.vot_yn								                                        	VotYn
+						, if(cp.vot_yn = ?, ?, ifnull(mpv.mmb_vot_st_cd, ?))								MmbVotStCd
+						, if(cp.vot_yn = ?, ?, ifnull(ccimvsc.com_cd_nm, ?))								MmbVotStNm
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)		VotStNm
-						, cp.file_apnd_yn                                                                  FileApndYn
-					   , cp.sscrp_post_inq_yn 	BdyRlseYn
-					   , cp.sscrp_coment_inq_yn 	ComentRlseYn
+						, cp.file_apnd_yn                                                                   FileApndYn
+					   , cp.sscrp_post_inq_yn 																BdyRlseYn
+					   , cp.sscrp_coment_inq_yn 															ComentRlseYn
+						, cbai.admn_auth_yn																	AdminAuthYn
 						, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 						, pp.sscrp_plan_no                           SscrpPlanNo
 						, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -6134,12 +6149,15 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
@@ -6489,6 +6507,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				   , cp.file_apnd_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
+				   , cbai.admn_auth_yn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -6533,7 +6552,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	crdValid = db.
-		Select(`a.cart_post_reg_id                                                               PostRegId
+		Select(`a.cart_post_reg_id                                                               CartPostRegId
 					 , a.brd_no                                                                         BrdNo
 					 , a.brd_typ_cd                                                                     BrdTypCd
 					 , a.bltn_no                                                                        BltnNo
@@ -6554,6 +6573,8 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , a.file_apnd_yn                                                                   FileApndYn
 					, a.sscrp_post_inq_yn BdyRlseYn
 					, a.sscrp_coment_inq_yn ComentRlseYn
+						, a.admn_auth_yn																	AdminAuthYn
+					, a.MmbPostSscrpYn
 					, a.SscrpPlanNo
 					, a.SscrpPlanNm
 					, a.SscrpPlanLvl
@@ -6607,12 +6628,15 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.PostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
@@ -9972,6 +9996,7 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						, a.file_apnd_yn                                                                  FileApndYn
 				   , a.sscrp_post_inq_yn	BdyRlseYn
 				   , a.sscrp_coment_inq_yn	ComentRlseYn
+						, cbai.admn_auth_yn																	AdminAuthYn
 						, if(a.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 						, pp.sscrp_plan_no                           SscrpPlanNo
 						, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -10031,12 +10056,15 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.CartPostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
