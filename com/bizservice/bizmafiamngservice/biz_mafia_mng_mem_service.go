@@ -4,22 +4,22 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bcnmafiamngpint "bcapi/com/bizconst/mafiamng/mngpint"
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
 	dbmlmafiapmt "bcapi/database/dbmodels/mafia/pmt"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"fmt"
 	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
 	"strconv"
 	"strings"
-
-	"gorm.io/gorm"
 )
 
 func init() {
@@ -485,13 +485,14 @@ func MmbMgntCartSscrpPlanListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		CONCAT(msp.strdt, '~', msp.enddt) AS sscrp_trm,
 		cc1.com_cd_nm AS sscrp_st_nm,
 		cc2.com_cd_nm AS sscrp_plan_chg_dv,
-		msp.regdt AS regdt
+		DATE_FORMAT(msp.regdt, '%Y-%m-%d %T') AS regdt
 				`).
 		Table("(SELECT * FROM mmb_sscrp_plan WHERE mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS msp", pRequest.MmbNo).
 		Joins("INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id").
 		Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id AND c.cart_no = ?", pRequest.CartNo).
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS004' AND use_yn = 'Y') cc1 ON cc1.com_cd = msp.mmb_sscrp_st_cd").
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS003' AND use_yn = 'Y') cc1 ON cc2.com_cd = msp.sscrp_plan_chg_cd")
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS003' AND use_yn = 'Y') cc2 ON cc2.com_cd = msp.sscrp_plan_chg_cd").
+		Order("sp.sscrp_plan_lvl ASC")
 
 	if err := d1.Scan(&resp.MmbMgntCartSscrpPlanList).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanListInq-->MmbMgntCartSscrpPlanList-->Scan")
@@ -513,13 +514,13 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 		c.cart_nm AS cart_nm,
 		sp.sscrp_plan_nm AS sscrp_plan_nm,
 		sp.sscrp_mms_cnt AS sscrp_mms_cnt,
-		CONCAT(msp.strdt, '~', msp.enddt) AS sscrp_trm,
+		CONCAT(DATE_FORMAT(msp.strdt, '%Y-%m-%d'), '~', DATE_FORMAT(msp.enddt, '%Y-%m-%d')) AS sscrp_trm,
 		spi.lst_pmt_amt AS sscrp_pmt_amt,
 		msp.mmb_sscrp_st_cd AS sscrp_st_cd,
 		cc1.com_cd_nm AS sscrp_plan_chg_dv,
 		sp.sscrp_plan_lvl AS sscrp_plan_lvl,
-		msp.regdt AS regdt,
-		msp.moddt AS moddt
+		DATE_FORMAT(msp.regdt, '%Y-%m-%d %T') AS regdt,
+		DATE_FORMAT(msp.moddt, '%Y-%m-%d %T') AS moddt
 				`).
 		Table("(SELECT * FROM mmb_sscrp_plan WHERE mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS msp", pRequest.MmbNo).
 		Joins("INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
@@ -531,7 +532,7 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 	if err := d1.Find(&resp).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanDtlsInq-->MmbMgntCartSscrpPlanDtls-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303002, err.Error())
-		return false, bcnmafiamngcommon.ME000303002, bcnmafiamngcommon.ME000302001Msg, resp
+		return false, bcnmafiamngcommon.ME000303002, bcnmafiamngcommon.ME000303002Msg, resp
 	}
 
 	return true, "", "", resp
@@ -542,21 +543,105 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 // @Description :
 func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanSaveReq) (bool, string, string) {
 
+	var (
+		planChgBefMmbSscrpStCd string                       //플랜수정전회원구독상태코드
+		sscrpPmtDBInfo         bmlmafiamngmem.SscrpPmtBInfo //구독결제DB정보
+	)
+
 	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 수정전 플랜구독상태코드 조회
+	d2 := db.Select(`
+			msp.mmb_sscrp_st_cd AS mmb_sscrp_st_cd
+		`).
+		Table(`(SELECT mmb_sscrp_st_cd
+						FROM mmb_sscrp_plan 
+						WHERE sscrp_plan_reg_id = (SELECT sp.sscrp_plan_reg_id FROM sscrp_plan sp WHERE sp.sscrp_plan_no = ?) AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS msp`, pRequest.SscrpPlanNo, pRequest.MmbNo)
+
+	if err := d2.Find(&planChgBefMmbSscrpStCd).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->planChgBefMmbSscrpStCd-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303010, err.Error())
+		return false, bcnmafiamngcommon.ME000303010, bcnmafiamngcommon.ME000303003Msg
+	}
+
+	// 결제 당시 플랜 명, 레벨 가격, 개월수 조회(결제쪽에서 가져옴 - 변경당시 개설자가 플랜가격, 이름 변동시 문제됨)
+	d3 := db.Select(`
+			spi.mmb_reg_id AS mmb_reg_id,
+			spi.sscrp_plan_chg_cd AS sscrp_plan_chg_cd,
+			spi.sscrp_plan_reg_id AS sscrp_plan_reg_id,
+			spi.sscrp_plan_nm AS sscrp_plan_nm,
+			spi.sscrp_plan_lvl AS sscrp_plan_lvl,
+			spi.sscrp_mms_cnt AS sscrp_mms_cnt,
+			spi.sscrp_amt AS sscrp_amt,
+			spi.sscrp_strdt AS sscrp_strdt,
+			spi.sscrp_enddt AS sscrp_enddt
+		`).
+		Table(`(SELECT sscrp_plan_reg_id FROM sscrp_plan WHERE sscrp_plan_no = ?) AS sp`, pRequest.SscrpPlanNo).
+		Joins(`INNER JOIN sscrp_pmt_info spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
+		Order(`pmtdt DESC`)
+	if err := d3.Take(&sscrpPmtDBInfo).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->sscrpPmtDBInfo-->Take")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303011, err.Error())
+		return false, bcnmafiamngcommon.ME000303011, bcnmafiamngcommon.ME000303003Msg
+	}
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 회원 구독 플랜 변경 이력 생성
+	mmbSscrpPlanChgHist := dbmlmafiassc.MmbSscrpPlanChgHist{
+		Chgdt:              srvrTime,
+		MmbRegId:           sscrpPmtDBInfo.MmbRegId,
+		SscrpPlanRegId:     sscrpPmtDBInfo.SscrpPlanRegId,
+		SscrpPlanChgHistNo: utility.MakeBizNumber("SC", 18),
+		MmbSscrpStCd:       planChgBefMmbSscrpStCd,
+		Strdt:              sscrpPmtDBInfo.SscrpStrdt,
+		Enddt:              sscrpPmtDBInfo.SscrpEnddt,
+		SscrpPlanChgCd:     sscrpPmtDBInfo.SscrpPlanChgCd,
+		SscrpPlanNo:        pRequest.SscrpPlanNo,
+		SscrpPlanNm:        sscrpPmtDBInfo.SscrpPlanNm,
+		SscrpPlanLvl:       sscrpPmtDBInfo.SscrpPlanLvl,
+		SscrpMmsCnt:        sscrpPmtDBInfo.SscrpMmsCnt,
+		SscrpAmt:           sscrpPmtDBInfo.SscrpAmt,
+		Regdt:              srvrTime,
+		Regr:               pAdminInfo.AdmnRegId,
+	}
+
+	// 회원 업그레이드 구독 플랜 변경 이력 데이터 생성
+	if err := tx.Create(&mmbSscrpPlanChgHist).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->mmbSscrpPlanChgHist-->Create", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303012, err.Error())
+		return false, bcnmafiamngcommon.ME000303012, bcnmafiamngcommon.ME000303003Msg
+	}
 
 	d1 := db.Table("mmb_sscrp_plan").
 		Where("sscrp_plan_reg_id = (SELECT sp.sscrp_plan_reg_id FROM sscrp_plan sp WHERE sp.sscrp_plan_no = ?) AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.SscrpPlanNo, pRequest.MmbNo)
 	err := d1.Updates(map[string]interface{}{
-		"mmb_sscrp_st_cd": pRequest.SscrpStCd,
-		"strdt":           pRequest.SscrpStrDay,
-		"enddt":           pRequest.SscrpEndDay,
-		"moddt":           srvrTime,
-		"modifr":          pAdminInfo.ReqId,
+		"mmb_sscrp_st_cd":   pRequest.SscrpStCd,
+		"strdt":             pRequest.SscrpStrDay,
+		"enddt":             pRequest.SscrpEndDay,
+		"sscrp_plan_chg_cd": "SS00300005",
+		"moddt":             srvrTime,
+		"modifr":            pAdminInfo.AdmnRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Update", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303003, err.Error())
-		return false, bcnmafiamngcommon.ME000303003, bcnmafiamngcommon.ME000303003Msg
+		tx.Rollback()
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->mmbSscrpPlan-->Update", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303013, err.Error())
+		return false, bcnmafiamngcommon.ME000303013, bcnmafiamngcommon.ME000303003Msg
+	}
+
+	// 커밋
+	if err := tx.Commit().Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanSave-->Commit", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303014, err.Error())
+		return false, bcnmafiamngcommon.ME000303014, bcnmafiamngcommon.ME000303014Msg
 	}
 
 	return true, "", ""
@@ -566,28 +651,38 @@ func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, p
 // @Summary :
 // @Description :
 func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtPtclReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtPtclReply) {
-	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtPtclReply
+	var (
+		resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtPtclReply
+	)
 
-	d1 := db.Select(`
-		spi.pmtdt AS pmtdt,
+	d2 := db.Select(`
+		DATE_FORMAT(spi.pmtdt, '%Y-%m-%d %T') AS pmtdt,
 		spi.pmt_no AS pmt_no,
-		CONCAT(spi.sscrp_strdt, '~', spi.sscrp_enddt) AS sscrp_trm,
+		CONCAT(DATE_FORMAT(spi.sscrp_strdt, '%Y-%m-%d'), '~', DATE_FORMAT(spi.sscrp_enddt, '%Y-%m-%d')) AS sscrp_trm,
 		spi.sscrp_mms_cnt AS sscrp_mms_cnt,
 		spi.sscrp_amt AS sscrp_amt,
-		spi.tot_dc_amt AS dc_amt,
+		spi.tot_dc_amt AS tot_dc_amt,
 		spi.lst_pmt_amt AS pmt_amt,
 		spi.pmt_typ_cd AS pmt_typ_cd,
 		cc2.com_cd_nm AS pmt_st_nm
 				`).
-		Table("(SELECT * FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
-		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
+		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
+		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
 		Joins("INNER JOIN sscrp_pmt_info spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.pmt_st_cd")
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.pmt_st_cd")
 
-	if err := d1.Scan(&resp.CartSscrpPlanPmtPtclList).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtPtcl-->CartSscrpPlanPmtPtclList-->Scan")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303004, err.Error())
-		return false, bcnmafiamngcommon.ME000303004, bcnmafiamngcommon.ME000303004Msg, resp
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d2, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartSscrpPlanPmtPtclList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "BosHoldCrdListInq-->Scan", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
+		return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg, resp
+	}
+
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartSscrpPlanPmtPtclList == nil {
+		resp.CartSscrpPlanPmtPtclList = make([]bmlmafiamngmem.CartSscrpPlanPmtPtclList, 0)
 	}
 
 	return true, "", "", resp
@@ -599,177 +694,212 @@ func MmbMgntCartSscrpPlanPmtPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 func MmbMgntCartSscrpPlanPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtInfoReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtInfoReply) {
 	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtInfoReply
 
+	// 결제 상세 정보
 	d1 := db.Select(`
-		spi.pmtdt AS pmtdt,
+		DATE_FORMAT(spi.pmtdt, '%Y-%m-%d %T') AS pmtdt,
 		spi.pmt_no AS pmt_no,
-		CONCAT(spi.sscrp_strdt, '~', spi.sscrp_enddt) AS sscrp_trm,
+		CONCAT(DATE_FORMAT(spi.sscrp_strdt, '%Y-%m-%d'), '~', DATE_FORMAT(spi.sscrp_enddt, '%Y-%m-%d')) AS sscrp_trm,
 		sp.sscrp_plan_nm AS sscrp_plan_nm,
 		spi.sscrp_mms_cnt AS sscrp_mms_cnt,
 		cc1.com_cd_nm AS pmt_typ,
 		cc2.com_cd_nm AS sscrp_plan_chg_dv,
 		cc3.com_cd_nm AS pmt_st_nm,
-		spi.sscrp_amt AS sscrp_amt,
+		spi.pmt_amt AS pmt_amt,
 		spi.tot_dc_amt AS tot_dc_amt,
 		spi.dc_apcl_pmt_amt AS dc_af_pmt_amt,
 		spi.dc_apcl_pmt_amt_adtx AS vat,
-		spi.lst_pmt_amt AS pmt_amt,
 		spi.lst_pmt_amt AS lst_pmt_amt,
-		spi.sttl_pmt_amt AS sttl_pmt_amt,
-		spi.sscrp_plan_comm_rt AS sscrp_plan_comm_rt,
-		spi.sys_stll_amt AS sys_stll_amt,
-		spi.cart_sttl_amt AS cart_sttl_amt
+		spi.sttl_pmt_amt AS sttl_pmt_amt
 				`).
 		Table("(SELECT * FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
 		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
 		Joins("INNER JOIN sscrp_pmt_info spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND spi.pmt_no = ? AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.PmtNo, pRequest.MmbNo).
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM003' AND use_yn = 'Y') cc1 ON cc1.com_cd = spi.pmt_typ_cd").
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'SS003' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.sscrp_plan_chg_cd").
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM004' AND use_yn = 'Y') cc3 ON cc3.com_cd = spi.pmt_st_cd")
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM003' AND use_yn = 'Y') cc1 ON cc1.com_cd = spi.pmt_typ_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SS003' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.sscrp_plan_chg_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc3 ON cc3.com_cd = spi.pmt_st_cd")
 
-	if err := d1.Find(&resp).Error; err != nil {
+	if err := d1.Find(&resp.PmtDtlsInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtInfo-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303005, err.Error())
 		return false, bcnmafiamngcommon.ME000303005, bcnmafiamngcommon.ME000303005Msg, resp
 	}
 
-	return true, "", "", resp
-}
-
-// MmbMgntCartSscrpPlanPmtDc : 회원 관리 카르텔 구독 플랜 결제 할인
-// @Summary :
-// @Description :
-func MmbMgntCartSscrpPlanPmtDc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtDcReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtDcReply) {
-	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtDcReply
-
-	d1 := db.Select(`
-		cc1.com_cd_nm AS dc_dv_cd_nm,
+	// 결제 할인 정보
+	d2 := db.Select(`
+		cc1.com_cd_nm AS dc_dv,
 		cc2.com_cd_nm AS dc_mthd,
 		spd.dc_tgt_amt AS dc_tgt_amt,
 		spd.cotrt_dcrt AS cotrt_dcrt,
+		spd.cotrt_dc_amt AS cotrt_dc_amt,
 		spd.fltrt_dc_amt AS fltrt_dc_amt,
-		spd.dc_amt AS dc_amt,
-		spd.regdt AS regdt
+		DATE_FORMAT(spd.regdt, '%Y-%m-%d %T') AS regdt,
 		spi.tot_dc_amt AS tot_dc_amt
 				`).
-		Table("(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
+		Table("(SELECT sscrp_pmt_reg_id, regdt, tot_dc_amt FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
 		Joins("INNER JOIN sscrp_pmt_dc spd ON spd.sscrp_pmt_reg_id = spi.sscrp_pmt_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM006' AND use_yn = 'Y') cc1 ON cc1.com_cd = spd.dc_dv_cd").
-		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp = 'PM007' AND use_yn = 'Y') cc2 ON cc2.com_cd = spd.dv_mthd_cd")
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM006' AND use_yn = 'Y') cc1 ON cc1.com_cd = spd.dc_dv_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM007' AND use_yn = 'Y') cc2 ON cc2.com_cd = spd.dc_mthd_cd")
 
-	if err := d1.Find(&resp).Error; err != nil {
+	if err := d2.Find(&resp.PmtDcInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtDc-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303006, err.Error())
 		return false, bcnmafiamngcommon.ME000303006, bcnmafiamngcommon.ME000303006Msg, resp
 	}
 
-	return true, "", "", resp
-}
-
-// MmbMgntCartSscrpPlanPmtCalc : 회원 관리 카르텔 구독 플랜 결제 계산
-// @Summary :
-// @Description :
-func MmbMgntCartSscrpPlanPmtCalc(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReply) {
-	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReply
-
-	d1 := db.Select(`
-		sp.sscrp_plan_nm AS sscrp_plan_nm,
+	// 결제 계산 정보
+	d3 := db.Select(`
+		spi.sscrp_plan_nm AS sscrp_plan_nm,
 		sppc.sscrp_amt AS sscrp_amt,
 		sppc.sscrpdt_cnt AS sscrpdt_cnt,
-		sppc_opdyc_amt AS opdyc_amt,
+		sppc.opdyc_amt AS opdyc_amt,
 		sppc.remat_sscrpdt_cnt AS remat_sscrpdt_cnt,
-		sppc.remat_sscrp_amt ASremat_sscrp_amt,
+		sppc.remat_sscrp_amt AS remat_sscrp_amt,
 		sppc.sscrp_pmt_amt AS sscrp_pmt_amt,
 		sppc.regdt AS regdt
 				`).
-		Table("(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
-		Joins("INNER JOIN sscrp_plan_pmt_calc sppc spd ON sppc.sscrp_pmt_reg_id = spi.sscrp_pmt_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo)
+		Table("(SELECT sscrp_pmt_reg_id, mmb_reg_id, sscrp_plan_nm FROM sscrp_pmt_info WHERE pmt_no = ?) spi ", pRequest.PmtNo).
+		Joins("INNER JOIN sscrp_plan_pmt_calc sppc ON sppc.sscrp_pmt_reg_id = spi.sscrp_pmt_reg_id AND spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo)
 
-	if err := d1.Scan(&resp.CartSscrpPlanPmtCalcList).Error; err != nil {
+	if err := d3.Scan(&resp.PmtCalcInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanPmtCalc-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303006, err.Error())
 		return false, bcnmafiamngcommon.ME000303006, bcnmafiamngcommon.ME000303006Msg, resp
 	}
 
-	return true, "", "", resp
-}
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.PmtCalcInfo == nil {
+		resp.PmtCalcInfo = make([]bmlmafiamngmem.PmtCalcInfo, 0)
+	}
 
-// SscrpPlanCoinPmtInfo : 구독 플랜 코인 결제 정보
-// @Summary :
-// @Description :
-func SscrpPlanCoinPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanCoinPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanCoinPmtReply) {
-	var resp bmlmafiamngmem.SscrpPlanCoinPmtReply
-
-	d2 := db.Select(`
-			spi.blkchn_dv_cd ,
-			spi.coin_tkn_ck,
-			spi.coin_qnt,
-			spi.sll_coin_mrkp_amt,
-			spi.sll_pmt_amt,
-			spi.sll_key,
-			spi.sll_st_cd
-			`).
-		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+	// 코인 결제 정보
+	d4 := db.Select(`
+				cc1.com_cd_nm AS blkchn_dv,
+				cc2.com_cd_nm AS coin_tkn_nm,
+				spi.coin_qnt AS coin_qnt,
+				spi.sll_coin_mrkp_amt AS sll_coin_mrkp,
+				spi.sll_pmt_amt AS sll_pmt_amt,
+				spi.sll_ky AS sll_ky,
+				cc3.com_cd_nm AS sll_st
+				`).
+		Table(`(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = spi.blkchn_dv_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.coin_tkn_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM005' AND use_yn = 'Y') cc3 ON cc3.com_cd = spi.sll_st_cd").
 		Where(`spi.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo)
 
-	if err := d2.Find(&resp).Error; err != nil {
+	if err := d4.Find(&resp.CoinPmtInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanCoinPmtInfo-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303007, err.Error())
 		return false, bcnmafiamngcommon.ME000303007, bcnmafiamngcommon.ME000303007Msg, resp
 	}
 
-	return true, "", "", resp
-}
+	// 법정화폐 결제 정보
+	d5 := db.Select(`
+				mlpmi.pmt_metd_no AS pmt_metd_no,
+				cc1.com_cd_nm AS pmt_metd_dv,
+				mlpmi.pmt_metd_nm AS pmt_metd_nm,
+				mlpmi.pmt_metd_reg_no AS pmt_metd_reg_no,
+				spi.legt_pmt_apv_no AS pmt_apv_no,
+				spi.itlm_mms_cnt AS itlm_mms_cnt,
+				spi.legt_trsn_no AS tx_no,
+				spi.pg_trsc_no AS pg_trsc_no,
+				spi.pg_ordr_no AS pg_ordr_no,
+				spi.pmt_cancldt AS pmt_cancldt,
+				spi.legt_can_trsn_no AS pmt_can_tx_no
+				`).
+		Table(`(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ? AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS spi`, pRequest.PmtNo, pRequest.MmbNo).
+		Joins(`INNER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = spi.pmt_metd_reg_id`).
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM001' AND use_yn = 'Y') cc1 ON cc1.com_cd = mlpmi.pmt_metd_dv_cd")
 
-// SscrpPlanLegtPmtInfo : 구독 플랜 법정화폐 결제 정보
-// @Summary :
-// @Description :
-func SscrpPlanLegtPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanLegtPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanLegtPmtReply) {
-	var resp bmlmafiamngmem.SscrpPlanLegtPmtReply
-
-	d1 := db.Select(`
-			mlpmi.pmt_metd_no,
-			mlpmi.pmt_metd_dv_cd,
-			mlpmi.pmt_metd_nm,
-			mlpmi.pmt_metd_reg_no,
-			spi.legt_pmt_apv_no,
-			spi.itlm_mms_cnt,
-			spi.legt_trsn_no,
-			spi.pg_trsn_no,
-			spi.pg_ordr_no,
-			spi.pmt_cancldt,
-			spi.legt_can_trsn_no,
-			`).
-		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ? AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)) AS spi`, pRequest.PmtNo, pRequest.MmbNo).
-		Joins(`INNER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = spi.pmt_metd_reg_id`, pRequest.MmbNo)
-
-	if err := d1.Find(&resp).Error; err != nil {
+	if err := d5.Find(&resp.LegtPmtInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanLegtPmtInfo-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303008, err.Error())
 		return false, bcnmafiamngcommon.ME000303008, bcnmafiamngcommon.ME000303008Msg, resp
 	}
 
-	return true, "", "", resp
-}
+	// 포인트 결제 정보
+	d6 := db.Select(`
+				p.pint_nm AS pint_nm,
+				spi.pmt_pint AS pmt_pint,
+				spi.pmt_pint * p.pint_cvs_amt AS legt_cvs_amt
+				`).
+		Table(`(SELECT pint_use_reg_id, pmt_pint FROM sscrp_pmt_info WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Joins(`INNER JOIN pint_use pu ON pu.pint_use_reg_id = spi.pint_use_reg_id AND pu.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
+		Joins(`INNER JOIN pint p ON p.pint_reg_id = pu.pint_reg_id`)
 
-// SscrpPlanPintPmtInfo : 구독 플랜 포인트 결제 정보
-// @Summary :
-// @Description :
-func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.SscrpPlanPintPmtReq) (bool, string, string, bmlmafiamngmem.SscrpPlanPintPmtReply) {
-	var resp bmlmafiamngmem.SscrpPlanPintPmtReply
-
-	d3 := db.Select(`
-			p.pint_nm,
-			spi.pmt_pint
-			spi.pmt_pint * p.pint_cvs_amt
-			`).
-		Table(`(SELECT * FROM sscrp_pmt_imfo WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
-		Joins(`INNER JOIN pint_use pu ON pu.pint_use_reg_id = spi.pint_user_reg_id AND pu.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)`, pRequest.MmbNo).
-		Joins(`INNER JOIN pint p ON p.pint_reg_id = pu.pint_user_reg_id`)
-
-	if err := d3.Find(&resp).Error; err != nil {
+	if err := d6.Find(&resp.PintPmtInfo).Error; err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPlanPintPmtInfo-->Find")
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303009, err.Error())
 		return false, bcnmafiamngcommon.ME000303009, bcnmafiamngcommon.ME000303009Msg, resp
+	}
+
+	return true, "", "", resp
+}
+
+// MmbMgntCartSscrpPlanChgPtcl : 회원 관리 카르텔 구독 플랜 변경 내역
+// @Summary :
+// @Description :
+func MmbMgntCartSscrpPlanChgPtcl(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanChgPtclReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanChgPtclReply) {
+	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanChgPtclReply
+
+	d1 := db.Select(`
+		mspch.sscrp_plan_chg_hist_no AS sscrp_plan_chg_hist_no,
+		c.cart_nm AS cart_nm,
+		mspch.sscrp_plan_nm AS sscrp_plan_nm,
+		mspch.sscrp_mms_cnt AS sscrp_mms_cnt,
+		CONCAT(DATE_FORMAT(mspch.strdt, '%Y-%m-%d'), ' ~ ', DATE_FORMAT(mspch.enddt, '%Y-%m-%d')) AS sscrp_trm,
+		mspch.sscrp_amt AS sscrp_amt,
+		mspch.mmb_sscrp_st_cd AS sscrp_st,
+		mspch.sscrp_plan_chg_cd AS sscrp_paln_chg_dv,
+		DATE_FORMAT(mspch.regdt, '%Y-%m-%d %T') AS regdt
+				`).
+		Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
+		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id AND sp.sscrp_plan_no = ?", pRequest.SscrpPlanNo).
+		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND mspch.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.MmbNo).
+		Order("mspch.regdt DESC")
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.CartSscrpPlanChgPtclList)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanChgPtcl-->Scan", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303015, err.Error())
+		return false, bcnmafiamngcommon.ME000303015, bcnmafiamngcommon.ME000303015Msg, resp
+	}
+
+	resp.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartSscrpPlanChgPtclList == nil {
+		resp.CartSscrpPlanChgPtclList = make([]bmlmafiamngmem.CartSscrpPlanChgPtclList, 0)
+	}
+
+	return true, "", "", resp
+}
+
+// MmbMgntCartSscrpPlanChgInfo : 회원 관리 카르텔 구독 플랜 변경 정보
+// @Summary :
+// @Description :
+func MmbMgntCartSscrpPlanChgInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanChgInfoReq) (bool, string, string, bmlmafiamngmem.MmbMgntCartSscrpPlanChgInfoReply) {
+	var resp bmlmafiamngmem.MmbMgntCartSscrpPlanChgInfoReply
+
+	d1 := db.Select(`
+		sp.sscrp_plan_no AS sscrp_plan_no,
+		c.cart_nm AS cart_nm,
+		mspch.sscrp_plan_nm AS sscrp_plan_nm,
+		mspch.sscrp_mms_cnt AS sscrp_mms_cnt,
+		CONCAT(DATE_FORMAT(mspch.strdt, '%Y-%m-%d'), ' ~ ', DATE_FORMAT(mspch.enddt, '%Y-%m-%d')) AS sscrp_trm,
+		mspch.sscrp_amt AS sscrp_amt,
+		mspch.mmb_sscrp_st_cd AS sscrp_st,
+		mspch.sscrp_plan_chg_cd AS sscrp_plan_chg_dv,
+		mspch.sscrp_plan_lvl AS sscrp_plan_lvl
+				`).
+		Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
+		Joins("INNER JOIN sscrp_plan sp ON sp.cart_reg_id = c.cart_reg_id").
+		Joins("INNER JOIN mmb_sscrp_plan_chg_hist mspch ON mspch.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND mspch.sscrp_plan_chg_hist_no = ? AND mspch.mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.SscrpPlanChgHistNo, pRequest.MmbNo)
+
+	if err := d1.Find(&resp).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbMgntCartSscrpPlanChgInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303016, err.Error())
+		return false, bcnmafiamngcommon.ME000303016, bcnmafiamngcommon.ME000303016Msg, resp
 	}
 
 	return true, "", "", resp
@@ -781,10 +911,16 @@ func SscrpPlanPintPmtInfo(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequ
 func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintInfoInqReq) (bool, string, string, bmlmafiamngmem.MmbPintInfoInqReply) {
 	var reply bmlmafiamngmem.MmbPintInfoInqReply
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->Take", err.Error())
+	dbPint := db.Select("p.pint_reg_id, p.pint_nm").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
 	}
 
@@ -801,15 +937,27 @@ func MmbPintInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, errCd, errMsg, reply
 	}
 
+	var acmlCdList []string
+	if err := db.Select("com_cd").Table("com_cd_info").Where("com_cd_grp_id = 'PT003' AND use_yn = 'Y'").Scan(&acmlCdList).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetMmbHoldPint", errCd, errMsg)
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
 	// acml_pint 테이블의 '적립완료' 포인트 조회
-	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, mmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, acmlPintInfo := GetAcmlPintInfo(db, mmbInfo.MmbRegId, pint.PintRegId, acmlCdList)
 	if !ok {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetAcmlPintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
 	}
 
+	var useCdList []string
+	if err := db.Select("com_cd").Table("com_cd_info").Where("com_cd_grp_id = 'PT005' AND use_yn = 'Y'").Scan(&useCdList).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetMmbHoldPint", errCd, errMsg)
+		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, reply
+	}
+
 	// use_pint 테이블의 '사용완료' 포인트 조회
-	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, mmbInfo.MmbRegId, pint.PintRegId)
+	ok, errCd, errMsg, usePintInfo := GetUsePintInfo(db, mmbInfo.MmbRegId, pint.PintRegId, useCdList)
 	if !ok {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintInfoInq->GetUsePintInfo", errCd, errMsg)
 		return false, errCd, errMsg, reply
@@ -842,10 +990,16 @@ func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg->Take", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "MmbPintChg", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040003, bcnmafiamngcommon.ME0003040003Msg
 	}
 
@@ -898,7 +1052,7 @@ func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN pint p ON p.pint_reg_id = pci.pint_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id")
 	dbPintPmtPtcl = dbPintPmtPtcl.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE use_yn = 'Y') cci ON cci.com_cd = pcpi.pmt_typ_cd")
-	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ?", bcnmafiapint.PintStUse, mmbInfo.MmbRegId)
+	dbPintPmtPtcl = dbPintPmtPtcl.Where("p.pint_st_cd = ? AND pcpi.mmb_reg_id = ?", bcnmafiamngpint.PintStUse, mmbInfo.MmbRegId)
 	dbPintPmtPtcl = dbPintPmtPtcl.Order("pcpi.pmt_reqdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbPintPmtPtcl, pRequest.PageNo, pRequest.Pagerecnum, &reply.ChagPmtPtclList)
 	if err != nil {
@@ -969,10 +1123,16 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
 	}
 
-	// 한 종류의 포인트(하트)만 존재하는 것으로 가정함
+	// 포인트 조회
 	var pint dbmlmafiapint.Pint
-	if err := db.Table("pint p").Where("p.pint_st_cd = ?", bcnmafiapint.PintStUse).Limit(1).Take(&pint).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan->Take(&pint)", err.Error())
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
+	if err := dbPint.Find(&pint).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan->Find", err.Error())
+		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+	}
+
+	if dbPint.RowsAffected != 1 {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtCan", "pint is not unique, dbPint.RowsAffected: ", dbPint.RowsAffected)
 		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
 	}
 
@@ -1033,13 +1193,13 @@ func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 	// 2. pint_use '충전취소' 생성
 	pintUse := dbmlmafiapint.PintUse{
-		PintUseRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintUse, bcnmafiapint.SuffixRegId4),
-		PintUseNo:    utility.MakeBizNumber(bcnmafiapint.PrefixNoPintUse, bcnmafiapint.SuffixNo18),
+		PintUseRegId: utility.MakeBizID(bcnmafiamngpint.PrefixRegIdPintUse, bcnmafiamngpint.SuffixRegId4),
+		PintUseNo:    utility.MakeBizNumber(bcnmafiamngpint.PrefixNoPintUse, bcnmafiamngpint.SuffixNo18),
 		PintRegId:    pint.PintRegId,
 		MmbRegId:     cpltChagPmtInfo.MmbRegId,
 		UsePint:      cpltChagPmtInfo.ChagPint,
-		PintUseCd:    bcnmafiapint.PintUseCdChagCan,
-		PintUseStCd:  bcnmafiapint.PintUseStCdCplt,
+		PintUseCd:    bcnmafiamngpint.PintUseCdChagCan,
+		PintUseStCd:  bcnmafiamngpint.PintUseStCdCplt,
 		PintUsedy:    useTime,
 		RelnKy:       cpltChagPmtInfo.PintChagPmtRegId,
 	}
@@ -1181,7 +1341,7 @@ func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReque
 	}
 
 	switch pRequest.PintAcmlCd {
-	case bcnmafiapint.PintAcmlCdChag:
+	case bcnmafiamngpint.PintAcmlCdChag:
 		dbPintAcmlChag := db.Select(`
 			pcpi.chag_pmt_no AS ChagPmtNo,
 			pcpi.mble_os_cd AS MbleOsCd,
@@ -1210,7 +1370,7 @@ func PintAcmlDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReque
 			return false, bcnmafiamngcommon.ME0003040009, bcnmafiamngcommon.ME0003040009Msg, reply
 		}
 
-	case bcnmafiapint.PintAcmlCdSpos:
+	case bcnmafiamngpint.PintAcmlCdSpos:
 		dbPintAcmlSpos := db.Select(`
 			s.spos_no AS SposNo, 
 			s.sposdy AS SposDay, 
@@ -1291,7 +1451,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 	}
 
 	switch pRequest.PintUseCd {
-	case bcnmafiapint.PintUseCdChagCan:
+	case bcnmafiamngpint.PintUseCdChagCan:
 		dbPintAcmlChag := db.Select(`
 			pcpi.chag_pmt_no AS ChagPmtNo,
 			pcpi.mble_os_cd AS MbleOsCd,
@@ -1320,7 +1480,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, reply
 		}
 
-	case bcnmafiapint.PintUseCdSpos:
+	case bcnmafiamngpint.PintUseCdSpos:
 		dbPintAcmlSpos := db.Select(`
 			s.spos_no AS SposNo, 
 			s.sposdy AS SposDay, 
@@ -1344,7 +1504,7 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, reply
 		}
 
-	case bcnmafiapint.PintUseCdSscrpPlanPmt:
+	case bcnmafiamngpint.PintUseCdSscrpPlanPmt:
 		dbPintAcmlSscrpPlanPmt := db.Select(`
 			spi.pmtdt AS SscrpPlanPmtdt,
 			spi.pmt_no AS PmtNo,
@@ -1382,82 +1542,18 @@ func PintUseDtlsInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 	return true, "", "", reply
 }
 
-// GetUsePintInfo
-// @Summary : 사용완료 상태의 포인트사용정보를 반환
-// @Description :
-func GetUsePintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
-
-	var ret bmlmafiapint.PintUtlzRcrd
-
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintUse)
-	dbUsePintInfo := db.Select(`
-		cci.com_cd AS ComCd,
-		cci.com_cd_nm AS ComCdNm,
-		SUM(pu.use_pint) AS PintAmt`)
-	dbUsePintInfo = dbUsePintInfo.Table("pint_use pu")
-	dbUsePintInfo = dbUsePintInfo.Joins("JOIN (?) cci ON pu.pint_use_cd = cci.com_cd", suqQueryComCdList)
-	dbUsePintInfo = dbUsePintInfo.Where("pu.pint_reg_id = ? AND pu.mmb_reg_id = ? AND pu.pint_use_st_cd = ?", pPintRegId, pMmbRegId, bcnmafiapint.PintUseStCdCplt)
-	dbUsePintInfo = dbUsePintInfo.Group("cci.com_cd")
-	if err := dbUsePintInfo.Scan(&ret.ComCdAndPintAmtList).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetUsePintInfo", err.Error())
-		return false, bcnmafiamngcommon.ME0003040002, bcnmafiamngcommon.ME0003040002Msg, bmlmafiapint.PintUtlzRcrd{}
-	}
-
-	for _, usePintAmt := range ret.ComCdAndPintAmtList {
-		ret.TotPintAmt += usePintAmt.PintAmt
-	}
-
-	if ret.ComCdAndPintAmtList == nil {
-		ret.ComCdAndPintAmtList = make([]bmlmafiapint.ComCdAndPintAmt, 0)
-	}
-
-	return true, "", "", ret
-}
-
-// GetAcmlPintInfo
-// @Summary : 적립완료 상태의 포인트적립정보를 반환
-// @Description :
-func GetAcmlPintInfo(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.PintUtlzRcrd) {
-
-	var ret bmlmafiapint.PintUtlzRcrd
-
-	suqQueryComCdList := db.Select("com_cd, com_cd_nm").Table("com_cd_info").Where("com_cd_grp_id = ? AND use_yn = 'Y'", bcnmafiapint.CdGrpPintAcml)
-	dbUsePintInfo := db.Select(`
-		cci.com_cd AS ComCd,
-		cci.com_cd_nm AS ComCdNm,
-		SUM(pa.acml_pint) AS PintAmt`)
-	dbUsePintInfo = dbUsePintInfo.Table("pint_acml pa")
-	dbUsePintInfo = dbUsePintInfo.Joins("JOIN (?) cci ON pa.pint_acml_cd = cci.com_cd", suqQueryComCdList)
-	dbUsePintInfo = dbUsePintInfo.Where("pa.pint_reg_id = ? AND pa.mmb_reg_id = ? AND pa.pint_acml_st_cd = ?", pPintRegId, pMmbRegId, bcnmafiapint.PintAcmlStCdCplt)
-	dbUsePintInfo = dbUsePintInfo.Group("cci.com_cd")
-	if err := dbUsePintInfo.Scan(&ret.ComCdAndPintAmtList).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAcmlPintInfo", err.Error())
-		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.PintUtlzRcrd{}
-	}
-
-	for _, usePintAmt := range ret.ComCdAndPintAmtList {
-		ret.TotPintAmt += usePintAmt.PintAmt
-	}
-
-	if ret.ComCdAndPintAmtList == nil {
-		ret.ComCdAndPintAmtList = make([]bmlmafiapint.ComCdAndPintAmt, 0)
-	}
-
-	return true, "", "", ret
-}
-
 // GetMmbHoldPint 회원 보유 포인트 수량 조회
 // @Summary : mmb_hold_table 에서 포인트 조회
 // @Description :
-func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPint) {
+func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, string, string, bmlmafiapint.MmbHoldPintInfo) {
 
 	// mmb_hold_pint 테이블에서 보유 포인트 조회
-	var ret bmlmafiapint.MmbHoldPint
+	var ret bmlmafiapint.MmbHoldPintInfo
 	dbMmbHoldPint := db.Table("mmb_hold_pint mhp")
 	dbMmbHoldPint = dbMmbHoldPint.Where("mhp.pint_reg_id = ? AND mhp.mmb_reg_id = ?", pPintRegId, pMmbRegId)
 	if err := dbMmbHoldPint.Find(&ret).Error; err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbHoldPint->Take", err.Error(), fmt.Sprintf("pint_reg_id: %s", pPintRegId))
-		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPint{}
+		return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPintInfo{}
 	}
 
 	if dbMmbHoldPint.RowsAffected == 0 {
@@ -1466,15 +1562,14 @@ func GetMmbHoldPint(db *gorm.DB, pMmbRegId string, pPintRegId string) (bool, str
 			MmbRegId:        pMmbRegId,
 			PintRegId:       pPintRegId,
 			HoldPint:        0,
-			MmbHoldPintStCd: bcnmafiapint.MmbHoldPintStCdInProgress,
+			MmbHoldPintStCd: bcnmafiamngpint.MmbHoldPintStCdInProgress,
 			Regdt:           srvrTime,
 			Regr:            pMmbRegId,
 		}
 		if err := db.Create(&mmbHoldPint).Error; err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbHoldPint->Create", err)
-			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPint{}
+			return false, bcnmafiamngcommon.ME0003040001, bcnmafiamngcommon.ME0003040001Msg, bmlmafiapint.MmbHoldPintInfo{}
 		}
-		ret.MmbRegId = mmbHoldPint.MmbRegId
 		ret.HoldPint = mmbHoldPint.HoldPint
 		ret.MmbHoldPintStCd = mmbHoldPint.MmbHoldPintStCd
 	}

@@ -132,7 +132,7 @@ func SscrpPlanPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest
 				spi.sscrp_plan_nm AS sscrp_plan_nm,
 				sppmbi.pmt_metd_nm AS pmt_metd_nm,
 				spi.coin_qnt AS pmt_coin_qnt,
-				spi.lst_pmt_amt AS pmt_amt,
+				spi.lst_pmt_amt AS lst_pmt_amt,
 				spi.pmtdt AS pmtdt
 					`)
 	d1 = d1.Table("(SELECT * FROM mmb_info WHERE mmb_no = ?) mi", pRequest.SscrpMmbNo)
@@ -340,12 +340,13 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 현재 구독 중 플랜
 	d2 := db.Select(`
+				sp.sscrp_plan_no AS pmt_sscrp_plan_no,
 				sp.sscrp_plan_nm AS pmt_sscrp_plan_nm,
 				sp.sscrp_amt AS pmt_sscrp_plan_price,
 				msp.enddt AS pmt_sscrp_enddt,
-				spi.img_logic_path AS pmt_sscrp_plan_img_url
+				spi.img_phyc_path AS pmt_sscrp_plan_img_url
 					`)
-	d2 = d2.Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
+	d2 = d2.Table("(SELECT sscrp_plan_reg_id, sscrp_plan_no, sscrp_plan_nm, sscrp_amt FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
 	d2 = d2.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id")
 	d2 = d2.Joins("INNER JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id AND msp.mmb_reg_id = ?", pMmbInfo.MmbRegId)
 	d2 = d2.Where("msp.mmb_sscrp_st_cd = ?", bcnmafiacart.SscrpStSubscribing)
@@ -359,7 +360,7 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 현재 카르텔 모든 구독 플랜
 	d3 := db.Select(`
 				sp.sscrp_plan_no AS sscrp_plan_no,
-				spi.img_logic_path AS sscrp_plan_img_url,
+				spi.img_phyc_path AS sscrp_plan_img_url,
 				sp.sscrp_plan_st_cd AS sscrp_plan_st_cd,
 				sp.sscrp_amt AS sscrp_plan_price,
 				sp.sscrp_plan_nm AS sscrp_plan_nm,
@@ -368,7 +369,8 @@ func CartSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	d3 = d3.Table("(SELECT * FROM sscrp_plan WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) sp", pRequest.CartNo)
 	d3 = d3.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON sp.sscrp_plan_reg_id = spi.sscrp_plan_reg_id")
 	d3 = d3.Joins("LEFT OUTER JOIN mmb_sscrp_plan msp ON msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
-	d3 = d3.Group("sscrp_plan_no")
+	d3 = d3.Group("sp.sscrp_plan_no")
+	d3 = d3.Order("sp.sscrp_amt DESC")
 	err = d3.Scan(&resp.CartMmbSscrpPlanList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPtclInq-->CartMmbSscrpPlanList-->Scan", err.Error())
@@ -411,9 +413,25 @@ func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReque
 		return false, bcnmafiacommon.E001700009, bcnmafiacommon.E001700009Msg, resp
 	}
 
+	// 플랜 정보
+	d3 := db.Select(`
+				sp.sscrp_plan_no AS sscrp_plan_no,
+				spi.img_phyc_path AS sscrp_plan_img_url,
+				sp.sscrp_plan_nm AS sscrp_plan_nm,
+				sp.sscrp_amt AS sscrp_amt
+					`)
+	d3 = d3.Table(`(SELECT sscrp_plan_reg_id, sscrp_plan_nm, sscrp_plan_no, sscrp_amt FROM sscrp_plan WHERE sscrp_plan_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) AS sp`, pRequest.SscrpPlanNo, pRequest.CartNo)
+	d3 = d3.Joins(`LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id`)
+
+	err = d3.Find(&resp.SscrpPlanInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSscrpPtclInq-->SscrpPlanSscrpPtclList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700012, err.Error())
+		return false, bcnmafiacommon.E001700012, bcnmafiacommon.E001700012Msg, resp
+	}
+
 	// 플랜별 구독 내역
 	d2 := db.Select(`
-				spi.sscrp_plan_nm AS sscrp_plan_nm,
 				sppmbi.pmt_metd_nm AS pmt_metd_nm,
 				spi.coin_qnt AS pmt_coin_qnt,
 				spi.pmt_amt AS pmt_amt,
@@ -425,14 +443,14 @@ func CartSscrpPlanSscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReque
 	d2 = d2.Joins("INNER JOIN sscrp_plan_pmt_metd_basc_info sppmbi ON sppmbi.sscrp_plan_pmt_metd_basc_reg_id = sppmsi.sscrp_plan_pmt_metd_basc_reg_id")
 	d2 = d2.Order("spi.pmtdt DESC")
 
+	// 기간 검색
 	if len(pRequest.SrchYr) > 0 {
-		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND CONCAT(? + 1, '-01-01')`, pRequest.SrchYr, pRequest.SrchYr)
+		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND DATE_ADD(CONCAT(?, '-01-01'), INTERVAL 1 YEAR)`, pRequest.SrchYr, pRequest.SrchYr)
 	} else if len(pRequest.SrchYr) == 0 {
 		currentYear := srvrTime.Year()
-		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND CONCAT(? + 1, '-01-01')`, currentYear, currentYear)
+		d2 = d2.Where(`spi.pmtdt BETWEEN CONCAT(?, '-01-01') AND DATE_ADD(CONCAT(?, '-01-01'), INTERVAL 1 YEAR)`, currentYear, currentYear)
 	}
 
-	// 기간 검색
 	err = d2.Scan(&resp.SscrpPlanSscrpPtclList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSscrpPtclInq-->SscrpPlanSscrpPtclList-->Scan", err.Error())
@@ -458,14 +476,15 @@ func SscrpUnfySscrpPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 
 	// 통합 구독 목록 조회
 	d2 := db.Select(`
-				spi.img_logic_path AS sscrp_plan_img_url,
+				spi.img_phyc_path AS sscrp_plan_img_url,
 				c.cart_no AS cart_no,
 				c.cart_nm AS cart_nm,
 				sp.sscrp_plan_nm AS sscrp_plan_nm,
 				msp.enddt AS sscrp_enddt
 					`)
-	d2 = d2.Table("(SELECT * FROM mmb.sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing)
-	d2 = d2.Joins("INNER JOIN sscrp_plan sp spi ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Table("(SELECT sscrp_plan_reg_id, enddt FROM mmb_sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing)
+	d2 = d2.Joins("INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
 	d2 = d2.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
 	d2 = d2.Order("msp.enddt DESC")
 	err := d2.Scan(&resp.SscrpUnfySscrpPtclList).Error
@@ -493,14 +512,15 @@ func SscrpUnfySscrpEndPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 
 	// 통합 구독 종료 목록 조회
 	d2 := db.Select(`
-				spi.img_logic_path AS sscrp_plan_img_url,
+				spi.img_phyc_path AS sscrp_plan_img_url,
 				c.cart_no AS cart_no,
 				c.cart_nm AS cart_nm,
 				sp.sscrp_plan_nm AS sscrp_plan_nm,
 				msp.enddt AS sscrp_enddt
 					`)
-	d2 = d2.Table("(SELECT * FROM mmb.sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStPitchEnd)
-	d2 = d2.Joins("INNER JOIN sscrp_plan sp spi ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Table("(SELECT sscrp_plan_reg_id, enddt FROM mmb_sscrp_plan WHERE mmb_reg_id = ? AND mmb_sscrp_st_cd = ?) msp", pMmbInfo.MmbRegId, bcnmafiacart.SscrpStPitchEnd)
+	d2 = d2.Joins("INNER JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id")
+	d2 = d2.Joins("INNER JOIN cart c ON c.cart_reg_id = sp.cart_reg_id")
 	d2 = d2.Joins("LEFT OUTER JOIN sscrp_plan_img spi ON spi.sscrp_plan_reg_id = sp.sscrp_plan_reg_id")
 	d2 = d2.Order("c.cart_no DESC, msp.enddt DESC")
 	err := d2.Scan(&resp.SscrpUnfySscrpEndPtclList).Error

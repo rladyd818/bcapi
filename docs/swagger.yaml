@@ -1,5 +1,42 @@
+basePath: /mafiaa
+definitions:
+  ssc.SscrpPostComentInfoInqReq:
+    properties:
+      board_number:
+        description: 게시판번호
+        type: string
+      bulletin_number:
+        description: 게시번호
+        type: string
+      cartl_number:
+        description: 카르텔번호
+        type: string
+      comment_number:
+        description: 댓글번호
+        type: string
+      member_number:
+        description: 회원번호
+        type: string
+    required:
+    - board_number
+    - bulletin_number
+    - cartl_number
+    - comment_number
+    - member_number
+    type: object
+host: localhost:8081
 info:
-  contact: {}
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a Mafia server.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Bcapi
+  version: "1.0"
 paths:
   /service-path:
     post:
@@ -24,4 +61,41 @@ paths:
           schema:
             type: string
       summary: ':'
+  /ssc/subscrppostcommentinfoinquiry:
+    post:
+      consumes:
+      - application/json
+      description: ':'
+      parameters:
+      - description: Version (e.g., 1.0.0)
+        in: header
+        name: v
+        required: true
+        type: string
+      - description: Token
+        in: header
+        name: a
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          headers:
+            v:
+              description: 1.0.0
+              type: string
+          schema:
+            type: string
+      security:
+      - ApiKeyAuth: []
+      - OAuth2Implicit:
+        - write
+        - read
+      summary: ':'
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: a
+    type: apiKey
 swagger: "2.0"

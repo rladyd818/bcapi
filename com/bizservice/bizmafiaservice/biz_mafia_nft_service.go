@@ -2883,3 +2883,102 @@ func RpsNftSettp(db *gorm.DB, pRequest *bmlmafianft.RpsNftSettpReq, pMmbInfo bml
 
 	return true, "", ""
 }
+
+// NftTrscCommInq : NFT 거래 수수료 조회
+// @Summary :
+// @Description :
+func NftTrscCommInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.NftTrscCommInqReq) (bool, string, string, bmlmafianft.NftTrscCommInqReply) {
+
+	var reply bmlmafianft.NftTrscCommInqReply
+
+	// 회원 지갑에 맵핑된 업무지갑 가져옴
+	var wltAddr string
+	wltSubQuery := db.Select("biz_wlt_reg_id").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", pMmbInfo.MmbRegId, bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay)
+	dbBizWltInfo := db.Select("wlt_addr").Table("biz_wlt").Where("blkchn_dv_cd = ? AND biz_wlt_reg_id = (?)", bcnmafiacommon.ChainKlaytn, wltSubQuery).Take(&wltAddr)
+	if err := dbBizWltInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&wltAddr)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// to
+	prefixedAddr := pRequest.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+
+	// 입금대상자 회원정보 찾음
+	var targetMmbRegId string
+	if err := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], bcnmafiacommon.ChainKlaytn, bcnmafiacommon.CoinTknKlay).Scan(&targetMmbRegId).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Scan(&targetMmbRegId)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetMmbRegId, "") != 0 {
+		reply.TrmsComm = "0"
+		return true, "", "", reply
+	}
+
+	var fixedFee string
+	if err := db.Select("refn_value_1").Table("com_cd_info").Where("com_cd = ?", bcnmafiacommon.CoinTknKlay).Take(&fixedFee).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&fixedFee)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+	reply.TrmsComm = fixedFee
+
+	return true, "", "", reply
+}
+
+// CartNftTrscCommInq : 카르텔 NFT 거래 수수료 조회
+// @Summary :
+// @Description :
+func CartNftTrscCommInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.CartNftTrscCommInqReq) (bool, string, string, bmlmafianft.CartNftTrscCommInqReply) {
+
+	var reply bmlmafianft.CartNftTrscCommInqReply
+
+	// 출금하려는 카드 정보 가져옴
+	var trscBlkchnDvCd string
+	if err := db.Select("blkchn_dv_cd").Table("cart_nft").Where("cart_nft_no = ?", pRequest.CartNftNo).Take(&trscBlkchnDvCd).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscCommInq->Take(&nftCrdInfo)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	var trscCoinTknCd string
+	switch trscBlkchnDvCd {
+	case bcnmafiacommon.ChainKlaytn:
+		trscCoinTknCd = bcnmafiacommon.CoinTknKlay // Klay
+	case bcnmafiacommon.ChainPolygon:
+		trscCoinTknCd = bcnmafiacommon.CoinTknMatic // Matic
+	default:
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "invalid card info", fmt.Sprintf("blkchnDvCd: %s", trscBlkchnDvCd))
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// to
+	prefixedAddr := pRequest.RcvWltAddr
+	if !strings.HasPrefix(prefixedAddr, "0x") {
+		prefixedAddr = "0x" + prefixedAddr
+	}
+
+	// 입금대상자 회원정보 찾음
+	var targetMmbRegId string
+	if err := db.Select("mmb_reg_id").Table("mmb_wlt").Where("wlt_addr = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", prefixedAddr[2:], trscBlkchnDvCd, trscCoinTknCd).Scan(&targetMmbRegId).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscCommInq->Scan(&targetMmbRegId)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+
+	// 지갑주소를 가진 회원이 있는 경우 내부거래로 취급하여 수수료 "0" 반환하고 함수 종료
+	if strings.Compare(targetMmbRegId, "") != 0 {
+		reply.TrmsComm = "0"
+		return true, "", "", reply
+	}
+
+	var fixedFee string
+	if err := db.Select("refn_value_1").Table("com_cd_info").Where("com_cd = ? AND use_yn = 'Y'", trscCoinTknCd).Take(&fixedFee).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscCommInq->Take(&fixedFee)", err.Error())
+		return false, bcnmafiacommon.E000800021, bcnmafiacommon.E000800021Msg, reply
+	}
+	reply.TrmsComm = fixedFee
+
+	return true, "", "", reply
+}

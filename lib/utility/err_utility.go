@@ -5,11 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"gorm.io/gorm"
+	"strings"
 )
 
 // example
 //encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorLog(err)
+//encNew.SetTag("SscrpBrdReg --> Scan(&cartBaseBrdAuths)").SetErrCode(bcnmafiacommon.E001701004, bcnmafiacommon.E001701004Caus, bcnmafiacommon.E001701004Msg).Logs(cartBaseBrdAuths).ErrorModeLogs(err)
 //return reply, false, encNew.Code(), encNew.Msg()
 
 //enc = utility.NewEnc(bcncommon.SystemLogDebug)
@@ -43,10 +44,12 @@ func NewEnc(info interface{}, mode bcncommon.SystemLogMode) *ErrNCode {
 
 // EncConverter : enc -> encNew 로 stack을 유지하고 컨버팅
 func EncConverter(enc *ErrNCode, encNew *ErrNCode) {
+
+	if encNew == nil {
+		encNew = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
+
 	if enc != nil {
-		if encNew == nil {
-			encNew = NewEnc(nil, bcncommon.SystemLogDebug)
-		}
 		encNew.SetInfo(enc.Info())
 		encNew.SetErr(enc.Err())
 		encNew.SetMode(enc.mode)
@@ -146,6 +149,11 @@ func (e *ErrNCode) SetErr(err error) *ErrNCode {
 	return e
 }
 
+func (e *ErrNCode) AddCauseMessages(msg ...string) *ErrNCode {
+	e.cause = e.cause + ", " + strings.Join(msg, ", ")
+	return e
+}
+
 // SetTag 테그 설정
 func (e *ErrNCode) SetTag(tag string) *ErrNCode {
 	e.tag = fmt.Sprint(e.stack) + tag
@@ -172,26 +180,37 @@ func (e *ErrNCode) Logging(tag string, args ...any) {
 
 // Logs 파라미터 들을 로깅
 func (e *ErrNCode) Logs(args ...any) *ErrNCode {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
+	if e.Err() != nil {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error(), fmt.Sprint(args...))
+	} else {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
+	}
 	return e
 }
 
 // Log 단순 오류코드만 로깅
 func (e *ErrNCode) Log() *ErrNCode {
-	PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
+	if e.Err() != nil {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error())
+	} else {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
+	}
+
 	return e
 }
 
-// ErrorLog 단순 에러와 함께 로깅
-func (e *ErrNCode) ErrorLog(err error) *ErrNCode {
+// ErrorModeLogs 단순 에러와 함께 로깅
+func (e *ErrNCode) ErrorModeLogs(err error, args ...any) *ErrNCode {
 	var errMsg string
 	if err != nil {
 		e.SetErr(err)
 		errMsg = e.Err().Error()
 	} else {
-		errMsg = ""
+		if e.Err() != nil {
+			errMsg = e.Err().Error()
+		}
 	}
-	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg)
+	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg, fmt.Sprint(args...))
 	return e
 }
 
@@ -233,11 +252,11 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 		errMode = bcncommon.SystemLogDebug
 	}
 
-	// 에러가 있으면 에러로그로
-	if err != nil {
-		errMsg = err.Error()
-		errMode = bcncommon.SystemLogError
-	}
+	//// 에러가 있으면 에러로그로
+	//if err != nil {
+	//	errMsg = err.Error()
+	//	errMode = bcncommon.SystemLogError
+	//}
 
 	PrintLog(info, errMode, e.tag, e.code, e.cause, e.msg, errMsg)
 

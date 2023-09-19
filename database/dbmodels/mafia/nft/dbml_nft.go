@@ -646,3 +646,160 @@ type ExtnMingNftReg struct {
 func (ExtnMingNftReg) TableName() string {
 	return "extn_ming_nft_reg"
 }
+
+// CartNftMingInfo : 카르텔NFT민팅정보
+type CartNftMingInfo struct {
+	CartNftMingRegId string         `json:"cartl_nft_mintg_reg_id" gorm:"primary_key; column:cart_nft_ming_reg_id"` //카르텔NFT민팅등록ID
+	CartRegId        string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
+	CartNftKindRegId string         `json:"cartl_nft_kind_reg_id" gorm:"column:cart_nft_kind_reg_id"`               //카르텔NFT종류등록ID
+	CartNftCtgrRegId string         `json:"cartl_nft_catgy_reg_id" gorm:"column:cart_nft_ctgr_reg_id"`              //카르텔NFT카테고리등록ID
+	SmctrtRegId      string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                       //스마트컨트랙트등록ID
+	CartNftMingNo    string         `json:"cartl_nft_mintg_number" gorm:"column:cart_nft_ming_no"`                  //카르텔NFT민팅번호
+	CartNftMingNm    string         `json:"cartl_nft_mintg_name" gorm:"column:cart_nft_ming_nm"`                    //카르텔NFT민팅명
+	CartNftMingDestn string         `json:"cartl_nft_mintg_desctn" gorm:"column:cart_nft_ming_destn"`               //카르텔NFT민팅설명
+	BlkchnDvCd       string         `json:"blockchain_div_code" gorm:"column:blkchn_dv_cd"`                         //블록체인구분코드
+	CartNftMingStCd  string         `json:"cartl_nft_mintg_state_code" gorm:"column:cart_nft_ming_st_cd"`           //카르텔NFT민팅상태코드
+	NftMingDvCd      string         `json:"nft_mintg_div_code" gorm:"column:nft_ming_dv_cd"`                        //NFT민팅구분코드
+	NftFileCreDvCd   string         `json:"nft_file_creation_div_code" gorm:"column:nft_file_cre_dv_cd"`            //NFT파일생성구분코드
+	NftFileStogDvCd  string         `json:"nft_file_stoge_div_code" gorm:"column:nft_file_stog_dv_cd"`              //NFT파일저장소구분코드
+	NftFileWdthLen   string         `json:"nft_file_width_length" gorm:"column:nft_file_wdth_len"`                  //NFT파일가로길이
+	NftFileVrtnLen   string         `json:"nft_file_verticalness_length" gorm:"column:nft_file_vrtn_len"`           //NFT파일세로길이
+	TotMingCunt      int64          `json:"tot_mintg_count" gorm:"column:tot_ming_cunt"`                            //총민팅개수
+	MingCpltCunt     int64          `json:"mintg_compl_count" gorm:"column:ming_cplt_cunt"`                         //민팅완료개수
+	Regdt            time.Time      `json:"registdate" gorm:"column:regdt"`                                         // 등록일
+	Regr             string         `json:"regusr" gorm:"column:regr"`                                              // 등록자
+	Moddt            sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                            // 수정일
+	Modifr           sql.NullString `json:"modusr" gorm:"column:modifr"`                                            // 수정자
+}
+
+// TableName : cart_nft_ming_info
+func (CartNftMingInfo) TableName() string {
+	return "cart_nft_ming_info"
+}
+
+// CartMingNftItemCmbnSettp : 카르텔민팅NFT아이템조합설정
+type CartMingNftItemCmbnSettp struct {
+	CartNftMingRegId     string    `json:"cartl_nft_mintg_reg_id" gorm:"primary_key; column:cart_nft_ming_reg_id"`                 //카르텔NFT민팅등록ID
+	CartNftItemCmbnRegId string    `json:"cartl_nft_item_combination_reg_id" gorm:"primary_key; column:cart_nft_item_cmbn_reg_id"` //카르텔NFT아이템조합등록ID
+	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
+	Regr                 string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
+}
+
+// TableName : cart_ming_nft_item_cmbn_settp
+func (CartMingNftItemCmbnSettp) TableName() string {
+	return "cart_ming_nft_item_cmbn_settp"
+}
+
+// CartNftItemCmbnInfo : 카르텔NFT아이템조합정보
+type CartNftItemCmbnInfo struct {
+	CartNftItemCmbnRegId string         `json:"cartl_nft_item_combination_reg_id" gorm:"column:cart_nft_item_cmbn_reg_id"`    //카르텔NFT아이템조합등록ID
+	CartNftItemCmbnNm    string         `json:"cartl_nft_item_combination_name" gorm:"column:cart_nft_item_cmbn_nm"`          //카르텔NFT아이템조합명
+	CartNftItemCmbnStCd  string         `json:"cartl_nft_item_combination_state_code" gorm:"column:cart_nft_item_cmbn_st_cd"` //카르텔NFT아이템조합상태코드
+	CartNftItemCmbnNo    string         `json:"cartl_nft_item_combination_number" gorm:"column:cart_nft_item_cmbn_no"`        //카르텔NFT아이템조합번호
+	CartNftItemCmbnDvCd  string         `json:"cartl_nft_item_combination_div_code" gorm:"column:cart_nft_item_cmbn_dv_cd"`   //카르텔NFT아이템조합구분코드
+	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                               // 등록일
+	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                    // 등록자
+	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                  // 수정일
+	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                                  // 수정자
+}
+
+// TableName : cart_nft_item_cmbn_info
+func (CartNftItemCmbnInfo) TableName() string {
+	return "cart_nft_item_cmbn_info"
+}
+
+// CartNftMingCmbnCnntInfo : 카르텔NFT민팅조합연결정보
+type CartNftMingCmbnCnntInfo struct {
+	CartNftItemCmbnRegId string    `json:"cartl_nft_item_combination_reg_id" gorm:"primary_key; column:cart_nft_item_cmbn_reg_id"` //카르텔NFT아이템조합등록ID
+	CartNftMingCtgrRegId string    `json:"cartl_nft_mintg_catgy_reg_id" gorm:"primary_key; column:cart_nft_ming_ctgr_reg_id"`      //카르텔NFT민팅카테고리등록ID
+	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                                         // 등록일
+	Regr                 string    `json:"regusr" gorm:"column:regr"`                                                              // 등록자
+}
+
+// TableName : cart_nft_ming_cmbn_cnnt_info
+func (CartNftMingCmbnCnntInfo) TableName() string {
+	return "cart_nft_ming_cmbn_cnnt_info"
+}
+
+// CartNftMingCtgrInfo : 카르텔NFT민팅카테고리정보
+type CartNftMingCtgrInfo struct {
+	CartNftMingCtgrRegId string         `json:"cartl_nft_mintg_catgy_reg_id" gorm:"primary_key; column:cart_nft_ming_ctgr_reg_id"` //카르텔NFT민팅카테고리등록ID
+	MingCtgrNo           string         `json:"mintg_catgy_number" gorm:"column:ming_ctgr_no"`                                     //민팅카테고리번호
+	MingCtgrNm           string         `json:"mintg_catgy_name" gorm:"column:ming_ctgr_nm"`                                       //민팅카테고리명
+	MingCtgrStCd         string         `json:"mintg_catgy_state_code" gorm:"column:ming_ctgr_st_cd"`                              //민팅카테고리상태코드
+	MingCtgrEngNm        string         `json:"mintg_catgy_eng_name" gorm:"column:ming_ctgr_eng_nm"`                               //민팅카테고리영문명
+	MingCtgrRcgnValue    string         `json:"mintg_catgy_recognition_value" gorm:"column:ming_ctgr_rcgn_value"`                  //민팅카테고리식별값
+	SrtSeq               string         `json:"sort_seqen" gorm:"column:srt_seq"`                                                  //정렬순서
+	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                                    // 등록일
+	Regr                 string         `json:"regusr" gorm:"column:regr"`                                                         // 등록자
+	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                                       // 수정일
+	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                                       // 수정자
+}
+
+// TableName : cart_nft_ming_ctgr_info
+func (CartNftMingCtgrInfo) TableName() string {
+	return "cart_nft_ming_ctgr_info"
+}
+
+// CartNftMingCtgrItemCnntInfo : 카르텔NFT민팅카테고리아이템연결정보
+type CartNftMingCtgrItemCnntInfo struct {
+	CartNftMingCtgrRegId string    `json:"cartl_nft_mintg_catgy_reg_id" gorm:"primary_key; column:cart_nft_ming_ctgr_reg_id"` //카르텔NFT민팅카테고리등록ID
+	CartNftItemRegId     string    `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`             //카르텔NFT아이템등록ID
+	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                                    // 등록일
+	Regr                 string    `json:"regusr" gorm:"column:regr"`                                                         // 등록자
+}
+
+// TableName : cart_nft_ming_ctgr_item_cnnt_info
+func (CartNftMingCtgrItemCnntInfo) TableName() string {
+	return "cart_nft_ming_ctgr_item_cnnt_info"
+}
+
+// CartNftItemInfo : 카르텔NFT아이템정보
+type CartNftItemInfo struct {
+	CartNftItemRegId     string         `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`   //카르텔NFT아이템등록ID
+	CartNftItemNo        string         `json:"cartl_nft_item_number" gorm:"column:cart_nft_item_no"`                    //카르텔NFT아이템번호
+	CartNftItemNm        string         `json:"cartl_nft_item_name" gorm:"column:cart_nft_item_nm"`                      //카르텔NFT아이템명
+	CartNftItemDestn     string         `json:"cartl_nft_item_desctn" gorm:"column:cart_nft_item_destn"`                 //카르텔NFT아이템설명
+	CartNftItemStCd      string         `json:"cartl_nft_item_state_code" gorm:"column:cart_nft_item_st_cd"`             //카르텔NFT아이템상태코드
+	CartNftItemEngNm     string         `json:"cartl_nft_item_eng_name" gorm:"column:cart_nft_item_eng_nm"`              //카르텔NFT아이템영문명
+	CartNftItemRcgnValue string         `json:"cartl_nft_item_recognition_value" gorm:"column:cart_nft_item_rcgn_value"` //카르텔NFT아이템식별값
+	SrtSeq               string         `json:"sort_seqen" gorm:"column:srt_seq"`                                        //정렬순서
+	Regdt                time.Time      `json:"registdate" gorm:"column:regdt"`                                          // 등록일
+	Regr                 string         `json:"regusr" gorm:"column:regr"`                                               // 등록자
+	Moddt                sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                             // 수정일
+	Modifr               sql.NullString `json:"modusr" gorm:"column:modifr"`                                             // 수정자
+}
+
+// TableName : cart_nft_item_info
+func (CartNftItemInfo) TableName() string {
+	return "cart_nft_item_info"
+}
+
+// CartNftItemImg : 카르텔NFT아이템이미지
+type CartNftItemImg struct {
+	CartNftItemRegId  string         `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`   //카르텔NFT아이템등록ID
+	CartNftItemImgSeq int64          `json:"cartl_nft_item_img_seq" gorm:"primary_key; column:cart_nft_item_img_seq"` //카르텔NFT아이템이미지SEQ
+	ImgNm             string         `json:"img_name" gorm:"column:img_nm"`                                           //이미지명
+	ImgLogicPath      string         `json:"img_logic_path" gorm:"column:img_logic_path"`                             //이미지논리경로
+	ImgPhycPath       string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                              //이미지물리경로
+	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                          // 등록일
+	Regr              string         `json:"regusr" gorm:"column:regr"`                                               // 등록자
+	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                             // 수정일
+	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                             // 수정자
+}
+
+// TableName : cart_nft_item_img
+func (CartNftItemImg) TableName() string {
+	return "cart_nft_item_img"
+}
+
+// CartMingNftPrbtReg : 카르텔민팅NFT확률등록
+type CartMingNftPrbtReg struct {
+	CartNftItemRegId string `json:"cartl_nft_item_reg_id" gorm:"column:cart_nft_item_reg_id"` //카르텔NFT아이템등록ID
+	CreCnt           int64  `json:"creation_count" gorm:"column:cre_cnt"`                     //생성수
+}
+
+// TableName : cart_ming_nft_prbt_reg
+func (CartMingNftPrbtReg) TableName() string {
+	return "cart_ming_nft_prbt_reg"
+}

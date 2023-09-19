@@ -571,7 +571,7 @@ func MmbWltTrscListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 	}
 
 	// 전송 시작일과 종료일
-	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trmsdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
+	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("IFNULL(trmsdt, DATE(?)) BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("trms_reqdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("IFNULL(trms_cancldt, DATE(?)) BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsStrdt, pMmbWltTrscListInq.TrmsEnddt)
 	dbWltTrscInfoSubQuery = dbWltTrscInfoSubQuery.Where("mw1.wlt_addr = ? OR mw2.wlt_addr = ?", pMmbWltTrscListInq.WltAddr, pMmbWltTrscListInq.WltAddr)
@@ -837,7 +837,8 @@ func MmbWltDptwdlDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnIn
 	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN (SELECT * FROM mmb_wlt WHERE wlt_addr = ?) mw1 ON mw1.wlt_addr = mwti.wdrw_wlt_addr", pMmbWltDptwdlDtlsInfoInq.WltAddr)
 	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN mmb_wlt mw2 ON mw2.wlt_addr = mwti.rcv_wlt_addr")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, refn_value_2 FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.com_cd = mwti.coin_tkn_cd")
-	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc2 ON cc2.com_cd = mw1.extn_wdrw_proc_st_cd")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("LEFT OUTER JOIN extn_wdrw_wlt_addr ewwa ON ewwa.wdrw_wlt_addr = mwti.rcv_wlt_addr AND ewwa.mmb_reg_id = mw1.mmb_reg_id AND ewwa.wlt_reg_seq = mw1.wlt_reg_seq")
+	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL005' AND use_yn = 'Y') cc2 ON cc2.com_cd = ewwa.extn_wdrw_proc_st_cd")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw1.blkchn_dv_cd")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL002' AND use_yn = 'Y') cc4 ON cc4.com_cd = mwti.trms_dv_cd")
 	dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND use_yn = 'Y') cc5 ON cc5.com_cd = mwti.trms_st_cd")

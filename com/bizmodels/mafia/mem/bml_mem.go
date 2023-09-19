@@ -131,6 +131,13 @@ type Pin_NoSaveReplyV110 struct {
 	SessTkn string `json:"session_token"` //세션토큰
 }
 
+// Pin_NoSaveReplyV120 MEM-04-003 핀번호 저장 요청
+type Pin_NoSaveReplyV120 struct {
+	MmbNo   string `json:"member_number"` //회원번호
+	SessTkn string `json:"session_token"` //세션토큰
+	PinTkn  string `json:"pin_token"`     //핀토큰
+}
+
 // GoglOtimpKyInqReq MEM-04-004 Google OTP 키 조회
 type GoglOtimpKyInqReq struct {
 }
@@ -196,14 +203,42 @@ type LgnPin_NoCnfmReq struct {
 	Pin_No string `json:"pinnumber" binding:"required"` //핀번호
 }
 type LgnPin_NoCnfmReply struct {
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
+}
+type LgnPin_NoCnfmReplyV110 struct {
 	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	SessTkn        string                           `json:"session_token"`    //세션토큰
+	MmbNo          string                           `json:"member_number"`    //회원번호
+	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`   //UI설정정보
+}
+type LgnPin_NoCnfmReplyV120 struct {
+	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"` //구글OTP등록여부
+	SessTkn        string                           `json:"session_token"`    //세션토큰
+	PinTkn         string                           `json:"pin_token"`        //핀토큰
 	MmbNo          string                           `json:"member_number"`    //회원번호
 	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`   //UI설정정보
 }
 type UiSettpListForLgnPin_NoCnfmReq struct {
 	UiDvCd    string `json:"ui_div_code"`    //UI구분코드
 	UiSettpCd string `json:"ui_settup_code"` //UI설정코드
+}
+
+// LgnPinNoPinTknCnfmReq MEM-05-004 로그인 핀번호 핀토큰 확인 요청
+type LgnPinNoPinTknCnfmReq struct {
+	MmbNo          string `json:"member_number" binding:"required"`             //회원번호
+	Pin_No         string `json:"pinnumber" binding:"required"`                 //핀번호
+	PinTkn         string `json:"pin_token" binding:"required"`                 //핀토큰
+	PinCertSessTkn string `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
+}
+type LgnPinNoPinTknCnfmReply struct {
+	GoglOtimpRegYn string                           `json:"gogle_otp_reg_fg"`                             //구글OTP등록여부
+	SessTkn        string                           `json:"session_token"`                                //세션토큰
+	MmbNo          string                           `json:"member_number"`                                //회원번호
+	PinTkn         string                           `json:"pin_token"`                                    //핀토큰
+	PinCertSessTkn string                           `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
+	UiSettpList    []UiSettpListForLgnPin_NoCnfmReq `json:"ui_settup_list"`                               //UI설정정보
 }
 
 // PinNoChgPinCertReq MEM-17-001 핀 번호 변경 핀 인증
@@ -213,6 +248,8 @@ type PinNoChgPinCertReq struct {
 }
 type PinNoChgSocCertCertReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
+}
+type PinNoChgSocCertCertReplyV120 struct {
 }
 
 // PinNoChgSaveReq MEM-17-002 핀번호 변경 저장
@@ -224,6 +261,8 @@ type PinNoChgSaveReq struct {
 type PinNoChgSaveReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
 }
+type PinNoChgSaveReplyV120 struct {
+}
 
 // GoglOtimpChgSocCertCnfmReq MEM-21-001 구글 OTP 변경 소셜 인증 확인
 type GoglOtimpChgSocCertCnfmReq struct {
@@ -233,6 +272,8 @@ type GoglOtimpChgSocCertCnfmReq struct {
 }
 type GoglOtimpChgSocCertCnfmReply struct {
 	SessTkn string `json:"session_token"` //세션토큰
+}
+type GoglOtimpChgSocCertCnfmReplyV120 struct {
 }
 
 // GoglPtimpChgPinNoCnfmReq MEM-21-002 구글 OTP 변경 핀번호 확인
@@ -288,6 +329,10 @@ type PinNoLostSaveReq struct {
 type PinNoLostSaveReply struct {
 	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	SessTkn        string `json:"session_token"`    //세션토큰
+	MmbNo          string `json:"member_number"`    //회원번호
+}
+type PinNoLostSaveReplyV120 struct {
+	GoglOtimpRegYn string `json:"gogle_otp_reg_fg"` //구글OTP등록여부
 	MmbNo          string `json:"member_number"`    //회원번호
 }
 

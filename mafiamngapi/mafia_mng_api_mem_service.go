@@ -764,7 +764,7 @@ func MmbMgntCartSscrpPlanPmtInfoReq(c *gin.Context) {
 	}
 }
 
-// MmbMgntCartSscrpPlanPmtDcReq : 회원 관리 카르텔 구독 플랜 결제 할인
+// MmbMgntCartSscrpPlanChgPtclReq : 회원 관리 카르텔 구독 플랜 변경 내역
 // @Summary :
 // @Description
 // @Accept  json
@@ -772,7 +772,7 @@ func MmbMgntCartSscrpPlanPmtInfoReq(c *gin.Context) {
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
+func MmbMgntCartSscrpPlanChgPtclReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -780,7 +780,7 @@ func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartSscrpPlanPmtDcReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartSscrpPlanChgPtclReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -790,14 +790,14 @@ func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtDc(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartSscrpPlanPmtDcReq))
+		resultFlag, errCd, errMsg, resp := bizmafiamngservice.MmbMgntCartSscrpPlanChgPtcl(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartSscrpPlanChgPtclReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {
@@ -814,7 +814,7 @@ func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
 	}
 }
 
-// MmbMgntCartSscrpPlanPmtCalcReq : 회원 관리 카르텔 구독 플랜 결제 게산
+// MmbMgntCartSscrpPlanChgInfoReq : 회원 관리 카르텔 구독 플랜 변경 정보
 // @Summary :
 // @Description
 // @Accept  json
@@ -822,7 +822,7 @@ func MmbMgntCartSscrpPlanPmtDcReq(c *gin.Context) {
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func MmbMgntCartSscrpPlanPmtCalcReq(c *gin.Context) {
+func MmbMgntCartSscrpPlanChgInfoReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -830,7 +830,7 @@ func MmbMgntCartSscrpPlanPmtCalcReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbMgntCartSscrpPlanChgInfoReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -840,157 +840,7 @@ func MmbMgntCartSscrpPlanPmtCalcReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanPmtCalc(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartSscrpPlanPmtCalcReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// SscrpPlanCoinPmtInfoReq : 구독 플랜 코인 결제 정보 요청
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param mmb_no body string  true "mafia member number"
-// @Success 200 {object} object "응답"
-// @Failure 400 {string} string "http status 400"
-func SscrpPlanCoinPmtInfoReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.SscrpPlanCoinPmtReq)}
-
-		// json 요청정보 바인딩
-		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
-			return
-		}
-
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SscrpPlanCoinPmtInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.SscrpPlanCoinPmtReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// SscrpPlanLegtPmtInfoReq : 구독 플랜 법정화폐 결제 정보
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param mmb_no body string  true "mafia member number"
-// @Success 200 {object} object "응답"
-// @Failure 400 {string} string "http status 400"
-func SscrpPlanLegtPmtInfoReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.SscrpPlanLegtPmtReq)}
-
-		// json 요청정보 바인딩
-		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
-			return
-		}
-
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SscrpPlanLegtPmtInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.SscrpPlanLegtPmtReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// SscrpPlanPintPmtInfoReq : 구독 플랜 포인트 결제 정보
-// @Summary :
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param mmb_no body string  true "mafia member number"
-// @Success 200 {object} object "응답"
-// @Failure 400 {string} string "http status 400"
-func SscrpPlanPintPmtInfoReq(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.SscrpPlanPintPmtReq)}
-
-		// json 요청정보 바인딩
-		if err := c.BindJSON(&reqInfo); err != nil {
-			c.AbortWithStatus(400)
-			return
-		}
-
-		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
-
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SscrpPlanPintPmtInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.SscrpPlanPintPmtReq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbMgntCartSscrpPlanChgInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbMgntCartSscrpPlanChgInfoReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

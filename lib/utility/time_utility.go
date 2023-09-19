@@ -27,6 +27,14 @@ func GetSessionTime(pFormatLayout string, pHrCyc int64) string {
 	return retVal
 }
 
+// GetCurDBTime : db time to time format layout string
+// Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
+func GetCurDBTime(db *gorm.DB, pFormatLayout string) string {
+	dt, _ := GetSrvrTime(db)
+	retVal := dt.Format(pFormatLayout)
+	return retVal
+}
+
 // GetSessionDBTime : ruturn time layout string
 // Format : "2006-01-02 08:30:00.000000000"  "2006-01-02 15:04:05.000000000" time.RFC1123
 func GetSessionDBTime(db *gorm.DB, pFormatLayout string, pHrCyc int64) string {

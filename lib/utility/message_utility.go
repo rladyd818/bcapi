@@ -11,8 +11,8 @@ import (
 )
 
 //
-//// SendMessage :
-//func SendMessage(pServerConnectHost string, pServerConnectPath string, pMessage string) (bool, string, error) {
+// // SendMessage :
+// func SendMessage(pServerConnectHost string, pServerConnectPath string, pMessage string) (bool, string, error) {
 //
 //	fmt.Println("SendMessage Start")
 //
@@ -42,7 +42,7 @@ import (
 //
 //	return true, "", nil
 //
-//}
+// }
 
 // MsgTrms : 앱 메시지 전송
 // @Summary :
@@ -52,29 +52,29 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->Marshal", "json.Marshal error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->Marshal", "json.Marshal error")
 		return false, "json.Marshal error", "MsgTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->notc_tmpl->select", "get info error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
 	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->MsgDataTrnf", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->uMsgDataTrnf", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->MsgDataTrnf", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
 	msgData, err := json.Marshal(pushMsgData)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->pushMsgData jsonMarshal", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->pushMsgData jsonMarshal", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->pushMsgData jsonMarshal", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
@@ -84,26 +84,26 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 	// DB 시간 조회
 	srvrTime, _ := GetSrvrTime(db)
 	mmbNotc := dbmlmafiacommon.MmbNotc{
-		MmbRegId:     pMmbRegId,       //회원등록ID
-		NotcRegId:    notcRegId,       //알림등록ID
-		NotcTypCd:    pNotcTypCd,      //알림유형코드
-		NotcTitle:    msgTitle,        //알림제목
-		NotcCtt:      msgCtt,          //알림내용
-		RelayInfo:    string(msgData), //전달정보
-		Sndgdt:       srvrTime,        //발송일
-		SndgMmbRegId: pSndgMmbRegId,   //발송회원등록ID
+		MmbRegId:     pMmbRegId,       // 회원등록ID
+		NotcRegId:    notcRegId,       // 알림등록ID
+		NotcTypCd:    pNotcTypCd,      // 알림유형코드
+		NotcTitle:    msgTitle,        // 알림제목
+		NotcCtt:      msgCtt,          // 알림내용
+		RelayInfo:    string(msgData), // 전달정보
+		Sndgdt:       srvrTime,        // 발송일
+		SndgMmbRegId: pSndgMmbRegId,   // 발송회원등록ID
 	}
 
 	if err := db.Create(&mmbNotc).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->mmbNotc", err.Error())
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->mmbNotc", err.Error())
 		return false, "PushFirebase error", err.Error()
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgTrms->utility.PushFirebase", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
@@ -123,22 +123,22 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 	// struct to byte
 	bMarshVal, err := json.Marshal(&pPushMsgReqInfo[0])
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->Marshal", "json.Marshal error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->Marshal", "json.Marshal error")
 		return false, "json.Marshal error", "MsgMassTrms->Marshal Error"
 	}
 
 	// 알림 템플릿 조회
 	var notcTmpl dbmlmafiacommon.NotcTmpl
 	if err := db.Table("notc_tmpl").Where("notc_typ_cd = ?", pNotcTypCd).Where("notc_tmpl_st_cd = 'AL00200002'").First(&notcTmpl).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->notc_tmpl->select", "get info error")
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->notc_tmpl->select", "get info error")
 		return false, "db error", "get Info error"
 	}
 
 	// 알림유형 별 제목, 내용, 메시지데이터 생성
 	resultFlag, errCd, errMsg, msgTitle, msgCtt, pushMsgData := MsgDataTrnf(pNotcTypCd, notcTmpl, bMarshVal)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->MsgDataTrnf", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->uMsgDataTrnf", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->MsgDataTrnf", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->uMsgDataTrnf", errMsg)
 		return false, "MsgDataTrnf error", errMsg
 	}
 
@@ -156,8 +156,8 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 		if _, present := pushNotcPool[element.MmbRegId]; !present {
 			msgData, err := json.Marshal(pushMsgData)
 			if err != nil {
-				PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
-				PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
+				PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->pushMsgData jsonMarshal", errCd)
+				PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->pushMsgData jsonMarshal", errMsg)
 				return false, "PushFirebase error", errMsg
 			}
 
@@ -165,14 +165,14 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 
 			// 알림 메시지 데이터 등록
 			mmbNotc := dbmlmafiacommon.MmbNotc{
-				MmbRegId:     element.MmbRegId,     //회원등록ID
-				NotcRegId:    notcRegId,            //알림등록ID
-				NotcTypCd:    pNotcTypCd,           //알림유형코드
-				NotcTitle:    msgTitle,             //알림제목
-				NotcCtt:      msgCtt,               //알림내용
-				RelayInfo:    string(msgData),      //전달정보
-				Sndgdt:       srvrTime,             //발송일
-				SndgMmbRegId: element.SndgMmbRegId, //발송회원등록ID
+				MmbRegId:     element.MmbRegId,     // 회원등록ID
+				NotcRegId:    notcRegId,            // 알림등록ID
+				NotcTypCd:    pNotcTypCd,           // 알림유형코드
+				NotcTitle:    msgTitle,             // 알림제목
+				NotcCtt:      msgCtt,               // 알림내용
+				RelayInfo:    string(msgData),      // 전달정보
+				Sndgdt:       srvrTime,             // 발송일
+				SndgMmbRegId: element.SndgMmbRegId, // 발송회원등록ID
 			}
 
 			pushNotcPool[mmbNotc.MmbRegId] = mmbNotc
@@ -181,16 +181,16 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 	}
 
 	if err := db.Create(&mmbNotcs).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->mmbNotc", err.Error())
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->mmbNotc", err.Error())
 		return false, "MsgMassTrms error", err.Error()
 	}
 
 	// Push 발송
 	resultFlag, errCd, errMsg, flrCnt := PushFirebaseBatchResponse(pushIdList, msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
-		PrintLog(nil, bcncommon.SystemLogError, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", errCd)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", errMsg)
+		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->utility.PushFirebaseBatchResponse", flrCnt)
 		return false, "MsgMassTrms error", errMsg
 	}
 
@@ -215,25 +215,25 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100001)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100001->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{NOTICE_TITLE}", pushMsgAL00100001.NotcTitle, -1) //알림제목
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NOTICE_CONTENTS}", pushMsgAL00100001.NotcCtt, -1)    //알림내용
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{NOTICE_TITLE}", pushMsgAL00100001.NotcTitle, -1) // 알림제목
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NOTICE_CONTENTS}", pushMsgAL00100001.NotcCtt, -1)    // 알림내용
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100001 := bmlmafiacommon.PushMsgDataAL00100001{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			NotiNo:    pushMsgAL00100001.NotiNo, //공지번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			NotiNo:    pushMsgAL00100001.NotiNo, // 공지번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100001)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100001->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100002":
@@ -242,13 +242,13 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100002)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100002->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100002 : 친구 알림
-		//type PushMsgAL00100002 struct {
+		// // PushMsgAL00100002 : 친구 알림
+		// type PushMsgAL00100002 struct {
 		//	FrndNick      string `json:"friend_nickname"`        //친구닉네임
 		//	CartNm        string `json:"cartl_name"`             //카르텔명
 		//	BrdNm         string `json:"board_name"`             //게시판명
@@ -256,40 +256,40 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		//	CartNo        string `json:"cartl_number"`           //카르텔번호
 		//	BrdNo         string `json:"board_number"`           //게시판번호
 		//	BltnNo        string `json:"bulletin_number"`        //게시번호
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100002 : 친구 알림 메시지 데이터
-		//type PushMsgDataAL00100002 struct {
+		// // PushMsgDataAL00100002 : 친구 알림 메시지 데이터
+		// type PushMsgDataAL00100002 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//	CartNo    string `json:"cartl_number"`    //카르텔번호
 		//	BrdNo     string `json:"board_number"`    //게시판번호
 		//	BltnNo    string `json:"bulletin_number"` //게시번호
-		//}
-		//{FRIEND_NICKNAME}님의 새로운 게시글 알림
-		//{FRIEND_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}으로 글을 작성하였습니다
-		//{"note_type_code": "$NOTE_TYPE_CODE$", "lnk_screen_code": "$LNK_SCREEN_CODE$", "cartl_number": "$CARTL_NUMBER$", "board_number": "$BOARD_NUMBER$", "bulletin_number": "$BULLETIN_NUMBER$"}
+		// }
+		// {FRIEND_NICKNAME}님의 새로운 게시글 알림
+		// {FRIEND_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}으로 글을 작성하였습니다
+		// {"note_type_code": "$NOTE_TYPE_CODE$", "lnk_screen_code": "$LNK_SCREEN_CODE$", "cartl_number": "$CARTL_NUMBER$", "board_number": "$BOARD_NUMBER$", "bulletin_number": "$BULLETIN_NUMBER$"}
 
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{FRIEND_NICKNAME}", pushMsgAL00100002.FrndNick, -1)         //친구닉네임
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{FRIEND_NICKNAME}", pushMsgAL00100002.FrndNick, -1)  //친구닉네임
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100002.CartNm, -1)         //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100002.BrdNm, -1)          //게시판명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100002.BltnatclTitle, -1) //게시글제목
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{FRIEND_NICKNAME}", pushMsgAL00100002.FrndNick, -1)         // 친구닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{FRIEND_NICKNAME}", pushMsgAL00100002.FrndNick, -1)  // 친구닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100002.CartNm, -1)         // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100002.BrdNm, -1)          // 게시판명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100002.BltnatclTitle, -1) // 게시글제목
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100002 := bmlmafiacommon.PushMsgDataAL00100002{
-			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
-			CartNo:    pushMsgAL00100002.CartNo,   //카르텔번호
-			BrdNo:     pushMsgAL00100002.BrdNo,    //게시판번호
-			BrdTypCd:  pushMsgAL00100002.BrdTypCd, //게시판유형코드
-			BltnNo:    pushMsgAL00100002.BltnNo,   //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100002.CartNo,   // 카르텔번호
+			BrdNo:     pushMsgAL00100002.BrdNo,    // 게시판번호
+			BrdTypCd:  pushMsgAL00100002.BrdTypCd, // 게시판유형코드
+			BltnNo:    pushMsgAL00100002.BltnNo,   // 게시번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100002)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100002->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100003":
@@ -298,36 +298,36 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100003)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100003->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
 		// PushMsgAL00100003 : 마피아 스테이킹 보상 지급 알림
-		//type PushMsgAL00100003 struct {
+		// type PushMsgAL00100003 struct {
 		//	RwrdQnt string `json:"reward_quantity"` //보상수량
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100003 : 마피아 스테이킹 보상 지급 알림 메시지 데이터
-		//type PushMsgDataAL00100003 struct {
+		// // PushMsgDataAL00100003 : 마피아 스테이킹 보상 지급 알림 메시지 데이터
+		// type PushMsgDataAL00100003 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-		//}
-		//마피아 스테이킹 보상 지급
-		//마피아로부터 {REWARD_QUANTITY} mafi 스테이킹 보상 지급이 완료되었습니다
+		// }
+		// 마피아 스테이킹 보상 지급
+		// 마피아로부터 {REWARD_QUANTITY} mafi 스테이킹 보상 지급이 완료되었습니다
 		msgTitle = pNotcTmpl.NotcTitle
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REWARD_QUANTITY}", pushMsgAL00100003.RwrdQnt, -1) //보상수량
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REWARD_QUANTITY}", pushMsgAL00100003.RwrdQnt, -1) // 보상수량
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100003 := bmlmafiacommon.PushMsgDataAL00100003{
-			NotcTypCd: pNotcTmpl.NotcTypCd, //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, //링크화면코드
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100003)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100003->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100004":
@@ -336,39 +336,39 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100004)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100004->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
 		// PushMsgAL00100004 : 카르텔 회원 초대 알림
-		//type PushMsgAL00100004 struct {
+		// type PushMsgAL00100004 struct {
 		//	CartNm      string `json:"cartl_name"`                 //카르텔명
 		//	IvtnMmbNick string `json:"invitation_member_nickname"` //초대회원닉네임
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100004 : 카르텔 회원 초대 알림 메시지 데이터
-		//type PushMsgDataAL00100004 struct {
+		// // PushMsgDataAL00100004 : 카르텔 회원 초대 알림 메시지 데이터
+		// type PushMsgDataAL00100004 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-		//}
-		//{CARTL_NAME} 회원 초대 알림
-		//{CARTL_NAME}에서 {INVITATION_MEMBER_NICKNAME}님을 초대하였습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100004.CartNm, -1)                  //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100004.CartNm, -1)           //카르텔명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{INVITATION_MEMBER_NICKNAME}", pushMsgAL00100004.IvtnMmbNick, -1) //초대회원닉네임
+		// }
+		// {CARTL_NAME} 회원 초대 알림
+		// {CARTL_NAME}에서 {INVITATION_MEMBER_NICKNAME}님을 초대하였습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100004.CartNm, -1)                  // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100004.CartNm, -1)           // 카르텔명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{INVITATION_MEMBER_NICKNAME}", pushMsgAL00100004.IvtnMmbNick, -1) // 초대회원닉네임
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100004 := bmlmafiacommon.PushMsgDataAL00100004{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100004.CartNo, //카르텔번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100004.CartNo, // 카르텔번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100004)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100004->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100005":
@@ -377,37 +377,37 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100005)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100005->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
 		// PushMsgAL00100005 : 카르텔 회원 가입 승인 알림
-		//type PushMsgAL00100005 struct {
+		// type PushMsgAL00100005 struct {
 		//	CartNm string `json:"cartl_name"` //카르텔명
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100005 : 카르텔 회원 가입 승인 알림 메시지 데이터
-		//type PushMsgDataAL00100005 struct {
+		// // PushMsgDataAL00100005 : 카르텔 회원 가입 승인 알림 메시지 데이터
+		// type PushMsgDataAL00100005 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-		//}
-		//{CARTL_NAME} 회원 가입 승인 알림
-		//{CARTL_NAME}에 회원 가입 요청이 승인되었습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100005.CartNm, -1) //카르텔명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100005.CartNm, -1)     //카르텔명
+		// }
+		// {CARTL_NAME} 회원 가입 승인 알림
+		// {CARTL_NAME}에 회원 가입 요청이 승인되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100005.CartNm, -1) // 카르텔명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100005.CartNm, -1)     // 카르텔명
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100005 := bmlmafiacommon.PushMsgDataAL00100005{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100005.CartNo, //카르텔번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100005.CartNo, // 카르텔번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100005)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100005->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100006":
@@ -416,50 +416,50 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100006)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100006->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100006 : 카르텔 공지 알림
-		//type PushMsgAL00100006 struct {
+		// // PushMsgAL00100006 : 카르텔 공지 알림
+		// type PushMsgAL00100006 struct {
 		//	CartNm    string `json:"cartl_name"`      //카르텔명
 		//	NotiTitle string `json:"notice_title"`    //공지제목
 		//	Regdt     string `json:"registdate"`      //등록일
 		//	CartNo    string `json:"cartl_number"`    //카르텔번호
 		//	BrdNo     string `json:"board_number"`    //게시판번호
 		//	BltnNo    string `json:"bulletin_number"` //게시번호
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100006 : 카르텔 공지 알림 메시지 데이터
-		//type PushMsgDataAL00100006 struct {
+		// // PushMsgDataAL00100006 : 카르텔 공지 알림 메시지 데이터
+		// type PushMsgDataAL00100006 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//	CartNo    string `json:"cartl_number"`    //카르텔번호
 		//	BrdNo     string `json:"board_number"`    //게시판번호
 		//	BltnNo    string `json:"bulletin_number"` //게시번호
-		//}
-		//{CARTL_NAME} 공지 알림
-		//{CARTL_NAME}에서 공지가 도착했습니다 {NOTICE_TITLE} {REGISTDATE}
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100006.CartNm, -1)             //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100006.CartNm, -1)      //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NOTICE_TITLE}", pushMsgAL00100006.NotiTitle, -1) //공지제목
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REGISTDATE}", pushMsgAL00100006.Regdt, -1)                  //등록일
+		// }
+		// {CARTL_NAME} 공지 알림
+		// {CARTL_NAME}에서 공지가 도착했습니다 {NOTICE_TITLE} {REGISTDATE}
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100006.CartNm, -1)             // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100006.CartNm, -1)      // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NOTICE_TITLE}", pushMsgAL00100006.NotiTitle, -1) // 공지제목
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REGISTDATE}", pushMsgAL00100006.Regdt, -1)                  // 등록일
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100006 := bmlmafiacommon.PushMsgDataAL00100006{
-			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
-			CartNo:    pushMsgAL00100006.CartNo,   //카르텔번호
-			BrdNo:     pushMsgAL00100006.BrdNo,    //게시판번호
-			BrdTypCd:  pushMsgAL00100006.BrdTypCd, //게시판유형코드
-			BltnNo:    pushMsgAL00100006.BltnNo,   //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100006.CartNo,   // 카르텔번호
+			BrdNo:     pushMsgAL00100006.BrdNo,    // 게시판번호
+			BrdTypCd:  pushMsgAL00100006.BrdTypCd, // 게시판유형코드
+			BltnNo:    pushMsgAL00100006.BltnNo,   // 게시번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100006)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100006->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100007":
@@ -468,13 +468,13 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100007)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100007->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100007 : 카르텔 게시글 댓글 알림
-		//type PushMsgAL00100007 struct {
+		// // PushMsgAL00100007 : 카르텔 게시글 댓글 알림
+		// type PushMsgAL00100007 struct {
 		//	CartNm        string `json:"cartl_name"`             //카르텔명
 		//	BrdNm         string `json:"board_name"`             //게시판명
 		//	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
@@ -482,38 +482,38 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		//	CartNo        string `json:"cartl_number"`           //카르텔번호
 		//	BrdNo         string `json:"board_number"`           //게시판번호
 		//	BltnNo        string `json:"bulletin_number"`        //게시번호
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100007 : 카르텔 게시글 댓글 알림 메시지 데이터
-		//type PushMsgDataAL00100007 struct {
+		// // PushMsgDataAL00100007 : 카르텔 게시글 댓글 알림 메시지 데이터
+		// type PushMsgDataAL00100007 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//	CartNo    string `json:"cartl_number"`    //카르텔번호
 		//	BrdNo     string `json:"board_number"`    //게시판번호
 		//	BltnNo    string `json:"bulletin_number"` //게시번호
-		//}
-		//{CARTL_NAME} 게시글 댓글 알림
-		//{WRITING_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}에 댓글을 남겼습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100007.CartNm, -1)                //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{WRITING_NICKNAME}", pushMsgAL00100007.WrtrNick, -1) //작성자닉네임
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100007.CartNm, -1)         //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100007.BrdNm, -1)          //게시판명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100007.BltnatclTitle, -1) //게시글제목
+		// }
+		// {CARTL_NAME} 게시글 댓글 알림
+		// {WRITING_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}에 댓글을 남겼습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100007.CartNm, -1)                // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{WRITING_NICKNAME}", pushMsgAL00100007.WrtrNick, -1) // 작성자닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100007.CartNm, -1)         // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100007.BrdNm, -1)          // 게시판명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100007.BltnatclTitle, -1) // 게시글제목
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100007 := bmlmafiacommon.PushMsgDataAL00100007{
-			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
-			CartNo:    pushMsgAL00100007.CartNo,   //카르텔번호
-			BrdNo:     pushMsgAL00100007.BrdNo,    //게시판번호
-			BrdTypCd:  pushMsgAL00100007.BrdTypCd, //게시판유형코드
-			BltnNo:    pushMsgAL00100007.BltnNo,   //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100007.CartNo,   // 카르텔번호
+			BrdNo:     pushMsgAL00100007.BrdNo,    // 게시판번호
+			BrdTypCd:  pushMsgAL00100007.BrdTypCd, // 게시판유형코드
+			BltnNo:    pushMsgAL00100007.BltnNo,   // 게시번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100007)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100007->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100008":
@@ -522,13 +522,13 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100008)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100008->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100008 : 카르텔 게시글 감정 표현 알림
-		//type PushMsgAL00100008 struct {
+		// // PushMsgAL00100008 : 카르텔 게시글 감정 표현 알림
+		// type PushMsgAL00100008 struct {
 		//	CartNm        string `json:"cartl_name"`             //카르텔명
 		//	BrdNm         string `json:"board_name"`             //게시판명
 		//	BltnatclTitle string `json:"bulletinarticles_title"` //게시글제목
@@ -536,38 +536,38 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		//	CartNo        string `json:"cartl_number"`           //카르텔번호
 		//	BrdNo         string `json:"board_number"`           //게시판번호
 		//	BltnNo        string `json:"bulletin_number"`        //게시번호
-		//}
+		// }
 		//
-		//// PushMsgDataAL00100008 : 카르텔 게시글 감정 표현 알림 메시지 데이터
-		//type PushMsgDataAL00100008 struct {
+		// // PushMsgDataAL00100008 : 카르텔 게시글 감정 표현 알림 메시지 데이터
+		// type PushMsgDataAL00100008 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//	CartNo    string `json:"cartl_number"`    //카르텔번호
 		//	BrdNo     string `json:"board_number"`    //게시판번호
 		//	BltnNo    string `json:"bulletin_number"` //게시번호
-		//}
-		//{CARTL_NAME} 게시글 감정 표현 알림
-		//{WRITING_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}에 감정을 표현했습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100008.CartNm, -1)                //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{WRITING_NICKNAME}", pushMsgAL00100008.WrtrNick, -1) //작성자닉네임
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100008.CartNm, -1)         //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100008.BrdNm, -1)          //게시판명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100008.BltnatclTitle, -1) //게시글제목
+		// }
+		// {CARTL_NAME} 게시글 감정 표현 알림
+		// {WRITING_NICKNAME}님이 {CARTL_NAME} > {BOARD_NAME} > {BULLETINARTICLES_TITLE}에 감정을 표현했습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100008.CartNm, -1)                // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{WRITING_NICKNAME}", pushMsgAL00100008.WrtrNick, -1) // 작성자닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100008.CartNm, -1)         // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BOARD_NAME}", pushMsgAL00100008.BrdNm, -1)          // 게시판명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BULLETINARTICLES_TITLE}", pushMsgAL00100008.BltnatclTitle, -1) // 게시글제목
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100008 := bmlmafiacommon.PushMsgDataAL00100008{
-			NotcTypCd: pNotcTmpl.NotcTypCd,        //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,        //링크화면코드
-			CartNo:    pushMsgAL00100008.CartNo,   //카르텔번호
-			BrdNo:     pushMsgAL00100008.BrdNo,    //게시판번호
-			BrdTypCd:  pushMsgAL00100008.BrdTypCd, //게시판유형코드
-			BltnNo:    pushMsgAL00100008.BltnNo,   //게시번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100008.CartNo,   // 카르텔번호
+			BrdNo:     pushMsgAL00100008.BrdNo,    // 게시판번호
+			BrdTypCd:  pushMsgAL00100008.BrdTypCd, // 게시판유형코드
+			BltnNo:    pushMsgAL00100008.BltnNo,   // 게시번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100008)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100008->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100009":
@@ -576,41 +576,41 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100009)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgDataAL00100009->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100009 : 카르텔 회원 정지 알림
-		//type PushMsgAL00100009 struct {
-		//CartNm     string `json:"cartl_name"`     //카르텔명
-		//Nick       string `json:"nickname"`       //닉네임
-		//StopDayCnt string `json:"stop_day_count"` //정지일수
-		//}
+		// // PushMsgAL00100009 : 카르텔 회원 정지 알림
+		// type PushMsgAL00100009 struct {
+		// CartNm     string `json:"cartl_name"`     //카르텔명
+		// Nick       string `json:"nickname"`       //닉네임
+		// StopDayCnt string `json:"stop_day_count"` //정지일수
+		// }
 		//
-		//// PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
-		//type PushMsgDataAL00100009 struct {
+		// // PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+		// type PushMsgDataAL00100009 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
-		//}
-		//{CARTL_NAME} 회원 정지 알림
-		//{NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1)        //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1) //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100009.Nick, -1)     //닉네임
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{STOP_DAY_COUNT}", pushMsgAL00100009.StopDayCnt, -1)    //정지일수
+		// }
+		// {CARTL_NAME} 회원 정지 알림
+		// {NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1)        // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1) // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100009.Nick, -1)     // 닉네임
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{STOP_DAY_COUNT}", pushMsgAL00100009.StopDayCnt, -1)    // 정지일수
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100009 := bmlmafiacommon.PushMsgDataAL00100009{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100009.CartNo, // 카르텔번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100009)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100010":
@@ -619,43 +619,43 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100010)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100010->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100010->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100010->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100010 : 카르텔 권한 변경 알림
-		//type PushMsgAL00100010 struct {
-		//CartNm     string `json:"cartl_name"`     //카르텔명
-		//BefAuthNm string `json:"before_authority_name"` //전권한명
-		//AfAuthNm string `json:"after_authority_name"` //후권한명
-		//}
+		// // PushMsgAL00100010 : 카르텔 권한 변경 알림
+		// type PushMsgAL00100010 struct {
+		// CartNm     string `json:"cartl_name"`     //카르텔명
+		// BefAuthNm string `json:"before_authority_name"` //전권한명
+		// AfAuthNm string `json:"after_authority_name"` //후권한명
+		// }
 		//
-		//// PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
-		//type PushMsgDataAL00100010 struct {
+		// // PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+		// type PushMsgDataAL00100010 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//  CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
-		//}
-		//{CARTL_NAME} 회원 정지 알림
-		//{NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)                      //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)               //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BEFORE_AUTHORITY_NAME}", pushMsgAL00100010.BefAuthNm, -1) //전권한명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{AFTER_AUTHORITY_NAME}", pushMsgAL00100010.AfAuthNm, -1)              //후권한명
+		// }
+		// {CARTL_NAME} 회원 정지 알림
+		// {NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)                      // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)               // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BEFORE_AUTHORITY_NAME}", pushMsgAL00100010.BefAuthNm, -1) // 전권한명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{AFTER_AUTHORITY_NAME}", pushMsgAL00100010.AfAuthNm, -1)              // 후권한명
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100010 := bmlmafiacommon.PushMsgDataAL00100009{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100010.CartNo, //카르텔번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100010.CartNo, // 카르텔번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100010)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
-			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100010->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	case "AL00100011":
 		var pushMsgAL00100011 bmlmafiacommon.PushMsgAL00100011 // struct to map 변환용
@@ -663,43 +663,85 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// byte to struct
 		err := json.Unmarshal(pMarshVal, &pushMsgAL00100011)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgAL00100011->Unmarshal", "json.Unmarshal error")
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100011->Unmarshal", "json.Unmarshal error")
 			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100011->Unmarshal Error", msgTitle, msgCtt, pushMsgData
 		}
 
 		// 알림 템플릿 정보 설정
-		//// PushMsgAL00100010 : 카르텔 권한 변경 알림
-		//type PushMsgAL00100010 struct {
-		//CartNm     string `json:"cartl_name"`     //카르텔명
-		//BefAuthNm string `json:"before_authority_name"` //전권한명
-		//AfAuthNm string `json:"after_authority_name"` //후권한명
-		//}
+		// // PushMsgAL00100010 : 카르텔 권한 변경 알림
+		// type PushMsgAL00100010 struct {
+		// CartNm     string `json:"cartl_name"`     //카르텔명
+		// BefAuthNm string `json:"before_authority_name"` //전권한명
+		// AfAuthNm string `json:"after_authority_name"` //후권한명
+		// }
 		//
-		//// PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
-		//type PushMsgDataAL00100010 struct {
+		// // PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+		// type PushMsgDataAL00100010 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//  CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
-		//}
-		//{CARTL_NAME} 회원 정지 알림
-		//{NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100011.CartNm, -1)        //카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100011.Nick, -1)     //닉네임
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100011.CartNm, -1) //카르텔명
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REQUEST_STATE_NAME}", pushMsgAL00100011.ReqStNm, -1)   //요청상태명
+		// }
+		// {CARTL_NAME} 회원 정지 알림
+		// {NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100011.CartNm, -1)        // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100011.Nick, -1)     // 닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100011.CartNm, -1) // 카르텔명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{REQUEST_STATE_NAME}", pushMsgAL00100011.ReqStNm, -1)   // 요청상태명
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100011 := bmlmafiacommon.PushMsgDataAL00100011{
-			NotcTypCd: pNotcTmpl.NotcTypCd,      //알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd,      //링크화면코드
-			CartNo:    pushMsgAL00100011.CartNo, //카르텔번호
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100011.CartNo, // 카르텔번호
 		}
 
 		// Push Data 생성
 		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100011)
 		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogError, "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
-			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100009->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgAL00100011->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100012":
+		var pushMsgAL00100012 bmlmafiacommon.PushMsgAL00100012 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100012)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100012->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100012->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100012 : 후원 알림
+		// type PushMsgAL00100012 struct {
+		//	CartNo string `json:"cartl_number"`              // 카르텔번호
+		//	Pint   string `json:"point" gorm:"column:pint"`  //포인트
+		//	Msg    string `json:"message" gorm:"column:msg"` //메시지
+		// }
+		//
+		// // PushMsgDataAL00100012 : 카르텔 개설 신청 결과 알림 메시지 데이터
+		// type PushMsgDataAL00100012 struct {
+		//	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+		//	CartNo    string `json:"cartl_number"`    // 카르텔번호
+		// }
+		// [후원] {HART} 불렛을 후원 받았습니다
+		// {SPOS_MSG}
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{HART}", pushMsgAL00100012.SposPint, -1) // 포인트
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{SPOS_MSG}", pushMsgAL00100012.SposMsg, -1)  // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100012 := bmlmafiacommon.PushMsgDataAL00100012{
+			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
+			CartNo:    pushMsgAL00100012.CartNo, // 카르텔번호
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100012)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	default:
 

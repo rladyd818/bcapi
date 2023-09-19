@@ -2,7 +2,10 @@ package cart
 
 // 공통코드
 const (
-	DBDateTimeFormat = "%Y-%m-%d %H:%i:%S"
+	DBDateTimeFormat           = "%Y-%m-%d %H:%i:%S"
+	SscrpPostNeedJoinPlan      = "비공개 구독 게시글 입니다. 구독플랜을 구독하시면 함께 보실 수 있어요."
+	BlkPost                    = "차단한 회원의 게시글 입니다. 게시물을 조회하고 싶으시면 게시자를 차단 해제하여야 합니다."
+	SscrpPostNeedJoinPlanNCart = "비공개 구독 게시글 입니다. 카르텔 가입 후 구독플랜을 구독하시면 함께 보실 수 있어요."
 
 	// 검색 escape 문자열
 	EscStr = "#"
@@ -15,24 +18,29 @@ const (
 	BackupDirName = "backup"
 	DeleteDirName = "deltarget"
 
-	// rules : RegId
-	PrefixRegIdNoticemttrs = "BD" // 공지사항등록ID
-	PrefixRegIdCarBrd      = "CB" // 카르텔게시판등록ID
-	PrefixRegIdPost        = "CC" // 카르텔게시물등록ID
-	PrefixRegIdComment     = "CM" // 댓글등록ID
-	PrefixRegIdVot         = "V"  // 게시물투표등록ID
-	PrefixRegIdVotItem     = "VC" // 투포항목등록ID
-	PrefixRegIdCartChat    = "CI" // 카르텔채팅방등록ID
-	PrefixRegIdSscrpPlan   = "SD" // 구독플랜등록ID
+	// 구독게시물 첨부파일 블러의 가우시안 커널 표준 편차
+	BlurSigmaSscrpPostFileImage = 10
 
-	SuffixRegId4           = 4
-	SuffixRegIdNoticemttrs = 4 // 공지사항등록ID
-	SuffixRegIdCarBrd      = 4 // 카르텔게시판등록ID
-	SuffixRegIdPost        = 4 // 카르텔게시물등록ID
-	SuffixRegIdComment     = 4 // 댓글등록ID
-	SuffixRegIdVot         = 5 // 게시물투표등록ID
-	SuffixRegIdVotItem     = 4 // 투포항목등록ID
-	SuffixRegIdCartChat    = 3 // 카르텔채팅방등록ID
+	// rules : RegId
+	PrefixRegIdNoticemttrs    = "BD" // 공지사항등록ID
+	PrefixRegIdCarBrd         = "CB" // 카르텔게시판등록ID
+	PrefixRegIdPost           = "CC" // 카르텔게시물등록ID
+	PrefixRegIdComment        = "CM" // 댓글등록ID
+	PrefixRegIdVot            = "V"  // 게시물투표등록ID
+	PrefixRegIdVotItem        = "VC" // 투포항목등록ID
+	PrefixRegIdCartChat       = "CI" // 카르텔채팅방등록ID
+	PrefixRegIdSscrpPlan      = "SD" // 구독플랜등록ID
+	PrefixRegIdCartSposRcvApc = "SC" // 카르텔후원입금신청등록ID
+
+	SuffixRegId4              = 4
+	SuffixRegIdNoticemttrs    = 4 // 공지사항등록ID
+	SuffixRegIdCarBrd         = 4 // 카르텔게시판등록ID
+	SuffixRegIdPost           = 4 // 카르텔게시물등록ID
+	SuffixRegIdComment        = 4 // 댓글등록ID
+	SuffixRegIdVot            = 5 // 게시물투표등록ID
+	SuffixRegIdVotItem        = 4 // 투포항목등록ID
+	SuffixRegIdCartChat       = 3 // 카르텔채팅방등록ID
+	SuffixRegIdCartSposRcvApc = 4 // 카르텔후원입금신청등록ID
 
 	// rules : no
 	PrefixString         = ""
@@ -41,6 +49,7 @@ const (
 	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
 	PrefixChatMmbList    = "CCRML" // 채팅회원목록
 	PrefixSscrpPlan      = "SP"    // 구독플랜
+	PrefixPintRcvApc     = "PN"    // 포인트입금신청번호
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
@@ -91,6 +100,10 @@ const (
 	CartBrdUsing   = "CA00800002" // 사용
 	CartBrdUnused  = "CA00800003" // 미사용
 	CartBrdDeleted = "CA00800004" // 삭제
+
+	// 게시판즐겨찾기상태코드
+	CartBrdBkmkStN CartBrdBkmkSt = "CA03500001" //	해제
+	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
 	CartPostTempSave = "CA00900001" // 임시저장
@@ -154,6 +167,7 @@ const (
 	MsgDvExit           = "CT00100010" // 채팅방 퇴장 메시지
 	MsgDvStrmStr        = "CT00100011" // 스트리밍 시작 메시지
 	MsgDvStrmEnd        = "CT00100012" // 스트리밍 종료 메시지
+	MsgDvCmplsExt       = "CT00100013" // 채팅방 강제 퇴장 메시지
 
 	// 채팅 메시지 액션 코드
 	MsgActCd001 = "CT00200001" // 스테이지에 스트림 게시
@@ -169,6 +183,11 @@ const (
 	MsgActCd011 = "CT00200011" // 관리자 권한
 	MsgActCd012 = "CT00200012" // 일반 사용자 권한
 
+	// 채팅방참여상태코드
+	ChatRoomPtcnStCdIvtn     = "CT00300001"
+	ChatRoomPtcnStCdPtcn     = "CT00300002"
+	ChatRoomPtcnStCdCmplsExt = "CT00300003"
+
 	// request path
 	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"
 	PathtailAllmemberlistsearch              PathTail = "allmemberlistsearch"
@@ -179,6 +198,7 @@ const (
 	PathtailCartlmaininfoinquiry             PathTail = "cartlmaininfoinquiry"
 	PathtailRecomcartllistinquiry            PathTail = "recomcartllistinquiry"
 	PathtailCartlinfoinquiry                 PathTail = "cartlinfoinquiry"
+	PathtailBulletinarticleslistinquiry      PathTail = "bulletinarticleslistinquiry"
 	PathtailCartlmenuinquiry                 PathTail = "cartlmenuinquiry"
 	PathtailCartlinvitationmemberlistinquiry PathTail = "cartlinvitationmemberlistinquiry"
 	PathtailPostcommentlistinquiry           PathTail = "postcommentlistinquiry"
@@ -250,9 +270,6 @@ const (
 	ImgSscrpY ImgDv = "CM01200002" //	구독 - 구독하여 보여지는 원본 이미지
 	ImgCommon ImgDv = ""           //	일반게시물의 이미지
 
-	// 구독 이미지 블러 sigma
-	ImgBlurSigma float64 = 10
-
 	// 운영자 임명 상태 코드
 	AdminAppottStY = "CA00500001"
 	AdminAppottStN = "CA00500002"
@@ -304,6 +321,7 @@ const (
 	NotcTyCdCartMmbStStop   = "AL00100009" // 카르텔 회원 정지 알림
 	NotcTyCdCartMmbGrdRnw   = "AL00100010" // 카르텔 맴버 권한 변경 알림
 	NotcTyCdCartOpenApcRslt = "AL00100011" // 카르텔 개설 신청 결과 알림
+	NotcTyCdSpos            = "AL00100012" // 후원 알림
 
 	// 그룹코드
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
@@ -333,6 +351,19 @@ const (
 	SllStOnSale  = "PM00500001" // 매도중
 	SllStSoldOut = "PM00500002" // 매도완료
 
+	IsdPmtStShoppingBasket   = "PM00900001" // 장바구니
+	IsdPmtStPaying           = "PM00900002" // 결제중
+	IsdPmtStIapVrfcCplt      = "PM00900003" // 인앱검증완료
+	IsdPmtStPmtCplt          = "PM00900004" // 결제완료
+	IsdPmtStRefdReq          = "PM00900005" // 환불요청
+	IsdPmtStRefdInProgress   = "PM00900006" // 환불중
+	IsdPmtStRefdCplt         = "PM00900007" // 환불완료
+	IsdPmtStRefdFlr          = "PM00900008" // 환불실패
+	IsdPmtStPmtCanReq        = "PM00900009" // 결제취소요청
+	IsdPmtStPmtCanInProgress = "PM00900010" // 결제취소중
+	IsdPmtStPmtCan           = "PM00900011" // 결제취소
+	IsdPmtStPmtFlr           = "PM00900012" // 결제실패
+
 	// 정산대상코드			SttlTgtCd
 	SttlTgtMafiaSystem = "SE00100001" // 마피아시스템
 	SttlTgtFounder     = "SE00100002" // 개설자
@@ -360,10 +391,16 @@ const (
 	SttlTgtStApply        = "SE00500002" // 적용
 	SttlTgtStUnapplied    = "SE00500003" // 미적용
 
-	// 정산	출금	상태	코드			SttlWdrwStCd
+	// 정산	출금	상태	코드			SttlWdrwStCd(미사용)
 	SttlWdrwStRequest            = "SE00600001" // 요청
 	SttlWdrwStWithdrawalComplete = "SE00600002" // 출금완료
 	SttlWdrwStWithdrawalRefusal  = "SE00600003" // 출금거부
+
+	// 입금	상태	코드			RcdStCd
+	RcdStCdInApc  = "SE00600001" // 입금 신청 중
+	RcdStCdInProc = "SE00600002" // 입금 처리 중
+	RcdStCdCplt   = "SE00600003" // 입금 완료
+	RcdStCdRej    = "SE00600004" // 입금 거부
 
 	// 구독	플랜	결제	수단	상태	코드	SscrpPlanPmtMetdStCd
 	SscrpPlanPmtMetdStRegistration = "SS00100001" // 등록
@@ -380,13 +417,12 @@ const (
 	SscrpStPitchEnd    = "SS00400002" // 구종 종료
 
 	// 구독	플랜	변경	코드			SscrpPlanChgCd
-	SscrpPlanChgNew         = "SS00300001" // 신규
-	SscrpPlanChgExtension   = "SS00300002" // 기간 연장
-	SscrpPlanChgPlanUpgrade = "SS00300003" // 플랜 업그레이드
-
-	// 회원구독상태코드
-	MmbSscrpStSubscribing     = "SS00400001" //	구독 중
-	MmbSscrpStEndSubscription = "SS00400002" //	구독 종료
+	SscrpPlanChgNew           = "SS00300001" // 신규
+	SscrpPlanChgAgainSscrp    = "SS00300002" // 재구독
+	SscrpPlanChgExtension     = "SS00300002" // 기간 연장
+	SscrpPlanChgPlanUpgrade   = "SS00300004" // 플랜 업그레이드
+	SscrpPlanChgPaymentCancel = "SS00300005" // 결제 취소
+	SscrpPlanChgAdminChg      = "SS00300006" // 관리자 변경
 )
 
 type (
@@ -397,4 +433,5 @@ type (
 	ImgResol      string // 이미지 유료 구분
 	BrdTypes      string // 게시판 유형
 	ApndFileTypes string // 첨부파일 유형
+	CartBrdBkmkSt string // 카르텔 게시판 북마크 상태
 )

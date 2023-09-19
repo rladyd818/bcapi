@@ -1579,9 +1579,9 @@ func MafCrdStkListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMa
 	var ret bmlmafiamngnft.MafCrdStkListInqReply
 
 	dbStkHistInfo := db.Select(`
-		DATE_FORMAT(mncsh.stk_regdt, '%Y.%m.%d %T') as stk_regdt,
-		DATE_FORMAT(mncsh.stk_reledt, '%Y.%m.%d %T') as stk_reledt,
-		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mncsh.nft_crd_stk_st_cd), "") as stk_st_nm
+		DATE_FORMAT(mncsh.stk_regdt, '%Y-%m-%d %T') as stk_regdt,
+		DATE_FORMAT(mncsh.stk_reledt, '%Y-%m-%d %T') as stk_reledt,
+		IFNULL((SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mncsh.nft_crd_stk_st_cd), "") as stk_st_nm,
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id) as nick,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsh.mmb_reg_id)) as mmb_st_nm
@@ -1625,7 +1625,7 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	var ret bmlmafiamngnft.MafCrdStkRwrdListInqReply
 
 	dbStkRwrdInfo := db.Select(`
-		DATE_FORMAT(mncsr.paym_cpldt, '%Y.%m.%d %T') as stk_rwrddt,
+		DATE_FORMAT(mncsr.regdt, '%Y-%m-%d %T') as stk_rwrddt,
 		(SELECT mmb_no FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as mmb_no,
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id) as nick,
 		(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = (SELECT mmb_st_cd FROM mmb_info WHERE mmb_reg_id = mncsr.mmb_reg_id)) as mmb_st_nm,
@@ -1633,8 +1633,8 @@ func MafCrdStkRwrdListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		`)
 	dbStkRwrdInfo = dbStkRwrdInfo.Table("mmb_nft_crd_stk_rwrd mncsr")
 	dbStkRwrdInfo = dbStkRwrdInfo.Joins("JOIN nft_crd nc ON nc.nft_crd_reg_id = mncsr.nft_crd_reg_id")
-	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.paym_cpldt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
-	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.paym_cpldt DESC")
+	dbStkRwrdInfo = dbStkRwrdInfo.Where("nc.nft_crd_no = ? AND mncsr.regdt BETWEEN DATE(?) AND DATE_ADD(DATE(?), INTERVAL 1 DAY)", pMafCrdStkRwrdListInq.NftCrdNo, pMafCrdStkRwrdListInq.StkRwrdSrchStrdt, pMafCrdStkRwrdListInq.StkRwrdSrchEnddt)
+	dbStkRwrdInfo = dbStkRwrdInfo.Order("mncsr.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbStkRwrdInfo, pMafCrdStkRwrdListInq.PageNo, pMafCrdStkRwrdListInq.Pagerecnum, &ret.StkRwrdList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdStkRwrdListInqReqInfo-->SimplyPagination", err.Error())

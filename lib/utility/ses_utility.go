@@ -79,7 +79,7 @@ func AwsSesV2Client() *sesv2.Client {
 	return sesv2.NewFromConfig(cfg)
 }
 
-// SendEmail
+// SendingEmail
 // @Summary
 // @Description
 // example
@@ -123,6 +123,58 @@ func SendingEmail(fromEmail, toEmail, subject, textBody, htmlBody string) (*sesv
 			Simple: message,
 		},
 	})
+	if err != nil {
+		return result, err
+	}
+
+	return result, nil
+}
+
+// SendEmails
+// @Summary
+// @Description
+// example
+// tmp = strings.ReplaceAll(u.FileLogicPath, s3Info.GetBucketDomainUri()+"/", "")
+// ho1, err = s3Info.HeadObject(tmp)
+func SendEmails(fromEmail, subject, textBody, htmlBody string, toEmails []string) (*sesv2.SendEmailOutput, error) {
+
+	client := AwsSesV2Client()
+
+	// 텍스트 본문 구성
+	textContent := &types.Content{
+		Data:    aws.String(textBody),
+		Charset: aws.String("UTF-8"),
+	}
+
+	//HTML 본문 구성
+	htmlContent := &types.Content{
+		Data:    aws.String(htmlBody),
+		Charset: aws.String("UTF-8"),
+	}
+
+	// 이메일 메시지 구성
+	message := &types.Message{
+		Body: &types.Body{
+			Text: textContent,
+			Html: htmlContent,
+		},
+		Subject: &types.Content{
+			Data:    aws.String(subject),
+			Charset: aws.String("UTF-8"),
+		},
+	}
+
+	// 이메일 전송 요청
+	result, err := client.SendEmail(context.TODO(), &sesv2.SendEmailInput{
+		FromEmailAddress: aws.String(fromEmail),
+		Destination: &types.Destination{
+			ToAddresses: toEmails,
+		},
+		Content: &types.EmailContent{
+			Simple: message,
+		},
+	})
+
 	if err != nil {
 		return result, err
 	}

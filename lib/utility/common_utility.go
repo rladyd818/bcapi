@@ -742,6 +742,11 @@ func MakeHResultInfo(errCd string, errMsg string) gin.H {
 	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg)}
 }
 
+// MakeHResultCustomInfo : 기본 응답에서 성공구분코드를 커스텀
+func MakeHResultCustomInfo(resultDv bcncommon.CommonResultType, errCd string, errMsg string) gin.H {
+	return gin.H{bcncommon.CommonResulInfo: MakeResultDetailInfo(string(resultDv), errCd, errMsg)}
+}
+
 // MakeHashForSignup target string to hash with member reg id
 func MakeHashForSignup(mmbRegId string, target string) string {
 	// 핀번호 Hash : SHA512 HASH( SMS본인인증세션토큰->회원등록ID + SMS본인인증세션토큰->핀번호)
@@ -843,6 +848,23 @@ func ShortTaleString(s string, maxLen int) string {
 	return s[:idx]
 }
 
+// InsertCharAfterMax 함수는 주어진 문자열(input)이 최대 길이(maxLength)를 초과하는 경우,
+// 문자열을 최대 길이로 자르고 지정한 특정 문자(char)를 뒤에 추가하여 반환합니다.
+func InsertCharAfterMax(input string, maxLength int, char string) string {
+	if utf8.RuneCountInString(input) >= maxLength {
+		runes := []rune(input)
+
+		// 추가할 문자의 바이트 길이를 고려하여 최대 길이 조정
+		maxLength -= utf8.RuneLen([]rune(char)[0])
+
+		// 문자열을 최대 길이로 자르고 지정한 특정 문자 추가
+		return string(runes[:maxLength]) + char
+	}
+
+	// 문자열의 길이가 최대 길이 미만인 경우 그대로 반환
+	return input
+}
+
 // Percent returns a values percent of the total
 func Percent(val, total int) float64 {
 	if total == 0 {
@@ -932,6 +954,18 @@ func PathEscape(pathStr string) string {
 	return strings.Join(escapeKeySlice, "/")
 }
 
+// PathEscape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathEscape
+func PathEscapeEmpty(pathStr string) string {
+	var escapeKeySlice []string
+	keySlice := strings.Split(pathStr, "/")
+	for _, v := range keySlice {
+		if v != "" {
+			escapeKeySlice = append(escapeKeySlice, url.PathEscape(v))
+		}
+	}
+	return strings.Join(escapeKeySlice, "/")
+}
+
 // PathUnescape : 도메인을 제외한 path의 문자열들을 슬래쉬 제외하여 PathUnescape
 func PathUnescape(pathStr string) (escapeKey string, err error) {
 	var (
@@ -962,4 +996,52 @@ func GetFilePathFromURL(fileURL string) (string, error) {
 	dirPath := filepath.Dir(filePath)
 
 	return dirPath, nil
+}
+
+// AppendD 응답 D 생성
+func AppendD(org, d interface{}) gin.H {
+	if d != nil {
+		if orgMap, isGinH := org.(gin.H); isGinH {
+			if val, ok := orgMap[bcncommon.CommonResultD]; ok {
+				if dMap, isGinH := d.(gin.H); isGinH {
+					merged := DeepMergeMaps(val.(gin.H), dMap)
+					orgMap[bcncommon.CommonResultD] = merged
+
+					// TODO: val("d") 암호화
+					NewEnc(nil, bcncommon.SystemLogDebug).Logging("encode d", merged)
+				}
+			} else {
+				// orgMap에 bcncommon.CommonResultD 키가 없는 경우 새로운 맵을 생성하고 d 값을 넣어준다.
+				orgMap[bcncommon.CommonResultD] = d
+			}
+		}
+	}
+	return org.(gin.H)
+}
+
+// DeepMergeMaps 응답 D를 병합
+func DeepMergeMaps(org, d gin.H) gin.H {
+	merged := make(gin.H)
+
+	for k, v := range org {
+		merged[k] = v
+	}
+
+	for k, v := range d {
+		if existingVal, found := merged[k]; found {
+			if val, ok := v.(gin.H); ok {
+				if existingValMap, ok := existingVal.(gin.H); ok {
+					merged[k] = DeepMergeMaps(existingValMap, val)
+				} else {
+					merged[k] = v
+				}
+			} else {
+				merged[k] = v
+			}
+		} else {
+			merged[k] = v
+		}
+	}
+
+	return merged
 }

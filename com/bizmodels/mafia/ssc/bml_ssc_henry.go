@@ -42,6 +42,34 @@ type SscrpBrdDelReq struct {
 type SscrpBrdDelReply struct {
 }
 
+// PostInquiryReply 게시물 정보조회 응답 통합
+type PostInquiryReply struct {
+	BrdNo                   string                                    `json:"board_number"`                        // 게시판번호
+	BrdTypCd                string                                    `json:"board_type_code"`                     // 게시판유형코드
+	BltnNo                  string                                    `json:"bulletin_number"`                     // 게시번호
+	PostCtt                 string                                    `json:"post_contents"`                       // 게시물내용
+	PostMmbNo               string                                    `json:"post_member_number"`                  // 게시물회원번호
+	PostMmbStCd             string                                    `json:"post_member_state_code"`              // 게시회원상태코드
+	PostMmbProfNftCrdImgUrl string                                    `json:"post_member_profle_nft_card_img_url"` // 게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string                                    `json:"post_member_nickname"`                // 게시물회원닉네임
+	PostRegdt               string                                    `json:"post_registdate"`                     // 게시물등록일
+	FileApndYn              string                                    `json:"file_appendix_fg"`                    // 파일첨부여부
+	VotYn                   string                                    `json:"vote_fg"`                             // 투표여부
+	FileTotCnt              int64                                     `json:"file_tot_count"`                      // 파일총수
+	ComentTotCnt            int64                                     `json:"comment_tot_count"`                   // 댓글총수
+	ComentWrtgYn            string                                    `json:"comment_writing_fg"`                  // 댓글작성여부
+	VotPtcnPpleCnt          int64                                     `json:"vote_participation_people_count"`     // 투표참여인원수
+	PostFileList            []bmlmafiacart.PostFileForPostInfoInqV120 `json:"post_file_list"`                      // 게시물파일목록
+	VotInfo                 bmlmafiacart.VotInfoForPostInfoInq        `json:"vote_info"`                           // 투표정보
+	VotList                 []bmlmafiacart.VotItemForPostInfoInq      `json:"vote_list"`                           // 투표목록
+	SymptyList              []bmlmafiacart.SymptyForPostInfoInq       `json:"sympaty_list"`                        // 공감목록
+	ComentList              []bmlmafiacart.ComentForPostInfoInq       `json:"comment_list"`
+	PostSscrpPlanList       []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list"` // 게시물구독플랜목록                       // 댓글목록
+
+	BdyRlseYn    string `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn string `json:"comment_release_fg"` // 댓글공개여부
+}
+
 // SscrpPostInfoInqReq "SSC-02-001	구독 게시물 정보 조회"
 type SscrpPostInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"`   // 회원번호
@@ -64,13 +92,16 @@ type SscrpPostInfoInqReply struct {
 	ComentTotCnt            int64  `json:"comment_tot_count"`                   // 댓글총수
 	ComentWrtgYn            string `json:"comment_writing_fg"`                  // 댓글작성여부
 
-	PostFileList      []bmlmafiacart.PostFileForPostInfoInq     `json:"post_file_list"`         // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostInfoInqV120 `json:"post_file_list"`         // 게시물파일목록
 	SymptyList        []bmlmafiacart.SymptyForPostInfoInq       `json:"sympaty_list"`           // 공감목록
 	ComentList        []bmlmafiacart.ComentForPostInfoInq       `json:"comment_list"`           // 댓글목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list"` // 게시물구독플랜목록
 
 	BdyRlseYn    string `json:"bdy_release_fg"`     // 본문공개여부
 	ComentRlseYn string `json:"comment_release_fg"` // 댓글공개여부
+
+	MmbPostSscrpYn                    string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
+	bmlmafiacart.MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 type PostSscrpPlanList4SscrpPostInfoInqReply struct {
 	SscrpPlanNo string `json:"subscrp_plan_number"` // 구독플랜번호
@@ -94,7 +125,7 @@ type PostRegistrationReq struct {
 	VotYn             string                                    `json:"vote_fg" binding:"required"`                // 투표여부
 	VotInfo           bmlmafiacart.VotInfoForPostReg            `json:"vote_info" binding:"omitempty"`             // 투표정보
 	VotList           []bmlmafiacart.VotForPostReg              `json:"vote_list" binding:"omitempty"`             // 투표목록
-	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostRegV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -116,13 +147,28 @@ type PostRegistrationReply struct {
 	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
-// PostRegistRollbackData 롤백시 IsMovedFiles 참일 때, 이미 최종 목적 디렉토리에 옮겨진 것을 임시 디렉토리로 옮겨야 함. PostDestFilePaths -> PostTempFilePaths
-type PostRegistRollbackData struct {
-	IsMovedFiles     bool              // 파일이 이동됨. 그러므로 롤백시 참이면 파일을 롤백해야 함.
-	FileRollbackDirs map[string]string // 게시물 첨부파일, 투표 첨부파일 등의 롤백시 필요한 원본/목적 디렉토리 목록. 키=임시디렉토리, 값=목적디렉토리
+// SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
+type SscrpPostRegReq struct {
+	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호
+	CartNo            string                                    `json:"cartl_number" binding:"required"`           // 카르텔번호
+	BrdNo             string                                    `json:"board_number" binding:"required"`           // 게시판번호
+	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
+	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
+	PostFileList      []bmlmafiacart.PostFileForPostRegV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
+	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
+	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
+}
+type SscrpPostRegReply struct {
+	BrdNo    string `json:"board_number"`    // 게시판번호
+	BrdTypCd string `json:"board_type_code"` // 게시판유형코드
+	BltnNo   string `json:"bulletin_number"` // 게시번호
+}
+type PostSscrpPlanList4SscrpPostRegReq struct {
+	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` // 구독플랜번호
 }
 
-// PostEditReq 게시물 등록 요청
+// PostEditReq 게시물 수정 요청
 type PostEditReq struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호
 	CartNo            string                                    `json:"cartl_number" binding:"required"`           // 카르텔번호
@@ -131,7 +177,7 @@ type PostEditReq struct {
 	PostTitle         string                                    `json:"post_title" binding:"required"`             // 게시물제목
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostChgV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -155,27 +201,6 @@ type PostEditReply struct {
 	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
-// SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
-type SscrpPostRegReq struct {
-	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호
-	CartNo            string                                    `json:"cartl_number" binding:"required"`           // 카르텔번호
-	BrdNo             string                                    `json:"board_number" binding:"required"`           // 게시판번호
-	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
-	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostReg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
-	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
-	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
-	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
-}
-type SscrpPostRegReply struct {
-	BrdNo    string `json:"board_number"`    // 게시판번호
-	BrdTypCd string `json:"board_type_code"` // 게시판유형코드
-	BltnNo   string `json:"bulletin_number"` // 게시번호
-}
-type PostSscrpPlanList4SscrpPostRegReq struct {
-	SscrpPlanNo string `json:"subscrp_plan_number" binding:"required"` // 구독플랜번호
-}
-
 // SscrpPostChgReq "SSC-02-003	구독 게시물 수정 요청"
 type SscrpPostChgReq struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호
@@ -184,7 +209,7 @@ type SscrpPostChgReq struct {
 	BltnNo            string                                    `json:"bulletin_number" binding:"required"`        // 게시번호
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
-	PostFileList      []bmlmafiacart.PostFileForPostChg         `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	PostFileList      []bmlmafiacart.PostFileForPostChgV120     `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list" binding:"required"` // 게시물구독플랜목록
 	BdyRlseYn         string                                    `json:"bdy_release_fg" binding:"required"`         // 본문공개여부
 	ComentRlseYn      string                                    `json:"comment_release_fg" binding:"required"`     // 댓글공개여부
@@ -219,32 +244,18 @@ type SscrpPostMvgReply struct {
 	BltnNo        string `json:"bulletin_number"`             // 게시번호
 }
 
-// SscrpPostCpyReq "SSC-02-006	구독 게시물 복사 요청"
-type SscrpPostCpyReq struct {
-	MmbNo         string `json:"member_number" binding:"required"`             // 회원번호
-	CartNo        string `json:"cartl_number" binding:"required"`              // 카르텔번호
-	BrdNo         string `json:"board_number" binding:"required"`              // 게시판번호
-	BltnNo        string `json:"bulletin_number" binding:"required"`           // 게시번호
-	CpySscrpBrdNo string `json:"copy_subscrp_board_number" binding:"required"` // 복사구독게시판번호
-}
-type SscrpPostCpyReply struct {
-	CpySscrpBrdNo string `json:"copy_subscrp_board_number"` // 복사구독게시판번호
-	CpyBrdTypCd   string `json:"copy_board_type_code"`      // 복사게시판유형코드
-	BltnNo        string `json:"bulletin_number"`           // 게시번호
-}
-
 // SscrpPostApndFileDnldReq "SSC-02-006	구독 게시글 첨부파일 다운로드"
 type SscrpPostApndFileDnldReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`             // 회원번호
-	FileUpldCd   string `json:"file_upload_code" binding:"required"`          // 파일업로드코드
-	CartNo       string `json:"cartl_number" binding:"required"`              // 카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`              // 게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`           // 게시번호
-	ApndFileDvCd string `json:"appendix_file_div_code" binding:"required"`    // 첨부파일구분코드
-	ImgResolCd   string `json:"img_resolu_code" binding:"required"`           // 이미지해상도코드
-	ApndFileIdx  int64  `json:"appendix_file_indexnumber" binding:"required"` // 첨부파일순번
-	FilePatIdx   int64  `json:"file_partial_indexnumber" binding:"required"`  // 파일분할순번
-	ApndFileNm   string `json:"appendix_file_name" binding:"required"`        // 첨부파일명
+	MmbNo        string `form:"member_number" binding:"required"`            // 회원번호
+	FileUpldCd   string `form:"file_upload_code" binding:"required"`         // 파일업로드코드
+	CartNo       string `form:"cartl_number" binding:"required"`             // 카르텔번호
+	BrdNo        string `form:"board_number" binding:"required"`             // 게시판번호
+	BltnNo       string `form:"bulletin_number" binding:"required"`          // 게시번호
+	ApndFileDvCd string `form:"appendix_file_div_code" binding:"required"`   // 첨부파일구분코드
+	ImgResolCd   string `form:"img_resolu_code" binding:"required"`          // 이미지해상도코드
+	ImgPyDvCd    string `form:"img_pay_div_code" binding:"required"`         // 이미지유료구분코드
+	FilePatIdx   int64  `form:"file_partial_indexnumber" binding:"required"` // 파일분할순번
+	ApndFileNm   string `form:"appendix_file_name" binding:"required"`       // 첨부파일명
 }
 
 // SscrpBltnatclMvgSscrpBrdListInqReq SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
@@ -273,6 +284,17 @@ type SscrpPostCpySscrpBrdListInqReply struct {
 	SscrpBrdList []SscrpBrdList4SscrpBltnatclMvgSscrpBrdListInqReply `json:"subscrp_board_list"` // 구독게시판목록
 }
 
+// SscrpPostApndFileUrlDnldReq "SSC-02-009	구독 게시글 첨부파일 Url 다운로드"
+type SscrpPostApndFileUrlDnldReq struct {
+	MmbNo        string `form:"member_number" binding:"required"`          // 회원번호
+	CartNo       string `form:"cartl_number" binding:"required"`           // 카르텔번호
+	BrdNo        string `form:"board_number" binding:"required"`           // 게시판번호
+	BltnNo       string `form:"bulletin_number" binding:"required"`        // 게시번호
+	ApndFileDvCd string `form:"appendix_file_div_code" binding:"required"` // 첨부파일구분코드
+	ApndFileUrl  string `form:"appendix_file_url" binding:"required"`      // 첨부파일URL
+	ImgPyDvCd    string `form:"img_pay_div_code" binding:"required"`       // 이미지유료구분코드
+}
+
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"
 type SscrpPostComentListInqReq = bmlmafiacart.PostComentListInqReq
 type SscrpPostComentListInqReply struct {
@@ -281,6 +303,7 @@ type SscrpPostComentListInqReply struct {
 }
 
 // SscrpPostComentInfoInqReq "SSC-03-002	구독 게시물 댓글 정보 조회"
+// swagger:model SscrpPostComentInfoInqReq
 type SscrpPostComentInfoInqReq = bmlmafiacart.PostComentInfoInqReq
 type SscrpPostComentInfoInqReply struct {
 	bmlmafiacart.PostComentInfoInqReply

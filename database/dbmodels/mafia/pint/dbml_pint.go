@@ -2,27 +2,29 @@ package pint
 
 import (
 	"database/sql"
-	"github.com/shopspring/decimal"
 	"time"
 )
 
 // Pint : 포인트
 type Pint struct {
-	PintRegId   string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"` // 포인트등록ID
-	PintRegNo   string         `json:"point_reg_number" gorm:"column:pint_reg_no"`          // 포인트등록번호
-	PintNm      string         `json:"point_name" gorm:"column:pint_nm"`                    // 포인트명
-	PintStCd    string         `json:"point_state_code" gorm:"column:pint_st_cd"`           // 포인트상태코드
-	ApclStrdt   time.Time      `json:"apply_startdt" gorm:"column:apcl_strdt"`              // 적용시작일
-	ApclEnddt   time.Time      `json:"apply_enddate" gorm:"column:apcl_enddt"`              // 적용종료일
-	PintCvsAmt  int64          `json:"point_conversion_amount" gorm:"column:pint_cvs_amt"`  // 포인트환산금액
-	TotAcmlPint int64          `json:"tot_accumulate_point" gorm:"column:tot_acml_pint"`    // 총적립포인트
-	TotUsePint  int64          `json:"tot_use_point" gorm:"column:tot_use_pint"`            // 총사용포인트
-	TotChagPint int64          `json:"tot_charg_point" gorm:"column:tot_chag_pint"`         // 총충전포인트
-	TotWdrwPint int64          `json:"tot_withdrawal_point" gorm:"column:tot_wdrw_pint"`    // 총출금포인트
-	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
-	Regr        string         `json:"regusr" gorm:"column:regr"`                           // 등록자
-	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
-	Modifr      sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
+	PintRegId    string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"` // 포인트등록ID
+	PintRegNo    string         `json:"point_reg_number" gorm:"column:pint_reg_no"`          // 포인트등록번호
+	PintNm       string         `json:"point_name" gorm:"column:pint_nm"`                    // 포인트명
+	PintStCd     string         `json:"point_state_code" gorm:"column:pint_st_cd"`           // 포인트상태코드
+	ApclStrdt    time.Time      `json:"apply_startdt" gorm:"column:apcl_strdt"`              // 적용시작일
+	ApclEnddt    time.Time      `json:"apply_enddate" gorm:"column:apcl_enddt"`              // 적용종료일
+	ExpdatCnt    int64          `json:"exprydate_count" gorm:"column:expdat_cnt"`            // 만료일수
+	PintCvsAmt   int64          `json:"point_conversion_amount" gorm:"column:pint_cvs_amt"`  // 포인트환산금액
+	TotAcmlPint  int64          `json:"tot_accumulate_point" gorm:"column:tot_acml_pint"`    // 총적립포인트
+	TotUsePint   int64          `json:"tot_use_point" gorm:"column:tot_use_pint"`            // 총사용포인트
+	TotChagPint  int64          `json:"tot_charg_point" gorm:"column:tot_chag_pint"`         // 총충전포인트
+	TotWdrwPint  int64          `json:"tot_withdrawal_point" gorm:"column:tot_wdrw_pint"`    // 총출금포인트
+	PintGearDvCd string         `json:"point_prtl_div_code" gorm:"column:pint_gear_dv_cd"`   // 포인트연동구분코드
+	PintDvCd     string         `json:"point_div_code" gorm:"column:pint_dv_cd"`             // 포인트구분코드
+	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
+	Regr         string         `json:"regusr" gorm:"column:regr"`                           // 등록자
+	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
+	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
 }
 
 // TableName : pint_reg_id
@@ -65,7 +67,8 @@ type PintChagPmtInfo struct {
 	PmtReqdt         time.Time      `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                // 결제요청일
 	PmtCpldt         sql.NullTime   `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                     // 결제완료일
 	PmtStCd          string         `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                 // 결제상태코드
-	PmtMetdRegId     string         `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
+	IsdPmtStCd       string         `json:"inside_payment_state_code" gorm:"column:isd_pmt_st_cd"`                      // 내부결제상태코드
+	PmtMetdRegId     sql.NullString `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                          // 결제수단등록ID
 	PmtAmt           int64          `json:"payment_amount" gorm:"column:pmt_amt"`                                       // 결제금액
 	LegtPmtApvNo     sql.NullString `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`              // 법정화폐결제승인번호
 	ItlmMmsCnt       int64          `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                        // 할부개월수
@@ -74,6 +77,7 @@ type PintChagPmtInfo struct {
 	PgOrdrNo         sql.NullString `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                   // PG주문번호
 	PmtCancldt       sql.NullTime   `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                               // 결제취소일
 	LegtCanTrsnNo    sql.NullString `json:"leglter_ccl_transaction_number" gorm:"column:legt_can_trsn_no"`              // 법정화폐취소트랜잭션번호
+	PmtCanRsn        sql.NullString `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                               // 결제취소사유
 }
 
 // TableName : pint_chag_pmt_info
@@ -89,8 +93,10 @@ type PintAcml struct {
 	PintAcmlNo    string    `json:"point_accumulate_number" gorm:"column:pint_acml_no"`                  // 포인트적립번호
 	PintAcmlCd    string    `json:"point_accumulate_code" gorm:"column:pint_acml_cd"`                    // 포인트적립코드
 	PintAcmldt    time.Time `json:"point_accumulatedate" gorm:"column:pint_acmldt"`                      // 포인트적립일
+	PintExpdat    time.Time `json:"point_exprydate" gorm:"column:pint_expdat"`                           // 포인트만료일
 	AcmlPint      int64     `json:"accumulate_point" gorm:"column:acml_pint"`                            // 적립포인트
 	PintAcmlStCd  string    `json:"point_accumulate_state_code" gorm:"column:pint_acml_st_cd"`           // 포인트적립상태코드
+	CartRegId     string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                              // 카르텔등록ID
 	RelnKy        string    `json:"relation_key" gorm:"column:reln_ky"`                                  // 관련키
 }
 
@@ -109,36 +115,13 @@ type PintUse struct {
 	PintUsedy    time.Time `json:"point_useday" gorm:"column:pint_usedy"`                       // 포인트사용일
 	UsePint      int64     `json:"use_point" gorm:"column:use_pint"`                            // 사용포인트
 	PintUseStCd  string    `json:"point_use_state_code" gorm:"column:pint_use_st_cd"`           // 포인트사용상태코드
+	CartRegId    string    `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                      // 카르텔등록ID
 	RelnKy       string    `json:"relation_key" gorm:"column:reln_ky"`                          // 관련키
 }
 
 // TableName : pint_use
 func (PintUse) TableName() string {
 	return "pint_use"
-}
-
-// PintWdrwReq : 포인트출금요청
-type PintWdrwReq struct {
-	PintWdrwReqRegId string          `json:"point_withdrawal_request_reg_id" gorm:"primary_key; column:pint_wdrw_req_reg_id"` // 포인트출금요청등록ID
-	PintRegId        string          `json:"point_reg_id" gorm:"column:pint_reg_id"`                                          // 포인트등록ID
-	MmbRegId         string          `json:"member_reg_id" gorm:"column:mmb_reg_id"`                                          // 회원등록ID
-	PintWdrwReqNo    string          `json:"point_withdrawal_request_number" gorm:"column:pint_wdrw_req_no"`                  // 포인트출금요청번호
-	PintWdrwReqdt    time.Time       `json:"point_withdrawal_requestdate" gorm:"column:pint_wdrw_reqdt"`                      // 포인트출금요청일
-	WdrwReqPint      int64           `json:"withdrawal_request_point" gorm:"column:wdrw_req_pint"`                            // 출금요청포인트
-	PintCvsAmt       int64           `json:"point_conversion_amount" gorm:"column:pint_cvs_amt"`                              // 포인트환산금액
-	WdrwReqAmt       int64           `json:"withdrawal_request_amount" gorm:"column:wdrw_req_amt"`                            // 출금요청금액
-	PintPlfrmCommRt  decimal.Decimal `json:"point_platform_commis_rate" gorm:"column:pint_plfrm_comm_rt"`                     // 포인트플랫폼수수료율
-	PintPlfrmComm    int64           `json:"point_platform_commis" gorm:"column:pint_plfrm_comm"`                             // 포인트플랫폼수수료
-	WdrwComm         int64           `json:"withdrawal_commis" gorm:"column:wdrw_comm"`                                       // 출금수수료
-	PintWdrwStCd     string          `json:"point_withdrawal_state_code" gorm:"column:pint_wdrw_st_cd"`                       // 포인트출금상태코드
-	Repdt            time.Time       `json:"replydate" gorm:"column:repdt"`                                                   // 회신일
-	ReplyCtt         string          `json:"reply_contents" gorm:"column:reply_ctt"`                                          // 회신내용
-	AdmnRegId        string          `json:"admin_reg_id" gorm:"column:admn_reg_id"`                                          // 관리자등록ID
-}
-
-// TableName : pint_wdrw_req
-func (PintWdrwReq) TableName() string {
-	return "pint_wdrw_req"
 }
 
 // MmbHoldPint : 회원보유포인트
@@ -156,4 +139,21 @@ type MmbHoldPint struct {
 // TableName : mmb_hold_pint
 func (MmbHoldPint) TableName() string {
 	return "mmb_hold_pint"
+}
+
+// CartMmbHoldSposPint : 카르텔회원보유후원포인트
+type CartMmbHoldSposPint struct {
+	MmbRegId     string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` // 회원등록ID
+	PintRegId    string         `json:"point_reg_id" gorm:"primary_key; column:pint_reg_id"` // 포인트등록ID
+	CartRegId    string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"` // 카르텔등록ID
+	SposHoldPint int64          `json:"spnsh_holding_point" gorm:"column:spos_hold_pint"`    // 후원보유포인트
+	Regdt        time.Time      `json:"registdate" gorm:"column:regdt"`                      // 등록일
+	Regr         string         `json:"regusr" gorm:"column:regr"`                           // 등록자
+	Moddt        sql.NullTime   `json:"moddate" gorm:"column:moddt"`                         // 수정일
+	Modifr       sql.NullString `json:"modusr" gorm:"column:modifr"`                         // 수정자
+}
+
+// TableName : cart_mmb_hold_spos_pint
+func (CartMmbHoldSposPint) TableName() string {
+	return "cart_mmb_hold_spos_pint"
 }

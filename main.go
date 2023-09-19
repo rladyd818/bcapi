@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bcapi/docs"
 	"bcapi/mafiamngapi"
 	"bytes"
 	"context"
@@ -27,6 +28,9 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/vasiliyaltunin/gorobots"
 
+	swaggerfiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+
 	"bcapi/database"
 	"bcapi/lib/batch"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
@@ -39,26 +43,11 @@ import (
 	utility "bcapi/lib/utility"
 )
 
-var useConfig bmlcommon.SysUseConfig // 환경설정
-
-func init() {
-
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = utility.GetConfig()
-
-	// 각종 로그레벨 기준 설정
-
-	// gin 기본 모드 - release
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
-		gin.SetMode(gin.DebugMode)
-	} else {
-		gin.SetMode(gin.ReleaseMode)
-	}
-	gin.ForceConsoleColor()
+var (
+	useConfig bmlcommon.SysUseConfig // 환경설정
 
 	// 시스템 로그 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
-	var logsLvl = map[bcncommon.SystemLogMode]lvls{
+	logsLvl = map[bcncommon.SystemLogMode]lvls{
 		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
@@ -68,7 +57,23 @@ func init() {
 		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogError, logger.Error, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
 	}
-	// 각 모듈에 로그레벨 설정
+)
+
+func init() {
+
+	// 개발/운영모드 환경설정 가져오기
+	useConfig = utility.GetConfig()
+
+	// 각종 로그레벨 기준 설정
+	// gin 기본 모드 - release
+	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
+		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
+		gin.SetMode(gin.DebugMode)
+	} else {
+		gin.SetMode(gin.ReleaseMode)
+	}
+	gin.ForceConsoleColor()
+	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
 	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// zerolog 초기화
@@ -95,7 +100,27 @@ func setLogLvls(lvls lvls) {
 	utility.MailHookLvl = lvls.mailHookLvl
 }
 
+// @title Bcapi
+// @version 1.0
+// @description This is a Mafia server.
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8081
+
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name a
+
+// @BasePath /mafiaa
 func main() {
+
 	var apmManager utility.PinpointManager
 	utility.ApmConfig(&apmManager.PinpointConfig).SetDefaultOpts()
 	utility.ApmManager(&apmManager).NewAgent()
@@ -107,20 +132,22 @@ func main() {
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
 
-	//// swagger
-	//docs.SwaggerInfo.BasePath = "/mafiaa"
-	//ginSwagger.WrapHandler(swaggerfiles.Handler,
-	//	ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
-	//	ginSwagger.DefaultModelsExpandDepth(-1))
-	//ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
-	//ginEngine.GET("/", func(c *gin.Context) {
-	//	c.Redirect(http.StatusFound, "/swagger/index.html")
-	//})
+	// swagger
+	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) != 0 {
+		docs.SwaggerInfo.BasePath = "/mafiaa"
+		ginSwagger.WrapHandler(swaggerfiles.Handler,
+			ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
+			ginSwagger.DefaultModelsExpandDepth(-1))
+		ginEngine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
+		ginEngine.GET("/", func(c *gin.Context) {
+			c.Redirect(http.StatusFound, "/swagger/index.html")
+		})
+	}
 
 	//  시스템 실행 모드 별 멀티파트 메모리 설정
 	// if strings.Compare(SystemRunMode, "MAPI") == 0 {
 	ginEngine.MaxMultipartMemory = 50 << 20 // 50 MiB
-	// } else {
+	// } else {됨
 	// 	ginEngine.MaxMultipartMemory = 8 << 20 // 8 MiB
 	// }
 
@@ -442,8 +469,11 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:    ":" + useConfig.ServiceNetworkPort,
-			Handler: ginEngine,
+			Addr:           ":" + useConfig.ServiceNetworkPort,
+			Handler:        ginEngine,
+			ReadTimeout:    10 * time.Second,
+			WriteTimeout:   10 * time.Second,
+			MaxHeaderBytes: 1 << 20,
 		}
 
 		go func() {

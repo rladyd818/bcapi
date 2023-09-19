@@ -2413,8 +2413,8 @@ func MmbMgntExtnWdrwWltListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.Admn
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbExtnWdrwWltInfo, reqInfo.PageNo, reqInfo.Pagerecnum, &ret.ExtnWdrwWltList)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbMgntExtnWdrwWltListInqReqInfo-->SimplyPagination", err.Error())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MmbMgntExtnWdrwWltListInqReqInfo-->SimplyPagination", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, bcnmafiamngcommon.ME000500001)
 		return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngmem.MmbMgntExtnWdrwWltListInqReply{}
 	}
 

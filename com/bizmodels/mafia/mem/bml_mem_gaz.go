@@ -93,14 +93,14 @@ type NftCrdListReply struct {
 	NftCrdList []NftCrdList `json:"nft_card_list"` //NFT카드목록
 }
 
-// NFT메인정보조회 - 보유마피아카드목록
+// NFT카드목록회신V110 - 보유마피아카드목록
 type HoldMafCrdList struct {
 	NftCrdNo     string `json:"nft_card_number" gorm:"column:nft_crd_no"`      //NFT카드번호
 	NftCrdImgUrl string `json:"nft_card_img_url" gorm:"column:img_logic_path"` //NFT카드이미지URL
 	NftCrdDvCd   string `json:"nft_card_div_code" gorm:"column:nft_crd_dv_cd"` //NFT카드구분코드
 }
 
-// NFT메인정보조회 - 보유카르텔NFT목록
+// NFT카드목록회신V110 - 보유카르텔NFT목록
 type HoldCartNftList struct {
 	CartNftNo         string `json:"cartl_nft_number"`        //카르텔NFT번호
 	CartNftImgUrl     string `json:"cartl_nft_img_url"`       //카르텔NFT이미지URL
@@ -247,6 +247,7 @@ type ActInfoRlseReq struct {
 // BlkMmbListReq : 차단회원목록요청
 type BlkMmbListReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	Srchw      string `json:"srchtext" binding:"omitempty"`     //검색어
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 }
@@ -279,10 +280,10 @@ type NotiMttrListReq struct {
 
 // 공지사항목록회신 : 공지사항목록
 type NotiMttrList struct {
-	NotiNo    string `json:"notice_number" gorm:"column:noti_no"`   //공지번호
-	NotiTitle string `json:"notice_title" gorm:"column:noti_title"` //공지제목
-	Regdt     string `json:"registdate" gorm:"column:regdt"`        //등록일
-	NewRegYn  string `json:"new_reg_fg" gorm:"column:newNoti"`      //신규등록여부
+	NotiNo    string `json:"notice_number"` //공지번호
+	NotiTitle string `json:"notice_title"`  //공지제목
+	Regdt     string `json:"registdate"`    //등록일
+	NewRegYn  string `json:"new_reg_fg"`    //신규등록여부
 }
 
 // NotiMttrListReply : 공지사항목록회신
@@ -356,9 +357,9 @@ type LgoutReqInfo struct {
 
 // WtddtReqInfo : 탈퇴요청정보
 type WtddtReqInfo struct {
-	MmbNo        string `json:"member_number" binding:"required"`             //회원번호
-	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
-	SocCertCd    string `json:"social_certfc_code" binding:"omitempty"`       //소셜인증코드
+	MmbNo        string `json:"member_number" binding:"required"`              //회원번호
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"omitempty"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"omitempty"`        //소셜인증코드
 }
 
 // WtddtMmbNtryCartInfo : 탈퇴회원가입카르텔정보
@@ -511,26 +512,6 @@ type UIColrSettpReqInfo struct {
 	MmbNo     string `json:"member_number" binding:"required"`  //회원번호
 	UiDvCd    string `json:"ui_div_code" binding:"required"`    //UI구분코드
 	UiSettpCd string `json:"ui_settup_code" binding:"required"` //UI설정코드
-}
-
-// SscrpUnfyPtclReqInfo : 구독통합내역요청정보
-type SscrpUnfyPtclReqInfo struct {
-	MmbNo     string `json:"member_number" binding:"required"`      //회원번호
-	SscrpStCd string `json:"subscrp_state_code" binding:"required"` //구독상태코드
-}
-
-// 구독통합내역회신 : 구독통합내역목록
-type SscrpUnfyPtclList struct {
-	SscrpPlanImgUrl string `json:"subscrp_plan_img_url"` //구독플랜이미지URL
-	CartNo          string `json:"cartl_number"`         //카르텔번호
-	CartNm          string `json:"cartl_name"`           //카르텔명
-	SscrpPlanNm     string `json:"subscrp_plan_name"`    //구독플랜명
-	SscrpEnddt      string `json:"subscrp_enddate"`      //구독종료일
-}
-
-// SscrpUnfyPtclReply : 구독통합내역회신
-type SscrpUnfyPtclReply struct {
-	SscrpUnfyPtclList []SscrpUnfyPtclList `json:"subscrp_unify_particulars_list"` //구독통합내역목록
 }
 
 // RecipientsList : UI색상설정요청정보

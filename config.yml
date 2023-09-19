@@ -3,6 +3,8 @@ system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
 system_mode: "LOC"
+# log_system_mode : REL, STG, DEV, LOC
+log_system_mode: "LOC"
 real_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -135,8 +137,8 @@ real_service:
         secrt: "WL9tpHt3MP6mwB1WiKVWGqZeqCtBQpgd"
         rdrt_path: "/mafiaa/mem/auth/kakao/callback"
   auto_ntry_cart:
-      cart_reg_ids:
-        - "C20221213052329MZW5m"
+    cart_reg_ids:
+      - "C20221213052329MZW5m"
   pinpoint_info:
     host: "10.9.20.63"
   secret_manager_info:
@@ -148,20 +150,24 @@ real_service:
     pg_test_yn: "N"
   kafka_info:
     kafka_nodes:
-      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9093
-      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9103
-      - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9113
+      - 13.124.232.200:5793
+      - 3.34.171.127:5793
+      - 43.202.96.211:5793
   ivs_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLUAGSZCAG"
     aws_secret_key: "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"
   ses_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLU5XWXMSM"
-    aws_secret_key: "BHO4wYIrAUquqnHkYfOqx3Mc5lcmr+QeWR3cqFNhbi+h"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "chat.mafinft.com"
+  app_store_key_info:
+    secret_name: "secrets-mafia-ios-iap"
+    test_yn: false
+
 dev_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -316,11 +322,15 @@ dev_service:
     aws_secret_key: "0PIUEBWzi3BY23GX6IxTbWtgyyfRW1jN6J7BHSxI"
   ses_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLU5XWXMSM"
-    aws_secret_key: "BHO4wYIrAUquqnHkYfOqx3Mc5lcmr+QeWR3cqFNhbi+h"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "devchat.mafinft.com"
+  app_store_key_info:
+    secret_name: "secrets-mafia-ios-iap"
+    test_yn: true
+
 local_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -336,8 +346,8 @@ local_service:
     port: "8081"
   data_base:
     target: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "root:reappay@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-#    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+  #    target: "root:reappay@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+  #    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
@@ -482,3 +492,6 @@ local_service:
   mafi_chat:
     protocol: "ws"
     domain: "localhost:8080"
+  app_store_key_info:
+    secret_name: "secrets-mafia-ios-iap"
+    test_yn: true

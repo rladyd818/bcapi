@@ -41,13 +41,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 로그인
-	rgMngApiLg := r.Group("/lg").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiLg := r.Group("/lg").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
 	// 로그인
-	rgMngApiLgn := r.Group("/lgn").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiLgn := r.Group("/lgn").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq)    // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                   // W-MNG-LGI-01-003	관리자 로그아웃 요청
@@ -57,7 +57,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통
-	rgMngApiCom := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiCom := r.Group("/com").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiCom.POST("/screenbasicinfoinquiryrequest", ScrnBascInfoInqReq) // 화면 기준정보 조회 요청
 		rgMngApiCom.POST("/menuinquiry", AdmnMenuListInqReq)                   // W-MNG-COM-01-003	메뉴조회
@@ -67,14 +67,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통 - 파일
-	rgMngApiComFile := r.Group("/com").Use(utility.GinRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiComFile := r.Group("/com").Use(utility.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiComFile.POST("/imgupload", ImgUpldReq)        // W-MNG-COM-01-002 이미지 업로드 요청
 		rgMngApiComFile.POST("/appendixfilereg", ApndFileReg) // W-MNG-COM-01-007 첨부 파일 등록
 	}
 
 	// 회원관리
-	rgMngApiMem := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiMem := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiMem.POST("/membermangementlistinquiry", mmbMgntListInq)                   // W-MNG-MEM-01-001	회원 관리 목록 조회
 		rgMngApiMem.POST("/membermangementlistexceldownload", mmbMgntListExlDnld)         // W-MNG-MEM-01-002	회원 관리 목록 엑셀 다운로드
@@ -129,11 +129,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiMem.POST("/membermangementcartlsubscrpplansave", MmbMgntCartSscrpPlanSaveReq)                  // W-MNG-MEM-11-003 회원 관리 카르텔 구독 플랜 저장
 		rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentparticulars", MmbMgntCartSscrpPlanPmtPtclReq) // W-MNG-MEM-11-004 회원 관리 카르텔 구독 플랜 결제 내역
 		rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentinfo", MmbMgntCartSscrpPlanPmtInfoReq)        // W-MNG-MEM-11-005 회원 관리 카르텔 구독 플랜 결제 정보
-		rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentdc", MmbMgntCartSscrpPlanPmtDcReq)            // W-MNG-MEM-11-006 회원 관리 카르텔 구독 플랜 결제 할인
-		rgMngApiMem.POST("/membermangementcartlsubscrpplanpaymentcalculation", MmbMgntCartSscrpPlanPmtCalcReq) // W-MNG-MEM-11-007 회원 관리 카르텔 구독 플랜 결제 게산
-		rgMngApiMem.POST("/subscrpplancoinpaymentinfo", SscrpPlanCoinPmtInfoReq)                               // W-MNG-MEM-11-008 구독 플랜 코인 결제 정보
-		rgMngApiMem.POST("/subscrpplanleglterpaymentinfo", SscrpPlanLegtPmtInfoReq)                            // W-MNG-MEM-11-009 구독 플랜 법정화폐 결제 정보
-		rgMngApiMem.POST("/subscrpplanpointpaymentinfo", SscrpPlanPintPmtInfoReq)                              // W-MNG-MEM-11-010 구독 플랜 포인트 결제 정보
+		rgMngApiMem.POST("/membermangementcartlsubscrpplanchgparticulars", MmbMgntCartSscrpPlanChgPtclReq)     // W-MNG-MEM-11-006 회원 관리 카르텔 구독 플랜 변경 내역
+		rgMngApiMem.POST("/membermangementcartlsubscrpplanchginfo", MmbMgntCartSscrpPlanChgInfoReq)            // W-MNG-MEM-11-007 회원 관리 카르텔 구독 플랜 변경 정보
 
 		// 포인트
 		rgMngApiMem.POST("/memberpointinfoinquiryrequest", MmbPintInfoInqReq)                              // W-MNG-MEM-12-001 회원 포인트 정보 조회 요청
@@ -148,7 +145,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgAppApiNft := r.Group("/nft").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/maficardlistinquiry", MafCrdListInqReq)          // W-MNG-NFT-01-001	마피아 카드 목록 조회
 		rgAppApiNft.POST("/maficarddetilinfoinquiry", MafCrdDtlsInfoInqReq) // W-MNG-NFT-01-002	마피아 카드 상세 정보 조회
@@ -171,7 +168,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiNft.POST("/mafiacardmintg", StartMafiaMint) // 마피아카드 민팅
 		// rgAppApiNft.POST("/unioncardimgchg", StartUnionImgChg) // 유니온카드 이미지 교체
 		// rgAppApiNft.POST("/unioncardmemberairdrp", StartUninCrdAirdp) // 유니온카드 회원 에어드롭
-		rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
+		//rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
+		//rgAppApiNft.POST("/cartynftprobabilitycreation", PolygonYNftMinttMingPrbtCre) // 윤지성 NFT 확률 정보 생성
+		//rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre)                // 윤지성 NFT 생성
 
 		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
@@ -197,7 +196,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// WLT
-	rgAppApiWlt := r.Group("/wlt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgAppApiWlt := r.Group("/wlt").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                         // W-MNG-WLT-01-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdetilinfoinquiry", MmbWltDtlsInfoInqReq)                // W-MNG-WLT-01-002 회원 지갑 상세 정보 조회
@@ -213,7 +212,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgMngApiCart := r.Group("/cart").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiCart := r.Group("/cart").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		// 보스 관리
 		rgMngApiCart.POST("/bosslistinquiry", BosListInqReq)                   // W-MNG-CART-01-001	보스 목록 조회 요청
@@ -264,8 +263,42 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCart.POST("/cartladminauthorityinfosave", cartAdminAuthInfoSave)                // W-MNG-CART-06-013	카르텔 운영자 권한 정보 저장
 	}
 
+	// 구독
+	rgMngApiSsc := r.Group("/ssc").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		//  구독 결제 관리
+		rgMngApiSsc.POST("/subscrppaymentlistinquiry", SscrpPmtListInqReq) // W-MNG-SSC-01-001 구독 결제 목록 조회
+		rgMngApiSsc.POST("/subscrppaymentinfoinquiry", SscrpPmtInfoInqReq) // W-MNG-SSC-01-002 구독 결제 정보 조회
+		rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)             // W-MNG-SSC-01-003 구독 결제 취소
+	}
+
+	// 포인트
+	rgMngApiPint := r.Group("/pint").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		// 포린트 입금 관리
+		rgMngApiPint.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+	}
+
+	// 정산
+	rgMngApiSet := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		// 구독 입금 관리
+		rgMngApiSet.POST("/subscrpreceiveapplctlistinquiry", SscrpRcvApcListInqReq)          // W-MNG-SET-01-001 구독 입금 신청 목록 조회
+		rgMngApiSet.POST("/subscrpreceiveapplctdetilinfoinquiry", SscrpRcvApcDtlsInfoInqReq) // W-MNG-SET-01-002 구독 입금 신청 상세 정보 조회
+		rgMngApiSet.POST("/subscrpreceiveapplctsave", SscrpRcvApcSaveReq)                    // W-MNG-SET-01-003 구독 입금 신청 저장
+		rgMngApiSet.POST("/subscrpreceivecomplprocess", SscrpRcvCpltProcReq)                 // W-MNG-SET-01-004 구독 입금 완료 처리
+		rgMngApiSet.POST("/subscrpreceiverjtprocess", SscrpRcvRejProcReq)                    // W-MNG-SET-01-004 구독 입금 거부 처리
+
+		// 후원 입금 관리
+		rgMngApiSet.POST("/spnshreceiveapplctlistinquiry", SposRcvApcListInqReq)          // W-MNG-SET-02-001 후원 입금 신청 목록 조회
+		rgMngApiSet.POST("/spnshreceiveapplctdetilinfoinquiry", SposRcvApcDtlsInfoInqReq) // W-MNG-SET-02-002 후원 입금 신청 상세 정보 조회
+		rgMngApiSet.POST("/spnshreceiveapplctsave", SposRcvApcSaveReq)                    // W-MNG-SET-02-003 후원 입금 신청 저장
+		rgMngApiSet.POST("/spnshreceivecomplprocess", SposRcvCpltProcReq)                 // W-MNG-SET-02-004 후원 입금 완료 처리
+		rgMngApiSet.POST("/spnshreceiverjtprocess", SposRcvRejProcReq)                    // W-MNG-SET-02-004 후원 입금 거부 처리
+	}
+
 	// 공지사항
-	rgMngApiNoti := r.Group("/noticemttrs").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiNoti := r.Group("/noticemttrs").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiNoti.POST("/noticemttrslistinquiry", NotiMttrListInqReq)          // W-MNG-NOT-01-001 공지사항 목록 조회
 		rgMngApiNoti.POST("/noticemttrsdetilinfoinquiry", NotiMttrDtlsInfoInqReq) // W-MNG-NOT-01-002 공지사항 상세 정보 조회
@@ -274,7 +307,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// FAQ
-	rgMngApiFaq := r.Group("/faq").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiFaq := r.Group("/faq").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		// FAQ 관리
 		rgMngApiFaq.POST("/faqlistinquiry", FaqListInqReq)          // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
@@ -286,7 +319,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// Event
-	rgMngApiEvt := r.Group("/evt").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiEvt := r.Group("/evt").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		// Event 관리
 		rgMngApiEvt.POST("/eventlistinquiry", evntListInq)                                       // W-MNG-EVT-01-001	이벤트 목록 조회
@@ -309,12 +342,12 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiEvt.POST("/eventvoteinfosave", evntVotInfoSave)                                  // W-MNG-EVT-05-002	이벤트 투표 정보 저장
 	}
 
-	// rgUninCrdAutoStk := r.Group("/unioncardautomationstakg").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
+	// rgUninCrdAutoStk := r.Group("/unioncardautomationstakg").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
 	// {
 	//	rgUninCrdAutoStk.POST("/manualstk", UninCrdAutoStkReq) // 유니온카드 자동 스테이킹 작업
 	// }
 
-	rgMngApiStk := r.Group("/stk").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	rgMngApiStk := r.Group("/stk").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiStk.POST("/unincrdstkrwrdwitdrlistinq", UninCrdStkRwrdWitdrListInqReq) // W-MNG-STK-001	유니온 카드 스테이킹 보상 인출 목록 조회
 		rgMngApiStk.POST("/stkrwrdhistlistinq", StkRwrdHistListInqReq)                 // W-MNG-STK-002	스테이킹 보상 이력 목록 조회
@@ -348,7 +381,27 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiStk.POST("/cartlnftkindlistinquiry", cartNftKindListInq)                        // W-MNG-STK-03-012	카르텔 NFT 종류 목록 조회
 	}
 
-	rgMngApiSys := r.Group("/sys").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
+	// 관리자 판매 관리
+	rgMngApiSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		// 판매 관리
+		rgMngApiSale.POST("/salemgntlistinq", SaleMgntListInqReq)
+		rgMngApiSale.POST("/saledtlsinfoinq", SaleDtlsInfoInqReq)
+		rgMngApiSale.POST("/saleinforeg", SaleInfoRegReq)
+		rgMngApiSale.POST("/saleinfochg", SaleInfoChgReq)
+		rgMngApiSale.POST("/saleinfodel", SaleInfoDelReq)
+
+		// 판매 이미지
+		rgMngApiSale.POST("/saleimglistinq", SaleImgListInqReq)
+		rgMngApiSale.POST("/saleimgsave", SaleImgSaveReq)
+		rgMngApiSale.POST("/saleimgdel", SaleImgDelReq)
+
+		// 판매 가격
+		rgMngApiSale.POST("/salepricelistinq", SalePriceListInqReq)
+		rgMngApiSale.POST("/salepricesrtseqchg", SalePriceSrtSeqChgReq)
+	}
+
+	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		// 관리자 등록 관리
 		rgMngApiSys.POST("/adminlistinquiry", AdmnListInqReq)                        // W-MNG-SYS-01-001 관리자 목록 조회 요청
@@ -363,14 +416,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/adminauthorityreg", AdmnAuthRegReq)                       // W-MNG-SYS-01-010 관리자 권한 등록 요청
 		rgMngApiSys.POST("/adminauthoritydelete", AdmnAuthDelReq)                    // W-MNG-SYS-01-011 관리자 권한 삭제 요청
 
+		// 코인 시세 정보
+		rgMngApiSys.POST("/coinmarkpinfolistinquiry", CoinMrkpInfoListInqReq) // W-MNG-SYS-04-001 코인 시세 정보 목록 조회 요청
+
 		// 외부 출금 정책 관리
 		rgMngApiSys.POST("/externalwithdrawalpolicylistinquiry", ExtnWdrwPlcyListInqReq)          // W-MNG-SYS-05-001 외부 출금 정책 목록 조회 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicydetilinfoinquiry", ExtnWdrwPlcyDtlsInfoInqReq) // W-MNG-SYS-05-002 외부 출금 정책 상세 정보 조회 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicyreg", ExtnWdrwPlcyRegReq)                      // W-MNG-SYS-05-003 외부 출금 정책 등록 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicysave", ExtnWdrwPlcySaveReq)                    // W-MNG-SYS-05-004 외부 출금 정책 저장 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicydelete", ExtnWdrwPlcyDelReq)                   // W-MNG-SYS-05-005 외부 출금 정책 삭제 요청
-	}
 
+	}
 }
 
 // GetMngMemInfo : 관리자 정보 조회

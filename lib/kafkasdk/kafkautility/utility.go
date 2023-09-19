@@ -10,15 +10,9 @@ import (
 )
 
 var useConfig bmlcommon.SysUseConfig
-var nodeMap map[int]string
 
 func init() {
 	useConfig = utility.GetConfig()
-
-	nodeMap = map[int]string{}
-	for i, node := range useConfig.KafkaNodes {
-		nodeMap[9093+(i*10)] = node
-	}
 }
 
 type KafkaClient struct {
@@ -100,7 +94,7 @@ func getClusterInfo() (string, int, error) {
 		}
 		if address == "" {
 			broker, _ := c.Controller()
-			address = nodeMap[broker.Port]
+			address = useConfig.KafkaNodes[broker.ID-1]
 		}
 		nodeCnt += 1
 		c.Close()

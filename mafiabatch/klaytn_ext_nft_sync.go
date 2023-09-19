@@ -660,7 +660,7 @@ func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType)
 
 	dbFind := db.Table("mmb_wlt")
 	dbFind = dbFind.Select("wlt_reg_seq, mmb_reg_id, now() AS svr_tm, (select count(*) from extn_nft where blkchn_dv_cd = ? AND trsn_id = ? AND smctrt_addr = ? AND nft_tkn_id = ?) AS exist_num", blkchnDvCd, nftInfo.trsnId, smctrtAddr, new(big.Int).SetBytes(nftInfo.tknIds[0]).String())
-	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ? AND wlt_st_cd = 'WL00100001'", nftInfo.to, coinTknCd)
+	dbFind = dbFind.Where("wlt_addr = ? AND coin_tkn_cd = ?", nftInfo.to, coinTknCd)
 	dbFind = dbFind.Find(&existCheck)
 	if dbFind.Error != nil {
 		return dbFind.Error

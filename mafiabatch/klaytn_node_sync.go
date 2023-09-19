@@ -404,7 +404,7 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 
 	dbSrch := db.Table("biz_wlt biz")
 	dbSrch = dbSrch.Select("biz.wlt_addr, now() AS srvr_time")
-	dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND wlt.wlt_st_cd = 'WL00100001'", rcvMmbWltAddr, coinTknCd)
+	dbSrch = dbSrch.Joins("INNER JOIN mmb_wlt wlt ON wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ?", rcvMmbWltAddr, coinTknCd)
 	dbSrch = dbSrch.Where("biz.biz_wlt_reg_id = wlt.biz_wlt_reg_id")
 	dbSrch = dbSrch.Limit(1).Find(&srchRslt)
 	if dbSrch.Error != nil {
