@@ -1394,7 +1394,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급저장
-	if !(strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 && strings.Compare(res.CartAllAuthYn, "Y") == 0) || !(strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0) {
+	if !(strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205000)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
@@ -1600,7 +1600,7 @@ func CartMmbGrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 개설자, 운영자(운영자 임명코드, 회원등급관리여부 Y)의 경우 회원등급삭제(미사용)
-	if (strings.Compare(res.CartMmbDvCd, "CA02500001") != 0 && strings.Compare(res.CartAllAuthYn, "Y") != 0) || (strings.Compare(res.CartMmbDvCd, "CA02500002") != 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") != 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") != 0) {
+	if !(strings.Compare(res.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(res.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(res.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(res.CartMmbGrdMgntYn, "Y") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdDel-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205000)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, resp
@@ -1771,7 +1771,7 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 개설자, 운영자(운영 임명코드, 회원관리여부 Y)의 경우 가입승인
-	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 && (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0)) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0 && strings.Compare(resp.CartMmbMgntYn, "Y") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMmbApv-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg, res
@@ -2223,16 +2223,16 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 
 	// 회원 가입 카르텔 정보 조회
 	d1 := db.Select(`
-		mnci.cart_reg_id,
-		c.cart_st_cd,
-		cmg.cart_mmb_dv_cd,
-		mnci.cart_ntry_st_cd,
-		mncai.admin_appott_st_cd
+		mnci.cart_reg_id AS cart_reg_id,
+		c.cart_st_cd AS cart_st_cd,
+		cmg.cart_mmb_dv_cd AS cart_mmb_dv_cd,
+		mnci.cart_ntry_st_cd AS cart_ntry_st_cd,
+		mncai.admin_appott_st_cd AS admin_appott_st_cd
 			`).
-		Table("(SELECT mmb_reg_id, cart_reg_id, cart_ntry_st_cd, cart_mmb_grd_reg_id FROM mmb_ntry_cart_info WHERE mmb_reg_id = ?) AS mnci", pMmbInfo.MmbRegId).
-		Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002' AND c.cart_no = ?", pCartWtddtInfoReq.CartNo).
-		Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id").
-		Joins("LEFT OUTER JOIN mmb_ntry_cart_admin_info mncai ON mncai.mmb_reg_id = mnci.mmb_reg_id")
+		Table("(SELECT cart_reg_id, cart_st_cd FROM cart WHERE cart_no = ? AND cart_st_cd = 'CA00100002') AS c", pCartWtddtInfoReq.CartNo).
+		Joins("INNER JOIN mmb_ntry_cart_info mnci ON c.cart_reg_id = mnci.cart_reg_id and mnci.mmb_reg_id = ?", pMmbInfo.MmbRegId).
+		Joins("INNER JOIN cart_mmb_grd cmg ON cmg.cart_reg_id = c.cart_reg_id and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id").
+		Joins("LEFT OUTER JOIN mmb_ntry_cart_admin_info mncai ON mncai.mmb_reg_id = mnci.mmb_reg_id AND mncai.cart_reg_id = mnci.cart_reg_id")
 
 	if err := d1.Find(&cartWtddtMmbInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->mmbNtryCart", err.Error())
