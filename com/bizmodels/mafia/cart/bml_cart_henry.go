@@ -675,6 +675,7 @@ type CartPostNFileForCartUnfySrchV120 struct {
 	//FileUrl              string                                 `json:"file_url"`               //파일URL
 	//FileTotal            int                                    // 파일의 총 개수
 	//FileSeq              int                                    // 파일 순번
+	AdminAuthYn          string                                 // 운영자권한여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -871,6 +872,7 @@ type PostNFileForCartPostSrchV120 struct {
 	Regdt                string                                 `json:"registdate"`              //등록일
 	BdyRlseYn            string                                 `json:"bdy_release_fg"`          // 본문공개여부
 	ComentRlseYn         string                                 `json:"comment_release_fg"`      // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자권한여부
 	PostListVotInfo                                             //카르텔게시물투표정보
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
@@ -1054,8 +1056,9 @@ type NtryCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
-	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
-	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"` // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자관리여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1085,8 +1088,9 @@ type NtryMmbCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
-	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
-	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"` // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1574,7 +1578,7 @@ type PostNFileForBltnAtclListInqV110 struct {
 
 // PostNFileForBltnAtclListInqV120 게시물 목록
 type PostNFileForBltnAtclListInqV120 struct {
-	PostRegId            string
+	CartPostRegId        string
 	BrdNo                string                                 `json:"board_number"`           //게시판번호
 	BrdTypCd             string                                 `json:"board_type_code"`        //게시판유형코드
 	BltnNo               string                                 `json:"bulletin_number"`        //게시번호
@@ -1590,7 +1594,8 @@ type PostNFileForBltnAtclListInqV120 struct {
 	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
 	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
 	PostListVotInfo                                             //카르텔게시물투표정보
-	FileApndYn           string                                 `json:"file_appendix_fg"`       //파일첨부여부
+	FileApndYn           string                                 `json:"file_appendix_fg"` //파일첨부여부
+	AdminAuthYn          string                                 // 운영자 여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -2521,7 +2526,8 @@ type PostInfoForPostInfoInqV120 struct {
 	VotPtcnPpleCnt          int64                                  `json:"vote_participation_people_count"` // 투표참여인원수
 	BdyRlseYn               string                                 `json:"bdy_release_fg"`                  // 본문공개여부
 	ComentRlseYn            string                                 `json:"comment_release_fg"`              // 댓글공개여부
-	MmbPostSscrpYn          string                                 `json:"member_post_subscrp_fg"`          //회원게시물구독여부
+	AdminAuthYn             string                                 // 댓글공개여부
+	MmbPostSscrpYn          string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo    `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 
@@ -2537,11 +2543,29 @@ type PostFileForPostInfoInqV120 struct {
 	PostApndFilesForPostInfoInq
 	PostApndFilePatList []PostApndFilePatListForPostInfoInq `json:"post_appendix_file_partial_list"` //게시물첨부파일분할목록
 }
+
+func (p *PostFileForPostInfoInqV120) InitPostFileForPostInfoInqV120() {
+	p.PostApndFileDvCd = ""
+	p.PostApndFileImgResolCd = ""
+	p.PostApndFileImgPyDvCd = ""
+	p.PostApndFileIdx = 0
+	p.PostApndFilePatCnt = 0
+	p.PostApndFileOrgUrl = ""
+	p.PostApndFilePatList = make([]PostApndFilePatListForPostInfoInq, 0)
+}
+
 type PostApndFilePatListForPostInfoInq struct {
 	ApndFilePatIdx int64  `json:"appendix_file_partial_indexnumber"` // 첨부파일분할순번
 	ApndFileUrl    string `json:"appendix_file_url"`                 // 첨부파일URL
 	ApndFileNm     string `json:"appendix_file_name"`                // 첨부파일명
 }
+
+func (p *PostApndFilePatListForPostInfoInq) InitPostApndFilePatListForPostInfoInq() {
+	p.ApndFilePatIdx = 0
+	p.ApndFileUrl = ""
+	p.ApndFileNm = ""
+}
+
 type PostApndFilesForPostInfoInq struct {
 	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
 	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
@@ -2549,6 +2573,17 @@ type PostApndFilesForPostInfoInq struct {
 	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
 	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
 	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+}
+type PostApndFileNPatListForPostInfoInq struct {
+	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
+	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
+	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` // 게시물첨부파일이미지유료구분코드
+	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
+	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
+	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+	ApndFilePatIdx         int64  `json:"appendix_file_partial_indexnumber"`   // 첨부파일분할순번
+	ApndFileUrl            string `json:"appendix_file_url"`                   // 첨부파일URL
+	ApndFileNm             string `json:"appendix_file_name"`                  // 첨부파일명
 }
 
 // VotInfoForPostInfoInq 투표정보

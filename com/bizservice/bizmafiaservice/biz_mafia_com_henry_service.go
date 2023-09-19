@@ -299,6 +299,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
            			, cbai.admn_auth_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
+						, cbai.admn_auth_yn																	AdminAuthYn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -363,6 +364,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					 , a.file_apnd_yn                                                                   FileApndYn
 				   , a.sscrp_post_inq_yn 	BdyRlseYn
 				   , a.sscrp_coment_inq_yn 	ComentRlseYn
+						, a.admn_auth_yn																	AdminAuthYn
 					, a.MmbPostSscrpYn MmbPostSscrpYn
 					, a.SscrpPlanNo SscrpPlanNo
 					, a.SscrpPlanNm SscrpPlanNm
@@ -417,12 +419,15 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
 			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
 				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiry(db, pMmbInfo, encNew, bmlmafiacart.PostInfoInqReq{
-					MmbNo:  pRequest.MmbNo,
-					CartNo: pRequest.CartNo,
-					BrdNo:  v.BrdNo,
-					BltnNo: v.BltnNo,
-				}, v.PostRegId, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile])
+				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+					v.CartPostRegId, // 게시물등록아이디
+					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
+					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrue(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
