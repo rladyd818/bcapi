@@ -1411,8 +1411,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 									)
 								-- 차단회원이면 차단된 게시물 안내
 								,''
-							)
-							 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), pf.file_logic_path,'') 						PostApndFileOrgUrl
+							)																						PostApndFileOrgUrl
 							`,
 		// PostApndFileImgResolCd
 		imgSizeMap,
@@ -1423,7 +1422,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 운영, 개설자면 컨텐츠 조회
 		bcnmafiacart.ImgSscrpY,
 		// 플랜구독자가 아니면
-		bcnmafiacart.ImgSscrpY,
+		bcnmafiacart.ImgSscrpN,
 		// 플랜 레벨 확인
 		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN,
 		// 구독게시판
