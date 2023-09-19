@@ -1299,3 +1299,24 @@ type CartNftPmtNft struct {
 func (CartNftPmtNft) TableName() string {
 	return "cart_nft_pmt_nft"
 }
+
+// CartNftSwp : 카르텔NFT스왑
+type CartNftSwp struct {
+	CartNftSwpRegId string         `json:"cartl_nft_swap_reg_id" gorm:"primary_key; column:cart_nft_swp_reg_id"` //카르텔NFT스왑등록ID
+	CartRegId       string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                               //카르텔등록ID
+	SmctrtRegId     string         `json:"smartcontract_reg_id" gorm:"column:smctrt_reg_id"`                     //스마트컨트랙트등록ID
+	SwpCartRegId    string         `json:"swap_cartl_reg_id" gorm:"column:swp_cart_reg_id"`                      //스왑카르텔등록ID
+	SwpSmctrtRegId  string         `json:"swap_smartcontract_reg_id" gorm:"column:swp_smctrt_reg_id"`            //스왑스마트컨트랙트등록ID
+	Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                       //등록일
+	Regr            string         `json:"regusr" gorm:"column:regr"`                                            //등록자
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                          //수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                          //수정자
+}
+
+// TableName : cart_nft_swp
+func (CartNftSwp) TableName() string {
+	return "cart_nft_swp"
+}
+
+
+
