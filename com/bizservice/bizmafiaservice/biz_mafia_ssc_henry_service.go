@@ -1309,251 +1309,156 @@ func SscrpBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 }
 
 // PostFilesInquiry 통합 첨부파일 조회
-func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pRequest bmlmafiacart.PostInfoInqReq, pCartPostRegId string, imgSizeMap bcnmafiacart.ImgApply) (
-	postFiles []bmlmafiacart.PostFileForPostInfoInqV120) {
+func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode,
+	pCartPostRegId string, // 게시물등록아이디
+	imgSizeMap bcnmafiacart.ImgApply, // 이미지 해상도 코드
+	blkMmbYN bool, // 차단회원여부
+	sscrpBrdYN bool, // 구독게시판 여부
+	sscrpPostInqYN bool, // 게시물 내용 공개 여부
+	admnAuthYN bool, // 운영자 여부
+	mmbPostSscrpYn string, // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+) (postFiles []bmlmafiacart.PostFileForPostInfoInqV120) {
 	var (
-		postApndFiles   []bmlmafiacart.PostApndFilesForPostInfoInq
-		postApndFilePat bmlmafiacart.PostApndFilePatListForPostInfoInq
+		postApndFileNPats []bmlmafiacart.PostApndFileNPatListForPostInfoInq
 
-		mmbSscrpPlan dbmlmafiassc.MmbSscrpPlan
-
-		postFileThumn  dbmlmafiacart.PostFileThumn
-		postFileThumns []dbmlmafiacart.PostFileThumn
-
-		crdValid, sscrpQ  *gorm.DB
-		mspQ, mmspQ, pspQ *gorm.DB
-		err               error
+		postApndFileOrgUrlYN  bool
+		postApndFileImgPyDvCd string
+		crdValid              *gorm.DB
+		err                   error
 	)
 
-	// 회원구독플랜목록
-	mmspQ = db.Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
-		// 구독상태 : 구독중
-		Where(`mmb_sscrp_st_cd = ?`, bcnmafiacart.SscrpStSubscribing).
-		// 구독 시작 및 종료일 이내
-		Where(`date_format(strdt, ?) < date_format(now(), ?)
-					and
-					date_format(enddt, ?) > date_format(now(), ?)`,
-			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat).
-		Model(&mmbSscrpPlan)
+	postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 
-	// 회원구독플랜정보목록
-	mspQ = db.Select(`sp.cart_reg_id
-					   , sp.sscrp_plan_reg_id
-					   , msp.mmb_reg_id
-					   , sp.sscrp_plan_no
-					   , sp.sscrp_plan_nm
-					   , sp.sscrp_plan_lvl
-					   , sp.sscrp_plan_st_cd
-					   , msp.mmb_sscrp_st_cd
-					   , msp.strdt
-					   , msp.enddt`).
-		Table(`(?) msp`, mmspQ).
-		// 구독 플랜
-		Joins(`inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
-                          on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id`,
-			// 판매중
-			bcnmafiacart.SscrpPlanStSale)
-
-	// 게시물플랜
-	pspQ = db.Select(`sp.cart_reg_id
-                          , sp.sscrp_plan_reg_id
-                          , psp.cart_post_reg_id
-                          , sp.sscrp_plan_no
-                          , sp.sscrp_plan_nm
-                          , sp.sscrp_plan_lvl
-                          , sp.sscrp_plan_st_cd`).
-		Table(`post_sscrp_plan psp`).
-		Joins(`inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
-                                         on psp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id`,
-			// 판매중
-			bcnmafiacart.SscrpPlanStSale)
-
-	// 게시물의 하위플랜을 포함하는 멤버플랜
-	sscrpQ = db.Select(`msp.cart_reg_id
-						, msp.sscrp_plan_reg_id
-						, psp.cart_post_reg_id
-						, msp.mmb_reg_id
-						, msp.sscrp_plan_no
-						, msp.sscrp_plan_nm
-						, msp.sscrp_plan_lvl
-						, msp.sscrp_plan_st_cd
-						, msp.mmb_sscrp_st_cd
-						, msp.strdt
-						, msp.enddt
-						`).
-		Table(`(?) msp`, mspQ).
-		// 플랜 레벨 하위 포함
-		Joins(`inner join (?) psp
-                    on psp.cart_reg_id = msp.cart_reg_id
-                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
-
-	// 구독게시물인 경우는 pf.file_logic_path 값이 없음.
-	// 이 때,'SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림' API 통해서 요청정보에 pf.file_nm 포함하여 요청하면 파일을 다운로드 할 수 있음
-	// 구독게시물은 pf.file_nm 값만 채워짐
-	// 비구독게시물은 pf.file_logic_path 값만 채워짐 - 경로+파일명까지 포함되어 있음.
-	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         	PostApndFileDvCd
-							 , ?				                                                              	PostApndFileImgResolCd
-							-- 게시자가 요청자의 차단회원인지 확인
-							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
-								-- 차단회원의 게시물이 아니면
-								,
-									-- 구독게시판 여부 확인
-									if(cb.brd_typ_cd != ?
-										-- 구독게시판이 아니면 컨첸츠 조회
-										, ''
-										-- 구독게시판이면
-										,
-											-- 요청자가 운영자, 개설자 인지 여부 확인
-											if(cbai.admn_auth_yn = ?
-												-- 운영, 개설자면 컨텐츠 조회
-												, ?
-												-- 운영, 개설자가 아니면 
-												,
-													-- 플랜 구독자여부 확인
-													if(isnull(pp.sscrp_plan_reg_id)
-														-- 플랜구독자가 아니면 
-														, ?
-														-- 플랜구독자면
-														, ?
-													)
-											)
-									)
-								-- 차단회원이면 차단된 게시물 안내
-								,''
-							)                                                                                   PostApndFileImgPyDvCd
-							 , pf.reg_seq                                                                    	PostApndFileIdx
-							 , count(pf.reg_seq)										                      	PostApndFilePatCnt
-							-- 게시자가 요청자의 차단회원인지 확인
-							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
-								-- 차단회원의 게시물이 아니면
-								,
-									-- 구독게시판 여부 확인
-									if(cb.brd_typ_cd != ?
-										-- 구독게시판이 아니면 컨첸츠 조회
-										, pf.file_logic_path
-										-- 구독게시판이면
-										,
-											-- 요청자가 운영자, 개설자 인지 여부 확인
-											if(cbai.admn_auth_yn = ?
-												-- 운영, 개설자면 컨텐츠 조회
-												, pf.file_logic_path
-												-- 운영, 개설자가 아니면 
-												,
-													-- 플랜 구독자여부 확인
-													if(isnull(pp.sscrp_plan_reg_id)
-														-- 플랜구독자가 아니면 
-														, ''
-														-- 플랜구독자면
-														, pf.file_logic_path
-													)
-											)
-									)
-								-- 차단회원이면 차단된 게시물 안내
-								,''
-							)																					PostApndFileOrgUrl
-							`,
-		// PostApndFileImgResolCd
-		imgSizeMap,
-		// 구독게시판
-		bcnmafiacart.CartBrdTypeSscrp,
-		// 요청자가 운영자, 개설자 인지 여부
-		bcnmafiacart.FlagY,
-		// 운영, 개설자면 컨텐츠 조회
-		bcnmafiacart.ImgSscrpY,
-		// 플랜구독자가 아니면
-		bcnmafiacart.ImgSscrpN,
-		// 플랜구독자면
-		bcnmafiacart.ImgSscrpY,
-		// 구독게시판
-		bcnmafiacart.CartBrdTypeSscrp,
-		// 운영, 개설자면 컨텐츠 조회
-		bcnmafiacart.ImgSscrpY,
-	).
-		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
-		// 게시물 상태 게시중
-		Joins(`inner join (select * from cart_post where cart_post_reg_id = ? and post_st_cd = ? and file_apnd_yn = ? and file_tot_cnt > 0) cp
-					on cp.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId, bcnmafiacart.CartPosting, bcnmafiacart.FlagY).
-		// 게시판 상태 : 사용중
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb
-					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
-			pRequest.BrdNo, bcnmafiacart.CartBrdUsing).
-		// 카르텔 상태 운영중
-		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
-					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
-		// 게시자 회원 정보
-		Joins(`inner join (select * from mmb_info) mi
-					on mi.mmb_reg_id = cp.mmb_reg_id`).
-		// 차단자
-		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
-         			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		// 요청회원의 카르텔 가입정보
-		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
-						on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
-		// 요청회원의 게시판 권한 정보
-		Joins(`left join (select * from cart_brd_auth_info where inq = ?) cbai
-						on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
-							and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
-		// 썸네일 : 해당하는 해상도만 조회
-		Joins(`left join (select cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
-                   on pft.cart_post_reg_id = pf.cart_post_reg_id
-                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
-		// 게시물에 대한 나의 구독
-		Joins(`left join (?) pp
-					on pp.cart_reg_id = c.cart_reg_id
-						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ)
-	err = crdValid.Find(&postApndFiles).Error
-	if err != nil {
-		encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
-			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
+	// 차단회원의 글이면 첨부파일 조회 불가
+	if IsSame(blkMmbYN, bcnmafiacart.FlagY) {
 		return
 	}
-	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
-			SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
-			SetErr(err).
-			Logs("첨부파일 유무가 yes 이지만, 조회되지 않음")
-		// 초기화하여 응답
-		postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
-		return
+
+	crdValid = db.Select(`pf.cart_post_reg_id
+							, pf.reg_seq
+							, pft.reg_seq
+							, pft.img_thumn_seq
+							, pf.apnd_file_dv_cd                                                     	PostApndFileDvCd
+							, ?																			PostApndFileImgResolCd
+							, ""																		PostApndFileImgPyDvCd
+							, pf.reg_seq                                                             	PostApndFileIdx
+							, count(pf.reg_seq) over (partition by pft.img_thumn_seq)                	PostApndFilePatCnt
+							, pf.file_logic_path                                                     	PostApndFileOrgUrl
+							, pft.img_thumn_seq                                                      	ApndFilePatIdx
+							, pft.file_logic_path                                                    	ApndFileUrl
+							, pft.file_nm                                                            	ApndFileNm
+							, row_number() over (partition by pft.img_thumn_seq order by pf.reg_seq) 	ThumbSeq`, imgSizeMap).
+		// 게시물 파일
+		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
+		// 게시물 썸네일
+		Joins(`inner join (select * from post_file_thumn where cart_post_reg_id = ?) pft
+                    on pft.cart_post_reg_id = pf.cart_post_reg_id
+                        and pft.reg_seq = pf.reg_seq`, pCartPostRegId).
+		Order(`pf.reg_seq, pft.img_thumn_seq`)
+	err = crdValid.Find(&postApndFileNPats).Error
+	if err != nil {
+		if err != nil {
+			encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
+				SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).SetErr(err)
+			return
+		}
 	}
 	crdValid = nil
 
-	_ = utility.RecastStruct(postApndFiles, &postFiles)
-
-	for i, v := range postFiles {
-		// 차단된 회원인 경우 경로가 비어있음. 따라서 썸네일도 비움
-		if len(v.PostApndFileOrgUrl) < 1 {
-			postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
-			continue
+	{ // 구독여부가 존재하는 경우에만 유료구분코드를 제공
+		if len(mmbPostSscrpYn) > 0 {
+			// 구독중이라면
+			if IsSame(mmbPostSscrpYn, bcnmafiacart.FlagY) {
+				// 구독
+				postApndFileImgPyDvCd = string(bcnmafiacart.ImgSscrpY)
+			} else {
+				// 일반
+				postApndFileImgPyDvCd = string(bcnmafiacart.ImgSscrpN)
+			}
+		} else {
+			// 구독게시물인 경우 구독여부가 없으면 일반으로 설정
+			if sscrpBrdYN {
+				// 일반
+				postApndFileImgPyDvCd = string(bcnmafiacart.ImgSscrpN)
+			}
 		}
-
-		// 썸네일 조회
-		// v.PostApndFileIdx 값이 0 이어서 gorm 이 조건을 무시하고 있어서 where 절로 대체함
-		//postFileThumn.CartPostRegId = pCartPostRegId
-		//postFileThumn.ImgResolCd = string(imgSizeMap)
-		//postFileThumn.RegSeq = v.PostApndFileIdx
-		//crdValid = db.Find(&postFileThumns, &postFileThumn)
-		crdValid = db.Where(`cart_post_reg_id = ? and img_resol_cd = ? and reg_seq = ?`, pCartPostRegId, imgSizeMap, v.PostApndFileIdx).Find(&postFileThumns)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("InqPostInfo --> Find(&postFileThumns, &postFileThumn)").
-				SetErrCode(bcnmafiacommon.E001701116, bcnmafiacommon.E001701116Caus, bcnmafiacommon.E001701116Msg).
-				SetErr(err).
-				Logs(postFileThumn)
-		}
-		crdValid = nil
-
-		for _, w := range postFileThumns {
-			postApndFilePat.ApndFilePatIdx = w.ImgThumnSeq
-			postApndFilePat.ApndFileUrl = w.FileLogicPath
-			postApndFilePat.ApndFileNm = w.FileNm
-			postFiles[i].PostApndFilePatList = append(postFiles[i].PostApndFilePatList, postApndFilePat)
-		}
-
-		if postFiles[i].PostApndFilePatList == nil || len(postFiles[i].PostApndFilePatList) < 1 {
-			postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+		// 운영자는 구독게시판의 경우 구독여부와 관계 없이 구독
+		if admnAuthYN && sscrpBrdYN {
+			// 구독
+			postApndFileImgPyDvCd = string(bcnmafiacart.ImgSscrpY)
 		}
 	}
+
+	// 원본 경로는 운영자 또는 구독자 또는 일반 게시판에게만 제공
+	if admnAuthYN || IsSame(mmbPostSscrpYn, bcnmafiacart.FlagY) || !sscrpBrdYN {
+		postApndFileOrgUrlYN = true
+	}
+
+	_ = utility.RecastStruct(postApndFileNPats, &postFiles)
+
+	for _, v := range postApndFileNPats {
+		for i, w := range postFiles {
+			if v.PostApndFileIdx == w.PostApndFileIdx {
+				if v.PostApndFileIdx == 1 && v.ApndFilePatIdx == 1 {
+					postFiles[i].PostApndFileDvCd = v.PostApndFileDvCd
+					// 이미지인 경우만 해상도 코드 존재
+					if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+						postFiles[i].PostApndFileImgResolCd = v.PostApndFileImgResolCd
+					} else {
+						postFiles[i].PostApndFileImgResolCd = ""
+					}
+					postFiles[i].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
+					postFiles[i].PostApndFileIdx = v.PostApndFileIdx
+					postFiles[i].PostApndFilePatCnt = v.PostApndFilePatCnt
+					// 원본 경로는 운영자 또는 구독자 또는 일반 게시판에게만 제공
+					if postApndFileOrgUrlYN {
+						postFiles[i].PostApndFileOrgUrl = v.PostApndFileOrgUrl
+					}
+				}
+				// 이미지만 분할파일 제공
+				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+					postFiles[i].PostApndFilePatList = append(postFiles[i].PostApndFilePatList, bmlmafiacart.PostApndFilePatListForPostInfoInq{
+						ApndFilePatIdx: v.ApndFilePatIdx,
+						ApndFileUrl:    v.ApndFileUrl,
+						ApndFileNm:     v.ApndFileNm,
+					})
+				} else {
+					postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+				}
+			}
+		}
+	}
+
+	//	if v.PostApndFileIdx < 1 || v.ApndFilePatIdx < 1 {
+	//		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
+	//			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+	//			Logs(v.PostApndFileIdx, v.ApndFilePatIdx)
+	//		return
+	//	}
+	//	pfIdx = int(v.PostApndFileIdx - 1)
+	//	pfpIdx = int(v.ApndFilePatIdx - 1)
+	//	if v.PostApndFileIdx == 1 {
+	//		if v.ApndFilePatIdx == 1 {
+	//			postFiles[pfIdx].PostApndFileDvCd = v.PostApndFileDvCd
+	//			postFiles[pfIdx].PostApndFileImgResolCd = v.PostApndFileImgResolCd
+	//			postFiles[pfIdx].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
+	//			postFiles[pfIdx].PostApndFileIdx = v.PostApndFileIdx
+	//			postFiles[pfIdx].PostApndFilePatCnt = v.PostApndFilePatCnt
+	//			// 원본 경로는 운영자 또는 구독자 또는 일반 게시판에게만 제공
+	//			if postApndFileOrgUrlYN {
+	//				postFiles[pfIdx].PostApndFileOrgUrl = v.PostApndFileOrgUrl
+	//			}
+	//		}
+	//	}
+	//	if postFiles[pfIdx].PostApndFilePatList == nil {
+	//		postFiles[pfIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
+	//	}
+	//	postFiles[pfIdx].PostApndFilePatList[pfpIdx] = bmlmafiacart.PostApndFilePatListForPostInfoInq{
+	//		ApndFilePatIdx: v.ApndFilePatIdx,
+	//		ApndFileUrl:    v.ApndFileUrl,
+	//		ApndFileNm:     v.ApndFileNm,
+	//	}
+	//}
 
 	return
 }
@@ -1889,6 +1794,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cp.sscrp_post_inq_yn 										BdyRlseYn
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
+						, cbai.admn_auth_yn																	AdminAuthYn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -1971,10 +1877,15 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	// 구독이미지는 조합에 의해 'SSC-02-006	구독 게시글 첨부파일 다운로드' API 를 통해 이미지를 조회함.
 	// 이미지는 이미지 크기에 따라 분할 될 수 있음
 	if IsTrue(post.FileApndYn) {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew, pRequest, post.CartPostRegId, imgSizeMap)
-		if encNew.ErrCode() != nil {
-			return
-		}
+		postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
+			post.CartPostRegId,    // 게시물등록아이디
+			imgSizeMap,            // 이미지 해상도 코드
+			IsTrue(post.BlkMmbYn), // 차단회원여부
+			IsSame(post.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+			IsTrue(post.BdyRlseYn),                               // 게시물 내용 공개 여부 - 미구현
+			IsTrue(post.AdminAuthYn),                             // 운영자 여부
+			post.MmbPostSscrpYn,                                  // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+		)
 	}
 
 	if len(postFiles) < 1 || postFiles == nil {
