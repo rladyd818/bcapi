@@ -1183,7 +1183,7 @@ type CartNftSalePriceInfo struct {
 	PriceApclStCd         string          `json:"price_apply_state_code" gorm:"column:price_apcl_st_cd"`                           //가격적용상태코드
 	ApclStrdt             string          `json:"apply_startdt" gorm:"column:apcl_strdt"`                                          //적용시작일
 	ApclEnddt             string          `json:"apply_enddate" gorm:"column:apcl_enddt"`                                          //적용종료일
-	SalePriceQnt          decimal.Decimal `json:"sl_price_quantity" gorm:"column:sale_price_qnt"`                                  //판매가격수량
+	SalePrice             decimal.Decimal `json:"sl_price" gorm:"column:sale_price"`                                               //판매가격
 	SrtSeq                int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                                //정렬순서
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`                      //대표판매가격여부
 	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`                      //판매가격계산코드
@@ -1243,8 +1243,9 @@ type CartNftSaleDcInfo struct {
 	DcStrdt               time.Time       `json:"dc_startdt" gorm:"column:dc_strdt"`                                               //할인시작일
 	DcEnddt               time.Time       `json:"dc_enddate" gorm:"column:dc_enddt"`                                               //할인종료일
 	DcMthdCd              string          `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                                         //할인방식코드
-	DcAmt                 int64           `json:"dc_amount" gorm:"column:dc_amt"`                                                  //할인액
-	DcRt                  decimal.Decimal `json:"dc_rate" gorm:"column:dc_rt"`                                                     //할인율	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
+	DcAmtCoin             decimal.Decimal `json:"dc_amount_coin" gorm:"column:dc_amt_coin"`                                        //할인금액코인
+	DcRt                  decimal.Decimal `json:"dc_rate" gorm:"column:dc_rt"`                                                     //할인율
+	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                                  //등록일
 	Regr                  string          `json:"regusr" gorm:"column:regr"`                                                       //등록자
 	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                                     //수정일
 	Modifr                sql.NullString  `json:"modusr" gorm:"column:modifr"`                                                     //수정자
