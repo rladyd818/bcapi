@@ -82,7 +82,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 카르텔 가입회원이 아닌 경우
-	if !getJoinedYNCart(inqMmbCartNEntyV110.CartNtryStCd) {
+	if !isJoinedCart(inqMmbCartNEntyV110.CartNtryStCd) {
 		enc = enc.NewTxSuccess(pMmbInfo, "BltnAtclListInq --> Find(&inqMmbInfo, &inqMmbInfo)", bcnmafiacommon.E001201166, bcnmafiacommon.E001201166Caus, bcnmafiacommon.E001201166Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -96,7 +96,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
-	if !getJoinedYNCart(cartNEntyV110.CartNtryStCd) {
+	if !isJoinedCart(cartNEntyV110.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> cartNEntyV110", cartNEntyV110)
@@ -240,7 +240,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 게시물의 게시자가 요청자의 차단된 사용자인지 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          			on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId)
-	if getJoinedYNCart(cartNEntyV110.CartNtryStCd) {
+	if isJoinedCart(cartNEntyV110.CartNtryStCd) {
 		// 대상자의 카르텔 가입상태 참여중
 		subQ = subQ.
 			Select(`cp.cart_post_reg_id
