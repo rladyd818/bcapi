@@ -1340,7 +1340,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 							, msp.sscrp_plan_lvl`).
 		Table(`(?) a`, mspQ).
 		Joins(`inner join (select * from sscrp_plan where cart_reg_id = (select cart_reg_id from cart where cart_no = ?)) msp
-						on msp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id`, pRequest.CartNo)
+						on msp.sscrp_plan_reg_id = a.sscrp_plan_reg_id`, pRequest.CartNo)
 
 	// 구독게시물인 경우는 pf.file_logic_path 값이 없음.
 	// 이 때,'SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림' API 통해서 요청정보에 pf.file_nm 포함하여 요청하면 파일을 다운로드 할 수 있음
@@ -1373,7 +1373,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 														-- 플랜구독자면
 														, 
 															-- 플랜 레벨 확인
-															if(mspp.sscrp_plan_lvl >= pspp.sscrp_plan_lvl, ? , ?)
+															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)
 													)
 											)
 									)
@@ -1405,7 +1405,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 														-- 플랜구독자면
 														, 
 															-- 플랜 레벨 확인
-															if(mspp.sscrp_plan_lvl >= pspp.sscrp_plan_lvl, pf.file_logic_path , '')
+															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, pf.file_logic_path , '')
 													)
 											)
 									)
@@ -1461,7 +1461,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 						on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 							and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
 		// 회원구독플랜
-		Joins(`left join (?) mspp on mspp.cart_reg_id = c.cart_reg_id and mspp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, msppQ).
+		Joins(`left join (?) mspp on mspp.cart_reg_id = c.cart_reg_id`, msppQ).
 		// 썸네일 : 해당하는 해상도만 조회
 		Joins(`left join (select cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
