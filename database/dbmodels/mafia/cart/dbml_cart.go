@@ -1243,7 +1243,7 @@ type CartNftSaleDcInfo struct {
 	DcStrdt               time.Time       `json:"dc_startdt" gorm:"column:dc_strdt"`                                               //할인시작일
 	DcEnddt               time.Time       `json:"dc_enddate" gorm:"column:dc_enddt"`                                               //할인종료일
 	DcMthdCd              string          `json:"dc_method_code" gorm:"column:dc_mthd_cd"`                                         //할인방식코드
-	DcAmtCoin             decimal.Decimal `json:"dc_amount_coin" gorm:"column:dc_amt_coin"`                                        //할인금액코인
+	DcAmt                 decimal.Decimal `json:"dc_amount" gorm:"column:dc_amt"`                                                  //할인액
 	DcRt                  decimal.Decimal `json:"dc_rate" gorm:"column:dc_rt"`                                                     //할인율
 	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                                  //등록일
 	Regr                  string          `json:"regusr" gorm:"column:regr"`                                                       //등록자
