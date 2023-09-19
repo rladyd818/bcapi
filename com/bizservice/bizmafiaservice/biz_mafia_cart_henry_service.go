@@ -4548,6 +4548,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
            			, '' admn_auth_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
+						, ""																	AdminAuthYn
 					, '' MmbPostSscrpYn
 					, '' SscrpPlanNo
 					, '' SscrpPlanNm
@@ -4576,7 +4577,7 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
 		// 게시물의 게시자
-		Joins(`inner join mmb_info
+		Joins(`inner join mmb_info mi
 						on mi.mmb_reg_id = cp.mmb_reg_id`).
 		// 게시자의 프로필 이미지
 		Joins(`left join (select mmb_reg_id, img_resol_cd, file_logic_path from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
