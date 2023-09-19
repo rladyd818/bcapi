@@ -1384,10 +1384,14 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 
 	// 유료구분코드를 구독으로 제공하는 경우 그리고 구독게시판이 아닌 경우에만 원본 제공
-	if IsSame(postApndFileImgPyDvCd, string(bcnmafiacart.ImgSscrpY)) || !sscrpBrdYN {
+	if !sscrpBrdYN {
 		postApndFileOrgUrlYN = true
 	} else {
-		postApndFileOrgUrlYN = false
+		if IsSame(postApndFileImgPyDvCd, string(bcnmafiacart.ImgSscrpY)) {
+			postApndFileOrgUrlYN = true
+		} else {
+			postApndFileOrgUrlYN = false
+		}
 	}
 
 	// 썸네일
