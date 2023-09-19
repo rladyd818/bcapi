@@ -170,3 +170,10 @@ type SalePriceListInqReply struct {
 	SalePriceList []SalePrice          `json:"sl_price_list"` //판매가격목록
 	PageInfo      *page.SimplyPageInfo `json:"page_info"`     //페이지정보
 }
+
+// 판매가격정렬순서변경 요청
+type SalePriceSrtSeqChg struct {
+	AdmnNo                string `json:"admin_number" binding:"required"`                     //관리자번호
+	CartNftSalePriceNo    string `json:"cartl_nft_sl_price_number" binding:"required"`        //카르텔NFT판매가격번호
+	TgtCartNftSalePriceNo string `json:"target_cartl_nft_sl_price_number" binding:"required"` //대상카르텔NFT판매가격번호
+}

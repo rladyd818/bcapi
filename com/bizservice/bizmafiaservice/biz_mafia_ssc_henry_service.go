@@ -1320,36 +1320,79 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		postFileThumn  dbmlmafiacart.PostFileThumn
 		postFileThumns []dbmlmafiacart.PostFileThumn
 
-		crdValid, mspQ, msppQ *gorm.DB
-		err                   error
+		crdValid, sscrpQ  *gorm.DB
+		mspQ, mmspQ, pspQ *gorm.DB
+		err               error
 	)
 
-	// 요청자의 플랜 목록
-	mspQ = db.Model(&mmbSscrpPlan).
-		// 요청자 등록 아이디
-		Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
-		// 회원구독상태코드
+	// 회원구독플랜목록
+	mmspQ = db.Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
+		// 구독상태 : 구독중
 		Where(`mmb_sscrp_st_cd = ?`, bcnmafiacart.SscrpStSubscribing).
-		// 구독 시작, 종료일 범위
-		Where(`date_format(strdt, ?) < date_format(now(), ?) and date_format(enddt, ?) > date_format(now(), ?)`,
-			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat)
+		// 구독 시작 및 종료일 이내
+		Where(`date_format(strdt, ?) < date_format(now(), ?)
+					and
+					date_format(enddt, ?) > date_format(now(), ?)`,
+			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat).
+		Model(&mmbSscrpPlan)
 
-	// 요청자의 해당 카르텔에 구독한 플랜 정보
-	msppQ = db.Select(`msp.cart_reg_id
-							, msp.sscrp_plan_reg_id
-							, msp.sscrp_plan_lvl`).
-		Table(`(?) a`, mspQ).
-		Joins(`inner join (select * from sscrp_plan where cart_reg_id = (select cart_reg_id from cart where cart_no = ?)) msp
-						on msp.sscrp_plan_reg_id = a.sscrp_plan_reg_id`, pRequest.CartNo)
+	// 회원구독플랜정보목록
+	mspQ = db.Select(`sp.cart_reg_id
+					   , sp.sscrp_plan_reg_id
+					   , msp.mmb_reg_id
+					   , sp.sscrp_plan_no
+					   , sp.sscrp_plan_nm
+					   , sp.sscrp_plan_lvl
+					   , sp.sscrp_plan_st_cd
+					   , msp.mmb_sscrp_st_cd
+					   , msp.strdt
+					   , msp.enddt`).
+		Table(`(?) msp`, mmspQ).
+		// 구독 플랜
+		Joins(`inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
+                          on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id`,
+			// 판매중
+			bcnmafiacart.SscrpPlanStSale)
+
+	// 게시물플랜
+	pspQ = db.Select(`sp.cart_reg_id
+                          , sp.sscrp_plan_reg_id
+                          , psp.cart_post_reg_id
+                          , sp.sscrp_plan_no
+                          , sp.sscrp_plan_nm
+                          , sp.sscrp_plan_lvl
+                          , sp.sscrp_plan_st_cd`).
+		Table(`post_sscrp_plan psp`).
+		Joins(`inner join (select * from sscrp_plan where sscrp_plan_st_cd = ?) sp
+                                         on psp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id`,
+			// 판매중
+			bcnmafiacart.SscrpPlanStSale)
+
+	// 게시물의 하위플랜을 포함하는 멤버플랜
+	sscrpQ = db.Select(`msp.cart_reg_id
+						, msp.sscrp_plan_reg_id
+						, psp.cart_post_reg_id
+						, msp.mmb_reg_id
+						, msp.sscrp_plan_no
+						, msp.sscrp_plan_nm
+						, msp.sscrp_plan_lvl
+						, msp.sscrp_plan_st_cd
+						, msp.mmb_sscrp_st_cd
+						, msp.strdt
+						, msp.enddt
+						`).
+		Table(`(?) msp`, mspQ).
+		// 플랜 레벨 하위 포함
+		Joins(`inner join (?) psp
+                    on psp.cart_reg_id = msp.cart_reg_id
+                        and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 구독게시물인 경우는 pf.file_logic_path 값이 없음.
 	// 이 때,'SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림' API 통해서 요청정보에 pf.file_nm 포함하여 요청하면 파일을 다운로드 할 수 있음
 	// 구독게시물은 pf.file_nm 값만 채워짐
 	// 비구독게시물은 pf.file_logic_path 값만 채워짐 - 경로+파일명까지 포함되어 있음.
-	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         					PostApndFileDvCd
-							 , ?				                                                              					PostApndFileImgResolCd
-							, mspp.sscrp_plan_lvl
-							, pspp.sscrp_plan_lvl
+	crdValid = db.Select(`pf.apnd_file_dv_cd                                                         	PostApndFileDvCd
+							 , ?				                                                              	PostApndFileImgResolCd
 							-- 게시자가 요청자의 차단회원인지 확인
 							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
 								-- 차단회원의 게시물이 아니면
@@ -1367,21 +1410,19 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 												-- 운영, 개설자가 아니면 
 												,
 													-- 플랜 구독자여부 확인
-													if(isnull(mspp.sscrp_plan_reg_id)
+													if(isnull(pp.sscrp_plan_reg_id)
 														-- 플랜구독자가 아니면 
 														, ?
 														-- 플랜구독자면
-														, 
-															-- 플랜 레벨 확인
-															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, ? , ?)
+														, ?
 													)
 											)
 									)
 								-- 차단회원이면 차단된 게시물 안내
 								,''
 							)                                                                                   PostApndFileImgPyDvCd
-							 , pf.reg_seq                                                                    					PostApndFileIdx
-							 , count(pf.reg_seq)										                      					PostApndFilePatCnt
+							 , pf.reg_seq                                                                    	PostApndFileIdx
+							 , count(pf.reg_seq)										                      	PostApndFilePatCnt
 							-- 게시자가 요청자의 차단회원인지 확인
 							, if(isnull(nullif(mb.blk_mmb_reg_id, ''))
 								-- 차단회원의 게시물이 아니면
@@ -1399,19 +1440,17 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 												-- 운영, 개설자가 아니면 
 												,
 													-- 플랜 구독자여부 확인
-													if(isnull(mspp.sscrp_plan_reg_id)
+													if(isnull(pp.sscrp_plan_reg_id)
 														-- 플랜구독자가 아니면 
 														, ''
 														-- 플랜구독자면
-														, 
-															-- 플랜 레벨 확인
-															if(mspp.sscrp_plan_lvl <= pspp.sscrp_plan_lvl, pf.file_logic_path , '')
+														, pf.file_logic_path
 													)
 											)
 									)
 								-- 차단회원이면 차단된 게시물 안내
 								,''
-							)																						PostApndFileOrgUrl
+							)																					PostApndFileOrgUrl
 							`,
 		// PostApndFileImgResolCd
 		imgSizeMap,
@@ -1423,8 +1462,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		bcnmafiacart.ImgSscrpY,
 		// 플랜구독자가 아니면
 		bcnmafiacart.ImgSscrpN,
-		// 플랜 레벨 확인
-		bcnmafiacart.ImgSscrpY, bcnmafiacart.ImgSscrpN,
+		// 플랜구독자면
+		bcnmafiacart.ImgSscrpY,
 		// 구독게시판
 		bcnmafiacart.CartBrdTypeSscrp,
 		// 운영, 개설자면 컨텐츠 조회
@@ -1447,24 +1486,21 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 차단자
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		// 게시물의 플랜
-		Joins(`left join (select * from post_sscrp_plan where cart_post_reg_id = (select cart_post_reg_id from cart_post where bltn_no = ?)) psp
-					 			on psp.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
-		// 게시물의 구독 플랜 정보
-		Joins(`left join sscrp_plan pspp on pspp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`).
 		// 요청회원의 카르텔 가입정보
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
 						on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
 		// 요청회원의 게시판 권한 정보
-		Joins(`left join cart_brd_auth_info cbai
+		Joins(`left join (select * from cart_brd_auth_info where inq = ?) cbai
 						on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
-							and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
-		// 회원구독플랜
-		Joins(`left join (?) mspp on mspp.cart_reg_id = c.cart_reg_id`, msppQ).
+							and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
 		// 썸네일 : 해당하는 해상도만 조회
 		Joins(`left join (select cart_post_reg_id, reg_seq from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                    on pft.cart_post_reg_id = pf.cart_post_reg_id
-                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap)
+                       and pf.reg_seq = pft.reg_seq`, pCartPostRegId, imgSizeMap).
+		// 게시물에 대한 나의 구독
+		Joins(`left join (?) pp
+					on pp.cart_reg_id = c.cart_reg_id
+						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ)
 	err = crdValid.Find(&postApndFiles).Error
 	if err != nil {
 		encNew.SetTag("InqPostInfo --> Find(&postApndFiles)").
@@ -1599,7 +1635,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	// 비공개 게시판인 경우
 	if IsFalse(myDbmlCartBrd.RlseYn) {
 		// 카르텔 맴버가 아니라면
-		if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) {
+		if !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) {
 			// 비공개 게시판은 맴버만 볼 수 있으므로 오류
 			encNew.SetTag("SscrpPostInfoInq --> RlseYn").
 				SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
@@ -2504,7 +2540,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalse(myDbmlCartBrd.RlseYn) {
+	if !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalse(myDbmlCartBrd.RlseYn) {
 		encNew.SetTag("SscrpPostReg --> RlseYn").
 			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
 			SetErr(err).
@@ -3691,7 +3727,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	}
 
 	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
-	if !getJoinedYNCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalse(myDbmlCartBrd.RlseYn) {
+	if !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalse(myDbmlCartBrd.RlseYn) {
 		encNew.SetTag("SscrpPostReg --> RlseYn").
 			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
 			SetErr(err).
