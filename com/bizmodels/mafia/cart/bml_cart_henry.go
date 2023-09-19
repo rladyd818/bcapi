@@ -2584,6 +2584,7 @@ type PostApndFileNPatListForPostInfoInq struct {
 	ApndFilePatIdx         int64  `json:"appendix_file_partial_indexnumber"`   // 첨부파일분할순번
 	ApndFileUrl            string `json:"appendix_file_url"`                   // 첨부파일URL
 	ApndFileNm             string `json:"appendix_file_name"`                  // 첨부파일명
+	ThumbSeq               int64  // 썸네일 번호
 }
 
 // VotInfoForPostInfoInq 투표정보
