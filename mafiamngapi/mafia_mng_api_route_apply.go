@@ -398,6 +398,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 판매 가격
 		rgMngApiSale.POST("/salepricelistinq", SalePriceListInqReq)
+		rgMngApiSale.POST("/salepricesrtseqchg", SalePriceSrtSeqChgReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
