@@ -1351,9 +1351,9 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		// 게시물 파일
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		// 게시물 썸네일
-		Joins(`inner join (select * from post_file_thumn where cart_post_reg_id = ?) pft
+		Joins(`inner join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
                     on pft.cart_post_reg_id = pf.cart_post_reg_id
-                        and pft.reg_seq = pf.reg_seq`, pCartPostRegId).
+                        and pft.reg_seq = pf.reg_seq`, pCartPostRegId, imgSizeMap).
 		Order(`pf.reg_seq, pft.img_thumn_seq`)
 	err = crdValid.Find(&postApndFileNPats).Error
 	if err != nil {
@@ -1365,7 +1365,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
-	{ // 구독여부가 존재하는 경우에만 유료구분코드를 제공
+	{ // 유료구분코드 제공 기준 - 구독여부가 존재하는 경우
 		if len(mmbPostSscrpYn) > 0 {
 			// 구독중이라면
 			if IsSame(mmbPostSscrpYn, bcnmafiacart.FlagY) {
@@ -1398,7 +1398,9 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 	for _, v := range postApndFileNPats {
 		for i, w := range postFiles {
+			// 동일 파일순번일 때 처리
 			if v.PostApndFileIdx == w.PostApndFileIdx {
+				// 최초 파일정보 처리
 				if v.PostApndFileIdx == 1 && v.ApndFilePatIdx == 1 {
 					postFiles[i].PostApndFileDvCd = v.PostApndFileDvCd
 					// 이미지인 경우만 해상도 코드 존재
@@ -1423,42 +1425,12 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 						ApndFileNm:     v.ApndFileNm,
 					})
 				} else {
+					// 이미지가 아닌 경우 비움
 					postFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
 				}
 			}
 		}
 	}
-
-	//	if v.PostApndFileIdx < 1 || v.ApndFilePatIdx < 1 {
-	//		encNew.SetTag("SscrpPostMvg --> Find(&brdTyp)").
-	//			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
-	//			Logs(v.PostApndFileIdx, v.ApndFilePatIdx)
-	//		return
-	//	}
-	//	pfIdx = int(v.PostApndFileIdx - 1)
-	//	pfpIdx = int(v.ApndFilePatIdx - 1)
-	//	if v.PostApndFileIdx == 1 {
-	//		if v.ApndFilePatIdx == 1 {
-	//			postFiles[pfIdx].PostApndFileDvCd = v.PostApndFileDvCd
-	//			postFiles[pfIdx].PostApndFileImgResolCd = v.PostApndFileImgResolCd
-	//			postFiles[pfIdx].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
-	//			postFiles[pfIdx].PostApndFileIdx = v.PostApndFileIdx
-	//			postFiles[pfIdx].PostApndFilePatCnt = v.PostApndFilePatCnt
-	//			// 원본 경로는 운영자 또는 구독자 또는 일반 게시판에게만 제공
-	//			if postApndFileOrgUrlYN {
-	//				postFiles[pfIdx].PostApndFileOrgUrl = v.PostApndFileOrgUrl
-	//			}
-	//		}
-	//	}
-	//	if postFiles[pfIdx].PostApndFilePatList == nil {
-	//		postFiles[pfIdx].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, v.PostApndFilePatCnt)
-	//	}
-	//	postFiles[pfIdx].PostApndFilePatList[pfpIdx] = bmlmafiacart.PostApndFilePatListForPostInfoInq{
-	//		ApndFilePatIdx: v.ApndFilePatIdx,
-	//		ApndFileUrl:    v.ApndFileUrl,
-	//		ApndFileNm:     v.ApndFileNm,
-	//	}
-	//}
 
 	return
 }
