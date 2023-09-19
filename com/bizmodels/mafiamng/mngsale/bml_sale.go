@@ -138,3 +138,35 @@ type SaleImgDel struct {
 	AdmnNo           string `json:"admin_number" binding:"required"`            //관리자번호
 	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number" binding:"required"` //카르텔NFT판매이미지번호
 }
+
+// 판매가격목록조회 요청
+type SalePriceListInq struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	PageNo        int64  `json:"page_number" binding:"required"`         //페이지번호
+	Pagerecnum    int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
+}
+
+type SalePrice struct {
+	CartNftSaleNo      string `json:"cartl_nft_sl_number"`       //카르텔NFT판매번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number"` //카르텔NFT판매가격번호
+	PmtMetdCd          string `json:"payment_mthd_code"`         //결제수단코드
+	PmtMetdNm          string `json:"payment_mthd_name"`         //결제수단명
+	PmtMnyCd           string `json:"payment_money_code"`        //결제화폐코드
+	PmtMnyNm           string `json:"payment_money_name"`        //결제화폐명
+	PriceApclStCd      string `json:"price_apply_state_code"`    //가격적용상태코드
+	PriceApclStNm      string `json:"price_apply_state_name"`    //가격적용상태명
+	ApclStrdt          string `json:"apply_startdt"`             //적용시작일
+	ApclEnddt          string `json:"apply_enddate"`             //적용종료일
+	SalePriceQnt       string `json:"sl_price_quantity"`         //판매가격수량
+	SrtSeq             int64  `json:"sort_seqen"`                //정렬순서
+	SaleCpltQnt        int64  `json:"sl_compl_quantity"`         //판매완료수량
+	Regdt              string `json:"registdate"`                //등록일
+	Moddt              string `json:"moddate"`                   //수정일
+}
+
+// 판매가격목록조회 회신
+type SalePriceListInqReply struct {
+	SalePriceList []SalePrice          `json:"sl_price_list"` //판매가격목록
+	PageInfo      *page.SimplyPageInfo `json:"page_info"`     //페이지정보
+}
