@@ -496,3 +496,49 @@ func SaleImgDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgD
 
 	return true, "", ""
 }
+
+// SalePriceListInqReqInfo : 판매 가격 목록 조회
+// @Summary : 판매 가격 목록을 조회한다.
+// @Description :
+func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSalePriceListInq *bmlmafiamngsale.SalePriceListInq) (bool, string, string, bmlmafiamngsale.SalePriceListInqReply) {
+	var ret bmlmafiamngsale.SalePriceListInqReply
+
+	dbSalePriceInfo := db.Select(`
+		cnsi.cart_nft_sale_no,
+		cnspi.cart_nft_sale_price_no,
+		cnspi.pmt_metd_cd,
+		cc1.com_cd_nm as pmt_metd_nm,
+		cnspi.pmt_mny_cd,
+		cc2.com_cd_nm as pmt_mny_nm,
+		cnspi.price_apcl_st_cd,
+		cc3.com_cd_nm as price_apcl_st_nm,
+		cnspi.apcl_strdt,
+		cnspi.apcl_enddt,
+		cnspi.sale_price_qnt,
+		cnspi.srt_seq,
+		cnspi.sale_cplt_qnt,
+		cnspi.regdt,
+		cnspi.moddt
+	`)
+	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM010' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnspi.pmt_metd_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnspi.pmt_mny_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA005' AND use_yn = 'Y') cc3 ON cc3.com_cd = cnspi.price_apcl_st_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnsi.cart_nft_sale_no = ?", pSalePriceListInq.CartNftSaleNo)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSalePriceInfo, pSalePriceListInq.PageNo, pSalePriceListInq.Pagerecnum, &ret.SalePriceList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceListInqReqInfo-->SimplyPagination", err.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400009)
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg, bmlmafiamngsale.SalePriceListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.SalePriceList == nil {
+		ret.SalePriceList = make([]bmlmafiamngsale.SalePrice, 0)
+	}
+
+	return true, "", "", ret
+}
