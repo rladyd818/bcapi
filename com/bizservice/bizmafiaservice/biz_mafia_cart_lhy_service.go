@@ -1273,7 +1273,7 @@ func CartOprTgtrInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// 로그인 회원이 개설자 또는 운영자(운영자 관리여부 Y)가 아닐때 조회 금지
-	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartOprTgtrInq-->cartAuthInfo", resp)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartOprTgtrInq-->cartAuthInfo", bcncommon.E000100001+":"+bcnmafiacommon.E001205000Msg)
 		return cartOprTgtrInqReply, false, bcnmafiacommon.E001205000, bcnmafiacommon.E001205000Msg
@@ -1382,7 +1382,7 @@ func CartAdminReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 로그인 회원이 개설자 또는 운영자이며 운영자 관리여부가 Y이고 임명 상태일 경우 변경 가능
-	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminReg-->mmbCartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205034)
 		return false, bcnmafiacommon.E001205034, bcnmafiacommon.E001205034Msg, res
@@ -1518,7 +1518,7 @@ func CartAdminDissl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}
 
 	// 로그인 회원이 개설자 또는 운영자이며 운영자 관리여부가 Y이고 임명 상태일 경우 변경 가능
-	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0) {
+	if !(strings.Compare(resp.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(resp.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(resp.CartAdminMgntYn, "Y") == 0 && strings.Compare(resp.AdminAppottStCd, "CA00500001") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminDissl-->mmbCartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminDissl-->genCrdCnt", bcncommon.E000100001+":"+"운영자 관리 권한이 없습니다")
 		return false, bcnmafiacommon.E001205034, bcnmafiacommon.E001205034Msg, res, disslTgtAdminMmbInfo
@@ -1594,7 +1594,7 @@ func CartAdminAuthPlcyInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	// 로그인 회원이 개설자 또는 운영자이며 운영자 관리여부가 Y이고 임명 상태일 경우 조회 가능
-	if !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(loginMmbAuth.CartAdminMgntYn, "Y") == 0 && strings.Compare(loginMmbAuth.AdminAppottStCd, "CA00500001") == 0) {
+	if !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(loginMmbAuth.CartAdminMgntYn, "Y") == 0 && strings.Compare(loginMmbAuth.AdminAppottStCd, "CA00500001") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminAuthPlcyInq-->mmbCartAuthInfo", mmbCartAuthInfo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminAuthPlcyInq-->genCrdCnt")
 		return cartAdminAuthPlcyInqReply, false, bcnmafiacommon.E001205034, bcnmafiacommon.E001205034Msg
@@ -1642,7 +1642,7 @@ func CartAdminAuthSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 로그인 회원이 개설자 또는 운영자이며 운영자 관리여부가 Y이고 임명 상태일 경우 변경 가능
-	if !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500001") == 0) || !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(loginMmbAuth.CartAdminMgntYn, "Y") == 0 && strings.Compare(loginMmbAuth.AdminAppottStCd, "CA00500001") == 0) {
+	if !(strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500001") == 0 || (strings.Compare(loginMmbAuth.CartMmbDvCd, "CA02500002") == 0 && strings.Compare(loginMmbAuth.CartAdminMgntYn, "Y") == 0 && strings.Compare(loginMmbAuth.AdminAppottStCd, "CA00500001") == 0)) {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminAuthSave-->mmbCartAuthInfo")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartAdminAuthSave-->genCrdCnt", bcncommon.E000100001+":"+"운영자 관리 권한이 없습니다")
 		return false, bcnmafiacommon.E001205034, bcnmafiacommon.E001205034Msg, resp
