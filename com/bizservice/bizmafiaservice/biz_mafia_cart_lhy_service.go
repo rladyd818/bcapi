@@ -1371,8 +1371,7 @@ func CartAdminReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 
 	// 해당카르텔 운영자 등급 등록ID 조회
 	d1 := db.Select("cmg.cart_mmb_grd_reg_id")
-	d1 = d1.Table("(SELECT cart_mmb_grd_reg_id, cart_reg_id FROM cart_mmb_grd WHERE cart_mmb_dv_cd = 'CA02500002' AND base_auth_yn = 'Y' AND use_yn = 'Y') AS cmg")
-	d1 = d1.Joins("INNER JOIN cart c ON c.cart_reg_id = ?", resp.CartRegId)
+	d1 = d1.Table("(SELECT cart_mmb_grd_reg_id, cart_reg_id FROM cart_mmb_grd WHERE cart_mmb_dv_cd = 'CA02500002' AND base_auth_yn = 'Y' AND use_yn = 'Y' AND cart_reg_id = ?) AS cmg", resp.CartRegId)
 	if err := d1.Find(&adminGrdRegId).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartAdminReg-->adminGrdRegId-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205030, err.Error())
