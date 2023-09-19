@@ -542,3 +542,70 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 
 	return true, "", "", ret
 }
+
+// SalePriceListInqReqInfo : 판매 가격 정렬 순서 변경
+// @Summary : 판매 가격 정렬 순서를 변경한다.
+// @Description :
+func SalePriceSrtSeqChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSalePriceSrtSeqChg *bmlmafiamngsale.SalePriceSrtSeqChg) (bool, string, string) {
+
+	var salePriceInfo []dbmlmafiasale.CartNftSalePriceInfo
+	dbSalePriceInfo := db.Select(`
+		cnspi.cart_nft_sale_price_reg_id,
+		cnspi.srt_seq
+	`)
+	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id")
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnsi.cart_nft_sale_no IN (?, ?)", pSalePriceSrtSeqChg.CartNftSalePriceNo, pSalePriceSrtSeqChg.TgtCartNftSalePriceNo)
+	dbSalePriceInfo = dbSalePriceInfo.Scan(&salePriceInfo)
+	if err := dbSalePriceInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400010, err.Error())
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg
+	}
+
+	if len(salePriceInfo) != 2 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceInfo.Scan", "salePriceInfo length: ", len(salePriceInfo))
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400010)
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	dbSalePriceUpdates := tx.Exec(`
+		UPDATE cart_nft_sale_price_info
+		SET srt_req = ?, moddt = ?
+		WHERE srt_req = ? AND cart_nft_sale_price_reg_id = ?
+	`, salePriceInfo[1].SrtSeq, srvrTime, salePriceInfo[0].SrtSeq, salePriceInfo[0].CartNftSalePriceRegId)
+	if err := dbSalePriceUpdates.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceUpdates.Exec")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400010, err.Error())
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg
+	}
+
+	dbTargetSalePriceUpdates := tx.Exec(`
+		UPDATE cart_nft_sale_price_info
+		SET srt_req = ?, moddt = ?
+		WHERE srt_req = ? AND cart_nft_sale_price_reg_id = ?
+	`, salePriceInfo[0].SrtSeq, srvrTime, salePriceInfo[1].SrtSeq, salePriceInfo[1].CartNftSalePriceRegId)
+	if err := dbTargetSalePriceUpdates.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceUpdates.Exec")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400010, err.Error())
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceUpdates.Exec")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400010, err.Error())
+		return false, bcnmafiamngcommon.ME002400009, bcnmafiamngcommon.ME002400009Msg
+	}
+
+	return true, "", ""
+}
