@@ -424,3 +424,60 @@ type CartNftTrscCommInqReq struct {
 type CartNftTrscCommInqReply struct {
 	TrmsComm string `json:"tranmsn_commis"` // 전송수수료
 }
+
+// SwpPosbNftListInqReq - 스왑가능NFT목록조회 요청
+type SwpPosbNftListInqReq struct {
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
+}
+
+// SwpPosbNftListInqReply - 스왑가능NFT목록조회 응답
+type SwpPosbNftListInqReply struct {
+	HoldCartNftList []HoldCartNft `json:"holding_cartl_nft_list"`    // 보유카르텔NFT목록
+	HoldExtnNftList []HoldExtnNft `json:"holding_external_nft_list"` // 보유외부NFT목록
+}
+
+// HoldCartNft - 보유카르텔NFT
+type HoldCartNft struct {
+	CartNftNo         string `json:"cartl_nft_number"`       // 카르텔NFT번호
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`      // 카르텔NFT이미지URL
+	CartNftNm         string `json:"cartl_nft_name"`         // 카르텔NFT명
+	CartNftKindNm     string `json:"cartl_nft_kind_name"`    // 카르텔NFT종류명
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"` // 카르텔NFT종류이미지URL
+}
+
+// HoldExtnNft - 보유외부NFT
+type HoldExtnNft struct {
+	ExtnNftNo     string `json:"external_nft_number"`  // 외부NFT번호
+	ExtnNftImgUrl string `json:"external_nft_img_url"` // 외부NFT이미지URL
+}
+
+// NftSwpInfoInqReq - NFT스왑정보조회 요청
+type NftSwpInfoInqReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`    // 회원번호
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` // 카르텔NFT번호
+}
+
+// NftSwpInfoInqReply - NFT스왑정보조회 응답
+type NftSwpInfoInqReply struct {
+	CartNftNm         string `json:"cartl_nft_name"`               // 카르텔NFT명
+	CartNftImgUrl     string `json:"cartl_nft_img_url"`            // 카르텔NFT이미지URL
+	CartNftKindNm     string `json:"cartl_nft_kind_name"`          // 카르텔NFT종류명
+	CartNftKindImgUrl string `json:"cartl_nft_kind_img_url"`       // 카르텔NFT종류이미지URL
+	SwpNftRpsNm       string `json:"swap_nft_representation_name"` // 스왑NFT대표명
+}
+
+// NftSwpReq - NFT스왑 요청
+type NftSwpReq struct {
+	MmbNo     string `json:"member_number" binding:"required"`    // 회원번호
+	Pin_No    string `json:"pinnumber" binding:"required"`        // 핀번호
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` // 카르텔NFT번호
+}
+
+// NftSwpReply - NFT스왑 응답
+type NftSwpReply struct {
+	SwpNftNo         string `json:"swap_nft_number"`       // 스왑NFT번호
+	SwpNftNm         string `json:"swap_nft_name"`         // 스왑NFT명
+	SwpNftImgUrl     string `json:"swap_nft_img_url"`      // 스왑NFT이미지URL
+	SwpNftKindNm     string `json:"swap_nft_kind_name"`    // 스왑NFT종류명
+	SwpNftKindImgUrl string `json:"swap_nft_kind_img_url"` // 스왑NFT종류이미지URL
+}
