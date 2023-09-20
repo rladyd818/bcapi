@@ -288,6 +288,34 @@ func SscrpPmtInfoInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return false, bcnmafiamngcommon.ME002500007, bcnmafiamngcommon.ME002500004Msg, resp
 	}
 
+	// 코인 결제 지갑 거래 정보
+	d9 := db.Select(`
+				mwti.wlt_trsc_no AS wlt_trsc_no,
+				cc1.com_cd_nm AS blkchn_dv,
+				cc2.com_cd_nm AS coin_tkn_nm,
+				mwti.trmsdt AS trmsdt,
+				mw.wlt_nm AS wlt_nm, 
+				cc3.com_cd_nm AS wlt_st,
+				mw.wlt_addr AS wlt_addr,
+				cc4.com_cd_nm AS wlt_trsc_dv,
+				cc5.com_cd_nm AS trsc_st,
+				mwti.trms_coin AS coin_qnt
+				`).
+		Table(`(SELECT * FROM sscrp_pmt_info WHERE pmt_no = ?) AS spi`, pRequest.PmtNo).
+		Joins("INNER JOIN mmb_wlt_trsc_info mwti ON spi.wlt_pmt_trsc_reg_id = mwti.trsc_reg_id").
+		Joins("INNER JOIN mmb_wlt mw ON mw.mmb_reg_id = mwti.wdrw_mmb_reg_id AND mwti.wdrw_wlt_addr = mw.wlt_addr").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC001' AND use_yn = 'Y') cc1 ON cc1.com_cd = mwti.blkchn_dv_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc2 ON cc2.com_cd = spi.coin_tkn_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL001' AND use_yn = 'Y') cc3 ON cc3.com_cd = mw.wlt_st_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL007' AND use_yn = 'Y') cc4 ON cc4.com_cd = mwti.wlt_trsc_dv_cd").
+		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND use_yn = 'Y') cc5 ON cc5.com_cd = mwti.trms_st_cd")
+
+	if err := d9.Find(&resp.CoinPmtWltTrscInfo).Error; err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtInfoInq-->CoinPmtWltTrscInfo-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000303017, err.Error())
+		return false, bcnmafiamngcommon.ME000303017, bcnmafiamngcommon.ME000303007Msg, resp
+	}
+
 	// 법정화폐 결제 정보
 	d5 := db.Select(`
 				mlpmi.pmt_metd_no AS pmt_metd_no,
