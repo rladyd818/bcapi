@@ -6821,7 +6821,7 @@ func CartMenuBkmkRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	err = db.Model(&mmbCartBrdBkmk).
 		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi
 					on mi.mmb_reg_id = mmb_cart_brd_bkmk.mmb_reg_id`, pRequest.MmbNo).
-		Joins(`inner join mmb_ntry_cart_info on mnci.mmb_reg_id = mi.mmb_reg_id`).
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.mmb_reg_id = mi.mmb_reg_id`).
 		Joins(`inner join (select * from cart where cart_no = ?) cart
     				on cart.cart_reg_id = mnci.cart_reg_id`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
