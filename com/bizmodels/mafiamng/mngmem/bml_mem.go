@@ -374,12 +374,12 @@ type PmtDtlsInfo struct {
 	PmtTyp         string `json:"payment_type"`            // 결제유형
 	SscrpPlanChgDv string `json:"subscrp_plan_chg_div"`    // 구독플랜변경구분
 	PmtSt          string `json:"payment_state"`           // 결제상태
-	PmtAmt         int64  `json:"payment_amount"`          //제결제금액
+	PmtAmt         int64  `json:"payment_amount"`          // 결제금액
 	TotDcAmt       int64  `json:"tot_dc_amount"`           // 총할인금액
 	DcAfPmtAmt     int64  `json:"dc_after_payment_amount"` // 할인후결제금액
 	Vat            int64  `json:"vat"`                     // vat
 	LstPmtAmt      int64  `json:"last_payment_amount"`     // 최종결제금액
-	SttlPmtAmt     int64  `json:"settle_payment_amount"`   // 정산결제금액
+	SttlPmtAmt     string `json:"settle_payment_amount"`   // 정산결제금액
 }
 
 // 회원관리카르텔구독플랜결제정보회신 - 결제할인정보
@@ -399,7 +399,7 @@ type PmtCalcInfo struct {
 	SscrpPlanNm     string `json:"subscrp_plan_name"`        // 구독플랜명
 	SscrpAmt        int64  `json:"subscrp_amount"`           // 구독금액
 	SscrpdtCnt      int64  `json:"subscrpdate_count"`        // 구독일수
-	OpdycAmt        int64  `json:"opdaycalc_amount"`         // 일할금액
+	OpdycAmt        string `json:"opdaycalc_amount"`         // 일할금액
 	RematSscrpdtCnt int64  `json:"remant_subscrpdate_count"` // 남은구독일수
 	RematSscrpAmt   int64  `json:"remant_subscrp_amount"`    // 남은구독금액
 	SscrpPmtAmt     int64  `json:"subscrp_payment_amount"`   // 구독결제금액
@@ -415,6 +415,20 @@ type CoinPmtInfo struct {
 	SllPmtAmt   string `json:"sell_payment_amount"` // 매도결제금액
 	SllKy       string `json:"sell_key"`            // 매도키
 	SllSt       string `json:"sell_state"`          // 매도상태
+}
+
+// 회원관리카르텔구독플랜결제정보회신 - 코인결제지갑거래정보
+type CoinPmtWltTrscInfo struct {
+	WltTrscNo string `json:"wallet_transaction_number"` //지갑거래번호
+	BlkchnDv  string `json:"blockchain_div"`            //블록체인구분
+	CoinTknNm string `json:"coin_token_name"`           //코인토큰명
+	Trmsdt    string `json:"tranmsndt"`                 //전송일
+	WltNm     string `json:"wallet_name"`               //지갑명
+	WltSt     string `json:"wallet_state"`              //지갑상태
+	WltAddr   string `json:"wallet_address"`            //지갑주소
+	WltTrscDv string `json:"wallet_transaction_div"`    //지갑거래구분
+	TrscSt    string `json:"transaction_state"`         //거래상태
+	CoinQnt   string `json:"coin_quantity"`             //코인수량
 }
 
 // 회원관리카르텔구독플랜결제정보회신 - 법정화폐결제정보
@@ -441,12 +455,13 @@ type PintPmtInfo struct {
 
 // MmbMgntCartSscrpPlanPmtInfoReply - 회원관리카르텔구독플랜결제정보회신
 type MmbMgntCartSscrpPlanPmtInfoReply struct {
-	PmtDtlsInfo PmtDtlsInfo   `json:"payment_detil_info"`       //결제상세정보
-	PmtDcInfo   PmtDcInfo     `json:"payment_dc_info"`          //결제할인정보
-	PmtCalcInfo []PmtCalcInfo `json:"payment_calculation_info"` //결제계산정보
-	CoinPmtInfo CoinPmtInfo   `json:"coin_payment_info"`        //코인결제정보
-	LegtPmtInfo LegtPmtInfo   `json:"leglter_payment_info"`     //법정화폐결제정보
-	PintPmtInfo PintPmtInfo   `json:"point_payment_info"`       //포인트결제정보
+	PmtDtlsInfo        PmtDtlsInfo        `json:"payment_detil_info"`                   //결제상세정보
+	PmtDcInfo          PmtDcInfo          `json:"payment_dc_info"`                      //결제할인정보
+	PmtCalcInfo        []PmtCalcInfo      `json:"payment_calculation_info"`             //결제계산정보
+	CoinPmtInfo        CoinPmtInfo        `json:"coin_payment_info"`                    //코인결제정보
+	CoinPmtWltTrscInfo CoinPmtWltTrscInfo `json:"coin_payment_wallet_transaction_info"` //코인결제지갑거래정보
+	LegtPmtInfo        LegtPmtInfo        `json:"leglter_payment_info"`                 //법정화폐결제정보
+	PintPmtInfo        PintPmtInfo        `json:"point_payment_info"`                   //포인트결제정보
 }
 
 // MmbMgntCartSscrpPlanChgPtclReq - 회원관리카르텔구독플랜변경내역요청
