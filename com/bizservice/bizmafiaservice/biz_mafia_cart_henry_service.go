@@ -6148,8 +6148,9 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
-				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
+			// 비공개 게시물이어도 첨부파일이 나와야 한다고 하ㅕ 수정함
+			if !( /*IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||*/
+			IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
