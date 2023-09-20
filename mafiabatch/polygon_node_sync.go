@@ -143,8 +143,8 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 	latestBlockNum -= polygonSafeBlkBufNum
 
 	if latestBlockNum < workCtx.blockNum {
-		if (workCtx.blockNum - latestBlockNum) >= polygonSafeBlkBufNum {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+		if (workCtx.blockNum - latestBlockNum) >= (polygonSafeBlkBufNum / 2) {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum, " Reorg happened with big depth.")
 			return polygonSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc", "latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)

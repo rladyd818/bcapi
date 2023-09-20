@@ -6821,7 +6821,7 @@ func CartMenuBkmkRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	err = db.Model(&mmbCartBrdBkmk).
 		Joins(`inner join (select * from mmb_info where mmb_no = ?) mi
 					on mi.mmb_reg_id = mmb_cart_brd_bkmk.mmb_reg_id`, pRequest.MmbNo).
-		Joins(`inner join mmb_ntry_cart_info on mnci.mmb_reg_id = mi.mmb_reg_id`).
+		Joins(`inner join mmb_ntry_cart_info mnci on mnci.mmb_reg_id = mi.mmb_reg_id`).
 		Joins(`inner join (select * from cart where cart_no = ?) cart
     				on cart.cart_reg_id = mnci.cart_reg_id`, pRequest.CartNo).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
@@ -7957,8 +7957,8 @@ func BrdListIdxChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 
 	// 게시판 목록 조회
 	crdValid = db.Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiacart.CartUsing).
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing).
-		Order(`cb.srt_seq`)
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cart_brd on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing).
+		Order(`cart_brd.srt_seq`)
 	err = crdValid.Find(&cartBrds).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Compare()", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, errors.New("카르텔의 게시판 목록 조회 오류"))
@@ -8679,9 +8679,9 @@ func PostComentInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentInfoInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
-	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cp`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+	err = db.Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cart_post`, pRequest.BltnNo, bcnmafiacart.CartPosting).
 		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
-					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, pRequest.BrdNo).
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, pRequest.BrdNo).
 		Joins(`inner join (select * from cart where cart_no = ?) c
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
 		Limit(1).Find(&post).Error
@@ -10733,10 +10733,10 @@ func CartNotiMttrDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	crdValid = db.Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+	crdValid = db.Table(`(select * from cart_post where bltn_no = ?) cart_post`, pRequest.BltnNo).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ?) cb
-					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing).
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -10846,7 +10846,7 @@ func OnlneCherListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		Joins(`left join (select distinct count(*) over (partition by cart_post_reg_id) cnt, cart_post_reg_id from mmb_post_sympty) mps_post
             		on mps_post.cart_post_reg_id = cp.cart_post_reg_id`).
 		// 게시판 상태 : 사용중
-		Joins(`inner join (select * from cart_brd where cb.brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
               		on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
 			bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 카르텔 상태 운영중
@@ -11353,10 +11353,10 @@ func OnlneCherChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	err = db.Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+	err = db.Table(`(select * from cart_post where bltn_no = ?) cart_post`, pRequest.BltnNo).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ?) cb
-					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -11458,10 +11458,10 @@ func OnlneCherDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 해당 게시물이 존재하는지 확인 후 없다면, "존재하지 않는 게시물입니다." 오류를 전달해야 함.
-	err = db.Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+	err = db.Table(`(select * from cart_post where bltn_no = ?) cart_post`, pRequest.BltnNo).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
 		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ?) cb
-					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
+					on cb.cart_brd_reg_id = cart_post.cart_brd_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).

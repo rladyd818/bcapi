@@ -1322,8 +1322,9 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		dbmlPostFile      dbmlmafiacart.PostFile
 		dbmlPostFileThumn dbmlmafiacart.PostFileThumn
 
-		postFiles      []bmlmafiacart.PostApndFilesForPostInfoInq
-		postFileThumns []bmlmafiacart.PostApndFilePatListForPostInfoInq
+		postFiles         []bmlmafiacart.PostApndFilesForPostInfoInq
+		postFileThumns    []bmlmafiacart.PostApndFilePatListForPostInfoInq
+		postFileTmpThumns []bmlmafiacart.PostApndFilePatListForPostInfoInq
 
 		postApndFileOrgUrlYN  bool
 		postApndFileImgPyDvCd string
@@ -1412,15 +1413,18 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		}
 		crdValid = nil
 
+		postFileTmpThumns = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, len(postFileThumns))
+		copy(postFileTmpThumns, postFileThumns)
+
 		rPostFiles[i].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
-		rPostFiles[i].PostApndFilePatCnt = int64(len(postFileThumns))
+		rPostFiles[i].PostApndFilePatCnt = int64(len(postFileTmpThumns))
 		if !postApndFileOrgUrlYN {
 			rPostFiles[i].PostApndFileOrgUrl = ""
 		}
-		if len(postFileThumns) < 1 {
+		if len(postFileTmpThumns) < 1 {
 			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
 		} else {
-			rPostFiles[i].PostApndFilePatList = postFileThumns
+			rPostFiles[i].PostApndFilePatList = postFileTmpThumns
 		}
 	}
 
