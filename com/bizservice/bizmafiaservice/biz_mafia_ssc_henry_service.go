@@ -1444,6 +1444,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	sympties []bmlmafiacart.SymptyForPostInfoInq,
 	coments []bmlmafiacart.ComentForPostInfoInq,
 	postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply,
+	votInfo bmlmafiacart.VotInfoForPostInfoInq,
 	vots []bmlmafiacart.VotItemForPostInfoInq) {
 	var (
 		myDbmlCart                 dbmlmafiacart.Cart
@@ -1454,8 +1455,6 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-
-		votInfo bmlmafiacart.VotInfoForPostInfoInq
 
 		postComent dbmlmafiacart.PostComent
 
@@ -2130,6 +2129,7 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		sympties       []bmlmafiacart.SymptyForPostInfoInq
 		coments        []bmlmafiacart.ComentForPostInfoInq
 		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
 		vots           []bmlmafiacart.VotItemForPostInfoInq
 
 		req bmlmafiacart.PostInfoInqReq
@@ -2145,8 +2145,8 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 회원 - 운영자 - 원본보기 가능
 	// 회원 - 일반 - 구독자 원본 가능
 	// 회원 - 일반 - 비구독자는 비회원과 동일
-	post, postFiles, sympties, coments, postSscrpPlans, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
