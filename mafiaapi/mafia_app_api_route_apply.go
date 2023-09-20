@@ -254,6 +254,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                           // NFT-09-001 프로필 NFT 카드 저장
 		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                                    // NFT-08-001 NFT 카드 민팅 요청
 		rgAppApiNft.POST("/representationnftsettup", RpsNftSettpReq)                        // NFT-11-001 대표 NFT 설정 요청
+
+		// 스왑
+		rgAppApiNft.POST("/swappossiblenftlistinquiryrequest", SwpPosbNftListInqReq) // NFT-12-001 스왑 가능 NFT 목록 조회 요청
+		rgAppApiNft.POST("/nftswapinfoinquiryrequest", NftSwpInfoInqReq)             // NFT-12-002 NFT 스왑 정보 조회 요청
+		rgAppApiNft.POST("/nftswaprequest", NftSwpReq)                               // NFT-12-003 NFT 스왑 요청
 	}
 
 	// Drops
