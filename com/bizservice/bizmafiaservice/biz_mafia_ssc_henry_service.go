@@ -1336,11 +1336,12 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		return
 	}
 
-	// 구독 게시물이고 비공개 비구독이면 종료
-	if sscrpBrdYN && (IsFalse(mmbPostSscrpYn) || len(mmbPostSscrpYn) < 1) && !sscrpPostInqYN {
-		rPostFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
-		return
-	}
+	// 비공개 게시물이어도 첨부파일이 있어야 한다고 하여 수정
+	//// 구독 게시물이고 비공개 비구독이면 종료
+	//if sscrpBrdYN && (IsFalse(mmbPostSscrpYn) || len(mmbPostSscrpYn) < 1) && !sscrpPostInqYN {
+	//	rPostFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+	//	return
+	//}
 
 	// 게시물 파일
 	crdValid = db.Select(`apnd_file_dv_cd	PostApndFileDvCd
