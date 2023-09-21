@@ -2122,6 +2122,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 	// 민팅 현황 테이블 조회
 	d := db.Select("cart_nft_ming_reg_id, cart_reg_id, cart_nft_kind_reg_id, cart_nft_ctgr_reg_id, smctrt_reg_id, cart_nft_ming_no, cart_nft_ming_nm, cart_nft_ming_destn, blkchn_dv_cd, cart_nft_ming_st_cd, nft_ming_dv_cd, nft_file_cre_dv_cd, nft_file_stog_dv_cd, nft_file_wdth_len, nft_file_vrtn_len, tot_ming_cunt, ming_cplt_cunt, regdt, regr, moddt, modifr")
 	d = d.Table("cart_nft_ming_info")
+	d = d.Where("cart_nft_ming_st_cd = 'NF02400002'")
 	rows, err := d.Scan(&cartNftMingInfoList).Rows()
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
@@ -2376,6 +2377,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				CartNftDestn:     cartNftMingInfo.CartNftMingDestn, //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
 				CmbnRcgnValue:    imgHash,                          //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
 				DupCunt:          hashCnt,
+				TknId:            issQnt,
 			}
 
 			resultFlag, errCd, errMsg, cartNftNo := PolyCartNftCre(db, pAdmnInfo, cartNftMintReq, pClient)
@@ -2408,7 +2410,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				}
 
 				// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
-				var cartNftFileUpUrl string = cartNftTmp.BlkchnDvCd + "/CM00700013" + "/" + cartTmp.CartNo + "/CM00700022/" + cartNftTmp.CartNftNo + "/"
+				var cartNftFileUpUrl string = cartNftTmp.BlkchnDvCd + "/CM00700013/CM00700013/" + cartTmp.CartNo + "/"
 
 				// 카르텔 NFT 이미지 업로드  ====================================================================================================
 				fImage, err := os.Open(curImgFileNmFullUrl) // 업로드 이미지 생성
@@ -2551,6 +2553,7 @@ type PolyCartNftMintReq struct {
 	CartNftDestn     string `json:"cartl_nft_desctn"`                       //카르텔NFT설명
 	CmbnRcgnValue    string `json:"combination_recognition_value"`          //조합식별값
 	DupCunt          int64  `json:"duplicate_count" gorm:"column:dup_cunt"` //중복개수
+	TknId            int64  `json:"duplicate_count" gorm:"column:dup_cunt"` //토큰 id
 }
 
 // PolyCartNftCre : 카르텔 NFT 생성
@@ -2629,24 +2632,33 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	}
 
 	// 업무지갑 계정으로 민팅
-	refValueInt, parseIntErr := strconv.ParseInt("0", 10, 0)
-	if parseIntErr != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ParseInt", "grade", "0")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
-	}
-	var grade uint8
-	if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
-		grade = uint8(refValueInt)
-	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->type cast int64 to uint8 failed", "grade", "0")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
-	}
+	//refValueInt, parseIntErr := strconv.ParseInt("0", 10, 0)
+	//if parseIntErr != nil {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ParseInt", "grade", "0")
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	//}
+	//var grade uint8
+	//if 0 <= refValueInt && refValueInt <= math.MaxUint8 {
+	//	grade = uint8(refValueInt)
+	//} else {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->type cast int64 to uint8 failed", "grade", "0")
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	//}
 
-	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
+	//// 윤지성 ticket
+	//txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(pCartNftMintReq.TknId))
+	//if strings.Compare(errMsg, "") != 0 {
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr)
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
+	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
+	//}
+
+	// 윤지성 nft
+	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr))
 	if strings.Compare(errMsg, "") != 0 {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr, "grade", grade)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
@@ -2656,7 +2668,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		receipt  *klaytnsdkbmlcommon.ReceiptNew
 	)
 
-	for i := 0; i < 100; i++ {
+	for i := 0; i < 10000; i++ {
 		isChecked, _ := klaytnsdkservice.CheckTxHash(txInfo, pWeb3client)
 		if isChecked {
 			receipt, err = polygonsdkservice.GetTransactionReceiptNew(txInfo.Hash)
@@ -2667,7 +2679,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 				break
 			}
 		}
-		time.Sleep(time.Minute * 1)
+		time.Sleep(time.Second * 10)
 	}
 
 	// DB 시간 조회
@@ -2755,14 +2767,16 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		if ok {
 			var targetLog klaytnsdkbmlcommon.EventLogs
 			for _, log := range logs {
-				if strings.Compare(log.Name, "TransferSingle") == 0 {
+				// TransferSingle : 1155  Transfer : 721
+				if strings.Compare(log.Name, "TransferSingle") == 0 || strings.Compare(log.Name, "Transfer") == 0 {
 					targetLog = log
 					break
 				}
 			}
 
 			for _, param := range targetLog.Params {
-				if strings.Compare(param.Name, "id") == 0 {
+				// id : 1155  tokenId : 721
+				if strings.Compare(param.Name, "id") == 0 || strings.Compare(param.Name, "tokenId") == 0 {
 					_tokenId, err := strconv.ParseInt(param.Value, 0, 64)
 					if err != nil {
 						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ParseInt(tokenId)", "param.Value", param.Value)
