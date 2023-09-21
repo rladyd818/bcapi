@@ -3019,6 +3019,16 @@ type PostDclReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
+// PostApndFileDelReq CART-17-010 게시물 첨부파일 삭제 요청
+type PostApndFileDelReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`                  //회원번호
+	CartNo          string `json:"cartl_number" binding:"required"`                   //카르텔번호
+	BrdNo           string `json:"board_number" binding:"required"`                   //게시판번호
+	BltnNo          string `json:"bulletin_number" binding:"required"`                //게시번호
+	PostApndFileIdx int64  `json:"post_appendix_file_indexnumber" binding:"required"` //게시물첨부파일순번
+}
+type PostApndFileDelReply = PostInfoInqReply
+
 // CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
 type CartNotiMttrListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
@@ -3432,6 +3442,10 @@ type CartNotiMttrDelReply struct {
 type CartNotiMttrDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
+
+// NotiMttrApndFileDelReq CART-19-006 공지사항 첨부파일 삭제 요청
+type NotiMttrApndFileDelReq = PostApndFileDelReq
+type NotiMttrApndFileDelReply = CartNotiMttrInfoInqReply
 
 // OnlneCherListInqReq "CART-20-001	한줄응원 목록 조회"
 type OnlneCherListInqReq struct {

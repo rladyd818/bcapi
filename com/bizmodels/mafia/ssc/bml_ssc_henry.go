@@ -244,6 +244,10 @@ type SscrpPostMvgReply struct {
 	BltnNo        string `json:"bulletin_number"`             // 게시번호
 }
 
+// SscrpPostApndFileDelReq SSC-02-006 구독 게시물 첨부파일 삭제 요청
+type SscrpPostApndFileDelReq = bmlmafiacart.PostApndFileDelReq
+type SscrpPostApndFileDelReply = SscrpPostInfoInqReply
+
 // SscrpPostApndFileDnldReq "SSC-02-006	구독 게시글 첨부파일 다운로드"
 type SscrpPostApndFileDnldReq struct {
 	MmbNo        string `form:"member_number" binding:"required"`            // 회원번호
