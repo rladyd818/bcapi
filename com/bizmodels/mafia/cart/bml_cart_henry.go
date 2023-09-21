@@ -2764,6 +2764,13 @@ type PostFileForPostChgV120 struct {
 	PostFileUrl           string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
 }
 
+func (p *PostFileForPostChgV120) Init() {
+	p.PostApndFileDvCd = ""
+	p.PostApndFileChgBefIdx = 0
+	p.PostApndFileIdx = 0
+	p.PostFileUrl = ""
+}
+
 // VotInfoForPostChg 투표정보
 type VotInfoForPostChg struct {
 	PostVotNo string `json:"post_vote_number" binding:"omitempty"` // 게시물투표번호

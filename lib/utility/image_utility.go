@@ -136,6 +136,13 @@ type ImgConvertReply struct {
 	ContentType *string
 }
 
+func (i *ImgConvertReply) Init() {
+	i.Img = nil
+	i.ImgSeq = 0
+	i.ImgSize = 0
+	i.ContentType = nil
+}
+
 // ImgResize : 리사이즈처리함수
 func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
