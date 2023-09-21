@@ -170,7 +170,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiNft.POST("/unioncardmemberairdrp", StartUninCrdAirdp) // 유니온카드 회원 에어드롭
 		//rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
 		//rgAppApiNft.POST("/cartynftprobabilitycreation", PolygonYNftMinttMingPrbtCre) // 윤지성 NFT 확률 정보 생성
-		rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre) // 윤지성 NFT 생성
+		//rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre) // 윤지성 NFT 생성
 
 		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
