@@ -10,7 +10,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
+	"github.com/nickalie/go-webpbin"
 	"github.com/rwcarlsen/goexif/exif"
+	"golang.org/x/image/webp"
 	"html/template"
 	"image"
 	"image/color"
@@ -605,13 +607,19 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //	return true, "", "", res
 // }
 
-func encodeImage(w io.Writer, img image.Image, ext string) error {
-	ext = strings.ToLower(ext)
-	format, err := imaging.FormatFromExtension(ext)
-	if err != nil {
-		return err
+func encodeImage(w io.Writer, img image.Image, ext string) (err error) {
+	tmps := strings.Split(ext, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		err = webpbin.Encode(w, img)
+	} else {
+		var extTmp imaging.Format
+		extTmp, err = imaging.FormatFromExtension(tmp)
+		if err != nil {
+			return err
+		}
+		err = imaging.Encode(w, img, extTmp)
 	}
-	err = imaging.Encode(w, img, format)
 	if err != nil {
 		return err
 	}
@@ -656,8 +664,8 @@ func S3GetObject(bucketName, objectKey string) (headOutput *s3.GetObjectOutput, 
 // S3GetImgOfObject AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
 func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.GetObjectOutput, err error) {
 	var (
-		bckDmn   string
-		byteBody []byte
+		bckDmn string
+		//byteBody []byte
 	)
 
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
@@ -675,22 +683,13 @@ func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.Ge
 		return
 	}
 
-	//// 이미지 디코딩 및 image.Image로 변환
-	//imgimg, _, err = image.Decode(output.Body)
-	//if err != nil {
-	//	fmt.Println("Failed to decode image:", err)
-	//	return
-	//}
-
-	byteBody, err = io.ReadAll(output.Body)
-	if err != nil {
-		return
-	}
-
-	// 이미지 디코딩
-	imgimg, err = imaging.Decode(io.NopCloser(bytes.NewBuffer(byteBody)), imaging.AutoOrientation(true))
-	if err != nil {
-		return
+	tmps := strings.Split(pOrgUrl, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		imgimg, err = webp.Decode(output.Body.(io.Reader))
+	} else {
+		// 이미지 디코딩 및 image.Image로 변환
+		imgimg, _, err = image.Decode(output.Body.(io.Reader))
 	}
 
 	return
