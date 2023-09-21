@@ -10,17 +10,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
+	"github.com/nickalie/go-webpbin"
 	"github.com/rwcarlsen/goexif/exif"
-	"golang.org/x/image/bmp"
-	"golang.org/x/image/tiff"
-	"image/gif"
-
+	"golang.org/x/image/webp"
 	"html/template"
 	"image"
 	"image/color"
 	"image/draw"
 	"image/jpeg"
-	"image/png"
 	"io"
 	"log"
 	"net/http"
@@ -139,6 +136,13 @@ type ImgConvertReply struct {
 	ImgSeq      int // 이미지순서
 	ImgSize     int64
 	ContentType *string
+}
+
+func (i *ImgConvertReply) Init() {
+	i.Img = nil
+	i.ImgSeq = 0
+	i.ImgSize = 0
+	i.ContentType = nil
 }
 
 // ImgResize : 리사이즈처리함수
@@ -603,23 +607,23 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //	return true, "", "", res
 // }
 
-func encodeImage(w io.Writer, img image.Image, ext string) error {
-	ext = strings.ToLower(ext)
-
-	switch ext {
-	case ".jpg", ".jpeg":
-		return jpeg.Encode(w, img, nil)
-	case ".png":
-		return png.Encode(w, img)
-	case ".gif":
-		return gif.Encode(w, img, nil)
-	case ".bmp":
-		return bmp.Encode(w, img)
-	case ".tiff", ".tif":
-		return tiff.Encode(w, img, nil)
-	default:
-		return fmt.Errorf("unsupported image format: %s", ext)
+func encodeImage(w io.Writer, img image.Image, ext string) (err error) {
+	tmps := strings.Split(ext, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		err = webpbin.Encode(w, img)
+	} else {
+		var extTmp imaging.Format
+		extTmp, err = imaging.FormatFromExtension(tmp)
+		if err != nil {
+			return err
+		}
+		err = imaging.Encode(w, img, extTmp)
 	}
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // 이미지 원본 회전율
@@ -660,8 +664,8 @@ func S3GetObject(bucketName, objectKey string) (headOutput *s3.GetObjectOutput, 
 // S3GetImgOfObject AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
 func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.GetObjectOutput, err error) {
 	var (
-		bckDmn   string
-		byteBody []byte
+		bckDmn string
+		//byteBody []byte
 	)
 
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
@@ -679,15 +683,13 @@ func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.Ge
 		return
 	}
 
-	byteBody, err = io.ReadAll(output.Body)
-	if err != nil {
-		return
-	}
-
-	// 이미지 디코딩
-	imgimg, err = imaging.Decode(io.NopCloser(bytes.NewBuffer(byteBody)), imaging.AutoOrientation(true))
-	if err != nil {
-		return
+	tmps := strings.Split(pOrgUrl, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		imgimg, err = webp.Decode(output.Body.(io.Reader))
+	} else {
+		// 이미지 디코딩 및 image.Image로 변환
+		imgimg, _, err = image.Decode(output.Body.(io.Reader))
 	}
 
 	return

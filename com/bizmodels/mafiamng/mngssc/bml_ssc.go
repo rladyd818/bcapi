@@ -112,6 +112,20 @@ type CoinPmtInfo struct {
 	SllSt       string `json:"sell_state"`          //매도상태
 }
 
+// 구독결제정보회신 - 코인결제지갑거래정보
+type CoinPmtWltTrscInfo struct {
+	WltTrscNo string `json:"wallet_transaction_number"` //지갑거래번호
+	BlkchnDv  string `json:"blockchain_div"`            //블록체인구분
+	CoinTknNm string `json:"coin_token_name"`           //코인토큰명
+	Trmsdt    string `json:"tranmsndt"`                 //전송일
+	WltNm     string `json:"wallet_name"`               //지갑명
+	WltSt     string `json:"wallet_state"`              //지갑상태
+	WltAddr   string `json:"wallet_address"`            //지갑주소
+	WltTrscDv string `json:"wallet_transaction_div"`    //지갑거래구분
+	TrscSt    string `json:"transaction_state"`         //거래상태
+	CoinQnt   string `json:"coin_quantity"`             //코인수량
+}
+
 // 구독결제정보회신 - 법정화폐결제정보
 type LegtPmtInfo struct {
 	PmtMetdNo    string `json:"payment_mthd_number"`      //결제수단번호
@@ -130,8 +144,8 @@ type LegtPmtInfo struct {
 // 구독결제정보회신 - 포인트결제정보
 type PintPmtInfo struct {
 	PintNm     string `json:"point_name"`                // 포인트명
-	PmtPint    string `json:"payment_point"`             // 결제포인트
-	LegtCvsAmt string `json:"leglter_conversion_amount"` // 법정화폐환산금액
+	PmtPint    int64  `json:"payment_point"`             // 결제포인트
+	LegtCvsAmt int64  `json:"leglter_conversion_amount"` // 법정화폐환산금액
 }
 
 // 구독결제정보회신 - 코인결제취소지갑거래정보
@@ -163,6 +177,7 @@ type SscrpPmtInfoReply struct {
 	PmtDcInfo             PmtDcInfo             `json:"payment_dc_info"`                          //결제할인정보
 	PmtCalcInfo           []PmtCalcInfo         `json:"payment_calculation_info"`                 //결제계산정보
 	CoinPmtInfo           CoinPmtInfo           `json:"coin_payment_info"`                        //코인결제정보
+	CoinPmtWltTrscInfo    CoinPmtWltTrscInfo    `json:"coin_payment_wallet_transaction_info"`     //코인결제지갑거래정보
 	LegtPmtInfo           LegtPmtInfo           `json:"leglter_payment_info"`                     //법정화폐결제정보
 	PintPmtInfo           PintPmtInfo           `json:"point_payment_info"`                       //포인트결제정보
 	CoinPmtCanWltTrscInfo CoinPmtCanWltTrscInfo `json:"coin_payment_ccl_wallet_transaction_info"` //코인결제취소지갑거래정보

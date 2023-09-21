@@ -386,23 +386,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postsympatyinquiry", postSymptyInqReq)      // CART-16-002	공감  목록  조회
 
 		// 게시판
-		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)           // CART-17-001	등록용  게시판  목록  조회
-		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)         // CART-17-002	게시물  정보  조회
-		rgAppApiCart.POST("/postreg", postRegReq)                     // CART-17-003	게시물  등록  요청
-		rgAppApiCart.POST("/postchange", postChgReq)                  // CART-17-004	게시물  수정  요청
-		rgAppApiCart.POST("/postdelete", postDelReq)                  // CART-17-005	게시물  삭제  요청
-		rgAppApiCart.POST("/postmoving", postMvgReq)                  // CART-17-006	게시물  이동  요청
-		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)         // CART-17-007 게시판 정보 조회
-		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
-		rgAppApiCart.POST("/postdeclarationrequest", postDclReq)      // CART-17-009	게시물 신고 요청
-		rgAppApiCart.POST("/postvote", PostVotReq)                    // CART-22-001	게시물 투표 요청
+		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)                     // CART-17-001	등록용  게시판  목록  조회
+		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)                   // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postreg", postRegReq)                               // CART-17-003	게시물  등록  요청
+		rgAppApiCart.POST("/postchange", postChgReq)                            // CART-17-004	게시물  수정  요청
+		rgAppApiCart.POST("/postdelete", postDelReq)                            // CART-17-005	게시물  삭제  요청
+		rgAppApiCart.POST("/postmoving", postMvgReq)                            // CART-17-006	게시물  이동  요청
+		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)                   // CART-17-007 게시판 정보 조회
+		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq)           // CART-17-008 게시판 게시물 목록 조회
+		rgAppApiCart.POST("/postdeclarationrequest", postDclReq)                // CART-17-009	게시물 신고 요청
+		rgAppApiCart.POST("/postappendixfiledeleterequest", postApndFileDelReq) // CART-17-010 게시물 첨부파일 삭제 요청
+		rgAppApiCart.POST("/postvote", PostVotReq)                              // CART-22-001	게시물 투표 요청
 
 		// 공지사항
-		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq) // CART-19-001	공지사항  목록  조회
-		rgAppApiCart.POST("/noticemttrsinfoinquiry", cartNotiMttrInfoInqReq) // CART-19-002	공지사항  정보  조회
-		rgAppApiCart.POST("/noticemttrsreg", cartNotiMttrRegReq)             // CART-19-003	공지사항  등록  요청
-		rgAppApiCart.POST("/noticemttrschange", cartNotiMttrChgReq)          // CART-19-004	공지사항  수정  요청
-		rgAppApiCart.POST("/noticemttrsdelete", cartNotiMttrDelReq)          // CART-19-005	공지사항  삭제  요청
+		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq)               // CART-19-001	공지사항  목록  조회
+		rgAppApiCart.POST("/noticemttrsinfoinquiry", cartNotiMttrInfoInqReq)               // CART-19-002	공지사항  정보  조회
+		rgAppApiCart.POST("/noticemttrsreg", cartNotiMttrRegReq)                           // CART-19-003	공지사항  등록  요청
+		rgAppApiCart.POST("/noticemttrschange", cartNotiMttrChgReq)                        // CART-19-004	공지사항  수정  요청
+		rgAppApiCart.POST("/noticemttrsdelete", cartNotiMttrDelReq)                        // CART-19-005	공지사항  삭제  요청
+		rgAppApiCart.POST("/noticemttrsappendixfiledeleterequest", notiMttrApndFileDelReq) // CART-19-006 공지사항 첨부파일 삭제 요청
 
 		// 한줄응원
 		rgAppApiCart.POST("/onelincheerlistinquiry", onlneCherListInqReq) // CART-20-001	한줄응원  목록  조회
@@ -448,6 +450,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostchange", sscrpPostChg)                                                       // SSC-02-003	구독 게시물 수정 요청
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
+		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 
