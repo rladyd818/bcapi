@@ -2321,8 +2321,6 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		cartBrd  dbmlmafiacart.CartBrd
 		crdValid *gorm.DB
 		srvrTime time.Time
-
-		sscrpYN bool // 구독 적용 여부
 	)
 
 	// 회원가입상태 확인
@@ -2335,14 +2333,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeLocal) == 0 ||
-		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeDev) == 0 {
-		sscrpYN = true
-	}
-
-	crdValid = db
-	if sscrpYN {
-		crdValid = crdValid.Select(`c.cart_reg_id
+	crdValid = db.Select(`c.cart_reg_id
 							, c.cart_no
 							, c.cart_nm
 							, c.cart_st_cd
@@ -2414,72 +2405,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 							, a.strdt
 							, a.enddt
 							, a.sscrp_plan_chg_cd
-							`)
-	} else {
-		crdValid = crdValid.Select(`c.cart_reg_id
-							, c.cart_no
-							, c.cart_nm
-							, c.cart_st_cd
-							, c.cart_credt
-							, c.cur_mmb_cnt
-							, c.cart_destn
-							, c.cncrn_sphr_cd
-							, c.cart_lvl_cd
-							, c.ntry_apv_yn
-							, cb.cart_brd_reg_id
-							, cb.brd_typ_cd
-							, cb.brd_no
-							, cb.brd_nm
-							, cb.brd_st_cd
-							, cb.apnd_img_file_cnt
-							, cb.apnd_video_file_cnt
-							, cb.srt_seq
-							, cb.rlse_yn
-							, cb.auto_reg_yn
-							, mnci.mmb_reg_id
-							, mnci.cart_mmb_grd_reg_id
-							, mnci.cart_ntry_st_cd
-							, mnci.ntry_reqdt
-							, mnci.ntry_aprdt
-							, mnci.stop_strdt
-							, mnci.stop_enddt
-							, mnci.stop_reledt
-							, mnci.wtddt
-							, mnci.cart_acqs_scor
-							, mnci.noti_notc_yn
-							, mnci.coment_notc_yn
-							, mnci.vist_tcnt
-							, mnci.nrst_vistdt
-							, cmg.cart_mmb_dv_cd
-							, cmg.cart_mmb_grd_no
-							, cmg.cart_mmb_grd_nm
-							, cmg.use_yn
-							, cmg.base_auth_yn
-							, cmg.auth_seq
-							, cmg.nft_hold_qnt
-							, cmg.scor
-							, cbai.reg
-							, cbai.inq
-							, cbai.chg
-							, cbai.del
-							, cbai.mvg
-							, cbai.admn_auth_yn
-							, mncai.admin_appott_st_cd
-							, mncai.admin_auth_regdt
-							, mncai.admin_auth_dtdissl
-							, mncai.cart_all_auth_yn
-							, mncai.cart_admin_mgnt_yn
-							, mncai.cart_mmb_mgnt_yn
-							, mncai.cart_noti_mttr_reg_yn
-							, mncai.cart_brd_cre_yn
-							, mncai.cart_mmb_grd_mgnt_yn
-							, mi.mmb_no
-							, mi.mmb_st_cd
-							, mi.wtddt						MmbWtddt
-							`)
-	}
-
-	crdValid = crdValid.
+							`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
 		Joins(`left join (select * from cart_brd where brd_no = ?) cb
@@ -2504,11 +2430,9 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		Order(`ntry_aprdt desc`).
 		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
-					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY)
-	if sscrpYN {
-		crdValid = crdValid.
-			// 회원구독플랜
-			Joins(`left join (select
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY).
+		// 회원구독플랜
+		Joins(`left join (select
 								c.cart_reg_id
 								, msp.mmb_reg_id
 								, sp.sscrp_plan_reg_id
@@ -2533,10 +2457,9 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
-				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
-				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
-	}
+			pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	crdValid = crdValid.Limit(1).Find(&cartNBrdNEntyV110)
 	err = crdValid.Error
 	if err != nil {
@@ -2855,8 +2778,6 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 		cart     dbmlmafiacart.Cart
 		crdValid *gorm.DB
 		srvrTime time.Time
-
-		sscrpYN bool // 구독 적용 여부
 	)
 
 	// 회원의 가입상태 확인
@@ -2869,14 +2790,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeLocal) == 0 ||
-		strings.Compare(useConfig.SystemMode, bcncommon.SystemModeDev) == 0 {
-		sscrpYN = true
-	}
-
-	crdValid = db
-	if sscrpYN {
-		crdValid = crdValid.Select(`c.cart_reg_id
+	crdValid = db.Select(`c.cart_reg_id
 							, c.cart_no
 							, c.cart_nm
 							, c.cart_st_cd
@@ -2934,58 +2848,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 							, a.strdt
 							, a.enddt
 							, a.sscrp_plan_chg_cd
-							`)
-	} else {
-		crdValid = crdValid.Select(`c.cart_reg_id
-							, c.cart_no
-							, c.cart_nm
-							, c.cart_st_cd
-							, c.cart_credt
-							, c.pint_wdrw_comm_rt
-							, c.cur_mmb_cnt
-							, c.cart_destn
-							, c.cncrn_sphr_cd
-							, c.cart_lvl_cd
-							, c.ntry_apv_yn
-							, c.nft_crd_reg_id
-							, mnci.mmb_reg_id
-							, mnci.cart_mmb_grd_reg_id
-							, mnci.cart_ntry_st_cd
-							, mnci.ntry_reqdt
-							, mnci.ntry_aprdt
-							, mnci.stop_strdt
-							, mnci.stop_enddt
-							, mnci.stop_reledt
-							, mnci.wtddt
-							, mnci.cart_acqs_scor
-							, mnci.noti_notc_yn
-							, mnci.coment_notc_yn
-							, mnci.vist_tcnt
-							, mnci.nrst_vistdt
-							, cmg.cart_mmb_dv_cd
-							, cmg.cart_mmb_grd_no
-							, cmg.cart_mmb_grd_nm
-							, cmg.use_yn
-							, cmg.base_auth_yn
-							, cmg.auth_seq
-							, cmg.nft_hold_qnt
-							, cmg.scor
-							, mncai.admin_appott_st_cd
-							, mncai.admin_auth_regdt
-							, mncai.admin_auth_dtdissl
-							, mncai.cart_all_auth_yn
-							, mncai.cart_admin_mgnt_yn
-							, mncai.cart_mmb_mgnt_yn
-							, mncai.cart_noti_mttr_reg_yn
-							, mncai.cart_brd_cre_yn
-							, mncai.cart_mmb_grd_mgnt_yn
-							, mi.mmb_no
-							, mi.mmb_st_cd
-							, mi.wtddt						MmbWtddt
-							`)
-	}
-
-	crdValid = crdValid.
+							`).
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
@@ -2996,11 +2859,9 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.StepAllCompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
-					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY)
-	if sscrpYN {
-		crdValid = crdValid.
-			// 회원구독플랜
-			Joins(`left join (select
+					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY).
+		// 회원구독플랜
+		Joins(`left join (select
 								c.cart_reg_id
 								, msp.mmb_reg_id
 								, sp.sscrp_plan_reg_id
@@ -3025,10 +2886,9 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 										on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id) a
 					on a.mmb_reg_id = mi.mmb_reg_id
 						and a.cart_reg_id = c.cart_reg_id`,
-				pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
-				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
-				bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
-	}
+			pCartNo, bcnmafiacart.SscrpPlanStSale, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat,
+			bcnmafiacart.DBDateTimeFormat, srvrTime, bcnmafiacart.DBDateTimeFormat)
 	crdValid = crdValid.Find(&cartNEntyV110)
 	err = crdValid.Error
 	if err != nil {
@@ -9264,6 +9124,7 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
 	// 게시물 첨부파일의 임시파일 삭제
 	defer func() {
 		var postFileList []bmlmafiacart.PostFileForPostRegV120
@@ -10173,6 +10034,37 @@ func PostDclV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	return reply, true, "", ""
 }
 
+// PostApndFileDel : CART-17-010 게시물 첨부파일 삭제 요청
+// @Summary :
+// @Description :
+func PostApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostApndFileDelReq, encNew *utility.ErrNCode) (
+	reply bmlmafiacart.PostInfoInqReq, success bool, errCd string, errMsg string) {
+	var (
+		err error
+		s3  *file.S3InfoForUpdateSingleDir
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
+	PostFileDel(tx, &pMmbInfo, encNew, s3, *pRequest)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	err = utility.RecastStruct(pRequest, &reply)
+	if err != nil {
+		encNew.SetTag("RecastStruct(pRequest, &reply)").
+			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+			SetErr(err).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	return reply, true, "", ""
+}
+
 // CartNotiMttrListInqV110 : CART-19-001	공지사항  목록  조회
 // @Summary :
 // @Description :
@@ -10789,6 +10681,37 @@ func CartNotiMttrDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil
+
+	return reply, true, "", ""
+}
+
+// NotiMttrApndFileDel : CART-19-006 공지사항 첨부파일 삭제 요청
+// @Summary :
+// @Description :
+func NotiMttrApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.NotiMttrApndFileDelReq, encNew *utility.ErrNCode) (
+	reply bmlmafiacart.CartNotiMttrInfoInqReq, success bool, errCd string, errMsg string) {
+	var (
+		err error
+		s3  *file.S3InfoForUpdateSingleDir
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
+	PostFileDel(tx, &pMmbInfo, encNew, s3, *pRequest)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	err = utility.RecastStruct(pRequest, &reply)
+	if err != nil {
+		encNew.SetTag("RecastStruct(pRequest, &reply)").
+			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+			SetErr(err).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
 
 	return reply, true, "", ""
 }
