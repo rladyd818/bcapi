@@ -2570,6 +2570,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 		// 요청 파일목록 기준으로 파일 및 데이터베이스 처리
 		for _, v := range pRequest.PostFileList {
+			reqPostFile.Init()
 			reqPostFile.PostApndFileDvCd = v.PostApndFileDvCd
 			reqPostFile.PostApndFileIdx = v.PostApndFileIdx
 			reqPostFile.PostFileUrl = v.PostFileUrl
@@ -2582,6 +2583,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					SetErr(err)
 				return
 			}
+
+			param.Init()
 			param.S3Info = s3.S3Info
 			param.SrvrTime = srvrTime
 			param.CartNo = myDbmlCart.CartNo
@@ -2594,6 +2597,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			param.TargetUrlElement = GetSplitFileUrl(v.PostFileUrl)
 
 			// 썸네일 디비모델 공통
+			postFileBaseThumn.InitPostFileThumn()
 			postFileBaseThumn.CartPostRegId = param.CartPostRegId
 			postFileBaseThumn.RegSeq = param.ReqPostFile.PostApndFileIdx
 			// 이미지를 슬라이스 하지 않기 때문에 항상 0임
@@ -3395,6 +3399,8 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 	// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
 	for x, _ := range PostFileImgResolCds {
 		postFileSliceThumns = nil
+		imgConvertReply.Init()
+		imgConvertReplys = nil
 
 		// 1. 이미지 파일 검사
 		// 이미지 파일인지 확인

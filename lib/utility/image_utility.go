@@ -11,16 +11,11 @@ import (
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
 	"github.com/rwcarlsen/goexif/exif"
-	"golang.org/x/image/bmp"
-	"golang.org/x/image/tiff"
-	"image/gif"
-
 	"html/template"
 	"image"
 	"image/color"
 	"image/draw"
 	"image/jpeg"
-	"image/png"
 	"io"
 	"log"
 	"net/http"
@@ -139,6 +134,13 @@ type ImgConvertReply struct {
 	ImgSeq      int // 이미지순서
 	ImgSize     int64
 	ContentType *string
+}
+
+func (i *ImgConvertReply) Init() {
+	i.Img = nil
+	i.ImgSeq = 0
+	i.ImgSize = 0
+	i.ContentType = nil
 }
 
 // ImgResize : 리사이즈처리함수
@@ -605,21 +607,15 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 
 func encodeImage(w io.Writer, img image.Image, ext string) error {
 	ext = strings.ToLower(ext)
-
-	switch ext {
-	case ".jpg", ".jpeg":
-		return jpeg.Encode(w, img, nil)
-	case ".png":
-		return png.Encode(w, img)
-	case ".gif":
-		return gif.Encode(w, img, nil)
-	case ".bmp":
-		return bmp.Encode(w, img)
-	case ".tiff", ".tif":
-		return tiff.Encode(w, img, nil)
-	default:
-		return fmt.Errorf("unsupported image format: %s", ext)
+	format, err := imaging.FormatFromExtension(ext)
+	if err != nil {
+		return err
 	}
+	err = imaging.Encode(w, img, format)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // 이미지 원본 회전율
@@ -678,6 +674,13 @@ func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.Ge
 	if err != nil {
 		return
 	}
+
+	//// 이미지 디코딩 및 image.Image로 변환
+	//imgimg, _, err = image.Decode(output.Body)
+	//if err != nil {
+	//	fmt.Println("Failed to decode image:", err)
+	//	return
+	//}
 
 	byteBody, err = io.ReadAll(output.Body)
 	if err != nil {
