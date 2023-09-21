@@ -963,7 +963,7 @@ func MmbPintChgReq(c *gin.Context) {
 	}
 }
 
-// PintChagPmtPtclListInqReq : 포인트 충전 결제 내역 목록 조회 요청
+// MmbPintChagPmtListInqReq : 회원 포인트 충전 결제 목록 조회 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -971,7 +971,7 @@ func MmbPintChgReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func PintChagPmtPtclListInqReq(c *gin.Context) {
+func MmbPintChagPmtListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -979,7 +979,7 @@ func PintChagPmtPtclListInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.PintChagPmtPtclListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbPintChagPmtListInqReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -989,7 +989,7 @@ func PintChagPmtPtclListInqReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.PintChagPmtPtclListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.PintChagPmtPtclListInqReq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbPintChagPmtListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbPintChagPmtListInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1013,7 +1013,7 @@ func PintChagPmtPtclListInqReq(c *gin.Context) {
 	}
 }
 
-// PintChagPmtDtlsPtclInqReq : 포인트 충전 결제 상세 내역 조회 요청
+// MmbPintChagPmtDtlsInqReq : 회원 포인트 충전 결제 상세 조회 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1021,7 +1021,7 @@ func PintChagPmtPtclListInqReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func PintChagPmtDtlsPtclInqReq(c *gin.Context) {
+func MmbPintChagPmtDtlsInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1029,7 +1029,7 @@ func PintChagPmtDtlsPtclInqReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.PintChagPmtDtlsPtclInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbPintChagPmtDtlsInqReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1039,7 +1039,7 @@ func PintChagPmtDtlsPtclInqReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg, ret := bizmafiamngservice.PintChagPmtDtlsPtclInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.PintChagPmtDtlsPtclInqReq))
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.MmbPintChagPmtDtlsInq(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbPintChagPmtDtlsInqReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1063,7 +1063,7 @@ func PintChagPmtDtlsPtclInqReq(c *gin.Context) {
 	}
 }
 
-// PintChagPmtCanReq : 포인트 충전 결제 취소 요청
+// MmbPintChagPmtCanReq : 회원 포인트 충전 결제 취소 요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -1071,7 +1071,7 @@ func PintChagPmtDtlsPtclInqReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func PintChagPmtCanReq(c *gin.Context) {
+func MmbPintChagPmtCanReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -1079,7 +1079,7 @@ func PintChagPmtCanReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.PintChagPmtCanReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngmem.MmbPintChagPmtCanReq)}
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -1089,7 +1089,7 @@ func PintChagPmtCanReq(c *gin.Context) {
 
 		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.PintChagPmtCan(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.PintChagPmtCanReq))
+		resultFlag, errCd, errMsg := bizmafiamngservice.MmbPintChagPmtCan(db, admnInfo, reqInfo.D.(*bmlmafiamngmem.MmbPintChagPmtCanReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

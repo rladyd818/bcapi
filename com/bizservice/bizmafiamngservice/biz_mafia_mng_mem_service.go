@@ -544,8 +544,8 @@ func MmbMgntCartSscrpPlanDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo
 func MmbMgntCartSscrpPlanSave(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbMgntCartSscrpPlanSaveReq) (bool, string, string) {
 
 	var (
-		planChgBefMmbSscrpStCd string                       //플랜수정전회원구독상태코드
-		sscrpPmtDBInfo         bmlmafiamngmem.SscrpPmtBInfo //구독결제DB정보
+		planChgBefMmbSscrpStCd string                       // 플랜수정전회원구독상태코드
+		sscrpPmtDBInfo         bmlmafiamngmem.SscrpPmtBInfo // 구독결제DB정보
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -1052,11 +1052,11 @@ func MmbPintChg(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	return true, "", ""
 }
 
-// PintChagPmtPtclListInq : 포인트 충전 결제 내역 목록 조회 요청
+// MmbPintChagPmtListInq : 회원 포인트 충전 결제 목록 조회 요청
 // @Summary :
 // @Description :
-func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtPtclListInqReq) (bool, string, string, bmlmafiamngmem.PintChagPmtPtclListInqReply) {
-	var reply bmlmafiamngmem.PintChagPmtPtclListInqReply
+func MmbPintChagPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintChagPmtListInqReq) (bool, string, string, bmlmafiamngmem.MmbPintChagPmtListInqReply) {
+	var reply bmlmafiamngmem.MmbPintChagPmtListInqReply
 
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
 	if !ok {
@@ -1097,11 +1097,11 @@ func PintChagPmtPtclListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 	return true, "", "", reply
 }
 
-// PintChagPmtDtlsPtclInq : 포인트 충전 결제 상세 내역 조회 요청
+// MmbPintChagPmtDtlsInq : 회원 포인트 충전 결제 상세 조회 요청
 // @Summary :
 // @Description :
-func PintChagPmtDtlsPtclInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtDtlsPtclInqReq) (bool, string, string, bmlmafiamngmem.PintChagPmtDtlsPtclInqReply) {
-	var reply bmlmafiamngmem.PintChagPmtDtlsPtclInqReply
+func MmbPintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintChagPmtDtlsInqReq) (bool, string, string, bmlmafiamngmem.MmbPintChagPmtDtlsInqReply) {
+	var reply bmlmafiamngmem.MmbPintChagPmtDtlsInqReply
 
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
 	if !ok {
@@ -1140,10 +1140,10 @@ func PintChagPmtDtlsPtclInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRe
 	return true, "", "", reply
 }
 
-// PintChagPmtCan : 포인트 충전 결제 취소 요청
+// MmbPintChagPmtCan : 회원 포인트 충전 결제 취소 요청
 // @Summary :
 // @Description :
-func PintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.PintChagPmtCanReq) (bool, string, string) {
+func MmbPintChagPmtCan(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngmem.MmbPintChagPmtCanReq) (bool, string, string) {
 
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
 	if !ok {
