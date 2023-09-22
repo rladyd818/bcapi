@@ -3679,91 +3679,99 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 				Logs(postFileThumns, postFileThumn)
 			return
 		}
+
 		// 삭제 이외 파일의 순번 정렬 - 순차적이지 않을 수 있음. 이미지가 아닌 파일이 섞일 수 있기 때문에
-		for _, v := range postFileThumns {
-			// 썸네일 마지막 번호를 모르기에 먼저 계산
-			if !IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
-				// 삭제 파일의 순번보다 크면 첨부파일 번호를 하나씩 빼줌
-				if v.RegSeq > pRequest.PostApndFileIdx {
-					v.RegSeq = v.RegSeq - 1
+		if len(postFileThumns) > 0 {
+			for _, v := range postFileThumns {
+				// 썸네일 마지막 번호를 모르기에 먼저 계산
+				if !IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
+					// 삭제 파일의 순번보다 크면 첨부파일 번호를 하나씩 빼줌
+					if v.RegSeq > pRequest.PostApndFileIdx {
+						v.RegSeq = v.RegSeq - 1
+					}
+					insertPostFileThumns = append(insertPostFileThumns, v)
+				} else {
+					deleteS3PostFileThumns = append(deleteS3PostFileThumns, v)
 				}
-				insertPostFileThumns = append(insertPostFileThumns, v)
-			} else {
-				deleteS3PostFileThumns = append(deleteS3PostFileThumns, v)
 			}
-		}
-		crdValid = nil
+			crdValid = nil
 
-		// 썸네일 목록 모두 삭제
-		crdValid = tx.Delete(&postFileThumns, postFileThumn)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-				SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
-				Logs(postFileThumn, postFileThumns)
-			return
-		}
-		if int(crdValid.RowsAffected) != len(postFileThumns) {
-			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-				SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
-				Logs(postFileThumn, postFileThumns)
-			return
-		}
-		crdValid = nil
-
-		// 썸네일 목록 생성
-		if len(insertPostFileThumns) > 0 {
-			crdValid = tx.Create(&insertPostFileThumns)
+			// 썸네일 목록 모두 삭제
+			crdValid = tx.Delete(&postFileThumns, postFileThumn)
 			err = crdValid.Error
 			if err != nil {
-				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-					SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
-					Logs(insertPostFileThumns)
+				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
+					Logs(postFileThumn, postFileThumns)
 				return
 			}
-			if int(crdValid.RowsAffected) != len(insertPostFileThumns) {
-				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-					SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
-					Logs(insertPostFileThumns)
+			if int(crdValid.RowsAffected) != len(postFileThumns) {
+				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
+					Logs(postFileThumn, postFileThumns)
+				return
+			}
+			crdValid = nil
+
+			// 썸네일 목록 생성
+			if len(insertPostFileThumns) > 0 {
+				crdValid = tx.Create(&insertPostFileThumns)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+						SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
+						Logs(insertPostFileThumns)
+					return
+				}
+				if int(crdValid.RowsAffected) != len(insertPostFileThumns) {
+					encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+						SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
+						Logs(insertPostFileThumns)
+					return
+				}
+				crdValid = nil
+			}
+		}
+
+		// 첨부파일 모두 삭제
+		if len(postFiles) > 0 {
+			crdValid = tx.Delete(&postFiles, postFile)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
+					Logs(postFiles)
+				return
+			}
+			if crdValid.RowsAffected < 1 {
+				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+					SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
+					Logs(crdValid.RowsAffected, postFiles)
 				return
 			}
 			crdValid = nil
 		}
 
-		// 첨부파일 모두 삭제
-		crdValid = tx.Delete(&postFiles, postFile)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-				SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
-				Logs(postFiles)
-			return
-		}
-		if crdValid.RowsAffected < 1 {
-			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-				SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
-				Logs(crdValid.RowsAffected, postFiles)
-			return
-		}
-		crdValid = nil
-
 		// 첨부파일 목록 생성
-		crdValid = tx.Create(&insertPostFiles)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-				SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
-				Logs(insertPostFiles)
-			return
+		if len(insertPostFiles) > 0 {
+			crdValid = tx.Create(&insertPostFiles)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+					SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
+					Logs(insertPostFiles)
+				return
+			}
+			if int(crdValid.RowsAffected) != len(insertPostFiles) {
+				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+					SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
+					Logs(insertPostFiles)
+				return
+			}
+			crdValid = nil
 		}
-		if int(crdValid.RowsAffected) != len(insertPostFiles) {
-			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-				SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
-				Logs(insertPostFiles)
-			return
-		}
-		crdValid = nil
 
+		// 게시물정보 업데이트
 		// 첨부파일 수가 삭제한 파일수와 동일하면 첨부파일이 더이상 없으므로 게시물의 첨부파일 여부를 변경
 		if cartPost.FileTotCnt == 1 && cartPost.FileTotCnt == crdValid.RowsAffected {
 			cartPost.FileApndYn = bcnmafiacart.FlagN
