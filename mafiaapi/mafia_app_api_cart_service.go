@@ -4358,10 +4358,13 @@ func postApndFileDelReq(c *gin.Context) {
 		}
 
 		var (
-			reply      bmlmafiacart.PostInfoInqReplyV120
-			err, txErr error
-			tx         *gorm.DB
-			encNew     *utility.ErrNCode
+			reply         bmlmafiacart.PostInfoInqReplyV120
+			err, txErr    error
+			tx            *gorm.DB
+			encNew        *utility.ErrNCode
+			resultFlag    bool
+			errCd, errMsg string
+			res           bmlmafiacart.PostInfoInqReq
 		)
 
 		encNew = utility.NewEnc(mmbInfo, bcncommon.SystemLogDebug)
@@ -4372,6 +4375,11 @@ func postApndFileDelReq(c *gin.Context) {
 			if r := recover(); r != nil {
 				tx.Rollback()
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			}
+
+			if !resultFlag {
+				tx.Rollback()
+				return
 			}
 
 			if encNew.ErrCode() != nil {
@@ -4399,14 +4407,14 @@ func postApndFileDelReq(c *gin.Context) {
 			return
 		}
 
-		req, resultFlag, errCd, errMsg := bizmafiaservice.PostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
+		res, resultFlag, errCd, errMsg = bizmafiaservice.PostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
 		if resultFlag && len(errCd) < 1 {
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120(tx, &mmbInfo, &req)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120(tx, &mmbInfo, &res)
 			// 등급 갱신
 			if resultFlag {
-				reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(tx, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 					MmbNo:  mmbInfo.MmbNo,
-					CartNo: req.CartNo,
+					CartNo: res.CartNo,
 				})
 			}
 		}
@@ -5062,10 +5070,13 @@ func notiMttrApndFileDelReq(c *gin.Context) {
 		}
 
 		var (
-			reply      bmlmafiacart.CartNotiMttrInfoInqReplyV120
-			err, txErr error
-			tx         *gorm.DB
-			encNew     *utility.ErrNCode
+			reply         bmlmafiacart.CartNotiMttrInfoInqReplyV120
+			err, txErr    error
+			tx            *gorm.DB
+			encNew        *utility.ErrNCode
+			resultFlag    bool
+			errCd, errMsg string
+			res           bmlmafiacart.CartNotiMttrInfoInqReq
 		)
 
 		encNew = utility.NewEnc(mmbInfo, bcncommon.SystemLogDebug)
@@ -5076,6 +5087,11 @@ func notiMttrApndFileDelReq(c *gin.Context) {
 			if r := recover(); r != nil {
 				tx.Rollback()
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			}
+
+			if !resultFlag {
+				tx.Rollback()
+				return
 			}
 
 			if encNew.ErrCode() != nil {
@@ -5103,14 +5119,14 @@ func notiMttrApndFileDelReq(c *gin.Context) {
 			return
 		}
 
-		req, resultFlag, errCd, errMsg := bizmafiaservice.NotiMttrApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
+		res, resultFlag, errCd, errMsg = bizmafiaservice.NotiMttrApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
 		if resultFlag && len(errCd) < 1 {
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120(tx, &mmbInfo, &req)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120(tx, &mmbInfo, &res)
 			// 등급 갱신
 			if resultFlag {
-				reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(tx, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 					MmbNo:  mmbInfo.MmbNo,
-					CartNo: req.CartNo,
+					CartNo: res.CartNo,
 				})
 			}
 		}

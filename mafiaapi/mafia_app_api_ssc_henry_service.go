@@ -444,10 +444,13 @@ func sscrpPostApndFileDelReq(c *gin.Context) {
 		}
 
 		var (
-			reply      bmlmafiassc.SscrpPostInfoInqReply
-			err, txErr error
-			tx         *gorm.DB
-			encNew     *utility.ErrNCode
+			reply         bmlmafiassc.SscrpPostInfoInqReply
+			err, txErr    error
+			tx            *gorm.DB
+			encNew        *utility.ErrNCode
+			resultFlag    bool
+			errCd, errMsg string
+			res           bmlmafiassc.SscrpPostInfoInqReq
 		)
 
 		encNew = utility.NewEnc(mmbInfo, bcncommon.SystemLogDebug)
@@ -458,6 +461,11 @@ func sscrpPostApndFileDelReq(c *gin.Context) {
 			if r := recover(); r != nil {
 				tx.Rollback()
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+			}
+
+			if !resultFlag {
+				tx.Rollback()
+				return
 			}
 
 			if encNew.ErrCode() != nil {
@@ -485,9 +493,9 @@ func sscrpPostApndFileDelReq(c *gin.Context) {
 			return
 		}
 
-		req, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
+		res, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
 		if resultFlag && len(errCd) < 1 {
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(tx, &mmbInfo, &req)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(tx, &mmbInfo, &res)
 		}
 
 		// 정상 처리 및 오류 정보 회신
