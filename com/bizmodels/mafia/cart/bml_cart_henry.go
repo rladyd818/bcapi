@@ -1164,6 +1164,13 @@ type CartInfoInqReplyV120 struct {
 	CartMmbGrdChgInfo       CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"`              //카르텔회원등급변경정보
 }
 
+// CartInfoInqReqV121 "CART-04-001	카르텔 정보 조회"
+type CartInfoInqReqV121 struct {
+	CartInfoInqReq
+	NotiMttrListPage PageReq `json:"notice_mttrs_list_page" binding:"omitempty"` //공지사항목록페이지
+	PostListPagePage PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
+}
+
 // MmbCartSscrpPlanInfo 회원구독플랜정보
 type MmbCartSscrpPlanInfo struct {
 	SscrpPlanNo   string    `json:"subscrp_plan_number"`       //구독플랜번호
