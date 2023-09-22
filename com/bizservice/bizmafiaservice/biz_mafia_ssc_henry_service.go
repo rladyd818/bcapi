@@ -3558,13 +3558,14 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
-		postFile             dbmlmafiacart.PostFile
-		postFiles            []dbmlmafiacart.PostFile
-		returnPostFiles      []dbmlmafiacart.PostFile
-		postFileThumn        dbmlmafiacart.PostFileThumn
-		postFileThumns       []dbmlmafiacart.PostFileThumn
-		deletePostFileThumns []dbmlmafiacart.PostFileThumn
-		returnPostFileThumns []dbmlmafiacart.PostFileThumn
+		postFile               dbmlmafiacart.PostFile        // 첨부파일 목록 조회를 위한 조건
+		postFiles              []dbmlmafiacart.PostFile      // 현재의 첨부파일 목록
+		insertPostFiles        []dbmlmafiacart.PostFile      // 순번 갱신되어 insert 할 첨부파일 목록
+		deleteS3PostFile       dbmlmafiacart.PostFile        // s3 삭제할 첨부파일 - 요청정보의 순번과 동일
+		postFileThumn          dbmlmafiacart.PostFileThumn   // 썸네일 목록 조회를 위한 조건
+		postFileThumns         []dbmlmafiacart.PostFileThumn // 현재의 썸네일 목록
+		insertPostFileThumns   []dbmlmafiacart.PostFileThumn // 순번 갱신되어 insert 할 썸네일 목록
+		deleteS3PostFileThumns []dbmlmafiacart.PostFileThumn // s3 삭제할 썸네일 목록
 
 		cartPost dbmlmafiacart.CartPost
 
@@ -3643,145 +3644,156 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	if err != nil {
 		encNew.SetTag("SscrpPostChg --> Find(&postFiles)").
 			SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
-			Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+			Logs(postFiles, postFile)
 		return
 	}
 	if crdValid.RowsAffected < cartPost.FileTotCnt {
 		encNew.SetTag("SscrpPostChg --> Find(&postFiles)").
 			SetErrCode(bcnmafiacommon.E001201179, bcnmafiacommon.E001201179Caus, bcnmafiacommon.E001201179Msg).
-			Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+			Logs(postFiles, postFile)
 		return
 	}
-	var idx int64 = 1
 	for _, v := range postFiles {
 		// 순번에 해당하는 첨부파일 찾기
-		if IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
-			postFile = v
-		} else {
+		if !IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
 			// 삭제하고 나머지 파일들의 순번 갱신
-			v.RegSeq = idx
-			returnPostFiles = append(returnPostFiles, v)
+			// 삭제 파일의 순번보다 크면 첨부파일 번호를 하나씩 빼줌
+			if v.RegSeq > pRequest.PostApndFileIdx {
+				v.RegSeq = v.RegSeq - 1
+			}
+			insertPostFiles = append(insertPostFiles, v)
+		} else {
+			deleteS3PostFile = v
 		}
-		idx = idx + 1
-	}
-	// 첨부파일이 없으면 하위 과정 생략
-	if IsEmptyString(postFile.CartPostRegId) {
-		return
 	}
 	crdValid = nil
 
 	{ // 데이터베이스에서 삭제
-		// 이미지이면 썸네일 삭제
-		if IsSame(postFile.ApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-			// 썸네일 목록 조회
-			postFileThumn.CartPostRegId = cartPost.CartPostRegId
-			crdValid = tx.Find(&postFileThumns, postFileThumn).Order(`reg_seq, img_thumn_seq`)
-			err = crdValid.Error
-			if err != nil {
-				encNew.SetTag("SscrpPostChg --> Find(&postFileThumns)").
-					SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
-					Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
-				return
-			}
-			// 삭제 이외 파일의 순번 정렬
-			var idxThumn int64 = 0
-			for _, v := range postFileThumns {
-				// 썸네일 마지막 번호를 모르기에 먼저 계산
-				if !IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
-					if v.ImgThumnSeq == 1 {
-						idxThumn = idxThumn + 1
-					}
-					v.RegSeq = idxThumn
-					returnPostFileThumns = append(returnPostFileThumns, v)
-				} else {
-					deletePostFileThumns = append(deletePostFileThumns, v)
+		// 썸네일 목록 조회
+		postFileThumn.CartPostRegId = cartPost.CartPostRegId
+		crdValid = tx.Find(&postFileThumns, postFileThumn).Order(`reg_seq, img_thumn_seq`)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("SscrpPostChg --> Find(&postFileThumns)").
+				SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).
+				Logs(postFileThumns, postFileThumn)
+			return
+		}
+		// 삭제 이외 파일의 순번 정렬 - 순차적이지 않을 수 있음. 이미지가 아닌 파일이 섞일 수 있기 때문에
+		for _, v := range postFileThumns {
+			// 썸네일 마지막 번호를 모르기에 먼저 계산
+			if !IsSame(v.RegSeq, pRequest.PostApndFileIdx) {
+				// 삭제 파일의 순번보다 크면 첨부파일 번호를 하나씩 빼줌
+				if v.RegSeq > pRequest.PostApndFileIdx {
+					v.RegSeq = v.RegSeq - 1
 				}
-			}
-			crdValid = nil
-
-			// 썸네일 목록 삭제
-			postFileThumn.RegSeq = pRequest.PostApndFileIdx
-			crdValid = tx.Delete(&deletePostFileThumns, postFileThumn)
-			err = crdValid.Error
-			if err != nil {
-				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-					SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
-					Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
-				return
-			}
-			if int(crdValid.RowsAffected) != len(deletePostFileThumns) {
-				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
-					SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
-					Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
-				return
-			}
-			crdValid = nil
-
-			// 남은 게시물 파일들의 순번 갱신
-			if len(returnPostFileThumns) > 0 {
-				crdValid = tx.Updates(returnPostFileThumns)
-				err = crdValid.Error
-				if err != nil {
-					encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-						SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
-						Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
-					return
-				}
-				if int(crdValid.RowsAffected) != len(returnPostFileThumns) {
-					encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
-						SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
-						Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
-					return
-				}
-				crdValid = nil
+				insertPostFileThumns = append(insertPostFileThumns, v)
+			} else {
+				deleteS3PostFileThumns = append(deleteS3PostFileThumns, v)
 			}
 		}
+		crdValid = nil
 
-		// 첨부파일 삭제
-		crdValid = tx.Delete(&postFile)
+		// 썸네일 목록 모두 삭제
+		crdValid = tx.Delete(&postFileThumns, postFileThumn)
 		err = crdValid.Error
 		if err != nil {
 			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
 				SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
-				Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+				Logs(postFileThumn, postFileThumns)
+			return
+		}
+		if int(crdValid.RowsAffected) != len(postFileThumns) {
+			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+				SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
+				Logs(postFileThumn, postFileThumns)
+			return
+		}
+		crdValid = nil
+
+		// 썸네일 목록 생성
+		if len(insertPostFileThumns) > 0 {
+			crdValid = tx.Create(&insertPostFileThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+					SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
+					Logs(insertPostFileThumns)
+				return
+			}
+			if int(crdValid.RowsAffected) != len(insertPostFileThumns) {
+				encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+					SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
+					Logs(insertPostFileThumns)
+				return
+			}
+			crdValid = nil
+		}
+
+		// 첨부파일 모두 삭제
+		crdValid = tx.Delete(&postFiles, postFile)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
+				SetErrCode(bcnmafiacommon.E001201155, bcnmafiacommon.E001201155Caus, bcnmafiacommon.E001201155Msg).
+				Logs(postFiles)
 			return
 		}
 		if crdValid.RowsAffected < 1 {
 			encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
 				SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
-				Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+				Logs(crdValid.RowsAffected, postFiles)
 			return
 		}
+		crdValid = nil
+
+		// 첨부파일 목록 생성
+		crdValid = tx.Create(&insertPostFiles)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+				SetErrCode(bcnmafiacommon.E001201180, bcnmafiacommon.E001201180Caus, bcnmafiacommon.E001201180Msg).
+				Logs(insertPostFiles)
+			return
+		}
+		if int(crdValid.RowsAffected) != len(insertPostFiles) {
+			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
+				SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
+				Logs(insertPostFiles)
+			return
+		}
+		crdValid = nil
 
 		// 첨부파일 수가 삭제한 파일수와 동일하면 첨부파일이 더이상 없으므로 게시물의 첨부파일 여부를 변경
 		if cartPost.FileTotCnt == 1 && cartPost.FileTotCnt == crdValid.RowsAffected {
 			cartPost.FileApndYn = bcnmafiacart.FlagN
 		}
-		cartPost.FileTotCnt = cartPost.FileTotCnt - crdValid.RowsAffected
+		cartPost.FileTotCnt = int64(len(insertPostFiles))
 		crdValid = tx.Updates(cartPost)
 		err = crdValid.Error
 		if err != nil {
 			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
 				SetErrCode(bcnmafiacommon.E001201177, bcnmafiacommon.E001201177Caus, bcnmafiacommon.E001201177Msg).
-				Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+				Logs(cartPost)
 			return
 		}
 		if crdValid.RowsAffected < 1 {
 			encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
 				SetErrCode(bcnmafiacommon.E001201178, bcnmafiacommon.E001201178Caus, bcnmafiacommon.E001201178Msg).
-				Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
+				Logs(cartPost)
 			return
 		}
 		crdValid = nil
 	}
 
 	// 첨부파일 s3 에서 삭제
-	urlElement = GetSplitFileUrl(postFile.FileLogicPath)
+	// 첨부파일 삭제
+	urlElement = GetSplitFileUrl(deleteS3PostFile.FileLogicPath)
 	_, _ = s3.S3Info.DeleteObject(urlElement.PathNFile)
 	// 썸네일 삭제시 구독 분기(유무료 경로가 다르므로)
 	if existsPlan {
 		// 해상도 수만큼 조회되었을 것임
-		for _, w := range deletePostFileThumns {
+		for _, w := range deleteS3PostFileThumns {
 			// 원본인 경우
 			if IsSame(w.ImgResolCd, bcnmafiacart.ImgSize1) {
 				// 경로 + 파일명 = full url
@@ -3800,7 +3812,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		}
 	} else {
 		// 비구독 게시물은 원본 첨부파일만 삭제
-		for _, w := range deletePostFileThumns {
+		for _, w := range deleteS3PostFileThumns {
 			// 경로 + 파일명 = full url
 			urlElement = GetSplitFileUrl(w.FileLogicPath + w.FileNm)
 			_, _ = s3.S3Info.DeleteObject(urlElement.PathNFile)
