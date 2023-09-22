@@ -1768,6 +1768,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 게시물 목록 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
+		// CART-17-010 게시물 첨부파일 삭제 요청
+		bcnmafiacart.Postappendixfiledeleterequest: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
 			// 게시물 목록 프로필 이미지
@@ -1780,6 +1785,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
+		},
+		// CART-19-006 공지사항 첨부파일 삭제 요청
+		bcnmafiacart.Noticemttrsappendixfiledeleterequest: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
 		},
 		// CART-20-001	한줄응원  목록  조회
 		bcnmafiacart.PathtailOnelincheerlistinquiry: {
@@ -1819,6 +1829,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailSubscrppostreg: {
 			// 게시물 목록 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+		},
+		// SSC-02-006 구독 게시물 첨부파일 삭제 요청
+		bcnmafiacart.Subscrppostappendixfiledeleterequest: {
 			// 게시물 상세 페이지 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
 		},
@@ -1960,6 +1975,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 게시물 목록 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
+		// CART-17-010 게시물 첨부파일 삭제 요청
+		bcnmafiacart.Postappendixfiledeleterequest: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+		},
 		// CART-19-002	공지사항  정보  조회
 		bcnmafiacart.PathtailNoticemttrsinfoinquiry: {
 			// 게시물 목록 프로필 이미지
@@ -1972,6 +1992,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// CART-19-006 공지사항 첨부파일 삭제 요청
+		bcnmafiacart.Noticemttrsappendixfiledeleterequest: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
 		},
 		// CART-20-001	한줄응원  목록  조회
 		bcnmafiacart.PathtailOnelincheerlistinquiry: {
@@ -2011,6 +2036,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailSubscrppostreg: {
 			// 게시물 목록 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+		},
+		// SSC-02-006 구독 게시물 첨부파일 삭제 요청
+		bcnmafiacart.Subscrppostappendixfiledeleterequest: {
 			// 게시물 상세 페이지 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
 		},
