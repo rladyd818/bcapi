@@ -335,8 +335,8 @@ func IsImageURL(url string) (bool, error) {
 	return false, nil
 }
 
-// IsThatBoard 올바른 게시판 기능 API 사용인지 확인. pBrdTypCd == pMyBrdType 인지 확인하고 오류 메시지 반환
-func IsThatBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *utility.ErrNCode) {
+// IsThisBoard 올바른 게시판 기능 API 사용인지 확인. pBrdTypCd == pMyBrdType 인지 확인하고 오류 메시지 반환
+func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *utility.ErrNCode) {
 	// 일반, 스토리는 같은 것으로 간주
 	if IsSame(string(pBrdTypCd), string(bcnmafiacart.CartBrdTypesStory)) {
 		pBrdTypCd = bcnmafiacart.CartBrdTypesNormal
@@ -2417,7 +2417,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 
 	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시판 종류와 다를 때 오류 처리
-	IsThatBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
 	if encNew.ErrCode() != nil {
 		return
 	}
@@ -3584,7 +3584,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	}
 
 	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시물이 속한 게시판 종류와 다를 때 오류 처리
-	IsThatBoard(bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	IsThisBoard(bcnmafiacart.BrdTypes(myDbmlCartBrd.BrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
 	if encNew.ErrCode() != nil {
 		return
 	}
@@ -3709,7 +3709,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 					Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
 				return
 			}
-			if int(crdValid.RowsAffected) == len(deletePostFileThumns) {
+			if int(crdValid.RowsAffected) != len(deletePostFileThumns) {
 				encNew.SetTag("SscrpPostChg --> Delete(&postFile)").
 					SetErrCode(bcnmafiacommon.E001201156, bcnmafiacommon.E001201156Caus, bcnmafiacommon.E001201156Msg).
 					Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
@@ -3727,7 +3727,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
 					return
 				}
-				if int(crdValid.RowsAffected) == len(returnPostFileThumns) {
+				if int(crdValid.RowsAffected) != len(returnPostFileThumns) {
 					encNew.SetTag("SscrpPostChg --> Updates(cartPost)").
 						SetErrCode(bcnmafiacommon.E001201181, bcnmafiacommon.E001201181Caus, bcnmafiacommon.E001201181Msg).
 						Logs(cartPost.Regr, pMmbInfo.MmbRegId, strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId))
@@ -3757,7 +3757,6 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		if cartPost.FileTotCnt == 1 && cartPost.FileTotCnt == crdValid.RowsAffected {
 			cartPost.FileApndYn = bcnmafiacart.FlagN
 		}
-		// TODO 여기 파일 1개일 때 1개 파일 삭제하면 정상적으로 0이 되지 않고 그대로 1임
 		cartPost.FileTotCnt = cartPost.FileTotCnt - crdValid.RowsAffected
 		crdValid = tx.Updates(cartPost)
 		err = crdValid.Error
@@ -3876,7 +3875,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	}
 
 	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시물이 속한 게시판 종류와 다를 때 오류 처리
-	IsThatBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
 	if encNew.ErrCode() != nil {
 		return
 	}
