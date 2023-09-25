@@ -2511,9 +2511,9 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 	// 공지사항인 경우만 제목이 있음
 	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 {
-		cartPost.Title = &sql.NullString{String: pRequest.PostTitle, Valid: true}
+		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
 	} else {
-		cartPost.Title = &sql.NullString{}
+		cartPost.Title = sql.NullString{}
 	}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
@@ -2522,7 +2522,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
 		cartPost.VotYn = pRequest.VotYn
 	}
-	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
+	cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(pRequest.PostFileList)), Valid: true}
 	cartPost.ComentTotCnt = 0
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
@@ -3647,7 +3647,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			Logs(postFiles, postFile)
 		return
 	}
-	if crdValid.RowsAffected < cartPost.FileTotCnt {
+	if crdValid.RowsAffected < cartPost.FileTotCnt.Int64 {
 		encNew.SetTag("SscrpPostChg --> Find(&postFiles)").
 			SetErrCode(bcnmafiacommon.E001201179, bcnmafiacommon.E001201179Caus, bcnmafiacommon.E001201179Msg).
 			Logs(postFiles, postFile)
@@ -3772,9 +3772,9 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		}
 
 		// 게시물정보 업데이트
-		cartPost.FileTotCnt = int64(len(insertPostFiles))
+		cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(insertPostFiles)), Valid: true}
 		cartPost.FileApndYn = bcnmafiacart.FlagY
-		if cartPost.FileTotCnt < 1 {
+		if cartPost.FileTotCnt.Int64 < 1 {
 			cartPost.FileApndYn = bcnmafiacart.FlagN
 		}
 		crdValid = tx.Updates(cartPost)
@@ -4490,7 +4490,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	cartPost.Ctt = pRequest.PostCtt
 	//cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = pRequest.FileApndYn
-	cartPost.FileTotCnt = int64(len(pRequest.PostFileList))
+	cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(pRequest.PostFileList)), Valid: true}
 	//cartPost.ComentTotCnt = 0
 	//cartPost.Regdt = srvrTime
 	//cartPost.Regr = pMmbInfo.MmbRegId
