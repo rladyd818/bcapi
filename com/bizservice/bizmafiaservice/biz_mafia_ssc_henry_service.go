@@ -3772,11 +3772,11 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		}
 
 		// 게시물정보 업데이트
-		// 첨부파일 수가 삭제한 파일수와 동일하면 첨부파일이 더이상 없으므로 게시물의 첨부파일 여부를 변경
-		if cartPost.FileTotCnt == 1 && cartPost.FileTotCnt == crdValid.RowsAffected {
+		cartPost.FileTotCnt = int64(len(insertPostFiles))
+		cartPost.FileApndYn = bcnmafiacart.FlagY
+		if cartPost.FileTotCnt < 1 {
 			cartPost.FileApndYn = bcnmafiacart.FlagN
 		}
-		cartPost.FileTotCnt = int64(len(insertPostFiles))
 		crdValid = tx.Updates(cartPost)
 		err = crdValid.Error
 		if err != nil {
