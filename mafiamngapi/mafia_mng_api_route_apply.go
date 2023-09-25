@@ -272,14 +272,14 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSsc.POST("/subscrppaymentccl", SscrpPmtCanReq)             // W-MNG-SSC-01-003 구독 결제 취소
 	}
 
-	// 포인트
-	rgMngApiPint := r.Group("/pint").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
-	{
-		// 포린트 충전 관리
-		rgMngApiPint.POST("/pointchargpaymentlistinquiry", PintChagPmtListInqReq)  // W-MNG-PINT-01-001 포인트 충전 결제 목록 조회
-		rgMngApiPint.POST("/pointchargpaymentdetilinquiry", PintChagPmtDtlsInqReq) // W-MNG-PINT-01-001 포인트 충전 결제 상세 조회
-		rgMngApiPint.POST("/pointchargpaymentccl", PintChagPmtCanReq)              // W-MNG-PINT-01-001 포인트 충전 결제 취소
-	}
+	//// 포인트
+	//rgMngApiPint := r.Group("/pint").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//{
+	//	// 포린트 충전 관리
+	//	rgMngApiPint.POST("/pointchargpaymentlistinquiry", PintChagPmtListInqReq)  // W-MNG-PINT-01-001 포인트 충전 결제 목록 조회
+	//	rgMngApiPint.POST("/pointchargpaymentdetilinquiry", PintChagPmtDtlsInqReq) // W-MNG-PINT-01-001 포인트 충전 결제 상세 조회
+	//	rgMngApiPint.POST("/pointchargpaymentccl", PintChagPmtCanReq)              // W-MNG-PINT-01-001 포인트 충전 결제 취소
+	//}
 
 	// 정산
 	rgMngApiSet := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
