@@ -1724,12 +1724,12 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 		cartPost.PostLvl = v.PostLvl
 		cartPost.MmbRegId = v.PMmbRegId
 		cartPost.BltnNo = v.BltnNo
-		cartPost.Title = &sql.NullString{String: v.Title, Valid: true}
+		cartPost.Title = sql.NullString{String: v.Title, Valid: true}
 		cartPost.Ctt = v.Ctt
 		cartPost.PostStCd = v.PostStCd
 		cartPost.FileApndYn = v.FileApndYn
 		cartPost.VotYn = v.VotYn
-		cartPost.FileTotCnt = v.FileTotCnt
+		cartPost.FileTotCnt = sql.NullInt64{Int64: v.FileTotCnt, Valid: true}
 		cartPost.ComentTotCnt = v.ComentTotCnt - 1
 		cartPost.ComentWrtgYn = v.ComentWrtgYn
 		cartPost.SscrpPostInqYn = v.SscrpPostInqYn
