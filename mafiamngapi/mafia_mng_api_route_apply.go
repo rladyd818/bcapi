@@ -275,8 +275,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 	// 포인트
 	rgMngApiPint := r.Group("/pint").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		// 포린트 입금 관리
-		rgMngApiPint.POST("/", FaqListInqReq) // W-MNG-FAQ-01-001	FAQ 목록 조회 요청
+		// 포린트 충전 관리
+		rgMngApiPint.POST("/pointchargpaymentlistinquiry", PintChagPmtListInqReq)  // W-MNG-PINT-01-001 포인트 충전 결제 목록 조회
+		rgMngApiPint.POST("/pointchargpaymentdetilinquiry", PintChagPmtDtlsInqReq) // W-MNG-PINT-01-001 포인트 충전 결제 상세 조회
+		rgMngApiPint.POST("/pointchargpaymentccl", PintChagPmtCanReq)              // W-MNG-PINT-01-001 포인트 충전 결제 취소
 	}
 
 	// 정산

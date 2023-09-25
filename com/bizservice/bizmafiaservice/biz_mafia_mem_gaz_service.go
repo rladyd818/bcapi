@@ -8,6 +8,7 @@ import (
 	"bcapi/lib/utility/page"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
+	"github.com/shopspring/decimal"
 	"net/url"
 	"path"
 	"strings"
@@ -1965,6 +1966,8 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 		CartProfImgFilePath:    pRequest.CartProfImgUrl,
 		CartCvrImgFilePath:     pRequest.CartCvrImgUrl,
 		CartMbleCvrImgFilePath: pRequest.CartMbleCvrImgUrl,
+		SscrpPlanCommRt:        decimal.NewFromFloat(14.0),
+		PintWdrwCommRt:         decimal.NewFromFloat(14.0),
 		Regdt:                  srvrTime,
 		Regr:                   pMmbInfo.MmbRegId,
 	}
