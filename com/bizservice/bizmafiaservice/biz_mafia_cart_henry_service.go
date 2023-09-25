@@ -8834,12 +8834,12 @@ func PostComentRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	post.PostLvl = postNBlk.PostLvl
 	post.MmbRegId = postNBlk.MmbRegId
 	post.BltnNo = postNBlk.BltnNo
-	post.Title = &sql.NullString{String: postNBlk.Title, Valid: true}
+	post.Title = sql.NullString{String: postNBlk.Title, Valid: true}
 	post.Ctt = postNBlk.Ctt
 	post.PostStCd = postNBlk.PostStCd
 	post.FileApndYn = postNBlk.FileApndYn
 	post.VotYn = postNBlk.VotYn
-	post.FileTotCnt = postNBlk.FileTotCnt
+	post.FileTotCnt = sql.NullInt64{Int64: postNBlk.FileTotCnt, Valid: true}
 	// cart_post에 댓글 수 증가
 	post.ComentTotCnt = postNBlk.ComentTotCnt + 1
 	post.ComentWrtgYn = postNBlk.ComentWrtgYn
@@ -11863,12 +11863,12 @@ func OnlneCherRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	cartPost.Title = &sql.NullString{}
+	cartPost.Title = sql.NullString{}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = bcnmafiacart.CartPosting
 	cartPost.FileApndYn = bcnmafiacart.FlagN
 	cartPost.VotYn = bcnmafiacart.FlagN
-	cartPost.FileTotCnt = 0
+	cartPost.FileTotCnt = sql.NullInt64{Int64: 0, Valid: true}
 	cartPost.ComentTotCnt = 0
 	cartPost.Regdt = srvrTime
 	cartPost.Regr = pMmbInfo.MmbRegId
