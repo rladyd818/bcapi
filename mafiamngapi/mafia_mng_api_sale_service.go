@@ -647,7 +647,7 @@ func SalePriceInfoChgReq(c *gin.Context) {
 	}
 }
 
-// SalePriceInfoDelReq : 판매 가격 정보 수정
+// SalePriceInfoDelReq : 판매 가격 정보 삭제
 // @Summary
 // @Description
 // @Accept  json
@@ -664,7 +664,7 @@ func SalePriceInfoDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SalePriceInfoChg)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SalePriceInfoDel)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -672,7 +672,7 @@ func SalePriceInfoDelReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		resultFlag, errCd, errMsg := bizmafiamngservice.SalePriceInfoChgReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePriceInfoChg))
+		resultFlag, errCd, errMsg := bizmafiamngservice.SalePriceInfoDelReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePriceInfoDel))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
