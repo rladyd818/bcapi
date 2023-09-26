@@ -48,11 +48,11 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
 	//}
-	//
-	//rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
-	//{
-	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
-	//}
+
+	rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
+	}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
