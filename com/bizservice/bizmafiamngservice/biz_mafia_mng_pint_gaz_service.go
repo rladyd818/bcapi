@@ -104,9 +104,9 @@ func PintChagPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		d1 = d1.Where(`pcpi.chag_pint >= ?`, pRequest.StrChagPint)
 	} else if pRequest.StrChagPint > 0 && pRequest.EndChagPint > 0 {
 		if pRequest.StrChagPint > pRequest.EndChagPint {
-			//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "pmt_amt-->Compare")
-			//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500001)
-			return false, bcnmafiamngcommon.ME002500001, bcnmafiamngcommon.ME002500001Msg, resp
+			utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "chag_pint-->Compare")
+			utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600002)
+			return false, bcnmafiamngcommon.ME002600002, bcnmafiamngcommon.ME002600002Msg, resp
 		}
 		d1 = d1.Where(`pcpi.chag_pint BETWEEN ? AND ?`, pRequest.StrChagPint, pRequest.EndChagPint)
 	} else if pRequest.StrChagPint == 0 && pRequest.EndChagPint > 0 {
@@ -118,9 +118,9 @@ func PintChagPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		d1 = d1.Where(`pcpi.pmt_amt >= ?`, pRequest.StrPmtAmt)
 	} else if pRequest.StrPmtAmt > 0 && pRequest.EndPmtAmt > 0 {
 		if pRequest.StrPmtAmt > pRequest.EndPmtAmt {
-			//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "pmt_amt-->Compare")
-			//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500001)
-			return false, bcnmafiamngcommon.ME002500001, bcnmafiamngcommon.ME002500001Msg, resp
+			utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "pmt_amt-->Compare")
+			utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600003)
+			return false, bcnmafiamngcommon.ME002600003, bcnmafiamngcommon.ME002600003Msg, resp
 		}
 		d1 = d1.Where(`pcpi.pmt_amt BETWEEN ? AND ?`, pRequest.StrPmtAmt, pRequest.EndPmtAmt)
 	} else if pRequest.StrPmtAmt == 0 && pRequest.EndPmtAmt > 0 {
@@ -129,9 +129,9 @@ func PintChagPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(d1, pRequest.PageNo, pRequest.Pagerecnum, &resp.PintChagPmtList)
 	if err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtListInq-->Scan", err.Error())
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500002, err.Error())
-		return false, bcnmafiamngcommon.ME002500002, bcnmafiamngcommon.ME002500002Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtListInq-->Scan", err.Error())
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600001, err.Error())
+		return false, bcnmafiamngcommon.ME002600001, bcnmafiamngcommon.ME002600001Msg, resp
 	}
 
 	resp.PageInfo = sp
@@ -207,9 +207,9 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM009' AND use_yn = 'Y') cc4 ON cc4.com_cd = pcpi.isd_pmt_st_cd")
 
 	if err := d1.Find(&resp).Error; err != nil {
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtInfoInq-->PmtDtlsInfo-->Find")
-		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500003, err.Error())
-		return false, bcnmafiamngcommon.ME002500003, bcnmafiamngcommon.ME002500004Msg, resp
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "PintChagPmtDtlsInq-->Find")
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600004, err.Error())
+		return false, bcnmafiamngcommon.ME002600004, bcnmafiamngcommon.ME002600004Msg, resp
 	}
 
 	return true, "", "", resp
@@ -220,21 +220,19 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 // @Description :
 func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngpint.PintChagPmtCanReqInfo) (bool, string, string) {
 
-	var ()
-
 	// 결제취소대상 회원정보 조회
 	ok, errCd, errMsg, mmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
 	if !ok {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->GetMmbHoldPint", errCd, errMsg)
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->GetMmbInfo", errCd, errMsg)
+		return false, bcnmafiamngcommon.ME002600005, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 유료 포인트 조회
 	var pint dbmlmafiapint.Pint
 	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiamngpint.PintStUse, bcnmafiamngpint.PintDvCdPy)
 	if err := dbPint.Find(&pint).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->Find", err.Error())
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->pintInfo->Find", err.Error())
+		return false, bcnmafiamngcommon.ME002600007, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 포인트 충전 결제 정보 조회
@@ -243,20 +241,20 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	d1 = d1.Where("chag_pmt_no = ? AND pmt_st_cd = ? AND mmb_reg_id = (SELECT mi.mmb_reg_id FROM mmb_info mi WHERE mi.mmb_no = ?)", pRequest.ChagPmtNo, bcnmafiacart.PmtStCompletePayment, pRequest.MmbNo)
 	if err := d1.Take(&pintChagPmtInfo).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->cpltSscrpPmtInfo->Take", err)
-		return false, bcnmafiamngcommon.ME002500012, bcnmafiamngcommon.ME002500013Msg
+		return false, bcnmafiamngcommon.ME002600009, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 결제 취소 대상 회원 보유 포인트 조회
 	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pintChagPmtInfo.MmbRegId, pint.PintRegId)
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->GetMmbHoldPint", errCd, errMsg)
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600008, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 보유 포인트 부족 시 리턴
 	if mmbHoldPint.HoldPint < pintChagPmtInfo.ChagPint {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan", fmt.Sprintf("[insufficient point balance] mmbHoldPintAmt: %v < canPintAmt: %v", mmbHoldPint.HoldPint, pintChagPmtInfo.ChagPint))
-		return false, bcnmafiamngcommon.ME0003040007, bcnmafiamngcommon.ME0003040007Msg
+		return false, bcnmafiamngcommon.ME002600010, bcnmafiamngcommon.ME002600010Msg
 	}
 
 	/*
@@ -273,13 +271,13 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		}
 	}()
 
-	// 1. pint_chag_pmt_info '환불중' 업데이트
-	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStRefdInProgress // 환불중 -> 실제 승인취소 후 '환불완료'로 업데이트됨
-	if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
-		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->Updates(&cpltChagPmtInfo)", err.Error())
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
-	}
+	//// 1. pint_chag_pmt_info '환불중' 업데이트
+	//pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStRefdInProgress // 환불중 -> 실제 승인취소 후 '환불완료'로 업데이트됨
+	//if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
+	//	tx.Rollback()
+	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->Updates(&cpltChagPmtInfo)", err.Error())
+	//	return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+	//}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
@@ -299,7 +297,7 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	if err := tx.Create(&pintUse).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->Create(&pintUse)", err.Error())
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600011, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 3. pint '사용 포인트' 업데이트
@@ -310,14 +308,14 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	if err := txPintUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogHookMSTeams, "PintChagPmtCan->Exec", err.Error())
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600012, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 업데이트된 데이터가 존재하지 않는 경우 오류 반환
 	if txPintUpdate.RowsAffected != 1 {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogHookMSTeams, "PintChagPmtCan->Exec", "txPintUpdate.RowsAffected != 1")
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600013, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 4. mmb_hold_pint '보유 포인트' 업데이트
@@ -330,21 +328,21 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	if err := txMmbHoldPintUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogHookMSTeams, "PintChagPmtCan->Exec", err.Error())
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600014, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 업데이트된 데이터가 존재하지 않는 경우 오류 반환
 	if txMmbHoldPintUpdate.RowsAffected != 1 {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogHookMSTeams, "PintChagPmtCan->Exec", "txMmbHoldPintUpdate.RowsAffected != 1")
-		return false, bcnmafiamngcommon.ME0003040006, bcnmafiamngcommon.ME0003040006Msg
+		return false, bcnmafiamngcommon.ME002600015, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	payAcsTkn, err := GetPGAcsTkn(pAdmnInfo)
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan->GetPGAcsTkn", err)
-		return false, bcnmafiamngcommon.ME002500020, bcnmafiamngcommon.ME002500013Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan->GetPGAcsTkn", err)
+		return false, bcnmafiamngcommon.ME002600016, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 성공된 결제건을 바탕으로 결제취소 로직에 사용될 payResForCancel 생성
@@ -358,8 +356,8 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, decimal.NewFromInt(pintChagPmtInfo.PmtAmt), payResForCancel)
 	if !ok {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->VoidTransaction", err)
-		return false, bcnmafiamngcommon.ME002500013, bcnmafiamngcommon.ME002500013Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan-->VoidTransaction", err)
+		return false, bcnmafiamngcommon.ME002600006, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	// 포인트충전결제정보 업데이트
@@ -369,15 +367,15 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	pintChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
 	pintChagPmtInfo.PmtCanRsn = sql.NullString{String: pRequest.PmtCanRsn, Valid: true}
 	if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
-		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500022, err.Error())
-		return false, bcnmafiamngcommon.ME002500022, bcnmafiamngcommon.ME002500013Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600017, err.Error())
+		return false, bcnmafiamngcommon.ME002600017, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->tx Commit")
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500021)
-		return false, bcnmafiamngcommon.ME002500021, bcnmafiamngcommon.ME002500013Msg
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PintChagPmtCan-->tx Commit")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002600018)
+		return false, bcnmafiamngcommon.ME002600018, bcnmafiamngcommon.ME002600006Msg
 	}
 
 	return true, "", ""
