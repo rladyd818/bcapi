@@ -812,3 +812,18 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 
 	return true, "", ""
 }
+
+// SalePriceInfoDelReqInfo : 판매 가격 정보 삭제
+// @Summary : 판매 가격 정보를 삭제한다.
+// @Description :
+func SalePriceInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSalePriceInfoDel *bmlmafiamngsale.SalePriceInfoDel) (bool, string, string) {
+
+	dbSaleInfoDelete := db.Where("cart_nft_sale_price_no = ?", pSalePriceInfoDel.CartNftSalePriceNo).Delete(&dbmlmafiasale.CartNftSalePriceInfo{})
+	if err := dbSaleInfoDelete.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoDelReqInfo-->dbSaleInfoDelete.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400016, err.Error())
+		return false, bcnmafiamngcommon.ME002400016, bcnmafiamngcommon.ME002400016Msg
+	}
+
+	return true, "", ""
+}

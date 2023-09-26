@@ -233,3 +233,9 @@ type SalePriceInfoChg struct {
 	SalePriceCalcDvCd  string `json:"sl_price_calculation_div_code" binding:"required"` //판매가격계산구분코드
 	BascPmtMnyCd       string `json:"basic_payment_money_code" binding:"required"`      //기준결제화폐코드
 }
+
+// 판매가격정보삭제 요청
+type SalePriceInfoDel struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`              //관리자번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"` //카르텔NFT판매가격번호
+}
