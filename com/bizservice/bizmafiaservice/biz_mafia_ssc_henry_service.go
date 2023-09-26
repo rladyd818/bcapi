@@ -2199,8 +2199,9 @@ func (pParam MakeThumbnailPostFileImgParam) MakeResizeThumbnailPostFileImg(postF
 		imgConvertRequest utility.ImgConvertRequest
 	)
 
-	imgConvertRequest.OrgBckNm = pParam.TargetUrlElement.BucketName
-	imgConvertRequest.OrgUrl = pParam.TargetUrlElement.FullUrl
+	imgConvertRequest.TargetBckNm = pParam.TargetUrlElement.BucketName
+	imgConvertRequest.TargetUrl = pParam.TargetUrlElement.FullUrl
+	imgConvertRequest.TargetPathNFile = pParam.TargetUrlElement.PathNFile
 	imgConvertRequest.DestBckNm = pParam.DestBucketName
 	imgConvertRequest.DestPathNFile = pParam.DestPathNFile
 	imgConvertRequest.ImgResolWidth = MapResolWidthNHeight[pParam.Resolution].Width

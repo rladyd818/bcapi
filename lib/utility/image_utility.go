@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"errors"
 	"flag"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
+	//"github.com/nfnt/resize"
 	"github.com/nickalie/go-webpbin"
 	"github.com/rwcarlsen/goexif/exif"
 	"golang.org/x/image/webp"
@@ -120,14 +122,15 @@ type ImgChargDvCdList struct {
 
 // ImgConvertRequest : 이미지변환요청
 type ImgConvertRequest struct {
-	OrgBckNm       string  // 버킷명
-	OrgUrl         string  // 원본URL
-	DestBckNm      string  // 목적지 버킷명
-	DestPathNFile  string  // 목적지 uri 제외한 경로+파일명
-	ImgResolWidth  int     // 이미지해상도코드
-	ImgResolHeight int     // 이미지해상도코드
-	BlurSigma      float64 // 블러 가우시안 커널 표준 편차
-	SliceHeight    int     // 슬라이스높이
+	TargetBckNm     string // 버킷명
+	TargetUrl       string // 원본URL
+	TargetPathNFile string
+	DestBckNm       string  // 목적지 버킷명
+	DestPathNFile   string  // 목적지 uri 제외한 경로+파일명
+	ImgResolWidth   int     // 이미지해상도코드
+	ImgResolHeight  int     // 이미지해상도코드
+	BlurSigma       float64 // 블러 가우시안 커널 표준 편차
+	SliceHeight     int     // 슬라이스높이
 }
 
 // ImgConvertReply : 이미지변환응답
@@ -145,15 +148,63 @@ func (i *ImgConvertReply) Init() {
 	i.ContentType = nil
 }
 
+// imageToReader
+func imageToReader(img image.Image) (bytes.Reader, error) {
+	var buf bytes.Buffer
+
+	// 이미지를 JPEG 형식으로 인코딩하여 버퍼에 저장
+	if err := jpeg.Encode(&buf, img, nil); err != nil {
+		return bytes.Reader{}, err
+	}
+
+	// bytes.Reader로 변환하여 반환
+	return *bytes.NewReader(buf.Bytes()), nil
+}
+
 // ImgResize : 리사이즈처리함수
 func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	var (
+		output    *s3.GetObjectOutput
+		imgByte   []byte
+		img       image.Image
+		pathNFile string
+		firstStr  string
+	)
+
+	if len(pRequest.TargetPathNFile) < 0 {
+		err = errors.New("file url is wrong")
+	}
+
+	firstStr = pRequest.TargetPathNFile
+	firstStr = firstStr[:1]
+
+	// pRequest.TargetPathNFile 첫글자가 "/"로 시작할 수 있기 때문에 대응하기 위한 코드임
+	if strings.Compare(firstStr, "/") == 0 {
+		pathNFile = pRequest.TargetPathNFile[1:]
+	}
+
+	// 저장된 파일의 헤더 가져오기
+	output, err = S3GetObject(pRequest.TargetBckNm, pathNFile)
 	if err != nil {
 		return
 	}
 
-	resp.Img = ResizeImg(img, pRequest.ImgResolWidth)
+	// io.ReadCloser의 내용을 버퍼에 읽어옴
+	imgByte, err = io.ReadAll(output.Body)
+	if err != nil {
+		return
+	}
+
+	// 아마도 주어진 이미지에는 EXIF 방향 태그가 포함되어 있을 경우 true 방향 태그에 따라 디코딩 후 이미지 방향을 변경
+	img, err = imaging.Decode(bytes.NewReader(imgByte), imaging.AutoOrientation(true))
+	if err != nil {
+		return
+	}
+
+	// 이미지 리사이즈
+	resp.Img = imaging.Resize(img, pRequest.ImgResolWidth, 0, imaging.Lanczos)
+
 	resp.ImgSeq = 1
 	resp.ImgSize = output.ContentLength
 	resp.ContentType = output.ContentType
@@ -164,7 +215,7 @@ func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 // ImgBlur : 블러처리함수
 func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.TargetUrl, pRequest.TargetBckNm)
 	if err != nil {
 		return
 	}
@@ -182,7 +233,7 @@ func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 	var respImg ImgConvertReply
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.TargetUrl, pRequest.TargetBckNm)
 	if err != nil {
 		return
 	}
@@ -736,10 +787,10 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err e
 }
 
 // 이미지 리사이즈 처리
-func ResizeImg(pImg image.Image, pWidth int) image.Image {
+func ResizeImg(pImg image.Image, pWidth int) (resizedImg image.Image) {
 	// 리사이징
-	resizedImg := resize.Resize(uint(pWidth), 0, pImg, resize.Lanczos3)
-	// resizedImg := imaging.Resize(pImg, pWidth, 0, imaging.Lanczos)
+	resizedImg = resize.Resize(uint(pWidth), 0, pImg, resize.Lanczos3)
+	resizedImg = imaging.Resize(pImg, pWidth, 0, imaging.Lanczos)
 	return resizedImg
 }
 
