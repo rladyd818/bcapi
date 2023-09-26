@@ -1269,6 +1269,8 @@ func CartOpenReqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 		(SELECT cci.com_cd FROM com_cd_info cci WHERE cci.com_cd = cor.cart_open_req_st_cd and cci.use_yn = "Y") AS req_st_cd,
 		(SELECT cci.com_cd FROM com_cd_info cci WHERE cci.com_cd = cor.cncrn_sphr_cd and cci.use_yn = "Y") AS cncrn_sphr_cd,
 		cor.ntry_apv_yn AS ntry_apv_yn,
+		cor.sscrp_plan_comm_rt AS sscrp_plan_comm_rt,
+		cor.pint_wdrw_comm_rt AS pint_wdrw_comm_rt, 
 		cor.cart_prof_img_file_path AS cart_prof_img,
 		cor.cart_cvr_img_file_path AS cart_cvr_img,
 		cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img,
@@ -1347,6 +1349,8 @@ func CartOpenReqSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		"cart_open_req_st_cd": pRequest.ReqStCd,
 		"cncrn_sphr_cd":       pRequest.CncrnSphrCd,
 		"ntry_apv_yn":         pRequest.NtryApvYn,
+		"sscrp_plan_comm_rt":  pRequest.SscrpPlanCommRt,
+		"pint_wdrw_comm_rt":   pRequest.PintWdrwCommRt,
 		"cart_destn":          pRequest.CartDestn,
 		"open_req_reply":      pRequest.OpenReqReply,
 		"moddt":               srvrTime,
@@ -1385,7 +1389,9 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cor.cart_destn AS cart_destn,
 				cor.cart_open_req_st_cd AS cart_open_req_st_cd,
 				cor.cncrn_sphr_cd AS cncrn_sphr_cd,
-				cor.ntry_apv_yn AS ntry_apv_yn, 
+				cor.ntry_apv_yn AS ntry_apv_yn,
+				cor.sscrp_plan_comm_rt AS sscrp_plan_comm_rt,
+				cor.pint_wdrw_comm_rt AS pint_wdrw_comm_rt,
 				cor.cart_prof_img_file_path AS cart_prof_img,
 				cor.cart_cvr_img_file_path AS cart_cvr_img,
 				cor.cart_mble_cvr_img_file_path AS cart_mble_cvr_img,
@@ -1407,7 +1413,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		return false, bcnmafiamngcommon.ME001500026, bcnmafiamngcommon.ME001500026Msg
 	}
 
-	// 요청정보 확인
+	// 요청된 DB 정보 확인
 	if len(cartOpenReqProcDBInfo.CartNm) == 0 || len(pRequest.ReqStCd) == 0 || len(cartOpenReqProcDBInfo.CncrnSphrCd) == 0 || len(cartOpenReqProcDBInfo.NtryApvYn) == 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->reQuest Info null")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500007)
@@ -1498,19 +1504,21 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 카르텔 생성
 		cart := dbmlmafiacart.Cart{
-			CartRegId:        cartRegId,                         //카르텔등록ID
-			CartNo:           newCartNoInfo.NewCartNo,           //카르텔번호
-			CartNm:           cartOpenReqProcDBInfo.CartNm,      //카르텔명
-			CartStCd:         "CA00100002",                      //카르텔상태코드
-			CartCredt:        srvrTime,                          //카르텔생성일
-			CurMmbCnt:        1,                                 //현재회원수
-			CartDestn:        cartOpenReqProcDBInfo.CartDestn,   //카르텔설명
-			CncrnSphrCd:      cartOpenReqProcDBInfo.CncrnSphrCd, //관심분야코드
-			CartLvlCd:        "CA00200001",                      //카르텔레벨코드
-			NtryApvYn:        cartOpenReqProcDBInfo.NtryApvYn,   //가입승인여부
-			CartOpenReqRegId: cartOpenReqRegId,                  //카르텔개설요청등록ID
-			Regdt:            srvrTime,                          //등록일
-			Regr:             cartOpenMmbRegId,                  //등록자
+			CartRegId:        cartRegId,                             //카르텔등록ID
+			CartNo:           newCartNoInfo.NewCartNo,               //카르텔번호
+			CartNm:           cartOpenReqProcDBInfo.CartNm,          //카르텔명
+			CartStCd:         "CA00100002",                          //카르텔상태코드
+			CartCredt:        srvrTime,                              //카르텔생성일
+			CurMmbCnt:        1,                                     //현재회원수
+			CartDestn:        cartOpenReqProcDBInfo.CartDestn,       //카르텔설명
+			CncrnSphrCd:      cartOpenReqProcDBInfo.CncrnSphrCd,     //관심분야코드
+			CartLvlCd:        "CA00200001",                          //카르텔레벨코드
+			NtryApvYn:        cartOpenReqProcDBInfo.NtryApvYn,       //가입승인여부
+			CartOpenReqRegId: cartOpenReqRegId,                      //카르텔개설요청등록ID
+			SscrpPlanCommRt:  cartOpenReqProcDBInfo.SscrpPlanCommRt, //구독플랜수수료율
+			PintWdrwCommRt:   cartOpenReqProcDBInfo.PintWdrwCommRt,  //포인트출금수수료율
+			Regdt:            srvrTime,                              //등록일
+			Regr:             cartOpenMmbRegId,                      //등록자
 		}
 
 		if err := tx.Create(&cart).Error; err != nil {
@@ -1928,7 +1936,45 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500024, err.Error())
 			return false, bcnmafiamngcommon.ME001500024, bcnmafiamngcommon.ME001500024Msg
 		}
+
+		// 기본 구독 플랜 생성
+		err = tx.Exec(`
+						INSERT INTO cnft.sscrp_plan (
+							sscrp_plna_reg_id,
+							cart_reg_id,
+							sscrp_plan_no,
+							sscrp_plan_nm,
+							sscrp_plan_destn,
+							sscrp_plan_lvl,
+							sscrp_plan_st_cd,
+							sscrp_mms_cnt,
+							sscrp_amt,
+							regdt,
+							regr,
+						)
+						SELECT
+							cnft.fn_get_biz_reg_id('SD',4),
+							?,
+							cnft.fn_get_biz_no_v1('SP'),
+							sscrp_plan_nm,
+							sscrp_plan_destn,
+							sscrp_plan_lvl,
+							sscrp_plan_st_cd,
+							sscrp_mms_cnt,
+							sscrp_amt,
+							?,
+							?
+						FROM cnft.sscrp_plan_basc_info
+					`, cartRegId, srvrTime, cartOpenMmbRegId).Error
+
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->SscrpPlan->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500039, err.Error())
+			return false, bcnmafiamngcommon.ME001500039, bcnmafiamngcommon.ME001500039Msg
+		}
 	}
+
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {

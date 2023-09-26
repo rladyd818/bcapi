@@ -2,6 +2,7 @@ package mngcart
 
 import (
 	"bcapi/lib/utility/page"
+	"github.com/shopspring/decimal"
 )
 
 // BosListReq - 보스목록요청
@@ -401,18 +402,20 @@ type MmbSocUrlList struct {
 
 // CartOpenReqDtlsInfo - 카르켈개설요청상세정보
 type CartOpenReqDtlsInfo struct {
-	ReqNo          string `json:"request_number"`         //요청번호
-	CartNm         string `json:"cartl_name"`             //카르텔명
-	RqsrNick       string `json:"requester_nickname"`     //요청자닉네임
-	OpenReqdt      string `json:"open_requestdate"`       //개설요청일
-	ReqStCd        string `json:"request_state_code"`     //요청상태코드
-	CncrnSphrCd    string `json:"concern_sphere_code"`    //관심분야코드
-	NtryApvYn      string `json:"entry_approval_fg"`      //가입승인여부
-	CartProfImg    string `json:"cartl_profle_img"`       //카르텔프로필이미지
-	CartCvrImg     string `json:"cartl_cover_img"`        //카르텔커버이미지
-	CartMbleCvrImg string `json:"cartl_mobile_cover_img"` //카르텔모바일커버이미지
-	CartDestn      string `json:"cartl_desctn"`           //카르텔설명
-	OpenReqReply   string `json:"open_request_reply"`     //개설요청회신
+	ReqNo           string `json:"request_number"`               //요청번호
+	CartNm          string `json:"cartl_name"`                   //카르텔명
+	RqsrNick        string `json:"requester_nickname"`           //요청자닉네임
+	OpenReqdt       string `json:"open_requestdate"`             //개설요청일
+	ReqStCd         string `json:"request_state_code"`           //요청상태코드
+	CncrnSphrCd     string `json:"concern_sphere_code"`          //관심분야코드
+	NtryApvYn       string `json:"entry_approval_fg"`            //가입승인여부
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate"`     //구독플랜수수료율
+	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate"` //포인트출금수수료율
+	CartProfImg     string `json:"cartl_profle_img"`             //카르텔프로필이미지
+	CartCvrImg      string `json:"cartl_cover_img"`              //카르텔커버이미지
+	CartMbleCvrImg  string `json:"cartl_mobile_cover_img"`       //카르텔모바일커버이미지
+	CartDestn       string `json:"cartl_desctn"`                 //카르텔설명
+	OpenReqReply    string `json:"open_request_reply"`           //개설요청회신
 }
 
 // CartOpenReqListReqInfo - 카르텔개설요청상세정보회신
@@ -423,15 +426,16 @@ type CartOpenReqDtlsInfoReply struct {
 
 // CartOpenReqSaveReqInfo - 카르텔개설요청저장요청정보
 type CartOpenReqSaveReqInfo struct {
-	AdmnNo       string `json:"admin_number" binding:"required"`        //관리자번호
-	ReqNo        string `json:"request_number" binding:"required"`      //요청번호
-	CartNm       string `json:"cartl_name" binding:"required"`          //카르텔명
-	ReqStCd      string `json:"request_state_code" binding:"required"`  //요청상태코드
-	CncrnSphrCd  string `json:"concern_sphere_code" binding:"required"` //관심분야코드
-	NtryApvYn    string `json:"entry_approval_fg" binding:"required"`   //가입승인여부
-	CartDestn    string `json:"cartl_desctn" binding:"omitempty"`       //카르텔설명
-	MmbSocUrl    string `json:"member_social_url" binding:"omitempty"`  //회원소셜URL
-	OpenReqReply string `json:"open_request_reply" binding:"omitempty"` //개설요청회신
+	AdmnNo          string `json:"admin_number" binding:"required"`                 //관리자번호
+	ReqNo           string `json:"request_number" binding:"required"`               //요청번호
+	CartNm          string `json:"cartl_name" binding:"required"`                   //카르텔명
+	ReqStCd         string `json:"request_state_code" binding:"required"`           //요청상태코드
+	CncrnSphrCd     string `json:"concern_sphere_code" binding:"required"`          //관심분야코드
+	NtryApvYn       string `json:"entry_approval_fg" binding:"required"`            //가입승인여부
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate" binding:"required"`     //구독플랜수수료율
+	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate" binding:"required"` //포인트출금수수료율
+	CartDestn       string `json:"cartl_desctn" binding:"omitempty"`                //카르텔설명
+	OpenReqReply    string `json:"open_request_reply" binding:"omitempty"`          //개설요청회신
 
 }
 
@@ -445,16 +449,18 @@ type CartOpenReqProcReqInfo struct {
 
 // CartOpenReqProcDBInfo - 카르텔개설요청처리DB정보
 type CartOpenReqProcDBInfo struct {
-	CartNm          string `json:"cartl_name"`                    //카르텔명
-	CartDestn       string `json:"cartl_desctn"`                  //카르텔설명
-	CartOpenReqStCd string `json:"cartl_open_request_state_code"` //카르텔개설요청상태코드
-	CncrnSphrCd     string `json:"concern_sphere_code"`           //관심분야코드
-	NtryApvYn       string `json:"entry_approval_fg"`             //가입승인여부
-	CartProfImg     string `json:"cartl_profle_img"`              //카르텔프로필이미지
-	CartCvrImg      string `json:"cartl_cover_img"`               //카르텔커버이미지
-	CartMbleCvrImg  string `json:"cartl_mobile_cover_img"`        //카르텔모바일커버이미지
-	MmbRegId        string `json:"member_reg_id"`                 //회원등록ID
-	RqsrNick        string `json:"requester_nickname"`            //요청자닉네임
+	CartNm          string          `json:"cartl_name"`                    //카르텔명
+	CartDestn       string          `json:"cartl_desctn"`                  //카르텔설명
+	CartOpenReqStCd string          `json:"cartl_open_request_state_code"` //카르텔개설요청상태코드
+	CncrnSphrCd     string          `json:"concern_sphere_code"`           //관심분야코드
+	NtryApvYn       string          `json:"entry_approval_fg"`             //가입승인여부
+	SscrpPlanCommRt decimal.Decimal `json:"subscrp_plan_commis_rate"`      //구독플랜수수료율
+	PintWdrwCommRt  decimal.Decimal `json:"point_withdrawal_commis_rate"`  //포인트출금수수료율
+	CartProfImg     string          `json:"cartl_profle_img"`              //카르텔프로필이미지
+	CartCvrImg      string          `json:"cartl_cover_img"`               //카르텔커버이미지
+	CartMbleCvrImg  string          `json:"cartl_mobile_cover_img"`        //카르텔모바일커버이미지
+	MmbRegId        string          `json:"member_reg_id"`                 //회원등록ID
+	RqsrNick        string          `json:"requester_nickname"`            //요청자닉네임
 }
 
 // CartOpenNewRegReq - 카르텔개설신규등록요청
