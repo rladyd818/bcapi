@@ -218,3 +218,18 @@ type SalePriceInfoReg struct {
 	SalePriceCalcDvCd string `json:"sl_price_calculation_div_code" binding:"required"` //판매가격계산구분코드
 	BascPmtMnyCd      string `json:"basic_payment_money_code" binding:"required"`      //기준결제화폐코드
 }
+
+// 판매가격정보수정 요청
+type SalePriceInfoChg struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`                  //관리자번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"`     //카르텔NFT판매가격번호
+	PmtMetdCd          string `json:"payment_mthd_code" binding:"required"`             //결제수단코드
+	PmtMnyCd           string `json:"payment_money_code" binding:"required"`            //결제화폐코드
+	PriceApclStCd      string `json:"price_apply_state_code" binding:"required"`        //가격적용상태코드
+	ApclStrdt          string `json:"apply_startdt" binding:"required"`                 //적용시작일
+	ApclEnddt          string `json:"apply_enddate" binding:"required"`                 //적용종료일
+	SalePriceQnt       int64  `json:"sl_price_quantity" binding:"required"`             //판매가격수량
+	RpsSalePriceYn     string `json:"representation_sl_price_fg" binding:"required"`    //대표판매가격여부
+	SalePriceCalcDvCd  string `json:"sl_price_calculation_div_code" binding:"required"` //판매가격계산구분코드
+	BascPmtMnyCd       string `json:"basic_payment_money_code" binding:"required"`      //기준결제화폐코드
+}
