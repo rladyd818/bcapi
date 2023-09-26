@@ -39,11 +39,11 @@ func PintChagPmtListInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		pcpi.pmt_cpldt AS pmt_cpldt,
 		pcpi.pmt_cancldt AS pmt_cancldt
 				`).
-		Table(`(SELECT chg_pmt_no, pmt_typ_cd, mble_os_cd, chag_pint, pmt_st_cd, pmt_amt, pmt_cpldt, pmt_cancldt, pmt_metd_reg_id FROM pint_chag_pmt_info) AS pcpi`).
+		Table(`(SELECT chag_pmt_no, mmb_reg_id, pmt_typ_cd, mble_os_cd, chag_pint, pmt_st_cd, pmt_amt, pmt_cpldt, pmt_cancldt, pmt_metd_reg_id FROM pint_chag_pmt_info) AS pcpi`).
 		Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = pcpi.mmb_reg_id`).
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM003' AND use_yn = 'Y') cc1 ON cc1.com_cd = pcpi.pmt_typ_cd").
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc2 ON cc2.com_cd = pcpi.pmt_st_cd").
-		Joins(`INNER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_nm = pcpi.pmt_metd_nm`).Order(`pcpi.pmt_cpldt DESC`)
+		Joins(`LEFT OUTER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id`).Order(`pcpi.pmt_cpldt DESC`)
 
 	// 닉네임
 	if len(pRequest.Nick) > 0 {
@@ -164,10 +164,10 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		mlpmi.pmt_metd_nm AS pmt_metd_nm,
 		cc3.com_cd_nm AS pmt_st,
 		cc4.com_cd_nm AS isd_pmt_st_cd,
-		pcpi.reqdt AS reqdt,
+		pcpi.pmt_reqdt AS pmt_reqdt,
 		pcpi.pmt_cpldt AS pmt_cpldt,
 		pcpi.pmt_amt AS pmt_amt,
-		pcpi.legt_trsn_no AS trsn_no,
+		pcpi.legt_trsn_no AS tx_no,
 		pcpi.legt_pmt_apv_no AS pmt_apv_no,
 		pcpi.pg_trsc_no AS pg_trsc_no,
 		pcpi.pg_ordr_no AS pg_ordr_no,
@@ -178,6 +178,7 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 		Table(`(SELECT
 					mmb_reg_id,
 					pint_chag_reg_id,
+					pmt_typ_cd,
 					chag_pmt_no,
 					mble_os_cd,
 					itlm_mms_cnt,
@@ -185,7 +186,7 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 					pmt_metd_reg_id,
 					pmt_st_cd,
 					isd_pmt_st_cd,
-					reqdt,
+					pmt_reqdt,
 					pmt_cpldt,
 					pmt_amt,
 					legt_trsn_no,
@@ -195,19 +196,19 @@ func PintChagPmtDtlsInq(db *gorm.DB, pAdminInfo bmlmafiamnglgn.AdmnInfo, pReques
 					pmt_cancldt,
 					legt_can_trsn_no,
 					pmt_can_rsn
-				FROM pint_chag_pmt_info WHERE chag_pmt_no = ? AND mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)) AS spi`, pRequest.ChagPmtNo, pRequest.MmbNo).
+				FROM pint_chag_pmt_info WHERE chag_pmt_no = ? AND mmb_reg_id = (SELECT mi2.mmb_reg_id FROM mmb_info mi2 WHERE mi2.mmb_no = ?)) AS pcpi`, pRequest.ChagPmtNo, pRequest.MmbNo).
 		Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = pcpi.mmb_reg_id`).
-		Joins(`INNER JOIN pint_chg_info pci ON pci.pint_chag_reg_id = pcpi.pint_chag_reg_id`).
+		Joins(`INNER JOIN pint_chag_info pci ON pci.pint_chag_reg_id = pcpi.pint_chag_reg_id`).
 		Joins(`INNER JOIN pint p ON p.pint_reg_id = pci.pint_reg_id`).
-		Joins(`INNER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id AND mlpmi.mmb_reg_id = pcpi.mmb_reg_id`).
+		Joins(`LEFT OUTER JOIN mmb_legt_pmt_metd_info mlpmi ON mlpmi.pmt_metd_reg_id = pcpi.pmt_metd_reg_id AND mlpmi.mmb_reg_id = pcpi.mmb_reg_id`).
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MB005' AND use_yn = 'Y') cc1 ON cc1.com_cd = mi.mmb_st_cd").
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM003' AND use_yn = 'Y') cc2 ON cc2.com_cd = pcpi.pmt_typ_cd").
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM004' AND use_yn = 'Y') cc3 ON cc3.com_cd = pcpi.pmt_st_cd").
 		Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM009' AND use_yn = 'Y') cc4 ON cc4.com_cd = pcpi.isd_pmt_st_cd")
 
 	if err := d1.Find(&resp).Error; err != nil {
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtInfoInq-->PmtDtlsInfo-->Find")
-		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500003, err.Error())
+		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "SscrpPmtInfoInq-->PmtDtlsInfo-->Find")
+		//utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500003, err.Error())
 		return false, bcnmafiamngcommon.ME002500003, bcnmafiamngcommon.ME002500004Msg, resp
 	}
 
@@ -367,7 +368,7 @@ func PintChagPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	pintChagPmtInfo.PmtCancldt = sql.NullTime{Time: srvrTime, Valid: true}
 	pintChagPmtInfo.LegtCanTrsnNo = sql.NullString{String: *payCancelRes.Content.TranSeq, Valid: true}
 	pintChagPmtInfo.PmtCanRsn = sql.NullString{String: pRequest.PmtCanRsn, Valid: true}
-	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
+	if err := tx.Updates(&pintChagPmtInfo).Error; err != nil {
 		//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500022, err.Error())
 		return false, bcnmafiamngcommon.ME002500022, bcnmafiamngcommon.ME002500013Msg
 	}
