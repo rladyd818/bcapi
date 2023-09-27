@@ -272,3 +272,28 @@ type SaleDcListInqReply struct {
 	SaleDcList []SaleDc             `json:"sl_dc_list"` //판매할인목록
 	PageInfo   *page.SimplyPageInfo `json:"page_info"`  //페이지정보
 }
+
+// 판매할인상세정보조회 요청
+type SaleDcDtlsInfoInq struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`              //관리자번호
+	SaleDcNo           string `json:"sl_dc_number" binding:"required"`              //판매할인번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"` //카르텔NFT판매가격번호
+	RegSeq             int64  `json:"reg_seq" binding:"required"`                   //등록SEQ
+}
+
+// 판매활인상세정보조회 회신
+type SaleDcDtlsInfoInqReply struct {
+	DcNm     string `json:"dc_name"`        //할인명
+	DcTypCd  string `json:"dc_type_code"`   //할인유형코드
+	DcTypNm  string `json:"dc_type_name"`   //할인유형명
+	DcStCd   string `json:"dc_state_code"`  //할인상태코드
+	DcStNm   string `json:"dc_state_name"`  //할인상태명
+	DcStrdt  string `json:"dc_startdt"`     //할인시작일
+	DcEnddt  string `json:"dc_enddate"`     //할인종료일
+	DcMthdCd string `json:"dc_method_code"` //할인방식코드
+	DcMthdNm string `json:"dc_method_name"` //할인방식명
+	DcAmt    int64  `json:"dc_amount"`      //할인액
+	DcRt     int64  `json:"dc_rate"`        //할인율
+	Regdt    string `json:"registdate"`     //등록일
+	Moddt    string `json:"moddate"`        //수정일
+}
