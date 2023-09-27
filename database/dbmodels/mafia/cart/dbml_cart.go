@@ -1486,6 +1486,43 @@ func (CartVotOptoSocInfo) TableName() string {
 	return "cart_vot_opto_soc_info"
 }
 
+// CartVotOptoFile : 카르텔투표선택지파일
+type CartVotOptoFile struct {
+	CartVotOptoFileRegId string    `json:"cartl_vote_optiop_file_reg_id" gorm:"column:cart_vot_opto_file_reg_id"` //카르텔투표선택지파일등록ID
+	CartVotOptoRegId     string    `json:"cartl_vote_optiop_reg_id" gorm:"column:cart_vot_opto_reg_id"`           //카르텔투표선택지등록ID
+	CartVotOptoFileNo    string    `json:"cartl_vote_optiop_file_number" gorm:"column:cart_vot_opto_file_no"`     //카르텔투표선택지파일번호
+	OptoApndFileCd       string    `json:"optiop_appendix_file_code" gorm:"column:opto_apnd_file_cd"`             //선택지첨부파일코드
+	FilePhycPath         string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                          //파일물리경로
+	FileLogicPath        string    `json:"file_logic_path" gorm:"column:file_logic_path"`                         //파일논리경로
+	FileNm               string    `json:"file_name" gorm:"column:file_nm"`                                       //파일명
+	FileSz               int64     `json:"file_size" gorm:"column:file_sz"`                                       //파일크기
+	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                        //등록일
+	Regr                 string    `json:"regusr" gorm:"column:regr"`                                             //등록자
+}
+
+// TableName : cart_vot_opto_file
+func (CartVotOptoFile) TableName() string {
+	return "cart_vot_opto_file"
+}
+
+// CartVotOptoFileThumnImg : 카르텔투표선택지파일썸네일이미지
+type CartVotOptoFileThumnImg struct {
+	CartVotOptoFileRegId string    `json:"cartl_vote_optiop_file_reg_id" gorm:"column:cart_vot_opto_file_reg_id"` //카르텔투표선택지파일등록ID
+	ImgResolCd           string    `json:"img_resolu_code" gorm:"column:img_resol_cd"`                            //이미지해상도코드
+	RegSeq               string    `json:"reg_seq" gorm:"column:reg_seq"`                                         //등록SEQ
+	FilePhycPath         string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                          //파일물리경로
+	FileLogicPath        string    `json:"file_logic_path" gorm:"column:file_logic_path"`                         //파일논리경로
+	FileNm               string    `json:"file_name" gorm:"column:file_nm"`                                       //파일명
+	FileSz               int64     `json:"file_size" gorm:"column:file_sz"`                                       //파일크기
+	Regdt                time.Time `json:"registdate" gorm:"column:regdt"`                                        //등록일
+	Regr                 string    `json:"regusr" gorm:"column:regr"`                                             //등록자
+}
+
+// TableName : cart_vot_opto_file_thumn_img
+func (CartVotOptoFileThumnImg) TableName() string {
+	return "cart_vot_opto_file_thumn_img"
+}
+
 // CartVotComent : 카르텔투표댓글
 type CartVotComent struct {
 	ComentRegId     string    `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
