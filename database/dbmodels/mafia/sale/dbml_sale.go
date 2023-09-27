@@ -135,8 +135,8 @@ type CartNftSalePriceChgHistInfo struct {
 	PmtMetdCd             string          `json:"payment_mthd_code" gorm:"column:pmt_metd_cd"`                                     //결제수단코드
 	PmtMnyCd              string          `json:"payment_money_code" gorm:"column:pmt_mny_cd"`                                     //결제화폐코드
 	PriceApclStCd         string          `json:"price_apply_state_code" gorm:"column:price_apcl_st_cd"`                           //가격적용상태코드
-	ApclStrdt             string          `json:"apply_startdt" gorm:"column:apcl_strdt"`                                          //적용시작일
-	ApclEnddt             string          `json:"apply_enddate" gorm:"column:apcl_enddt"`                                          //적용종료일
+	ApclStrdt             time.Time       `json:"apply_startdt" gorm:"column:apcl_strdt"`                                          //적용시작일
+	ApclEnddt             time.Time       `json:"apply_enddate" gorm:"column:apcl_enddt"`                                          //적용종료일
 	SalePrice             decimal.Decimal `json:"sl_price" gorm:"column:sale_price"`                                               //판매가격
 	SrtSeq                int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                                //정렬순서
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`                      //대표판매가격여부
