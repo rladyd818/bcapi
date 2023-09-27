@@ -405,6 +405,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSale.POST("/salepriceinforeg", SalePriceInfoRegReq)
 		rgMngApiSale.POST("/salepriceinfochg", SalePriceInfoChgReq)
 		rgMngApiSale.POST("/salepriceinfodel", SalePriceInfoDelReq)
+
+		// 판매 할인
+		rgMngApiSale.POST("/saledclistinq", SaleDcListInqReq)
+		rgMngApiSale.POST("/saledcdtlsinfoinq", SaleDcDtlsInfoInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())

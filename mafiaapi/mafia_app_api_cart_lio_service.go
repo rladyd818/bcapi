@@ -40,7 +40,7 @@ func CartChatRoomOpenReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔 채팅방 목록 조회
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartChatRoomOpen(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomOpenReq))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.CartChatRoomOpen(db, mmbInfo, reqInfo.D.(*bmlmafiacart.CartChatRoomOpenReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
