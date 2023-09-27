@@ -647,7 +647,7 @@ func SalePriceInfoChgReq(c *gin.Context) {
 	}
 }
 
-// SalePriceInfoDelReq : 판매 가격 정보 수정
+// SalePriceInfoDelReq : 판매 가격 정보 삭제
 // @Summary
 // @Description
 // @Accept  json
@@ -664,7 +664,7 @@ func SalePriceInfoDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SalePriceInfoChg)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SalePriceInfoDel)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -672,7 +672,7 @@ func SalePriceInfoDelReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		resultFlag, errCd, errMsg := bizmafiamngservice.SalePriceInfoChgReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePriceInfoChg))
+		resultFlag, errCd, errMsg := bizmafiamngservice.SalePriceInfoDelReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePriceInfoDel))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -685,6 +685,106 @@ func SalePriceInfoDelReq(c *gin.Context) {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SaleDcListInqReq : 판매 할인 목록 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func SaleDcListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SaleDcListInq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 로그인 처리
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SaleDcListInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SaleDcListInq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SaleDcDtlsInfoInqReq : 판매 할인 상세 정보 조회
+// @Summary
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func SaleDcDtlsInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SaleDcDtlsInfoInq)}
+
+		if err := c.BindJSON(&reqInfo); err != nil {
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 로그인 처리
+		resultFlag, errCd, errMsg, ret := bizmafiamngservice.SaleDcDtlsInfoInqReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SaleDcDtlsInfoInq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   ret,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   "",
 			})
 			return
 		}
