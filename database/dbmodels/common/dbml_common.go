@@ -39,7 +39,7 @@ type Dummy struct {
 	SrvrTime time.Time `json:"srvr_time" gorm:"column:srvr_time"` // 서버시간
 }
 
-// 코인 시세 정보 :
+// CoinInfoData : 코인 시세 정보 :
 type CoinInfoData struct {
 	CoinName         string `json:"coin_name" gorm:"column:coin_name"`
 	OpeningPrice     string `json:"opening_price" gorm:"column:open_price"`
@@ -55,7 +55,7 @@ func (CoinInfoData) TableName() string {
 	return "coin_price"
 }
 
-// 로또 당첨 번호 :
+// LotoWinNo : 로또 당첨 번호 :
 type LotoWinNo struct {
 	SqnNo int `json:"seq_number" gorm:"column:sqn_no"` //회차번호
 	No1   int `json:"number_1" gorm:"column:no_1"`     //번호1
@@ -71,4 +71,22 @@ type LotoWinNo struct {
 // TableName : loto_win_no
 func (LotoWinNo) TableName() string {
 	return "loto_win_no"
+}
+
+// SysImgInfo : 시스템이미지정보
+type SysImgInfo struct {
+	SysImgRegId string       `json:"system_img_reg_id" gorm:"primary_key; column:sys_img_reg_id"` //시스템이미지등록ID
+	SysImgNo    string       `json:"system_img_number" gorm:"column:sys_img_no"`                  //시스템이미지번호
+	SysImgCd    string       `json:"system_img_code" gorm:"column:sys_img_cd"`                    //시스템이미지코드
+	SysImgNm    string       `json:"system_img_name" gorm:"column:sys_img_nm"`                    //시스템이미지명
+	UseYn       string       `json:"use_fg" gorm:"column:use_yn"`                                 //사용여부
+	Regdt       time.Time    `json:"registdate" gorm:"column:regdt"`                              // 등록일
+	Regr        string       `json:"regusr" gorm:"column:regr"`                                   // 등록자
+	Moddt       sql.NullTime `json:"moddate" gorm:"column:moddt"`                                 // 수정일
+	Modifr      string       `json:"modusr" gorm:"column:modifr"`                                 // 수정자
+}
+
+// TableName : sys_img_info
+func (SysImgInfo) TableName() string {
+	return "sys_img_info"
 }
