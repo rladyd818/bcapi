@@ -1,6 +1,9 @@
 package common
 
-import "time"
+import (
+	"database/sql"
+	"time"
+)
 
 // ComCdGrp : 공통코드 그룹 정보
 type ComCdGrp struct {
