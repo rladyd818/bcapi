@@ -4022,17 +4022,18 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			existsFile  bool // 기존 첨부파일이 요청정보에 없는지 확인하기 위함. 있으면 true
 			existComCd  bool
 
-			postCreateFile       dbmlmafiacart.PostFile
-			postCreateFiles      []dbmlmafiacart.PostFile // 요청정보와 기존 게시물파일 비교 신규파일목록
-			postMergedFile       dbmlmafiacart.PostFile
-			postMergedFiles      []dbmlmafiacart.PostFile // 요청정보와 기존 게시물파일 비교 수정파일목록
-			postDeleteFiles      []dbmlmafiacart.PostFile // 기존 게시물파일에서 삭제파일목록
-			latestFiles          []dbmlmafiacart.PostFile
-			postFileThumn        dbmlmafiacart.PostFileThumn
-			postFileThumns       []dbmlmafiacart.PostFileThumn
-			postDeleteFileThumn  dbmlmafiacart.PostFileThumn
-			postFileMergedThumns []dbmlmafiacart.PostFileThumn
-			postFileBaseThumn    dbmlmafiacart.PostFileThumn
+			postCreateFile          dbmlmafiacart.PostFile
+			postCreateFiles         []dbmlmafiacart.PostFile // 요청정보와 기존 게시물파일 비교 신규파일목록
+			postMergedFile          dbmlmafiacart.PostFile
+			postMergedFiles         []dbmlmafiacart.PostFile // 요청정보와 기존 게시물파일 비교 수정파일목록
+			postDeleteFiles         []dbmlmafiacart.PostFile // 기존 게시물파일에서 삭제파일목록
+			latestFiles             []dbmlmafiacart.PostFile
+			postFileThumn           dbmlmafiacart.PostFileThumn
+			postFileThumns          []dbmlmafiacart.PostFileThumn
+			postDeleteFileThumn     dbmlmafiacart.PostFileThumn
+			postFileTmpMergedThumns []dbmlmafiacart.PostFileThumn
+			postFileMergedThumns    []dbmlmafiacart.PostFileThumn
+			postFileBaseThumn       dbmlmafiacart.PostFileThumn
 
 			param postFileProcessParam
 		)
@@ -4090,14 +4091,19 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 									postFileThumn.CartPostRegId = pf.CartPostRegId
 									postFileThumn.RegSeq = pf.RegSeq
 									// 썸네일 조회
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
 									crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
 									crdValid = nil
 									// 썸네일의 파일 순번 변경
-									for _, pft := range postFileThumns {
-										postFileThumn = pft
-										postFileThumn.RegSeq = postMergedFile.RegSeq
-										postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+									if len(postFileThumns) > 0 {
+										for _, pft := range postFileThumns {
+											postFileTmpMergedThumns = append(postFileTmpMergedThumns, pft)
+											postFileThumn = pft
+											postFileThumn.RegSeq = postMergedFile.RegSeq
+											postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+										}
 									}
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
 									postFileThumn.InitPostFileThumn()
 								}
 							}
@@ -4203,14 +4209,19 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 									postFileThumn.CartPostRegId = pf.CartPostRegId
 									postFileThumn.RegSeq = pf.RegSeq
 									// 썸네일 조회
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
 									crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
 									crdValid = nil
 									// 썸네일의 파일 순번 변경
-									for _, pft := range postFileThumns {
-										postFileThumn = pft
-										postFileThumn.RegSeq = postMergedFile.RegSeq
-										postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+									if len(postFileThumns) > 0 {
+										for _, pft := range postFileThumns {
+											postFileTmpMergedThumns = append(postFileTmpMergedThumns, pft)
+											postFileThumn = pft
+											postFileThumn.RegSeq = postMergedFile.RegSeq
+											postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+										}
 									}
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
 									postFileThumn.InitPostFileThumn()
 								}
 							}
@@ -4381,6 +4392,27 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 
 		// 썸네일 디비업데이트
 		if len(postFileMergedThumns) > 0 {
+
+			// 썸네일 모두 삭제
+			crdValid = tx.Delete(postFileTmpMergedThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+					SetErrCode(bcnmafiacommon.E001701118, bcnmafiacommon.E001701118Caus, bcnmafiacommon.E001701118Msg).
+					SetErr(err).
+					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+				return
+			}
+			if len(postFileTmpMergedThumns) != int(crdValid.RowsAffected) {
+				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+					SetErrCode(bcnmafiacommon.E001701119, bcnmafiacommon.E001701119Caus, bcnmafiacommon.E001701119Msg).
+					SetErr(err).
+					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+				return
+			}
+			crdValid = nil
+
+			// 최종 썸네일 목록 insert
 			crdValid = tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&postFileMergedThumns)
 			err = crdValid.Error
 			if err != nil {
