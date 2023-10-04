@@ -4028,6 +4028,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			postMergedFiles      []dbmlmafiacart.PostFile // 요청정보와 기존 게시물파일 비교 수정파일목록
 			postDeleteFiles      []dbmlmafiacart.PostFile // 기존 게시물파일에서 삭제파일목록
 			latestFiles          []dbmlmafiacart.PostFile
+			postFileThumn        dbmlmafiacart.PostFileThumn
 			postFileThumns       []dbmlmafiacart.PostFileThumn
 			postDeleteFileThumn  dbmlmafiacart.PostFileThumn
 			postFileMergedThumns []dbmlmafiacart.PostFileThumn
@@ -4083,11 +4084,25 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 								// 이전 순번과 비교할 필요도 없음.
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFiles = append(postMergedFiles, postMergedFile)
+
+								{ // 썸네일 처리
+									postFileThumn.InitPostFileThumn()
+									postFileThumn.CartPostRegId = pf.CartPostRegId
+									postFileThumn.RegSeq = pf.RegSeq
+									// 썸네일 조회
+									crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
+									crdValid = nil
+									// 썸네일의 파일 순번 변경
+									for _, pft := range postFileThumns {
+										postFileThumn = pft
+										postFileThumn.RegSeq = postMergedFile.RegSeq
+										postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+									}
+									postFileThumn.InitPostFileThumn()
+								}
 							}
 						} else {
-							// 기존파일 삭제 - 이건 보류함 롤백해야할 수 있음
-
-							// 변경된 파일처리
+							// 변경된 파일처리 (기존파일 삭제 - 이건 보류함 롤백해야할 수 있음)
 
 							// 첨부파일구분코드 검사
 							existComCd, err = ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, reqPostFile.PostApndFileDvCd)
@@ -4182,6 +4197,22 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 								_ = utility.RecastStruct(pf, &postMergedFile)
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFiles = append(postMergedFiles, postMergedFile)
+
+								{ // 썸네일 처리
+									postFileThumn.InitPostFileThumn()
+									postFileThumn.CartPostRegId = pf.CartPostRegId
+									postFileThumn.RegSeq = pf.RegSeq
+									// 썸네일 조회
+									crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
+									crdValid = nil
+									// 썸네일의 파일 순번 변경
+									for _, pft := range postFileThumns {
+										postFileThumn = pft
+										postFileThumn.RegSeq = postMergedFile.RegSeq
+										postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
+									}
+									postFileThumn.InitPostFileThumn()
+								}
 							}
 						}
 					}
