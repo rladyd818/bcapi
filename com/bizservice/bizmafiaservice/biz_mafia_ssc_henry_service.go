@@ -4393,24 +4393,26 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 		// 썸네일 디비업데이트
 		if len(postFileMergedThumns) > 0 {
 
-			// 썸네일 모두 삭제
-			crdValid = tx.Delete(postFileTmpMergedThumns)
-			err = crdValid.Error
-			if err != nil {
-				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
-					SetErrCode(bcnmafiacommon.E001701118, bcnmafiacommon.E001701118Caus, bcnmafiacommon.E001701118Msg).
-					SetErr(err).
-					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
-				return
+			if len(postFileTmpMergedThumns) > 0 {
+				// 썸네일 모두 삭제
+				crdValid = tx.Delete(&postFileTmpMergedThumns)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+						SetErrCode(bcnmafiacommon.E001701118, bcnmafiacommon.E001701118Caus, bcnmafiacommon.E001701118Msg).
+						SetErr(err).
+						Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+					return
+				}
+				if len(postFileTmpMergedThumns) != int(crdValid.RowsAffected) {
+					encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+						SetErrCode(bcnmafiacommon.E001701119, bcnmafiacommon.E001701119Caus, bcnmafiacommon.E001701119Msg).
+						SetErr(err).
+						Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+					return
+				}
+				crdValid = nil
 			}
-			if len(postFileTmpMergedThumns) != int(crdValid.RowsAffected) {
-				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
-					SetErrCode(bcnmafiacommon.E001701119, bcnmafiacommon.E001701119Caus, bcnmafiacommon.E001701119Msg).
-					SetErr(err).
-					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
-				return
-			}
-			crdValid = nil
 
 			// 최종 썸네일 목록 insert
 			crdValid = tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&postFileMergedThumns)
@@ -4418,6 +4420,13 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			if err != nil {
 				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
 					SetErrCode(bcnmafiacommon.E001701117, bcnmafiacommon.E001701117Caus, bcnmafiacommon.E001701117Msg).
+					SetErr(err).
+					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+				return
+			}
+			if len(postFileMergedThumns) != int(crdValid.RowsAffected) {
+				encNew.SetTag("SscrpPostChg --> Create(&latestFiles)").
+					SetErrCode(bcnmafiacommon.E001701120, bcnmafiacommon.E001701120Caus, bcnmafiacommon.E001701120Msg).
 					SetErr(err).
 					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
 				return
