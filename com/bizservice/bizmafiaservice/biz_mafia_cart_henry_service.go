@@ -11611,13 +11611,13 @@ func OnlneCherInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		// 게시물 상태 : 게시중
 		Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cp`, pRequest.BltnNo, bcnmafiacart.CartPosting).
 		// 게시판 상태 : 사용중
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cb.brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
 			pRequest.BrdNo, bcnmafiacart.CartBrdTypeSingleLine, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
-		Joins(`left join mmb_info
+		Joins(`left join mmb_info mi
 					on mi.mmb_reg_id = cp.mmb_reg_id`).
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
@@ -11667,7 +11667,7 @@ func OnlneCherInfoInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, mmb_post_sympty.sympty_icon_cd 	SymptyIconCd
 						`).
 		Table(`(select * from mmb_post_sympty where cart_post_reg_id = ?) mmb_post_sympty`, onlneCherInfo.CartPostRegId). // 게시물등록아이디
-		Joins(`inner join mmb_info
+		Joins(`inner join mmb_info mi
 					on mi.mmb_reg_id = mmb_post_sympty.mmb_reg_id`).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
 					on mmb_prof_img.mmb_reg_id = mi.mmb_reg_id`,
