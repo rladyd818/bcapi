@@ -44,6 +44,8 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 		d = d.Where("com_cd_grp_id IN (?)", []string{"NF004", "NF010"}) //
 	case "WM-MEM-01-T2-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"CM009", "CA009"}) //
+	case "WM-MEM-01-T2-T4":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SS004"}) //
 	case "WM-MEM-01-T2-T1-T2":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"CM009"}) //
 	case "WM-MEM-01-T3":
@@ -96,14 +98,24 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV001"}) //
 	case "WM-EVT-01-T4":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"EV004", "EV005"}) //
+	case "WM-SSC-01":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"PM003", "PM004", "PM008"}) //
+	case "WM-SSC-02":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006", "SE007"}) //
+	case "WM-PINT-01":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"PM004", "PM008"}) //
+	case "WM-PINT-02":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006", "SE007"}) //
+	case "WM-SALE-01-T1":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"SA001", "SA002", "SA004"}) //
+	case "WM-SALE-01-T2":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"PM010", "PM011", "SA002", "SA008", "PM011", "SA006", "SA007", "PM007"}) //
+	case "WM-SALE-01-T4":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"PM010", "PM011", "PM004", "SA009"}) //
 	case "WM-SYS-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MG005", "MG001"}) //
 	case "WM-SYS-05":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "WL005"}) //
-	case "WM-SSC-02":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006", "SE007"}) //
-	case "WM-PINT-02":
-		d = d.Where("com_cd_grp_id IN (?)", []string{"SE006"}) //
 	default:
 	}
 
