@@ -3054,6 +3054,12 @@ type CartNotiMttrListInqReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply           `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
+// CartNotiMttrListInqReplyV120 "CART-19-001	공지사항 목록 조회"
+type CartNotiMttrListInqReplyV120 struct {
+	PostList          []PostForCartNotiMttrListInqV120 `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply           `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
 // PostForCartNotiMttrListInq 게시물목록
 type PostForCartNotiMttrListInq struct {
 	BrdNo        string                           `json:"board_number"`       // 게시판번호
@@ -3120,6 +3126,21 @@ type PostForCartNotiMttrListInqV110 struct {
 	BrdAuth         BrdAuthForCartNotiMttrListInqV110 `json:"board_authority"` //게시판권한
 }
 
+// PostForCartNotiMttrListInqV120 게시물목록
+type PostForCartNotiMttrListInqV120 struct {
+	BrdNo           string                            `json:"board_number"`       //게시판번호
+	BrdTypCd        string                            `json:"board_type_code"`    //게시판유형코드
+	BltnNo          string                            `json:"bulletin_number"`    //게시번호
+	PostMmbNo       string                            `json:"post_member_number"` //게시회원번호
+	PostTitle       string                            `json:"post_title"`         //게시물제목
+	PostCtt         string                            `json:"post_contents"`      //게시물내용
+	ComentCnt       int64                             `json:"comment_count"`      //댓글수
+	Regdt           string                            `json:"registdate"`         //등록일
+	PostListVotInfo                                   //카르텔게시물투표정보
+	PostFileList    []PostFileForPostInfoInqV120      `json:"post_file_list"`  //게시물파일목록
+	BrdAuth         BrdAuthForCartNotiMttrListInqV110 `json:"board_authority"` //게시판권한
+}
+
 // PostNFileForCartNotiMttrListInqV110 게시물과 파일
 type PostNFileForCartNotiMttrListInqV110 struct {
 	CartPostRegId   string
@@ -3138,6 +3159,22 @@ type PostNFileForCartNotiMttrListInqV110 struct {
 	FileUrl      string `json:"file_url"`               //파일URL
 	FileTotal    int    // 파일의 총 개수
 	FileSeq      int    // 파일 순번
+}
+
+// PostNFileForCartNotiMttrListInqV120 게시물과 파일
+type PostNFileForCartNotiMttrListInqV120 struct {
+	CartPostRegId   string
+	BrdNo           string `json:"board_number"`       //게시판번호
+	BrdTypCd        string `json:"board_type_code"`    //게시판유형코드
+	BltnNo          string `json:"bulletin_number"`    //게시번호
+	PostMmbNo       string `json:"post_member_number"` //게시회원번호
+	PostTitle       string `json:"post_title"`         //게시물제목
+	PostCtt         string `json:"post_contents"`      //게시물내용
+	FileApndYn      string `json:"file_appendix_fg"`   //파일첨부여부
+	ComentCnt       int64  `json:"comment_count"`      //댓글수
+	Regdt           string `json:"registdate"`         //등록일
+	PostListVotInfo        //카르텔게시물투표정보
+	BrdAuthForCartNotiMttrListInqV110
 }
 
 type BrdAuthForCartNotiMttrListInqV110 = BrdAuthForReply

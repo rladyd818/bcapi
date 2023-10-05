@@ -208,6 +208,7 @@ const (
 	PathtailBoardpostlistinquiry             PathTail = "boardpostlistinquiry"
 	Postappendixfiledeleterequest            PathTail = "postappendixfiledeleterequest"
 	PathtailNoticemttrsinfoinquiry           PathTail = "noticemttrsinfoinquiry"
+	Noticemttrslistinquiry                   PathTail = "noticemttrslistinquiry"
 	Noticemttrsappendixfiledeleterequest     PathTail = "noticemttrsappendixfiledeleterequest"
 	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
 	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
