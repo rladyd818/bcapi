@@ -1940,7 +1940,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		// 기본 구독 플랜 생성
 		err = tx.Exec(`
 						INSERT INTO cnft.sscrp_plan (
-							sscrp_plna_reg_id,
+							sscrp_plan_reg_id,
 							cart_reg_id,
 							sscrp_plan_no,
 							sscrp_plan_nm,
@@ -1950,7 +1950,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							sscrp_mms_cnt,
 							sscrp_amt,
 							regdt,
-							regr,
+							regr
 						)
 						SELECT
 							cnft.fn_get_biz_reg_id('SD',4),
