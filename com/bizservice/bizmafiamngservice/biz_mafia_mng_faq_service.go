@@ -25,56 +25,48 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		faqList []bmlmafiamngfaq.FaqList
 	)
 
-	subQJoin := db.Select(`
-				faq_reg_id,
-				prts_faq_reg_id,
-				faq_dv_cd,
-				faq_no,
-				prts_faq_no,
-				title,
-				ctt,
-				srt_seq,
-				regdt,
-				moddt
-			`).
-		Table(`faq_info`).
-		Where(`faq_dv_cd = 'CR00100002'`)
-
-	subQParent := db.Select(`
-				faq_reg_id,
-				prts_faq_reg_id,
-				faq_dv_cd,
-				faq_no,
-				prts_faq_no,
-				title,
-				ctt,
-				srt_seq,
-				regdt,
-				moddt,
-				ROW_NUMBER() OVER (PARTITION BY faq_dv_cd ORDER BY srt_seq) dvrn				
-			`).
-		Table(`faq_info`).
-		Where(`faq_dv_cd = 'CR00100001'`)
-
-	subQChind := db.Select(`
-				p.faq_reg_id,
-				p.prts_faq_reg_id,
-				p.faq_dv_cd,
-				p.faq_no,
-				p.prts_faq_no,
-				p.title,
-				p.ctt,
-				p.srt_seq,
-				p.regdt,
-				p.moddt,
-				c.dvrn`).
-		Table(`cte c`).
-		Joins(`INNER JOIN (?) p ON c.faq_reg_id = p.prts_faq_reg_id`, subQJoin)
-
 	// FAQ목록조회
 	d1 := db.Raw(`WITH RECURSIVE CTE AS (
-						? UNION ALL ?
-					) SELECT
+					SELECT 
+						faq_reg_id,
+						prts_faq_reg_id,
+						faq_dv_cd,
+						faq_no,
+						prts_faq_no,
+						title,
+						ctt,
+						srt_seq,
+						regdt,
+						moddt,
+						ROW_NUMBER() OVER (PARTITION BY faq_dv_cd ORDER BY srt_seq) dvrn
+					FROM faq_info WHERE faq_dv_cd = 'CR00100001'	
+					UNION ALL
+					SELECT
+						p.faq_reg_id,
+						p.prts_faq_reg_id,
+						p.faq_dv_cd,
+						p.faq_no,
+						p.prts_faq_no,
+						p.title,
+						p.ctt,
+						p.srt_seq,
+						p.regdt,
+						p.moddt,
+						c.dvrn FROM cte c 
+					INNER JOIN (
+						SELECT
+							faq_reg_id,
+							prts_faq_reg_id,
+							faq_dv_cd,
+							faq_no,
+							prts_faq_no,
+							title,
+							ctt,
+							srt_seq,
+							regdt,
+							moddt
+						FROM faq_info WHERE faq_dv_cd = 'CR00100002') p ON c.faq_reg_id = p.prts_faq_reg_id) 
+					SELECT
 						faq_no,
 						prts_faq_no,
 						faq_dv_cd,
@@ -83,8 +75,8 @@ func FaqListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 						CASE WHEN faq_dv_cd = 'CR00100001' THEN 1 ELSE 2 END as srt_lvl,
 						regdt,
 						moddt
-					  FROM cte e WHERE (e.ctt LIKE ? OR e.title LIKE ?) ORDER BY dvrn, faq_dv_cd, srt_seq
-				`, subQParent, subQChind, "%"+strings.TrimSpace(pRequest.Srchw)+"%", "%"+strings.TrimSpace(pRequest.Srchw)+"%")
+					FROM cte e WHERE (e.ctt LIKE ? OR e.title LIKE ?) ORDER BY dvrn, faq_dv_cd, srt_seq
+				`, "%"+strings.TrimSpace(pRequest.Srchw)+"%", "%"+strings.TrimSpace(pRequest.Srchw)+"%")
 
 	err := d1.Scan(&faqList).Error
 	if err != nil {
@@ -111,18 +103,16 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		resp bmlmafiamngfaq.FaqDtlsInfoReply
 	)
 
-	subQuery := db.Select(`fi3.prts_faq_reg_id`).Table(`faq_info fi3`).Where(`fi3.faq_no = ?`, pRequest.FaqNo)
-
 	// FAQ 상세정보조회
 	d1 := db.Select(`
 			fi.faq_no,
 			fi.faq_dv_cd,
-			CASE WHEN ISNULL(fi.prts_faq_reg_id) = 0 THEN (SELECT fi2.faq_no FROM faq_info fi2 WHERE fi2.faq_reg_id = (?)) ELSE '' END AS upr_faq_no,
+			CASE WHEN ISNULL(fi.prts_faq_reg_id) = 0 THEN (SELECT fi2.faq_no FROM faq_info fi2 WHERE fi2.faq_reg_id = (fi3.prts_faq_reg_id FROM faq_info fi3 WHERE fi3.faq_no = ?)) ELSE '' END AS upr_faq_no,
 			fi.title,
 			fi.ctt,
 			fi.regdt,
 			fi.moddt
-		`, subQuery)
+		`, pRequest.FaqNo)
 	d1 = d1.Table(`faq_info fi`)
 	d1 = d1.Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CR001' AND use_yn = 'Y') cc1 ON cc1.com_cd = fi.faq_dv_cd`)
 	d1 = d1.Where(`fi.faq_no = ?`, pRequest.FaqNo)

@@ -763,6 +763,28 @@ func RecastStruct(a, b interface{}) error {
 	return json.Unmarshal(js, &b)
 }
 
+// IsStructEmpty 구조체가 비어 있는지 확인하는 함수
+func IsStructEmpty(s interface{}) bool {
+	val := reflect.ValueOf(s)
+
+	// 구조체가 아닌 경우 또는 nil인 경우
+	if val.Kind() != reflect.Struct {
+		return false
+	}
+
+	// 구조체의 각 필드를 반복하면서 제로 값인지 확인
+	for i := 0; i < val.NumField(); i++ {
+		field := val.Field(i)
+		zero := reflect.Zero(field.Type())
+
+		if !reflect.DeepEqual(field.Interface(), zero.Interface()) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // ConvertStructToMap : struct to map
 func ConvertStructToMap(pData ...interface{}) (bool, string, map[string]string) {
 	var unMarshVal map[string]string // struct to map 변환용

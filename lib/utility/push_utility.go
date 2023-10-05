@@ -58,13 +58,17 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 		// 회원 정보 검색
 		if err := dMmbInfo.Find(&mmbDvic).Error; err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase-->mmbInfo", err.Error())
+			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase-->mmbInfo", err.Error())
 			return false, bcnmafiacommon.E001300001, bcnmafiacommon.E001300001Msg
 		}
 
-		pPushId = mmbDvic.PushId
-
-		isPushFlag = true
+		if len(mmbDvic.PushId) > 0 {
+			pPushId = mmbDvic.PushId
+			isPushFlag = true
+		} else {
+			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase-->len(mmbDvic.PushId) > 0", "")
+			return false, bcnmafiacommon.E001300003, bcnmafiacommon.E001300003Msg
+		}
 	}
 
 	if isPushFlag {
@@ -90,14 +94,14 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 		response, err := client.Send(ctx, message)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
+			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->client.Send(ctx, message)", err)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
 		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->response", response)
 
 		return true, "", ""
 	} else {
-		PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->isPushFlag)", isPushFlag)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->isPushFlag)", isPushFlag)
 		return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 	}
 }
@@ -141,7 +145,7 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	// Send a message to the devices subscribed to the provided topic.
 	response, err := client.Send(ctx, message)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseTopic->client.Send(ctx, message)", err)
 		return false, "", err.Error()
 	}
 	// Response is a message ID string.
@@ -180,7 +184,7 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 
 	br, err := client.SendMulticast(context.Background(), message)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
 		return false, "", err.Error(), flrCnt
 	}
 

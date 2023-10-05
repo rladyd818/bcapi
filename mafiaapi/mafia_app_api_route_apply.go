@@ -254,6 +254,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/proflenftcardsave", ProfNftCrdSaveReq)                           // NFT-09-001 프로필 NFT 카드 저장
 		rgAppApiNft.POST("/nftcardmintg", NftCrdMingReq)                                    // NFT-08-001 NFT 카드 민팅 요청
 		rgAppApiNft.POST("/representationnftsettup", RpsNftSettpReq)                        // NFT-11-001 대표 NFT 설정 요청
+
+		// 스왑
+		rgAppApiNft.POST("/swappossiblenftlistinquiryrequest", SwpPosbNftListInqReq) // NFT-12-001 스왑 가능 NFT 목록 조회 요청
+		rgAppApiNft.POST("/nftswapinfoinquiryrequest", NftSwpInfoInqReq)             // NFT-12-002 NFT 스왑 정보 조회 요청
+		rgAppApiNft.POST("/nftswaprequest", NftSwpReq)                               // NFT-12-003 NFT 스왑 요청
 	}
 
 	// Drops
@@ -381,23 +386,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/postsympatyinquiry", postSymptyInqReq)      // CART-16-002	공감  목록  조회
 
 		// 게시판
-		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)           // CART-17-001	등록용  게시판  목록  조회
-		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)         // CART-17-002	게시물  정보  조회
-		rgAppApiCart.POST("/postreg", postRegReq)                     // CART-17-003	게시물  등록  요청
-		rgAppApiCart.POST("/postchange", postChgReq)                  // CART-17-004	게시물  수정  요청
-		rgAppApiCart.POST("/postdelete", postDelReq)                  // CART-17-005	게시물  삭제  요청
-		rgAppApiCart.POST("/postmoving", postMvgReq)                  // CART-17-006	게시물  이동  요청
-		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)         // CART-17-007 게시판 정보 조회
-		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
-		rgAppApiCart.POST("/postdeclarationrequest", postDclReq)      // CART-17-009	게시물 신고 요청
-		rgAppApiCart.POST("/postvote", PostVotReq)                    // CART-22-001	게시물 투표 요청
+		rgAppApiCart.POST("/regboardinquiry", regBrdInqReq)                     // CART-17-001	등록용  게시판  목록  조회
+		rgAppApiCart.POST("/postinfoinquiry", postInfoInqReq)                   // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postreg", postRegReq)                               // CART-17-003	게시물  등록  요청
+		rgAppApiCart.POST("/postchange", postChgReq)                            // CART-17-004	게시물  수정  요청
+		rgAppApiCart.POST("/postdelete", postDelReq)                            // CART-17-005	게시물  삭제  요청
+		rgAppApiCart.POST("/postmoving", postMvgReq)                            // CART-17-006	게시물  이동  요청
+		rgAppApiCart.POST("/boardinfoinquiry", brdInfoInqReq)                   // CART-17-007 게시판 정보 조회
+		rgAppApiCart.POST("/boardpostlistinquiry", brdPostListInqReq)           // CART-17-008 게시판 게시물 목록 조회
+		rgAppApiCart.POST("/postdeclarationrequest", postDclReq)                // CART-17-009	게시물 신고 요청
+		rgAppApiCart.POST("/postappendixfiledeleterequest", postApndFileDelReq) // CART-17-010 게시물 첨부파일 삭제 요청
+		rgAppApiCart.POST("/postvote", PostVotReq)                              // CART-22-001	게시물 투표 요청
 
 		// 공지사항
-		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq) // CART-19-001	공지사항  목록  조회
-		rgAppApiCart.POST("/noticemttrsinfoinquiry", cartNotiMttrInfoInqReq) // CART-19-002	공지사항  정보  조회
-		rgAppApiCart.POST("/noticemttrsreg", cartNotiMttrRegReq)             // CART-19-003	공지사항  등록  요청
-		rgAppApiCart.POST("/noticemttrschange", cartNotiMttrChgReq)          // CART-19-004	공지사항  수정  요청
-		rgAppApiCart.POST("/noticemttrsdelete", cartNotiMttrDelReq)          // CART-19-005	공지사항  삭제  요청
+		rgAppApiCart.POST("/noticemttrslistinquiry", cartNotiMttrListInqReq)               // CART-19-001	공지사항  목록  조회
+		rgAppApiCart.POST("/noticemttrsinfoinquiry", cartNotiMttrInfoInqReq)               // CART-19-002	공지사항  정보  조회
+		rgAppApiCart.POST("/noticemttrsreg", cartNotiMttrRegReq)                           // CART-19-003	공지사항  등록  요청
+		rgAppApiCart.POST("/noticemttrschange", cartNotiMttrChgReq)                        // CART-19-004	공지사항  수정  요청
+		rgAppApiCart.POST("/noticemttrsdelete", cartNotiMttrDelReq)                        // CART-19-005	공지사항  삭제  요청
+		rgAppApiCart.POST("/noticemttrsappendixfiledeleterequest", notiMttrApndFileDelReq) // CART-19-006 공지사항 첨부파일 삭제 요청
 
 		// 한줄응원
 		rgAppApiCart.POST("/onelincheerlistinquiry", onlneCherListInqReq) // CART-20-001	한줄응원  목록  조회
@@ -443,6 +450,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostchange", sscrpPostChg)                                                       // SSC-02-003	구독 게시물 수정 요청
 		rgAppApiSsc.POST("/subscrppostdelete", sscrpPostDel)                                                       // SSC-02-004	구독 게시물 삭제 요청
 		rgAppApiSsc.POST("/subscrppostmoving", sscrpPostMvg)                                                       // SSC-02-005	구독 게시물 이동 요청
+		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
 
@@ -481,7 +489,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	rgAppApiGetFunc := r.Group("/ssc").Use(utility.GinGetRequestLogMiddleware())
 	{
-		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld) // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
+		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
+		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
 	}
 
 	// 포인트
@@ -493,15 +503,20 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiPint.POST("/pointpaymentdetilparticularsinquiryrequest", PintPmtDtlsPtclInqReq)      // PINT-01-004 포인트 결제 상세 내역 조회 요청
 
 		// 포인트 충전
-		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq) // PINT-02-001 포인트 충전 정보 목록 조회 요청
-		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)              // PINT-02-002 포인트 법정화폐 구매 요청
+		rgAppApiPint.POST("/pointcharginfolistinquiryrequest", PintChagInfoListInqReq)       // PINT-02-001 포인트 충전 정보 목록 조회 요청
+		rgAppApiPint.POST("/pointleglterpurchaserequest", PintLegtPchReq)                    // PINT-02-002 포인트 법정화폐 구매 요청
+		rgAppApiPint.POST("/pointiosinapppurchasestartrequest", PintIosIapPchStrReq)         // PINT-02-003 포인트 IOS 인앱 구매 시작 요청
+		rgAppApiPint.POST("/pointiosinapppurchaseverificationrequest", PintIosIapPchVrfcReq) // PINT-02-004 포인트 IOS 인앱 구매 검증 요청
+		rgAppApiPint.POST("/pointiosinapppurchasecomplrequest", PintIosIapPchCpltReq)        // PINT-02-005 포인트 IOS 인앱 구매 완료 요청
 
 	}
 
 	// 후원
 	rgAppApiSpo := r.Group("/spo").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSpo.POST("/spnshrequest", SposReq) // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshrequest", SposReq)                                  // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq) // SPO-01-002 후원 내역 목록 조회 요청
+		rgAppApiSpo.POST("/spnshstatisticsinquiryrequest", SposSttcInqReq)          // SPO-01-003 후원 통계 조회 요청
 	}
 
 	// 정산
@@ -519,6 +534,14 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)           // SET-01-004 정산 금융 정보 수정
 		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq)   // SET-01-005 정산 예상 수익 정보 조회
 		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq) // SET-01-006 정산 수수료 기준 정보 조회
+	}
+
+	rgAppApiSetLio := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiSetLio.POST("/spossttlptcllistinq", SposSttlPtclListInqReq) // SET-03-001 후원 정산 내역 목록
+		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq) // SET-03-002 후원 정산 상세 정보 조회
+		rgAppApiSetLio.POST("/spossttlapc", SposSttlApcReq)                 // SET-03-003 후원 정산 신청
+		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq)           // SET-03-004 후원 정산 신청 취소
 	}
 
 	// // 테스트용

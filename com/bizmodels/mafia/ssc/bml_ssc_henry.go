@@ -99,6 +99,9 @@ type SscrpPostInfoInqReply struct {
 
 	BdyRlseYn    string `json:"bdy_release_fg"`     // 본문공개여부
 	ComentRlseYn string `json:"comment_release_fg"` // 댓글공개여부
+
+	MmbPostSscrpYn                    string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
+	bmlmafiacart.MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 type PostSscrpPlanList4SscrpPostInfoInqReply struct {
 	SscrpPlanNo string `json:"subscrp_plan_number"` // 구독플랜번호
@@ -241,6 +244,10 @@ type SscrpPostMvgReply struct {
 	BltnNo        string `json:"bulletin_number"`             // 게시번호
 }
 
+// SscrpPostApndFileDelReq SSC-02-006 구독 게시물 첨부파일 삭제 요청
+type SscrpPostApndFileDelReq = bmlmafiacart.PostApndFileDelReq
+type SscrpPostApndFileDelReply = SscrpPostInfoInqReply
+
 // SscrpPostApndFileDnldReq "SSC-02-006	구독 게시글 첨부파일 다운로드"
 type SscrpPostApndFileDnldReq struct {
 	MmbNo        string `form:"member_number" binding:"required"`            // 회원번호
@@ -279,6 +286,17 @@ type SscrpPostCpySscrpBrdListInqReq struct {
 }
 type SscrpPostCpySscrpBrdListInqReply struct {
 	SscrpBrdList []SscrpBrdList4SscrpBltnatclMvgSscrpBrdListInqReply `json:"subscrp_board_list"` // 구독게시판목록
+}
+
+// SscrpPostApndFileUrlDnldReq "SSC-02-009	구독 게시글 첨부파일 Url 다운로드"
+type SscrpPostApndFileUrlDnldReq struct {
+	MmbNo        string `form:"member_number" binding:"required"`          // 회원번호
+	CartNo       string `form:"cartl_number" binding:"required"`           // 카르텔번호
+	BrdNo        string `form:"board_number" binding:"required"`           // 게시판번호
+	BltnNo       string `form:"bulletin_number" binding:"required"`        // 게시번호
+	ApndFileDvCd string `form:"appendix_file_div_code" binding:"required"` // 첨부파일구분코드
+	ApndFileUrl  string `form:"appendix_file_url" binding:"required"`      // 첨부파일URL
+	ImgPyDvCd    string `form:"img_pay_div_code" binding:"required"`       // 이미지유료구분코드
 }
 
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"

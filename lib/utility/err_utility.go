@@ -44,10 +44,12 @@ func NewEnc(info interface{}, mode bcncommon.SystemLogMode) *ErrNCode {
 
 // EncConverter : enc -> encNew 로 stack을 유지하고 컨버팅
 func EncConverter(enc *ErrNCode, encNew *ErrNCode) {
+
+	if encNew == nil {
+		encNew = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
+
 	if enc != nil {
-		if encNew == nil {
-			encNew = NewEnc(nil, bcncommon.SystemLogDebug)
-		}
 		encNew.SetInfo(enc.Info())
 		encNew.SetErr(enc.Err())
 		encNew.SetMode(enc.mode)

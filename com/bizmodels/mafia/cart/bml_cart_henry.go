@@ -675,6 +675,7 @@ type CartPostNFileForCartUnfySrchV120 struct {
 	//FileUrl              string                                 `json:"file_url"`               //파일URL
 	//FileTotal            int                                    // 파일의 총 개수
 	//FileSeq              int                                    // 파일 순번
+	AdminAuthYn          string                                 // 운영자권한여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -871,6 +872,7 @@ type PostNFileForCartPostSrchV120 struct {
 	Regdt                string                                 `json:"registdate"`              //등록일
 	BdyRlseYn            string                                 `json:"bdy_release_fg"`          // 본문공개여부
 	ComentRlseYn         string                                 `json:"comment_release_fg"`      // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자권한여부
 	PostListVotInfo                                             //카르텔게시물투표정보
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
@@ -1054,8 +1056,9 @@ type NtryCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
-	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
-	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"` // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자관리여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1085,8 +1088,9 @@ type NtryMmbCartNrstPostV120 struct {
 	ComentCnt            int64                                  `json:"comment_count"`           //댓글수
 	Regdt                string                                 `json:"registdate"`              //등록일
 	PostListVotInfo                                             //카르텔게시물투표정보
-	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
-	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
+	BdyRlseYn            string                                 `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn         string                                 `json:"comment_release_fg"` // 댓글공개여부
+	AdminAuthYn          string                                 // 운영자여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -1158,6 +1162,13 @@ type CartInfoInqReplyV120 struct {
 	PostList                []PostForCartInfoInqV120     `json:"post_list"`                                //게시물목록
 	CartChatRoomList        []CartChatRoom               `json:"cartl_chttg_room_list"`                    //카르텔채팅방목록
 	CartMmbGrdChgInfo       CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"`              //카르텔회원등급변경정보
+}
+
+// CartInfoInqReqV121 "CART-04-001	카르텔 정보 조회"
+type CartInfoInqReqV121 struct {
+	CartInfoInqReq
+	NotiMttrListPage PageReq `json:"notice_mttrs_list_page" binding:"omitempty"` //공지사항목록페이지
+	PostListPagePage PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
 }
 
 // MmbCartSscrpPlanInfo 회원구독플랜정보
@@ -1574,7 +1585,7 @@ type PostNFileForBltnAtclListInqV110 struct {
 
 // PostNFileForBltnAtclListInqV120 게시물 목록
 type PostNFileForBltnAtclListInqV120 struct {
-	PostRegId            string
+	CartPostRegId        string
 	BrdNo                string                                 `json:"board_number"`           //게시판번호
 	BrdTypCd             string                                 `json:"board_type_code"`        //게시판유형코드
 	BltnNo               string                                 `json:"bulletin_number"`        //게시번호
@@ -1590,7 +1601,8 @@ type PostNFileForBltnAtclListInqV120 struct {
 	BdyRlseYn            string                                 `json:"bdy_release_fg"`         // 본문공개여부
 	ComentRlseYn         string                                 `json:"comment_release_fg"`     // 댓글공개여부
 	PostListVotInfo                                             //카르텔게시물투표정보
-	FileApndYn           string                                 `json:"file_appendix_fg"`       //파일첨부여부
+	FileApndYn           string                                 `json:"file_appendix_fg"` //파일첨부여부
+	AdminAuthYn          string                                 // 운영자 여부
 	MmbPostSscrpYn       string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
 	MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
@@ -2273,16 +2285,11 @@ type PostComentDclReplyV110 struct {
 
 // PostComentInfoInqReq CART-15-006	댓글 정보 조회
 type PostComentInfoInqReq struct {
-	// required: true
-	MmbNo string `json:"member_number" binding:"required"` // 회원번호
-	// required: true
-	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
-	// required: true
-	BrdNo string `json:"board_number" binding:"required"` // 게시판번호
-	// required: true
-	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
-	// required: true
-	ComentNo string `json:"comment_number" binding:"required"` // 댓글번호
+	MmbNo    string `json:"member_number" binding:"required"`   // 회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`    // 카르텔번호
+	BrdNo    string `json:"board_number" binding:"required"`    // 게시판번호
+	BltnNo   string `json:"bulletin_number" binding:"required"` // 게시번호
+	ComentNo string `json:"comment_number" binding:"required"`  // 댓글번호
 }
 type PostComentInfoInqReply struct {
 	ComentNo                  string `json:"comment_number"`                         // 댓글번호
@@ -2507,24 +2514,28 @@ type PostInfoInqReplyV120 struct {
 type PostInfoForPostInfoInqV120 struct {
 	CartPostRegId           string
 	CartPostStCd            string
-	BrdNo                   string `json:"board_number"`                        //게시판번호
-	BrdTypCd                string `json:"board_type_code"`                     //게시판유형코드
-	BltnNo                  string `json:"bulletin_number"`                     //게시번호
-	PostCtt                 string `json:"post_contents"`                       //게시물내용
-	PostMmbNo               string `json:"post_member_number"`                  //게시물회원번호
-	PostMmbStCd             string `json:"post_member_state_code"`              //게시회원상태코드
-	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` //게시물회원프로필NFT카드이미지URL
-	PostMmbNick             string `json:"post_member_nickname"`                //게시물회원닉네임
-	PostRegdt               string `json:"post_registdate"`                     //게시물등록일
-	FileApndYn              string `json:"file_appendix_fg"`                    //파일첨부여부
-	PostListVotInfo                //카르텔게시물투표정보
-	FileTotCnt              int64  `json:"file_tot_count"`                  //파일총수
-	ComentTotCnt            int64  `json:"comment_tot_count"`               //댓글총수
-	ComentWrtgYn            string `json:"comment_writing_fg"`              //댓글작성여부
-	BlkMmbYn                string `json:"blok_member_fg"`                  //차단회원여부
-	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"` //투표참여인원수
-	BdyRlseYn               string `json:"bdy_release_fg"`                  // 본문공개여부
-	ComentRlseYn            string `json:"comment_release_fg"`              // 댓글공개여부
+	BrdNo                   string                                 `json:"board_number"`                        // 게시판번호
+	BrdTypCd                string                                 `json:"board_type_code"`                     // 게시판유형코드
+	BltnNo                  string                                 `json:"bulletin_number"`                     // 게시번호
+	PostTitle               string                                 `json:"post_title"`                          //게시물제목
+	PostCtt                 string                                 `json:"post_contents"`                       // 게시물내용
+	PostMmbNo               string                                 `json:"post_member_number"`                  // 게시물회원번호
+	PostMmbStCd             string                                 `json:"post_member_state_code"`              // 게시회원상태코드
+	PostMmbProfNftCrdImgUrl string                                 `json:"post_member_profle_nft_card_img_url"` // 게시물회원프로필NFT카드이미지URL
+	PostMmbNick             string                                 `json:"post_member_nickname"`                // 게시물회원닉네임
+	PostRegdt               string                                 `json:"post_registdate"`                     // 게시물등록일
+	FileApndYn              string                                 `json:"file_appendix_fg"`                    // 파일첨부여부
+	PostListVotInfo                                                // 카르텔게시물투표정보
+	FileTotCnt              int64                                  `json:"file_tot_count"`                  // 파일총수
+	ComentTotCnt            int64                                  `json:"comment_tot_count"`               // 댓글총수
+	ComentWrtgYn            string                                 `json:"comment_writing_fg"`              // 댓글작성여부
+	BlkMmbYn                string                                 `json:"blok_member_fg"`                  // 차단회원여부
+	VotPtcnPpleCnt          int64                                  `json:"vote_participation_people_count"` // 투표참여인원수
+	BdyRlseYn               string                                 `json:"bdy_release_fg"`                  // 본문공개여부
+	ComentRlseYn            string                                 `json:"comment_release_fg"`              // 댓글공개여부
+	AdminAuthYn             string                                 // 댓글공개여부
+	MmbPostSscrpYn          string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
+	MmbPostSscrpPlanInfo    `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 
 // PostFileForPostInfoInq 게시물파일목록
@@ -2539,18 +2550,48 @@ type PostFileForPostInfoInqV120 struct {
 	PostApndFilesForPostInfoInq
 	PostApndFilePatList []PostApndFilePatListForPostInfoInq `json:"post_appendix_file_partial_list"` //게시물첨부파일분할목록
 }
-type PostApndFilePatListForPostInfoInq struct {
-	ApndFilePatIdx int64  `json:"appendix_file_partial_indexnumber"` //첨부파일분할순번
-	ApndFileUrl    string `json:"appendix_file_url"`                 //첨부파일URL
-	ApndFileNm     string `json:"appendix_file_name"`                //첨부파일명
+
+func (p *PostFileForPostInfoInqV120) InitPostFileForPostInfoInqV120() {
+	p.PostApndFileDvCd = ""
+	p.PostApndFileImgResolCd = ""
+	p.PostApndFileImgPyDvCd = ""
+	p.PostApndFileIdx = 0
+	p.PostApndFilePatCnt = 0
+	p.PostApndFileOrgUrl = ""
+	p.PostApndFilePatList = make([]PostApndFilePatListForPostInfoInq, 0)
 }
+
+type PostApndFilePatListForPostInfoInq struct {
+	ApndFilePatIdx int64  `json:"appendix_file_partial_indexnumber"` // 첨부파일분할순번
+	ApndFileUrl    string `json:"appendix_file_url"`                 // 첨부파일URL
+	ApndFileNm     string `json:"appendix_file_name"`                // 첨부파일명
+}
+
+func (p *PostApndFilePatListForPostInfoInq) InitPostApndFilePatListForPostInfoInq() {
+	p.ApndFilePatIdx = 0
+	p.ApndFileUrl = ""
+	p.ApndFileNm = ""
+}
+
 type PostApndFilesForPostInfoInq struct {
 	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
-	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  //게시물첨부파일이미지해상도코드
-	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` //게시물첨부파일이미지유료구분코드
-	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      //게시물첨부파일순번
-	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    //게시물첨부파일분할수
-	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          //게시물 원본 url - 임시
+	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
+	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` // 게시물첨부파일이미지유료구분코드
+	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
+	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
+	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+}
+type PostApndFileNPatListForPostInfoInq struct {
+	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
+	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
+	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` // 게시물첨부파일이미지유료구분코드
+	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
+	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
+	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+	ApndFilePatIdx         int64  `json:"appendix_file_partial_indexnumber"`   // 첨부파일분할순번
+	ApndFileUrl            string `json:"appendix_file_url"`                   // 첨부파일URL
+	ApndFileNm             string `json:"appendix_file_name"`                  // 첨부파일명
+	ThumbSeq               int64  // 썸네일 번호
 }
 
 // VotInfoForPostInfoInq 투표정보
@@ -2728,6 +2769,13 @@ type PostFileForPostChgV120 struct {
 	PostApndFileChgBefIdx int64  `json:"post_appendix_file_change_before_indexnumber"`    //게시물첨부파일수정전순번
 	PostApndFileIdx       int64  `json:"post_appendix_file_indexnumber"`                  //게시물첨부파일순번
 	PostFileUrl           string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
+}
+
+func (p *PostFileForPostChgV120) Init() {
+	p.PostApndFileDvCd = ""
+	p.PostApndFileChgBefIdx = 0
+	p.PostApndFileIdx = 0
+	p.PostFileUrl = ""
 }
 
 // VotInfoForPostChg 투표정보
@@ -2977,6 +3025,16 @@ type PostDclReply struct {
 type PostDclReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
+
+// PostApndFileDelReq CART-17-010 게시물 첨부파일 삭제 요청
+type PostApndFileDelReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`                  //회원번호
+	CartNo          string `json:"cartl_number" binding:"required"`                   //카르텔번호
+	BrdNo           string `json:"board_number" binding:"required"`                   //게시판번호
+	BltnNo          string `json:"bulletin_number" binding:"required"`                //게시번호
+	PostApndFileIdx int64  `json:"post_appendix_file_indexnumber" binding:"required"` //게시물첨부파일순번
+}
+type PostApndFileDelReply = PostInfoInqReply
 
 // CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
 type CartNotiMttrListInqReq struct {
@@ -3391,6 +3449,10 @@ type CartNotiMttrDelReply struct {
 type CartNotiMttrDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
+
+// NotiMttrApndFileDelReq CART-19-006 공지사항 첨부파일 삭제 요청
+type NotiMttrApndFileDelReq = PostApndFileDelReq
+type NotiMttrApndFileDelReply = CartNotiMttrInfoInqReply
 
 // OnlneCherListInqReq "CART-20-001	한줄응원 목록 조회"
 type OnlneCherListInqReq struct {

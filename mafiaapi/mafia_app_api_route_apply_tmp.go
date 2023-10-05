@@ -17,16 +17,16 @@ import (
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
-	// // token
-	// rgAthctknAPIs := r.Group("/tkn").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	// {
+	//// token
+	//rgAthctknAPIs := r.Group("/tkn").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//{
 	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
 	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
-	// }
-
-	// // 로그인, 인증
-	// rgAthctnAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	// {
+	//}
+	//
+	//// 로그인, 인증
+	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//{
 	//	// 통합 로그인 api 들 - 테스트용
 	//	rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
 	//	rgAthctnAPIs.GET("/logout/:provider", logout)
@@ -40,19 +40,19 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)                                   // 삭제 회원의 카르텔 흔적 청소
 	//	rgAthctnAPIs.POST("/revokeApple", revokeApple)                                 // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
 	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
-	// }
+	//}
 	//
-	// rgAthctnmAPIs := r.Group("/mem").Use(utility.GinRequestLogMiddleware()).Use(Validator()).Use(utility.GinResponseBodyLogMiddleware())
-	// {
+	//rgAthctnmAPIs := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//{
 	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
-	// }
-	//
-	// rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinRequestLogMiddleware()).Use(utility.GinResponseBodyLogMiddleware())
-	// {
-	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
-	// }
+	//}
+
+	rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
+	}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어

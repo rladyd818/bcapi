@@ -4,20 +4,22 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"errors"
 	"flag"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/disintegration/imaging"
 	"github.com/nfnt/resize"
+	//"github.com/nfnt/resize"
+	"github.com/nickalie/go-webpbin"
 	"github.com/rwcarlsen/goexif/exif"
-
+	"golang.org/x/image/webp"
 	"html/template"
 	"image"
 	"image/color"
 	"image/draw"
 	"image/jpeg"
-	"image/png"
 	"io"
 	"log"
 	"net/http"
@@ -120,14 +122,15 @@ type ImgChargDvCdList struct {
 
 // ImgConvertRequest : 이미지변환요청
 type ImgConvertRequest struct {
-	OrgBckNm       string  // 버킷명
-	OrgUrl         string  // 원본URL
-	DestBckNm      string  // 목적지 버킷명
-	DestPathNFile  string  // 목적지 uri 제외한 경로+파일명
-	ImgResolWidth  int     // 이미지해상도코드
-	ImgResolHeight int     // 이미지해상도코드
-	BlurSigma      float64 // 블러 가우시안 커널 표준 편차
-	SliceHeight    int     // 슬라이스높이
+	TargetBckNm     string // 버킷명
+	TargetUrl       string // 원본URL
+	TargetPathNFile string
+	DestBckNm       string  // 목적지 버킷명
+	DestPathNFile   string  // 목적지 uri 제외한 경로+파일명
+	ImgResolWidth   int     // 이미지해상도코드
+	ImgResolHeight  int     // 이미지해상도코드
+	BlurSigma       float64 // 블러 가우시안 커널 표준 편차
+	SliceHeight     int     // 슬라이스높이
 }
 
 // ImgConvertReply : 이미지변환응답
@@ -138,15 +141,70 @@ type ImgConvertReply struct {
 	ContentType *string
 }
 
+func (i *ImgConvertReply) Init() {
+	i.Img = nil
+	i.ImgSeq = 0
+	i.ImgSize = 0
+	i.ContentType = nil
+}
+
+// imageToReader
+func imageToReader(img image.Image) (bytes.Reader, error) {
+	var buf bytes.Buffer
+
+	// 이미지를 JPEG 형식으로 인코딩하여 버퍼에 저장
+	if err := jpeg.Encode(&buf, img, nil); err != nil {
+		return bytes.Reader{}, err
+	}
+
+	// bytes.Reader로 변환하여 반환
+	return *bytes.NewReader(buf.Bytes()), nil
+}
+
 // ImgResize : 리사이즈처리함수
 func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	var (
+		output    *s3.GetObjectOutput
+		imgByte   []byte
+		img       image.Image
+		pathNFile string
+		firstStr  string
+	)
+
+	if len(pRequest.TargetPathNFile) < 0 {
+		err = errors.New("file url is wrong")
+	}
+
+	firstStr = pRequest.TargetPathNFile
+	firstStr = firstStr[:1]
+
+	// pRequest.TargetPathNFile 첫글자가 "/"로 시작할 수 있기 때문에 대응하기 위한 코드임
+	if strings.Compare(firstStr, "/") == 0 {
+		pathNFile = pRequest.TargetPathNFile[1:]
+	}
+
+	// 저장된 파일의 헤더 가져오기
+	output, err = S3GetObject(pRequest.TargetBckNm, pathNFile)
 	if err != nil {
 		return
 	}
 
-	resp.Img = ResizeImg(img, pRequest.ImgResolWidth)
+	// io.ReadCloser의 내용을 버퍼에 읽어옴
+	imgByte, err = io.ReadAll(output.Body)
+	if err != nil {
+		return
+	}
+
+	// 아마도 주어진 이미지에는 EXIF 방향 태그가 포함되어 있을 경우 true 방향 태그에 따라 디코딩 후 이미지 방향을 변경
+	img, err = imaging.Decode(bytes.NewReader(imgByte), imaging.AutoOrientation(true))
+	if err != nil {
+		return
+	}
+
+	// 이미지 리사이즈
+	resp.Img = imaging.Resize(img, pRequest.ImgResolWidth, 0, imaging.Lanczos)
+
 	resp.ImgSeq = 1
 	resp.ImgSize = output.ContentLength
 	resp.ContentType = output.ContentType
@@ -157,7 +215,7 @@ func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 // ImgBlur : 블러처리함수
 func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.TargetUrl, pRequest.TargetBckNm)
 	if err != nil {
 		return
 	}
@@ -175,7 +233,7 @@ func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 	var respImg ImgConvertReply
 
-	img, output, err := S3GetImgOfObject(pRequest.OrgUrl, pRequest.OrgBckNm)
+	img, output, err := S3GetImgOfObject(pRequest.TargetUrl, pRequest.TargetBckNm)
 	if err != nil {
 		return
 	}
@@ -436,7 +494,7 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //		// 마지막 슬라이스의 높이 계산
 //		lastSliceHeight := imgHeight % pSliceHeight
 //
-//		for i, y := 0, 0; y <= numSlicesY; y++ {
+//		for i, y := 0, 0; y < numSlicesY; y++ {
 //
 //			var curSliceHeight int // 현재슬라이스높이
 //			if y == numSlicesY && lastSliceHeight > 0 {
@@ -561,7 +619,7 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //		// 마지막 슬라이스의 높이 계산
 //		lastSliceHeight := imgHeight % pRequest.SliceHeight
 //
-//		for i, y := 0, 0; y <= numSlicesY; y++ {
+//		for i, y := 0, 0; y < numSlicesY; y++ {
 //
 //			var curSliceHeight int // 현재슬라이스높이
 //			if y == numSlicesY && lastSliceHeight > 0 {
@@ -600,15 +658,23 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 //	return true, "", "", res
 // }
 
-func encodeImage(w io.Writer, img image.Image, ext string) error {
-	switch ext {
-	case ".jpg", ".jpeg":
-		return jpeg.Encode(w, img, nil)
-	case ".png":
-		return png.Encode(w, img)
-	default:
-		return fmt.Errorf("unsupported image format: %s", ext)
+func encodeImage(w io.Writer, img image.Image, ext string) (err error) {
+	tmps := strings.Split(ext, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		err = webpbin.Encode(w, img)
+	} else {
+		var extTmp imaging.Format
+		extTmp, err = imaging.FormatFromExtension(tmp)
+		if err != nil {
+			return err
+		}
+		err = imaging.Encode(w, img, extTmp)
 	}
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // 이미지 원본 회전율
@@ -649,8 +715,8 @@ func S3GetObject(bucketName, objectKey string) (headOutput *s3.GetObjectOutput, 
 // S3GetImgOfObject AWS 이미지 파일 불러오기(정상적인 이미지 각도 작업)
 func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.GetObjectOutput, err error) {
 	var (
-		bckDmn   string
-		byteBody []byte
+		bckDmn string
+		//byteBody []byte
 	)
 
 	bckDmn = "https://" + pBckNm + ".s3.ap-northeast-2.amazonaws.com/"
@@ -668,15 +734,13 @@ func S3GetImgOfObject(pOrgUrl, pBckNm string) (imgimg image.Image, output *s3.Ge
 		return
 	}
 
-	byteBody, err = io.ReadAll(output.Body)
-	if err != nil {
-		return
-	}
-
-	// 이미지 디코딩
-	imgimg, err = imaging.Decode(io.NopCloser(bytes.NewBuffer(byteBody)), imaging.AutoOrientation(true))
-	if err != nil {
-		return
+	tmps := strings.Split(pOrgUrl, ".")
+	tmp := tmps[len(tmps)-1]
+	if strings.Compare(strings.ToLower(tmp), "webp") == 0 {
+		imgimg, err = webp.Decode(output.Body.(io.Reader))
+	} else {
+		// 이미지 디코딩 및 image.Image로 변환
+		imgimg, _, err = image.Decode(output.Body.(io.Reader))
 	}
 
 	return
@@ -723,10 +787,10 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err e
 }
 
 // 이미지 리사이즈 처리
-func ResizeImg(pImg image.Image, pWidth int) image.Image {
+func ResizeImg(pImg image.Image, pWidth int) (resizedImg image.Image) {
 	// 리사이징
-	resizedImg := resize.Resize(uint(pWidth), 0, pImg, resize.Lanczos3)
-	// resizedImg := imaging.Resize(pImg, pWidth, 0, imaging.Lanczos)
+	resizedImg = resize.Resize(uint(pWidth), 0, pImg, resize.Lanczos3)
+	resizedImg = imaging.Resize(pImg, pWidth, 0, imaging.Lanczos)
 	return resizedImg
 }
 
@@ -756,16 +820,21 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 	// 이미지 슬라이스(슬라이싱할 높이만큼)
 	if pSliceHeight > 0 {
 
+		// 슬라이스 개수 - 작으면 0, 같으면 1, 크면 1초과
 		numSlicesY := imgHeight / pSliceHeight
 
-		if numSlicesY > 0 {
-			// 마지막 슬라이스의 높이 계산
-			lastSliceHeight := imgHeight % pSliceHeight
+		// 높이가 클 때 슬라이스
+		if numSlicesY > 1 {
 
-			for i, y := 0, 0; y <= numSlicesY; y++ {
+			var curSliceHeight int // 현재슬라이스높이
+			for y := 0; y <= numSlicesY; y++ {
 
-				var curSliceHeight int // 현재슬라이스높이
-				if y == numSlicesY && lastSliceHeight > 0 {
+				if y == numSlicesY {
+					// 마지막 슬라이스의 높이 계산
+					lastSliceHeight := imgHeight % pSliceHeight
+					if lastSliceHeight < 1 {
+						return
+					}
 					// 마지막 슬라이스의 높이가 0보다 큰 경우
 					curSliceHeight = lastSliceHeight
 				} else {
@@ -776,14 +845,13 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 
 				slice := imaging.Crop(pImage, sliceRect)
 				res = append(res, slice)
-				i++
 			}
 		} else {
 			// 슬라이스할 필요 없을 때는 요청 이미지 그대로 반환
 			res = append(res, pImage)
 		}
 	}
-	return res
+	return
 }
 
 // S3SaveImg 이미지 바이너리를 S3 저장소에 저장

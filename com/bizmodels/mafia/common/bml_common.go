@@ -83,44 +83,44 @@ type WebAppTokenInfo struct {
 
 // PinTknInfo 핀토큰
 type PinTknInfo struct {
-	MmbRegId  string `json:"member_reg_id"` //회원등록id
-	SessTkn   string `json:"session_token"` //세션토큰
-	TimeStamp string `json:"timestamp"`     //timestamp
+	MmbRegId  string `json:"member_reg_id"` // 회원등록id
+	SessTkn   string `json:"session_token"` // 세션토큰
+	TimeStamp string `json:"timestamp"`     // timestamp
 }
 
 // MakePinTknParam 핀토큰 생성 요청 파라미터
 type MakePinTknParam struct {
-	MmbNo    string `json:"member_number"` //회원번호
-	MmbRegId string `json:"member_reg_id"` //회원등록id
-	SessTkn  string `json:"session_token"` //세션토큰
+	MmbNo    string `json:"member_number"` // 회원번호
+	MmbRegId string `json:"member_reg_id"` // 회원등록id
+	SessTkn  string `json:"session_token"` // 세션토큰
 }
 
 // MakePinTknRtn 핀토큰 생성 반환정보
 type MakePinTknRtn struct {
 	MmbInfo dbmlmafiamem.MmbInfo
-	PinTkn  string `json:"pin_token"` //핀토큰
+	PinTkn  string `json:"pin_token"` // 핀토큰
 }
 
 // PinCertSessTknInfo 핀인증세션토큰
 type PinCertSessTknInfo struct {
-	MmbRegId  string `json:"member_reg_id"`     //회원등록id
-	PinTkn    string `json:"pin_token"`         //핀토큰
-	ErrTcnt   int64  `json:"error_times_count"` //오류횟수
-	TimeStamp string `json:"timestamp"`         //timestamp
+	MmbRegId  string `json:"member_reg_id"`     // 회원등록id
+	PinTkn    string `json:"pin_token"`         // 핀토큰
+	ErrTcnt   int64  `json:"error_times_count"` // 오류횟수
+	TimeStamp string `json:"timestamp"`         // timestamp
 }
 
 // MakePinCertSessTknParam 핀인증세션토큰 생성 요청 파라미터
 type MakePinCertSessTknParam struct {
-	MmbNo    string `json:"member_number"`     //회원번호
-	MmbRegId string `json:"member_reg_id"`     //회원등록id
-	PinTkn   string `json:"pin_token"`         //핀토큰
-	ErrTcnt  int64  `json:"error_times_count"` //오류횟수
+	MmbNo    string `json:"member_number"`     // 회원번호
+	MmbRegId string `json:"member_reg_id"`     // 회원등록id
+	PinTkn   string `json:"pin_token"`         // 핀토큰
+	ErrTcnt  int64  `json:"error_times_count"` // 오류횟수
 }
 
 // MakePinCertSessTknRtn 핀인증세션토큰 생성 반환정보
 type MakePinCertSessTknRtn struct {
 	MmbInfo        dbmlmafiamem.MmbInfo
-	PinCertSessTkn string `json:"pin_certfc_session_token" binding:"omitempty"` //핀인증세션토큰
+	PinCertSessTkn string `json:"pin_certfc_session_token" binding:"omitempty"` // 핀인증세션토큰
 }
 
 // 삭제 예정
@@ -429,12 +429,12 @@ type PushMsgDataAL00100011 struct {
 
 // PushMsgAL00100012 : 후원 알림
 type PushMsgAL00100012 struct {
-	CartNo string `json:"cartl_number"`              // 카르텔번호
-	Pint   string `json:"point" gorm:"column:pint"`  //포인트
-	Msg    string `json:"message" gorm:"column:msg"` //메시지
+	CartNo   string `json:"cartl_number"`  // 카르텔번호
+	SposPint string `json:"spnsh_point"`   // 후원포인트
+	SposMsg  string `json:"spnsh_message"` // 후원메시지
 }
 
-// PushMsgDataAL00100012 : 카르텔 개설 신청 결과 알림 메시지 데이터
+// PushMsgDataAL00100012 : 후원 알림 메시지 데이터
 type PushMsgDataAL00100012 struct {
 	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
 	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
@@ -489,7 +489,13 @@ type PushCM00900009 struct {
 // AppVerInfoReq : 앱버전정보요청
 type AppVerInfoReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
-	AppVer string `json:"app_version" binding:"required"`   // 앱버전
+	AppVer string `json:"app_version" binding:"omitempty"`  // 앱버전
+}
+
+// AppVerInfo : 앱버전정보
+type AppVerInfo struct {
+	ComCd     string `json:"common_code"`     // 공통코드
+	RefnValue string `json:"reference_value"` // 참조값
 }
 
 // AppVerInfoReply : 앱버전정보회신

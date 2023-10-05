@@ -129,8 +129,13 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 
 	latestBlockNum, err := polygonsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
-		workCtx.bcNodeCumErrNum++
+		if strings.Compare(err.Error(), "server returned non-empty transaction list but block header indicates no transactions") == 0 {
+			// ignore this error since this is known polygon issue (not real error)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
+			workCtx.bcNodeCumErrNum++
+		}
 		return polygonSyncPeriodError, err
 	}
 
@@ -138,8 +143,13 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 	latestBlockNum -= polygonSafeBlkBufNum
 
 	if latestBlockNum < workCtx.blockNum {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
-		return polygonSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
+		if (workCtx.blockNum - latestBlockNum) >= (polygonSafeBlkBufNum / 2) {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum, " Reorg happened with big depth.")
+			return polygonSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc", "latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+			return polygonSyncPeriod, nil
+		}
 	} else if latestBlockNum == workCtx.blockNum {
 		utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonNodeSyncTimerFunc", "No new block to process")
 		return polygonSyncPeriod, nil
@@ -183,7 +193,7 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc->GetBlockByNumber", err)
 
 			if strings.Compare(err.Error(), "server returned non-empty transaction list but block header indicates no transactions") == 0 {
-				// ignore this issue since this is polygon internal issue
+				// skip this block since this error happens when a block doesn't have any transaction
 				workCtx.blockNum++
 			} else {
 				workCtx.bcNodeCumErrNum++

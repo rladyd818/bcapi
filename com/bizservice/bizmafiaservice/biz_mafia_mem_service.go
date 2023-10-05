@@ -3,6 +3,7 @@
 // 공급자 : 카카오, 구글, 애플 등
 // 회원가입 프로세스
 // 절차 : 엑세스토큰으로 소셜 회원조회 후 회원원장 저장(소셜인증완료) --> 관심분야저장(관심분야완료) --> 닉네임저장(닉네임완료) --> 구글OTP키조회 --> 구글OTP인증(구글OTP인증완료) --> 핀번호 설정 --> 핀번호 설정 확인(핀번호 완료/회원가입 완료)
+// 변경 : 소셜 인증 → 휴대폰 인증  → 핀번호 등록 → 관심 분야 등록 → 닉네임 등록(중복체크)
 
 package bizmafiaservice
 
@@ -222,7 +223,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// Do the verification
 		err = client.VerifyAppToken(context.Background(), vReq, &resp)
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetSocFetchUsr --> VerifyAppToken : secret", secret)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> VerifyAppToken : secret", secret)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> VerifyAppToken()", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
 		}
 
@@ -293,7 +294,6 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pSocCertCd))
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 		defer func(Body io.ReadCloser) {
@@ -381,7 +381,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		c = p.Client()
 		response, err = c.Do(req)
 		if err != nil {
-			utility.SprintfLog(bcncommon.SystemLogError, "GetSocFetchUsr() --> kakao c.Do(req) response : ", response)
+			utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> kakao c.Do(req) response : ", response)
 			if response != nil {
 				err = response.Body.Close()
 				if err != nil {
@@ -3057,15 +3057,15 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 
 	pMmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-	// 요청정보 누락 검사
-	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 {
-		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
-	}
-
 	// 각 공급자별 처리
 	if strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) != 0 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SendSocAplRevoke --> Compare(pMmbSocCertCd, bcnmafiamem.Apl)", "애플이 아니므로 아무런 처리 없음.")
 		return
+	}
+
+	// 요청정보 누락 검사
+	if (len(pMmbNo) < 1 && len(pMmbRegId) < 1) || len(pMmbSocCertCd) < 1 {
+		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> 회원번호, 회원등록아이디, 소셜공급자코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
 	}
 
 	// 애플 인증코드(authorization code)

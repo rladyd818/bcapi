@@ -194,5 +194,9 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 
 	useConfig.MafiChatDomain = service.MafiChat.Domain
 	useConfig.MafiChatProtocol = service.MafiChat.Protocol
+
+	useConfig.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
+	useConfig.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
+
 	return *useConfig
 }
