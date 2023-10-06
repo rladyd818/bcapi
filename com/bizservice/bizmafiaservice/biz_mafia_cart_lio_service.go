@@ -399,7 +399,6 @@ func CartChatRoomListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomListInq->getCartNEntryWithCheckMemberV110", enc.Code(), enc.Msg())
 		return bmlmafiacart.CartChatRoomListInqReply{}, false, enc.Code(), enc.Msg()
 	}
 
