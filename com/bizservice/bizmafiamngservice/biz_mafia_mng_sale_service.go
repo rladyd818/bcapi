@@ -1109,3 +1109,29 @@ func SaleDcChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcChg
 
 	return true, "", ""
 }
+
+// SaleDcDelReqInfo : 판매 할인 삭제
+// @Summary : 판매 할인 정보를 삭제한다.
+// @Description :
+func SaleDcDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcDel *bmlmafiamngsale.SaleDcDel) (bool, string, string) {
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
+		DcStCd: "SA00700004",
+		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr: "",
+	}
+
+	// 판매 할인 정보 업데이트
+	saleDcUpdates := db.Table("cart_nft_sale_dc_info")
+	saleDcUpdates = saleDcUpdates.Where("sale_dc_no = ? AND reg_seq = ?", pSaleDcDel.SaleDcNo, pSaleDcDel.RegSeq)
+	saleDcUpdates = saleDcUpdates.Updates(&saleDcInfo)
+	if err := saleDcUpdates.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->saleDcUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
+		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
+	}
+
+	return true, "", ""
+}
