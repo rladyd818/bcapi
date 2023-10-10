@@ -5,7 +5,7 @@ import "bcapi/lib/utility/page"
 // 판매관리목록조회 요청
 type SaleMgntListInq struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`                    //관리자번호
-	CartNm             string `json:"cartl_name" binding:"required"`                      //카르텔명
+	CartNm             string `json:"cartl_name" binding:"omitempty"`                     //카르텔명
 	SaleNm             string `json:"sl_name" binding:"omitempty"`                        //판매명
 	SaleTypCd          string `json:"sl_type_code" binding:"omitempty"`                   //판매유형코드
 	SaleStCd           string `json:"sl_state_code" binding:"omitempty"`                  //판매상태코드
@@ -302,6 +302,22 @@ type SaleDcDtlsInfoInqReply struct {
 type SaleDcReg struct {
 	AdmnNo             string `json:"admin_number" binding:"required"`              //관리자번호
 	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"` //카르텔NFT판매가격번호
+	DcNm               string `json:"dc_name" binding:"required"`                   //할인명
+	DcTypCd            string `json:"dc_type_code" binding:"required"`              //할인유형코드
+	DcStCd             string `json:"dc_state_code" binding:"required"`             //할인상태코드
+	DcStrdt            string `json:"dc_startdt" binding:"required"`                //할인시작일
+	DcEnddt            string `json:"dc_enddate" binding:"required"`                //할인종료일
+	DcMthdCd           string `json:"dc_method_code" binding:"required"`            //할인방식코드
+	DcAmt              int64  `json:"dc_amount" binding:"required"`                 //할인액
+	DcRt               int64  `json:"dc_rate" binding:"required"`                   //할인율
+}
+
+// 판매할인수정 요청
+type SaleDcChg struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`              //관리자번호
+	SaleDcNo           string `json:"sl_dc_number" binding:"required"`              //판매할인번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"` //카르텔NFT판매가격번호
+	RegSeq             int64  `json:"reg_seq" binding:"required"`                   //등록SEQ
 	DcNm               string `json:"dc_name" binding:"required"`                   //할인명
 	DcTypCd            string `json:"dc_type_code" binding:"required"`              //할인유형코드
 	DcStCd             string `json:"dc_state_code" binding:"required"`             //할인상태코드
