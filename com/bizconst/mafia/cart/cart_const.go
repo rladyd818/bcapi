@@ -432,6 +432,25 @@ const (
 	CartVotBrdStReg    = "CA03600001" //	등록
 	CartVotBrdStUse    = "CA03600002" //	사용
 	CartVotBrdStUnused = "CA03600003" //	미사용
+
+	// 카르텔투표상태코드
+	CartVotStTmpSv  = "CA03700001" //	임시저장
+	CartVotStIng    = "CA03700002" //	진행
+	CartVotStHidden = "CA03700003" //	숨김
+
+	// 투표참여율표기코드
+	CartVotPrtprtMarkUnitPple   = "CA03800001" //	투표 참여율을 0명으로 표기
+	CartVotPrtprtMarkUnitRto    = "CA03800002" //	투표 참여율을 %로 표기
+	CartVotPrtprtMarkUnitHidden = "CA03800003" //	투표 참여율을 숨김
+
+	// 선택지첨부파일코드
+	OptoApndFilePoto  = "CA03900001" //	사진
+	OptoApndFileVideo = "CA03900002" //	동영상
+	OptoApndFileUrl   = "CA03900003" //	URL
+
+	// 카르텔투표정렬코드
+	CartVotSrtHr   = "CA04000001" //	보팅 시간순
+	CartVotSrtNick = "CA04000002" //	보팅 참여자 닉네임순
 )
 
 type (
