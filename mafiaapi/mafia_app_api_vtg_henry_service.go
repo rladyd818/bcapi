@@ -40,7 +40,7 @@ func cartVotBrdListInqReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -97,7 +97,7 @@ func cartVotBrdRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -154,7 +154,7 @@ func cartVotBrdChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -211,7 +211,7 @@ func cartVotBrdDelReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDel(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDelReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDel(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDelReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -268,7 +268,7 @@ func cartVotBrdListChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -325,7 +325,7 @@ func cartVotBrdDtlsInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDtlsInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDtlsInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDtlsInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDtlsInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -382,7 +382,7 @@ func cartVotBaseInfoRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -439,7 +439,7 @@ func cartVotTmpSaveReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotTmpSave(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotTmpSaveReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotTmpSave(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotTmpSaveReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -496,7 +496,7 @@ func cartVotRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -553,7 +553,7 @@ func cartVotBrdPrgrListInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdPrgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdPrgrListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdPrgrListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdPrgrListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -610,7 +610,7 @@ func cartVotBrdEndListInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdEndListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdEndListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdEndListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdEndListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -667,7 +667,7 @@ func cartVotInfoInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotInfoInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotInfoInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -724,7 +724,7 @@ func cartVotOptoDtlsInfoInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoDtlsInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoDtlsInfoInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoDtlsInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoDtlsInfoInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -781,7 +781,7 @@ func mmbCartVotOptoChoRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbCartVotOptoChoReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.MmbCartVotOptoChoRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbCartVotOptoChoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.MmbCartVotOptoChoRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -838,7 +838,7 @@ func cartVotComentRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -895,7 +895,7 @@ func cartVotComentChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -952,7 +952,7 @@ func cartVotComentDelReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDel(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDelReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDel(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDelReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -1009,7 +1009,7 @@ func cartVotComentDclReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDcl(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDclReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDcl(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDclReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -1066,7 +1066,7 @@ func cartVotMmbListSrtMenuInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotMmbListSrtMenuInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMmbListSrtMenuInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotMmbListSrtMenuInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMmbListSrtMenuInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {

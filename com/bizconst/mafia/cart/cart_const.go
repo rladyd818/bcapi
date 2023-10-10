@@ -427,6 +427,11 @@ const (
 	SscrpPlanChgPlanUpgrade   = "SS00300004" // 플랜 업그레이드
 	SscrpPlanChgPaymentCancel = "SS00300005" // 결제 취소
 	SscrpPlanChgAdminChg      = "SS00300006" // 관리자 변경
+
+	// 카르텔투표게시판상태코드
+	CartVotBrdStReg    = "CA03600001" //	등록
+	CartVotBrdStUse    = "CA03600002" //	사용
+	CartVotBrdStUnused = "CA03600003" //	미사용
 )
 
 type (
