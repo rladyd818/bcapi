@@ -982,9 +982,18 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
 	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
 		CartNftSalePriceRegId: salePriceRegId,
 		SaleDcNo:              utility.MakeBizNumber("SDN", 17),
+		RegSeq:                0,
 		DcTypCd:               pSaleDcReg.DcTypCd,
 		DcNm:                  pSaleDcReg.DcNm,
 		DcStCd:                pSaleDcReg.DcStCd,
@@ -999,8 +1008,29 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 		Modifr:                "",
 	}
 
-	if err := db.Create(&saleDcInfo).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->db.Create")
+	if err := tx.Create(&saleDcInfo).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->tx.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	// reg_seq 업데이트
+	saleDcUpdates := tx.Table("cart_nft_sale_dc_info")
+	saleDcUpdates = saleDcUpdates.Where("sale_dc_no = ?", saleDcInfo.SaleDcNo)
+	saleDcUpdates = saleDcUpdates.Updates(map[string]interface{}{
+		"reg_seq": gorm.Expr("IFNULL(MAX(reg_seq), 0) + 1"),
+	})
+	if err := saleDcUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->saleDcUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->tx.Commit")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
