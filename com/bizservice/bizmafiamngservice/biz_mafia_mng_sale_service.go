@@ -947,3 +947,63 @@ func SaleDcDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pS
 
 	return true, "", "", ret
 }
+
+// SaleDcRegReqInfo : 판매 할인 등록
+// @Summary : 판매 할인 정보를 등록한다.
+// @Description :
+func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg *bmlmafiamngsale.SaleDcReg) (bool, string, string) {
+
+	// 판매 가격 정보, 판매 정보 테이블의 연관데이터가 있는지 확인
+	var salePriceRegId string
+	dbSalePriceInfo := db.Select("cnspi.cart_nft_sale_price_reg_id")
+	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id")
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.cart_nft_sale_price_no = ?", pSaleDcReg.CartNftSalePriceNo)
+	dbSalePriceInfo = dbSalePriceInfo.Take(&salePriceRegId)
+	if err := dbSalePriceInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->dbSalePriceInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	dcStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcReg.DcStrdt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	dcEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcReg.DcEnddt)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
+		CartNftSalePriceRegId: salePriceRegId,
+		SaleDcNo:              utility.MakeBizNumber("SDN", 17),
+		DcTypCd:               pSaleDcReg.DcTypCd,
+		DcNm:                  pSaleDcReg.DcNm,
+		DcStCd:                pSaleDcReg.DcStCd,
+		DcStrdt:               dcStrdt,
+		DcEnddt:               dcEnddt,
+		DcMthdCd:              pSaleDcReg.DcMthdCd,
+		DcAmt:                 decimal.NewFromInt(pSaleDcReg.DcAmt),
+		DcRt:                  decimal.NewFromInt(pSaleDcReg.DcRt),
+		Regdt:                 srvrTime,
+		Regr:                  "",
+		Moddt:                 sql.NullTime{},
+		Modifr:                "",
+	}
+
+	if err := db.Create(&saleDcInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	return true, "", ""
+}

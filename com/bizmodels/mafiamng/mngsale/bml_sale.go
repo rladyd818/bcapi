@@ -297,3 +297,17 @@ type SaleDcDtlsInfoInqReply struct {
 	Regdt    string `json:"registdate"`     //등록일
 	Moddt    string `json:"moddate"`        //수정일
 }
+
+// 판매할인등록 요청
+type SaleDcReg struct {
+	AdmnNo             string `json:"admin_number" binding:"required"`              //관리자번호
+	CartNftSalePriceNo string `json:"cartl_nft_sl_price_number" binding:"required"` //카르텔NFT판매가격번호
+	DcNm               string `json:"dc_name" binding:"required"`                   //할인명
+	DcTypCd            string `json:"dc_type_code" binding:"required"`              //할인유형코드
+	DcStCd             string `json:"dc_state_code" binding:"required"`             //할인상태코드
+	DcStrdt            string `json:"dc_startdt" binding:"required"`                //할인시작일
+	DcEnddt            string `json:"dc_enddate" binding:"required"`                //할인종료일
+	DcMthdCd           string `json:"dc_method_code" binding:"required"`            //할인방식코드
+	DcAmt              int64  `json:"dc_amount" binding:"required"`                 //할인액
+	DcRt               int64  `json:"dc_rate" binding:"required"`                   //할인율
+}
