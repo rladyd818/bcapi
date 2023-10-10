@@ -19,7 +19,7 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBrdReg : VTG-01-002 카르텔 투표 게시판 등록 요청
+// CartVotBrdReg : VTG-01-002 카르텔 투표 게시판 등록
 // @Summary :
 // @Description :
 func CartVotBrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -29,7 +29,7 @@ func CartVotBrdReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBrdChg : VTG-01-003 카르텔 투표 게시판 수정 요청
+// CartVotBrdChg : VTG-01-003 카르텔 투표 게시판 수정
 // @Summary :
 // @Description :
 func CartVotBrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -39,7 +39,7 @@ func CartVotBrdChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBrdDel : VTG-01-004 카르텔 투표 게시판 삭제 요청
+// CartVotBrdDel : VTG-01-004 카르텔 투표 게시판 삭제
 // @Summary :
 // @Description :
 func CartVotBrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -49,7 +49,7 @@ func CartVotBrdDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBrdListChg : VTG-01-005 카르텔 투표 게시판 목록 변경 요청
+// CartVotBrdListChg : VTG-01-005 카르텔 투표 게시판 목록 변경
 // @Summary :
 // @Description :
 func CartVotBrdListChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -69,27 +69,27 @@ func CartVotBrdDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBaseInfoTmpSave : VTG-02-001 카르텔 투표 기본 정보 임시 저장 요청
+// CartVotBaseInfoReg : VTG-02-001 카르텔 투표 기본 정보 임시 저장
 // @Summary :
 // @Description :
-func CartVotBaseInfoTmpSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiavtg.CartVotBaseInfoTmpSaveReq) (
-	reply bmlmafiavtg.CartVotBaseInfoTmpSaveReply, yn bool, errCd string, errMsg string) {
+func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiavtg.CartVotBaseInfoRegReq) (
+	reply bmlmafiavtg.CartVotBaseInfoRegReply, yn bool, errCd string, errMsg string) {
 
 	return
 }
 
-// CartVotOptoTmpSave : VTG-02-002 카르텔 투표 선택지 임시 저장 요청
+// CartVotTmpSave : VTG-02-002 카르텔 투표 선택지 임시 저장
 // @Summary :
 // @Description :
-func CartVotOptoTmpSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiavtg.CartVotOptoTmpSaveReq) (
-	reply bmlmafiavtg.CartVotOptoTmpSaveReply, yn bool, errCd string, errMsg string) {
+func CartVotTmpSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiavtg.CartVotTmpSaveReq) (
+	reply bmlmafiavtg.CartVotTmpSaveReply, yn bool, errCd string, errMsg string) {
 
 	return
 }
 
-// CartVotReg : VTG-02-003 카르텔 투표 등록 요청
+// CartVotReg : VTG-02-003 카르텔 투표 등록
 // @Summary :
 // @Description :
 func CartVotReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -139,7 +139,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// MmbCartVotOptoChoReg : VTG-03-005 회원 카르텔 투표 선택지 선택 등록 요청
+// MmbCartVotOptoChoReg : VTG-03-005 회원 카르텔 투표 선택지 선택 등록
 // @Summary :
 // @Description :
 func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -149,7 +149,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotComentReg : VTG-03-006 카르텔 투표 댓글 등록 요청
+// CartVotComentReg : VTG-03-006 카르텔 투표 댓글 등록
 // @Summary :
 // @Description :
 func CartVotComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -159,7 +159,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotComentChg : VTG-03-007 카르텔 투표 댓글 수정 요청
+// CartVotComentChg : VTG-03-007 카르텔 투표 댓글 수정
 // @Summary :
 // @Description :
 func CartVotComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -169,7 +169,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotComentDel : VTG-03-008 카르텔 투표 댓글 삭제 요청
+// CartVotComentDel : VTG-03-008 카르텔 투표 댓글 삭제
 // @Summary :
 // @Description :
 func CartVotComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
@@ -179,7 +179,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotComentDcl : VTG-03-009 카르텔 투표 댓글 신고 요청
+// CartVotComentDcl : VTG-03-009 카르텔 투표 댓글 신고
 // @Summary :
 // @Description :
 func CartVotComentDcl(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
