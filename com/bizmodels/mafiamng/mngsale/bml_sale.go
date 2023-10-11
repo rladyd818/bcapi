@@ -327,3 +327,10 @@ type SaleDcChg struct {
 	DcAmt              int64  `json:"dc_amount" binding:"required"`                 //할인액
 	DcRt               int64  `json:"dc_rate" binding:"required"`                   //할인율
 }
+
+// 판매할인삭제 요청
+type SaleDcDel struct {
+	AdmnNo   string `json:"admin_number" binding:"required"` //관리자번호
+	SaleDcNo string `json:"sl_dc_number" binding:"required"` //판매할인번호
+	RegSeq   int64  `json:"reg_seq" binding:"required"`      //등록SEQ
+}

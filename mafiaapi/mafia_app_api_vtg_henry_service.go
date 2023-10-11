@@ -40,7 +40,7 @@ func cartVotBrdListInqReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -71,7 +71,7 @@ func cartVotBrdListInqReq(c *gin.Context) {
 	}
 }
 
-// cartVotBrdRegReq : VTG-01-002 카르텔 투표 게시판 등록 요청
+// cartVotBrdRegReq : VTG-01-002 카르텔 투표 게시판 등록
 // @Summary :
 // @Description
 // @Accept  json
@@ -97,7 +97,7 @@ func cartVotBrdRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -128,7 +128,7 @@ func cartVotBrdRegReq(c *gin.Context) {
 	}
 }
 
-// cartVotBrdChgReq : VTG-01-003 카르텔 투표 게시판 수정 요청
+// cartVotBrdChgReq : VTG-01-003 카르텔 투표 게시판 수정
 // @Summary :
 // @Description
 // @Accept  json
@@ -154,7 +154,7 @@ func cartVotBrdChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -185,7 +185,7 @@ func cartVotBrdChgReq(c *gin.Context) {
 	}
 }
 
-// cartVotBrdDelReq : VTG-01-004 카르텔 투표 게시판 삭제 요청
+// cartVotBrdDelReq : VTG-01-004 카르텔 투표 게시판 삭제
 // @Summary :
 // @Description
 // @Accept  json
@@ -211,7 +211,7 @@ func cartVotBrdDelReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDel(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDelReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDel(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDelReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -242,7 +242,7 @@ func cartVotBrdDelReq(c *gin.Context) {
 	}
 }
 
-// cartVotBrdListChgReq : VTG-01-005 카르텔 투표 게시판 목록 변경 요청
+// cartVotBrdListChgReq : VTG-01-005 카르텔 투표 게시판 목록 변경
 // @Summary :
 // @Description
 // @Accept  json
@@ -268,7 +268,7 @@ func cartVotBrdListChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdListChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdListChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -325,7 +325,7 @@ func cartVotBrdDtlsInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDtlsInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDtlsInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdDtlsInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdDtlsInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -356,7 +356,7 @@ func cartVotBrdDtlsInq(c *gin.Context) {
 	}
 }
 
-// cartVotBaseInfoTmpSaveReq : VTG-02-001 카르텔 투표 기본 정보 임시 저장 요청
+// cartVotBaseInfoRegReq : VTG-02-001 카르텔 투표 기본 정보 등록
 // @Summary :
 // @Description
 // @Accept  json
@@ -364,7 +364,7 @@ func cartVotBrdDtlsInq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func cartVotBaseInfoTmpSaveReq(c *gin.Context) {
+func cartVotBaseInfoRegReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -372,7 +372,7 @@ func cartVotBaseInfoTmpSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 		if false {
-			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotBaseInfoTmpSaveReq)}
+			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotBaseInfoRegReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
 				if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -382,7 +382,7 @@ func cartVotBaseInfoTmpSaveReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoTmpSave(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoTmpSaveReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -413,7 +413,7 @@ func cartVotBaseInfoTmpSaveReq(c *gin.Context) {
 	}
 }
 
-// cartVotOptoTmpSaveReq : VTG-02-002 카르텔 투표 선택지 임시 저장 요청
+// cartVotTmpSaveReq : VTG-02-002 카르텔 투표 임시 저장
 // @Summary :
 // @Description
 // @Accept  json
@@ -421,7 +421,7 @@ func cartVotBaseInfoTmpSaveReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func cartVotOptoTmpSaveReq(c *gin.Context) {
+func cartVotTmpSaveReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
@@ -429,7 +429,7 @@ func cartVotOptoTmpSaveReq(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 		if false {
-			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotOptoTmpSaveReq)}
+			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotTmpSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
 				if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -439,7 +439,7 @@ func cartVotOptoTmpSaveReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoTmpSave(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoTmpSaveReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotTmpSave(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotTmpSaveReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -470,7 +470,7 @@ func cartVotOptoTmpSaveReq(c *gin.Context) {
 	}
 }
 
-// cartVotRegReq : VTG-02-003 카르텔 투표 등록 요청
+// cartVotRegReq : VTG-02-003 카르텔 투표 등록
 // @Summary :
 // @Description
 // @Accept  json
@@ -496,7 +496,7 @@ func cartVotRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -553,7 +553,7 @@ func cartVotBrdPrgrListInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdPrgrListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdPrgrListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdPrgrListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdPrgrListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -610,7 +610,7 @@ func cartVotBrdEndListInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdEndListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdEndListInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotBrdEndListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBrdEndListInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -667,7 +667,7 @@ func cartVotInfoInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotInfoInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotInfoInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -724,7 +724,7 @@ func cartVotOptoDtlsInfoInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoDtlsInfoInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoDtlsInfoInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoDtlsInfoInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoDtlsInfoInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -755,7 +755,7 @@ func cartVotOptoDtlsInfoInq(c *gin.Context) {
 	}
 }
 
-// mmbCartVotOptoChoRegReq : VTG-03-005 회원 카르텔 투표 선택지 선택 등록 요청
+// mmbCartVotOptoChoRegReq : VTG-03-005 회원 카르텔 투표 선택지 선택 등록
 // @Summary :
 // @Description
 // @Accept  json
@@ -781,7 +781,7 @@ func mmbCartVotOptoChoRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbCartVotOptoChoReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.MmbCartVotOptoChoRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbCartVotOptoChoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.MmbCartVotOptoChoRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -812,7 +812,7 @@ func mmbCartVotOptoChoRegReq(c *gin.Context) {
 	}
 }
 
-// cartVotComentRegReq : VTG-03-006 카르텔 투표 댓글 등록 요청
+// cartVotComentRegReq : VTG-03-006 카르텔 투표 댓글 등록
 // @Summary :
 // @Description
 // @Accept  json
@@ -838,7 +838,7 @@ func cartVotComentRegReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentReg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentRegReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentRegReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -869,7 +869,7 @@ func cartVotComentRegReq(c *gin.Context) {
 	}
 }
 
-// cartVotComentChgReq : VTG-03-007 카르텔 투표 댓글 수정 요청
+// cartVotComentChgReq : VTG-03-007 카르텔 투표 댓글 수정
 // @Summary :
 // @Description
 // @Accept  json
@@ -895,7 +895,7 @@ func cartVotComentChgReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentChgReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentChg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentChgReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -926,7 +926,7 @@ func cartVotComentChgReq(c *gin.Context) {
 	}
 }
 
-// cartVotComentDelReq : VTG-03-008 카르텔 투표 댓글 삭제 요청
+// cartVotComentDelReq : VTG-03-008 카르텔 투표 댓글 삭제
 // @Summary :
 // @Description
 // @Accept  json
@@ -952,7 +952,7 @@ func cartVotComentDelReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDel(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDelReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDel(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDelReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -983,7 +983,7 @@ func cartVotComentDelReq(c *gin.Context) {
 	}
 }
 
-// cartVotComentDclReq : VTG-03-009 카르텔 투표 댓글 신고 요청
+// cartVotComentDclReq : VTG-03-009 카르텔 투표 댓글 신고
 // @Summary :
 // @Description
 // @Accept  json
@@ -1009,7 +1009,7 @@ func cartVotComentDclReq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDcl(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDclReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotComentDcl(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotComentDclReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
@@ -1066,7 +1066,7 @@ func cartVotMmbListSrtMenuInq(c *gin.Context) {
 				return
 			}
 
-			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotMmbListSrtMenuInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMmbListSrtMenuInqReq))
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartVotMmbListSrtMenuInq(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMmbListSrtMenuInqReq))
 
 			// 정상 처리 및 오류 정보 회신
 			if resultFlag {
