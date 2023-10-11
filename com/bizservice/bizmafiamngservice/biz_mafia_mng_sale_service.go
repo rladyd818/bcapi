@@ -42,11 +42,9 @@ func SaleMgntListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		DATE_FORMAT(cnsi.moddt, '%Y-%m-%d') as moddt
 	`)
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Table("cart_nft_sale_info cnsi")
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN cart_nft_sale_nft_settp cnsns ON cnsns.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnsns.cart_nft_reg_id")
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA001' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_typ_cd")
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnsi.sale_typ_cd")
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnsi.sale_st_cd")
 
 	// 카르텔명 확인
 	if strings.Compare(pSaleMgntListInq.CartNm, "") != 0 {
@@ -70,12 +68,7 @@ func SaleMgntListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 
 	// 할인판매여부 확인
 	if strings.Compare(pSaleMgntListInq.DcSaleYn, "") != 0 {
-		dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cc2.com_cd = ?", pSaleMgntListInq.SaleStCd)
-	}
-
-	// 할인판매여부 확인
-	if strings.Compare(pSaleMgntListInq.DcSaleYn, "") != 0 {
-		dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cc2.com_cd = ?", pSaleMgntListInq.SaleStCd)
+		dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cnsi.dc_sale_yn = ?", pSaleMgntListInq.DcSaleYn)
 	}
 
 	// 판매시작일 ~ 판매종료일
