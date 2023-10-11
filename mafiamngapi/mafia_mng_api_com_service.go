@@ -352,8 +352,6 @@ func ApndFileReg(c *gin.Context) {
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + apndFileRegUrlReqInfo.AdmnNo + "/" + utility.MakeStrRandom(10)
 
 			switch apndFileRegUrlReqInfo.FileUpldCd {
-			case "CM00700015": // 임시 업로드 파일
-				bucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 			case "CM00700017": // 관리자용 ABI 파일
 				bucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketAbiFile]
 			case "CM00700018": // 관리자용 채굴 지갑 키파일
@@ -362,6 +360,8 @@ func ApndFileReg(c *gin.Context) {
 				bucketName = useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketBwKeyFile]
 			case "CM00700020": // 관리자용 회원 지갑 키파일
 				bucketName = useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+			default: // 임시 업로드 파일
+				bucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 			}
 
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
