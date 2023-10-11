@@ -552,7 +552,7 @@ func SalePriceSrtSeqChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 	`)
 	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id")
-	dbSalePriceInfo = dbSalePriceInfo.Where("cnsi.cart_nft_sale_no IN (?, ?)", pSalePriceSrtSeqChg.CartNftSalePriceNo, pSalePriceSrtSeqChg.TgtCartNftSalePriceNo)
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.cart_nft_sale_price_no IN (?, ?)", pSalePriceSrtSeqChg.CartNftSalePriceNo, pSalePriceSrtSeqChg.TgtCartNftSalePriceNo)
 	dbSalePriceInfo = dbSalePriceInfo.Scan(&salePriceInfo)
 	if err := dbSalePriceInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceInfo.Scan")
@@ -578,8 +578,8 @@ func SalePriceSrtSeqChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 
 	dbSalePriceUpdates := tx.Exec(`
 		UPDATE cart_nft_sale_price_info
-		SET srt_req = ?, moddt = ?
-		WHERE srt_req = ? AND cart_nft_sale_price_reg_id = ?
+		SET srt_seq = ?, moddt = ?
+		WHERE srt_seq = ? AND cart_nft_sale_price_reg_id = ?
 	`, salePriceInfo[1].SrtSeq, srvrTime, salePriceInfo[0].SrtSeq, salePriceInfo[0].CartNftSalePriceRegId)
 	if err := dbSalePriceUpdates.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceUpdates.Exec")
@@ -589,8 +589,8 @@ func SalePriceSrtSeqChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 
 	dbTargetSalePriceUpdates := tx.Exec(`
 		UPDATE cart_nft_sale_price_info
-		SET srt_req = ?, moddt = ?
-		WHERE srt_req = ? AND cart_nft_sale_price_reg_id = ?
+		SET srt_seq = ?, moddt = ?
+		WHERE srt_seq = ? AND cart_nft_sale_price_reg_id = ?
 	`, salePriceInfo[0].SrtSeq, srvrTime, salePriceInfo[1].SrtSeq, salePriceInfo[1].CartNftSalePriceRegId)
 	if err := dbTargetSalePriceUpdates.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceSrtSeqChgReqInfo-->dbSalePriceUpdates.Exec")
@@ -620,16 +620,16 @@ func SalePriceDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		cc2.com_cd_nm as pmt_mny_nm,
 		cnspi.price_apcl_st_cd,
 		cc3.com_cd_nm as price_apcl_st_nm,
-		cnspi.apcl_strdt,
-		cnspi.apcl_enddt,
-		cnspi.sale_price_qnt,
+		DATE_FORMAT(cnspi.apcl_strdt, '%Y-%m-%d %H:%i') as apcl_strdt,
+		DATE_FORMAT(cnspi.apcl_enddt, '%Y-%m-%d %H:%i') as apcl_enddt,
+		cnspi.sale_price as sale_price_qnt,
 		cnspi.rps_sale_price_yn,
 		cnspi.sale_price_calc_cd,
 		cc4.com_cd_nm as sale_price_calc_nm,
 		cnspi.basc_pmt_mny_cd,
 		cc5.com_cd_nm as basc_pmt_mny_nm,
-		cnspi.regdt,
-		cnspi.moddt
+		DATE_FORMAT(cnspi.regdt, '%Y-%m-%d %T') as regdt,
+		DATE_FORMAT(cnspi.moddt, '%Y-%m-%d %T') as moddt
 	`)
 	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM010' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnspi.pmt_metd_cd")
@@ -796,7 +796,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
 
-	apclStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSalePriceInfoChg.ApclStrdt)
+	apclStrdt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoChg.ApclStrdt)
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
@@ -804,7 +804,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
 
-	apclEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSalePriceInfoChg.ApclEnddt)
+	apclEnddt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoChg.ApclEnddt)
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
