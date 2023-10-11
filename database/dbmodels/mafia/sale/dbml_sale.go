@@ -129,7 +129,7 @@ type CartNftSaleDcInfo struct {
 
 // cart_nft_sale_price_chg_hist_info
 type CartNftSalePriceChgHistInfo struct {
-	ChgDay                time.Time       `json:"chg_day" gorm:"primary_key; column:chgday"`                                       //변경일
+	Chgdt                 time.Time       `json:"chgdate" gorm:"column:chgdt"`                                                     //변경일
 	CartNftSalePriceRegId string          `json:"cartl_nft_sl_price_reg_id" gorm:"primary_key; column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
 	CartNftSalePriceNo    string          `json:"cartl_nft_sl_price_number" gorm:"column:cart_nft_sale_price_no"`                  //카르텔NFT판매가격번호
 	CartNftSaleRegId      string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                          //카르텔NFT판매등록ID
