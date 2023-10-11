@@ -158,7 +158,6 @@ type SalePrice struct {
 	ApclEnddt          string `json:"apply_enddate"`             //적용종료일
 	SalePriceQnt       string `json:"sl_price_quantity"`         //판매가격수량
 	SrtSeq             int64  `json:"sort_seqen"`                //정렬순서
-	SaleCpltQnt        int64  `json:"sl_compl_quantity"`         //판매완료수량
 	Regdt              string `json:"registdate"`                //등록일
 	Moddt              string `json:"moddate"`                   //수정일
 }

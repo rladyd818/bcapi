@@ -510,13 +510,12 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		cc2.com_cd_nm as pmt_mny_nm,
 		cnspi.price_apcl_st_cd,
 		cc3.com_cd_nm as price_apcl_st_nm,
-		cnspi.apcl_strdt,
-		cnspi.apcl_enddt,
-		cnspi.sale_price_qnt,
+		DATE_FORMAT(cnspi.apcl_strdt, '%Y-%m-%d %H:%i') as apcl_strdt,
+		DATE_FORMAT(cnspi.apcl_enddt, '%Y-%m-%d %H:%i') as apcl_enddt,
+		cnspi.sale_price as sale_price_qnt,
 		cnspi.srt_seq,
-		cnspi.sale_cplt_qnt,
-		cnspi.regdt,
-		cnspi.moddt
+		DATE_FORMAT(cnspi.regdt, '%Y-%m-%d %T') as regdt,
+		DATE_FORMAT(cnspi.moddt, '%Y-%m-%d %T') as moddt
 	`)
 	dbSalePriceInfo = dbSalePriceInfo.Table("cart_nft_sale_price_info cnspi")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id")
