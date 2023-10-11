@@ -769,7 +769,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 
 	// 변경 이력 생성
 	salePriceChgHist := dbmlmafiasale.CartNftSalePriceChgHistInfo{
-		Chgdt:                 srvrTime,
+		ChgDay:                srvrTime,
 		CartNftSalePriceRegId: prevSalePriceInfo.CartNftSalePriceRegId,
 		CartNftSalePriceNo:    prevSalePriceInfo.CartNftSalePriceNo,
 		CartNftSaleRegId:      prevSalePriceInfo.CartNftSaleRegId,
