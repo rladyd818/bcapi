@@ -66,8 +66,8 @@ func (mnc *MmbNtryCart) InitMmbNtryCart() {
 type MmbNtryCartInfo struct {
 	CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                // 카르텔등록ID
 	MmbRegId        string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                // 회원등록ID
-	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id"`                                          // 카르텔회원등급등록ID
-	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`               // 카르텔가입상태코드
+	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id" gorm:"column:cart_mmb_grd_reg_id"`        //카르텔회원등급등록ID
+	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`               //카르텔가입상태코드
 	NtryReqdt       time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                         // 가입요청일
 	NtryAprdt       *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                            // 가입승인일
 	StopStrdt       *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                              // 정지시작일
