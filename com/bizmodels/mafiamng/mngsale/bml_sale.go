@@ -1,6 +1,8 @@
 package mngsale
 
-import "bcapi/lib/utility/page"
+import (
+	"bcapi/lib/utility/page"
+)
 
 // 판매관리목록조회 요청
 type SaleMgntListInq struct {
@@ -183,22 +185,22 @@ type SalePriceDtlsInfoInq struct {
 
 // 판매가격상세정보조회 회신
 type SalePriceDtlsInfoInqReply struct {
-	PmtMetdCd         string `json:"payment_mthd_code"`             //결제수단코드
-	PmtMetdNm         string `json:"payment_mthd_name"`             //결제수단명
-	PmtMnyCd          string `json:"payment_money_code"`            //결제화폐코드
-	PmtMnyNm          string `json:"payment_money_name"`            //결제화폐명
-	PriceApclStCd     string `json:"price_apply_state_code"`        //가격적용상태코드
-	PriceApclStNm     string `json:"price_apply_state_name"`        //가격적용상태명
-	ApclStrdt         string `json:"apply_startdt"`                 //적용시작일
-	ApclEnddt         string `json:"apply_enddate"`                 //적용종료일
-	SalePriceQnt      int64  `json:"sl_price_quantity"`             //판매가격수량
-	RpsSalePriceYn    string `json:"representation_sl_price_fg"`    //대표판매가격여부
-	SalePriceCalcDvCd string `json:"sl_price_calculation_div_code"` //판매가격계산구분코드
-	SalePriceCalcDvNm string `json:"sl_price_calculation_div_name"` //판매가격계산구분명
-	BascPmtMnyCd      string `json:"basic_payment_money_code"`      //기준결제화폐코드
-	BascPmtMnyNm      string `json:"basic_payment_money_name"`      //기준결제화폐명
-	Regdt             string `json:"registdate"`                    //등록일
-	Moddt             string `json:"moddate"`                       //수정일
+	PmtMetdCd       string `json:"payment_mthd_code"`          //결제수단코드
+	PmtMetdNm       string `json:"payment_mthd_name"`          //결제수단명
+	PmtMnyCd        string `json:"payment_money_code"`         //결제화폐코드
+	PmtMnyNm        string `json:"payment_money_name"`         //결제화폐명
+	PriceApclStCd   string `json:"price_apply_state_code"`     //가격적용상태코드
+	PriceApclStNm   string `json:"price_apply_state_name"`     //가격적용상태명
+	ApclStrdt       string `json:"apply_startdt"`              //적용시작일
+	ApclEnddt       string `json:"apply_enddate"`              //적용종료일
+	SalePriceQnt    string `json:"sl_price_quantity"`          //판매가격수량
+	RpsSalePriceYn  string `json:"representation_sl_price_fg"` //대표판매가격여부
+	SalePriceCalcCd string `json:"sl_price_calculation_code"`  //판매가격계산코드
+	SalePriceCalcNm string `json:"sl_price_calculation_name"`  //판매가격계산명
+	BascPmtMnyCd    string `json:"basic_payment_money_code"`   //기준결제화폐코드
+	BascPmtMnyNm    string `json:"basic_payment_money_name"`   //기준결제화폐명
+	Regdt           string `json:"registdate"`                 //등록일
+	Moddt           string `json:"moddate"`                    //수정일
 }
 
 // 판매가격정보등록 요청
