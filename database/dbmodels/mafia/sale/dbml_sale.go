@@ -9,22 +9,23 @@ import (
 
 // TableName : cart_nft_sale_info
 type CartNftSaleInfo struct {
-	CartNftSaleRegId string       `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"` //카르텔NFT판매등록ID
-	CartNftSaleNo    string       `json:"cartl_nft_sl_number" gorm:"column:cart_nft_sale_no"`     //카르텔NFT판매번호
-	SaleNm           string       `json:"sl_name" gorm:"column:sale_nm"`                          //판매명
-	SaleTypCd        string       `json:"sl_type_code" gorm:"column:sale_typ_cd"`                 //판매유형코드
-	SaleStCd         string       `json:"sl_state_code" gorm:"column:sale_st_cd"`                 //판매상태코드
-	SaleStrdt        time.Time    `json:"sl_startdt" gorm:"column:sale_strdt"`                    //판매시작일
-	SaleEnddt        time.Time    `json:"sl_enddate" gorm:"column:sale_enddt"`                    //판매종료일
-	SaleGud          string       `json:"sl_guide" gorm:"column:sale_gud"`                        //판매안내
-	DcSaleYn         string       `json:"dc_sl_fg" gorm:"column:dc_sale_yn"`                      //할인판매여부
-	SaleQnt          int64        `json:"sl_quantity" gorm:"column:sale_qnt"`                     //판매수량
-	SaleCpltQnt      int64        `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`          //판매완료수량
-	SrtSeq           int64        `json:"sort_seqen" gorm:"column:srt_seq"`                       //정렬순서
-	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                         //등록일
-	Regr             string       `json:"regusr" gorm:"column:regr"`                              //등록자
-	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                            //수정일
-	Modifr           string       `json:"modusr" gorm:"column:modifr"`                            //수정자
+	CartNftSaleRegId string       `json:"cartl_nft_sl_reg_id" gorm:"primary_key; column:cart_nft_sale_reg_id"` //카르텔NFT판매등록ID
+	CartRegId        string       `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                              //카르텔등록ID
+	CartNftSaleNo    string       `json:"cartl_nft_sl_number" gorm:"column:cart_nft_sale_no"`                  //카르텔NFT판매번호
+	SaleNm           string       `json:"sl_name" gorm:"column:sale_nm"`                                       //판매명
+	SaleTypCd        string       `json:"sl_type_code" gorm:"column:sale_typ_cd"`                              //판매유형코드
+	SaleStCd         string       `json:"sl_state_code" gorm:"column:sale_st_cd"`                              //판매상태코드
+	SaleStrdt        time.Time    `json:"sl_startdt" gorm:"column:sale_strdt"`                                 //판매시작일
+	SaleEnddt        time.Time    `json:"sl_enddate" gorm:"column:sale_enddt"`                                 //판매종료일
+	SaleGud          string       `json:"sl_guide" gorm:"column:sale_gud"`                                     //판매안내
+	DcSaleYn         string       `json:"dc_sl_fg" gorm:"column:dc_sale_yn"`                                   //할인판매여부
+	SaleQnt          int64        `json:"sl_quantity" gorm:"column:sale_qnt"`                                  //판매수량
+	SaleCpltQnt      int64        `json:"sl_compl_quantity" gorm:"column:sale_cplt_qnt"`                       //판매완료수량
+	SrtSeq           int64        `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
+	Regdt            time.Time    `json:"registdate" gorm:"column:regdt"`                                      //등록일
+	Regr             string       `json:"regusr" gorm:"column:regr"`                                           //등록자
+	Moddt            sql.NullTime `json:"moddate" gorm:"column:moddt"`                                         //수정일
+	Modifr           string       `json:"modusr" gorm:"column:modifr"`                                         //수정자
 }
 
 // TableName : cart_mmb_sttl_rcv_apc
@@ -42,7 +43,7 @@ type CartNftSalePriceInfo struct {
 	PriceApclStCd         string          `json:"price_apply_state_code" gorm:"column:price_apcl_st_cd"`              //가격적용상태코드
 	ApclStrdt             time.Time       `json:"apply_startdt" gorm:"column:apcl_strdt"`                             //적용시작일
 	ApclEnddt             time.Time       `json:"apply_enddate" gorm:"column:apcl_enddt"`                             //적용종료일
-	SalePriceQnt          decimal.Decimal `json:"sl_price_quantity" gorm:"column:sale_price_qnt"`                     //판매가격수량
+	SalePrice             decimal.Decimal `json:"sl_price" gorm:"column:sale_price"`                                  //판매가격수량
 	SrtSeq                int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                   //정렬순서
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`         //대표판매가격여부
 	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`         //판매가격계산코드
