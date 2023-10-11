@@ -440,10 +440,10 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		}
 	} else {
 		cartNftSaleImg := dbmlmafiasale.CartNftSaleImg{
-			CartNftSaleRegId: utility.MakeBizID("", 18),
+			CartNftSaleRegId: cartNftSaleInfo.CartNftSaleRegId,
 			CartNftXpsPsnCd:  pSaleImgSave.CartNftXpsPsnCd,
 			ImgResolCd:       "CM00300001",
-			CartNftSaleImgNo: utility.MakeBizNumber("", 4),
+			CartNftSaleImgNo: utility.MakeBizNumber("CSI", 17),
 			FilePhycPath:     "",
 			FileLogicPath:    imgFilePath,
 			Regdt:            srvrTime,
@@ -461,7 +461,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 
 		dbSaleImgUpdate := tx.Table("cart_nft_sale_img")
 		dbSaleImgUpdate = dbSaleImgUpdate.Where("cart_nft_sale_img_no = ?", cartNftSaleImg.CartNftSaleImgNo)
-		dbSaleImgUpdate = dbSaleImgUpdate.Update("reg_seq", gorm.Expr("IFNULL(MAX(reg_seq), 0) + 1"))
+		dbSaleImgUpdate = dbSaleImgUpdate.Update("reg_seq", gorm.Expr("((SELECT sv FROM (SELECT MAX(reg_seq) as sv FROM cart_nft_sale_img) as sub_sv) + 1)"))
 		if err := dbSaleImgUpdate.Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->dbSaleImgUpdate.Update")
