@@ -165,30 +165,27 @@ func SaleDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInfoReg *bmlmafiamngsale.SaleInfoReg) (bool, string, string) {
 
 	// 카르텔 정보 확인
-	var isExistsCart bool
-	dbIsExistsCart := db.Raw(`
-		SELECT EXISTS(
-			SELECT 1
-			FROM cart
-			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
-		)
-	`, pSaleInfoReg.CartNo)
-	if err := dbIsExistsCart.Take(&isExistsCart).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->dbIsExistsCart.Take")
+	var cartRegId string
+	dbCartInfo := db.Select("cart_reg_id")
+	dbCartInfo = dbCartInfo.Table("cart")
+	dbCartInfo = dbCartInfo.Where("cart_no = ? AND cart_st_cd = 'CA00100002'", pSaleInfoReg.CartNo)
+	dbCartInfo = dbCartInfo.Take(&cartRegId)
+	if err := dbCartInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->dbCartInfo.Take")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
 		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	saleStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoReg.SaleStrdt)
+	saleStrdt, err := time.Parse("2006-01-02 15:04", pSaleInfoReg.SaleStrdt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
 		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
 	}
 
-	saleEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoReg.SaleEnddt)
+	saleEnddt, err := time.Parse("2006-01-02 15:04", pSaleInfoReg.SaleEnddt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
@@ -197,6 +194,7 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 
 	saleInfo := dbmlmafiasale.CartNftSaleInfo{
 		CartNftSaleRegId: utility.MakeBizID("", 4),
+		CartRegId:        cartRegId,
 		CartNftSaleNo:    utility.MakeBizNumber("", 18),
 		SaleNm:           pSaleInfoReg.SaleNm,
 		SaleTypCd:        pSaleInfoReg.SaleTypCd,
@@ -230,8 +228,16 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 
 	dbSaleInfoUpdate := tx.Exec(`
 		UPDATE cart_nft_sale_info
-		SET srt_seq = MAX(srt_seq) + 1
-		WEHRE cart_nft_sale_no = ?
+		SET srt_seq = (
+			(
+				SELECT sv
+				FROM (
+					SELECT MAX(srt_seq) as sv
+					FROM cart_nft_sale_info
+				) as sub_sv
+			) + 1
+		)
+		WHERE cart_nft_sale_no = ?
 	`, saleInfo.CartNftSaleNo)
 	if err := dbSaleInfoUpdate.Error; err != nil {
 		tx.Rollback()
