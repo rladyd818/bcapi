@@ -269,14 +269,14 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	saleStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoChg.SaleStrdt)
+	saleStrdt, err := time.Parse("2006-01-02 15:04", pSaleInfoChg.SaleStrdt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
 		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
 	}
 
-	saleEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleInfoChg.SaleEnddt)
+	saleEnddt, err := time.Parse("2006-01-02 15:04", pSaleInfoChg.SaleEnddt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())

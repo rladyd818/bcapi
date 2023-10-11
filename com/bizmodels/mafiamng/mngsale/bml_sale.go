@@ -71,7 +71,6 @@ type SaleDtlsInfoInqReply struct {
 type SaleInfoReg struct {
 	AdmnNo    string `json:"admin_number" binding:"required"`  //관리자번호
 	CartNo    string `json:"cartl_number" binding:"required"`  //카르텔번호
-	CartNm    string `json:"cartl_name" binding:"required"`    //카르텔명
 	SaleNm    string `json:"sl_name" binding:"required"`       //판매명
 	SaleTypCd string `json:"sl_type_code" binding:"required"`  //판매유형코드
 	SaleStCd  string `json:"sl_state_code" binding:"required"` //판매상태코드
@@ -87,7 +86,6 @@ type SaleInfoChg struct {
 	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
 	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
 	CartNo        string `json:"cartl_number" binding:"required"`        //카르텔번호
-	CartNm        string `json:"cartl_name" binding:"required"`          //카르텔명
 	SaleNm        string `json:"sl_name" binding:"required"`             //판매명
 	SaleTypCd     string `json:"sl_type_code" binding:"required"`        //판매유형코드
 	SaleStCd      string `json:"sl_state_code" binding:"required"`       //판매상태코드
