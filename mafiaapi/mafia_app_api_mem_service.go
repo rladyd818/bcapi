@@ -1311,46 +1311,53 @@ func pinNoChgPinCertReq(c *gin.Context) {
 		})
 		return
 	case bcncommon.V110:
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			} else {
-				c.AbortWithStatus(400)
+		if false {
+			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
+			if err := c.BindJSON(&reqInfo); err != nil {
+				if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+				} else {
+					c.AbortWithStatus(400)
+				}
+				return
 			}
-			return
+
+			tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+			// tokenInfo 존재 유무 확인
+			var appTokenInfo bmlmafiacommon.WebAppTokenInfo
+			val, ok := c.Get("tokenInfo")
+			if !ok || val == nil || val == "" {
+				utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
+			} else {
+				// tokenInfo 가져오기
+				appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+			}
+
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCertV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
+
+			// 정상 처리 및 오류 정보 회신
+			if resultFlag {
+				// 정상 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+					bcncommon.CommonResultD:   reply,
+				})
+				return
+			} else {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				})
+				return
+			}
 		}
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		// tokenInfo 존재 유무 확인
-		var appTokenInfo bmlmafiacommon.WebAppTokenInfo
-		val, ok := c.Get("tokenInfo")
-		if !ok || val == nil || val == "" {
-			utility.PrintLog(bmlmafiamem.MmbInfo{SessionToken: tokenKey, MmbNo: mmbInfo.MmbNo}, bcncommon.SystemLogInfo, "AddMmbInfoForContext - Header(token) 회원 정보 누락", "앱세션토큰 tokenInfo가 없습니다. 소셜인증 필요")
-		} else {
-			// tokenInfo 가져오기
-			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-		}
-
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.PinNoChgPinCertV110(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.PinNoChgPinCertReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100035, bcncommon.E000100035Msg),
+		})
+		return
 	case bcncommon.V120:
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
