@@ -4258,46 +4258,6 @@ func checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db *gorm.DB, err error, pMmb
 	return enc
 }
 
-// MmbStplListV110 MEM-01-001 회원 약관 목록 조회
-// @Summary :
-// @Description :
-func MmbStplListV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bmlmafiamem.MmbStplListReply, bool, string, string) {
-	var (
-		dbmlStplInfo dbmlmafiamem.StplInfo
-		membersTips  []bmlmafiamem.MmbStp
-		reply        bmlmafiamem.MmbStplListReply
-		err          error
-		enc          *utility.ErrNCode
-	)
-
-	// 약관 목록 조회
-	err = db.Select(`stpl_info.stpl_no				StplNo
-							, cci.com_cd_nm 				StplNm
-							, stpl_info.mdty_yn 			MdtyYn
-							, stpl_info.stpl_cd 			StplCd
-							, stpl_info.stpl_offr_cd 		StplOffrCd
-							, stpl_info.stpl_ctt 			StplCtt
-							, stpl_info.stpl_file_logic_path StplFileUrl
-							`).
-		Model(&dbmlStplInfo).
-		Joins(`inner join com_cd_info cci on cci.com_cd = stpl_info.stpl_offr_cd`).
-		Scan(&membersTips).Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
-		return reply, false, enc.Code(), err.Error()
-	}
-
-	reply.StplList = membersTips
-
-	if len(reply.StplList) < 1 || reply.StplList == nil {
-		reply.StplList = make([]bmlmafiamem.MmbStp, 0)
-	}
-
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbStplList > reply %+v", reply)
-
-	return reply, true, "", ""
-}
-
 // SocCertV110 MEM-02-001 소셜 인증 요청
 // @Summary : 클라이언트에서 소셜공급자와 연동하여 엑세스토큰을 받고, 백앤드로 엑세스토큰을 던져 소셜공급자로부터 사용자를 조회한 후 회원가입
 // @Description : 카카오, 구글은 엑세스토큰으로 사용자 조회를 하고, 애플은 인증코드로 id토큰을 받아서 디코딩하여 사용자정보를 획득함. 이 때 사용자의 소셜 유니크아이디를 DB에 저장 후 다른 서비스에서 소셜관련 연동시 키로 사용되어짐.
