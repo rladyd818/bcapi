@@ -680,9 +680,9 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		cartNftSaleRegId string
 		srtSeq           int64
 	)
-	dbSaleRegID := db.Select("cnsi.cart_nft_sale_reg_id, IFNULL(MAX(srt_seq), 0) + 1")
+	dbSaleRegID := db.Select("cnsi.cart_nft_sale_reg_id, IFNULL(MAX(cnspi.srt_seq), 0) + 1")
 	dbSaleRegID = dbSaleRegID.Table("cart_nft_sale_info cnsi")
-	dbSaleRegID = dbSaleRegID.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbSaleRegID = dbSaleRegID.Joins("LEFT OUTER JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
 	dbSaleRegID = dbSaleRegID.Where("cart_nft_sale_no = ?", pSalePriceInfoReg.CartNftSaleNo)
 	row := dbSaleRegID.Row()
 	if err := row.Err(); err != nil {
@@ -691,20 +691,20 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
 
-	if err := row.Scan(&cartNftSaleRegId, srtSeq); err != nil {
+	if err := row.Scan(&cartNftSaleRegId, &srtSeq); err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->row.Scan")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
 
-	apclStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSalePriceInfoReg.ApclStrdt)
+	apclStrdt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoReg.ApclStrdt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
 
-	apclEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSalePriceInfoReg.ApclEnddt)
+	apclEnddt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoReg.ApclEnddt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
@@ -722,7 +722,7 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		PriceApclStCd:         pSalePriceInfoReg.PriceApclStCd,
 		ApclStrdt:             apclStrdt,
 		ApclEnddt:             apclEnddt,
-		SalePriceQnt:          decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt),
+		SalePrice:             decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt),
 		SrtSeq:                srtSeq,
 		RpsSalePriceYn:        pSalePriceInfoReg.RpsSalePriceYn,
 		SalePriceCalcCd:       pSalePriceInfoReg.SalePriceCalcDvCd,
@@ -779,7 +779,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		PriceApclStCd:         prevSalePriceInfo.PriceApclStCd,
 		ApclStrdt:             prevSalePriceInfo.ApclStrdt,
 		ApclEnddt:             prevSalePriceInfo.ApclEnddt,
-		SalePrice:             prevSalePriceInfo.SalePriceQnt,
+		SalePrice:             prevSalePriceInfo.SalePrice,
 		SrtSeq:                prevSalePriceInfo.SrtSeq,
 		RpsSalePriceYn:        prevSalePriceInfo.RpsSalePriceYn,
 		SalePriceCalcCd:       prevSalePriceInfo.SalePriceCalcCd,
@@ -819,7 +819,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		PriceApclStCd:   pSalePriceInfoChg.PriceApclStCd,
 		ApclStrdt:       apclStrdt,
 		ApclEnddt:       apclEnddt,
-		SalePriceQnt:    decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt),
+		SalePrice:       decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt),
 		RpsSalePriceYn:  pSalePriceInfoChg.RpsSalePriceYn,
 		SalePriceCalcCd: pSalePriceInfoChg.SalePriceCalcDvCd,
 		BascPmtMnyCd:    pSalePriceInfoChg.BascPmtMnyCd,
