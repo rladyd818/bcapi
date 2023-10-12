@@ -60,6 +60,24 @@ func mmbStplListReq(c *gin.Context) {
 			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100035, bcncommon.E000100035Msg),
 		})
 		return
+	case bcncommon.V110:
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbStplListV110(db, mmbInfo)
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -2049,8 +2067,25 @@ func goglOtimpChgCertReq(c *gin.Context) {
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
 func pinNoLostRegSocCertReq(c *gin.Context) {
+
+	if true {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100035, bcncommon.E000100035Msg),
+		})
+		return
+	}
+
 	db := c.MustGet("db").(*gorm.DB)
 	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+	if true {
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100035, bcncommon.E000100035Msg),
+		})
+		return
+	}
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {

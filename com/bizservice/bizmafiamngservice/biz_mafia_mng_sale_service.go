@@ -72,7 +72,7 @@ func SaleMgntListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	}
 
 	// 판매시작일 ~ 판매종료일
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cnsi.sale_strdt >= DATE(?) AND cnsi.sale_enddt <= DATE(?)", pSaleMgntListInq.SaleStrdt, pSaleMgntListInq.SaleEnddt)
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Where("(DATE(?) BETWEEN cnsi.sale_strdt AND cnsi.sale_enddt) OR (DATE(?) BETWEEN cnsi.sale_strdt AND cnsi.sale_enddt)", pSaleMgntListInq.SaleStrdt, pSaleMgntListInq.SaleEnddt)
 
 	// 판매검색시작수량
 	if pSaleMgntListInq.SaleSrchStrQnt > 0 && pSaleMgntListInq.SaleSrchEndQnt > 0 {
@@ -868,6 +868,7 @@ func SaleDcListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleD
 	var ret bmlmafiamngsale.SaleDcListInqReply
 
 	dbSaleDcInfo := db.Select(`
+		cnspi.cart_nft_sale_price_no,
 		cnsdi.sale_dc_no,
 		cnsdi.reg_seq,
 		cnsdi.dc_nm,
@@ -875,14 +876,14 @@ func SaleDcListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleD
 		cc1.com_cd_nm as dc_typ_nm,
 		cnsdi.dc_st_cd,
 		cc2.com_cd_nm as dc_st_nm,
-		cnsdi.dc_strdt,
-		cnsdi.dc_enddt,
+		DATE_FORMAT(cnsdi.dc_strdt, '%Y-%m-%d %H:%i') as dc_strdt,
+		DATE_FORMAT(cnsdi.dc_enddt, '%Y-%m-%d %H:%i') as dc_enddt,
 		cnsdi.dc_mthd_cd,
 		cc3.com_cd_nm as dc_mthd_nm,
 		cnsdi.dc_amt,
 		cnsdi.dcrt,
-		cnsdi.regdt,
-		cnsdi.moddt
+		DATE_FORMAT(cnsdi.regdt, '%Y-%m-%d') as regdt,
+		DATE_FORMAT(cnsdi.moddt, '%Y-%m-%d') as moddt
 	`)
 	dbSaleDcInfo = dbSaleDcInfo.Table("cart_nft_sale_dc_info cnsdi")
 	dbSaleDcInfo = dbSaleDcInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA006' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsdi.dc_typ_cd")
@@ -919,14 +920,14 @@ func SaleDcDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pS
 		cc1.com_cd_nm as dc_typ_nm,
 		cnsdi.dc_st_cd,
 		cc2.com_cd_nm as dc_st_nm,
-		cnsdi.dc_strdt,
-		cnsdi.dc_enddt,
+		DATE_FORMAT(cnsdi.dc_strdt, '%Y-%m-%d %H:%i') as dc_strdt,
+		DATE_FORMAT(cnsdi.dc_enddt, '%Y-%m-%d %H:%i') as dc_enddt,
 		cnsdi.dc_mthd_cd,
 		cc3.com_cd_nm as dc_mthd_nm,
 		cnsdi.dc_amt,
 		cnsdi.dcrt,
-		cnsdi.regdt,
-		cnsdi.moddt
+		DATE_FORMAT(cnsdi.regdt, '%Y-%m-%d %T') as regdt,
+		DATE_FORMAT(cnsdi.moddt, '%Y-%m-%d %T') as moddt
 	`)
 	dbSaleDcInfo = dbSaleDcInfo.Table("cart_nft_sale_dc_info cnsdi")
 	dbSaleDcInfo = dbSaleDcInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA006' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsdi.dc_typ_cd")
@@ -962,14 +963,14 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
 
-	dcStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcReg.DcStrdt)
+	dcStrdt, err := time.Parse("2006-01-02 15:04", pSaleDcReg.DcStrdt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
 
-	dcEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcReg.DcEnddt)
+	dcEnddt, err := time.Parse("2006-01-02 15:04", pSaleDcReg.DcEnddt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
@@ -1015,7 +1016,7 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 	saleDcUpdates := tx.Table("cart_nft_sale_dc_info")
 	saleDcUpdates = saleDcUpdates.Where("sale_dc_no = ?", saleDcInfo.SaleDcNo)
 	saleDcUpdates = saleDcUpdates.Updates(map[string]interface{}{
-		"reg_seq": gorm.Expr("IFNULL(MAX(reg_seq), 0) + 1"),
+		"reg_seq": gorm.Expr("(SELECT fn_get_cart_nft_sale_dc_info_calc_seq())"),
 	})
 	if err := saleDcUpdates.Error; err != nil {
 		tx.Rollback()
@@ -1064,14 +1065,14 @@ func SaleDcChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcChg
 		return false, bcnmafiamngcommon.ME002400022, bcnmafiamngcommon.ME002400022Msg
 	}
 
-	dcStrdt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcChg.DcStrdt)
+	dcStrdt, err := time.Parse("2006-01-02 15:04", pSaleDcChg.DcStrdt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
 		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
 	}
 
-	dcEnddt, err := time.Parse("2006-01-02 15:04:05:000", pSaleDcChg.DcEnddt)
+	dcEnddt, err := time.Parse("2006-01-02 15:04", pSaleDcChg.DcEnddt)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
