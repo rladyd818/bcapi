@@ -15,7 +15,6 @@ import (
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"gorm.io/gorm"
-	"path"
 	"strings"
 	"time"
 )
@@ -272,8 +271,8 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	var (
 		reply bmlmafiamngcart.CartDtlsInfoSaveReply
 
-		cart    dbmlmafiacart.Cart
-		cartImg dbmlmafiacart.CartImg
+		cart dbmlmafiacart.Cart
+		//cartImg dbmlmafiacart.CartImg
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -283,8 +282,8 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		enc        *utility.ErrNCode
 		s3         *file.S3InfoForUpdateSingleDir
 
-		targetPath, destPath string
-		targetPathSlice      []string
+		//targetPath, destPath string
+		//targetPathSlice      []string
 	)
 
 	// 카르텔 조회
@@ -300,19 +299,19 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 카르텔 이미지 정보 조회
-	cartImg.CartRegId = cart.CartRegId
-	cartImg.ImgResolCd = bcnmafiamngcart.ImgSize1
-	crdValid = db.Find(&cartImg, &cartImg)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700005, bcnmafiamngcommon.ME001700005Caus, bcnmafiamngcommon.ME001700005Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	if crdValid.RowsAffected != 1 {
-		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700007, bcnmafiamngcommon.ME001700007Caus, bcnmafiamngcommon.ME001700007Msg, nil)
-		return reply, false, enc.Code(), enc.Msg()
-	}
+	//// 카르텔 이미지 정보 조회
+	//cartImg.CartRegId = cart.CartRegId
+	//cartImg.ImgResolCd = bcnmafiamngcart.ImgSize1
+	//crdValid = db.Find(&cartImg, &cartImg)
+	//err = crdValid.Error
+	//if err != nil {
+	//	enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700005, bcnmafiamngcommon.ME001700005Caus, bcnmafiamngcommon.ME001700005Msg, err)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+	//if crdValid.RowsAffected != 1 {
+	//	enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Find(&cartImg, &cartImg)", bcnmafiamngcommon.ME001700007, bcnmafiamngcommon.ME001700007Caus, bcnmafiamngcommon.ME001700007Msg, nil)
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -379,44 +378,44 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 요청의 카르텔 이미지 경로가 DB와 다르면 업데이트 필요하며, s3에서 기존 파일을 삭제 후 업로드 하여야 함.
-	if strings.Compare(pRequest.CartImgUrl, cartImg.ImgLogicPath) != 0 && strings.Compare(pRequest.CartImgUrl, "") != 0 {
-		cartImg.CartRegId = cart.CartRegId
-		cartImg.ImgResolCd = bcnmafiamngcart.ImgSize1
-
-		// 기존 파일 삭제
-		s3.S3Info.DeleteObject(cartImg.ImgLogicPath)
-		// 삭제 성공 여부 체크하지 않음
-
-		// 업로드된 임시 파일을 카르텔 이미지로 이동
-		targetPath = strings.ReplaceAll(pRequest.CartImgUrl, s3.S3Info.GetBucketDomainUri()+"/", "")
-		targetPathSlice = strings.Split(targetPath, "/")
-		destPath = path.Join(bcnmafiamngmem.FileUploadCartImg, cart.CartNo, targetPathSlice[len(targetPathSlice)-1])
-
-		cartImg.ImgLogicPath = s3.S3Info.GetBucketDomainUri() + "/" + destPath
-		cartImg.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
-		cartImg.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
-
-		crdValid = tx.Updates(&cartImg)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700011, bcnmafiamngcommon.ME001700011Caus, bcnmafiamngcommon.ME001700011Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected != 1 {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700012, bcnmafiamngcommon.ME001700012Caus, bcnmafiamngcommon.ME001700012Msg, nil)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-
-		// 대상 파일들을 목적지 디렉토리로 복제
-		_, err = s3.S3Info.CopyObject(targetPath, destPath)
-		if err != nil {
-			enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> CopyObject(targetPath, destPath)", bcnmafiamngcommon.ME001700010, bcnmafiamngcommon.ME001700010Caus, bcnmafiamngcommon.ME001700010Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
-		s3.S3Info.DeleteObject(pRequest.CartImgUrl)
-	}
+	//// 요청의 카르텔 이미지 경로가 DB와 다르면 업데이트 필요하며, s3에서 기존 파일을 삭제 후 업로드 하여야 함.
+	//if strings.Compare(pRequest.CartImgUrl, cartImg.ImgLogicPath) != 0 && strings.Compare(pRequest.CartImgUrl, "") != 0 {
+	//	cartImg.CartRegId = cart.CartRegId
+	//	cartImg.ImgResolCd = bcnmafiamngcart.ImgSize1
+	//
+	//	// 기존 파일 삭제
+	//	s3.S3Info.DeleteObject(cartImg.ImgLogicPath)
+	//	// 삭제 성공 여부 체크하지 않음
+	//
+	//	// 업로드된 임시 파일을 카르텔 이미지로 이동
+	//	targetPath = strings.ReplaceAll(pRequest.CartImgUrl, s3.S3Info.GetBucketDomainUri()+"/", "")
+	//	targetPathSlice = strings.Split(targetPath, "/")
+	//	destPath = path.Join(bcnmafiamngmem.FileUploadCartImg, cart.CartNo, targetPathSlice[len(targetPathSlice)-1])
+	//
+	//	cartImg.ImgLogicPath = s3.S3Info.GetBucketDomainUri() + "/" + destPath
+	//	cartImg.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	//	cartImg.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	//
+	//	crdValid = tx.Updates(&cartImg)
+	//	err = crdValid.Error
+	//	if err != nil {
+	//		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700011, bcnmafiamngcommon.ME001700011Caus, bcnmafiamngcommon.ME001700011Msg, err)
+	//		return reply, false, enc.Code(), enc.Msg()
+	//	}
+	//	if crdValid.RowsAffected != 1 {
+	//		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> Updates(&cartImg)", bcnmafiamngcommon.ME001700012, bcnmafiamngcommon.ME001700012Caus, bcnmafiamngcommon.ME001700012Msg, nil)
+	//		return reply, false, enc.Code(), enc.Msg()
+	//	}
+	//
+	//	// 대상 파일들을 목적지 디렉토리로 복제
+	//	_, err = s3.S3Info.CopyObject(targetPath, destPath)
+	//	if err != nil {
+	//		enc = enc.NewTxSuccess(pAdmnInfo, "CartDtlsInfoSave --> CopyObject(targetPath, destPath)", bcnmafiamngcommon.ME001700010, bcnmafiamngcommon.ME001700010Caus, bcnmafiamngcommon.ME001700010Msg, err)
+	//		return reply, false, enc.Code(), enc.Msg()
+	//	}
+	//	// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
+	//	s3.S3Info.DeleteObject(pRequest.CartImgUrl)
+	//}
 
 	return reply, true, "", ""
 }
