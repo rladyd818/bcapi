@@ -2410,7 +2410,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				}
 
 				// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
-				var cartNftFileUpUrl string = cartNftTmp.BlkchnDvCd + "/CM00700013/CM00700013/" + cartTmp.CartNo + "/"
+				var cartNftFileUpUrl string = cartNftTmp.BlkchnDvCd + "/CM00700013/" + cartTmp.CartNo + "/BC01000002/"
 
 				// 카르텔 NFT 이미지 업로드  ====================================================================================================
 				fImage, err := os.Open(curImgFileNmFullUrl) // 업로드 이미지 생성
