@@ -260,7 +260,7 @@ type SaleDc struct {
 	DcEnddt            string `json:"dc_enddate"`                //할인종료일
 	DcMthdCd           string `json:"dc_method_code"`            //할인방식코드
 	DcMthdNm           string `json:"dc_method_name"`            //할인방식명
-	DcAmt              int64  `json:"dc_amount"`                 //할인액
+	DcAmt              string `json:"dc_amount"`                 //할인액
 	DcRt               string `json:"dc_rate"`                   //할인율
 	Regdt              string `json:"registdate"`                //등록일
 	Moddt              string `json:"moddate"`                   //수정일
@@ -291,8 +291,8 @@ type SaleDcDtlsInfoInqReply struct {
 	DcEnddt  string `json:"dc_enddate"`     //할인종료일
 	DcMthdCd string `json:"dc_method_code"` //할인방식코드
 	DcMthdNm string `json:"dc_method_name"` //할인방식명
-	DcAmt    int64  `json:"dc_amount"`      //할인액
-	DcRt     int64  `json:"dc_rate"`        //할인율
+	DcAmt    string `json:"dc_amount"`      //할인액
+	DcRt     string `json:"dc_rate"`        //할인율
 	Regdt    string `json:"registdate"`     //등록일
 	Moddt    string `json:"moddate"`        //수정일
 }
@@ -307,8 +307,8 @@ type SaleDcReg struct {
 	DcStrdt            string `json:"dc_startdt" binding:"required"`                //할인시작일
 	DcEnddt            string `json:"dc_enddate" binding:"required"`                //할인종료일
 	DcMthdCd           string `json:"dc_method_code" binding:"required"`            //할인방식코드
-	DcAmt              int64  `json:"dc_amount" binding:"required"`                 //할인액
-	DcRt               int64  `json:"dc_rate" binding:"required"`                   //할인율
+	DcAmt              int64  `json:"dc_amount" binding:"omitempty"`                //할인액
+	DcRt               int64  `json:"dc_rate" binding:"omitempty"`                  //할인율
 }
 
 // 판매할인수정 요청
@@ -323,8 +323,8 @@ type SaleDcChg struct {
 	DcStrdt            string `json:"dc_startdt" binding:"required"`                //할인시작일
 	DcEnddt            string `json:"dc_enddate" binding:"required"`                //할인종료일
 	DcMthdCd           string `json:"dc_method_code" binding:"required"`            //할인방식코드
-	DcAmt              int64  `json:"dc_amount" binding:"required"`                 //할인액
-	DcRt               int64  `json:"dc_rate" binding:"required"`                   //할인율
+	DcAmt              int64  `json:"dc_amount" binding:"omitempty"`                //할인액
+	DcRt               int64  `json:"dc_rate" binding:"omitempty"`                  //할인율
 }
 
 // 판매할인삭제 요청

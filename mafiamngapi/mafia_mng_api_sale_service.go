@@ -372,7 +372,7 @@ func SaleImgDelReq(c *gin.Context) {
 	case bcncommon.V100:
 
 		// 요청정보
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SaleImgSave)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsale.SaleImgDel)}
 
 		if err := c.BindJSON(&reqInfo); err != nil {
 			c.AbortWithStatus(400)
@@ -380,7 +380,7 @@ func SaleImgDelReq(c *gin.Context) {
 		}
 
 		// 로그인 처리
-		resultFlag, errCd, errMsg := bizmafiamngservice.SaleImgSaveReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SaleImgSave))
+		resultFlag, errCd, errMsg := bizmafiamngservice.SaleImgDelReqInfo(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SaleImgDel))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
