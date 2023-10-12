@@ -50,6 +50,7 @@ type CartNftSalePriceInfo struct {
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`         //대표판매가격여부
 	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`         //판매가격계산코드
 	BascPmtMnyCd          string          `json:"basic_payment_money_code" gorm:"column:basc_pmt_mny_cd"`             //기준결제화폐코드
+	BascPmtMnyPrice       string          `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`         //기준결제화폐가격
 	AndidIapPriceId       string          `json:"android_inapp_price_id" gorm:"column:andid_iap_price_id"`            //안드로이드인앱가격ID
 	IosIapPriceId         string          `json:"ios_inapp_price_id" gorm:"column:ios_iap_price_id"`                  //iOS인앱가격ID
 	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
@@ -61,6 +62,36 @@ type CartNftSalePriceInfo struct {
 // TableName : cart_nft_sale_price_info
 func (CartNftSalePriceInfo) TableName() string {
 	return "cart_nft_sale_price_info"
+}
+
+// CartNftSalePriceChgHistInfo : 카르텔NFT판매가격변경이력정보
+type CartNftSalePriceChgHistInfo struct {
+	ChgDay                time.Time       `json:"chg_day" gorm:"primary_key; column:chgday"`                                       //변경일
+	CartNftSalePriceRegId string          `json:"cartl_nft_sl_price_reg_id" gorm:"primary_key; column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
+	CartNftSalePriceNo    string          `json:"cartl_nft_sl_price_number" gorm:"column:cart_nft_sale_price_no"`                  //카르텔NFT판매가격번호
+	CartNftSaleRegId      string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                          //카르텔NFT판매등록ID
+	PmtMetdCd             string          `json:"payment_mthd_code" gorm:"column:pmt_metd_cd"`                                     //결제수단코드
+	PmtMnyCd              string          `json:"payment_money_code" gorm:"column:pmt_mny_cd"`                                     //결제화폐코드
+	PriceApclStCd         string          `json:"price_apply_state_code" gorm:"column:price_apcl_st_cd"`                           //가격적용상태코드
+	ApclStrdt             time.Time       `json:"apply_startdt" gorm:"column:apcl_strdt"`                                          //적용시작일
+	ApclEnddt             time.Time       `json:"apply_enddate" gorm:"column:apcl_enddt"`                                          //적용종료일
+	SalePrice             decimal.Decimal `json:"sl_price" gorm:"column:sale_price"`                                               //판매가격
+	SrtSeq                int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                                //정렬순서
+	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`                      //대표판매가격여부
+	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`                      //판매가격계산코드
+	BascPmtMnyCd          string          `json:"basic_payment_money_code" gorm:"column:basc_pmt_mny_cd"`                          //기준결제화폐코드
+	BascPmtMnyPrice       string          `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`                      //기준결제화폐가격
+	AndidIapPriceId       string          `json:"android_inapp_price_id" gorm:"column:andid_iap_price_id"`                         //안드로이드인앱가격ID
+	IosIapPriceId         string          `json:"ios_inapp_price_id" gorm:"column:ios_iap_price_id"`                               //iOS인앱가격ID
+	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                                  //등록일
+	Regr                  string          `json:"regusr" gorm:"column:regr"`                                                       //등록자
+	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                                     //수정일
+	Modifr                string          `json:"modusr" gorm:"column:modifr"`                                                     //수정자
+}
+
+// TableName : cart_nft_sale_price_chg_hist_info
+func (CartNftSalePriceChgHistInfo) TableName() string {
+	return "cart_nft_sale_price_chg_hist_info"
 }
 
 // CartNftSaleNftSettp : 카르텔NFT판매NFT설정
@@ -129,33 +160,6 @@ type CartNftSaleDcInfo struct {
 	Regr                  string          `json:"regusr" gorm:"column:regr"`                                          //등록자
 	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                        //수정일
 	Modifr                string          `json:"modusr" gorm:"column:modifr"`                                        //수정자
-}
-
-// CartNftSalePriceChgHistInfo : 카르텔NFT판매가격변경이력정보
-type CartNftSalePriceChgHistInfo struct {
-	ChgDay                time.Time       `json:"chg_day" gorm:"primary_key; column:chgday"`                                       //변경일
-	CartNftSalePriceRegId string          `json:"cartl_nft_sl_price_reg_id" gorm:"primary_key; column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
-	CartNftSalePriceNo    string          `json:"cartl_nft_sl_price_number" gorm:"column:cart_nft_sale_price_no"`                  //카르텔NFT판매가격번호
-	CartNftSaleRegId      string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                          //카르텔NFT판매등록ID
-	PmtMetdCd             string          `json:"payment_mthd_code" gorm:"column:pmt_metd_cd"`                                     //결제수단코드
-	PmtMnyCd              string          `json:"payment_money_code" gorm:"column:pmt_mny_cd"`                                     //결제화폐코드
-	PriceApclStCd         string          `json:"price_apply_state_code" gorm:"column:price_apcl_st_cd"`                           //가격적용상태코드
-	ApclStrdt             time.Time       `json:"apply_startdt" gorm:"column:apcl_strdt"`                                          //적용시작일
-	ApclEnddt             time.Time       `json:"apply_enddate" gorm:"column:apcl_enddt"`                                          //적용종료일
-	SalePrice             decimal.Decimal `json:"sl_price" gorm:"column:sale_price"`                                               //판매가격
-	SrtSeq                int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                                //정렬순서
-	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`                      //대표판매가격여부
-	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`                      //판매가격계산코드
-	BascPmtMnyCd          string          `json:"basic_payment_money_code" gorm:"column:basc_pmt_mny_cd"`                          //기준결제화폐코드
-	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                                  //등록일
-	Regr                  string          `json:"regusr" gorm:"column:regr"`                                                       //등록자
-	Moddt                 sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                                     //수정일
-	Modifr                string          `json:"modusr" gorm:"column:modifr"`                                                     //수정자
-}
-
-// TableName : cart_nft_sale_price_chg_hist_info
-func (CartNftSalePriceChgHistInfo) TableName() string {
-	return "cart_nft_sale_price_chg_hist_info"
 }
 
 // CartNftSaleDcChgHistInfo : 카르텔NFT판매할인변경이력정보
