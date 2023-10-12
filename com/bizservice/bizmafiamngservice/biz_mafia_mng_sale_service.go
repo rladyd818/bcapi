@@ -1132,3 +1132,57 @@ func SaleDcDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcDel
 
 	return true, "", ""
 }
+
+// SaleNftListInqReqInfo : 판매 NFT 목록 조회 요청 정보
+// @Summary : 판매 NFT 목록을 조회한다.
+// @Description :
+func SaleNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleNftListInq *bmlmafiamngsale.SaleNftListInq) (bool, string, string, bmlmafiamngsale.SaleNftListInqReply) {
+	var ret bmlmafiamngsale.SaleNftListInqReply
+
+	dbSaleNftSettpInfo := db.Select(`
+		cart_nft_no,
+		cart_nft_nm,
+		cart_nft_st_cd,
+		cc1.com_cd_nm as cart_nft_st_nm
+	`)
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Table("cart_nft_sale_nft_settp cnsns")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsns.cart_nft_sale_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnsns.cart_nft_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'NF003' AND use_yn = 'Y') cc1 ON cc1.com_cd = cn.cart_nft_st_cd")
+
+	// 카르텔 NFT 명
+	if strings.Compare(pSaleNftListInq.CartNftNm, "") != 0 {
+		dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cn.cart_nft_nm LIKE ?", "%"+pSaleNftListInq.CartNftNm+"%")
+	}
+
+	// NFT 종류 번호
+	if strings.Compare(pSaleNftListInq.NftKindNo, "") != 0 {
+		dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cnk.nft_kind_no = ?", pSaleNftListInq.NftKindNo)
+	}
+
+	// NFT 카테고리 번호
+	if strings.Compare(pSaleNftListInq.NftCtgrNo, "") != 0 {
+		dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cncm.cart_nft_ctgr_reg_id = (SELECT cart_nft_ctgr_reg_id FROM cart_nft_ctgr WHERE nft_ctgr_no = ?)", pSaleNftListInq.NftCtgrNo)
+	}
+
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleNftListInq.CartNftSaleNo)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftSettpInfo, pSaleNftListInq.PageNo, pSaleNftListInq.Pagerecnum, &ret.CartNftList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400024, err.Error())
+		return false, bcnmafiamngcommon.ME002400024, bcnmafiamngcommon.ME002400024Msg, bmlmafiamngsale.SaleNftListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartNftList == nil {
+		ret.CartNftList = make([]bmlmafiamngsale.CartNft, 0)
+	}
+
+	return true, "", "", ret
+}
