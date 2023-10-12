@@ -412,6 +412,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSale.POST("/saledcreg", SaleDcRegReq)
 		rgMngApiSale.POST("/saledcchg", SaleDcChgReq)
 		rgMngApiSale.POST("/saledcdel", SaleDcDelReq)
+
+		// 판매 NFT
+		rgMngApiSale.POST("/salenftlistinq", SaleNftListInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
