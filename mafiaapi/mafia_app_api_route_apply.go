@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -115,21 +116,35 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiPinTkn.POST("/lgnpinnopintkncnfm", lgnPinNoPinTknCnfmReq) // MEM-05-004 로그인 핀번호 핀토큰 확인 요청
 	}
 
+	// 회원 - 헤더에 T토큰 사용
+	rgAppApiMemAuth := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(TValidator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		// 회원가입
+		rgAppApiMemAuth.POST("/concernspheresave", cncrnSphrSaveReq)                 // MEM-04-001 관심분야 저장 요청
+		rgAppApiMemAuth.POST("/nicknamesave", nickSaveReq)                           // MEM-04-002 닉네임 저장 요청
+		rgAppApiMemAuth.POST("/pinnumbersave", pin_NoSaveReq)                        // MEM-04-003 핀번호 저장 요청
+		rgAppApiMemAuth.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)               // MEM-04-004 Google OTP 키 조회
+		rgAppApiMemAuth.POST("/gogleotpcertfc", goglOtimpCertReq)                    // MEM-04-005 Google OTP 인증
+		rgAppApiMemAuth.POST("/mphonecertfcnumberrequest", cphoneCertNoReq)          // MEM-04-006	휴대폰SMS 인증번호 요청
+		rgAppApiMemAuth.POST("/mphonecertfcnumberconfirmation", cphoneCertNoCnfmReq) // MEM-04-007	휴대폰SMS 인증번호 확인
+		rgAppApiMemAuth.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
+
+		// 핀 번호 분실
+		rgAppApiMemAuth.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq)     // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
+		rgAppApiMemAuth.POST("/pinnumberlostsave", pinNoLostSaveReq)                              // MEM-22-003 핀번호 분실 저장
+		rgAppApiMemAuth.POST("/pinnumberlostmphonecertfcnumberrequest", pinNoLostCphoneCertNoReq) // MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
-		// 회원가입
-		rgAppApiMem.POST("/memberstiplist", mmbStplListReq)                      // MEM-01-001 회원 약관 목록 조회
-		rgAppApiMem.POST("/socialcertfc", socCertReq)                            // MEM-02-001 소셜 인증 요청
-		rgAppApiMem.POST("/concernspheresave", cncrnSphrSaveReq)                 // MEM-04-001 관심분야 저장 요청
-		rgAppApiMem.POST("/nicknamesave", nickSaveReq)                           // MEM-04-002 닉네임 저장 요청
-		rgAppApiMem.POST("/pinnumbersave", pin_NoSaveReq)                        // MEM-04-003 핀번호 저장 요청
-		rgAppApiMem.POST("/gogleotpkeyinquiry", goglOtimpKyInqReq)               // MEM-04-004 Google OTP 키 조회
-		rgAppApiMem.POST("/gogleotpcertfc", goglOtimpCertReq)                    // MEM-04-005 Google OTP 인증
-		rgAppApiMem.POST("/mphonecertfcnumberrequest", cphoneCertNoReq)          // MEM-04-006	휴대폰SMS 인증번호 요청
-		rgAppApiMem.POST("/mphonecertfcnumberconfirmation", cphoneCertNoCnfmReq) // MEM-04-007	휴대폰SMS 인증번호 확인
-		rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                    // MEM-05-001 로그인 소셜 인증 요청
-		rgAppApiMem.POST("/loginpinnumberconfirmation", lgnPin_NoCnfmReq)        // MEM-05-002 로그인 핀번호 확인 요청
+		{ // 응답에 T토큰 발급
+			rgAppApiMem.POST("/socialcertfc", socCertReq)                             // MEM-02-001 소셜 인증 요청
+			rgAppApiMem.POST("/loginsocialcertfc", lgnSocCertReq)                     // MEM-05-001 로그인 소셜 인증 요청
+			rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq) // MEM-22-001 핀 번호 분실 등록 소셜 인증
+		}
+
+		rgAppApiMem.POST("/memberstiplist", mmbStplListReq) // MEM-01-001 회원 약관 목록 조회
 
 		rgAppApiMem.POST("/login", lgnReq) // MEM-05-003 ID/PWD 로그인 요청
 
@@ -187,11 +202,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/gogleotpchgpinnumberconfirmation", goglPtimpChgPinNoCnfmReq)      // MEM-21-002 구글 OTP 변경 핀번호 확인
 		rgAppApiMem.POST("/gogleotpchgkeyinquiry", goglOtimpChgKyInqReq)                     // MEM-21-003 구글 OTP 변경 키 조회
 		rgAppApiMem.POST("/gogleotpchgcertfc", goglOtimpChgCertReq)                          // MEM-21-004 구글 OTP 변경 인증
-
-		rgAppApiMem.POST("/pinnumberlostregsocialcertfc", pinNoLostRegSocCertReq)             // MEM-22-001 핀 번호 분실 등록 소셜 인증
-		rgAppApiMem.POST("/pinnumberlostreggogleotpcertfc", pinNoLostRegGoglOtimpCertReq)     // MEM-22-002 핀 번호 분실 등록 구글 OTP 인증
-		rgAppApiMem.POST("/pinnumberlostsave", pinNoLostSaveReq)                              // MEM-22-003 핀번호 분실 저장
-		rgAppApiMem.POST("/pinnumberlostmphonecertfcnumberrequest", pinNoLostCphoneCertNoReq) // MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 
 		rgAppApiMem.POST("/membernotelistinquiry", MmbNotcListInqReq) // MEM-23-001 회원 알림 목록 조회 요청
 
@@ -658,6 +668,66 @@ func returnValidatorError(c *gin.Context, errCd, errMsg string) {
 	c.Abort()
 }
 
+// TValidator : T토큰 미들웨어
+func TValidator() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var (
+			db            *gorm.DB
+			mmbInfo       bmlmafiamem.MmbInfo
+			errCd, errMsg string
+		)
+		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
+
+		db = c.MustGet("db").(*gorm.DB)
+
+		srvrTime, timeErr := utility.GetSrvrTime(db)
+		if len(timeErr) > 0 {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->timeErr", timeErr)
+			ResetDb(c)
+			return
+		}
+
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
+
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
+			return
+		}
+
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
+			return
+		}
+
+		tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
+			returnValidatorError(c, errCd, errMsg)
+			return
+		}
+
+		// 접속구분코드
+		mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+		mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
+
+		c.Set("tokenInfo", tokenInfo)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
+
+		mmbInfo.ReqId = requestid.Get(c)
+
+		c.Set("mmbInfo", mmbInfo)
+		c.Next()
+	}
+}
+
 // Validator : 세션토큰 및 회원정보 확인하는 미들웨어
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -774,6 +844,15 @@ func Validator() gin.HandlerFunc {
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
+			mmbInfo.MmbRegId = ""
+			mmbInfo.MmbNo = ""
+
+			// 토큰의 회원정보 제거
+			tokenInfo.TokenMmbSocCertCd = ""
+			tokenInfo.TokenMmbNo = ""
+			tokenInfo.TokenMmbRegID = ""
+			tokenInfo.TokenMmbStCd = ""
+			tokenInfo.TokenCphoneNo = ""
 
 			c.Set("tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
@@ -842,6 +921,15 @@ func FileValidator() gin.HandlerFunc {
 
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MmbRegId = ""
+			mmbInfo.MmbNo = ""
+
+			// 토큰의 회원정보 제거
+			tokenInfo.TokenMmbSocCertCd = ""
+			tokenInfo.TokenMmbNo = ""
+			tokenInfo.TokenMmbRegID = ""
+			tokenInfo.TokenMmbStCd = ""
+			tokenInfo.TokenCphoneNo = ""
 
 			c.Set("tokenInfo", tokenInfo)
 
