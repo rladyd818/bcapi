@@ -2500,7 +2500,7 @@ func SocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 가입단계에서의 토큰은 b토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
+	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
 	tokenType = bcnmafiamem.TokenTypeT
 
 	// redis client
@@ -2931,6 +2931,7 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 		sessTkn       string
 		failedStrings string
 		eml           string
+		tokenType     string
 		emlAdd        *mail.Address
 
 		reply bmlmafiamem.NickSaveReplyV110
@@ -2990,6 +2991,9 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 		enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> Select(nick)", bcnmafiacommon.E000400048, bcnmafiacommon.E000400048Caus, bcnmafiacommon.E000400048Msg, err)
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 	}
+
+	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
+	tokenType = bcnmafiamem.TokenTypeP
 
 	// 소셜에서 수집된 이메일로 기본 설정. 요청정보의 이메일 유효성 검사 후 변경
 	eml = mmbInfo.Eml
@@ -3162,7 +3166,7 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
-	sessTkn, enc = deleteAndMakeAppSessionTokenV110(db, pMmbInfo.SessionToken, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionTokenV110(db, pMmbInfo.SessionToken, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> deleteAndMakeAppSessionTokenV110()", enc.Error())
 		return reply, pMmbInfo, false, enc.Code(), enc.Msg()
@@ -3193,6 +3197,7 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 		err, txErr  error
 		sessTkn     string
 		pinHashStr  string
+		tokenType   string
 		srvrTime    time.Time
 		tx          *gorm.DB
 		crdValid    *gorm.DB
@@ -3239,6 +3244,9 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> checkStepAndGetMmbInfoAndGetSocialGearInfoV110", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
+	tokenType = bcnmafiamem.TokenTypeT
 
 	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
@@ -3306,7 +3314,7 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
-	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, pTokenKey, &rClient, err, bcnmafiamem.TokenTypeB, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> deleteAndMakeAppSessionTokenV110()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
@@ -3796,6 +3804,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		err, txErr  error
 		sessTkn     string // 반환할 세션 토큰
 		pinHashStr  string
+		tokenType   string
 
 		srvrTime time.Time
 
@@ -3831,6 +3840,9 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			Logs(pRequest.Pin_No)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+
+	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
+	tokenType = bcnmafiamem.TokenTypeP
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -3953,7 +3965,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
-	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, pTokenKey, &rClient, err, bcnmafiamem.TokenTypeP, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
 	if enc != nil {
 		encNew.SetTag("LgnPin_NoCnfmV120 --> Find(&comCdInfo)").
 			SetErrCode(enc.Code(), enc.Name(), enc.Msg()).
@@ -4030,6 +4042,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 		err, txErr  error
 		sessTkn     string // 반환할 세션 토큰
 		pinHashStr  string
+		tokenType   string
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -4091,6 +4104,9 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 			Logs(pRequest.Pin_No)
 		return utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, encNew.Code(), encNew.Msg())
 	}
+
+	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
+	tokenType = bcnmafiamem.TokenTypeP
 
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -4257,7 +4273,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 
 	// 세션토큰 생성
 	// 세션토큰 삭제
-	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, sessTknInRedisPinTkn, &rClient, err, bcnmafiamem.TokenTypeP, sessTknDecryptInfo, &mmbInfo, &msgi, bmlMmbInfo)
+	sessTkn, enc = deleteAndMakeAppSessionTokenV110(tx, sessTknInRedisPinTkn, &rClient, err, tokenType, sessTknDecryptInfo, &mmbInfo, &msgi, bmlMmbInfo)
 	if enc != nil {
 		encNew.SetTag("LgnPinNoPinTknCnfm --> Find(&comCdInfo)").
 			SetErrCode(enc.Code(), enc.Name(), enc.Msg()).
