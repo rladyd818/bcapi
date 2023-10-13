@@ -123,7 +123,7 @@ real_service:
     prvds:
       apple:
         ky: "C28488C325"
-        secrt: "-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhYUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+PCUsUciYt-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU\n8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhY\nUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+P\nCUsUciYt\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "83P9XABK8S" # team id (=apple id prefix, appId)
         bid_app: "com.metacoop.mafinft" #app bundle id (=client_id)
@@ -285,7 +285,7 @@ dev_service:
     prvds:
       apple:
         ky: "C28488C325"
-        secrt: "-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhYUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+PCUsUciYt-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU\n8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhY\nUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+P\nCUsUciYt\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "83P9XABK8S" # team id (=apple id prefix, appId)
         bid_app: "com.metacoop.mafinft" #app bundle id (=client_id)
@@ -450,7 +450,7 @@ local_service:
     prvds:
       apple:
         ky: "C28488C325"
-        secrt: "-----BEGIN PRIVATE KEY-----MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhYUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+PCUsUciYt-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
+        secrt: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgR5s1dYK1osOhA1UU\n8DPW000dozAMt970IsrBFg1df8CgCgYIKoZIzj0DAQehRANCAAQF3vsur2OQzDhY\nUq3ildXNtqeiLtcSgerpuYMkQOTtp10BQFdlduXOrqYNWfXeSli6ixxYz3Cebr+P\nCUsUciYt\n-----END PRIVATE KEY-----" #개행문자가 필히 포함되어야만 함. 그렇지 않으면 디코딩시 오류 발생
         rdrt_path: "/mafiaa/mem/auth/apple/callback"
         tid: "83P9XABK8S" # team id (=apple id prefix, appId)
         bid_app: "com.metacoop.mafinft" #app bundle id (=client_id)
