@@ -384,7 +384,19 @@ type CartNftList struct {
 	CartNftStNm string `json:"cartl_nft_state_name"` //카르텔NFT상태명
 }
 
+// 판매등록NFT목록조회 회신
 type SaleRegNftListInqReply struct {
 	CartNftList []CartNftList        `json:"cartl_nft_list"` //카르텔NFT목록
 	PageInfo    *page.SimplyPageInfo `json:"page_info"`      //페이지정보
+}
+
+type CartNftDel struct {
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+}
+
+// 판매등록NFT삭제 요청
+type SaleRegNftDel struct {
+	AdmnNo         string       `json:"admin_number" binding:"required"`          //관리자번호
+	CartNftSaleNo  string       `json:"cartl_nft_sl_number" binding:"required"`   //카르텔NFT판매번호
+	CartNftDelList []CartNftDel `json:"cartl_nft_delete_list" binding:"required"` //카르텔NFT삭제목록
 }
