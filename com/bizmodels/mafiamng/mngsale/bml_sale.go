@@ -357,3 +357,14 @@ type SaleNftListInqReply struct {
 	CartNftList []CartNft            `json:"cartl_nft_list"` //카르텔NFT목록
 	PageInfo    *page.SimplyPageInfo `json:"page_info"`      //페이지정보
 }
+
+type CartNftRegList struct {
+	CartNftNo string `json:"cartl_nft_number" binding:"required"` //카르텔NFT번호
+}
+
+// 판매NFT등록 요청
+type SaleNftReg struct {
+	AdmnNo         string           `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo  string           `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+	CartNftRegList []CartNftRegList `json:"cartl_nft_reg_list" binding:"required"`  //카르텔NFT등록목록
+}

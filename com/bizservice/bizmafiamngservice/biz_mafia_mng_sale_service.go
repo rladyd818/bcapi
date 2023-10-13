@@ -1099,7 +1099,7 @@ func SaleDcChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcChg
 	saleDcUpdates = saleDcUpdates.Where("sale_dc_no = ? AND reg_seq = ?", pSaleDcChg.SaleDcNo, pSaleDcChg.RegSeq)
 	saleDcUpdates = saleDcUpdates.Updates(&saleDcInfo)
 	if err := saleDcUpdates.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->saleDcUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->saleDcUpdates.Updates")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
 		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
 	}
@@ -1125,7 +1125,7 @@ func SaleDcDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcDel
 	saleDcUpdates = saleDcUpdates.Where("sale_dc_no = ? AND reg_seq = ?", pSaleDcDel.SaleDcNo, pSaleDcDel.RegSeq)
 	saleDcUpdates = saleDcUpdates.Updates(&saleDcInfo)
 	if err := saleDcUpdates.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->saleDcUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcDelReqInfo-->saleDcUpdates.Updates")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
 		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
 	}
@@ -1145,13 +1145,12 @@ func SaleNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSale
 		cart_nft_st_cd,
 		cc1.com_cd_nm as cart_nft_st_nm
 	`)
-	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Table("cart_nft_sale_nft_settp cnsns")
-	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsns.cart_nft_sale_reg_id")
-	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnsns.cart_nft_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Table("cart_nft cn")
 	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
 	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id")
-	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_reg_id = c.cart_reg_id")
 	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'NF003' AND use_yn = 'Y') cc1 ON cc1.com_cd = cn.cart_nft_st_cd")
 
 	// 카르텔 NFT 명
@@ -1170,6 +1169,7 @@ func SaleNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSale
 	}
 
 	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleNftListInq.CartNftSaleNo)
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("(SELECT NOT EXISTS(SELECT 1 FROM cart_nft_sale_nft_settp cnsns WHERE cnsns.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id AND cnsns.cart_nft_reg_id = cn.cart_nft_reg_id))")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftSettpInfo, pSaleNftListInq.PageNo, pSaleNftListInq.Pagerecnum, &ret.CartNftList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftListInqReqInfo-->SimplyPagination")
@@ -1185,4 +1185,40 @@ func SaleNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSale
 	}
 
 	return true, "", "", ret
+}
+
+// SaleNftRegReqInfo : 판매 NFT 등록
+// @Summary : 판매 NFT 정보를 등록한다.
+// @Description :
+func SaleNftRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleNftReg *bmlmafiamngsale.SaleNftReg) (bool, string, string) {
+
+	var cartNftNoList []string
+	for _, cartNftNo := range pSaleNftReg.CartNftRegList {
+		cartNftNoList = append(cartNftNoList, cartNftNo.CartNftNo)
+	}
+
+	var saleNftSettpInfo []dbmlmafiasale.CartNftSaleNftSettp
+	dbCartNftInfo := db.Select(`
+		cn.cart_nft_reg_id,
+		cnsi.cart_nft_sale_reg_id,
+		NOW() as regdt
+	`)
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_reg_id = c.cart_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cnsi.cart_nft_sale_no = ? AND cn.cart_nft_no IN ?", pSaleNftReg.CartNftSaleNo, cartNftNoList)
+	dbCartNftInfo = dbCartNftInfo.Scan(&saleNftSettpInfo)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftRegReqInfo-->dbCartNftInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400025, err.Error())
+		return false, bcnmafiamngcommon.ME002400025, bcnmafiamngcommon.ME002400025Msg
+	}
+
+	if err := db.Create(&saleNftSettpInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftRegReqInfo-->db.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400025, err.Error())
+		return false, bcnmafiamngcommon.ME002400025, bcnmafiamngcommon.ME002400025Msg
+	}
+
+	return true, "", ""
 }
