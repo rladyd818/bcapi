@@ -64,6 +64,19 @@ func (CartNftSalePriceInfo) TableName() string {
 	return "cart_nft_sale_price_info"
 }
 
+// CartNftSalePriceXpsSettp : 카르텔NFT판매가격노출설정
+type CartNftSalePriceXpsSettp struct {
+	CartNftSalePriceRegId string    `json:"cartl_nft_sl_price_reg_id" gorm:"primary_key; column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
+	PriceXpsDvCd          string    `json:"price_exposure_div_code" gorm:"primary_key; column:price_xps_dv_cd"`              //가격노출구분코드
+	Regdt                 time.Time `json:"registdate" gorm:"column:regdt"`                                                  //등록일
+	Regr                  string    `json:"regusr" gorm:"column:regr"`                                                       //등록자
+}
+
+// TableName : cart_nft_sale_price_xps_settp
+func (CartNftSalePriceXpsSettp) TableName() string {
+	return "cart_nft_sale_price_xps_settp"
+}
+
 // CartNftSalePriceChgHistInfo : 카르텔NFT판매가격변경이력정보
 type CartNftSalePriceChgHistInfo struct {
 	ChgDay                time.Time       `json:"chg_day" gorm:"primary_key; column:chgday"`                                       //변경일
