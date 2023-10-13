@@ -155,28 +155,6 @@ func (usr *User) ToString() string {
 		usr.AccessTokenSecret, usr.RefreshToken, usr.ExpiresAt, usr.IDToken)
 }
 
-func (usr *User) GetSocFetchUsrV120(db *gorm.DB, pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
-	var (
-		user     User
-		err      error
-		srvrTime time.Time
-	)
-	enc = user.GetSocFetchUsrV110(pPrvdrCd, pSocCertCd, pWebAppTokenInfo, pMmbInfo)
-	if enc != nil || len(user.UserID) < 1 || len(user.Email) < 1 {
-
-		// DB 시간 조회
-		srvrTime, _ = utility.GetSrvrTime(db)
-
-		// -------------3-6. [DB] 로그인 이력 저장
-		enc = saveMmbLgnHistV120(db, err, pWebAppTokenInfo, srvrTime, &dbmlmafiamem.MmbInfo{}, &dbmlmafiamem.MmbSocGearInfo{}, pMmbInfo, bcnmafiamem.LgnStPinCertFailed, user.ToString())
-		if enc != nil {
-			utility.PrintLog(bmlmafiamem.MmbInfo{}, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHistV110", enc.Error())
-			return
-		}
-	}
-	return
-}
-
 // GetSocFetchUsr 소셜 공급자별 사용자정보 가져오기
 // @Summary : 소셜 유저정보를 가져오고 오류를 반환
 // @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
@@ -233,6 +211,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		//keyID - Find the 10-char Key ID value from the portal
 		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
 
@@ -245,7 +224,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// Do the verification
 		err = client.VerifyAppToken(context.Background(), vReq, &resp)
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> VerifyAppToken : secret", secret)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> client.VerifyAppToken()", err, vReq)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> VerifyAppToken()", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
 		}
 
@@ -315,7 +294,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// get google user info
 		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pSocCertCd))
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> p.Client().Get()", err, url.QueryEscape(pSocCertCd), p)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 		}
 		defer func(Body io.ReadCloser) {
@@ -403,10 +382,11 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		c = p.Client()
 		response, err = c.Do(req)
 		if err != nil {
-			utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr() --> kakao c.Do(req) response : ", response)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> c.Do(req)", err, c, req)
 			if response != nil {
 				err = response.Body.Close()
 				if err != nil {
+					utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> response.Body.Close()", err, response)
 					return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> c.Do(req)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
 				}
 			}
@@ -422,6 +402,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// read response body
 		responseBytes, err = io.ReadAll(response.Body)
 		if err != nil {
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> io.ReadAll(response.Body)", err, response)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> io.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
 		}
 
@@ -1259,7 +1240,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> 소셜인증코드", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, nil)
 	}
 
-	enc = user.GetSocFetchUsrV120(db, pMmbSocCertCd, pSocCertCd, pWebAppTokenInfo, pMmbInfo)
+	enc = user.GetSocFetchUsr(pMmbSocCertCd, pSocCertCd, pWebAppTokenInfo, pMmbInfo)
 	if enc != nil {
 		return
 	}
@@ -1851,271 +1832,6 @@ func checkJoined(db *gorm.DB, pTargetStepStCd string, pMmbInfo *bmlmafiamem.MmbI
 	return enc
 }
 
-// GetSocFetchUsrV110 소셜 공급자별 사용자정보 가져오기
-// @Summary : 소셜 유저정보를 가져오고 오류를 반환
-// @Description : 앱에서 소셜 공급자로부터 소셜엑세스토큰을 받은 후 백엔드로 소셜엑세스토큰을 이용하여 인증을 요청하면 이 함수에서 소셜엑세스토큰을 이용(애플은 인증코드를 이용)하여 각 공급자별 유저정보를 가져옴
-func (usr *User) GetSocFetchUsrV110(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pMmbInfo bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
-
-	var (
-		err, errReqInfo error
-		provider        goth.Provider
-	)
-
-	// 파라미터 검사
-	if len(pPrvdrCd) < 1 || len(pSocCertCd) < 1 {
-		// Data is not yet retrieved, since accessToken is still empty.
-		return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> SocCertCd", bcnmafiacommon.E001400005, bcnmafiacommon.E001400005Caus, bcnmafiacommon.E001400005Msg, nil)
-	}
-
-	// 오류시 소셜 인증 요청정보를 출력하기 위함
-	errReqInfo = errors.New("pPrvdrCd [" + pPrvdrCd + "] pSocCertCd [" + pSocCertCd + "]")
-
-	// 공급자 코드로부터 공급자명 얻기
-	usr.Provider = providersName[pPrvdrCd]
-
-	//-- 소셜 사용자 정보 조회
-	switch {
-	// 애플 - ssl 도메인을 등록 후 사용가능
-	case strings.Compare(usr.Provider, "apple") == 0:
-
-		var (
-			bid    string                          // apple client id
-			unique string                          // apple unique identifier
-			secret string                          // client secret. secret, teamID, clientID, keyID로 생성
-			vReq   apple.AppValidationTokenRequest // request body for authorization code verification
-			resp   apple.ValidationResponse        // response by authorization code verification
-			claim  *jwt.Claims
-
-			email, emailVerified, isPrivateEmail interface{}
-
-			client = apple.New() // Generate a new validation client
-		)
-
-		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
-		// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
-		if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
-			bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
-		}
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> bid", bid)
-
-		// Generate the client secret used to authenticate with Apple's validation servers
-		// Refer to the example files to see where to get secret, teamID, clientID, keyID
-
-		//signingKey - Private key from Apple obtained by going to the keys section of the developer section
-		//teamID - Your 10-character Team ID
-		//clientID - Your Services ID, e.g. com.aaronparecki.services
-		//keyID - Find the 10-char Key ID value from the portal
-		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
-		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
-		}
-
-		vReq = apple.AppValidationTokenRequest{
-			ClientID:     bid,
-			ClientSecret: secret,
-			Code:         pSocCertCd,
-		}
-
-		// Do the verification
-		err = client.VerifyAppToken(context.Background(), vReq, &resp)
-		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> client.VerifyAppToken()", err, vReq)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> VerifyAppToken()", bcnmafiacommon.E001400012, bcnmafiacommon.E001400012Caus, bcnmafiacommon.E001400012Msg, err)
-		}
-
-		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> VerifyAppToken.resp", resp)
-
-		if resp.Error != "" {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> client.VerifyAppToken()", err, vReq)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> VerifyAppToken() response", bcnmafiacommon.E001400006, bcnmafiacommon.E001400006Caus, bcnmafiacommon.E001400006Msg, errors.New("pPrvdrCd ["+pPrvdrCd+"] pSocCertCd ["+pSocCertCd+"] "+"apple returned an error: "+resp.Error+" - "+resp.ErrorDescription))
-		}
-
-		// Get the unique user ID
-		unique, err = apple.GetUniqueID(resp.IDToken)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "resp.IDToken", resp.IDToken)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> VerifyAppToken() unique", bcnmafiacommon.E001400014, bcnmafiacommon.E001400014Caus, bcnmafiacommon.E001400014Msg, err)
-		}
-
-		// Get the email
-		claim, err = apple.GetClaims(resp.IDToken)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "resp.IDToken", resp.IDToken)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> VerifyAppToken() claim", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
-		}
-
-		email = (*claim)["email"]
-		emailVerified = (*claim)["email_verified"]
-		isPrivateEmail = (*claim)["is_private_email"]
-
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> unique", unique)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> email", email)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> emailVerified", emailVerified)
-		utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsr --> isPrivateEmail", isPrivateEmail)
-
-		usr.UserID = unique
-		usr.Email = fmt.Sprintf("%v", email)
-	// 구글
-	case strings.Compare(usr.Provider, "google") == 0:
-
-		type googleUser struct {
-			ID        string `json:"id"`
-			Email     string `json:"email"`
-			Name      string `json:"name"`
-			FirstName string `json:"given_name"`
-			LastName  string `json:"family_name"`
-			Link      string `json:"link"`
-			Picture   string `json:"picture"`
-		}
-
-		var (
-			u             googleUser
-			response      *http.Response
-			responseBytes []byte
-		)
-
-		// get goth.Provider
-		provider, err = goth.GetProvider(usr.Provider)
-		if err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
-		}
-		// get google.Provider
-		p := provider.(*google.Provider)
-
-		// get google user info
-		response, err = p.Client().Get(bcnmafiamem.GoogleEndpointProfile + "?access_token=" + url.QueryEscape(pSocCertCd))
-		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> p.Client().Get()", err, url.QueryEscape(pSocCertCd), p)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-		}
-		defer func(Body io.ReadCloser) {
-			err = Body.Close()
-			if err != nil {
-				enc = enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> Get(bcnmafiamem.GoogleEndpointProfile)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-				return
-			}
-		}(response.Body)
-
-		// check response code
-		if response.StatusCode != http.StatusOK {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
-			utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> Get(bcnmafiamem.GoogleEndpointProfile) provider : ", p)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "google", response.StatusCode))
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, errReqInfo)
-		}
-
-		// read response body
-		responseBytes, err = io.ReadAll(response.Body)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> io.ReadAll(response.Body) response.Body : ", response.Body)
-			utility.SprintfLog(bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> io.ReadAll(response.Body) response.Body : ", response.Body)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> io.ReadAll(response.Body)", err)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> io.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
-		}
-		utility.SprintfLog(bcncommon.SystemLogDebug, "googleUser responseBytes", responseBytes)
-
-		// Unmarshal google user to response body
-		if err = json.Unmarshal(responseBytes, &u); err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> json.Unmarshal(responseBytes, &u)", bcnmafiacommon.E001400010, bcnmafiacommon.E001400010Caus, bcnmafiacommon.E001400010Msg, err)
-		}
-
-		// Extract the user data we got from Google into our goth.User.
-		usr.Name = u.Name
-		usr.FirstName = u.FirstName
-		usr.LastName = u.LastName
-		usr.NickName = u.Name
-		usr.Email = u.Email
-		usr.AvatarURL = u.Picture
-		usr.UserID = u.ID
-
-		// Google provides other useful fields such as 'hd'; get them from RawData
-		if err := json.Unmarshal(responseBytes, &usr.RawData); err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> json.Unmarshal(responseBytes, &usr.RawData)", bcnmafiacommon.E001400010, bcnmafiacommon.E001400010Caus, bcnmafiacommon.E001400010Msg, err)
-		}
-	// 카카오
-	case strings.Compare(usr.Provider, "kakao") == 0:
-
-		type kakaoUser struct {
-			ID         int `json:"id"`
-			Properties struct {
-				Nickname       string `json:"nickname"`
-				ThumbnailImage string `json:"thumbnail_image"`
-				ProfileImage   string `json:"profile_image"`
-			} `json:"properties"`
-			KakaoAccount struct {
-				Email string `json:"email"`
-			} `json:"kakao_account"`
-		}
-
-		var (
-			u             kakaoUser
-			c             *http.Client
-			req           *http.Request
-			response      *http.Response
-			responseBytes []byte
-		)
-
-		// get goth.Provider
-		provider, err = goth.GetProvider(usr.Provider)
-		if err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
-		}
-		// get kakao.Provider
-		p := provider.(*kakao.Provider)
-
-		// get kakao user info
-		req, err = http.NewRequest("GET", bcnmafiamem.KakaoEndpointUser, nil)
-		if err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> bcnmafiamem.KakaoEndpointUser", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-		}
-		req.Header.Add("Authorization", "Bearer "+pSocCertCd)
-		c = p.Client()
-		response, err = c.Do(req)
-		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> c.Do(req)", err, c, req)
-			if response != nil {
-				err = response.Body.Close()
-				if err != nil {
-					utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> response.Body.Close()", err, response)
-					return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> c.Do(req)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-				}
-			}
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> c.Do(req)", bcnmafiacommon.E001400007, bcnmafiacommon.E001400007Caus, bcnmafiacommon.E001400007Msg, err)
-		}
-
-		// check response code
-		if response.StatusCode != http.StatusOK {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsrV110() --> response.StatusCode", fmt.Errorf("%s responded with a %d trying to fetch user information", "kakao", response.StatusCode))
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> response.StatusCode", bcnmafiacommon.E001400008, bcnmafiacommon.E001400008Caus, bcnmafiacommon.E001400008Msg, errReqInfo)
-		}
-
-		// read response body
-		responseBytes, err = io.ReadAll(response.Body)
-		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> io.ReadAll(response.Body)", err, response)
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> io.ReadAll(response.Body)", bcnmafiacommon.E001400009, bcnmafiacommon.E001400009Caus, bcnmafiacommon.E001400009Msg, err)
-		}
-
-		// decode kakao user to response body
-		if err = json.NewDecoder(bytes.NewReader(responseBytes)).Decode(&u); err != nil {
-			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsrV110() --> json.NewDecoder", bcnmafiacommon.E001400010, bcnmafiacommon.E001400010Caus, bcnmafiacommon.E001400010Msg, err)
-		}
-
-		id := strconv.Itoa(u.ID)
-
-		usr.NickName = u.Properties.Nickname
-		usr.AvatarURL = u.Properties.ProfileImage
-		usr.UserID = id
-		usr.Email = u.KakaoAccount.Email
-	}
-
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "GetSocFetchUsr --> usr.UserID", usr.UserID)
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "GetSocFetchUsr --> usr.Email", usr.Email)
-
-	return enc
-}
-
 // getMmbInfoAndSocialGearInfoV110 회원정보(mmbInfo) 및 회원소셜연동(msgi) 정보를 조회
 // @Summary : pMmbRegId로 조회
 // @Description : 회원등록아이디로 회원정보 및 소셜연동정보 조회
@@ -2387,49 +2103,6 @@ func saveMmbLgnHistV110(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebApp
 	return enc
 }
 
-// saveMmbLgnHistV120 회원가입/로그인시 로그인 히스토리 저장 - 로그인 정보 추가
-// @Summary :
-// @Description : 앱세션토큰을 갱신하고 갱신한 앱세션토큰을 반환
-func saveMmbLgnHistV120(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pSrvrTime time.Time, pMmbInfo *dbmlmafiamem.MmbInfo,
-	pMsgi *dbmlmafiamem.MmbSocGearInfo, pBmlMmbInfo bmlmafiamem.MmbInfo, pLgnStCd bcnmafiamem.LgnStCd, pLgnInfo string) (enc *utility.ErrNCode) {
-	// 로그인 이력 갱신 - 성공이든 실패든 모두 기록
-	mmbLgnHist := dbmlmafiamem.MmbLgnHist{
-		MmbRegId:     pMmbInfo.MmbRegId,
-		LgnDtm:       pSrvrTime,
-		MmbSocCertCd: pMsgi.MmbSocCertCd,
-		LgnStCd:      string(pLgnStCd),
-		LgnIp:        pTokenInfo.TokenMmbCntnIP,
-		LgnDvCd:      cntnToLgnDvCd[pTokenInfo.TokenCntnDvCd],
-		LgnInfo:      pLgnInfo,
-	}
-
-	_ = utility.RecastStruct(pMmbInfo, &pBmlMmbInfo)
-
-	utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "saveMmbLgnHistV110 --> mmbLgnHist", mmbLgnHist)
-	switch {
-	case len(mmbLgnHist.MmbRegId) < 1:
-		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500007, bcnmafiacommon.E000500007Caus, bcnmafiacommon.E000500007Msg, nil)
-	case len(mmbLgnHist.MmbSocCertCd) < 1:
-		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500008, bcnmafiacommon.E000500008Caus, bcnmafiacommon.E000500008Msg, nil)
-	case len(mmbLgnHist.LgnStCd) < 1:
-		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500009, bcnmafiacommon.E000500009Caus, bcnmafiacommon.E000500009Msg, nil)
-	case len(mmbLgnHist.LgnIp) < 1:
-		//utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
-		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "saveMmbLgnHistV110 --> mmbLgnHist.LgnIp", bcnmafiacommon.E000500010Caus+", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디["+pMmbInfo.MmbRegId+"]")
-		// 세션토큰 생성시 IP가 옵션으로 변경됨에 따라서 IP가 없어도 정상수행 되도록 수정
-		//return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
-	}
-	tx1 := tx.Model(&mmbLgnHist).Create(&mmbLgnHist)
-	err = tx1.Error
-	if err != nil {
-		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110 --> mmbLgnHist", bcnmafiacommon.E000500011, bcnmafiacommon.E000500011Caus, bcnmafiacommon.E000500011Msg, err)
-	}
-	if tx1.RowsAffected < 1 {
-		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110 --> mmbLgnHist", bcnmafiacommon.E000500012, bcnmafiacommon.E000500012Caus, bcnmafiacommon.E000500012Msg, nil)
-	}
-	return enc
-}
-
 // checkSignUpStepV110 회원의 가입상태코드로 가입단계를 체크
 // @Summary : 회원의 가입상태코드가 회원가입단계가 허용단계가 아니라면 오류
 // @Description :
@@ -2609,7 +2282,7 @@ func SocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 	}
 
 	// 소셜인증
-	enc = user.GetSocFetchUsrV120(db, pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, *pMmbInfo)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, *pMmbInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -3614,7 +3287,7 @@ func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToke
 
 	tokenType = bcnmafiamem.TokenTypeT
 
-	enc = user.GetSocFetchUsrV120(db, pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, *pMmbInfo)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, *pMmbInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -4621,7 +4294,7 @@ func GoglOtimpChgSocCertCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo,
 	)
 
 	// 소셜 회원정보 조회
-	enc = user.GetSocFetchUsrV120(db, pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, pMmbInfo)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, pMmbInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -4867,7 +4540,7 @@ func PinNoLostRegSocCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 	tokenType = bcnmafiamem.TokenTypeT
 
 	// 소셜 회원정보 조회
-	enc = user.GetSocFetchUsrV120(db, pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, pMmbInfo)
+	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, pMmbInfo)
 	if enc != nil {
 		return reply, false, enc.Code(), enc.Msg()
 	}
