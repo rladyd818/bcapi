@@ -1222,3 +1222,41 @@ func SaleNftRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleNftR
 
 	return true, "", ""
 }
+
+// SaleRegNftListInqReqInfo : 판매 NFT 목록 조회 요청 정보
+// @Summary : 판매 NFT 목록을 조회한다.
+// @Description :
+func SaleRegNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRegNftListInq *bmlmafiamngsale.SaleRegNftListInq) (bool, string, string, bmlmafiamngsale.SaleRegNftListInqReply) {
+	var ret bmlmafiamngsale.SaleRegNftListInqReply
+
+	dbSaleNftSettpInfo := db.Select(`
+		cart_nft_no,
+		cart_nft_nm,
+		cart_nft_st_cd,
+		cc1.com_cd_nm as cart_nft_st_nm
+	`)
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Table("cart_nft_sale_nft_settp cnsns")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsns.cart_nft_sale_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft cn ON cn.cart_nft_reg_id = cnsns.cart_nft_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_nft_ctgr_reg_id = cncm.cart_nft_ctgr_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'NF003' AND use_yn = 'Y') cc1 ON cc1.com_cd = cn.cart_nft_st_cd")
+	dbSaleNftSettpInfo = dbSaleNftSettpInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleRegNftListInq.CartNftSaleNo)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleNftSettpInfo, pSaleRegNftListInq.PageNo, pSaleRegNftListInq.Pagerecnum, &ret.CartNftList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftListInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400026, err.Error())
+		return false, bcnmafiamngcommon.ME002400026, bcnmafiamngcommon.ME002400026Msg, bmlmafiamngsale.SaleRegNftListInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartNftList == nil {
+		ret.CartNftList = make([]bmlmafiamngsale.CartNftList, 0)
+	}
+
+	return true, "", "", ret
+}

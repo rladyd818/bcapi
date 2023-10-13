@@ -416,6 +416,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// 판매 NFT
 		rgMngApiSale.POST("/salenftlistinq", SaleNftListInqReq)
 		rgMngApiSale.POST("/salenftreg", SaleNftRegReq)
+		rgMngApiSale.POST("/saleregnftlistinq", SaleRegNftListInqReq)
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
