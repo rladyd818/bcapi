@@ -3,6 +3,7 @@ package utility
 import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bytes"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -435,8 +436,15 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 	var (
 		tokenInfo         bmlmafiacommon.WebAppTokenInfo
 		sessionExpireTime int64
+		errLogEnc         *ErrNCode
 	)
 
+	errLogEnc = NewEnc(nil, bcncommon.SystemLogError)
+
+	errLogEnc.SetTag("WebAppTokenCheck --> rClient.GetKey()").
+		SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
+		SetErr(nil).
+		Logfs("pTkn", pTkn)
 	if len(pTkn) > 0 {
 
 		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
@@ -447,9 +455,13 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		// Redis 보안토큰 조회
 		err := rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-			PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", pTkn)
-			PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", redisTokenInfoData)
+			errLogEnc.SetTag("WebAppTokenCheck --> rClient.GetKey()").
+				SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
+				SetErr(err).
+				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
+			//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+			//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", pTkn)
+			//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rrClient.GetKey(pTkn, redisTokenInfoData) : ", redisTokenInfoData)
 			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
@@ -461,18 +473,26 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			// 요청토큰 값이 존재하면 복호화
 			aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.AesKey)
 			if strings.Compare(aesErr, "err") == 0 {
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pTkn)
+				errLogEnc.SetTag("WebAppTokenCheck --> Ase256cbcDec()").
+					SetErrCode(bcncommon.E000100013, "토큰 복호화 오류", bcncommon.E000100013Msg).
+					SetErr(errors.New(aesErr)).
+					Logfs("pTkn", pTkn)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->Ase256cbcDec-->err : ", aesErr)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->pTkn : ", pTkn)
 				return tokenInfo, false, bcncommon.E000100013, bcncommon.E000100013Msg
 			}
 
 			// 요청토큰의 보안토큰 문자열을 구조체로 변환
 			tokenInfoTmp, resultFlag, errCd, errMsg := TokenInfoSplit(aesDecVal)
 			if !resultFlag {
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
-				PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
+				errLogEnc.SetTag("WebAppTokenCheck --> TokenInfoSplit(aesDecVal)").
+					SetErrCode(errCd, "요청토큰의 보안토큰 문자열을 구조체로 변환 실패", errMsg).
+					SetErr(nil).
+					Logfs("aesDecVal", aesDecVal)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->resultFlag", resultFlag)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errCd", errCd)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->errMsg", errMsg)
+				//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->aesDecVal", aesDecVal)
 				return tokenInfo, false, errCd, errMsg
 			}
 
@@ -491,9 +511,13 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				// 요청토큰의 토큰발행시간 문자열을 타임 포맷으로 변환
 				tokenTimeStamp, err := time.Parse(bcncommon.TimeFormatMili, tokenInfoTmp.TokenTimeStamp)
 				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err.Error())
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenInfo.TokenTimeStamp : ", tokenInfoTmp.TokenTimeStamp)
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
+					errLogEnc.SetTag("WebAppTokenCheck --> time.Parse()").
+						SetErrCode(bcncommon.E000100014, "요청토큰의 토큰발행시간 문자열을 타임 포맷으로 변환 오류", bcncommon.E000100014Msg).
+						SetErr(err).
+						Logfs("tokenInfo.TokenTimeStamp", tokenInfo.TokenTimeStamp, "tokenTimeStamp", tokenTimeStamp)
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp-->err : ", err.Error())
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenInfo.TokenTimeStamp : ", tokenInfoTmp.TokenTimeStamp)
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->tokenTimeStamp : ", tokenTimeStamp)
 					return tokenInfo, false, bcncommon.E000100014, bcncommon.E000100014Msg
 				}
 
@@ -509,9 +533,13 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				// 레디스에 저장된 만료시간
 				curCntnHrTime, err := time.Parse(bcncommon.TimeFormatMili, redisTokenInfo.CurCntnHr)
 				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->redisTokenInfo.CurCntnHr : ", redisTokenInfo.CurCntnHr)
-					PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime : ", curCntnHrTime)
+					errLogEnc.SetTag("WebAppTokenCheck --> time.Parse()").
+						SetErrCode(bcncommon.E000100019, "레디스에 저장된 만료시간 파싱 오류", bcncommon.E000100019Msg).
+						SetErr(err).
+						Logfs("redisTokenInfo.CurCntnHr", redisTokenInfo.CurCntnHr, "curCntnHrTime", curCntnHrTime)
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime-->err : ", err.Error())
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->redisTokenInfo.CurCntnHr : ", redisTokenInfo.CurCntnHr)
+					//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->curCntnHrTime : ", curCntnHrTime)
 					return tokenInfo, false, bcncommon.E000100019, bcncommon.E000100019Msg
 				}
 
@@ -541,8 +569,12 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 							// 토큰 삭제
 							err = rClient.DelKey(pTkn)
 							if err != nil {
-								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
-								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
+								errLogEnc.SetTag("WebAppTokenCheck --> rClient.DelKey(pTkn)").
+									SetErrCode(bcncommon.E000100002, "레디스에 토큰 만료로 삭제시 오류", bcncommon.E000100002Msg).
+									SetErr(err).
+									Logfs("pTkn", pTkn)
+								//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->redisTokenInfoData", err.Error())
+								//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.DelKey(pTkn) : ", pTkn)
 							}
 
 							// 토큰 만료 에러코드를 반환하고 반환된 것은 호출된 함수에 status 401로 반환하게 됨.
@@ -560,9 +592,13 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 							}
 							err := rClient.SetKey(pTkn, &newRedisTokenInfo, 0) // time.Minute*1
 							if err != nil {
-								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", err.Error())
-								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", pTkn)
-								PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", newRedisTokenInfo)
+								errLogEnc.SetTag("WebAppTokenCheck --> rClient.SetKey(pTkn)").
+									SetErrCode(bcncommon.E000100017, "레디스에 만료시간 연장된 토큰 저장시 오류", bcncommon.E000100017Msg).
+									SetErr(err).
+									Logfs("pTkn", pTkn, "newRedisTokenInfo", newRedisTokenInfo)
+								//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", err.Error())
+								//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", pTkn)
+								//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck->rClient.SetKey(pTkn, &newRedisTokenInfo, 0) : ", newRedisTokenInfo)
 
 								// Redis 토큰 유효 기간 재설정 오류 시 토큰 유효 기간 만료 오류 발생
 								return tokenInfo, false, bcncommon.E000100017, bcncommon.E000100017Msg
@@ -581,7 +617,11 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			}
 		}
 	} else {
-		PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
+		errLogEnc.SetTag("WebAppTokenCheck --> len(pTkn) > 0").
+			SetErrCode(bcncommon.E000100015, "토큰 정보 없음", bcncommon.E000100015Msg).
+			SetErr(nil).
+			Logfs("pTkn", pTkn)
+		//PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->len(pTkn) > 0", "토큰 정보 없음")
 		return tokenInfo, false, bcncommon.E000100015, bcncommon.E000100015Msg
 	}
 

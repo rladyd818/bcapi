@@ -178,12 +178,48 @@ func (e *ErrNCode) Logging(tag string, args ...any) {
 	PrintLog(e.info, e.loggingMode, tag, args...)
 }
 
+// Loggingf enc 설정에 영향을 주지않고 단발성 로깅
+func (e *ErrNCode) Loggingf(tag string, args ...any) {
+	if e == nil {
+		e = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
+	PrintLog(e.info, e.loggingMode, tag, printKeyValuePairs(args...))
+}
+
 // Logs 파라미터 들을 로깅
 func (e *ErrNCode) Logs(args ...any) *ErrNCode {
 	if e.Err() != nil {
 		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error(), fmt.Sprint(args...))
 	} else {
 		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
+	}
+	return e
+}
+
+func printKeyValuePairs(args ...any) string {
+	if len(args)%2 != 0 {
+		return "Error: Odd number of arguments"
+	}
+
+	result := ""
+	for i := 0; i < len(args); i += 2 {
+		key := args[i]
+		value := args[i+1]
+
+		// 각 쌍을 문자열로 변환하고 결합
+		pairString := fmt.Sprintf("%v: %v\n", key, value)
+		result += pairString
+	}
+
+	return result
+}
+
+// Logfs 파라미터 들을 키/값으로 로깅
+func (e *ErrNCode) Logfs(args ...any) *ErrNCode {
+	if e.Err() != nil {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, e.Err().Error(), printKeyValuePairs(args...))
+	} else {
+		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, printKeyValuePairs(args...))
 	}
 	return e
 }
