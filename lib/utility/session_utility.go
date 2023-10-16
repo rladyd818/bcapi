@@ -441,10 +441,6 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 	errLogEnc = NewEnc(nil, bcncommon.SystemLogError)
 
-	errLogEnc.SetTag("WebAppTokenCheck --> rClient.GetKey()").
-		SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
-		SetErr(nil).
-		Logfs("pTkn", pTkn)
 	if len(pTkn) > 0 {
 
 		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
