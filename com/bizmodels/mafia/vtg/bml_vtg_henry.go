@@ -7,7 +7,7 @@ import (
 )
 
 // 카르텔, 카르텔 투표 게시판, 카르텔 가입, 회원정보, 게시판 관리 권한 등급
-type CartNVotBrdNNtryCartNBrdAdminAuth struct {
+type CartNNtryNMmbGrd struct {
 	// Cart : 카르텔
 	CartRegId        string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`          // 카르텔등록ID
 	CartNo           string          `json:"cartl_number" gorm:"column:cart_no"`                           // 카르텔번호
@@ -27,19 +27,6 @@ type CartNVotBrdNNtryCartNBrdAdminAuth struct {
 	//Regr             string          `json:"regusr" gorm:"column:regr"`                                    // 등록자
 	//Moddt            sql.NullTime    `json:"moddate" gorm:"column:moddt"`                                  // 수정일
 	//Modifr           sql.NullString  `json:"modusr" gorm:"column:modifr"`                                  // 수정자
-
-	// CartVotBrd : 카르텔투표게시판
-	CartVotBrdRegId string `json:"cartl_vote_board_reg_id" gorm:"primary_key; column:cart_vot_brd_reg_id"` //카르텔투표게시판등록ID
-	//CartRegId       string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
-	CartVotBrdNo   string `json:"cartl_vote_board_number" gorm:"column:cart_vot_brd_no"`        //카르텔투표게시판번호
-	BrdNm          string `json:"board_name" gorm:"column:brd_nm"`                              //게시판명
-	CartVotBrdStCd string `json:"cartl_vote_board_state_code" gorm:"column:cart_vot_brd_st_cd"` //카르텔투표게시판상태코드
-	RlseYn         string `json:"release_fg" gorm:"column:rlse_yn"`                             //공개여부
-	SrtSeq         int64  `json:"sort_seqen" gorm:"column:srt_seq"`                             //정렬순서
-	//Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                         //등록일
-	//Regr            string         `json:"regusr" gorm:"column:regr"`                                              //등록자
-	//Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                            //수정일
-	//Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                            //수정자
 
 	// MmbNtryCartInfo : 회원가입카르텔정보
 	//CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                // 카르텔등록ID
@@ -120,6 +107,24 @@ type CartNVotBrdNNtryCartNBrdAdminAuth struct {
 	//CartMmbDvCd     string    `json:"cartl_member_div_code" gorm:"primary_key; column:cart_mmb_dv_cd"`        //카르텔회원구분코드
 	//Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                                         //등록일
 	//Regr            string    `json:"regusr" gorm:"column:regr"`                                              //등록자
+}
+
+// 카르텔, 카르텔 투표 게시판, 카르텔 가입, 회원정보, 게시판 관리 권한 등급
+type CartNVotBrdNNtryNBrdAuth struct {
+	CartNNtryNMmbGrd
+
+	// CartVotBrd : 카르텔투표게시판
+	CartVotBrdRegId string `json:"cartl_vote_board_reg_id" gorm:"primary_key; column:cart_vot_brd_reg_id"` //카르텔투표게시판등록ID
+	//CartRegId       string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
+	CartVotBrdNo   string `json:"cartl_vote_board_number" gorm:"column:cart_vot_brd_no"`        //카르텔투표게시판번호
+	BrdNm          string `json:"board_name" gorm:"column:brd_nm"`                              //게시판명
+	CartVotBrdStCd string `json:"cartl_vote_board_state_code" gorm:"column:cart_vot_brd_st_cd"` //카르텔투표게시판상태코드
+	RlseYn         string `json:"release_fg" gorm:"column:rlse_yn"`                             //공개여부
+	SrtSeq         int64  `json:"sort_seqen" gorm:"column:srt_seq"`                             //정렬순서
+	//Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                                         //등록일
+	//Regr            string         `json:"regusr" gorm:"column:regr"`                                              //등록자
+	//Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                            //수정일
+	//Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                            //수정자
 }
 
 // CartVotBrdListInqReq : VTG-01-001 카르텔 투표 게시판 목록 조회

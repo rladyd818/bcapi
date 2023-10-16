@@ -562,6 +562,32 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetSale.POST("/nonprogressnftslinquiryrequest", NonPrgrNftSaleInqReq) // SALE-01-001 미 진행 NFT 판매 조회 요청
 	}
 
+	rgAppApiCartVot := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		// 카르텔 투표 게시판 관리
+		rgAppApiCartVot.POST("/cartlvoteboardlistinquiry", cartVotBrdListInqReq) // VTG-01-001 카르텔 투표 게시판 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteboardreg", cartVotBrdRegReq)             // VTG-01-002 카르텔 투표 게시판 등록
+		rgAppApiCartVot.POST("/cartlvoteboardchange", cartVotBrdChgReq)          // VTG-01-003 카르텔 투표 게시판 수정
+		rgAppApiCartVot.POST("/cartlvoteboarddelete", cartVotBrdDelReq)          // VTG-01-004 카르텔 투표 게시판 삭제
+		rgAppApiCartVot.POST("/cartlvoteboardlistchg", cartVotBrdListChgReq)     // VTG-01-005 카르텔 투표 게시판 목록 변경
+		rgAppApiCartVot.POST("/cartlvoteboarddetilinquiry", cartVotBrdDtlsInq)   // VTG-01-006 카르텔 투표 게시판 상세 조회
+		// 카르텔 투표 게시물 관리
+		rgAppApiCartVot.POST("/cartlvotebaseinforeg", cartVotBaseInfoRegReq) // VTG-02-001 카르텔 투표 기본 정보 등록
+		rgAppApiCartVot.POST("/cartlvotetemporarysave", cartVotTmpSaveReq)   // VTG-02-002 카르텔 투표 임시 저장
+		rgAppApiCartVot.POST("/cartlvotereg", cartVotRegReq)                 // VTG-02-003 카르텔 투표 등록
+		// 카르텔 투표 조회 및 진행
+		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", cartVotBrdPrgrListInq)                    // VTG-03-001 카르텔 투표 게시판 진행 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteboardendlistinquiry", cartVotBrdEndListInq)                          // VTG-03-002 카르텔 투표 게시판 종료 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteinfoinquiry", cartVotInfoInq)                                        // VTG-03-003 카르텔 투표 정보 조회
+		rgAppApiCartVot.POST("/cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry", cartVotOptoDtlsInfoInq) // VTG-03-004 카르텔 투표 선택지 상세 정보 조회
+		rgAppApiCartVot.POST("/membercartlvoteoptiopchoicereg", mmbCartVotOptoChoRegReq)                     // VTG-03-005 회원 카르텔 투표 선택지 선택 등록
+		rgAppApiCartVot.POST("/cartlvotecommentreg", cartVotComentRegReq)                                    // VTG-03-006 카르텔 투표 댓글 등록
+		rgAppApiCartVot.POST("/cartlvotecommentchange", cartVotComentChgReq)                                 // VTG-03-007 카르텔 투표 댓글 수정
+		rgAppApiCartVot.POST("/cartlvotecommentdelete", cartVotComentDelReq)                                 // VTG-03-008 카르텔 투표 댓글 삭제
+		rgAppApiCartVot.POST("/cartlvotecommentdeclaration", cartVotComentDclReq)                            // VTG-03-009 카르텔 투표 댓글 신고
+		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
+	}
+
 	// // 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
