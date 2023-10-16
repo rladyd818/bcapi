@@ -196,6 +196,8 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		DcSaleYn:         pSaleInfoReg.DcSaleYn,
 		SaleQnt:          pSaleInfoReg.SaleQnt,
 		SaleCpltQnt:      0,
+		RoytPaymRto:      decimal.NewFromInt(pSaleInfoReg.RoytPaymRto),
+		RoytPaymMnyCd:    pSaleInfoReg.RoytPaymMnyCd,
 		// SrtSeq: ,
 		Regdt:  srvrTime,
 		Regr:   "",
@@ -284,17 +286,17 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	}
 
 	saleInfo := dbmlmafiasale.CartNftSaleInfo{
-		SaleNm:      pSaleInfoChg.SaleNm,
-		SaleTypCd:   pSaleInfoChg.SaleTypCd,
-		SaleStCd:    pSaleInfoChg.SaleStCd,
-		SaleStrdt:   saleStrdt,
-		SaleEnddt:   saleEnddt,
-		SaleGud:     pSaleInfoChg.SaleGud,
-		DcSaleYn:    pSaleInfoChg.DcSaleYn,
-		SaleQnt:     pSaleInfoChg.SaleQnt,
-		SaleCpltQnt: 0,
-		// SrtSeq: ,
-		Moddt: sql.NullTime{Time: srvrTime, Valid: true},
+		SaleNm:        pSaleInfoChg.SaleNm,
+		SaleTypCd:     pSaleInfoChg.SaleTypCd,
+		SaleStCd:      pSaleInfoChg.SaleStCd,
+		SaleStrdt:     saleStrdt,
+		SaleEnddt:     saleEnddt,
+		SaleGud:       pSaleInfoChg.SaleGud,
+		DcSaleYn:      pSaleInfoChg.DcSaleYn,
+		SaleQnt:       pSaleInfoChg.SaleQnt,
+		RoytPaymRto:   decimal.NewFromInt(pSaleInfoChg.RoytPaymRto),
+		RoytPaymMnyCd: pSaleInfoChg.RoytPaymMnyCd,
+		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
 	}
 
 	dbSaleInfoUpdate := db.Table("cart_nft_sale_info").Where("cart_nft_sale_no = ?", pSaleInfoChg.CartNftSaleNo).Updates(&saleInfo)
