@@ -269,8 +269,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiNft.POST("/swappossiblenftlistinquiryrequest", SwpPosbNftListInqReq) // NFT-12-001 스왑 가능 NFT 목록 조회 요청
 		rgAppApiNft.POST("/nftswapinfoinquiryrequest", NftSwpInfoInqReq)             // NFT-12-002 NFT 스왑 정보 조회 요청
 		rgAppApiNft.POST("/nftswaprequest", NftSwpReq)                               // NFT-12-003 NFT 스왑 요청
-	}
 
+		rgAppApiNft.POST("/nftpmtptcllistinqreq", NftPmtPtclListInqReq) // NFT-13-001 NFT 결제 내역 목록 조회 요청
+		rgAppApiNft.POST("/nftpmtdtlsptclinqreq", NftPmtDtlsPtclInqReq) // NFT-13-002 NFT 결제 상세 내역 조회 요청
+
+	}
 	// Drops
 	rgAppApiDrp := r.Group("/drp").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
@@ -552,6 +555,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq) // SET-03-002 후원 정산 상세 정보 조회
 		rgAppApiSetLio.POST("/spossttlapc", SposSttlApcReq)                 // SET-03-003 후원 정산 신청
 		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq)           // SET-03-004 후원 정산 신청 취소
+	}
+
+	rgAppApiSetSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiSetSale.POST("/nonprogressnftslinquiryrequest", NonPrgrNftSaleInqReq) // SALE-01-001 미 진행 NFT 판매 조회 요청
 	}
 
 	// // 테스트용

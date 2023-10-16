@@ -482,3 +482,98 @@ type NftSwpReply struct {
 	SwpNftKindNm     string `json:"swap_nft_kind_name"`    // 스왑NFT종류명
 	SwpNftKindImgUrl string `json:"swap_nft_kind_img_url"` // 스왑NFT종류이미지URL
 }
+
+// NftPmtPtclListInqReq - NFT결제내역목록조회 요청
+type NftPmtPtclListInqReq struct {
+	MmbNo   string `json:"member_number" binding:"required"`       // 회원번호
+	PmtStCd string `json:"payment_state_code" binding:"omitempty"` // 결제상태코드
+	SrchYr  string `json:"search_year" binding:"omitempty"`        // 검색연도
+}
+
+// NftPmtPtclListInqReply - NFT결제내역목록조회 응답
+type NftPmtPtclListInqReply struct {
+	NftPmtPtclList []NftPmtPtcl `json:"nft_payment_particulars_list"` // NFT결제내역목록
+}
+
+type NftPmtPtcl struct {
+	NftPmtNo     string `json:"nft_payment_number"`       // NFT결제번호
+	SaleTypCd    string `json:"sl_type_code"`             // 판매유형코드
+	SaleTypNm    string `json:"sl_type_name"`             // 판매유형명
+	NftSaleNm    string `json:"nft_sl_name"`              // NFT판매명
+	TotPmtNftQnt string `json:"tot_payment_nft_quantity"` // 총결제NFT수량
+	PmtMetdCd    string `json:"payment_mthd_code"`        // 결제수단코드
+	PmtMetdNm    string `json:"payment_mthd_name"`        // 결제수단명
+	PmtAmt       string `json:"payment_amount"`           // 결제금액
+	PmtQnt       string `json:"payment_quantity"`         // 결제수량
+	PmtStCd      string `json:"payment_state_code"`       // 결제상태코드
+	PmtStNm      string `json:"payment_state_name"`       // 결제상태명
+	Pmtdt        string `json:"pmtdate"`                  // 결제일
+	PmtCancldt   string `json:"payment_canceldate"`       // 결제취소일
+}
+
+// NftPmtDtlsPtclInqReq - NFT결제상세내역조회 요청
+type NftPmtDtlsPtclInqReq struct {
+	MmbNo    string `json:"member_number" binding:"required"`      // 회원번호
+	NftPmtNo string `json:"nft_payment_number" binding:"required"` // NFT결제번호
+}
+
+// NftPmtDtlsPtclInqReply - NFT결제상세내역조회 응답
+type NftPmtDtlsPtclInqReply struct {
+	ComInfo     ComInfo     `json:"common_info" binding:"required"`           // 공통정보
+	CoinPmtInfo CoinPmtInfo `json:"coin_payment_info" binding:"omitempty"`    // 코인결제정보
+	PintPmtInfo PintPmtInfo `json:"point_payment_info" binding:"omitempty"`   // 포인트결제정보
+	LegtPmtInfo LegtPmtInfo `json:"leglter_payment_info" binding:"omitempty"` // 법정화폐결제정보
+}
+
+// NftPmtDtlsPtclInqReply - NFT결제상세내역조회 응답
+type ComInfo struct {
+	SaleTypCd    string   `json:"sl_type_code"`              // 판매유형코드
+	SaleTypNm    string   `json:"sl_type_name"`              // 판매유형명
+	NftSaleNm    string   `json:"nft_sl_name"`               // NFT판매명
+	PmtMetdCd    string   `json:"payment_mthd_code"`         // 결제수단코드
+	TotPmtNftQnt string   `json:"tot_payment_nft_quantity"`  // 총결제NFT수량
+	PmtNftList   []PmtNft `json:"payment_nft_list" gorm:"-"` // 결제NFT목록
+}
+
+type CoinPmtInfo struct {
+	TrscNo    string `json:"transaction_number"`    // 거래번호
+	PmtMetdCd string `json:"payment_mthd_code"`     // 결제수단코드
+	PmtMetdNm string `json:"payment_mthd_name"`     // 결제수단명
+	PmtQnt    string `json:"payment_quantity"`      // 결제수량
+	DcQnt     string `json:"dc_quantity"`           // 할인수량
+	LstPmtQnt string `json:"last_payment_quantity"` // 최종결제수량
+	PmtStCd   string `json:"payment_state_code"`    // 결제상태코드
+	PmtDtm    string `json:"payment_daytime"`       // 결제일시
+	PmtCanDtm string `json:"payment_ccl_daytime"`   // 결제취소일시
+}
+
+type PintPmtInfo struct {
+	TrscNo    string `json:"transaction_number"`    // 거래번호
+	PmtMetdCd string `json:"payment_mthd_code"`     // 결제수단코드
+	PmtMetdNm string `json:"payment_mthd_name"`     // 결제수단명
+	PmtQnt    string `json:"payment_quantity"`      // 결제수량
+	DcQnt     string `json:"dc_quantity"`           // 할인수량
+	LstPmtQnt string `json:"last_payment_quantity"` // 최종결제수량
+	PmtStCd   string `json:"payment_state_code"`    // 결제상태코드
+	PmtDtm    string `json:"payment_daytime"`       // 결제일시
+	PmtCanDtm string `json:"payment_ccl_daytime"`   // 결제취소일시
+}
+
+type LegtPmtInfo struct {
+	TrscNo     string `json:"transaction_number"`       // 거래번호
+	PmtMetdCd  string `json:"payment_mthd_code"`        // 결제수단코드
+	PmtMetdNm  string `json:"payment_mthd_name"`        // 결제수단명
+	ApvNo      string `json:"approval_number"`          // 승인번호
+	ItlmMmsCnt string `json:"installment_months_count"` // 할부개월수
+	PmtAmt     string `json:"payment_amount"`           // 결제금액
+	DcAmt      string `json:"dc_amount"`                // 할인금액
+	LstPmtAmt  string `json:"last_payment_amount"`      // 최종결제금액
+	PmtStCd    string `json:"payment_state_code"`       // 결제상태코드
+	PmtDtm     string `json:"payment_daytime"`          // 결제일시
+	PmtCanDtm  string `json:"payment_ccl_daytime"`      // 결제취소일시
+}
+
+type PmtNft struct {
+	CartNftNo string `json:"cartl_nft_number"` // 카르텔NFT번호
+	CartNftNm string `json:"cartl_nft_name"`   // 카르텔NFT명
+}
