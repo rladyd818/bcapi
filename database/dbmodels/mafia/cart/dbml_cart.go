@@ -1363,6 +1363,20 @@ func (CartVotBrd) TableName() string {
 	return "cart_vot_brd"
 }
 
+func (b *CartVotBrd) InitCartVotBrd() {
+	b.CartVotBrdRegId = ""
+	b.CartRegId = ""
+	b.CartVotBrdNo = ""
+	b.BrdNm = ""
+	b.CartVotBrdStCd = ""
+	b.RlseYn = ""
+	b.SrtSeq = int64(0)
+	b.Regdt = time.Time{}
+	b.Regr = ""
+	b.Moddt = sql.NullTime{}
+	b.Modifr = sql.NullString{}
+}
+
 // CartVotBrdAuth : 카르텔투표게시판권한
 type CartVotBrdAuth struct {
 	CartVotBrdRegId string    `json:"cartl_vote_board_reg_id" gorm:"primary_key; column:cart_vot_brd_reg_id"` //카르텔투표게시판등록ID
