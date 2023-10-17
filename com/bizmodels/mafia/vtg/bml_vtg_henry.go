@@ -217,39 +217,6 @@ type CartVotBrdDtlsInqReply struct {
 	AdminAuthSettpYn string `json:"admin_authority_settup_fg"`         //운영자권한설정여부
 	VotRlseSettpYn   string `json:"vote_release_settup_fg"`            //투표공개설정여부
 }
-
-// CartVotBaseInfoRegReq : VTG-02-001 카르텔 투표 기본 정보 등록
-type CartVotBaseInfoRegReq struct {
-	MmbNo                   string                   `json:"member_number" binding:"required"`                                      //회원번호
-	CartNo                  string                   `json:"cartl_number" binding:"required"`                                       //카르텔번호
-	CartVotBrdNo            string                   `json:"cartl_vote_board_number" binding:"required"`                            //카르텔투표게시판번호
-	VotThumnImgUrl          string                   `json:"vote_thumbnail_img_url" binding:"required"`                             //투표썸네일이미지url
-	VotTitle                string                   `json:"vote_title" binding:"required"`                                         //투표제목
-	VotCtt                  string                   `json:"vote_contents" binding:"required"`                                      //투표내용
-	VotStrDtm               string                   `json:"vote_start_daytime" binding:"required"`                                 //투표시작일시
-	VotEndDtm               string                   `json:"vote_end_daytime" binding:"required"`                                   //투표종료일시
-	VotPtcnPosbAuthGrdList  []VotPtcnPosbAuthGrdList `json:"vote_participation_possible_authority_grade_list" binding:"omitempty"`  //투표참여가능권한등급목록
-	NftHoldMmbVotPtcnAuthYn string                   `json:"nft_holding_member_vote_participation_authority_fg" binding:"required"` //nft보유멤버투표참여권한여부
-	PlrtyChoPosbSettpYn     string                   `json:"plulity_choice_possible_settup_fg" binding:"required"`                  //복수선택가능설정여부
-	ComentWrtgPosbSettpYn   string                   `json:"comment_writing_possible_settup_fg" binding:"required"`                 //댓글작성가능설정여부
-	AnnymVotPosbSettpYn     string                   `json:"anoyms_vote_possible_settup_fg" binding:"required"`                     //익명투표가능설정여부
-	VotPrtprtMarkCd         string                   `json:"vote_partprate_mark_code" binding:"required"`                           //투표참여율표기코드
-}
-type VotPtcnPosbAuthGrdList struct {
-	CartMmbDvCd  string `json:"cartl_member_div_code" binding:"required"`     //카르텔회원구분코드
-	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
-}
-type CartVotBaseInfoRegReply struct {
-	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
-}
-
-// CartVotTmpSaveReq : VTG-02-002 카르텔 투표 임시 저장
-type CartVotTmpSaveReq struct {
-	MmbNo           string            `json:"member_number" binding:"required"`           //회원번호
-	CartNo          string            `json:"cartl_number" binding:"required"`            //카르텔번호
-	CartVotBrdNo    string            `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	CartVotOptoList []CartVotOptoList `json:"cartl_vote_optiop_list" binding:"omitempty"` //카르텔투표선택지목록
-}
 type CartVotOptoList struct {
 	SrtSeq        int64    `json:"sort_seqen" binding:"required"`         //정렬순서
 	ImgUrl        string   `json:"img_url" binding:"required"`            //이미지url
@@ -267,21 +234,6 @@ type OptoSocList struct {
 	SrtSeq   int64  `json:"sort_seqen" binding:"required"`           //정렬순서
 	SocSysNo int64  `json:"social_system_number" binding:"required"` //소셜시스템번호
 	SocUrl   string `json:"social_url" binding:"required"`           //소셜url
-}
-type CartVotTmpSaveReply struct {
-	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
-}
-
-// CartVotRegReq : VTG-02-003 카르텔 투표 등록
-type CartVotRegReq struct {
-	MmbNo           string            `json:"member_number" binding:"required"`           //회원번호
-	CartNo          string            `json:"cartl_number" binding:"required"`            //카르텔번호
-	CartVotBrdNo    string            `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	CartVotNo       string            `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
-	CartVotOptoList []CartVotOptoList `json:"cartl_vote_optiop_list" binding:"omitempty"` //카르텔투표선택지목록
-}
-type CartVotRegReply struct {
-	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
 }
 
 // CartVotBrdPrgrListInqReq : VTG-03-001 카르텔 투표 게시판 진행 목록 조회

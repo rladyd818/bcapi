@@ -623,36 +623,6 @@ func CartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	return
 }
 
-// CartVotBaseInfoReg : VTG-02-001 카르텔 투표 기본 정보 임시 저장
-// @Summary :
-// @Description :
-func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiavtg.CartVotBaseInfoRegReq) (
-	reply bmlmafiavtg.CartVotBaseInfoRegReply, yn bool, errCd string, errMsg string) {
-
-	return
-}
-
-// CartVotTmpSave : VTG-02-002 카르텔 투표 선택지 임시 저장
-// @Summary :
-// @Description :
-func CartVotTmpSave(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiavtg.CartVotTmpSaveReq) (
-	reply bmlmafiavtg.CartVotTmpSaveReply, yn bool, errCd string, errMsg string) {
-
-	return
-}
-
-// CartVotReg : VTG-02-003 카르텔 투표 등록
-// @Summary :
-// @Description :
-func CartVotReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
-	pRequest *bmlmafiavtg.CartVotRegReq) (
-	reply bmlmafiavtg.CartVotRegReply, yn bool, errCd string, errMsg string) {
-
-	return
-}
-
 // CartVotBrdPrgrListInq : VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 // @Summary :
 // @Description :
