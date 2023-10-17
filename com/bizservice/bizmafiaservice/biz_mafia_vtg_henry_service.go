@@ -560,7 +560,7 @@ func CartVotBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	encNew.Loggingf("myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+	encNew.Loggingf("CartVotBrdReg --> getCartNNtryNMmbGrdWithCheckMaster()", "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 카르텔 투표 게시판 목록 조회
 	cartVotBrd.CartRegId = myDbmlCart.CartRegId
@@ -712,7 +712,7 @@ func CartVotBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	encNew.Loggingf("myDbmlCart", myDbmlCart, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+	encNew.Loggingf("CartVotBrdChg --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()", "myDbmlCart", myDbmlCart, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	cartVotBrd = myDbmlCartVotBrd
 
@@ -883,7 +883,7 @@ func CartVotBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	encNew.Loggingf("myDbmlCart", myDbmlCart, "myDbmlCartVotBrd", myDbmlCartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+	encNew.Loggingf("CartVotBrdDel --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()", "myDbmlCart", myDbmlCart, "myDbmlCartVotBrd", myDbmlCartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -1034,7 +1034,7 @@ func CartVotBrdListChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	encNew.Loggingf("myDbmlCart", myDbmlCart, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+	encNew.Loggingf("CartVotBrdListChg --> getCartNNtryNMmbGrdWithCheckMaster()", "myDbmlCart", myDbmlCart, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 카르텔 투표 게시판 목록 조회
 	cartVotBrd.CartRegId = myDbmlCart.CartRegId
@@ -1245,7 +1245,7 @@ func CartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	encNew.Loggingf("myDbmlCart", myDbmlCart, "myDbmlCartVotBrd", myDbmlCartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+	encNew.Loggingf("CartVotBrdDtlsInq --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()", "myDbmlCart", myDbmlCart, "myDbmlCartVotBrd", myDbmlCartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 카르텔 투표 게시판 권한 목록 조회
 	cartVotBrdAuth.CartVotBrdRegId = myDbmlCartVotBrd.CartVotBrdRegId
