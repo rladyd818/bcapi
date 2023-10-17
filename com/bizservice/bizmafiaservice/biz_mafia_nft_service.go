@@ -21,6 +21,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/pkg/errors"
 	"math/big"
 	"path/filepath"
 	"strconv"
@@ -3187,5 +3188,172 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 	// 스왑에 성공 로깅
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "NftSwp", fmt.Sprintf("swap succeess [%s] -> [%s]", pRequest.CartNftNo, destCartNftNo))
 
+	return true, "", "", reply
+}
+
+// NftPmtPtclListInq : NFT 결제 내역 목록 조회
+// @Summary :
+// @Description :
+func NftPmtPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.NftPmtPtclListInqReq) (bool, string, string, bmlmafianft.NftPmtPtclListInqReply) {
+
+	var reply bmlmafianft.NftPmtPtclListInqReply
+
+	dbNftPmtPtcl := db.Select(`
+		cnpi.cart_nft_pmt_no AS NftPmtNo,
+		cci.com_cd AS SaleTypCd,
+		cci.com_cd_nm AS SaleTypNm,
+		cnsi.sale_nm AS NftSaleNm,
+		cnpi.tot_pmt_nft_qnt AS TotPmtNftQnt,
+		cci3.com_cd AS PmtMetdCd,
+		IF(cnpi.pmt_metd_cd IN ('PM01000001', 'PM01000002'), cci2.com_cd_nm, cci3.com_cd_nm) AS PmtMetdNm,
+		IF(cnpi.pmt_metd_cd IN ('PM01000001', 'PM01000002'), 0, cnpi.lst_pmt_amt) AS PmtAmt,
+		CASE
+			WHEN cci3.com_cd = 'PM01000001' THEN mwti.trms_coin
+			WHEN cci3.com_cd = 'PM01000002' THEN pu.use_pint
+			ELSE 0
+		END AS PmtQnt,
+		cci4.com_cd AS PmtStCd,
+		cci4.com_cd_nm AS PmtStNm,
+		DATE_FORMAT(cnpi.pmt_cpldt, '%Y.%m.%d %T') AS Pmtdt,
+		DATE_FORMAT(cnpi.pmt_cancldt, '%Y.%m.%d %T') AS PmtCancldt`)
+	dbNftPmtPtcl = dbNftPmtPtcl.Table("cart_nft_pmt_info cnpi")
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("JOIN cart_nft_sale_info cnsi ON cnpi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("JOIN com_cd_info cci ON cci.com_cd = cnsi.sale_typ_cd AND cci.use_yn = 'Y'")    // 판매유형코드
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("JOIN com_cd_info cci2 ON cci2.com_cd = cnpi.pmt_mny_cd AND cci2.use_yn = 'Y'")  // 결제화폐코드
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("JOIN com_cd_info cci3 ON cci3.com_cd = cnpi.pmt_metd_cd AND cci3.use_yn = 'Y'") // 결제수단코드
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("JOIN com_cd_info cci4 ON cci4.com_cd = cnpi.pmt_st_cd AND cci4.use_yn = 'Y'")   // 결제상태코드
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("LEFT OUTER JOIN pint_use pu ON cnpi.pint_use_reg_id = pu.pint_use_reg_id")
+	dbNftPmtPtcl = dbNftPmtPtcl.Joins("LEFT OUTER JOIN mmb_wlt_trsc_info mwti ON mwti.trsc_reg_id = cnpi.wlt_pmt_trsc_reg_id")
+	dbNftPmtPtcl = dbNftPmtPtcl.Where("cnpi.pmt_mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbNftPmtPtcl = dbNftPmtPtcl.Where("YEAR(cnpi.pmt_cpldt) = IF(LENGTH(?) = 0, YEAR(CURRENT_DATE()), ?)", pRequest.SrchYr, pRequest.SrchYr) // 요청정보의 검색연도 없을 시 현재연도의 내역 조회
+
+	if strings.Compare(pRequest.PmtStCd, "") != 0 {
+		dbNftPmtPtcl = dbNftPmtPtcl.Where("cnpi.pmt_st_cd = ?", pRequest.PmtStCd)
+	}
+
+	dbNftPmtPtcl = dbNftPmtPtcl.Order("cnpi.pmt_cpldt DESC")
+	if err := dbNftPmtPtcl.Find(&reply.NftPmtPtclList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtPtclListInq->Find(&reply.NftPmtPtclList)", err.Error())
+		return false, bcnmafiacommon.E000800026, bcnmafiacommon.E000800026Msg, reply
+	}
+
+	if reply.NftPmtPtclList == nil {
+		reply.NftPmtPtclList = make([]bmlmafianft.NftPmtPtcl, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// NftPmtDtlsPtclInq
+// @Summary :
+// @Description :
+func NftPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.NftPmtDtlsPtclInqReq) (bool, string, string, bmlmafianft.NftPmtDtlsPtclInqReply) {
+
+	var reply bmlmafianft.NftPmtDtlsPtclInqReply
+
+	dbNftPmtComInfo1 := db.Select(`
+		cnsi.sale_typ_cd AS SaleTypCd, 
+		cci.com_cd_nm AS SaleTypNm, 
+		cnsi.sale_nm AS NftSaleNm,
+		cnpi.pmt_metd_cd AS PmtMetdCd,
+		cnpi.tot_pmt_nft_qnt AS TotPmtNftQnt`)
+	dbNftPmtComInfo1 = dbNftPmtComInfo1.Table("cart_nft_pmt_info cnpi")
+	dbNftPmtComInfo1 = dbNftPmtComInfo1.Joins("JOIN cart_nft_sale_info cnsi ON cnpi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbNftPmtComInfo1 = dbNftPmtComInfo1.Joins("JOIN com_cd_info cci ON cci.com_cd = cnsi.sale_typ_cd AND cci.use_yn = 'Y'")
+	dbNftPmtComInfo1 = dbNftPmtComInfo1.Where("cnpi.cart_nft_pmt_no = ?", pRequest.NftPmtNo)
+	if err := dbNftPmtComInfo1.Find(&reply.ComInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq->Find(&reply.ComInfo)", err.Error())
+		return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+	}
+
+	dbNftPmtComInfo2 := db.Select(`
+		cn.cart_nft_no AS CartNftNo,
+		cn.cart_nft_nm AS CartNftNm`)
+	dbNftPmtComInfo2 = dbNftPmtComInfo2.Table("cart_nft cn")
+	dbNftPmtComInfo2 = dbNftPmtComInfo2.Joins("JOIN cart_nft_trsc_info cnti ON cnti.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbNftPmtComInfo2 = dbNftPmtComInfo2.Joins("JOIN cart_nft_pmt_nft cnpn ON cnpn.cart_nft_trsc_reg_id = cnti.cart_nft_trsc_reg_id")
+	dbNftPmtComInfo2 = dbNftPmtComInfo2.Where("cnpn.cart_nft_pmt_reg_id = (SELECT cart_nft_pmt_reg_id FROM cart_nft_pmt_info WHERE cart_nft_pmt_no = ?)", pRequest.NftPmtNo)
+	if err := dbNftPmtComInfo2.Find(&reply.ComInfo.PmtNftList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq->Find(&reply.ComInfo.PmtNftList)", err.Error())
+		return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+	}
+
+	if reply.ComInfo.PmtNftList == nil {
+		reply.ComInfo.PmtNftList = make([]bmlmafianft.PmtNft, 0)
+	}
+
+	switch reply.ComInfo.PmtMetdCd {
+	// 가상화폐
+	case "PM01000001":
+		dbNftPmtWithCoin := db.Select(`
+			cnpi.cart_nft_pmt_no AS TrscNo,
+			cnpi.pmt_metd_cd AS PmtMetdCd,
+			cci.com_cd_nm AS PmtMetdNm,
+			cnpi.tot_pmt_amt AS PmtQnt,
+			cnpi.tot_pmt_dc_amt AS DcQnt,
+			cnpi.lst_pmt_amt AS LstPmtQnt,
+			cnpi.pmt_st_cd AS PmtStCd,
+			DATE_FORMAT(cnpi.pmt_cpldt, '%Y.%m.%d %T') AS PmtDtm,
+			DATE_FORMAT(cnpi.pmt_cancldt, '%Y.%m.%d %T') AS PmtCanDtm`)
+		dbNftPmtWithCoin = dbNftPmtWithCoin.Table("cart_nft_pmt_info cnpi")
+		dbNftPmtWithCoin = dbNftPmtWithCoin.Joins("JOIN com_cd_info cci ON cci.com_cd = cnpi.pmt_mny_cd AND cci.use_yn = 'Y'")
+		dbNftPmtWithCoin = dbNftPmtWithCoin.Where("cnpi.cart_nft_pmt_no = ?", pRequest.NftPmtNo)
+		if err := dbNftPmtWithCoin.Find(&reply.CoinPmtInfo).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq->Find(&reply.CoinPmtInfo)", err.Error())
+			return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+		}
+
+	// 포인트
+	case "PM01000002":
+		dbNftPmtWithPint := db.Select(`
+			cnpi.cart_nft_pmt_no AS TrscNo,
+			cnpi.pmt_metd_cd AS PmtMetdCd,
+			cci.com_cd_nm AS PmtMetdNm,
+			cnpi.tot_pmt_amt AS PmtQnt,
+			cnpi.tot_pmt_dc_amt AS DcQnt,
+			cnpi.lst_pmt_amt AS LstPmtQnt,
+			cnpi.pmt_st_cd AS PmtStCd,
+			DATE_FORMAT(cnpi.pmt_cpldt, '%Y.%m.%d %T') AS PmtDtm,
+			DATE_FORMAT(cnpi.pmt_cancldt, '%Y.%m.%d %T') AS PmtCanDtm`)
+		dbNftPmtWithPint = dbNftPmtWithPint.Table("cart_nft_pmt_info cnpi")
+		dbNftPmtWithPint = dbNftPmtWithPint.Joins("JOIN com_cd_info cci ON cci.com_cd = cnpi.pmt_mny_cd AND cci.use_yn = 'Y'")
+		dbNftPmtWithPint = dbNftPmtWithPint.Where("cnpi.cart_nft_pmt_no = ?", pRequest.NftPmtNo)
+		if err := dbNftPmtWithPint.Find(&reply.PintPmtInfo).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq->Find(&reply.PintPmtInfo)", err.Error())
+			return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+		}
+
+	// 신용카드
+	case "PM01000003":
+		dbNftPmtWithLegt := db.Select(`
+			cnpi.cart_nft_pmt_no AS TrscNo,
+			cnpi.pmt_metd_cd AS PmtMetdCd,
+			cci.com_cd AS PmtMetdCd,
+			cci.com_cd_nm PmtMetdNm,
+			cnpi.legt_pmt_apv_no AS ApvNo,
+			cnpi.itlm_mms_cnt AS ItlmMmsCnt,
+			cnpi.tot_pmt_amt AS PmtAmt,
+			cnpi.tot_pmt_dc_amt AS DcAmt,
+			cnpi.lst_pmt_amt AS LstPmtAmt,
+			cnpi.pmt_st_cd AS PmtStCd,
+			DATE_FORMAT(cnpi.pmt_cpldt, '%Y.%m.%d %T') AS PmtDtm,
+			DATE_FORMAT(cnpi.pmt_cancldt, '%Y.%m.%d %T') AS PmtCanDtm`)
+		dbNftPmtWithLegt = dbNftPmtWithLegt.Table("cart_nft_pmt_info cnpi")
+		dbNftPmtWithLegt = dbNftPmtWithLegt.Joins("JOIN mmb_legt_pmt_metd_info mlpmi ON cnpi.pmt_metd_reg_id = mlpmi.pmt_metd_reg_id")
+		dbNftPmtWithLegt = dbNftPmtWithLegt.Joins("JOIN com_cd_info cci ON cci.com_cd = cnpi.pmt_metd_cd AND cci.use_yn = 'Y'")
+		dbNftPmtWithLegt = dbNftPmtWithLegt.Where("cnpi.cart_nft_pmt_no = ?", pRequest.NftPmtNo)
+		if err := dbNftPmtWithLegt.Find(&reply.LegtPmtInfo).Error; err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq->Find(&reply.LegtPmtInfo)", err.Error())
+			return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+		}
+
+	// case "PM01000004":
+	// TODO 런치패드 IAP 개발 이후 추가 개발 예정
+
+	default:
+		errCtx := errors.Errorf("NftPmtNo: %s, PmtMetdCd: %s", pRequest.NftPmtNo, reply.ComInfo.PmtMetdCd)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftPmtDtlsPtclInq", errors.Wrap(errCtx, "올바르지 않은 결제수단코드"))
+		return false, bcnmafiacommon.E000800027, bcnmafiacommon.E000800027Msg, reply
+	}
 	return true, "", "", reply
 }

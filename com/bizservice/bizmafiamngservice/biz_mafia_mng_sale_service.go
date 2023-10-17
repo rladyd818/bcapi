@@ -196,6 +196,8 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		DcSaleYn:         pSaleInfoReg.DcSaleYn,
 		SaleQnt:          pSaleInfoReg.SaleQnt,
 		SaleCpltQnt:      0,
+		RoytPaymRto:      decimal.NewFromInt(pSaleInfoReg.RoytPaymRto),
+		RoytPaymMnyCd:    pSaleInfoReg.RoytPaymMnyCd,
 		// SrtSeq: ,
 		Regdt:  srvrTime,
 		Regr:   "",
@@ -284,17 +286,17 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	}
 
 	saleInfo := dbmlmafiasale.CartNftSaleInfo{
-		SaleNm:      pSaleInfoChg.SaleNm,
-		SaleTypCd:   pSaleInfoChg.SaleTypCd,
-		SaleStCd:    pSaleInfoChg.SaleStCd,
-		SaleStrdt:   saleStrdt,
-		SaleEnddt:   saleEnddt,
-		SaleGud:     pSaleInfoChg.SaleGud,
-		DcSaleYn:    pSaleInfoChg.DcSaleYn,
-		SaleQnt:     pSaleInfoChg.SaleQnt,
-		SaleCpltQnt: 0,
-		// SrtSeq: ,
-		Moddt: sql.NullTime{Time: srvrTime, Valid: true},
+		SaleNm:        pSaleInfoChg.SaleNm,
+		SaleTypCd:     pSaleInfoChg.SaleTypCd,
+		SaleStCd:      pSaleInfoChg.SaleStCd,
+		SaleStrdt:     saleStrdt,
+		SaleEnddt:     saleEnddt,
+		SaleGud:       pSaleInfoChg.SaleGud,
+		DcSaleYn:      pSaleInfoChg.DcSaleYn,
+		SaleQnt:       pSaleInfoChg.SaleQnt,
+		RoytPaymRto:   decimal.NewFromInt(pSaleInfoChg.RoytPaymRto),
+		RoytPaymMnyCd: pSaleInfoChg.RoytPaymMnyCd,
+		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
 	}
 
 	dbSaleInfoUpdate := db.Table("cart_nft_sale_info").Where("cart_nft_sale_no = ?", pSaleInfoChg.CartNftSaleNo).Updates(&saleInfo)
@@ -1259,4 +1261,39 @@ func SaleRegNftListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pS
 	}
 
 	return true, "", "", ret
+}
+
+// SaleRegNftDelReqInfo : 판매 등록 NFT 삭제
+// @Summary : 판매 등록 NFT를 삭제한다.
+// @Description :
+func SaleRegNftDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleRegNftDel *bmlmafiamngsale.SaleRegNftDel) (bool, string, string) {
+
+	var cartNftNoList []string
+	for _, cartNftNo := range pSaleRegNftDel.CartNftDelList {
+		cartNftNoList = append(cartNftNoList, cartNftNo.CartNftNo)
+	}
+
+	var saleNftSettpInfo []dbmlmafiasale.CartNftSaleNftSettp
+	dbCartNftInfo := db.Select(`
+		cn.cart_nft_reg_id,
+		cnsi.cart_nft_sale_reg_id
+	`)
+	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_reg_id = c.cart_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Where("cnsi.cart_nft_sale_no = ? AND cn.cart_nft_no IN ?", pSaleRegNftDel.CartNftSaleNo, cartNftNoList)
+	dbCartNftInfo = dbCartNftInfo.Scan(&saleNftSettpInfo)
+	if err := dbCartNftInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRegNftDelReqInfo-->dbCartNftInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400027, err.Error())
+		return false, bcnmafiamngcommon.ME002400027, bcnmafiamngcommon.ME002400027Msg
+	}
+
+	if err := db.Delete(&saleNftSettpInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRegNftDelReqInfo-->db.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400027, err.Error())
+		return false, bcnmafiamngcommon.ME002400027, bcnmafiamngcommon.ME002400027Msg
+	}
+
+	return true, "", ""
 }
