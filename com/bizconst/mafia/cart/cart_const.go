@@ -22,38 +22,54 @@ const (
 	BlurSigmaSscrpPostFileImage = 10
 
 	// rules : RegId
-	PrefixRegIdNoticemttrs    = "BD" // 공지사항등록ID
-	PrefixRegIdCarBrd         = "CB" // 카르텔게시판등록ID
-	PrefixRegIdPost           = "CC" // 카르텔게시물등록ID
-	PrefixRegIdComment        = "CM" // 댓글등록ID
-	PrefixRegIdVot            = "V"  // 게시물투표등록ID
-	PrefixRegIdVotItem        = "VC" // 투포항목등록ID
-	PrefixRegIdCartChat       = "CI" // 카르텔채팅방등록ID
-	PrefixRegIdSscrpPlan      = "SD" // 구독플랜등록ID
-	PrefixRegIdCartSposRcvApc = "SC" // 카르텔후원입금신청등록ID
+	PrefixRegIdNoticemttrs     = "BD"  // 공지사항등록ID
+	PrefixRegIdCarBrd          = "CB"  // 카르텔게시판등록ID
+	PrefixRegIdPost            = "CC"  // 카르텔게시물등록ID
+	PrefixRegIdComment         = "CM"  // 댓글등록ID
+	PrefixRegIdVot             = "V"   // 게시물투표등록ID
+	PrefixRegIdVotItem         = "VC"  // 투포항목등록ID
+	PrefixRegIdCartChat        = "CI"  // 카르텔채팅방등록ID
+	PrefixRegIdSscrpPlan       = "SD"  // 구독플랜등록ID
+	PrefixRegIdCartSposRcvApc  = "SC"  // 카르텔후원입금신청등록ID
+	PrefixRegIdCartVotBrd      = "CVB" // 카르텔투표게시판등록ID
+	PrefixRegIdCartVot         = "CV"  // 카르텔투표등록ID
+	PrefixRegIdCartVotOpto     = "CVO" // 카르텔투표선택지등록ID
+	PrefixRegIdSysImg          = "SI"  // 시스템이미지등록ID
+	PrefixRegIdCartVotOptoFile = "CVF" // 카르텔투표선택지파일등록ID
 
-	SuffixRegId4              = 4
-	SuffixRegIdNoticemttrs    = 4 // 공지사항등록ID
-	SuffixRegIdCarBrd         = 4 // 카르텔게시판등록ID
-	SuffixRegIdPost           = 4 // 카르텔게시물등록ID
-	SuffixRegIdComment        = 4 // 댓글등록ID
-	SuffixRegIdVot            = 5 // 게시물투표등록ID
-	SuffixRegIdVotItem        = 4 // 투포항목등록ID
-	SuffixRegIdCartChat       = 3 // 카르텔채팅방등록ID
-	SuffixRegIdCartSposRcvApc = 4 // 카르텔후원입금신청등록ID
+	SuffixRegId4               = 4
+	SuffixRegIdNoticemttrs     = 4 // 공지사항등록ID
+	SuffixRegIdCarBrd          = 4 // 카르텔게시판등록ID
+	SuffixRegIdPost            = 4 // 카르텔게시물등록ID
+	SuffixRegIdComment         = 4 // 댓글등록ID
+	SuffixRegIdVot             = 5 // 게시물투표등록ID
+	SuffixRegIdVotItem         = 4 // 투포항목등록ID
+	SuffixRegIdCartChat        = 3 // 카르텔채팅방등록ID
+	SuffixRegIdCartSposRcvApc  = 4 // 카르텔후원입금신청등록ID
+	SuffixRegIdCartVotBrd      = 3 // 카르텔투표게시판등록ID
+	SuffixRegIdCartVot         = 4 // 카르텔투표등록ID
+	SuffixRegIdCartVotOpto     = 3 // 카르텔투표선택지등록ID
+	SuffixRegIdSysImg          = 4 // 시스템이미지등록ID
+	SuffixRegIdCartVotOptoFile = 3 // 카르텔투표선택지파일등록ID
 
 	// rules : no
-	PrefixString         = ""
-	PrefixNoChatRoom     = "CCR"   // 카르텔채팅방번호
-	PrefixRcgnIdChatRoom = "CCR"   // 카르텔채팅방식별ID
-	PrefixChatPtcnTkn    = "CCRCT" // 채팅참여토큰
-	PrefixChatMmbList    = "CCRML" // 채팅회원목록
-	PrefixSscrpPlan      = "SP"    // 구독플랜
-	PrefixPintRcvApc     = "PN"    // 포인트입금신청번호
+	PrefixString          = ""
+	PrefixNoChatRoom      = "CCR"   // 카르텔채팅방번호
+	PrefixRcgnIdChatRoom  = "CCR"   // 카르텔채팅방식별ID
+	PrefixChatPtcnTkn     = "CCRCT" // 채팅참여토큰
+	PrefixChatMmbList     = "CCRML" // 채팅회원목록
+	PrefixSscrpPlan       = "SP"    // 구독플랜
+	PrefixPintRcvApc      = "PN"    // 포인트입금신청번호
+	PrefixCartVotBrd      = "CVB"   // 카르텔 투표 게시판 번호	CVB	17	0
+	PrefixCartVot         = "CV"    // 카르텔 투표 번호	CV	18	0
+	PrefixCartVotOpto     = "CVO"   // 카르텔 투표 선택지 번호	CVO	17	0
+	PrefixSysImg          = "SI"    // 시스템 이미지 번호	SI	18	0
+	PrefixCartVotOptoFile = "CVF"   // 카르텔 투표 선택지 파일 번호	CVF	17	0
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
 	SuffixNo18       = 18
+	SuffixNo17       = 17
 
 	// 스트리밍 채널 스테이지명
 	PrefixIvsChannel = "mafia-channel-"

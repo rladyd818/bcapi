@@ -109,10 +109,10 @@ func (CartNftSalePriceChgHistInfo) TableName() string {
 
 // CartNftSaleNftSettp : 카르텔NFT판매NFT설정
 type CartNftSaleNftSettp struct {
-	CartNftSaleRegId string    `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"` //카르텔NFT판매등록ID
-	CartNftRegId     string    `json:"cartl_nft_reg_id" gorm:"column:cart_nft_reg_id"`         //카르텔NFT등록ID
-	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                         //등록일
-	Regr             string    `json:"regusr" gorm:"column:regr"`                              //등록자
+	CartNftRegId     string    `json:"cartl_nft_reg_id" gorm:"primary_key; column:cart_nft_reg_id"`         //카르텔NFT등록ID
+	CartNftSaleRegId string    `json:"cartl_nft_sl_reg_id" gorm:"primary_key; column:cart_nft_sale_reg_id"` //카르텔NFT판매등록ID
+	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                                      //등록일
+	Regr             string    `json:"regusr" gorm:"column:regr"`                                           //등록자
 }
 
 // TableName : cart_nft_sale_nft_settp
