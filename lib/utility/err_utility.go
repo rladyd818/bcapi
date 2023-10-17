@@ -175,7 +175,11 @@ func (e *ErrNCode) Logging(tag string, args ...any) {
 	if e == nil {
 		e = NewEnc(nil, bcncommon.SystemLogDebug)
 	}
+
 	PrintLog(e.info, e.loggingMode, tag, args...)
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
 }
 
 // Loggingf enc 설정에 영향을 주지않고 단발성 로깅
@@ -183,7 +187,11 @@ func (e *ErrNCode) Loggingf(tag string, args ...any) {
 	if e == nil {
 		e = NewEnc(nil, bcncommon.SystemLogDebug)
 	}
+
 	PrintLog(e.info, e.loggingMode, tag, printKeyValuePairs(args...))
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
 }
 
 // Logs 파라미터 들을 로깅
@@ -193,6 +201,10 @@ func (e *ErrNCode) Logs(args ...any) *ErrNCode {
 	} else {
 		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, fmt.Sprint(args...))
 	}
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
+
 	return e
 }
 
@@ -221,6 +233,10 @@ func (e *ErrNCode) Logfs(args ...any) *ErrNCode {
 	} else {
 		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg, printKeyValuePairs(args...))
 	}
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
+
 	return e
 }
 
@@ -231,6 +247,9 @@ func (e *ErrNCode) Log() *ErrNCode {
 	} else {
 		PrintLog(e.info, e.mode, e.tag, e.code, e.cause, e.msg)
 	}
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
 
 	return e
 }
@@ -247,6 +266,10 @@ func (e *ErrNCode) ErrorModeLogs(err error, args ...any) *ErrNCode {
 		}
 	}
 	PrintLog(e.info, bcncommon.SystemLogError, e.tag, e.code, e.cause, e.msg, errMsg, fmt.Sprint(args...))
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
+
 	return e
 }
 
@@ -295,6 +318,9 @@ func (e *ErrNCode) NewTxSuccess(info interface{}, tag, code, cause, msg string, 
 	//}
 
 	PrintLog(info, errMode, e.tag, e.code, e.cause, e.msg, errMsg)
+
+	// 로그 출력 후 디버그 모드로 변경
+	e.SetMode(bcncommon.SystemLogDebug)
 
 	return e
 }
