@@ -195,12 +195,13 @@ type CartVotBrdList4CartVotBrdListChgReq struct {
 	BrdSrtSeq int64  `json:"board_sort_seqen" binding:"required"` //게시판정렬순서
 }
 type CartVotBrdListChgReply struct {
-	RqsrCartMmbGrdCd                      string                         `json:"requester_cartl_member_grade_code"` //요청자카르텔회원등급코드
-	CartVotBrdList4CartVotBrdListChgReply `json:"cartl_vote_board_list"` //카르텔투표게시판목록
+	RqsrCartMmbGrdCd string                                  `json:"requester_cartl_member_grade_code"` //요청자카르텔회원등급코드
+	CartVotBrdList   []CartVotBrdList4CartVotBrdListChgReply `json:"cartl_vote_board_list"`             //카르텔투표게시판목록
 }
 type CartVotBrdList4CartVotBrdListChgReply struct {
 	BrdNo            string `json:"board_number"`              //게시판번호
 	BrdNm            string `json:"board_name"`                //게시판명
+	BrdSrtSeq        int64  `json:"board_sort_seqen"`          //게시판정렬순서
 	AdminAuthSettpYn string `json:"admin_authority_settup_fg"` //운영자권한설정여부
 	VotRlseSettpYn   string `json:"vote_release_settup_fg"`    //투표공개설정여부
 }
