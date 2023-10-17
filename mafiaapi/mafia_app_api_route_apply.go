@@ -572,9 +572,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvoteboardlistchg", cartVotBrdListChgReq)     // VTG-01-005 카르텔 투표 게시판 목록 변경
 		rgAppApiCartVot.POST("/cartlvoteboarddetilinquiry", cartVotBrdDtlsInq)   // VTG-01-006 카르텔 투표 게시판 상세 조회
 		// 카르텔 투표 게시물 관리
-		rgAppApiCartVot.POST("/cartlvotebaseinforeg", cartVotBaseInfoRegReq) // VTG-02-001 카르텔 투표 기본 정보 등록
-		rgAppApiCartVot.POST("/cartlvotetemporarysave", cartVotTmpSaveReq)   // VTG-02-002 카르텔 투표 임시 저장
-		rgAppApiCartVot.POST("/cartlvotereg", cartVotRegReq)                 // VTG-02-003 카르텔 투표 등록
+		//rgAppApiCartVot.POST("/cartlvotebaseinforeg", cartVotBaseInfoRegReq) // VTG-02-001 카르텔 투표 기본 정보 등록
+		//rgAppApiCartVot.POST("/cartlvotetemporarysave", cartVotTmpSaveReq)   // VTG-02-002 카르텔 투표 임시 저장
+		//rgAppApiCartVot.POST("/cartlvotereg", cartVotRegReq)                 // VTG-02-003 카르텔 투표 등록
 		// 카르텔 투표 조회 및 진행
 		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", cartVotBrdPrgrListInq)                    // VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 		rgAppApiCartVot.POST("/cartlvoteboardendlistinquiry", cartVotBrdEndListInq)                          // VTG-03-002 카르텔 투표 게시판 종료 목록 조회
