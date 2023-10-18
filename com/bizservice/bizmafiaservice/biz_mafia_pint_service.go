@@ -15,15 +15,31 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
-	appstore "github.com/awa/go-iap/appstore/api"
+	as "github.com/awa/go-iap/appstore"
+	asapi "github.com/awa/go-iap/appstore/api"
+	"github.com/pkg/errors"
+
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"strconv"
 	"strings"
 	"time"
 )
+
+var systemModeToAppStoreEnv = map[string]as.Environment{
+	bcncommon.SystemModeLocal: as.Sandbox,
+	bcncommon.SystemModeDev:   as.Sandbox,
+	bcncommon.SystemModeStage: as.Production,
+	bcncommon.SystemModeReal:  as.Production,
+}
+
+var systemModeToAppStoreApiEnv = map[string]asapi.Environment{
+	bcncommon.SystemModeLocal: asapi.Sandbox,
+	bcncommon.SystemModeDev:   asapi.Sandbox,
+	bcncommon.SystemModeStage: asapi.Production,
+	bcncommon.SystemModeReal:  asapi.Production,
+}
 
 // MmbHoldPintInq PINT-01-001 회원 보유 포인트 조회 요청
 // @Summary : 보유 포인트(불렛) 조회
@@ -620,9 +636,9 @@ func PintIosIapPchVrfc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 인앱구매 검증
-	ok, transactionInfo := VrfcIapTrsc(pMmbInfo, pRequest.PchId, pintChagInfo.IapPriceId)
-	if !ok {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfc->VrfcIapTrsc")
+	transactionInfo, err := VrfcIapTrsc(pMmbInfo, pRequest.PchId, pintChagInfo.IapPriceId)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfc->VrfcIapTrsc", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
@@ -634,6 +650,73 @@ func PintIosIapPchVrfc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: transactionInfo.TransactionID + transactionInfo.ProductID, Valid: true}
 	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfc->Updates(&pintChagPmtInfo)", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	reply.ChagPmtNo = pintChagPmtInfo.ChagPmtNo
+
+	return true, "", "", reply
+}
+
+// PintIosIapPchVrfcV110  - Deprecated API 사용 중
+// @Summary : PINT-02-004 포인트 IOS 인앱 구매 검증 요청 V110
+// @Description :
+// 1. pint_chag_pmt_info 생성 - 결제중/결제중
+// 2. /verifyReceipt 검증 ->
+// 3. pint_chag_pmt_info 업데이트 - 결제중/인앱검증완료
+func PintIosIapPchVrfcV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapint.PintIosIapPchVrfcReqV110) (bool, string, string, bmlmafiapint.PintIosIapPchVrfcReplyV110) {
+
+	var reply bmlmafiapint.PintIosIapPchVrfcReplyV110
+
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintIosIapPchVrfcV110", fmt.Sprintf("mmbRegId=%s, purchaseID=%s", pMmbInfo.MmbRegId, pRequest.PchTkn))
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 요청정보로 포인트충전정보 조회
+	var pintChagInfo dbmlmafiapint.PintChagInfo
+	dbPintChagInfo := db.Table("pint_chag_info pci")
+	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'Y'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+	if err := dbPintChagInfo.Take(&pintChagInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfcV110->Take(&pintChagInfo)", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	pintChagPmtInfo := dbmlmafiapint.PintChagPmtInfo{
+		PintChagPmtRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4),
+		ChagPmtNo:        utility.MakeBizNumber(bcnmafiapint.PrefixNoPintChagPmt, bcnmafiapint.SuffixNo18),
+		MmbRegId:         pMmbInfo.MmbRegId,
+		PintChagRegId:    pintChagInfo.PintChagRegId,  // 충전정보의 등록 ID
+		ChagPint:         pintChagInfo.ChagPint,       // 충전정보의 충전 포인트
+		PmtAmt:           pintChagInfo.ChagPmtAmt,     // 충전정보의 충전 결제금액
+		MbleOsCd:         pintChagInfo.MbleOsCd,       // 충전정보의 모바일 OS 코드
+		PmtTypCd:         bcnmafiacart.PmtTypInApp,    // 인앱구매
+		PmtReqdt:         srvrTime,                    // 결제요청일
+		PmtStCd:          bcnmafiacart.PmtStPaying,    // 결제중
+		IsdPmtStCd:       bcnmafiacart.IsdPmtStPaying, // 결제중
+	}
+
+	if err := db.Create(&pintChagPmtInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfcV110->Create(&pintChagPmtInfo)", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	// FIXME 인앱 구매 검증 방식
+	//	 1. 기존 검증 방식(itunes) /verifyReceipt API Deprecated 됨 (2023/06/05, https://developer.apple.com/documentation/appstorereceipts/verifyreceipt)
+	//	 2. 신규 검증 방식(appstore)이 앱 심사에 통과하지 못함에 따라 기존 방식 적용함, 관리 필요
+	transactionID, err := VrfcRcpt(pMmbInfo, pRequest.PchTkn, pintChagInfo.IapPriceId)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfcV110->VrfcRcpt", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	// 검증에 성공한 인앱구매 로깅
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintIosIapPchVrfcV110->VrfcRcpt", fmt.Sprintf("app store verification succeeded: %s, pint_chag_no: %s", transactionID, pRequest.PintChagNo))
+
+	// 인앱검증에 성공한 포인트충전 결제정보 업데이트
+	pintChagPmtInfo.IsdPmtStCd = bcnmafiacart.IsdPmtStIapVrfcCplt
+	pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: transactionID + pintChagInfo.IapPriceId, Valid: true}
+	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfcV110->Updates(&pintChagPmtInfo)", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
@@ -1204,67 +1287,123 @@ func getPintUseCdForMmbHoldPint() []string {
 	}
 }
 
-func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId string) (bool, *appstore.JWSTransaction) {
+func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId string) (*asapi.JWSTransaction, error) {
 
 	// aws secrets manager에서 IAP private key 조회
 	var iapSecret bmlmafiapint.InAppPurchaseKeyInfo
 	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.AppStoreKeyInfo.SecretName)
 	if err := json.Unmarshal([]byte(value), &iapSecret); err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->Unmarshal", err.Error())
-		return false, nil
+		errCtx := errors.Errorf("err= %v, secretValue= %s", err, value)
+		return nil, errors.Wrap(errCtx, "IAP 관련 AWS Secrets Unmarshal 실패")
 	}
 
 	decodedPk, err := base64.StdEncoding.DecodeString(iapSecret.IapPrivateKey)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->DecodeString", "encoded data=", iapSecret.IapPrivateKey)
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->DecodeString", err.Error())
-		return false, nil
+		return nil, errors.Wrap(err, "iap private key 디코딩 실패")
 	}
 
-	appStoreClient := appstore.NewStoreClient(&appstore.StoreConfig{
-		KeyContent: decodedPk,                        // 앱스토어에서 생성한 private key
-		BundleID:   iapSecret.BundleId,               // 앱 번들 ID
-		KeyID:      iapSecret.KeyId,                  // private key의 식별자
-		Issuer:     iapSecret.Issuer,                 // private key를 생성한 발급자 ID
-		Sandbox:    useConfig.AppStoreKeyInfo.TestYn, // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
+	appStoreClient := asapi.NewStoreClient(&asapi.StoreConfig{
+		KeyContent: decodedPk,          // 앱스토어에서 생성한 private key
+		BundleID:   iapSecret.BundleId, // 앱 번들 ID
+		KeyID:      iapSecret.KeyId,    // private key의 식별자
+		Issuer:     iapSecret.Issuer,   // private key를 생성한 발급자 ID
+		Sandbox:    false,              // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
 	})
 
-	resp, err := appStoreClient.GetTransactionInfo(context.Background(), pPurchaseId)
+	var resp *asapi.TransactionInfoResponse
+
+	// iOS 인앱구매 검증 시 Production 환경 -> Sandbox 환경 순서로 검증 시도(앱 심사 정책 반영)
+	resp, err = appStoreClient.GetTransactionInfo(context.Background(), pPurchaseId)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->GetTransactionInfo", err.Error())
-		return false, nil
+		errCtx := errors.Errorf("err: %v, purchaseID: %s", err, pPurchaseId)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->GetTransactionInfo", errors.Wrap(errCtx, "iOS IAP Production 트랜잭션 조회 실패"))
+
+		// 운영 환경에서 Production 트랜잭션 조회 실패 시 리턴
+		if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+			return nil, errors.New("iOS IAP 트랜잭션 조회 실패")
+		}
+
+		// Sandbox 환경에 재시도
+		appStoreClient.Token.Sandbox = true
+		respFromSandbox, err := appStoreClient.GetTransactionInfo(context.Background(), pPurchaseId)
+		if err != nil {
+			errCtx := errors.Errorf("err: %v, purchaseID: %s", err, pPurchaseId)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->GetTransactionInfo", errors.Wrap(errCtx, "iOS IAP Sandbox 트랜잭션 조회 실패"))
+			return nil, errors.New("iOS IAP 트랜잭션 조회 실패")
+		}
+
+		resp = respFromSandbox
 	}
 
 	transactionInfo, err := appStoreClient.ParseSignedTransaction(resp.SignedTransactionInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->ParseSignedTransaction", err.Error())
-		return false, nil
+		errCtx := errors.Errorf("err: %v, SignedTransactionInfo: %s", err, resp.SignedTransactionInfo)
+		return nil, errors.Wrap(errCtx, "ParseSignedTransaction 오류")
 	}
 
 	// 트랜잭션ID와 요청정보의 PurchaseID를 비교 -> go-iap/appstore 라이브러리에서 제시한 검증 절차임
 	if strings.Compare(transactionInfo.TransactionID, pPurchaseId) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->Compare", fmt.Sprintf("invalid IAP transactionID: %s, purchaseID: %s", transactionInfo.TransactionID, pPurchaseId))
-		return false, nil
+		errCtx := errors.Errorf("purchaseID from tx: %s, purchaseID from req: %s", transactionInfo.TransactionID, pPurchaseId)
+		return nil, errors.Wrap(errCtx, "purchaseID 불일치")
 	}
 
 	// 트랜잭션의 ProductID와 파라미터로 받은 ProductID 비교
 	if strings.Compare(transactionInfo.ProductID, pProductId) != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->Compare", fmt.Sprintf("invalid IAP ProductID from Tx: %s, original ProductID: %s", transactionInfo.ProductID, pProductId))
-		return false, nil
+		errCtx := errors.Errorf("productID from tx: %s, productID from req: %s", transactionInfo.ProductID, pProductId)
+		return nil, errors.Wrap(errCtx, "productId 불일치")
 	}
 
-	// 제품 환경 (운영 or 개발)
-	var tgtEnvr = appstore.Production
-	if useConfig.AppStoreKeyInfo.TestYn {
-		tgtEnvr = appstore.Sandbox
+	if transactionInfo.Environment != systemModeToAppStoreApiEnv[useConfig.SystemMode] {
+		errCtx := errors.Errorf("environment from tx: %s, environment from system mode: %s", transactionInfo.Environment, systemModeToAppStoreApiEnv[useConfig.SystemMode])
+		return nil, errors.Wrap(errCtx, "environment 불일치")
 	}
 
-	if transactionInfo.Environment != tgtEnvr {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->Compare", fmt.Sprintf("tx Env: %v, but my Env: %v", transactionInfo.Environment, tgtEnvr))
-		return false, nil
+	return transactionInfo, nil
+}
+
+func VrfcRcpt(pMmbInfo bmlmafiamem.MmbInfo, pEncRcptData string, pIapPriceId string) (string, error) {
+
+	req := as.IAPRequest{ReceiptData: pEncRcptData}
+	resp := as.IAPResponse{}
+
+	succ := false
+	defer func() {
+		if !succ {
+			errCtx := errors.Errorf("mmb_no: %s, iap_price_id: %s, req: %+v, resp: %+v", pMmbInfo.MmbNo, pIapPriceId, req, resp)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcRcpt", errors.Wrap(errCtx, "인앱 서버검증 실패"))
+		}
+	}()
+
+	client := as.New()
+	if err := client.Verify(context.Background(), req, &resp); err != nil {
+		errCtx := errors.Errorf("err: %v", err)
+		return "", errors.Wrap(errCtx, "/verifyReceipt 요청 실패")
 	}
 
-	return true, transactionInfo
+	if resp.Status != 0 {
+		errCtx := errors.Errorf("[1/4] expected: 0, resp.Status: %v", resp.Status)
+		return "", errors.Wrap(errCtx, "응답 상태코드 불일치")
+	}
+
+	if resp.Environment != systemModeToAppStoreEnv[useConfig.SystemMode] {
+		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[useConfig.SystemMode], resp.Environment)
+		return "", errors.Wrap(errCtx, "App 환경 불일치")
+	}
+
+	if len(resp.Receipt.InApp) != 1 {
+		errCtx := errors.Errorf("[3/4] expected: 1, len(resp.Receipt.InApp): %v", len(resp.Receipt.InApp))
+		return "", errors.Wrap(errCtx, "Receipt 조회 실패")
+	}
+
+	iapPchInfo := resp.Receipt.InApp[0]
+	if strings.Compare(iapPchInfo.ProductID, pIapPriceId) != 0 {
+		errCtx := errors.Errorf("[4/4] productID from receipt: %v, productID from req: %v", iapPchInfo.ProductID, pIapPriceId)
+		return "", errors.Wrap(errCtx, "상품명 불일치")
+	}
+
+	succ = true
+
+	return iapPchInfo.TransactionID, nil
 }
 
 // 미완료 결제 건 조회 및 로깅용 구조체
