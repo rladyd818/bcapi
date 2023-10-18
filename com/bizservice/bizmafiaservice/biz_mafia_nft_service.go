@@ -21,12 +21,13 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"github.com/pkg/errors"
 	"math/big"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/pkg/errors"
 
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/gochain/gochain/v3/common"
@@ -2017,7 +2018,7 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 	}
 
 	var cartSmctrtInfo dbmlmafiacart.CartSmctrtInfo
-	dbCartSmctrtInfo := db.Select("smctrt_addr, smctrt_no, abi_file_path")
+	dbCartSmctrtInfo := db.Select("smctrt_addr, smctrt_no, abi_file_path, cart_smctrt_cd")
 	dbCartSmctrtInfo = dbCartSmctrtInfo.Table("cart_smctrt_info")
 	dbCartSmctrtInfo = dbCartSmctrtInfo.Where("smctrt_reg_id = ? AND smctrt_st_cd = 'BC00400001'", nftCrdInfo.SmctrtRegId)
 	dbCartSmctrtInfo = dbCartSmctrtInfo.Take(&cartSmctrtInfo)
@@ -2262,7 +2263,16 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 
 		abiMap := klaytnsdkservice.GetAbiMap()
 
-		input, errMsg := klaytnsdkutility.GetInputData(abiMap[cartSmctrtInfo.SmctrtNo], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		var input []byte
+		switch cartSmctrtInfo.CartSmctrtCd {
+		case "BC01000002":
+			// ERC721
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[cartSmctrtInfo.SmctrtNo], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)))
+		case "BC01000003":
+			// ERC1155
+			input, errMsg = klaytnsdkutility.GetInputData(abiMap[cartSmctrtInfo.SmctrtNo], "safeTransferFrom", common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		}
+
 		if strings.Compare(errMsg, "") != 0 {
 			dbTx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscReqJob-->GetInputData", "from", bizWltAddr, "to", targetWltAddr, "id", nftCrdInfo.NftTknId)
@@ -2317,25 +2327,47 @@ func CartNftTrscReqJob(db *gorm.DB, pCartNftTrscReq *bmlmafianft.CartNftTrscReq,
 		}
 		crdTrscData.TrscCommCoinQnt = trscCommCoinQnt
 
-		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-			Account:      bizWltAddr,
-			To:           cartSmctrtInfo.SmctrtAddr,
-			RegID:        pMmbInfo.MmbRegId,
-			FuncName:     "safeTransferFrom",
-			Path:         keyPath,
-			ContractType: cartSmctrtInfo.SmctrtNo,
-			Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
-			Password:     password,
-		}
-
 		// 트랜잭션 수수료
 		transferFee := new(big.Float)
 		transferFee.SetString(out)
 
-		// NFT 전송
-		tx, errMsg := klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		var tx *web3.Transaction
+		switch cartSmctrtInfo.CartSmctrtCd {
+		case "BC01000002":
+			// ERC721
+			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+				Account:      bizWltAddr,
+				To:           cartSmctrtInfo.SmctrtAddr,
+				RegID:        pMmbInfo.MmbRegId,
+				FuncName:     "safeTransferFrom",
+				Path:         keyPath,
+				ContractType: cartSmctrtInfo.SmctrtNo,
+				Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+				Password:     password,
+			}
+
+			// NFT 전송
+			tx, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)))
+
+		case "BC01000003":
+			// ERC1155
+			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+				Account:      bizWltAddr,
+				To:           cartSmctrtInfo.SmctrtAddr,
+				RegID:        pMmbInfo.MmbRegId,
+				FuncName:     "safeTransferFrom",
+				Path:         keyPath,
+				ContractType: cartSmctrtInfo.SmctrtNo,
+				Bucket:       bcnmafiacommon.MafiaBucketBwKeyFile,
+				Password:     password,
+			}
+
+			// NFT 전송
+			tx, errMsg = klaytnsdkservice.ExecNewTx(execTxInfo, client, common.HexToAddress(bizWltAddr), common.HexToAddress(targetWltAddr), big.NewInt(int64(nftCrdInfo.NftTknId)), big.NewInt(1), []byte{})
+		}
+
 		if strings.Compare(errMsg, "") != 0 {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->ExecNewTx", "execTxInfo", execTxInfo, "from", bizWltAddr, "to", wltAddr, "id", nftCrdInfo.NftTknId)
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftTrscReqJob-->ExecNewTx", "from", bizWltAddr, "to", wltAddr, "id", nftCrdInfo.NftTknId)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
 			return false, bcnmafiacommon.E000800014, bcnmafiacommon.E000800014Msg, bmlmafianft.CartNftTrscReqReply{}
 		}

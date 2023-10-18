@@ -1393,7 +1393,7 @@ func (CartVotBrdAuth) TableName() string {
 // CartVot : 카르텔투표
 type CartVot struct {
 	CartVotRegId    string         `json:"cartl_vote_reg_id" gorm:"primary_key; column:cart_vot_reg_id"` //카르텔투표등록ID
-	MmbRegId        string         `json:"member_reg_id" gorm:"column:mmb_reg_id"`                       //회원등록ID
+	CartVotBrdRegId string         `json:"cartl_vote_board_reg_id" gorm:"column:cart_vot_brd_reg_id"`    //카르텔투표게시판등록ID
 	CartVotNo       string         `json:"cartl_vote_number" gorm:"column:cart_vot_no"`                  //카르텔투표번호
 	VotTitle        string         `json:"vote_title" gorm:"column:vot_title"`                           //투표제목
 	VotCtt          string         `json:"vote_contents" gorm:"column:vot_ctt"`                          //투표내용
