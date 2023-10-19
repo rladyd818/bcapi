@@ -7008,6 +7008,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				   , cp.file_apnd_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
+					, "" admn_auth_yn
 					, '' MmbPostSscrpYn
 					, '' SscrpPlanNo
 					, '' SscrpPlanNm
