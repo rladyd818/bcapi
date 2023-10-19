@@ -2177,6 +2177,8 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 		return reply, false, err.Error(), ""
 	}
 
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("CheckToken", "tokenInfoTmp", tokenInfoTmp, "reply.WebAppTokenInfo", reply.WebAppTokenInfo)
+
 	// Redis 보안토큰 조회
 	rClient := utility.RedisInit()
 	defer rClient.Close()
