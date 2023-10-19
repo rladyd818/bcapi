@@ -43,8 +43,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 				// gormDB 생성
 				err := gormManager.Initialize(database.GormLogLvl)
 				if err != nil {
-					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize db", gormManager.GetDB())
-					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize err", err)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize", "db", gormManager.GetDB(), "err", err)
 					c.AbortWithStatus(400)
 					return
 				}
@@ -682,8 +681,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 
 	// 회원 정보 검색
 	if err := dMmbInfo.Find(&pMmbInfo).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error(), bcncommon.E000100001, bcncommon.E000100001Msg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -840,10 +838,7 @@ func Validator() gin.HandlerFunc {
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
 			if !resultFlag {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
 				returnValidatorError(c, errCd, errMsg)
 				return
 			}
