@@ -50,7 +50,7 @@ type CartNftSalePriceInfo struct {
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`         //대표판매가격여부
 	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`         //판매가격계산코드
 	BascPmtMnyCd          string          `json:"basic_payment_money_code" gorm:"column:basc_pmt_mny_cd"`             //기준결제화폐코드
-	BascPmtMnyPrice       string          `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`         //기준결제화폐가격
+	BascPmtMnyPrice       int64           `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`         //기준결제화폐가격
 	AndidIapPriceId       string          `json:"android_inapp_price_id" gorm:"column:andid_iap_price_id"`            //안드로이드인앱가격ID
 	IosIapPriceId         string          `json:"ios_inapp_price_id" gorm:"column:ios_iap_price_id"`                  //iOS인앱가격ID
 	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                     //등록일
@@ -93,7 +93,7 @@ type CartNftSalePriceChgHistInfo struct {
 	RpsSalePriceYn        string          `json:"representation_sl_price_fg" gorm:"column:rps_sale_price_yn"`                      //대표판매가격여부
 	SalePriceCalcCd       string          `json:"sl_price_calculation_code" gorm:"column:sale_price_calc_cd"`                      //판매가격계산코드
 	BascPmtMnyCd          string          `json:"basic_payment_money_code" gorm:"column:basc_pmt_mny_cd"`                          //기준결제화폐코드
-	BascPmtMnyPrice       string          `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`                      //기준결제화폐가격
+	BascPmtMnyPrice       int64           `json:"basic_payment_money_price" gorm:"column:basc_pmt_mny_price"`                      //기준결제화폐가격
 	AndidIapPriceId       string          `json:"android_inapp_price_id" gorm:"column:andid_iap_price_id"`                         //안드로이드인앱가격ID
 	IosIapPriceId         string          `json:"ios_inapp_price_id" gorm:"column:ios_iap_price_id"`                               //iOS인앱가격ID
 	Regdt                 time.Time       `json:"registdate" gorm:"column:regdt"`                                                  //등록일

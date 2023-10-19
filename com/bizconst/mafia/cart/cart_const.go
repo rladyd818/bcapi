@@ -467,6 +467,10 @@ const (
 	// 카르텔투표정렬코드
 	CartVotSrtHr   = "CA04000001" //	보팅 시간순
 	CartVotSrtNick = "CA04000002" //	보팅 참여자 닉네임순
+
+	// 요청자투표참여불가사유
+	CartVotPtcnUablRsn = "보팅 참여 권한이 없습니다. 운영자에게 권한을 요청하시기 바랍니다."
+	CartVotPtcnAblMsg  = "보팅 참여 가능"
 )
 
 type (

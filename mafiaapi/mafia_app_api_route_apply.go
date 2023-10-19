@@ -43,8 +43,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 				// gormDB 생성
 				err := gormManager.Initialize(database.GormLogLvl)
 				if err != nil {
-					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize db", gormManager.GetDB())
-					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize err", err)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize", "db", gormManager.GetDB(), "err", err)
 					c.AbortWithStatus(400)
 					return
 				}
@@ -562,7 +561,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetSale.POST("/nonprogressnftslinquiryrequest", NonPrgrNftSaleInqReq) // SALE-01-001 미 진행 NFT 판매 조회 요청
 	}
 
-	rgAppApiCartVot := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiCartVot := r.Group("/vtg").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		// 카르텔 투표 게시판 관리
 		rgAppApiCartVot.POST("/cartlvoteboardlistinquiry", cartVotBrdListInqReq) // VTG-01-001 카르텔 투표 게시판 목록 조회
@@ -572,9 +571,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvoteboardlistchg", cartVotBrdListChgReq)     // VTG-01-005 카르텔 투표 게시판 목록 변경
 		rgAppApiCartVot.POST("/cartlvoteboarddetilinquiry", cartVotBrdDtlsInq)   // VTG-01-006 카르텔 투표 게시판 상세 조회
 		// 카르텔 투표 게시물 관리
-		rgAppApiCartVot.POST("/cartlvotebaseinforeg", cartVotBaseInfoRegReq) // VTG-02-001 카르텔 투표 기본 정보 등록
-		rgAppApiCartVot.POST("/cartlvotetemporarysave", cartVotTmpSaveReq)   // VTG-02-002 카르텔 투표 임시 저장
-		rgAppApiCartVot.POST("/cartlvotereg", cartVotRegReq)                 // VTG-02-003 카르텔 투표 등록
+		// rgAppApiCartVot.POST("/cartlvotebaseinforeg", cartVotBaseInfoRegReq) // VTG-02-001 카르텔 투표 기본 정보 등록
+		// rgAppApiCartVot.POST("/cartlvotetemporarysave", cartVotTmpSaveReq)   // VTG-02-002 카르텔 투표 임시 저장
+		// rgAppApiCartVot.POST("/cartlvotereg", cartVotRegReq)                 // VTG-02-003 카르텔 투표 등록
 		// 카르텔 투표 조회 및 진행
 		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", cartVotBrdPrgrListInq)                    // VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 		rgAppApiCartVot.POST("/cartlvoteboardendlistinquiry", cartVotBrdEndListInq)                          // VTG-03-002 카르텔 투표 게시판 종료 목록 조회
@@ -682,8 +681,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 
 	// 회원 정보 검색
 	if err := dMmbInfo.Find(&pMmbInfo).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error(), bcncommon.E000100001, bcncommon.E000100001Msg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -840,10 +838,7 @@ func Validator() gin.HandlerFunc {
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
 			if !resultFlag {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo mmbInfo", mmbInfo)
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
 				returnValidatorError(c, errCd, errMsg)
 				return
 			}
