@@ -499,8 +499,7 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 
 	// 회원 정보 검색
 	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(bmlmafiamnglgn.AdmnInfo{AdmnNo: pAdmnNo}, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-		utility.PrintLog(bmlmafiamnglgn.AdmnInfo{AdmnNo: pAdmnNo}, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(bmlmafiamnglgn.AdmnInfo{AdmnNo: pAdmnNo}, bcncommon.SystemLogError, "GetMngMmbInfo-->mmbInfo", err.Error())
 		return admnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -520,10 +519,10 @@ func Validator() gin.HandlerFunc {
 
 		db := c.MustGet("db").(*gorm.DB)
 
-		// utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		// utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -535,7 +534,7 @@ func Validator() gin.HandlerFunc {
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -555,7 +554,7 @@ func Validator() gin.HandlerFunc {
 		var wrapedD WrapedD
 		err := json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->Unmarshal", err.Error())
 			c.AbortWithStatus(400)
 			return
 		}
@@ -563,10 +562,7 @@ func Validator() gin.HandlerFunc {
 		// 관리자 정보 조회
 		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, wrapedD.D.AdmnNo)
 		if !resultFlag {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->GetMngMmbInfo resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "admnInfo", admnInfo)
 			c.AbortWithStatus(400)
 			return
 		}
@@ -591,10 +587,10 @@ func FileValidator() gin.HandlerFunc {
 
 		db := c.MustGet("db").(*gorm.DB)
 
-		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -606,7 +602,7 @@ func FileValidator() gin.HandlerFunc {
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 			c.AbortWithStatus(400)
 			return
 		}
@@ -615,10 +611,7 @@ func FileValidator() gin.HandlerFunc {
 
 		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, formAdmnNo)
 		if !resultFlag {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo resultFlag", resultFlag)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errCd", errCd)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo errMsg", errMsg)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo admnInfo", admnInfo)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->GetMngMmbInfo resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "admnInfo", admnInfo)
 			c.AbortWithStatus(400)
 			return
 		}
