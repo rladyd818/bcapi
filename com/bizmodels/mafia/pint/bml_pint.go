@@ -181,6 +181,20 @@ type PintIosIapPchVrfcReply struct {
 	ChagPmtNo string `json:"charg_payment_number"` // 충전결제번호
 }
 
+// PintIosIapPchVrfcReqV110 포인트IOS인앱구매검증V110 요청
+type PintIosIapPchVrfcReqV110 struct {
+	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호
+	PintChagNo string `json:"point_charg_number" binding:"required"`   // 포인트충전번호
+	PchTkn     string `json:"purchase_token" binding:"required"`       // 구매토큰
+	ChagPint   int64  `json:"charg_point" binding:"required"`          // 충전포인트
+	ChagPmtAmt int64  `json:"charg_payment_amount" binding:"required"` // 충전결제금액
+}
+
+// PintIosIapPchVrfcReqV110 포인트IOS인앱구매검증V110 응답
+type PintIosIapPchVrfcReplyV110 struct {
+	ChagPmtNo string `json:"charg_payment_number"` // 충전결제번호
+}
+
 // PintIosIapPchCpltReq 포인트IOS인앱구매완료 요청
 type PintIosIapPchCpltReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`        // 회원번호

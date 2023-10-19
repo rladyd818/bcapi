@@ -133,12 +133,16 @@ func SaleDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		cnsi.sale_gud,
 		cnsi.dc_sale_yn,
 		cnsi.sale_qnt,
-		cnsi.sale_cplt_qnt
+		cnsi.sale_cplt_qnt,
+		cnsi.royt_paym_rto,
+		cnsi.royt_paym_mny_cd,
+		cc3.com_cd_nm as royt_paym_mny_nm
 	`)
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Table("cart_nft_sale_info cnsi")
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA001' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_typ_cd")
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnsi.sale_st_cd")
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA004' AND use_yn = 'Y') cc3 ON cc3.com_cd = cnsi.royt_paym_mny_cd")
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cnsi.cart_nft_sale_no = ? AND c.cart_no = ?", pSaleDtlsInfoInq.CartNftSaleNo, pSaleDtlsInfoInq.CartNo)
 	dbCartNftSaleInfo = dbCartNftSaleInfo.Take(&ret)
 	if err := dbCartNftSaleInfo.Error; err != nil {
@@ -314,24 +318,89 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 // @Description :
 func SaleInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInfoDel *bmlmafiamngsale.SaleInfoDel) (bool, string, string) {
 
-	// 카르텔 정보 확인
-	var isExistsCart bool
-	dbIsExistsCart := db.Raw(`
-		SELECT EXISTS(
-			SELECT 1
-			FROM cart
-			WHERE cart_no = ? AND cart_st_cd = 'CA00100002'
-		)
-	`, pSaleInfoDel.CartNo)
-	if err := dbIsExistsCart.Take(&isExistsCart).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbIsExistsCart.Take")
+	// 판매등록ID 쿼리
+	var cartNftSaleRegId string
+	dbSaleRegId := db.Select("cart_nft_sale_reg_id")
+	dbSaleRegId = dbSaleRegId.Table("cart_nft_sale_info")
+	dbSaleRegId = dbSaleRegId.Where("cart_nft_sale_no = ?", pSaleInfoDel.CartNftSaleNo)
+	dbSaleRegId = dbSaleRegId.Take(&cartNftSaleRegId)
+	if err := dbSaleRegId.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSaleRegId.Take")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
 		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
 	}
 
-	dbSaleInfoDelete := db.Where("cart_nft_sale_no = ?", pSaleInfoDel.CartNftSaleNo).Delete(&dbmlmafiasale.CartNftSaleInfo{})
-	if err := dbSaleInfoDelete.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSaleInfoDelete.Delete")
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 판매정보 상태 '삭제'로 변경
+	saleInfo := dbmlmafiasale.CartNftSaleInfo{
+		SaleStCd: "SA00200006",
+		Moddt:    sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSaleInfoUpdates := tx.Where("cart_nft_sale_reg_id = ?", cartNftSaleRegId)
+	dbSaleInfoUpdates = dbSaleInfoUpdates.Updates(&saleInfo)
+	if err := dbSaleInfoUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSaleInfoUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	// 판매정보에 대한 판매가격정보들 상태 '삭제'로 변경
+	salePriceInfo := dbmlmafiasale.CartNftSalePriceInfo{
+		PriceApclStCd: "SA00500004",
+		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSalePriceInfoUpdates := tx.Where("cart_nft_sale_reg_id = ?", cartNftSaleRegId)
+	dbSalePriceInfoUpdates = dbSalePriceInfoUpdates.Updates(&salePriceInfo)
+	if err := dbSalePriceInfoUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSalePriceInfoUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	// 판매가격등록ID들 쿼리
+	var salePriceRegIds []string
+	dbSalePriceRegId := db.Select("cart_nft_sale_price_reg_id")
+	dbSalePriceRegId = dbSalePriceRegId.Table("cart_nft_sale_price_info")
+	dbSalePriceRegId = dbSalePriceRegId.Where("cart_nft_sale_reg_id = ?", cartNftSaleRegId)
+	dbSalePriceRegId = dbSalePriceRegId.Scan(&salePriceRegIds)
+	if err := dbSalePriceRegId.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSalePriceRegId.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	// 판매가격정보에 대한 할인정보 상태 '삭제'로 변경
+	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
+		DcStCd: "SA00700004",
+		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSaleDcInfoUpdates := tx.Where("cart_nft_sale_price_reg_id IN ?", salePriceRegIds)
+	dbSaleDcInfoUpdates = dbSaleDcInfoUpdates.Updates(&saleDcInfo)
+	if err := dbSaleDcInfoUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSaleDcInfoUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
+		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->tx.Commit")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400005, err.Error())
 		return false, bcnmafiamngcommon.ME002400005, bcnmafiamngcommon.ME002400005Msg
 	}
@@ -508,6 +577,15 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		cnspi.cart_nft_sale_price_no,
 		cnspi.pmt_metd_cd,
 		cc1.com_cd_nm as pmt_metd_nm,
+		CASE sale_price_calc_cd 
+			WHEN 'SA00800002' THEN cc4.com_cd_nm 
+			ELSE '' 
+		END as sale_price_calc,
+		CASE sale_price_calc_cd
+			WHEN 'SA00800002' THEN cnspi.basc_pmt_mny_price
+			ELSE 0
+		END as basc_pmt_mny_price,
+		cc5.com_cd_nm as basc_pmt_mny_nm,
 		cnspi.pmt_mny_cd,
 		cc2.com_cd_nm as pmt_mny_nm,
 		cnspi.price_apcl_st_cd,
@@ -524,6 +602,8 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM010' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnspi.pmt_metd_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnspi.pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA005' AND use_yn = 'Y') cc3 ON cc3.com_cd = cnspi.price_apcl_st_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA008' AND use_yn = 'Y') cc4 ON cc4.com_cd = cnspi.sale_price_calc_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC008' AND use_yn = 'Y') cc5 ON cc5.com_cd = cnspi.basc_pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Where("cnsi.cart_nft_sale_no = ?", pSalePriceListInq.CartNftSaleNo)
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSalePriceInfo, pSalePriceListInq.PageNo, pSalePriceListInq.Pagerecnum, &ret.SalePriceList)
 	if err != nil {
@@ -618,6 +698,14 @@ func SalePriceDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbSalePriceInfo := db.Select(`
 		cnspi.pmt_metd_cd,
 		cc1.com_cd_nm as pmt_metd_nm,
+		CASE sale_price_calc_cd 
+			WHEN 'SA00800002' THEN cc4.com_cd_nm 
+			ELSE '' 
+		END as sale_price_calc,
+		CASE sale_price_calc_cd
+			WHEN 'SA00800002' THEN cnspi.basc_pmt_mny_price
+			ELSE 0
+		END as basc_pmt_mny_price,
 		cnspi.pmt_mny_cd,
 		cc2.com_cd_nm as pmt_mny_nm,
 		cnspi.price_apcl_st_cd,
@@ -630,6 +718,8 @@ func SalePriceDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		cc4.com_cd_nm as sale_price_calc_nm,
 		cnspi.basc_pmt_mny_cd,
 		cc5.com_cd_nm as basc_pmt_mny_nm,
+		cnspi.andid_iap_price_id,
+		cnspi.ios_iap_price_id,
 		DATE_FORMAT(cnspi.regdt, '%Y-%m-%d %T') as regdt,
 		DATE_FORMAT(cnspi.moddt, '%Y-%m-%d %T') as moddt
 	`)
@@ -637,14 +727,34 @@ func SalePriceDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM010' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnspi.pmt_metd_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnspi.pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA005' AND use_yn = 'Y') cc3 ON cc3.com_cd = cnspi.price_apcl_st_cd")
-	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA008' AND use_yn = 'Y') cc4 ON cc4.com_cd = cnspi.sale_price_calc_cd")
-	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc5 ON cc5.com_cd = cnspi.basc_pmt_mny_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA008' AND use_yn = 'Y') cc4 ON cc4.com_cd = cnspi.sale_price_calc_cd")
+	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC008' AND use_yn = 'Y') cc5 ON cc5.com_cd = cnspi.basc_pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.cart_nft_sale_price_no = ?", pSalePriceDtlsInfoInq.CartNftSalePriceNo)
 	dbSalePriceInfo = dbSalePriceInfo.Take(&ret)
 	if err := dbSalePriceInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceDtlsInfoInqReqInfo-->dbSalePriceInfo.Take")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400011, err.Error())
 		return false, bcnmafiamngcommon.ME002400011, bcnmafiamngcommon.ME002400011Msg, bmlmafiamngsale.SalePriceDtlsInfoInqReply{}
+	}
+
+	dbPriceXpsSettpInfo := db.Select(`
+		cnspxs.price_xps_dv_cd,
+		cc1.com_cd_nm as price_xps_dv_nm
+	`)
+	dbPriceXpsSettpInfo = dbPriceXpsSettpInfo.Table("cart_nft_sale_price_xps_settp cnspxs")
+	dbPriceXpsSettpInfo = dbPriceXpsSettpInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_price_reg_id = cnspxs.cart_nft_sale_price_reg_id")
+	dbPriceXpsSettpInfo = dbPriceXpsSettpInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA010' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnspxs.price_xps_dv_cd")
+	dbPriceXpsSettpInfo = dbPriceXpsSettpInfo.Where("cnspi.cart_nft_sale_price_no = ?", pSalePriceDtlsInfoInq.CartNftSalePriceNo)
+	dbPriceXpsSettpInfo = dbPriceXpsSettpInfo.Scan(&ret.PriceXpsDvList)
+	if err := dbPriceXpsSettpInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceDtlsInfoInqReqInfo-->dbPriceXpsSettpInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400011, err.Error())
+		return false, bcnmafiamngcommon.ME002400011, bcnmafiamngcommon.ME002400011Msg, bmlmafiamngsale.SalePriceDtlsInfoInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.PriceXpsDvList == nil {
+		ret.PriceXpsDvList = make([]bmlmafiamngsale.PriceXpsDv, 0)
 	}
 
 	return true, "", "", ret
@@ -726,16 +836,66 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		SalePrice:             decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt),
 		SrtSeq:                srtSeq,
 		RpsSalePriceYn:        pSalePriceInfoReg.RpsSalePriceYn,
-		SalePriceCalcCd:       pSalePriceInfoReg.SalePriceCalcDvCd,
-		BascPmtMnyCd:          pSalePriceInfoReg.BascPmtMnyCd,
 		Regdt:                 srvrTime,
 		Regr:                  "",
 		Moddt:                 sql.NullTime{},
 		Modifr:                "",
 	}
 
-	if err := db.Create(&salePriceInfo).Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->db.Create")
+	// 결제수단이 신용카드일 때
+	if strings.Compare(pSalePriceInfoReg.PmtMetdCd, "PM01000001") == 0 {
+		salePriceInfo.SalePriceCalcCd = pSalePriceInfoReg.SalePriceCalcDvCd
+
+		// 판매가격계산에 따른 분기
+		switch pSalePriceInfoReg.SalePriceCalcDvCd {
+		case "SA00800001":
+			// '지정가격'일 때
+			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoReg.BascPmtMnyPrice
+		case "SA00800002":
+			// '시세가격'일 때
+			salePriceInfo.BascPmtMnyCd = pSalePriceInfoReg.BascPmtMnyCd
+		}
+	}
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 가격정보생성
+	if err := tx.Create(&salePriceInfo).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->tx.Create")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
+		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
+	}
+
+	var priceXpsSettp []dbmlmafiasale.CartNftSalePriceXpsSettp
+	for _, priceXpsDvReq := range pSalePriceInfoReg.PriceXpsDvList {
+		priceXpsSettp = append(priceXpsSettp, dbmlmafiasale.CartNftSalePriceXpsSettp{
+			CartNftSalePriceRegId: salePriceInfo.CartNftSalePriceRegId,
+			PriceXpsDvCd:          priceXpsDvReq.PriceXpsDvCd,
+			Regdt:                 srvrTime,
+			Regr:                  "",
+		})
+	}
+
+	// 가격노출설정정보 생성
+	if priceXpsSettp != nil {
+		if err := tx.Create(&priceXpsSettp).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->tx.Create")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
+			return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->tx.Commit")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
@@ -785,12 +945,16 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		RpsSalePriceYn:        prevSalePriceInfo.RpsSalePriceYn,
 		SalePriceCalcCd:       prevSalePriceInfo.SalePriceCalcCd,
 		BascPmtMnyCd:          prevSalePriceInfo.BascPmtMnyCd,
+		BascPmtMnyPrice:       prevSalePriceInfo.BascPmtMnyPrice,
+		AndidIapPriceId:       prevSalePriceInfo.AndidIapPriceId,
+		IosIapPriceId:         prevSalePriceInfo.IosIapPriceId,
 		Regdt:                 srvrTime,
 		Regr:                  pAdmnInfo.AdmnNm,
 		Moddt:                 sql.NullTime{},
 		Modifr:                "",
 	}
 
+	// 변경이력생성
 	if err := tx.Create(&salePriceChgHist).Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->tx.Create")
@@ -815,19 +979,33 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	}
 
 	salePriceInfo := dbmlmafiasale.CartNftSalePriceInfo{
-		PmtMetdCd:       pSalePriceInfoChg.PmtMetdCd,
-		PmtMnyCd:        pSalePriceInfoChg.PmtMnyCd,
-		PriceApclStCd:   pSalePriceInfoChg.PriceApclStCd,
-		ApclStrdt:       apclStrdt,
-		ApclEnddt:       apclEnddt,
-		SalePrice:       decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt),
-		RpsSalePriceYn:  pSalePriceInfoChg.RpsSalePriceYn,
-		SalePriceCalcCd: pSalePriceInfoChg.SalePriceCalcDvCd,
-		BascPmtMnyCd:    pSalePriceInfoChg.BascPmtMnyCd,
-		Moddt:           sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:          pAdmnInfo.AdmnNm,
+		PmtMetdCd:      pSalePriceInfoChg.PmtMetdCd,
+		PmtMnyCd:       pSalePriceInfoChg.PmtMnyCd,
+		PriceApclStCd:  pSalePriceInfoChg.PriceApclStCd,
+		ApclStrdt:      apclStrdt,
+		ApclEnddt:      apclEnddt,
+		SalePrice:      decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt),
+		RpsSalePriceYn: pSalePriceInfoChg.RpsSalePriceYn,
+		Moddt:          sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:         pAdmnInfo.AdmnNm,
 	}
 
+	// 결제수단이 신용카드일 때
+	if strings.Compare(pSalePriceInfoChg.PmtMetdCd, "PM01000001") == 0 {
+		salePriceInfo.SalePriceCalcCd = pSalePriceInfoChg.PmtMetdCd
+
+		// 판매가격계산에 따른 분기
+		switch pSalePriceInfoChg.SalePriceCalcDvCd {
+		case "SA00800001":
+			// '지정가격'일 때
+			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoChg.BascPmtMnyPrice
+		case "SA00800002":
+			// '시세가격'일 때
+			salePriceInfo.BascPmtMnyCd = pSalePriceInfoChg.BascPmtMnyCd
+		}
+	}
+
+	// 가격정보 업데이트
 	dbSalePriceInfoUpdates := tx.Table("cart_nft_sale_price_info")
 	dbSalePriceInfoUpdates = dbSalePriceInfoUpdates.Where("cart_nft_sale_price_no = ?", pSalePriceInfoChg.CartNftSalePriceNo)
 	dbSalePriceInfoUpdates = dbSalePriceInfoUpdates.Updates(&salePriceInfo)
@@ -836,6 +1014,36 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	var priceXpsSettp []dbmlmafiasale.CartNftSalePriceXpsSettp
+	for _, priceXpsDvReq := range pSalePriceInfoChg.PriceXpsDvList {
+		priceXpsSettp = append(priceXpsSettp, dbmlmafiasale.CartNftSalePriceXpsSettp{
+			CartNftSalePriceRegId: prevSalePriceInfo.CartNftSalePriceRegId,
+			PriceXpsDvCd:          priceXpsDvReq.PriceXpsDvCd,
+			Regdt:                 srvrTime,
+			Regr:                  "",
+		})
+	}
+
+	// 기존 가격노출설정정보 모두 삭제
+	dbPriceXpsSettpDelete := tx.Where("cart_nft_sale_price_reg_id = ?", prevSalePriceInfo.CartNftSalePriceRegId)
+	dbPriceXpsSettpDelete = dbPriceXpsSettpDelete.Delete(&dbmlmafiasale.CartNftSalePriceXpsSettp{})
+	if err := dbPriceXpsSettpDelete.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbPriceXpsSettpDelete.Delete")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
+		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	// 가격노출설정정보 생성
+	if priceXpsSettp != nil {
+		if err := tx.Create(&priceXpsSettp).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->tx.Create")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
+			return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
+		}
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -853,9 +1061,61 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 // @Description :
 func SalePriceInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSalePriceInfoDel *bmlmafiamngsale.SalePriceInfoDel) (bool, string, string) {
 
-	dbSaleInfoDelete := db.Where("cart_nft_sale_price_no = ?", pSalePriceInfoDel.CartNftSalePriceNo).Delete(&dbmlmafiasale.CartNftSalePriceInfo{})
-	if err := dbSaleInfoDelete.Error; err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoDelReqInfo-->dbSaleInfoDelete.Delete")
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 트랜잭션 시작
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 판매정보에 대한 판매가격정보들 상태 '삭제'로 변경
+	salePriceInfo := dbmlmafiasale.CartNftSalePriceInfo{
+		PriceApclStCd: "SA00500004",
+		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSalePriceInfoUpdates := tx.Where("cart_nft_sale_price_no = ?", pSalePriceInfoDel.CartNftSalePriceNo)
+	dbSalePriceInfoUpdates = dbSalePriceInfoUpdates.Updates(&salePriceInfo)
+	if err := dbSalePriceInfoUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoDelReqInfo-->dbSalePriceInfoUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400016, err.Error())
+		return false, bcnmafiamngcommon.ME002400016, bcnmafiamngcommon.ME002400016Msg
+	}
+
+	// 판매가격등록ID들 쿼리
+	var salePriceRegIds []string
+	dbSalePriceRegId := db.Select("cart_nft_sale_price_reg_id")
+	dbSalePriceRegId = dbSalePriceRegId.Table("cart_nft_sale_price_info")
+	dbSalePriceRegId = dbSalePriceRegId.Where("cart_nft_sale_price_no = ?", pSalePriceInfoDel.CartNftSalePriceNo)
+	dbSalePriceRegId = dbSalePriceRegId.Scan(&salePriceRegIds)
+	if err := dbSalePriceRegId.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoDelReqInfo-->dbSalePriceRegId.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400016, err.Error())
+		return false, bcnmafiamngcommon.ME002400016, bcnmafiamngcommon.ME002400016Msg
+	}
+
+	// 판매가격정보에 대한 할인정보 상태 '삭제'로 변경
+	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
+		DcStCd: "SA00700004",
+		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+	}
+
+	dbSaleDcInfoUpdates := tx.Where("cart_nft_sale_price_reg_id IN ?", salePriceRegIds)
+	dbSaleDcInfoUpdates = dbSaleDcInfoUpdates.Updates(&saleDcInfo)
+	if err := dbSaleDcInfoUpdates.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoDelReqInfo-->dbSaleDcInfoUpdates.Updates")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400016, err.Error())
+		return false, bcnmafiamngcommon.ME002400016, bcnmafiamngcommon.ME002400016Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoDelReqInfo-->tx.Commit")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400016, err.Error())
 		return false, bcnmafiamngcommon.ME002400016, bcnmafiamngcommon.ME002400016Msg
 	}
@@ -1119,7 +1379,6 @@ func SaleDcDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcDel
 	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
 		DcStCd: "SA00700004",
 		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr: "",
 	}
 
 	// 판매 할인 정보 업데이트
