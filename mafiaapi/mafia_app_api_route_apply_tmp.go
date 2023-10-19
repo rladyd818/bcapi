@@ -90,7 +90,7 @@ func FakeValidator() gin.HandlerFunc {
 			var wrapedD WrapedD
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
 				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", err.Error()))
 				return
 			}
@@ -163,12 +163,12 @@ func FakeValidator() gin.HandlerFunc {
 
 			// 회원 정보 검색
 			if err := dMmbInfo.Find(&mmbInfo).Error; err != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error())
-				utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetMmbInfo-->mmbInfo", err.Error())
+				//utility.PrintLog(nil, bcncommon.SystemLogDebug, bcncommon.E000100001, bcncommon.E000100001Msg)
 			}
 
 			if len(mmbInfo.MmbRegId) == 0 {
-				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "회원 정보 조회 실패 - 토큰의 회원등록아이디"+mmbInfo.MmbRegId))
+				c.AbortWithStatusJSON(400, utility.MakeHResultInfo("", "회원 정보 조회 실패 - 토큰의 회원등록아이디 : "+mmbInfo.MmbRegId))
 				return
 			}
 
