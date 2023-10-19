@@ -94,7 +94,7 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 		response, err := client.Send(ctx, message)
 		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err)
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebase->client.Send(ctx, message)", err, "message", message)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
 		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->response", response)
@@ -145,7 +145,7 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	// Send a message to the devices subscribed to the provided topic.
 	response, err := client.Send(ctx, message)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err)
+		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseTopic->client.Send(ctx, message)", err, "message", message)
 		return false, "", err.Error()
 	}
 	// Response is a message ID string.

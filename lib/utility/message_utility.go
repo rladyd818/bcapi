@@ -102,8 +102,6 @@ func MsgTrms(db *gorm.DB, pNotcTypCd string, pSndgMmbRegId string, pMmbNo string
 	// Push 발송
 	resultFlag, errCd, errMsg = PushFirebase(db, pMmbNo, pMmbRegId, "", msgTitle, msgCtt, pushMsgData)
 	if !resultFlag {
-		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errCd)
-		PrintLog(nil, bcncommon.SystemLogDebug, "MsgTrms->utility.PushFirebase", errMsg)
 		return false, "PushFirebase error", errMsg
 	}
 
