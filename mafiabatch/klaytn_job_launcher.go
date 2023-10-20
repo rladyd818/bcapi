@@ -1292,7 +1292,10 @@ func klaytnBachTransferFrom(client web3.Client, execTxInfo *klaytnsdkbmlcommon.E
 		execTxInfo.FuncName = "transferFrom"
 		tknQnt := coinTknQnt
 		trsn, errMsg = klaytnsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), tknQnt)
-	} else { // erc721, erc1155(nft, staking, union, ...)
+	} else if strings.Compare(smctrtCd, cartSmctrtCdERC721) == 0 { // erc721
+		execTxInfo.FuncName = "safeTransferFrom"
+		trsn, errMsg = klaytnsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId))
+	} else { // erc1155(nft, staking, union, ...)
 		execTxInfo.FuncName = "safeTransferFrom"
 		trsn, errMsg = klaytnsdkservice.ExecNewTx(*execTxInfo, client, common.HexToAddress(mmbWltAddr), common.HexToAddress(bizWltAddr), big.NewInt(nftTknId), big.NewInt(1), []byte{})
 	}
