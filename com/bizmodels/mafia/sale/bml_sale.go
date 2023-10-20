@@ -42,3 +42,25 @@ type CartNftSaleImg struct {
 	XpsPsnCd         string `json:"exposure_position_code"`  // 노출위치코드
 	SaleImgFilePath  string `json:"sl_img_file_path"`        // 판매이미지파일경로
 }
+
+// 카르텔NFT판매목록조회 요청
+type CartNftSaleListInq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+type CartNftSale struct {
+	CartNo        string `json:"cartl_number"`        //카르텔번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number"` //카르텔NFT판매번호
+	CartNm        string `json:"cartl_name"`          //카르텔명
+	SaleNm        string `json:"sl_name"`             //판매명
+	SalePrice     string `json:"sl_price"`            //판매가격
+	SaleStrdt     string `json:"sl_startdt"`          //판매시작일
+	SaleEnddt     string `json:"sl_enddate"`          //판매종료일
+	SaleStCd      string `json:"sl_state_code"`       //판매상태코드
+	SaleStNm      string `json:"sl_state_name"`       //판매상태명
+}
+
+// 카르텔NFT판매목록조회 회신
+type CartNftSaleListInqReplay struct {
+	CartNftSaleList []CartNftSale `json:"cartl_nft_sl_list"` //카르텔NFT판매목록
+}
