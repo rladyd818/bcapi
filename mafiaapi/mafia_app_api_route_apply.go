@@ -559,6 +559,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiSetSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSetSale.POST("/nonprogressnftslinquiryrequest", NonPrgrNftSaleInqReq) // SALE-01-001 미 진행 NFT 판매 조회 요청
+		rgAppApiSetSale.POST("/cartnftsalelistinq", CartNftSaleListInqReq)            // SALE-01-002 카르텔 NFT 판매 목록 조회
 	}
 
 	rgAppApiCartVot := r.Group("/vtg").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())

@@ -8,9 +8,10 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiasale "bcapi/com/bizmodels/mafia/sale"
 	"bcapi/lib/utility"
+	"strings"
+
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
-	"strings"
 )
 
 // NonPrgrNftSaleInq : 미진행NFT판매조회
@@ -103,4 +104,41 @@ func getCartNftSaleComInfo(db *gorm.DB, pCntnDvCd string, pCartNftSaleNo string)
 	}
 
 	return cartNftSaleComInfo, nil
+}
+
+// CartNftSaleListInqReqInfo : 카르텔 NFT 판매 목록 조회
+// @Summary : 카르텔 NFT 판매 목록을 반환한다.
+// @Description :
+func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftSaleListInq *bmlmafiasale.CartNftSaleListInq) (bool, string, string, bmlmafiasale.CartNftSaleListInqReplay) {
+	var ret bmlmafiasale.CartNftSaleListInqReplay
+
+	dbSaleInfo := db.Select(`
+		c.cart_no,
+		c.cart_nm,
+		cnsi.cart_nft_sale_no,
+		cnsi.sale_nm,
+		cnspi.sale_price,
+		DATE_FORMAT(cnsi.sale_strdt, '%m/%d') as sale_strdt,
+		DATE_FORMAT(cnsi.sale_enddt, '%m/%d') as sale_enddt,
+		cnsi.sale_st_cd,
+		cc1.com_cd_nm as sale_st_nm
+	`)
+	dbSaleInfo = dbSaleInfo.Table("cart_nft_sale_info cnsi")
+	dbSaleInfo = dbSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbSaleInfo = dbSaleInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
+	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = 'PM01000003'")
+	dbSaleInfo = dbSaleInfo.Scan(&ret.CartNftSaleList)
+	if err := dbSaleInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftSaleListInqReqInfo->dbSaleInfo.Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300003, err.Error())
+		return false, bcnmafiacommon.E002300003, bcnmafiacommon.E002300003Msg, bmlmafiasale.CartNftSaleListInqReplay{}
+	}
+
+	// null반환 방지 코드
+	if ret.CartNftSaleList == nil {
+		ret.CartNftSaleList = make([]bmlmafiasale.CartNftSale, 0)
+	}
+
+	return true, "", "", ret
 }
