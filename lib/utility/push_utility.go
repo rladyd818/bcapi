@@ -6,10 +6,10 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"context"
 	firebase "firebase.google.com/go"
+	"firebase.google.com/go/auth"
 	"firebase.google.com/go/messaging"
-	"gorm.io/gorm"
-
 	"google.golang.org/api/option"
+	"gorm.io/gorm"
 )
 
 // 패키지 로드시 초기화
@@ -79,6 +79,14 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
 			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
 		}
+
+		// "exactly one of token, topic or condition must be specified" 에러가 발생하고 있어 토큰을 체크함.
+		token, err := isValidToken(app, ctx, pPushId)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->isValidToken(app, ctx, pPushId)", err)
+			return false, bcnmafiacommon.E001300002, bcnmafiacommon.E001300002Msg
+		}
+		NewEnc(nil, bcncommon.SystemLogDebug).SetTag("PushFirebase->isValidToken(app, ctx, pPushId)").Loggingf("token", token)
 
 		client, err := app.Messaging(ctx)
 		if err != nil {
@@ -202,4 +210,22 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 	}
 
 	return true, "", "", flrCnt
+}
+
+// FCM 토큰 유효성 확인
+func isValidToken(app *firebase.App, ctx context.Context, idToken string) (*auth.Token, error) {
+	client, err := app.Auth(ctx)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->isValidToken", "error getting Auth client", err, "ctx", ctx)
+		return nil, err
+	}
+
+	token, err := client.VerifyIDToken(ctx, idToken)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->isValidToken", "error verifying ID token", err, "idToken", idToken)
+		return nil, err
+	}
+
+	PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->isValidToken", "Verified ID token", token)
+	return token, nil
 }
