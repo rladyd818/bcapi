@@ -498,6 +498,16 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	return reDb.SrvrTime, errMessage
 }
 
+// CompareDates 두 시간을 비교하여 이전, 이후, 같음을 각각 -1, 1, 0 으로 반환
+func CompareDates(date1, date2 time.Time) int {
+	if date1.Before(date2) {
+		return -1 // date1이 date2보다 이전
+	} else if date1.After(date2) {
+		return 1 // date1이 date2보다 이후
+	}
+	return 0 // date1과 date2가 같음
+}
+
 // GetMemScrtNoCre : 회원 보안번호 생성
 // @Summary
 // @Description
