@@ -34,7 +34,8 @@ const (
 	smctrtCdMafiKIP7     = "BC00300006"
 	smctrtCdReapERC20    = "BC00300007"
 
-	cartSmctrtCdERC20 = "BC01000001"
+	cartSmctrtCdERC20  = "BC01000001"
+	cartSmctrtCdERC721 = "BC01000002"
 	//cartSmctrtCdERC1155 = "BC01000003"
 	cartSmctrtCdKIP7 = "BC01000004"
 
