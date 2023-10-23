@@ -87,6 +87,8 @@ func (AdmnAuthGrpMenuMapp) TableName() string {
 // AdmnMenuInfo : 관리자메뉴정보
 type AdmnMenuInfo struct {
 	MenuCd     string         `json:"menu_code" gorm:"primary_key; column:menu_cd"` //메뉴코드
+	MenuNo     string         `json:"menu_number" gorm:"column:menu_no"`            //메뉴번호
+	MenuNm     string         `json:"menu_name" gorm:"column:menu_nm"`              //메뉴명
 	PrtsMenuCd string         `json:"parents_menu_code" gorm:"column:prts_menu_cd"` //부모메뉴코드
 	MenuLvl    string         `json:"menu_level" gorm:"column:menu_lvl"`            //메뉴레벨
 	UseYn      string         `json:"use_fg" gorm:"column:use_yn"`                  //사용여부
@@ -121,6 +123,9 @@ func (AdmnMenuPgmMapp) TableName() string {
 // AdmnPgmUrl : 관리자프로그램URL
 type AdmnPgmUrl struct {
 	PgmRegId   string         `json:"program_reg_id" gorm:"primary_key; column:pgm_reg_id"` //프로그램등록ID
+	PgmDvCd    string         `json:"program_div_code" gorm:"column:pgm_dv_cd"`             //프로그램구분코드
+	PgmId      string         `json:"program_id" gorm:"column:pgm_id"`                      //프로그램ID
+	PgmNm      string         `json:"program_name" gorm:"column:pgm_nm"`                    //프로그램명
 	PgmCallUrl string         `json:"program_call_url" gorm:"column:pgm_call_url"`          //프로그램호출URL
 	Regdt      time.Time      `json:"registdate" gorm:"column:regdt"`                       //등록일
 	Regr       string         `json:"regusr" gorm:"column:regr"`                            //등록자
