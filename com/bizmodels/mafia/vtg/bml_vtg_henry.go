@@ -125,6 +125,25 @@ type CartNVotBrdNNtryNBrdAuth struct {
 	//Regr            string         `json:"regusr" gorm:"column:regr"`                                              //등록자
 	//Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                            //수정일
 	//Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                            //수정자
+
+	// CartVot : 카르텔투표
+	CartVotRegId string `json:"cartl_vote_reg_id" gorm:"primary_key; column:cart_vot_reg_id"` //카르텔투표등록ID
+	//CartVotBrdRegId string         `json:"cartl_vote_board_reg_id" gorm:"column:cart_vot_brd_reg_id"`    //카르텔투표게시판등록ID
+	CartVotNo       string    `json:"cartl_vote_number" gorm:"column:cart_vot_no"`               //카르텔투표번호
+	VotTitle        string    `json:"vote_title" gorm:"column:vot_title"`                        //투표제목
+	VotCtt          string    `json:"vote_contents" gorm:"column:vot_ctt"`                       //투표내용
+	VotStrdt        time.Time `json:"vote_startdt" gorm:"column:vot_strdt"`                      //투표시작일
+	VotEnddt        time.Time `json:"vote_enddate" gorm:"column:vot_enddt"`                      //투표종료일
+	CartVotStCd     string    `json:"cartl_vote_state_code" gorm:"column:cart_vot_st_cd"`        //카르텔투표상태코드
+	VotPtcnCnt      int64     `json:"vote_participation_count" gorm:"column:vot_ptcn_cnt"`       //투표참여수
+	PlrtyChoYn      string    `json:"plulity_choice_fg" gorm:"column:plrty_cho_yn"`              //복수선택여부
+	ComentWrtgYn    string    `json:"comment_writing_fg" gorm:"column:coment_wrtg_yn"`           //댓글작성여부
+	AnnymVotYn      string    `json:"anoyms_vote_fg" gorm:"column:annym_vot_yn"`                 //익명투표여부
+	VotPrtprtMarkCd string    `json:"vote_partprate_mark_code" gorm:"column:vot_prtprt_mark_cd"` //투표참여율표기코드
+	//Regdt           time.Time      `json:"registdate" gorm:"column:regdt"`                               //등록일
+	//Regr            string         `json:"regusr" gorm:"column:regr"`                                    //등록자
+	//Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                  //수정일
+	//Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                  //수정자
 }
 
 // 카르텔 투표 조회
@@ -386,6 +405,26 @@ type ComentList struct {
 	ComentDelYn               string `json:"comment_delete_fg"`                      //댓글삭제여부
 	BlkMmbYn                  string `json:"blok_member_fg"`                         //차단회원여부
 	Regdt                     string `json:"registdate"`                             //등록일
+}
+type CartVotBaseInfo struct {
+	CartVotStCd           string `json:"cartl_vote_state_code"`                                 //카르텔투표상태코드
+	VotTitle              string `json:"vote_title"`                                            //투표제목
+	VotCtt                string `json:"vote_contents"`                                         //투표내용
+	VotStrdt              string `json:"vote_startdt"`                                          //투표시작일
+	VotEnddt              string `json:"vote_enddate"`                                          //투표종료일
+	PlrtyChoPosbSettpYn   string `json:"plulity_choice_possible_settup_fg" binding:"required"`  //복수선택가능설정여부
+	ComentWrtgPosbSettpYn string `json:"comment_writing_possible_settup_fg" binding:"required"` //댓글작성가능설정여부
+	AnnymVotPosbSettpYn   string `json:"anoyms_vote_possible_settup_fg" binding:"required"`     //익명투표가능설정여부
+	VotPrtprtMarkCd       string `json:"vote_partprate_mark_code" binding:"required"`           //투표참여율표기코드
+	VotPtcnCnt            int64  `json:"vote_participation_count" binding:"required"`           //투표참여수
+}
+type CartVotBaseNAuthInfo struct {
+	CartVotBaseInfo
+	RqsrAuthGrdNo        string `json:"requester_authority_grade_number"`             //요청자권한등급번호
+	RqsrAuthGrdCd        string `json:"requester_authority_grade_code"`               //요청자권한등급코드
+	RqsrVotPtcnGrdUablYn string `json:"requester_vote_participation_grade_unable_fg"` //요청자투표참여등급불가여부
+	RqsrVotPtcnCpltYn    string `json:"requester_vote_participation_compl_fg"`        //요청자투표참여완료여부
+	RqsrNftHoldYn        string `json:"requester_nft_holding_fg"`                     //요청자nft보유여부
 }
 
 // CartVotOptoDtlsInfoInqReq : VTG-03-004 카르텔 투표 선택지 상세 정보 조회

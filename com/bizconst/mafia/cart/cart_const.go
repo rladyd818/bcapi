@@ -460,9 +460,10 @@ const (
 	CartVotStCdHidden CartVotSt = CartVotStHidden //	숨김
 
 	// 카르텔 투표 기간 전, 내, 후
-	CartVotStIngPeriodBefore CartVotStIngPeriod = "VOTBEFORE"
-	CartVotStIngPeriodDuring CartVotStIngPeriod = "VOTDURING"
-	CartVotStIngPeriodAfter  CartVotStIngPeriod = "VOTAFTER"
+	CartVotStIngPeriodNothing CartVotStIngPeriod = ""
+	CartVotStIngPeriodBefore  CartVotStIngPeriod = "VOTBEFORE"
+	CartVotStIngPeriodDuring  CartVotStIngPeriod = "VOTDURING"
+	CartVotStIngPeriodAfter   CartVotStIngPeriod = "VOTAFTER"
 
 	// 투표참여율표기코드
 	CartVotPrtprtMarkUnitPple   = "CA03800001" //	투표 참여율을 0명으로 표기
