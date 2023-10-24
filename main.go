@@ -127,14 +127,22 @@ func main() {
 
 	defer apmManager.Agent.Shutdown()
 
-	ginEngine := gin.Default()     // Gin 엔진 생성
+	/*
+		gin.New() creates a blank engine with default settings. Default configuration is as below.
+
+		RedirectTrailingSlash:  true
+		RedirectFixedPath:      false
+		HandleMethodNotAllowed: false
+		ForwardedByClientIP:    true
+		UseRawPath:             false
+		UnescapePathValues:     true
+	*/
+	ginEngine := gin.New()         // Gin 엔진 생성
 	ginEngine.Use(requestid.New()) // gin request id
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
-	ginEngine.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipPaths: []string{"/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
-		"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"}})) // ignore gin log
-	//ginEngine.Use(gin.LoggerWithWriter(gin.DefaultWriter, "/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
-	//	"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"))
+	ginEngine.Use(gin.LoggerWithWriter(gin.DefaultWriter, "/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
+		"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"), gin.Recovery())
 
 	// swagger
 	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) != 0 {
