@@ -157,7 +157,7 @@ func GinGetRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", getIPAdress, c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
+		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", getIPAdress(c.Request), c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
 	}
 }
 
@@ -199,7 +199,8 @@ func GinPostRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request", getIPAdress, c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
+		fmt.Println("~~~~", getIPAdress(c.Request))
+		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request", getIPAdress(c.Request), c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
 	}
 }
 
@@ -710,9 +711,30 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	mailHook.contents = contents
 
 	if len(args) > 0 {
-		argsStr = fmt.Sprint(args...)
+		argsStr = printArgs(args...)
 	}
 	logEvt.Msg(argsStr)
+}
+
+func printArgs(args ...interface{}) string {
+	var formattedArgs []string
+
+	for _, arg := range args {
+		switch v := arg.(type) {
+		case int:
+			formattedArgs = append(formattedArgs, fmt.Sprintf("%d", v))
+		case float64:
+			formattedArgs = append(formattedArgs, fmt.Sprintf("%f", v))
+		case string:
+			formattedArgs = append(formattedArgs, fmt.Sprintf("%s", v))
+		case bool:
+			formattedArgs = append(formattedArgs, fmt.Sprintf("%t", v))
+		default:
+			formattedArgs = append(formattedArgs, fmt.Sprintf("%v", v))
+		}
+	}
+
+	return strings.Join(formattedArgs, " | ")
 }
 
 // 메일 컨텐츠로 변환
