@@ -1261,6 +1261,8 @@ func (CartNftSaleDcInfo) TableName() string {
 // CartNftPmtInfo : 카르텔NFT결제정보
 type CartNftPmtInfo struct {
 	CartNftPmtRegId    string          `json:"cartl_nft_payment_reg_id" gorm:"primary_key; column:cart_nft_pmt_reg_id"`     //카르텔NFT결제등록ID
+	CartNftSaleRegId   string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                      //카르텔NFT판매등록ID
+	PmtMmbRegId        string          `json:"payment_member_reg_id" gorm:"column:pmt_mmb_reg_id"`                          //결제회원등록ID
 	CartNftPmtNo       string          `json:"cartl_nft_payment_number" gorm:"column:cart_nft_pmt_no"`                      //카르텔NFT결제번호
 	PmtReqdt           time.Time       `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                 //결제요청일
 	PmtCpldt           time.Time       `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                      //결제완료일
@@ -1279,8 +1281,8 @@ type CartNftPmtInfo struct {
 	PgTrscNo           string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                              //PG거래번호
 	PgOrdrNo           string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                    //PG주문번호
 	PmtCancldt         time.Time       `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                                //결제취소일
+	PmtCanRsn          string          `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                                //결제취소사유
 	CanTrsnId          string          `json:"ccl_transaction_id" gorm:"column:can_trsn_id"`                                //취소트랜잭션ID
-	CartNftSaleRegId   string          `json:"cartl_nft_sl_reg_id" gorm:"column:cart_nft_sale_reg_id"`                      //카르텔NFT판매등록ID
 	PmtMetdRegId       string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                           //결제수단등록ID
 	PintUseRegId       string          `json:"point_use_reg_id" gorm:"column:pint_use_reg_id"`                              //포인트사용등록ID
 	WltPmtTrscRegId    string          `json:"wallet_payment_transaction_reg_id" gorm:"column:wlt_pmt_trsc_reg_id"`         //지갑결제거래등록ID

@@ -52,6 +52,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
 	//{
 	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
+	//	rgAthtstAPIs.POST("/pushtest", PushTest)             // http status test
 	//}
 }
 
