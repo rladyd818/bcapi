@@ -293,7 +293,7 @@ type SaleDc struct {
 	DcMthdCd           string `json:"dc_method_code"`            //할인방식코드
 	DcMthdNm           string `json:"dc_method_name"`            //할인방식명
 	DcAmt              string `json:"dc_amount"`                 //할인액
-	DcRt               string `json:"dc_rate"`                   //할인율
+	Dcrt               string `json:"dc_rate"`                   //할인율
 	Regdt              string `json:"registdate"`                //등록일
 	Moddt              string `json:"moddate"`                   //수정일
 }
