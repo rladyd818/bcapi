@@ -131,6 +131,10 @@ func main() {
 	ginEngine.Use(requestid.New()) // gin request id
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
+	ginEngine.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipPaths: []string{"/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
+		"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"}})) // ignore gin log
+	//ginEngine.Use(gin.LoggerWithWriter(gin.DefaultWriter, "/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
+	//	"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"))
 
 	// swagger
 	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) != 0 {
