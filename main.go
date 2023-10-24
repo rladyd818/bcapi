@@ -690,7 +690,7 @@ func corsHeader() gin.HandlerFunc {
 		// fmt.Println("c.Request.Header Referer:", referer)
 		// fmt.Println("c.Request.Header Request.Host:", domainParts)
 		// fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
-		logEvt := utility.Logger.Info().
+		logEvt := utility.Logger.Trace().
 			Str("Content-Type", contentType).
 			Str("Access-Control-Request-Method", requestMehtod).
 			Str("Access-Origin", accessOrigin).
