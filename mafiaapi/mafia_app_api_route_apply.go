@@ -61,6 +61,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 				c.AbortWithStatus(200)
 				return
 			} else {
+				utility.NewEnc(nil, bcncommon.SystemLogError).Loggingf("[400] /alive/check", "pToken", pToken)
 				c.AbortWithStatus(400)
 				return
 			}

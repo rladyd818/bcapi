@@ -127,10 +127,22 @@ func main() {
 
 	defer apmManager.Agent.Shutdown()
 
-	ginEngine := gin.Default()     // Gin 엔진 생성
+	/*
+		gin.New() creates a blank engine with default settings. Default configuration is as below.
+
+		RedirectTrailingSlash:  true
+		RedirectFixedPath:      false
+		HandleMethodNotAllowed: false
+		ForwardedByClientIP:    true
+		UseRawPath:             false
+		UnescapePathValues:     true
+	*/
+	ginEngine := gin.New()         // Gin 엔진 생성
 	ginEngine.Use(requestid.New()) // gin request id
 	ginEngine.Use(ppgin.Middleware())
 	ginEngine.Use(utility.DefaultStructuredLogger()) // adds our new middleware
+	ginEngine.Use(gin.LoggerWithWriter(gin.DefaultWriter, "/mafiaa/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01",
+		"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"), gin.Recovery())
 
 	// swagger
 	if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) != 0 {
@@ -690,7 +702,7 @@ func corsHeader() gin.HandlerFunc {
 		// fmt.Println("c.Request.Header Referer:", referer)
 		// fmt.Println("c.Request.Header Request.Host:", domainParts)
 		// fmt.Println("c.Request.Header Access-Control-Request-Headers:", isACRH)
-		logEvt := utility.Logger.Info().
+		logEvt := utility.Logger.Trace().
 			Str("Content-Type", contentType).
 			Str("Access-Control-Request-Method", requestMehtod).
 			Str("Access-Origin", accessOrigin).
