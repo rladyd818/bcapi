@@ -633,9 +633,22 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	mailHook.contents = contents
 
 	if len(args) > 0 {
-		argsStr = fmt.Sprint(args...)
+		//argsStr = fmt.Sprint(args...)
+		argsStr = concatenateWithSeparator(" | ", args...)
 	}
 	logEvt.Msg(argsStr)
+}
+
+func concatenateWithSeparator(separator string, values ...interface{}) string {
+	var result []string
+
+	// 모든 값에 대해 문자열로 변환하고 구분자로 연결
+	for _, value := range values {
+		result = append(result, fmt.Sprintf("%v", value))
+	}
+
+	// 문자열 슬라이스를 구분자로 연결하여 반환
+	return strings.Join(result, separator)
 }
 
 // 메일 컨텐츠로 변환

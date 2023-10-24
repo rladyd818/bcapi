@@ -117,6 +117,7 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 
 	sqlDB, err := db.DB()
 	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "Initialize->failed db.DB()", err)
 		return err
 	}
 
@@ -124,7 +125,7 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 
-	log.Println("Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
+	utility.PrintLog(nil, bcncommon.SystemLogTrace, "Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
 
 	db.Set("gorm:table_options", "charset=utf8mb4")
 

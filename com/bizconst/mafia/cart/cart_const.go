@@ -454,6 +454,17 @@ const (
 	CartVotStIng    = "CA03700002" //	진행
 	CartVotStHidden = "CA03700003" //	숨김
 
+	// 카르텔투표상태코드
+	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
+	CartVotStCdIng    CartVotSt = CartVotStIng    //	진행
+	CartVotStCdHidden CartVotSt = CartVotStHidden //	숨김
+
+	// 카르텔 투표 기간 전, 내, 후
+	CartVotStIngPeriodNothing CartVotStIngPeriod = ""
+	CartVotStIngPeriodBefore  CartVotStIngPeriod = "VOTBEFORE"
+	CartVotStIngPeriodDuring  CartVotStIngPeriod = "VOTDURING"
+	CartVotStIngPeriodAfter   CartVotStIngPeriod = "VOTAFTER"
+
 	// 투표참여율표기코드
 	CartVotPrtprtMarkUnitPple   = "CA03800001" //	투표 참여율을 0명으로 표기
 	CartVotPrtprtMarkUnitRto    = "CA03800002" //	투표 참여율을 %로 표기
@@ -468,18 +479,22 @@ const (
 	CartVotSrtHr   = "CA04000001" //	보팅 시간순
 	CartVotSrtNick = "CA04000002" //	보팅 참여자 닉네임순
 
-	// 요청자투표참여불가사유
-	CartVotPtcnUablRsn = "보팅 참여 권한이 없습니다. 운영자에게 권한을 요청하시기 바랍니다."
-	CartVotPtcnAblMsg  = "보팅 참여 가능"
+	// 진행중인 보팅 목록에서의 요청자투표참여불가사유
+	CartVotPtcnUablRsnAuth = "참여 권한이 없습니다. 운영자에게 권한을 요청하시기 바랍니다."
+	CartVotPtcnAblMsg      = "참여 가능"
+	// 종료된 보팅 목록에서의 요청자투표참여완료여부 메시지
+	CartVotPtcnInvolvement = "참여완료"
 )
 
 type (
-	PathTail      string // request path
-	ImgApply      string // 화면별 이미지 적용
-	ImgType       string // 이미지 종류
-	ImgDv         string // 이미지 유료 구분
-	ImgResol      string // 이미지 유료 구분
-	BrdTypes      string // 게시판 유형
-	ApndFileTypes string // 첨부파일 유형
-	CartBrdBkmkSt string // 카르텔 게시판 북마크 상태
+	PathTail           string // request path
+	ImgApply           string // 화면별 이미지 적용
+	ImgType            string // 이미지 종류
+	ImgDv              string // 이미지 유료 구분
+	ImgResol           string // 이미지 유료 구분
+	BrdTypes           string // 게시판 유형
+	ApndFileTypes      string // 첨부파일 유형
+	CartBrdBkmkSt      string // 카르텔 게시판 북마크 상태
+	CartVotSt          string // 카르텔 투표 상태
+	CartVotStIngPeriod string // 카르텔 투표 기간
 )
