@@ -1556,3 +1556,46 @@ func SaleRegNftDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleR
 
 	return true, "", ""
 }
+
+// SaleNftSrchTrcnListInqReqInfo : 판매 NFT 검색 조건 목록 조회 요청 정보
+// @Summary : 판매 NFT 검색 조건 목록을 조회한다.
+// @Description :
+func SaleNftSrchTrcnListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleNftSrchTrcnListInq *bmlmafiamngsale.SaleNftSrchTrcnListInq) (bool, string, string, bmlmafiamngsale.SaleNftSrchTrcnListInqReply) {
+	var ret bmlmafiamngsale.SaleNftSrchTrcnListInqReply
+
+	dbNftKindInfo := db.Select("cnk.nft_kind_no, cnk.nft_kind_nm")
+	dbNftKindInfo = dbNftKindInfo.Table("cart_nft_sale_info cnsi")
+	dbNftKindInfo = dbNftKindInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_reg_id = cnsi.cart_reg_id")
+	dbNftKindInfo = dbNftKindInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbNftKindInfo = dbNftKindInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleNftSrchTrcnListInq.CartNftSaleNo)
+	dbNftKindInfo = dbNftKindInfo.Scan(&ret.CartNftKindList)
+	if err := dbNftKindInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftSrchTrcnListInqReqInfo-->dbNftKindInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400028, err.Error())
+		return false, bcnmafiamngcommon.ME002400028, bcnmafiamngcommon.ME002400028Msg, bmlmafiamngsale.SaleNftSrchTrcnListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.CartNftKindList == nil {
+		ret.CartNftKindList = make([]bmlmafiamngsale.CartNftKind, 0)
+	}
+
+	dbNftCtgrInfo := db.Select("cnc.nft_ctgr_no, cnc.nft_ctgr_nm")
+	dbNftCtgrInfo = dbNftCtgrInfo.Table("cart_nft_sale_info cnsi")
+	dbNftCtgrInfo = dbNftCtgrInfo.Joins("JOIN cart_nft_ctgr cnc ON cnc.cart_reg_id = cnsi.cart_reg_id")
+	dbNftCtgrInfo = dbNftCtgrInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
+	dbNftCtgrInfo = dbNftCtgrInfo.Where("cnsi.cart_nft_sale_no = ?", pSaleNftSrchTrcnListInq.CartNftSaleNo)
+	dbNftCtgrInfo = dbNftCtgrInfo.Scan(&ret.CartNftCtgrList)
+	if err := dbNftCtgrInfo.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleNftSrchTrcnListInqReqInfo-->dbNftCtgrInfo.Scan")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400028, err.Error())
+		return false, bcnmafiamngcommon.ME002400028, bcnmafiamngcommon.ME002400028Msg, bmlmafiamngsale.SaleNftSrchTrcnListInqReply{}
+	}
+
+	// null반환 방지 코드
+	if ret.CartNftCtgrList == nil {
+		ret.CartNftCtgrList = make([]bmlmafiamngsale.CartNftCtgr, 0)
+	}
+
+	return true, "", "", ret
+}

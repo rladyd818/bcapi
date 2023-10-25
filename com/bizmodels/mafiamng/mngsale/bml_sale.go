@@ -432,3 +432,25 @@ type SaleRegNftDel struct {
 	CartNftSaleNo  string       `json:"cartl_nft_sl_number" binding:"required"`   //카르텔NFT판매번호
 	CartNftDelList []CartNftDel `json:"cartl_nft_delete_list" binding:"required"` //카르텔NFT삭제목록
 }
+
+// 판매NFT검색조건목록조회 요청
+type SaleNftSrchTrcnListInq struct {
+	AdmnNo        string `json:"admin_number" binding:"required"`        //관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+}
+
+type CartNftKind struct {
+	NftKindNo string `json:"nft_kind_number"` //NFT종류번호
+	NftKindNm string `json:"nft_kind_name"`   //NFT종류명
+}
+
+type CartNftCtgr struct {
+	NftCtgrNo string `json:"nft_catgy_number"` //NFT카테고리번호
+	NftCtgrNm string `json:"nft_catgy_name"`   //NFT카테고리명
+}
+
+// 판매NFT검색조건목록조회 회신
+type SaleNftSrchTrcnListInqReply struct {
+	CartNftKindList []CartNftKind `json:"cartl_nft_kind_list"`  //카르텔NFT종류목록
+	CartNftCtgrList []CartNftCtgr `json:"cartl_nft_catgy_list"` //카르텔NFT카테고리목록
+}
