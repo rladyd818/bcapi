@@ -67,7 +67,7 @@ type SaleDtlsInfoInqReply struct {
 	DcSaleYn      string `json:"dc_sl_fg"`              //할인판매여부
 	SaleQnt       int64  `json:"sl_quantity"`           //판매수량
 	SaleCpltQnt   int64  `json:"sl_compl_quantity"`     //판매완료수량
-	RoytPaymRto   int64  `json:"royaty_pmt_ratio"`      //로열티지급비율
+	RoytPaymRto   string `json:"royaty_pmt_ratio"`      //로열티지급비율
 	RoytPaymMnyCd string `json:"royaty_pmt_money_code"` //로열티지급화폐코드
 	RoytPaymMnyNm string `json:"royaty_pmt_money_name"` //로열티지급화폐명
 }
