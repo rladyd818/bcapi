@@ -1284,7 +1284,7 @@ type CartNftPmtInfo struct {
 	ItlmMmsCnt         int64           `json:"installment_months_count" gorm:"column:itlm_mms_cnt"`                         //할부개월수
 	PgTrscNo           string          `json:"pg_transaction_number" gorm:"column:pg_trsc_no"`                              //PG거래번호
 	PgOrdrNo           string          `json:"pg_order_number" gorm:"column:pg_ordr_no"`                                    //PG주문번호
-	PmtCancldt         time.Time       `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                                //결제취소일
+	PmtCancldt         sql.NullTime    `json:"payment_canceldate" gorm:"column:pmt_cancldt"`                                //결제취소일
 	PmtCanRsn          string          `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                                //결제취소사유
 	CanTrsnId          string          `json:"ccl_transaction_id" gorm:"column:can_trsn_id"`                                //취소트랜잭션ID
 	PmtMetdRegId       string          `json:"payment_mthd_reg_id" gorm:"column:pmt_metd_reg_id"`                           //결제수단등록ID
