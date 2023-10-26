@@ -419,6 +419,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSale.POST("/salenftreg", SaleNftRegReq)
 		rgMngApiSale.POST("/saleregnftlistinq", SaleRegNftListInqReq)
 		rgMngApiSale.POST("/saleregnftdel", SaleRegNftDelReq)
+		rgMngApiSale.POST("/salenftsrchtrcnlistinq", SaleNftSrchTrcnListInqReq)
+
+		// 판매 결제내역
+		rgMngApiSale.POST("/slpaymentparticularslistinquiryrequest", SalePmtPtclListInqReq) // W-MNG-SALE-06-001 판매 결제 내역 목록 조회 요청
+		rgMngApiSale.POST("/slpaymentdetilinfoinquiryrequest", SalePmtDtlsInfoInqReq)       // W-MNG-SALE-06-002 판매 결제 상세 정보 조회 요청
+		rgMngApiSale.POST("/slpaymentcclrequest", SalePmtCanReq)                            // W-MNG-SALE-06-003 판매 결제 취소 요청
+
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
