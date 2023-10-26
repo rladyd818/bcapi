@@ -15,12 +15,13 @@ import (
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"fmt"
-	"github.com/pkg/errors"
-	"gorm.io/gorm/clause"
 	"net/url"
 	"path"
 	"strings"
 	"time"
+
+	"github.com/pkg/errors"
+	"gorm.io/gorm/clause"
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -840,7 +841,6 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		PriceApclStCd:         pSalePriceInfoReg.PriceApclStCd,
 		ApclStrdt:             apclStrdt,
 		ApclEnddt:             apclEnddt,
-		SalePrice:             decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt),
 		SrtSeq:                srtSeq,
 		RpsSalePriceYn:        pSalePriceInfoReg.RpsSalePriceYn,
 		Regdt:                 srvrTime,
@@ -849,7 +849,7 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		Modifr:                "",
 	}
 
-	// 결제수단이 신용카드일 때
+	// 결제수단이 가상화폐일 때
 	if strings.Compare(pSalePriceInfoReg.PmtMetdCd, "PM01000001") == 0 {
 		salePriceInfo.SalePriceCalcCd = pSalePriceInfoReg.SalePriceCalcDvCd
 
@@ -857,11 +857,15 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		switch pSalePriceInfoReg.SalePriceCalcDvCd {
 		case "SA00800001":
 			// '지정가격'일 때
-			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoReg.BascPmtMnyPrice
+			salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt)
 		case "SA00800002":
 			// '시세가격'일 때
 			salePriceInfo.BascPmtMnyCd = pSalePriceInfoReg.BascPmtMnyCd
+			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoReg.BascPmtMnyPrice
+			salePriceInfo.SalePrice = decimal.Zero
 		}
+	} else {
+		salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt)
 	}
 
 	// 트랜잭션 시작
@@ -2171,7 +2175,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 
 	cancldt, _ := utility.GetSrvrTime(db)
 	cartNftPmtInfo.PmtStCd = "PM00400006" // 환불완료
-	cartNftPmtInfo.PmtCancldt = cancldt
+	cartNftPmtInfo.PmtCancldt = sql.NullTime{Time: cancldt, Valid: true}
 	cartNftPmtInfo.PmtCanRsn = pRequest.PmtCanRsn
 	if err := tx.Model(&cartNftPmtInfo).Updates(&cartNftPmtInfo).Error; err != nil {
 		tx.Rollback()
