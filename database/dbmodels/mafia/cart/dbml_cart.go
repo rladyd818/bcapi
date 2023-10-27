@@ -1598,3 +1598,9 @@ type MmbCartVotInfo struct {
 func (MmbCartVotInfo) TableName() string {
 	return "mmb_cart_vot_info"
 }
+
+func (i *MmbCartVotInfo) InitMmbCartVotInfo() {
+	i.MmbRegId = ""
+	i.CartVotOptoRegId = ""
+	i.Votday = time.Time{}
+}
