@@ -879,13 +879,13 @@ func AppVerListInqReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			validationErr, ok := err.(validator.ValidationErrors)
+			vErrs, ok := err.(validator.ValidationErrors)
 			if !ok {
 				c.AbortWithStatus(400)
 			}
 
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(400, validationErrMsgs(validationErr))
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
 		}
@@ -936,13 +936,13 @@ func AppVerDtlsInfoInqReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			validationErr, ok := err.(validator.ValidationErrors)
+			vErrs, ok := err.(validator.ValidationErrors)
 			if !ok {
 				c.AbortWithStatus(400)
 			}
 
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(400, validationErrMsgs(validationErr))
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
 		}
@@ -993,13 +993,13 @@ func AppVerCreReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			validationErr, ok := err.(validator.ValidationErrors)
+			vErrs, ok := err.(validator.ValidationErrors)
 			if !ok {
 				c.AbortWithStatus(400)
 			}
 
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(400, validationErrMsgs(validationErr))
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
 		}
@@ -1049,13 +1049,13 @@ func AppVerChgReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			validationErr, ok := err.(validator.ValidationErrors)
+			vErrs, ok := err.(validator.ValidationErrors)
 			if !ok {
 				c.AbortWithStatus(400)
 			}
 
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(400, validationErrMsgs(validationErr))
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
 		}
@@ -1105,13 +1105,13 @@ func AppVerDelReq(c *gin.Context) {
 
 		// json 요청정보 바인딩
 		if err := c.BindJSON(&reqInfo); err != nil {
-			validationErr, ok := err.(validator.ValidationErrors)
+			vErrs, ok := err.(validator.ValidationErrors)
 			if !ok {
 				c.AbortWithStatus(400)
 			}
 
 			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(400, validationErrMsgs(validationErr))
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
 		}
@@ -1141,9 +1141,10 @@ func AppVerDelReq(c *gin.Context) {
 	}
 }
 
-func validationErrMsgs(validationErr validator.ValidationErrors) (vMsgs []string) {
+func vErrToString(validationErr validator.ValidationErrors) (vErrMsg string) {
+	var vMsgs []string
 	for _, vErr := range validationErr {
 		vMsgs = append(vMsgs, fmt.Sprintf("'%s' has a value of '%v' which does not satisfy '%s'", vErr.Field(), vErr.Value(), vErr.Tag()))
 	}
-	return
+	return strings.Join(vMsgs, " || ")
 }
