@@ -93,3 +93,21 @@ type SysImgInfo struct {
 func (SysImgInfo) TableName() string {
 	return "sys_img_info"
 }
+
+// SysImgThumn : 시스템	이미지	썸네일
+type SysImgThumn struct {
+	SysImgRegId   string    `json:"system_img_reg_id" binding:"required"` //시스템이미지등록ID
+	ImgResolCd    string    `json:"img_resolu_code" binding:"required"`   //이미지해상도코드
+	RegSeq        int64     `json:"reg_seq" binding:"required"`           //등록SEQ
+	FilePhycPath  string    `json:"file_physl_path" binding:"required"`   //파일물리경로
+	FileLogicPath string    `json:"file_logic_path" binding:"required"`   //파일논리경로
+	FileNm        string    `json:"file_name" binding:"required"`         //파일명
+	FileSz        int64     `json:"file_size" binding:"required"`         //파일크기
+	Regdt         time.Time `json:"registdate" binding:"required"`        //등록일
+	Regr          string    `json:"regusr" binding:"required"`            //등록자
+}
+
+// TableName : sys_img_thumn
+func (SysImgThumn) TableName() string {
+	return "sys_img_thumn"
+}

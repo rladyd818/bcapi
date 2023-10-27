@@ -1545,11 +1545,6 @@ func ChkNAutoMmbWltsCreAfterJoin(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
 			enc = nil
 		}
 	}
-
-	//// 클레이튼 지갑 생성
-	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
-	//// 이더리움 지갑 생성
-	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
 }
 
 // ChkNAutoWltCre 지갑 자동생성 - 지갑생성 공통함수임
@@ -1562,6 +1557,8 @@ func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo
 		errCd, errMsg string
 	)
 
+	enc = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
 	// 지갑자동생성 요청정보
 	klytWltCre.MmbNo = pMmbInfo.MmbNo
 
@@ -1572,20 +1569,20 @@ func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo
 	crdValid = db.Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", pMmbInfo.MmbRegId, klytWltCre.BlkchnDvCd).Scan(&mmbWlts)
 	err = crdValid.Error
 	if err != nil {
-		enc.NewTxSuccess(pMmbInfo, "ChkNAutoWltCre", bcnmafiacommon.E000900003, "지갑 유무 확인 오류", bcnmafiacommon.E000900003Msg, err)
+		enc.SetMode(bcncommon.SystemLogError).SetErr(err).SetTag("ChkNAutoWltCre").SetErrCode("", "Error wlt found. blkchndvcd : "+klytWltCre.BlkchnDvCd, "").Log()
 		return
 	}
 	if crdValid.RowsAffected != 0 {
-		enc.NewTxSuccess(pMmbInfo, "ChkNAutoWltCre", bcnmafiacommon.E000900003, "지갑 이미 생성됨", bcnmafiacommon.E000900003Msg, errors.New("조회 수 : "+strconv.FormatInt(crdValid.RowsAffected, 10)))
+		enc.SetTag("ChkNAutoWltCre").SetErrCode("", "early cre wlt. blkchndvcd : "+klytWltCre.BlkchnDvCd+", find times : "+strconv.FormatInt(crdValid.RowsAffected, 10), "")
 		resultFlag = true
 	} else {
 		// 지갑생성
 		resultFlag, errCd, errMsg = KlytWltCreReqInfo(db, &klytWltCre, pMmbInfo)
 		if !resultFlag {
-			enc.NewTxSuccess(pMmbInfo, "ChkNAutoWltCre", errCd, "지갑 생성중 오류", errMsg, nil)
+			enc.SetMode(bcncommon.SystemLogError).SetErr(errors.New("Error wlt creation")).SetTag("ChkNAutoWltCre").SetErrCode(errCd, "Error wlt found. blkchndvcd : "+klytWltCre.BlkchnDvCd, errMsg).Log()
 			return
 		}
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "ChkNAutoWltCre --> 지갑생성 완료", blkchnDvCd, pMmbInfo.MmbRegId)
+		utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).Loggingf("ChkNAutoWltCre", "Success wlt creation. blkchndvcd : ", klytWltCre.BlkchnDvCd)
 	}
 
 	return
@@ -1790,10 +1787,9 @@ func ExeAfterJoined(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
 	if !suc {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ExeAfterJoined --> Failed!! EvntProc", errCd, errMsg)
 	}
-	// 클레이튼 지갑 생성
-	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
-	// 이더리움 지갑 생성
-	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
+
+	// 플랫폼이 지원하는 모든 지갑 자동 생성
+	ChkNAutoMmbWltsCreAfterJoin(db, pMmbInfo)
 }
 
 // checkJoined : pTargetStepStCd 과 회원가입상태코드가 같지 않다면 그에 해당하는 가입절차를 안내

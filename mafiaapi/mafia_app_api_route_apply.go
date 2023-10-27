@@ -717,21 +717,21 @@ func TValidator() gin.HandlerFunc {
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->timeErr", timeErr)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->timeErr", timeErr)
 			ResetDb(c)
 			return
 		}
 
-		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->srvrTime", srvrTime)
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->HeaderA", "헤더 토큰 정보 없음")
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		}
 
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		}
@@ -743,7 +743,7 @@ func TValidator() gin.HandlerFunc {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->WebAppTokenCheck", "b토큰 검증 오류")
 			returnValidatorError(c, errCd, errMsg)
 			return
 		}
