@@ -1141,6 +1141,288 @@ func AppVerDelReq(c *gin.Context) {
 	}
 }
 
+// PgmListInqReq : 프로그램 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func PgmListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.PgmListInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			vErrs, ok := err.(validator.ValidationErrors)
+			if !ok {
+				c.AbortWithStatus(400)
+			}
+
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
+			}
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, resp := bizmafiamngservice.PgmListInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.PgmListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// PgmDtlsInfoInqReq : 앱 버전 상세 정보 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func PgmDtlsInfoInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.PgmDtlsInfoInqReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			vErrs, ok := err.(validator.ValidationErrors)
+			if !ok {
+				c.AbortWithStatus(400)
+			}
+
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
+			}
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg, resp := bizmafiamngservice.PgmDtlsInfoInq(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.PgmDtlsInfoInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// PgmCreReq : 앱 버전 생성 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func PgmCreReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.PgmCreReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			vErrs, ok := err.(validator.ValidationErrors)
+			if !ok {
+				c.AbortWithStatus(400)
+			}
+
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
+			}
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.PgmCre(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.PgmCreReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// PgmChgReq : 앱 버전 수정 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func PgmChgReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.PgmChgReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			vErrs, ok := err.(validator.ValidationErrors)
+			if !ok {
+				c.AbortWithStatus(400)
+			}
+
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
+			}
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.PgmChg(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.PgmChgReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// PgmDelReq : 앱 버전 삭제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func PgmDelReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요청정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamngsys.PgmDelReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			vErrs, ok := err.(validator.ValidationErrors)
+			if !ok {
+				c.AbortWithStatus(400)
+			}
+
+			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
+			}
+			return
+		}
+
+		admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
+
+		resultFlag, errCd, errMsg := bizmafiamngservice.PgmDel(db, admnInfo, reqInfo.D.(*bmlmafiamngsys.PgmDelReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 func vErrToString(validationErr validator.ValidationErrors) (vErrMsg string) {
 	var vMsgs []string
 	for _, vErr := range validationErr {
