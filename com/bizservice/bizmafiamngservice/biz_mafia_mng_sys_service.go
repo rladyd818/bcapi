@@ -1060,3 +1060,161 @@ func AppVerDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafi
 
 	return true, "", ""
 }
+
+// PgmListInq
+// @Summary : 프로그램 목록 조회
+// @Description :
+func PgmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmListInqReq) (bool, string, string, bmlmafiamngsys.PgmListInqReply) {
+	var reply bmlmafiamngsys.PgmListInqReply
+
+	dbPgmList := db.Select(`
+		apu.pgm_dv_cd AS PgmDvCd,
+		cci.com_cd_nm AS PgmDvNm,
+		apu.pgm_id AS PgmId,
+		apu.pgm_nm AS PgmNm,
+		apu.pgm_call_url AS PgmCallUrl,
+		DATE_FORMAT(apu.regdt, '%Y-%m-%d') AS Regdt,
+		DATE_FORMAT(apu.moddt, '%Y-%m-%d') AS Moddt`)
+	dbPgmList = dbPgmList.Table("admn_pgm_url apu")
+	dbPgmList = dbPgmList.Joins("JOIN com_cd_info cci ON apu.pgm_dv_cd = cci.com_cd AND cci.use_yn = 'Y'")
+
+	// 프로그램 구분 검색조건
+	if strings.Compare(pRequest.PgmDvCd, "") != 0 {
+		dbPgmList = dbPgmList.Where("apu.pgm_dv_cd = ?", pRequest.PgmDvCd)
+	}
+
+	// 프로그램 명 검색조건
+	if strings.Compare(pRequest.PgmNm, "") != 0 {
+		dbPgmList = dbPgmList.Where("apu.pgm_nm LIKE ?", "%"+pRequest.PgmNm+"%")
+	}
+
+	// 프로그램 호출 URL 검색조건
+	if strings.Compare(pRequest.PgmCallUrl, "") != 0 {
+		dbPgmList = dbPgmList.Where("apu.pgm_call_url LIKE ?", "%"+pRequest.PgmCallUrl+"%")
+	}
+
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbPgmList, pRequest.PageNo, pRequest.Pagerecnum, &reply.PgmList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmListInq->Scan", err.Error())
+		return false, bcnmafiamngcommon.ME002800001, bcnmafiamngcommon.ME002800001Msg, reply
+	}
+
+	reply.PageInfo = sp
+
+	if reply.PgmList == nil {
+		reply.PgmList = make([]bmlmafiamngsys.PgmInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// PgmDtlsInfoInq
+// @Summary : 프로그램 상세 정보 조회
+// @Description :
+func PgmDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmDtlsInfoInqReq) (bool, string, string, bmlmafiamngsys.PgmDtlsInfoInqReply) {
+	var reply bmlmafiamngsys.PgmDtlsInfoInqReply
+
+	dbPgmInfo := db.Select(`
+		apu.pgm_dv_cd AS PgmDvCd,
+		cci.com_cd_nm AS PgmDvNm,
+		apu.pgm_id AS PgmId,
+		apu.pgm_nm AS PgmNm,
+		apu.pgm_call_url AS PgmCallUrl,
+		DATE_FORMAT(apu.regdt, '%Y-%m-%d %T') AS Regdt,
+		DATE_FORMAT(apu.moddt, '%Y-%m-%d %T') AS Moddt`)
+	dbPgmInfo = dbPgmInfo.Table("admn_pgm_url apu")
+	dbPgmInfo = dbPgmInfo.Joins("JOIN com_cd_info cci ON apu.pgm_dv_cd = cci.com_cd AND cci.use_yn = 'Y'")
+	dbPgmInfo = dbPgmInfo.Where("apu.pgm_id = ?", pRequest.PgmId)
+	if err := dbPgmInfo.Take(&reply).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDtlsInfoInq->Take(&reply)", err.Error())
+		return false, bcnmafiamngcommon.ME002800002, bcnmafiamngcommon.ME002800002Msg, reply
+	}
+
+	return true, "", "", reply
+}
+
+// PgmCre
+// @Summary : 프로그램 생성
+// @Description :
+func PgmCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmCreReq) (bool, string, string) {
+
+	// 동일 앱 버전 확인
+	var exists bool
+	if err := db.Raw(`SELECT EXISTS (SELECT 1 FROM admn_pgm_url WHERE pgm_id = ? AND pgm_call_url = ?)`, pRequest.PgmId, pRequest.PgmCallUrl).Find(&exists).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, pgm_id: %s, pgm_call_url: %s", err, pRequest.PgmId, pRequest.PgmCallUrl)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmCre->Find(&exists)", errors.Wrap(errCtx, "동일 프로그램 존재 여부 조회 실패"))
+		return false, bcnmafiamngcommon.ME002800003, bcnmafiamngcommon.ME002800003Msg
+	} else if exists {
+		errCtx := errors.Errorf("pgm_id: %s, pgm_call_url: %s", pRequest.PgmId, pRequest.PgmCallUrl)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmCre", errors.Wrap(errCtx, "동일 프로그램 존재"))
+		return false, bcnmafiamngcommon.ME002800004, bcnmafiamngcommon.ME002800004Msg
+	}
+
+	// 요청정보를 바탕으로 AdmnPgmUrl 생성
+	newAdmnPgmUrl := dbmlmafiamng.AdmnPgmUrl{}
+	if err := utility.RecastStruct(pRequest, &newAdmnPgmUrl); err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmCre->RecastStruct", err.Error())
+		return false, bcnmafiamngcommon.ME002800003, bcnmafiamngcommon.ME002800003Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+	newAdmnPgmUrl.PgmRegId = utility.MakeBizID("MP", 4)
+	newAdmnPgmUrl.Regdt = srvrTime
+	newAdmnPgmUrl.Regr = pAdmnInfo.AdmnRegId
+
+	if err := db.Create(&newAdmnPgmUrl).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmCre->Create(&newAdmnPgmUrl)", err.Error())
+		return false, bcnmafiamngcommon.ME002800003, bcnmafiamngcommon.ME002800003Msg
+	}
+
+	return true, "", ""
+}
+
+// PgmChg
+// @Summary : 프로그램 수정
+// @Description :
+func PgmChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmChgReq) (bool, string, string) {
+
+	orgAdmnPgmUrl := dbmlmafiamng.AdmnPgmUrl{}
+
+	dbOrgAdmnPgmUrl := db.Where("pgm_id = ? AND pgm_call_url = ?", pRequest.PgmId, pRequest.PgmCallUrl)
+	if err := dbOrgAdmnPgmUrl.Take(&orgAdmnPgmUrl).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, pgm_id: %s, pgm_call_url: %s", err, pRequest.PgmId, pRequest.PgmCallUrl)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmChg->Take(&orgAdmnPgmUrl)", errors.Wrap(errCtx, "프로그램 조회 실패"))
+		return false, bcnmafiamngcommon.ME002800005, bcnmafiamngcommon.ME002800005Msg
+	}
+
+	modTime, _ := utility.GetSrvrTime(db)
+	orgAdmnPgmUrl.PgmDvCd = pRequest.PgmDvCd
+	orgAdmnPgmUrl.PgmNm = pRequest.PgmNm
+	orgAdmnPgmUrl.PgmCallUrl = pRequest.PgmCallUrl
+	orgAdmnPgmUrl.Moddt = sql.NullTime{Time: modTime, Valid: true}
+	orgAdmnPgmUrl.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+
+	if err := db.Updates(&orgAdmnPgmUrl).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmChg->Updates(&orgAdmnPgmUrl)", err.Error())
+		return false, bcnmafiamngcommon.ME002800005, bcnmafiamngcommon.ME002800005Msg
+	}
+
+	return true, "", ""
+}
+
+// PgmDel
+// @Summary : 프로그램 삭제
+// @Description :
+func PgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmDelReq) (bool, string, string) {
+
+	dbPgmDel := db.Where("pgm_id = ? AND pgm_call_url = ?", pRequest.PgmId, pRequest.PgmCallUrl).Delete(&dbmlmafiamng.AdmnPgmUrl{})
+	if err := dbPgmDel.Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel->Delete(&admnPgmUrl)", err.Error())
+		return false, bcnmafiamngcommon.ME002800006, bcnmafiamngcommon.ME002800006Msg
+	}
+
+	if dbPgmDel.RowsAffected == 0 {
+		errCtx := errors.Errorf("pgm_id: %s, pgm_call_url: %s", pRequest.PgmId, pRequest.PgmCallUrl)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel", errors.Wrap(errCtx, "프로그램 삭제 실패 - 존재하지 않는 프로그램"))
+		return false, bcnmafiamngcommon.ME002800007, bcnmafiamngcommon.ME002800007Msg
+	}
+
+	return true, "", ""
+}

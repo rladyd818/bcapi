@@ -12,13 +12,15 @@ const (
 	SystemModeLocal             = "LOC"
 	SystemPageLimit             = 10
 
-	CommonResultR                            = "r"
-	CommonResultD                            = "d"
-	CommonResultSuccess                      = "OK"
-	CommonResultError                        = "ERR"
-	CommonResulInfo                          = "resultinfo"
-	CommonResultTypeSuccess CommonResultType = "OK"
-	CommonResultTypeError   CommonResultType = "ERR"
+	CommonResultR                                  = "r"
+	CommonResultD                                  = "d"
+	CommonResultSuccess                            = "OK"
+	CommonResultError                              = "ERR"
+	CommonResulInfo                                = "resultinfo"
+	CommonResultValidationSuccess                  = "OK"
+	CommonResultValidationError                    = "VALIDATION ERR"
+	CommonResultTypeSuccess       CommonResultType = "OK"
+	CommonResultTypeError         CommonResultType = "ERR"
 
 	AesKey            = "58319350306934260623980855345172" // 서버용
 	AesPmtKey         = "75164813795084524910630855348519" // 서버용 결제
