@@ -419,6 +419,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSale.POST("/salenftreg", SaleNftRegReq)
 		rgMngApiSale.POST("/saleregnftlistinq", SaleRegNftListInqReq)
 		rgMngApiSale.POST("/saleregnftdel", SaleRegNftDelReq)
+		rgMngApiSale.POST("/salenftsrchtrcnlistinq", SaleNftSrchTrcnListInqReq)
+
+		// 판매 결제내역
+		rgMngApiSale.POST("/slpaymentparticularslistinquiryrequest", SalePmtPtclListInqReq) // W-MNG-SALE-06-001 판매 결제 내역 목록 조회 요청
+		rgMngApiSale.POST("/slpaymentdetilinfoinquiryrequest", SalePmtDtlsInfoInqReq)       // W-MNG-SALE-06-002 판매 결제 상세 정보 조회 요청
+		rgMngApiSale.POST("/slpaymentcclrequest", SalePmtCanReq)                            // W-MNG-SALE-06-003 판매 결제 취소 요청
+
 	}
 
 	rgMngApiSys := r.Group("/sys").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
@@ -445,6 +452,13 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/externalwithdrawalpolicyreg", ExtnWdrwPlcyRegReq)                      // W-MNG-SYS-05-003 외부 출금 정책 등록 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicysave", ExtnWdrwPlcySaveReq)                    // W-MNG-SYS-05-004 외부 출금 정책 저장 요청
 		rgMngApiSys.POST("/externalwithdrawalpolicydelete", ExtnWdrwPlcyDelReq)                   // W-MNG-SYS-05-005 외부 출금 정책 삭제 요청
+
+		// 앱 버전 관리
+		rgMngApiSys.POST("/appversionlistinquiryrequest", AppVerListInqReq)          // W-MNG-SYS-10-001 앱 버전 목록 조회 요청
+		rgMngApiSys.POST("/appversiondetilinfoinquiryrequest", AppVerDtlsInfoInqReq) // W-MNG-SYS-10-002 앱 버전 상세 정보 조회 요청
+		rgMngApiSys.POST("/appversioncreationrequest", AppVerCreReq)                 // W-MNG-SYS-10-003 앱 버전 생성 요청
+		rgMngApiSys.POST("/appversionchangerequest", AppVerChgReq)                   // W-MNG-SYS-10-004 앱 버전 수정 요청
+		rgMngApiSys.POST("/appversiondeleterequest", AppVerDelReq)                   // W-MNG-SYS-10-005 앱 버전 삭제 요청
 
 	}
 }

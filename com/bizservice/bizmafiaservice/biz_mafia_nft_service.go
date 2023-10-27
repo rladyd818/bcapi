@@ -311,14 +311,19 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 		(SELECT nick FROM mmb_info WHERE mmb_reg_id = cn.cur_ownr_mmb_reg_id) as ownr_nick,
 		(SELECT smctrt_addr FROM cart_smctrt_info WHERE smctrt_reg_id = cn.smctrt_reg_id) as smctrt_addr,
 		cn.nft_tkn_id,
-		cn.nft_swp_yn
+		cn.nft_swp_yn,
+		cn.blkchn_dv_cd,
+		cc1.com_cd as coin_tkn_cd,
+		cc1.com_cd_nm as coin_tkn_nm
 	`)
 	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cnk.cart_nft_kind_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("LEFT OUTER JOIN cart_nft_ctgr_mapp cncm ON cncm.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbCartNftInfo = dbCartNftInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, prts_com_cd, srt_seq FROM com_cd_info WHERE com_cd_grp_id = 'BC002' AND use_yn = 'Y') cc1 ON cc1.prts_com_cd = cn.blkchn_dv_cd")
 	dbCartNftInfo = dbCartNftInfo.Where("cn.cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
+	dbCartNftInfo = dbCartNftInfo.Order("cc1.srt_seq")
 	dbCartNftInfo = dbCartNftInfo.Take(&ret.CartNftInfo)
 	if err := dbCartNftInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->dbCartNftInfo.Take", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo, "member_number", pCartNftDtlsInfoInq.MmbNo)
@@ -3029,13 +3034,13 @@ func SwpPosbNftListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		cn.cart_nft_no AS CartNftNo,
 		cn.cart_nft_nm AS CartNftNm,
 		cni.file_logic_path AS CartNftImgUrl,
-		cnk.nft_kind_nm AS CartNftKindNm,
+		IFNULL(cnk.nft_kind_nm, "") AS CartNftKindNm,
 		IFNULL(cnkif.file_logic_path, "") AS CartNftKindImgUrl
 	`)
 	dbHoldCartNft = dbHoldCartNft.Table("cart_nft cn")
 	dbHoldCartNft = dbHoldCartNft.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
 	dbHoldCartNft = dbHoldCartNft.Joins("JOIN cart_nft_swp cns ON cns.cart_reg_id = cn.cart_reg_id AND cns.smctrt_reg_id = cn.smctrt_reg_id")
-	dbHoldCartNft = dbHoldCartNft.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbHoldCartNft = dbHoldCartNft.Joins("LEFT OUTER JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbHoldCartNft = dbHoldCartNft.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cnk.cart_nft_kind_reg_id")
 	dbHoldCartNft = dbHoldCartNft.Where("cn.cur_ownr_mmb_reg_id = ? AND cn.cart_nft_st_cd = ? AND cn.nft_swp_yn = 'Y'", pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding)
 	if err := dbHoldCartNft.Find(&reply.HoldCartNftList).Error; err != nil {
@@ -3075,18 +3080,17 @@ func NftSwpInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	dbNftSwpInfo := db.Select(`
 		cn.cart_nft_nm AS CartNftNm, 
 		cni.file_logic_path AS CartNftImgUrl, 
-		cnk.nft_kind_nm AS CartNftKindNm,
+		IFNULL(cnk.nft_kind_nm, '') AS CartNftKindNm,
 		IFNULL(cnkif.file_logic_path, '') AS CartNftKindImgUrl,
 		csi.smctrt_nm AS SwpNftRpsNm
 	`)
 	dbNftSwpInfo = dbNftSwpInfo.Table("cart_nft cn")
 	dbNftSwpInfo = dbNftSwpInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
-	dbNftSwpInfo = dbNftSwpInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
-	dbNftSwpInfo = dbNftSwpInfo.Joins("JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbNftSwpInfo = dbNftSwpInfo.Joins("LEFT OUTER JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbNftSwpInfo = dbNftSwpInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbNftSwpInfo = dbNftSwpInfo.Joins("JOIN cart_nft_swp cns ON cns.smctrt_reg_id = cn.smctrt_reg_id AND cns.cart_reg_id = cn.cart_reg_id")               // 스왑 정보 JOIN
 	dbNftSwpInfo = dbNftSwpInfo.Joins("JOIN cart_smctrt_info csi ON csi.smctrt_reg_id = cns.swp_smctrt_reg_id AND csi.cart_reg_id = cns.swp_cart_reg_id") // 스왑 카드 컨트랙트 정보 JOIN
 	dbNftSwpInfo = dbNftSwpInfo.Where("cn.cart_nft_no = ? AND cn.cur_ownr_mmb_reg_id = ? AND cn.cart_nft_st_cd = ?", pRequest.CartNftNo, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding)
-	dbNftSwpInfo = dbNftSwpInfo.Where("cnkif.img_resol_cd = 'CM00300001'")
 	if err := dbNftSwpInfo.Take(&reply).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwpInfoInq->Take(&reply)", err.Error())
 		return false, bcnmafiacommon.E000800023, bcnmafiacommon.E000800023Msg, reply
