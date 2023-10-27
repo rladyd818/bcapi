@@ -196,9 +196,9 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	}
 
 	saleInfo := dbmlmafiasale.CartNftSaleInfo{
-		CartNftSaleRegId: utility.MakeBizID("", 4),
+		CartNftSaleRegId: utility.MakeBizID("NS", 4),
 		CartRegId:        cartRegId,
-		CartNftSaleNo:    utility.MakeBizNumber("", 18),
+		CartNftSaleNo:    utility.MakeBizNumber("NS", 18),
 		SaleNm:           pSaleInfoReg.SaleNm,
 		SaleTypCd:        pSaleInfoReg.SaleTypCd,
 		SaleStCd:         pSaleInfoReg.SaleStCd,
