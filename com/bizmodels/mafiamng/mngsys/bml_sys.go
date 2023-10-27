@@ -380,3 +380,71 @@ type AppVerDelReq struct {
 	MbleOsCd string `json:"mobile_opsys_code" binding:"required,startswith=AP001,len=10"` // 모바일OS코드
 	AppVer   string `json:"app_version" binding:"required"`                               // 앱버전
 }
+
+// PgmListInqReq - 프로그램목록조회 요청
+type PgmListInqReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`                              // 관리자번호
+	PgmDvCd    string `json:"program_div_code" binding:"omitempty,startswith=CM014,len=10"` // 프로그램구분코드
+	PgmNm      string `json:"program_name" binding:"omitempty"`                             // 프로그램명
+	PgmCallUrl string `json:"program_call_url" binding:"omitempty,uri"`                     // 프로그램호출URL
+	PageNo     int64  `json:"page_number" binding:"required"`                               // 페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`                                // 페이지당출력레코드수
+}
+
+// PgmListInqReply - 프로그램목록조회 응답
+type PgmListInqReply struct {
+	PgmList  []PgmInfo            `json:"program_list"` // 프로그램목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"`    // 페이지정보
+}
+
+type PgmInfo struct {
+	PgmDvCd    string `json:"program_div_code"` // 프로그램구분코드
+	PgmDvNm    string `json:"program_div_name"` // 프로그램구분명
+	PgmId      string `json:"program_id"`       // 프로그램ID
+	PgmNm      string `json:"program_name"`     // 프로그램명
+	PgmCallUrl string `json:"program_call_url"` // 프로그램호출URL
+	Regdt      string `json:"registdate"`       // 등록일
+	Moddt      string `json:"moddate"`          // 수정일
+}
+
+// PgmDtlsInfoInqReq - 프로그램상세정보조회 요청
+type PgmDtlsInfoInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+	PgmId  string `json:"program_id" binding:"required"`   // 프로그램ID
+}
+
+// PgmDtlsInfoInqReply - 프로그램상세정보조회 응답
+type PgmDtlsInfoInqReply struct {
+	PgmDvCd    string `json:"program_div_code"` // 프로그램구분코드
+	PgmDvNm    string `json:"program_div_name"` // 프로그램구분명
+	PgmId      string `json:"program_id"`       // 프로그램ID
+	PgmNm      string `json:"program_name"`     // 프로그램명
+	PgmCallUrl string `json:"program_call_url"` // 프로그램호출URL
+	Regdt      string `json:"registdate"`       // 등록일
+	Moddt      string `json:"moddate"`          // 수정일
+}
+
+// PgmCreReq - 프로그램생성 요청
+type PgmCreReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`                             // 관리자번호
+	PgmDvCd    string `json:"program_div_code" binding:"required,startswith=CM014,len=10"` // 프로그램구분코드
+	PgmId      string `json:"program_id" binding:"required"`                               // 프로그램ID
+	PgmNm      string `json:"program_name" binding:"required"`                             // 프로그램명
+	PgmCallUrl string `json:"program_call_url" binding:"required,uri"`                     // 프로그램호출URL
+}
+
+// PgmChgReq - 프로그램수정 요청
+type PgmChgReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`                             // 관리자번호
+	PgmDvCd    string `json:"program_div_code" binding:"required,startswith=CM014,len=10"` // 프로그램구분코드
+	PgmId      string `json:"program_id" binding:"required"`                               // 프로그램ID
+	PgmNm      string `json:"program_name" binding:"required"`                             // 프로그램명
+	PgmCallUrl string `json:"program_call_url" binding:"required,uri"`                     // 프로그램호출URL
+}
+
+// PgmDelReq - 프로그램삭제 요청
+type PgmDelReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`     // 관리자번호
+	PgmId      string `json:"program_id" binding:"required"`       // 프로그램ID
+	PgmCallUrl string `json:"program_call_url" binding:"required"` // 프로그램호출URL
+}
