@@ -1545,11 +1545,6 @@ func ChkNAutoMmbWltsCreAfterJoin(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
 			enc = nil
 		}
 	}
-
-	//// 클레이튼 지갑 생성
-	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
-	//// 이더리움 지갑 생성
-	//_, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
 }
 
 // ChkNAutoWltCre 지갑 자동생성 - 지갑생성 공통함수임
@@ -1790,10 +1785,9 @@ func ExeAfterJoined(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) {
 	if !suc {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ExeAfterJoined --> Failed!! EvntProc", errCd, errMsg)
 	}
-	// 클레이튼 지갑 생성
-	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnKlaytn, pMmbInfo)
-	// 이더리움 지갑 생성
-	suc, _ = ChkNAutoWltCre(db, bcnmafiamem.BlkchnEthereum, pMmbInfo)
+
+	// 플랫폼이 지원하는 모든 지갑 자동 생성
+	ChkNAutoMmbWltsCreAfterJoin(db, pMmbInfo)
 }
 
 // checkJoined : pTargetStepStCd 과 회원가입상태코드가 같지 않다면 그에 해당하는 가입절차를 안내
