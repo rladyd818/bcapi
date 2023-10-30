@@ -484,6 +484,9 @@ const (
 	CartVotPtcnAblMsg      = "참여 가능"
 	// 종료된 보팅 목록에서의 요청자투표참여완료여부 메시지
 	CartVotPtcnInvolvement = "참여완료"
+
+	// 카르텔 투표 그룹 코드
+	CartVotMmbListSrtGrpCd = "CA040" // 카르텔 투표 멤버 목록 정렬 그룹 코드
 )
 
 type (

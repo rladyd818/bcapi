@@ -1541,22 +1541,36 @@ func (CartVotOptoFileThumnImg) TableName() string {
 
 // CartVotComent : 카르텔투표댓글
 type CartVotComent struct {
-	ComentRegId     string    `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
-	CartVotRegId    string    `json:"cartl_vote_reg_id" gorm:"column:cart_vot_reg_id"`         //카르텔투표등록ID
-	ComentNo        string    `json:"comment_number" gorm:"column:coment_no"`                  //댓글번호
-	PrtsComentRegId string    `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
-	ComentLvl       int64     `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
-	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
-	Coment          string    `json:"comment" gorm:"column:coment"`                            //댓글
-	ComentImgUrl    string    `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
-	DelYn           string    `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
-	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Regr            string    `json:"regusr" gorm:"column:regr"`                               //등록자
+	ComentRegId     string       `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
+	CartVotRegId    string       `json:"cartl_vote_reg_id" gorm:"column:cart_vot_reg_id"`         //카르텔투표등록ID
+	ComentNo        string       `json:"comment_number" gorm:"column:coment_no"`                  //댓글번호
+	PrtsComentRegId string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
+	ComentLvl       int64        `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
+	MmbRegId        string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
+	Coment          string       `json:"comment" gorm:"column:coment"`                            //댓글
+	ComentImgUrl    string       `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
+	DelYn           string       `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
+	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
 
 // TableName : cart_vot_coment
 func (CartVotComent) TableName() string {
 	return "cart_vot_coment"
+}
+
+func (c CartVotComent) Init() {
+	c.ComentRegId = ""
+	c.CartVotRegId = ""
+	c.ComentNo = ""
+	c.PrtsComentRegId = ""
+	c.ComentLvl = int64(0)
+	c.MmbRegId = ""
+	c.Coment = ""
+	c.ComentImgUrl = ""
+	c.DelYn = ""
+	c.Regdt = time.Time{}
+	c.Moddt = sql.NullTime{}
 }
 
 // CartVotSympty : 카르텔투표공감

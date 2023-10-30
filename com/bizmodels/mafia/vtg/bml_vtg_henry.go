@@ -380,12 +380,13 @@ type VotPtcnPosbAuthGrdList4CartVotInfoInqReply struct {
 	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`   //카르텔회원등급명
 }
 type CartVotOpto struct {
-	CartVotOptoRegId string
-	SrtSeq           int64  `json:"sort_seqen"`         //정렬순서
-	OrgImgUrl        string `json:"original_img_url"`   //원본이미지url
-	Title            string `json:"title"`              //제목
-	OptoPrtprt       string `json:"optiop_partprate"`   //선택지참여율
-	OptoInfoUseYn    string `json:"optiop_info_use_fg"` //선택지정보사용여부
+	CartVotOptoRegId string `json:"-"`
+	SrtSeq           int64  `json:"sort_seqen"`                 //정렬순서
+	OrgImgUrl        string `json:"original_img_url"`           //원본이미지url
+	Title            string `json:"title"`                      //제목
+	OptoPrtprt       string `json:"optiop_partprate"`           //선택지참여율
+	RqsrOptoChoYn    string `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
+	OptoInfoUseYn    string `json:"optiop_info_use_fg"`         //선택지정보사용여부
 }
 type CartVotOptoList4CartVotInfoInqReply struct {
 	CartVotOpto
@@ -399,6 +400,7 @@ type ThumnImgList struct {
 }
 type ComentList = bmlmafiacart.ComentForOnlneCherInfoInq
 type CartVotBaseInfo struct {
+	CartVotRegId          string `json:"-"`
 	CartVotStCd           string `json:"cartl_vote_state_code"`                                 //카르텔투표상태코드
 	VotTitle              string `json:"vote_title"`                                            //투표제목
 	VotCtt                string `json:"vote_contents"`                                         //투표내용
@@ -435,6 +437,7 @@ type CartVotOptoDtlsInfoInqReply struct {
 	ApndThumnImgList []ApndThumnImgList                        `json:"appendix_thumbnail_img_list"`       //첨부썸네일이미지목록
 	OptoSocList      []OptoSocList4CartVotOptoDtlsInfoInqReply `json:"optiop_social_list"`                //선택지소셜목록
 	VotPrtprtMarkCd  string                                    `json:"vote_partprate_mark_code"`          //투표참여율표기코드
+	RqsrOptoChoYn    string                                    `json:"requester_optiop_choice_fg"`        //요청자선택지선택여부
 	OptoPrtprt       string                                    `json:"optiop_partprate"`                  //선택지참여율
 	OptoPtcnMmbCnt   int64                                     `json:"optiop_participation_member_count"` //선택지참여회원수
 	OptoPtcnMmbList  []OptoPtcnMmbList                         `json:"optiop_participation_member_list"`  //선택지참여회원목록
@@ -480,15 +483,17 @@ type OptoPtcnMmbList struct {
 
 // MmbCartVotOptoChoRegReq : VTG-03-005 회원 카르텔 투표 선택지 선택 등록
 type MmbCartVotOptoChoRegReq struct {
-	MmbNo               string   `json:"member_number" binding:"required"`                          //회원번호
-	CartNo              string   `json:"cartl_number" binding:"required"`                           //카르텔번호
-	CartVotBrdNo        string   `json:"cartl_vote_board_number" binding:"required"`                //카르텔투표게시판번호
-	CartVotNo           string   `json:"cartl_vote_number" binding:"required"`                      //카르텔투표번호
-	MmbVotOptoNoChoList []string `json:"member_vote_optiop_number_choice_list" binding:"omitempty"` //회원투표선택지번호선택목록
+	MmbNo               string                `json:"member_number" binding:"required"`                     //회원번호
+	CartNo              string                `json:"cartl_number" binding:"required"`                      //카르텔번호
+	CartVotBrdNo        string                `json:"cartl_vote_board_number" binding:"required"`           //카르텔투표게시판번호
+	CartVotNo           string                `json:"cartl_vote_number" binding:"required"`                 //카르텔투표번호
+	MmbVotOptoNoChoList []MmbVotOptoNoChoList `json:"requester_vote_optiop_choice_list" binding:"required"` //회원투표선택지번호선택목록
 }
 type MmbCartVotOptoChoRegReply struct {
-	VotPrtprtMarkCd string            `json:"vote_partprate_mark_code"` //투표참여율표기코드
-	CartVotOptoList []CartVotOptoList `json:"cartl_vote_optiop_list"`   //카르텔투표선택지목록
+	CartVotOptoList4CartVotInfoInqReply
+}
+type MmbVotOptoNoChoList struct {
+	OptoNo string `json:"optiop_number" binding:"required"` //선택지번호
 }
 type CartVotOptoList4MmbCartVotOptoChoRegReply struct {
 	SrtSeq       int64  `json:"sort_seqen"`            //정렬순서
