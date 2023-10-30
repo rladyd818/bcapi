@@ -484,10 +484,8 @@ type SalePmtPtclListInqReply struct {
 }
 
 type SalePmtInfo struct {
-	CartNftPmtNo string `json:"cartl_nft_payment_number"` // 카르텔NFT결제번호
 	Nick         string `json:"nickname"`                 // 닉네임
 	PmtReqdt     string `json:"payment_requestdate"`      // 결제요청일
-	PmtCpldt     string `json:"payment_compdt"`           // 결제완료일
 	PmtNo        string `json:"payment_number"`           // 결제번호
 	PmtStCd      string `json:"payment_state_code"`       // 결제상태코드
 	PmtStNm      string `json:"payment_state_name"`       // 결제상태명
@@ -505,18 +503,21 @@ type SalePmtInfo struct {
 type SalePmtDtlsInfoInqReq struct {
 	AdmnNo       string `json:"admin_number" binding:"required"`             // 관리자번호
 	CartNftPmtNo string `json:"cartl_nft_payment_number" binding:"required"` // 카르텔NFT결제번호
+	PageNo       int64  `json:"page_number" binding:"required"`              // 페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`               // 페이지당출력레코드수
 }
 
 // SalePmtDtlsInfoInqReply 판매결제상세정보조회 응답
 type SalePmtDtlsInfoInqReply struct {
 	SalePmtDtlsInfo       SalePmtDtlsInfo       `json:"sl_payment_detil_info"`                    // 판매결제상세정보
-	PmtDcInfo             PmtDcInfo             `json:"payment_dc_info"`                          // 결제할인정보
+	PmtDcInfo             []PmtDcInfo           `json:"payment_dc_info"`                          // 결제할인정보
 	CartNftTrscInfo       []CartNftTrscInfo     `json:"cartl_nft_transaction_info"`               // 카르텔NFT거래정보
 	CoinPmtInfo           CoinPmtInfo           `json:"coin_payment_info"`                        // 코인결제정보
 	CoinPmtCanWltTrscInfo CoinPmtCanWltTrscInfo `json:"coin_payment_ccl_wallet_transaction_info"` // 코인결제취소지갑거래정보
 	LegtPmtInfo           LegtPmtInfo           `json:"leglter_payment_info"`                     // 법정화폐결제정보
 	PintPmtInfo           PintPmtInfo           `json:"point_payment_info"`                       // 포인트결제정보
 	PintPmtCanAcmlInfo    PintPmtCanAcmlInfo    `json:"point_payment_ccl_accumulate_info"`        // 포인트결제취소적립정보
+	PageInfo              *page.SimplyPageInfo  `json:"page_info"`                                // 페이지정보
 }
 
 type SalePmtDtlsInfo struct {
@@ -539,7 +540,7 @@ type SalePmtDtlsInfo struct {
 	TotPmtAmt    string `json:"tot_payment_amount"`       // 총결제금액
 	TotDcAmt     string `json:"tot_dc_amount"`            // 총할인금액
 	DcAfPmtAmt   string `json:"dc_after_payment_amount"`  // 할인후결제금액
-	Adtx         string `json:"additional tax"`           // 부가세
+	AdtnTax      string `json:"addition_tax"`             // 부가세
 	LstPmtAmt    string `json:"last_payment_amount"`      // 최종결제금액
 	PmtCancldt   string `json:"payment_canceldate"`       // 결제취소일
 	PmtCanRsn    string `json:"payment_ccl_reason"`       // 결제취소사유
