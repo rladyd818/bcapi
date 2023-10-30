@@ -683,7 +683,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string, pMmbInfo *bml
 
 	// 회원 정보 검색
 	if err := dMmbInfo.Find(&pMmbInfo).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetMmbInfo-->mmbInfo", err.Error(), bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetMmbInfo-->mmbInfo", err.Error(), bcncommon.E000100001, bcncommon.E000100001Msg)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -725,13 +725,13 @@ func TValidator() gin.HandlerFunc {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->srvrTime", srvrTime)
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->HeaderA", "헤더 토큰 정보 없음")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 정보 없음")
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		}
 
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		}
@@ -743,7 +743,7 @@ func TValidator() gin.HandlerFunc {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "TValidator()-->WebAppTokenCheck", "b토큰 검증 오류")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->WebAppTokenCheck", "b토큰 검증 오류")
 			returnValidatorError(c, errCd, errMsg)
 			return
 		}
@@ -785,7 +785,7 @@ func Validator() gin.HandlerFunc {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		}
@@ -832,7 +832,7 @@ func Validator() gin.HandlerFunc {
 			var wrapedD WrapedD
 			err := json.Unmarshal(ByteBody, &wrapedD)
 			if err != nil {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->Unmarshal", err.Error())
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
 				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
 				return
 			}
@@ -840,6 +840,7 @@ func Validator() gin.HandlerFunc {
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
 			if !resultFlag {
+				// TODO 보안 오류 - 메일로 받아야할 보안이슈 : 토큰의 회원과 요청정보의 회원이 다름. 이는 의도적으로 해킹시도가 있어야만 발생함.
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
 				returnValidatorError(c, errCd, errMsg)
 				return
@@ -867,7 +868,7 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
 				returnValidatorError(c, errCd, errMsg)
 				return
 			}
@@ -921,7 +922,7 @@ func FileValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 				returnValidatorError(c, errCd, errMsg)
 				return
 			}
@@ -945,7 +946,7 @@ func FileValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
 				returnValidatorError(c, errCd, errMsg)
 				return
 			}
@@ -965,7 +966,7 @@ func FileValidator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
 		} else {
