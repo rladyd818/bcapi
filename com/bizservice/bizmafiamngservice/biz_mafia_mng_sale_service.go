@@ -1619,10 +1619,8 @@ func SalePmtPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	var reply bmlmafiamngsale.SalePmtPtclListInqReply
 
 	dbSalePmtList := db.Select(`
-		cnpi.cart_nft_pmt_no AS CartNftPmtNo,
 		mi.nick AS Nick,
 		DATE_FORMAT(cnpi.pmt_reqdt, '%Y-%m-%d %H:%i') AS PmtReqdt,
-		DATE_FORMAT(cnpi.pmt_cpldt, '%Y-%m-%d %H:%i') AS PmtCpldt,
 		cnpi.cart_nft_pmt_no AS PmtNo,
 		cnpi.pmt_st_cd AS PmtStCd,
 		cci4.com_cd_nm AS PmtStNm,
@@ -1732,7 +1730,7 @@ func SalePmtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		mi.nick AS Nick,
 		mi.mmb_no AS MmbNo,
 		mi.mmb_st_cd AS MmbStCd,
-		cci.com_cd_nm AS MmbStNm,
+		cci1.com_cd_nm AS MmbStNm,
 		mi.eml AS Eml,
 		mi.cphone_no AS CphoneNo,
 		DATE_FORMAT(cnpi.pmt_reqdt, '%Y-%m-%d %H:%i') AS PmtReqdt,
@@ -1742,26 +1740,32 @@ func SalePmtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		cci2.com_cd_nm AS PmtMetdNm,
 		cnpi.pmt_mny_cd AS PmtMnyCd,
 		CASE
-           WHEN cci2.com_cd = 'SA00800002' AND cnpi.pmt_metd_cd = 'PM01000001' AND cnspi.basc_pmt_mny_cd = 'BC00800001'
-               THEN CONCAT(cci.com_cd_nm, ' ', cnspi.basc_pmt_mny_price, cci3.refn_value_1)
-           ELSE cci3.com_cd_nm
-           END AS PmtMnyNm,
+		   WHEN cnpi.pmt_metd_cd = 'PM01000001' AND cnspi.sale_price_calc_cd = 'SA00800001'
+			   THEN CONCAT(cci3.com_cd_nm, ' ', cci4.com_cd_nm) # 지정가격
+		   WHEN cnpi.pmt_metd_cd = 'PM01000001' AND cnspi.sale_price_calc_cd = 'SA00800002'
+			   THEN CONCAT(cci3.com_cd_nm, ' ', cci4.com_cd_nm, ' ', cnspi.basc_pmt_mny_price, cci5.refn_value_1) # 시세가격
+		   ELSE cci3.com_cd_nm
+		   END AS PmtMnyNm,
 		cnpi.pmt_st_cd AS PmtStCd,
-		cci4.com_cd_nm AS PmtStNm,
+		cci6.com_cd_nm AS PmtStNm,
 		cnpi.tot_pmt_nft_qnt AS TotPmtNftQnt,
 		cnpi.tot_pmt_amt AS TotPmtAmt,
-		cnpi.tot_pmt_dc_amt AS TotDcAmt,
+		cnpi.tot_pmt_dc_amt AS TotDcAmt, 
+		cnpi.dc_af_pmt_amt AS DcAfPmtAmt,
+		IFNULL(cnpi.dc_af_pmt_amt_adtx, '0') AS AdtnTax,
 		cnpi.lst_pmt_amt AS LstPmtAmt,
-		DATE_FORMAT(cnpi.pmt_cancldt, '%Y-%m-%d %H:%i') AS PmtCancldt,
-		cnpi.pmt_can_rsn AS PmtCanRsn`)
+		IFNULL(DATE_FORMAT(cnpi.pmt_cancldt, '%Y-%m-%d %H:%i'), '') AS PmtCancldt,
+		IFNULL(cnpi.pmt_can_rsn, '') AS PmtCanRsn`)
 	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Table("cart_nft_pmt_info cnpi")
 	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cnpi.pmt_mmb_reg_id")
-	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnpi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnpi.cart_nft_sale_reg_id")
 	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id AND cnspi.pmt_metd_cd = cnpi.pmt_metd_cd")
-	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci on cci.com_cd = mi.mmb_st_cd AND cci.use_yn = 'Y'")
-	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci2 on cci2.com_cd = cnpi.pmt_metd_cd AND cci2.use_yn = 'Y'")
-	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci3 on cci3.com_cd = cnpi.pmt_mny_cd AND cci3.use_yn = 'Y'")
-	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci4 on cci4.com_cd = cnpi.pmt_st_cd AND cci4.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci1 ON cci1.com_cd = mi.mmb_st_cd AND cci1.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci2 ON cci2.com_cd = cnpi.pmt_metd_cd AND cci2.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci3 ON cci3.com_cd = cnpi.pmt_mny_cd AND cci3.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("LEFT OUTER JOIN com_cd_info cci4 ON cci4.com_cd = cnspi.sale_price_calc_cd AND cci4.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("LEFT OUTER JOIN com_cd_info cci5 ON cci5.com_cd = cnspi.basc_pmt_mny_cd AND cci5.use_yn = 'Y'")
+	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Joins("JOIN com_cd_info cci6 ON cci6.com_cd = cnpi.pmt_st_cd AND cci6.use_yn = 'Y'")
 	dbSalePmtDtlsInfo = dbSalePmtDtlsInfo.Where("cnpi.cart_nft_pmt_no = ?", pRequest.CartNftPmtNo)
 	if err := dbSalePmtDtlsInfo.Take(&reply.SalePmtDtlsInfo).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtDtlsInfoInq->Take(&reply.SalePmtDtlsInfo)", err.Error())
@@ -1777,7 +1781,7 @@ func SalePmtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 		cnpd.dc_tgt_amt AS DcTgtAmt,
 		cnpd.dcrt AS Dcrt,
 		cnpd.dc_amt AS DcAmt,
-		DATE_FORMAT(cnpd.regdt, '%Y-%m-%d %H:%i') AS Reqdt`)
+		DATE_FORMAT(cnpd.regdt, '%Y-%m-%d %H:%i') AS Regdt`)
 	dbSalePmtDcInfo = dbSalePmtDcInfo.Table("cart_nft_pmt_dc cnpd")
 	dbSalePmtDcInfo = dbSalePmtDcInfo.Joins("JOIN cart_nft_pmt_info cnpi ON cnpi.cart_nft_pmt_reg_id = cnpd.cart_nft_pmt_reg_id")
 	dbSalePmtDcInfo = dbSalePmtDcInfo.Joins("JOIN com_cd_info cci ON cci.com_cd = cnpd.dc_typ_cd AND cci.use_yn = 'Y'")
@@ -1813,10 +1817,13 @@ func SalePmtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN com_cd_info cci ON cci.com_cd = cnti.nft_trsc_st_cd AND cci.use_yn = 'Y'")
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Joins("JOIN com_cd_info cci2 ON cci2.com_cd = cnpn.pmt_mny_cd AND cci2.use_yn = 'Y'")
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cnpi.cart_nft_pmt_no = ?", pRequest.CartNftPmtNo)
-	if err := dbCartNftTrscInfo.Find(&reply.CartNftTrscInfo).Error; err != nil {
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftTrscInfo, pRequest.PageNo, pRequest.Pagerecnum, &reply.CartNftTrscInfo)
+	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtDtlsInfoInq->Find(&reply.CartNftTrscInfo)", err.Error())
 		return false, bcnmafiamngcommon.ME002401002, bcnmafiamngcommon.ME002401002Msg, reply
 	}
+
+	reply.PageInfo = sp
 
 	if reply.CartNftTrscInfo == nil {
 		reply.CartNftTrscInfo = make([]bmlmafiamngsale.CartNftTrscInfo, 0)
