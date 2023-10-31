@@ -52,7 +52,7 @@ func ResetDb(c *gin.Context) {
 	}
 
 	// gormDB 생성
-	err := gormManager.Initialize(database.GormLogLvl)
+	err := gormManager.Initialize(utility.GormLogLvl)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 	}

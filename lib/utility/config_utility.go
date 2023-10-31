@@ -198,5 +198,7 @@ func convertService(service bmlcommon.Service, useConfig *bmlcommon.SysUseConfig
 	useConfig.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
 	useConfig.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
 
+	useConfig.LogConfig = service.LogConfig
+
 	return *useConfig
 }

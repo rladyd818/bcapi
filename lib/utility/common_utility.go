@@ -1077,3 +1077,13 @@ func DeepMergeMaps(org, d gin.H) gin.H {
 
 	return merged
 }
+
+// GetKeyByValue map의 값에 해당하는 키 가져오기
+func GetKeyByValue(myMap map[string]int, targetValue int) (string, bool) {
+	for key, value := range myMap {
+		if value == targetValue {
+			return key, true // 특정 값을 가지는 키를 찾은 경우
+		}
+	}
+	return "", false // 특정 값을 가지는 키를 찾지 못한 경우
+}

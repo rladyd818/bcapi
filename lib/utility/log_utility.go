@@ -2,21 +2,15 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"github.com/gin-contrib/requestid"
-	"io"
-	"log"
+	"gorm.io/gorm/logger"
 	"net/smtp"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"runtime/debug"
 	"strconv"
-	"sync"
 	"time"
 
 	//"github.com/UnnoTed/horizontal"
@@ -26,154 +20,24 @@ import (
 	"strings"
 
 	goteamsnotify "github.com/atc0005/go-teams-notify/v2"
-	"github.com/atc0005/go-teams-notify/v2/adaptivecard"
 )
-
-// ApiRequestLogBaseLvl API request 로그 기준레벨
-var ApiRequestLogBaseLvl bcncommon.SystemLogMode
-
-// gin 응답 본문 로그 객체
-type bodyLogWriter struct {
-	gin.ResponseWriter
-	body *bytes.Buffer
-}
-
-func (w bodyLogWriter) Write(b []byte) (int, error) {
-	w.body.Write(b)
-	return w.ResponseWriter.Write(b)
-}
-
-func (w bodyLogWriter) WriteString(s string) (int, error) {
-	w.body.WriteString(s)
-	return w.ResponseWriter.WriteString(s)
-}
-
-func PrettyString(str string) (string, error) {
-	var prettyJSON bytes.Buffer
-	if err := json.Indent(&prettyJSON, []byte(str), "", "    "); err != nil {
-		return "", err
-	}
-	return prettyJSON.String(), nil
-}
-
-// GinGetRequestLogMiddleware gin GET 요청 로깅 미들웨어
-func GinGetRequestLogMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		var (
-			reqInfo RequestInfo
-		)
-
-		reqInfo.ReqId = requestid.Get(c)
-		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
-
-		// 요청 토큰
-		PrintLog(reqInfo, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
-
-		// 쿼리 파라미터를 키와 값으로 예쁘게 출력
-		queryParams := c.Request.URL.Query()
-		queryString := ""
-		for key, values := range queryParams {
-			for _, value := range values {
-				queryString += fmt.Sprintf(" %s=%s ", key, value)
-			}
-		}
-
-		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
-	}
-}
-
-// GinPostRequestLogMiddleware gin 요청 로깅 미들웨어
-func GinPostRequestLogMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		var (
-			byteBody []byte
-			reqBody  string
-			err      error
-			reqInfo  RequestInfo
-		)
-
-		reqInfo.ReqId = requestid.Get(c)
-		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
-
-		// 요청 토큰
-		PrintLog(reqInfo, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
-
-		// c.Request.Body 복사
-		byteBody, _ = io.ReadAll(c.Request.Body)
-		c.Request.Body = io.NopCloser(bytes.NewBuffer(byteBody))
-
-		reqBody = string(byteBody)
-		// 특정 로그레벨에서는 개행문자를 제거
-		switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
-		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
-			reqBody = regexp.MustCompile(`\n`).ReplaceAllString(reqBody, "")
-			reqBody = regexp.MustCompile(`\r`).ReplaceAllString(reqBody, "")
-			reqBody = regexp.MustCompile(`\"`).ReplaceAllString(reqBody, "'")
-			reqBody = regexp.MustCompile(`  `).ReplaceAllString(reqBody, "")
-		default:
-			if len(byteBody) > 0 {
-				reqBody, err = PrettyString(string(byteBody))
-				if err != nil {
-					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
-					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-				}
-			}
-		}
-
-		PrintLog(reqInfo, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), useConfig.AuthConfig.SvcURL+c.FullPath(), reqBody)
-	}
-}
-
-// GinPostResponseBodyLogMiddleware gin 응답 본문 로깅 미들웨어
-func GinPostResponseBodyLogMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		var (
-			res     string
-			blw     *bodyLogWriter
-			err     error
-			reqInfo RequestInfo
-		)
-
-		reqInfo.ReqId = requestid.Get(c)
-		reqInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
-
-		blw = &bodyLogWriter{body: bytes.NewBufferString(""), ResponseWriter: c.Writer}
-		c.Writer = blw
-		c.Next()
-
-		res = blw.body.String()
-		// 특정 로그레벨에서는 개행문자를 제거
-		switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
-		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
-			res = regexp.MustCompile(`\n`).ReplaceAllString(blw.body.String(), "")
-			res = regexp.MustCompile(`\r`).ReplaceAllString(blw.body.String(), "")
-			res = regexp.MustCompile(`\"`).ReplaceAllString(blw.body.String(), "'")
-			res = regexp.MustCompile(`  `).ReplaceAllString(blw.body.String(), "")
-		default:
-			if blw.body.Len() > 0 {
-				res, err = PrettyString(blw.body.String())
-				if err != nil {
-					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", blw.body.String())
-					PrintLog(reqInfo, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
-				}
-			}
-		}
-
-		PrintLog(reqInfo, bcncommon.SystemLogDebug, "API Response ::::::::::::::", useConfig.AuthConfig.SvcURL+c.FullPath(), res)
-	}
-}
 
 // Logger
 // GUIDE DOCS - https://betterstack.com/community/guides/logging/zerolog/
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
 var (
-	Logger           zerolog.Logger
-	ZeroLogLvl       zerolog.Level
-	HookLvl          zerolog.Level
-	MailHookLvl      zerolog.Level
-	hook             TeamsHook
-	mailHook         MailHook
+	Logger    zerolog.Logger
+	teamsHook TeamsHook
+	emailHook EmailHook
+	emails    []string
+
+	GormLogLvl  logger.LogLevel // 데이터베이스 로그 레벨
+	ZeroLogLvl  zerolog.Level
+	HookLvl     zerolog.Level
+	MailHookLvl zerolog.Level
+
+	// 제로로그를 로그모드로 변환
 	zeroLvlToLogMode = map[zerolog.Level]bcncommon.SystemLogMode{
 		zerolog.TraceLevel: bcncommon.SystemLogTrace,
 		zerolog.DebugLevel: bcncommon.SystemLogDebug,
@@ -183,32 +47,64 @@ var (
 		zerolog.FatalLevel: bcncommon.SystemLogFatal,
 		zerolog.PanicLevel: bcncommon.SystemLogPanic,
 	}
+
+	// 로그모드를 제로로그로 변환
 	logModeToZeroLog = map[bcncommon.SystemLogMode]zerolog.Level{
-		bcncommon.SystemLogTrace:       zerolog.TraceLevel,
-		bcncommon.SystemLogDebug:       zerolog.DebugLevel,
-		bcncommon.SystemLogInfo:        zerolog.InfoLevel,
-		bcncommon.SystemLogWarn:        zerolog.WarnLevel,
-		bcncommon.SystemLogError:       zerolog.ErrorLevel,
-		bcncommon.SystemLogFatal:       zerolog.FatalLevel,
-		bcncommon.SystemLogPanic:       zerolog.PanicLevel,
-		bcncommon.SystemLogHookMSTeams: zerolog.ErrorLevel,
+		bcncommon.SystemLogTrace: zerolog.TraceLevel,
+		bcncommon.SystemLogDebug: zerolog.DebugLevel,
+		bcncommon.SystemLogInfo:  zerolog.InfoLevel,
+		bcncommon.SystemLogWarn:  zerolog.WarnLevel,
+		bcncommon.SystemLogError: zerolog.ErrorLevel,
+		bcncommon.SystemLogFatal: zerolog.FatalLevel,
+		bcncommon.SystemLogPanic: zerolog.PanicLevel,
+	}
+
+	// 시스템 로그 모드별 각종 모듈의 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
+	logsLvl = map[bcncommon.SystemLogMode]lvls{
+		bcncommon.SystemLogTrace: lvls{
+			bcncommon.SystemLogDebug, logger.Info, PpLogLvlInfo, zerolog.TraceLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogDebug: lvls{
+			bcncommon.SystemLogDebug, logger.Info, PpLogLvlDebug, zerolog.DebugLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogInfo: lvls{
+			bcncommon.SystemLogWarn, logger.Info, PpLogLvlDebug, zerolog.InfoLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogWarn: lvls{
+			bcncommon.SystemLogWarn, logger.Info, PpLogLvlError, zerolog.WarnLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogError: lvls{
+			bcncommon.SystemLogError, logger.Info, PpLogLvlError, zerolog.ErrorLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogFatal: lvls{
+			bcncommon.SystemLogError, logger.Info, PpLogLvlError, zerolog.ErrorLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
+		bcncommon.SystemLogPanic: lvls{
+			bcncommon.SystemLogError, logger.Info, PpLogLvlFatal, zerolog.ErrorLevel, zerolog.DebugLevel, zerolog.ErrorLevel},
 	}
 )
 
-type RequestInfo struct {
-	ReqId        string `json:"request_id"`                                          // gin request id
-	SessionToken string `json:"session_token"`                                       // session token
-	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	MmbNo        string `json:"member_number" gorm:"column:mmb_no"`                  //회원번호
-	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
-	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
+// 시스템 로그 모드 설정을 위한 각종 모듈
+type lvls struct {
+	// API 미들웨어 Req/Res
+	apiRequestLogBaseLvl bcncommon.SystemLogMode
+	// 데이터베이스 Grom
+	gormLogLvl logger.LogLevel
+	// 핀포인트
+	ppLogLvl PpLogLvlType
+	// 제로로그
+	zeroLogLvl zerolog.Level
+	// 팀즈 후킹
+	hookLvl zerolog.Level
+	// 이메일 후킹
+	mailHookLvl zerolog.Level
+}
+
+// 각 모듈에 로그레벨 설정
+func setLogLvls(lvls lvls) {
+	ApiRequestLogBaseLvl = lvls.apiRequestLogBaseLvl
+	GormLogLvl = lvls.gormLogLvl
+	PpLogLvl = lvls.ppLogLvl
+	ZeroLogLvl = lvls.zeroLogLvl
+	HookLvl = lvls.hookLvl
+	MailHookLvl = lvls.mailHookLvl
 }
 
 func InitLogger() {
-	// log mode 가 Y 가 아니면 초기화하지 않음
-	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
-		return
-	}
 
 	var (
 		logWriter, file *os.File
@@ -217,6 +113,9 @@ func InitLogger() {
 		multi           zerolog.LevelWriter
 		//partsOrder []string
 	)
+
+	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.LogSystemMode)])
 
 	// file or console
 	if strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
@@ -290,7 +189,7 @@ func InitLogger() {
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch bcncommon.SystemLogMode(useConfig.SystemLogMode) {
+	switch bcncommon.SystemLogMode(useConfig.LogSystemMode) {
 	case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 		// new default logger
 		Logger = zerolog.New(logWriter)
@@ -374,23 +273,37 @@ func InitLogger() {
 		Str("zerolog_global_level", strconv.Itoa(int(zerolog.GlobalLevel()))).
 		Msg("SYSTEM VERSION INFORMATION")
 
+	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
+	for _, v := range useConfig.LogConfig.TeamsChannel {
+		// v.Name은 LogSystemMode 전체와, SystemLogMode의 커스텀명이 복합적으로 들어가 있음 그러므로 해당하는 키에 대해서만 설정될 것임
+		defaultHookTeamsChannels[bcncommon.LogSystemMode(v.Name)] = v.Info.Url
+		customHookTeamsChannels[bcncommon.SystemLogMode(v.Name)] = make(map[bcncommon.LogSystemMode]string)
+		for _, w := range strings.Split(v.Info.AllowsLogSystemModes, ",") {
+			// LogSystemMode 키값으로 url을 조회하기 위해 AllowsLogSystemModes를 키로 동일한 url을 넣어줌
+			customHookTeamsChannels[bcncommon.SystemLogMode(v.Name)][bcncommon.LogSystemMode(w)] = v.Info.Url
+		}
+	}
+
+	for _, v := range useConfig.LogConfig.Emails {
+		emails = append(emails, v.Email)
+	}
+
 	// Hook logs
-	hook = TeamsHook{
+	teamsHook = TeamsHook{
 		hookYn: true,
 		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
 	}
-	Logger = Logger.Hook(&hook)
-
+	Logger = Logger.Hook(&teamsHook)
+	teamsHook.wg.Wait()
+	// 로그 메일 전송은 운영에서만 사용
 	if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
-		// Hook logs
-		mailHook = MailHook{
+		emailHook = EmailHook{
 			hookYn: true,
 			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
 		}
-		Logger = Logger.Hook(&mailHook)
+		Logger = Logger.Hook(&emailHook)
+		emailHook.wg.Wait()
 	}
-
-	wg.Wait()
 }
 
 // NOTI
@@ -398,70 +311,15 @@ func InitLogger() {
 // https://betterstack.com/community/guides/logging/zerolog/
 
 var (
-	wg        sync.WaitGroup
 	mstClient = goteamsnotify.NewTeamsClient()
-	// webhookUrls 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
-	webhookUrls = map[string]string{bcncommon.SystemModeReal: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		bcncommon.SystemModeStage:              "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/abde89b8e2714f9bb02456b98ee4dff3/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		bcncommon.SystemModeDev:                "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		bcncommon.SystemModeLocal:              "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22",
-		string(bcncommon.SystemLogHookMSTeams): "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22",
-	}
-	targetUrl string
+	//targetUrl string
+
+	// 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
+	defaultHookTeamsChannels = make(map[bcncommon.LogSystemMode]string)
+	customHookTeamsChannels  = make(map[bcncommon.SystemLogMode]map[bcncommon.LogSystemMode]string)
 )
 
-type HookInterface interface {
-	SetHookYn()
-	SetTitle()
-}
-
-type MailHook struct {
-	hookYn   bool
-	title    string
-	contents []string
-	HookInterface
-}
-
-func (h *MailHook) SetHookYn(yn bool) {
-	h.hookYn = yn
-}
-
-func (h *MailHook) SetTitle(title string) {
-	h.title = title
-}
-
-// Run zerolog 이벤트를 통한 후킹 실행
-func (h *MailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
-	// 고루틴내에서 사용할 제목
-	var title = h.title
-	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\r\n")
-	if h.hookYn && len(message) > 0 {
-		wg.Add(1)
-		go func() {
-			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", []string{"minhenry747@gmail.com"}, title, message)
-			_, err := SendEmails("reappay@gmail.com", title, "", message,
-				[]string{"mohora@reappay.co.kr",
-					"lhy7@reappay.co.kr",
-					"yc7210@reappay.co.kr",
-					"rladyd818@reappay.co.kr",
-					"minhenry747@reappay.co.kr",
-					"chronos@reappay.co.kr"})
-			//_, err := SendEmails("reappay@gmail.com", title, "", message,
-			//	[]string{
-			//		"minhenry747@reappay.co.kr",
-			//	})
-			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
-			if err != nil {
-				log.Println("Failed to send email:", err)
-			} else {
-				log.Println("Email sent successfully.")
-			}
-			wg.Done()
-		}()
-	}
-}
-
+// SendEmailUsingSMTP SMTP 메일 전송
 func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password string, to []string, subject, body string) error {
 	// 인증 정보 설정
 	auth := smtp.PlainAuth("", username, password, smtpServer)
@@ -488,104 +346,56 @@ func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password stri
 	return nil
 }
 
-type TeamsHook struct {
-	hookYn   bool
-	title    string
-	contents []string
-	HookInterface
-}
-
-func (h *TeamsHook) SetHookYn(yn bool) {
-	h.hookYn = yn
-}
-
-func (h *TeamsHook) SetTitle(title string) {
-	h.title = title
-}
-
-// Run zerolog 이벤트를 통한 후킹 실행
-func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
-	// 고루틴내에서 사용할 제목
-	var title = h.title
-	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\r\n") + "\r\n\r\n"
-	if h.hookYn && len(message) > 0 {
-		wg.Add(1)
-		go func() {
-			if err := notifyMSTeams(title, message); err != nil {
-				if strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeLocal) != 0 {
-					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
-				}
-			}
-			wg.Done()
-		}()
-	}
-}
-
-// notifyMSTeams 메시지 전송
-func notifyMSTeams(title, msg string) (err error) {
-	var (
-		message *adaptivecard.Message
-	)
-
-	// 웹훅 주소가 없으면 중지
-	if len(targetUrl) < 1 {
-		return errors.New("empty webhook url")
-	}
-
-	// Create message using provided formatted title and text.
-	message, err = adaptivecard.NewSimpleMessage(msg, title, true)
-	if err == nil {
-		err = mstClient.Send(targetUrl, message)
-	}
-
-	return
-}
-
 // PrintLog :
 func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey string, args ...any) {
+
+	// 로그 사용여부에 따른 분기
+	if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
+		return
+	}
 
 	var (
 		reqId, mmbNo, st, argsStr, lvlStr string
 
-		ri         RequestInfo
-		logEvt     *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
-		title      string
-		contents   []string
-		hookYn     bool
-		mailHookYn bool
+		ri     RequestInfo
+		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
+		title  string
 	)
 
-	// main 에서 설정한 후크레벨에 따라 후킹설정. 후크팀즈는 항상 참
-	hookYn = logModeToZeroLog[pLogMode] >= HookLvl || pLogMode == bcncommon.SystemLogHookMSTeams
-	hook.SetHookYn(hookYn)
-
-	// 메일은 운영에서만 사용
-	mailHookYn = logModeToZeroLog[pLogMode] >= MailHookLvl
-	mailHook.SetHookYn(mailHookYn)
-
-	// 로그의 종류에 따른 로거레벨이 반영된 이벤트
-	if pLogMode == bcncommon.SystemLogFatal ||
-		pLogMode == bcncommon.SystemLogPanic ||
-		pLogMode == bcncommon.SystemLogHookMSTeams {
-		logEvt = Logger.WithLevel(zerolog.ErrorLevel)
-	} else {
-		logEvt = Logger.WithLevel(logModeToZeroLog[pLogMode])
+	{ // 로그 레벨
+		// 커스텀 로그인 경우
+		if len(pLogMode) > 1 {
+			// 디버그 레벨로 설정
+			logEvt = Logger.WithLevel(zerolog.DebugLevel)
+		} else {
+			// 로그의 종류에 따른 로거레벨이 반영된 이벤트
+			if pLogMode == bcncommon.SystemLogFatal ||
+				pLogMode == bcncommon.SystemLogPanic ||
+				pLogMode == bcncommon.SystemLogHookMSTeams {
+				logEvt = Logger.WithLevel(zerolog.ErrorLevel)
+			} else {
+				logEvt = Logger.WithLevel(logModeToZeroLog[pLogMode])
+			}
+		}
+		logEvt.Caller()
 	}
-	logEvt.Caller()
 
-	// 계정정보에서 회원번호 및 세션토큰 가져오기
-	info, _ := json.Marshal(pInfo)
-	_ = json.Unmarshal(info, &ri)
+	{ // pInfo(회원 또는 관리자 계정정보) 계정정보에서 회원번호 및 세션토큰 가져오기
+		info, _ := json.Marshal(pInfo)
+		_ = json.Unmarshal(info, &ri)
 
-	reqId = ri.ReqId
-	if len(ri.MmbNo) > 0 {
-		mmbNo = ri.MmbNo
+		// 회원번호
+		reqId = ri.ReqId
+		if len(ri.MmbNo) > 0 {
+			mmbNo = ri.MmbNo
+		}
+		// 관리자 번호
+		if len(ri.AdmnNo) > 0 {
+			mmbNo = ri.AdmnNo
+		}
+		// 세션토큰
+		st = ri.SessionToken
 	}
-	if len(ri.AdmnNo) > 0 {
-		mmbNo = ri.AdmnNo
-	}
-	st = ri.SessionToken
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("Key", pLogKey).
@@ -593,48 +403,60 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		Str("T", st).
 		Str("ReqID", reqId)
 
-	// 웹훅 주소 - 시스템모드에 따른 기본값
-	targetUrl = webhookUrls[useConfig.LogSystemMode]
-	lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
-	// 팀즈후킹채널로의 로깅은 운영만 로깅하도록 함. 개발 및 로컬에서는 해당 서버로그채널로 로깅됨
-	if pLogMode == bcncommon.SystemLogHookMSTeams && strings.Compare(useConfig.LogSystemMode, bcncommon.SystemModeReal) == 0 {
-		targetUrl = webhookUrls[string(bcncommon.SystemLogHookMSTeams)]
-		lvlStr = "TEAMS"
-	}
-
 	pc, fn, line, _ := runtime.Caller(1)
 
-	// hook title
-	title = "[" + lvlStr + "] " + pLogKey
+	{ // 팀즈 및 메일 로그 생성
+		lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())
+		// 커스텀 모드인 경우
+		if len(pLogMode) > 1 {
+			lvlStr = string(pLogMode)
+		}
 
-	// hook contents
-	contents = []string{
-		formatLogContents(false, "Member No.", mmbNo),
-		formatLogContents(false, "Token", st),
-		formatLogContents(false, "Gin Request ID", reqId),
-		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+		// hook title
+		title = "[" + lvlStr + "] " + pLogKey
+
+		// 팀즈 컨텐츠 설정
+		configContentsOfTeamsLog(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
+		// 메일 컨텐츠 설정
+		configContentsOfMailLog(title, mmbNo, st, reqId, fn, pc, line)
 	}
-
-	h, _ := os.Hostname()
-	title = fmt.Sprintf("%s :: %s%s", h, useConfig.LogSystemMode, title)
-	hook.SetTitle(title)
-	hook.contents = contents
-
-	// mailHook contents
-	contents = []string{
-		formatLogContents(true, "Member No.", mmbNo),
-		formatLogContents(true, "Token", st),
-		formatLogContents(true, "Gin Request ID", reqId),
-		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
-	}
-	mailHook.SetTitle(title)
-	mailHook.contents = contents
 
 	if len(args) > 0 {
 		//argsStr = fmt.Sprint(args...)
 		argsStr = concatenateWithSeparator(" | ", args...)
 	}
 	logEvt.Msg(argsStr)
+}
+
+func configContentsOfTeamsLog(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
+	// 웹훅 주소 - 시스템모드에 따른 기본값
+	teamsHook.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(useConfig.LogSystemMode)]
+	// 커스텀 모드인 경우
+	if len(pLogMode) > 1 {
+		// AllowsLogSystemModes == LogSystemMode 일치하여야만 url이 생성될 것임
+		teamsHook.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(useConfig.LogSystemMode)]
+	}
+
+	h, _ := os.Hostname()
+	title = fmt.Sprintf("%s :: %s%s", h, useConfig.LogSystemMode, title)
+	teamsHook.SetTitle(title)
+	teamsHook.SetContents([]string{
+		formatLogContents(false, "Member No.", mmbNo),
+		formatLogContents(false, "Token", st),
+		formatLogContents(false, "Gin Request ID", reqId),
+		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+	})
+}
+
+func configContentsOfMailLog(title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
+	// mailHook contents
+	emailHook.SetTitle(title)
+	emailHook.SetContents([]string{
+		formatLogContents(true, "Member No.", mmbNo),
+		formatLogContents(true, "Token", st),
+		formatLogContents(true, "Gin Request ID", reqId),
+		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+	})
 }
 
 func concatenateWithSeparator(separator string, values ...interface{}) string {

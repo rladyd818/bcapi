@@ -13,9 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rs/zerolog"
-	"gorm.io/gorm/logger"
-
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	ethrpc "github.com/ethereum/go-ethereum/rpc"
@@ -45,18 +42,6 @@ import (
 
 var (
 	useConfig bmlcommon.SysUseConfig // 환경설정
-
-	// 시스템 로그 모드별 각종 로그레벨 정의 - 각종 로그레벨을 변경하고자 할 때 여기서 변경하면 됨.
-	logsLvl = map[bcncommon.SystemLogMode]lvls{
-		bcncommon.SystemLogTrace:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlInfo, zerolog.TraceLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogDebug:       lvls{bcncommon.SystemLogDebug, logger.Info, utility.PpLogLvlDebug, zerolog.DebugLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogInfo:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlDebug, zerolog.InfoLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogWarn:        lvls{bcncommon.SystemLogWarn, logger.Info, utility.PpLogLvlError, zerolog.WarnLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogError:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogFatal:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogPanic:       lvls{bcncommon.SystemLogError, logger.Info, utility.PpLogLvlFatal, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-		bcncommon.SystemLogHookMSTeams: lvls{bcncommon.SystemLogError, logger.Error, utility.PpLogLvlError, zerolog.ErrorLevel, zerolog.FatalLevel, zerolog.ErrorLevel},
-	}
 )
 
 func init() {
@@ -64,40 +49,21 @@ func init() {
 	// 개발/운영모드 환경설정 가져오기
 	useConfig = utility.GetConfig()
 
-	// 각종 로그레벨 기준 설정
-	// gin 기본 모드 - release
-	if strings.Compare(useConfig.SystemLogFlag, "Y") == 0 {
-		// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
+	{ // gin 설정
+		// 콘솔 컬러 사용
+		gin.ForceConsoleColor()
+		// 로그 사용여부에 따른 분기 - log mode 가 Y 가 아니면 초기화하지 않음
+		if strings.Compare(useConfig.SystemLogFlag, "Y") != 0 {
+			// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
+			gin.SetMode(gin.ReleaseMode)
+			return
+		}
+		// gin 기본 모드
 		gin.SetMode(gin.DebugMode)
-	} else {
-		gin.SetMode(gin.ReleaseMode)
 	}
-	gin.ForceConsoleColor()
-	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// zerolog 초기화
 	utility.InitLogger()
-}
-
-// 로그레벨들
-type lvls struct {
-	apiRequestLogBaseLvl bcncommon.SystemLogMode
-	gormLogLvl           logger.LogLevel
-	ppLogLvl             utility.PpLogLvlType
-	zeroLogLvl           zerolog.Level
-	hookLvl              zerolog.Level
-	mailHookLvl          zerolog.Level
-}
-
-// 각 모듈에 로그레벨 설정
-func setLogLvls(lvls lvls) {
-	utility.ApiRequestLogBaseLvl = lvls.apiRequestLogBaseLvl
-	database.GormLogLvl = lvls.gormLogLvl
-	utility.PpLogLvl = lvls.ppLogLvl
-	utility.ZeroLogLvl = lvls.zeroLogLvl
-	utility.HookLvl = lvls.hookLvl
-	utility.MailHookLvl = lvls.mailHookLvl
 }
 
 // @title Bcapi
@@ -283,7 +249,7 @@ func main() {
 		}
 
 		// gormDB 생성
-		err := gormManager.Initialize(database.GormLogLvl)
+		err := gormManager.Initialize(utility.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
@@ -397,7 +363,7 @@ func main() {
 		}
 
 		// gormDB 생성
-		err := gormManager.Initialize(database.GormLogLvl)
+		err := gormManager.Initialize(utility.GormLogLvl)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 		}
@@ -511,7 +477,7 @@ func main() {
 		}
 
 		// gormDB 생성
-		err := gormManager.Initialize(database.GormLogLvl)
+		err := gormManager.Initialize(utility.GormLogLvl)
 		if err == nil {
 			b.Use("db", gormManager.GetDB())
 		} else {

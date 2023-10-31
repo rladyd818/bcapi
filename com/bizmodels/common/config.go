@@ -113,6 +113,8 @@ type SysUseConfig struct {
 	MafiChatProtocol string
 
 	AppStoreKeyInfo AppStoreKeyInfo
+
+	LogConfig LogConfig
 }
 
 type Service struct {
@@ -148,6 +150,7 @@ type Service struct {
 	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
 	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
+	LogConfig          LogConfig          `yaml:"log_conf"`
 }
 
 type ServiceNetwork struct {
@@ -307,4 +310,24 @@ type MafiChat struct {
 type AppStoreKeyInfo struct {
 	SecretName string `yaml:"secret_name"`
 	TestYn     bool   `yaml:"test_yn"`
+}
+
+type TeamsChannel struct {
+	Name string           `yaml:"name"`
+	Info TeamsChannelInfo `yaml:"info"`
+}
+
+type TeamsChannelInfo struct {
+	AllowsLogSystemModes string `yaml:"allows_log_system_modes"`
+	Url                  string `yaml:"url"`
+}
+
+type EmailAddress struct {
+	Key   string `yaml:"key"`
+	Email string `yaml:"email"`
+}
+
+type LogConfig struct {
+	TeamsChannel []TeamsChannel `yaml:"teams_channel"`
+	Emails       []EmailAddress `yaml:"emails"`
 }

@@ -167,7 +167,51 @@ real_service:
   app_store_key_info:
     secret_name: "secrets-mafia-ios-iap"
     test_yn: false
-
+  log_conf:
+    teams_channel:
+      - name: "REL"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "STG"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/abde89b8e2714f9bb02456b98ee4dff3/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "DEV"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "LOC"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "batch"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/8ce9086242cb42b6b04864751d7899a7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "TEAMS"
+        info:
+          allows_log_system_modes: "REL"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "join"
+        info:
+          allows_log_system_modes: "REL,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+    emails:
+      - key: "hubert"
+        email: "lhy7@reappay.co.kr"
+      - key: "randy"
+        email: "chronos@reappay.co.kr"
+      - key: "henry"
+        email: "minhenry747@reappay.co.kr"
+      - key: "gajae"
+        email: "mohora@reappay.co.kr"
+      - key: "kady"
+        email: "rladyd818@reappay.co.kr"
+      - key: "lio"
+        email: "yc7210@reappay.co.kr"
+      - key: "dabae"
+        email: "coehdus@coinvest.kr"
 dev_service:
   # system_log_flag : Y,N
   system_log_flag: "Y"
@@ -330,6 +374,51 @@ dev_service:
   app_store_key_info:
     secret_name: "secrets-mafia-ios-iap"
     test_yn: true
+  log_conf:
+    teams_channel:
+      - name: "REL"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "STG"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/abde89b8e2714f9bb02456b98ee4dff3/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "DEV"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "LOC"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "batch"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/8ce9086242cb42b6b04864751d7899a7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "TEAMS"
+        info:
+          allows_log_system_modes: "REL"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "join"
+        info:
+          allows_log_system_modes: "REL,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+    emails:
+      - key: "hubert"
+        email: "lhy7@reappay.co.kr"
+      - key: "randy"
+        email: "chronos@reappay.co.kr"
+      - key: "henry"
+        email: "minhenry747@reappay.co.kr"
+      - key: "gajae"
+        email: "mohora@reappay.co.kr"
+      - key: "kady"
+        email: "rladyd818@reappay.co.kr"
+      - key: "lio"
+        email: "yc7210@reappay.co.kr"
+      - key: "dabae"
+        email: "coehdus@coinvest.kr"
 
 local_service:
   # system_log_flag : Y,N
@@ -495,3 +584,48 @@ local_service:
   app_store_key_info:
     secret_name: "secrets-mafia-ios-iap"
     test_yn: true
+  log_conf:
+    teams_channel:
+      - name: "REL"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/0bc1dbfd7210478889cd74e3924cff26/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "STG"
+        info:
+            allows_log_system_modes: "REL,STG,DEV,LOC"
+            url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/abde89b8e2714f9bb02456b98ee4dff3/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "DEV"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/d93ad2ce9e164135af1d0b91ba42bcf9/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "LOC"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/3788f4a5349c4712930bf8ec9c209ad0/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "batch"
+        info:
+          allows_log_system_modes: "REL,STG,DEV,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/8ce9086242cb42b6b04864751d7899a7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "TEAMS"
+        info:
+          allows_log_system_modes: "REL"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
+      - name: "join"
+        info:
+          allows_log_system_modes: "REL,LOC"
+          url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
+    emails:
+      - key: "hubert"
+        email: "lhy7@reappay.co.kr"
+      - key: "randy"
+        email: "chronos@reappay.co.kr"
+      - key: "henry"
+        email: "minhenry747@reappay.co.kr"
+      - key: "gajae"
+        email: "mohora@reappay.co.kr"
+      - key: "kady"
+        email: "rladyd818@reappay.co.kr"
+      - key: "lio"
+        email: "yc7210@reappay.co.kr"
+      - key: "dabae"
+        email: "coehdus@coinvest.kr"
