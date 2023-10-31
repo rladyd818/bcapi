@@ -181,6 +181,7 @@ const (
 	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
 	FileUploadUpldFile        = "CM00700015" // 임시업로드파일
 	FileUploadCartChatRoomImg = "CM00700016" // 카르텔채팅방이미지
+	FileUploadCartVotImg      = "CM00700027" // 카르텔투표이미지
 )
 
 type LgnStCd string
