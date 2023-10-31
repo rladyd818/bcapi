@@ -50,8 +50,8 @@ type CartVotBaseInfoReq struct {
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
 }
 
-// CartVotBaseInfoReq : 카르텔투표기본정보요청
-type CartVotBaseInfo struct {
+// 카르텔투표기본정보회신 : 카르텔투표기본정보
+type CartVotBaseInfo4CartVotBaseInfoReply struct {
 	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
 	VotTitle  string `json:"vote_title"`        //투표제목
 	VotCtt    string `json:"vote_contents"`     //투표내용
@@ -87,10 +87,10 @@ type VotImg struct {
 
 // CartVotBaseInfoReply : 카르텔투표기본정보회신
 type CartVotBaseInfoReply struct {
-	CartVotBaseInfo        CartVotBaseInfo          `json:"cartl_vote_base_info"`                             //카르텔투표기본정보
-	VotPtcnPosbAuthGrdList []VotPtcnPosbAuthGrdList `json:"vote_participation_possible_authority_grade_list"` //투표참여가능권한등급목록\
-	VotThumnImg            VotImg                   `json:"vote_thumbnail_img"`                               //투표썸네일이미지
-	VotOrigImg             VotImg                   `json:"vote_original_img"`                                //투표원본이미지
+	CartVotBaseInfo        CartVotBaseInfo4CartVotBaseInfoReply `json:"cartl_vote_base_info"`                             //카르텔투표기본정보
+	VotPtcnPosbAuthGrdList []VotPtcnPosbAuthGrdList             `json:"vote_participation_possible_authority_grade_list"` //투표참여가능권한등급목록\
+	VotThumnImg            VotImg                               `json:"vote_thumbnail_img"`                               //투표썸네일이미지
+	VotOrigImg             VotImg                               `json:"vote_original_img"`                                //투표원본이미지
 }
 
 // PrgrCartVotChgReqInfo : 진행카르텔투표수정요청정보
