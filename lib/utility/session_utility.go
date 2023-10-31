@@ -459,7 +459,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		}
 
 		if len(redisTokenInfo.TokenInfo) <= 0 {
-			PrintLog(nil, bcncommon.SystemLogError, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
+			PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
 			return tokenInfo, false, bcncommon.E000100012, bcncommon.E000100012Msg
 		} else {
 

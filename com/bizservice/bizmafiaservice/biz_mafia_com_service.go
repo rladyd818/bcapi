@@ -105,7 +105,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			// 회원 디바이스 정보 조회
 			d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
 			if err := d1.Find(&mmbDvic).Error; err != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+				utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 			}
 
@@ -129,7 +129,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
 		d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
 		if err := d2.Find(&appVerInfo).Error; err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 
@@ -178,7 +178,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// 메인 링크 화면 정보 조회
 	d3 := db.Where("cntn_dv_cd = ?", pAppSessTknReqInfo.CntnDvCd)
 	if err := d3.Find(&lgnMainSettp).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
 
