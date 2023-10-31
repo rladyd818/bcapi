@@ -2359,76 +2359,326 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 		}
 
+		// var wltPsw string
+		// wltInfo.WltPswVrfcVer = 1
+		// switch wltInfo.WltPswVrfcVer {
+		// case 1:
+		// 	ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer := bytes.NewBuffer(make([]byte, 0))
+		// 	_, err := targetBuffer.WriteString(ingredients)
+		// 	if err != nil {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	hashedByte := sha512.Sum512(targetBuffer.Bytes())
+		// 	hashed := hex.EncodeToString(hashedByte[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+		// 	passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 같은 비밀번호인지 확인
+		// 	if strings.Compare(passwordCoin, passwordTkn) != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	} else {
+		// 		fmt.Println("통과")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password
+		// 	}
+
+		// case 2:
+		// 	ingredients := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer := bytes.NewBuffer(make([]byte, 0))
+		// 	targetBuffer.WriteString(ingredients)
+
+		// 	hashedByte := sha512.Sum512(targetBuffer.Bytes())
+		// 	hashed := hex.EncodeToString(hashedByte[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+		// 	passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 같은 비밀번호인지 확인
+		// 	if strings.Compare(passwordCoin, passwordTkn) != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	} else {
+		// 		fmt.Println("통과")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password
+		// 	}
+		// }
+
+		// var wltPsw string
+		// var versionInfo int64
+		// switch wltInfo.WltPswVrfcVer {
+		// case 0:
+		// 	// ver_1
+		// 	ingredients1 := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer1 := bytes.NewBuffer(make([]byte, 0))
+		// 	_, err := targetBuffer1.WriteString(ingredients1)
+		// 	if err != nil {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	hashedByte1 := sha512.Sum512(targetBuffer1.Bytes())
+		// 	hashed1 := hex.EncodeToString(hashedByte1[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password1 := utility.Ase256cbcEnc(hashed1, bcnmafiacommon.MWk)
+
+		// 	passwordTkn1, errMsg := klaytnsdkutility.GetPassword(password1, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// ver_2
+		// 	ingredients2 := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer2 := bytes.NewBuffer(make([]byte, 0))
+		// 	targetBuffer2.WriteString(ingredients2)
+
+		// 	hashedByte2 := sha512.Sum512(targetBuffer2.Bytes())
+		// 	hashed2 := hex.EncodeToString(hashedByte2[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password2 := utility.Ase256cbcEnc(hashed2, bcnmafiacommon.MWk)
+
+		// 	passwordTkn2, errMsg := klaytnsdkutility.GetPassword(password2, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 같은 비밀번호인지 확인
+		// 	if strings.Compare(passwordCoin, passwordTkn1) == 0 {
+		// 		fmt.Println("통과 ver_1")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password1
+		// 		versionInfo = 1
+		// 	} else if strings.Compare(passwordCoin, passwordTkn2) == 0 {
+		// 		fmt.Println("통과 ver_2")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password2
+		// 		versionInfo = 2
+		// 	} else {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 지갑 버전정보가 없으므로 해당 회원의 지갑 버전정보 업데이트
+		// 	dbWltUpdates := tx.Table("mmb_wlt")
+		// 	dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ?", wltInfo.MmbRegId)
+		// 	dbWltUpdates = dbWltUpdates.Updates(map[string]interface{}{
+		// 		"wlt_psw_vrfc_ver": versionInfo,
+		// 	})
+		// 	if err := dbWltUpdates.Error; err != nil {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->dbWltUpdates.Updates")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// case 1:
+		// 	ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer := bytes.NewBuffer(make([]byte, 0))
+		// 	_, err := targetBuffer.WriteString(ingredients)
+		// 	if err != nil {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	hashedByte := sha512.Sum512(targetBuffer.Bytes())
+		// 	hashed := hex.EncodeToString(hashedByte[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+		// 	passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 같은 비밀번호인지 확인
+		// 	if strings.Compare(passwordCoin, passwordTkn) != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	} else {
+		// 		fmt.Println("통과")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password
+		// 	}
+
+		// case 2:
+		// 	ingredients := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
+
+		// 	targetBuffer := bytes.NewBuffer(make([]byte, 0))
+		// 	targetBuffer.WriteString(ingredients)
+
+		// 	hashedByte := sha512.Sum512(targetBuffer.Bytes())
+		// 	hashed := hex.EncodeToString(hashedByte[:])
+
+		// 	// 암호화된 비밀번호
+		// 	password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
+
+		// 	passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
+		// 	if strings.Compare(errMsg, "") != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	}
+
+		// 	// 같은 비밀번호인지 확인
+		// 	if strings.Compare(passwordCoin, passwordTkn) != 0 {
+		// 		tx.Rollback()
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+		// 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+		// 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// 	} else {
+		// 		fmt.Println("통과")
+		// 		fmt.Println(wltInfo.MmbRegId)
+		// 		wltPsw = password
+		// 	}
+		// }
+
 		var wltPsw string
-		switch wltInfo.WltPswVrfcVer {
-		case 1:
-			ingredients := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
+		var versionInfo int64
 
-			targetBuffer := bytes.NewBuffer(make([]byte, 0))
-			_, err := targetBuffer.WriteString(ingredients)
-			if err != nil {
+		// ver_1
+		ingredients1 := filepath.Join(wltInfo.MmbRegId, seqStr, wltInfo.BlkchnDvCd)
+
+		targetBuffer1 := bytes.NewBuffer(make([]byte, 0))
+		_, err := targetBuffer1.WriteString(ingredients1)
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		hashedByte1 := sha512.Sum512(targetBuffer1.Bytes())
+		hashed1 := hex.EncodeToString(hashedByte1[:])
+
+		// 암호화된 비밀번호
+		password1 := utility.Ase256cbcEnc(hashed1, bcnmafiacommon.MWk)
+
+		passwordTkn1, errMsg := klaytnsdkutility.GetPassword(password1, bcnmafiacommon.MWk)
+		if strings.Compare(errMsg, "") != 0 {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		// ver_2
+		ingredients2 := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
+
+		targetBuffer2 := bytes.NewBuffer(make([]byte, 0))
+		targetBuffer2.WriteString(ingredients2)
+
+		hashedByte2 := sha512.Sum512(targetBuffer2.Bytes())
+		hashed2 := hex.EncodeToString(hashedByte2[:])
+
+		// 암호화된 비밀번호
+		password2 := utility.Ase256cbcEnc(hashed2, bcnmafiacommon.MWk)
+
+		passwordTkn2, errMsg := klaytnsdkutility.GetPassword(password2, bcnmafiacommon.MWk)
+		if strings.Compare(errMsg, "") != 0 {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		// 같은 비밀번호인지 확인
+		if strings.Compare(passwordCoin, passwordTkn1) == 0 {
+			fmt.Println("통과 ver_1")
+			fmt.Println(wltInfo.MmbRegId)
+			wltPsw = password1
+			versionInfo = 1
+		} else if strings.Compare(passwordCoin, passwordTkn2) == 0 {
+			fmt.Println("통과 ver_2")
+			fmt.Println(wltInfo.MmbRegId)
+			wltPsw = password2
+			versionInfo = 2
+		} else {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		if wltInfo.WltPswVrfcVer == 0 {
+			// 지갑 버전정보가 없으므로 해당 회원의 지갑 버전정보 업데이트
+			dbWltUpdates := tx.Table("mmb_wlt")
+			dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ?", wltInfo.MmbRegId)
+			dbWltUpdates = dbWltUpdates.Updates(map[string]interface{}{
+				"wlt_psw_vrfc_ver": versionInfo,
+			})
+			if err := dbWltUpdates.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->WriteString")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->dbWltUpdates.Updates")
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 			}
-
-			hashedByte := sha512.Sum512(targetBuffer.Bytes())
-			hashed := hex.EncodeToString(hashedByte[:])
-
-			// 암호화된 비밀번호
-			password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
-
-			passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
-			if strings.Compare(errMsg, "") != 0 {
+		} else if wltInfo.WltPswVrfcVer != versionInfo {
+			// 지갑 버전정보가 다르므로 회원의 특정 지갑 버전정보 변경
+			dbWltUpdates := tx.Table("mmb_wlt")
+			dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", wltInfo.MmbRegId, wltInfo.BlkchnDvCd)
+			dbWltUpdates = dbWltUpdates.Updates(map[string]interface{}{
+				"wlt_psw_vrfc_ver": versionInfo,
+				"moddt":            srvrTime,
+				"modifr":           "KD",
+			})
+			if err := dbWltUpdates.Error; err != nil {
 				tx.Rollback()
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->dbWltUpdates.Updates")
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-			}
-
-			// 같은 비밀번호인지 확인
-			if strings.Compare(passwordCoin, passwordTkn) != 0 {
-				tx.Rollback()
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
-				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-			} else {
-				fmt.Println("통과")
-				fmt.Println(wltInfo.MmbRegId)
-				wltPsw = password
-			}
-
-		case 2:
-			ingredients := filepath.Join(seqStr, wltInfo.BlkchnDvCd)
-
-			targetBuffer := bytes.NewBuffer(make([]byte, 0))
-			targetBuffer.WriteString(ingredients)
-
-			hashedByte := sha512.Sum512(targetBuffer.Bytes())
-			hashed := hex.EncodeToString(hashedByte[:])
-
-			// 암호화된 비밀번호
-			password := utility.Ase256cbcEnc(hashed, bcnmafiacommon.MWk)
-
-			passwordTkn, errMsg := klaytnsdkutility.GetPassword(password, bcnmafiacommon.MWk)
-			if strings.Compare(errMsg, "") != 0 {
-				tx.Rollback()
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->GetPassword")
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
-				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-			}
-
-			// 같은 비밀번호인지 확인
-			if strings.Compare(passwordCoin, passwordTkn) != 0 {
-				tx.Rollback()
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->Compare old and new password")
-				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, errMsg)
-				return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-			} else {
-				fmt.Println("통과")
-				fmt.Println(wltInfo.MmbRegId)
-				wltPsw = password
 			}
 		}
 
