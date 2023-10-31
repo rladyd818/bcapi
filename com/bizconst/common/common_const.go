@@ -12,6 +12,11 @@ const (
 	SystemModeLocal             = "LOC"
 	SystemPageLimit             = 10
 
+	LogSystemModeReal  LogSystemMode = SystemModeReal
+	LogSystemModeStage LogSystemMode = SystemModeStage
+	LogSystemModeDev   LogSystemMode = SystemModeDev
+	LogSystemModeLocal LogSystemMode = SystemModeLocal
+
 	CommonResultR                                  = "r"
 	CommonResultD                                  = "d"
 	CommonResultSuccess                            = "OK"
@@ -27,14 +32,18 @@ const (
 	AesCoopKey        = "78417350306934260623980855345156" // 제휴사용
 	AesClientShaerKey = "28564821973954268423982495534578" // 클라이언트 공유용
 
-	SystemLogTrace       SystemLogMode = "T"
-	SystemLogDebug       SystemLogMode = "D"
-	SystemLogInfo        SystemLogMode = "I"
-	SystemLogWarn        SystemLogMode = "W"
-	SystemLogError       SystemLogMode = "E"
-	SystemLogFatal       SystemLogMode = "F"
-	SystemLogPanic       SystemLogMode = "P"
-	SystemLogHookMSTeams SystemLogMode = "TEAMS" // 팀즈 웹후킹용
+	SystemLogTrace SystemLogMode = "T"
+	SystemLogDebug SystemLogMode = "D"
+	SystemLogInfo  SystemLogMode = "I"
+	SystemLogWarn  SystemLogMode = "W"
+	SystemLogError SystemLogMode = "E"
+	SystemLogFatal SystemLogMode = "F"
+	SystemLogPanic SystemLogMode = "P"
+	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
+	// 로그 모드 추가 후 config 에 해당 모드의 채널 url 등록시 팀즈 발송됨 - 단, 문자열 수가 1개인 경우 위의 로그모드로 동작하므로 발송오류 발생함에 유의
+	SystemLogHookMSTeams SystemLogMode = "TEAMS"
+	SystemLogHookTest    SystemLogMode = "test"
+	SystemLogHookJoin    SystemLogMode = "join"
 
 	SessionExpireHoursPerDay int64 = 24 // 세션 만료시간
 	SessionInfoDvStr               = "||"
@@ -48,6 +57,7 @@ const (
 
 type (
 	SystemLogMode    string
+	LogSystemMode    string
 	CommonResultType string
 )
 

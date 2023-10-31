@@ -25,8 +25,6 @@ const (
 	DBTypePinpoint = "1"
 )
 
-var GormLogLvl logger.LogLevel // 데이터베이스 로그 레벨
-
 type GormManager struct {
 	db     *gorm.DB
 	sqlDB  *sql.DB

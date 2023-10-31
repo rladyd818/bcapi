@@ -27,6 +27,8 @@ func init() {
 // MafiaAppAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
+	var mafiaMiddleware utility.RequestInfo
+
 	// API Alive Check
 	rgAliveApib := r.Group("/alive")
 	{
@@ -41,7 +43,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 				}
 
 				// gormDB 생성
-				err := gormManager.Initialize(database.GormLogLvl)
+				err := gormManager.Initialize(utility.GormLogLvl)
 				if err != nil {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "alive check->database.Initialize", "db", gormManager.GetDB(), "err", err)
 					c.AbortWithStatus(400)
@@ -69,7 +71,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 앱 세션 토큰 발행
-	rgAppApib := r.Group("/b").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApib := r.Group("/b").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApib.POST("/appcertfc", AppSessTknCreReq) // COM-01-001 앱 세션 토큰 요청
 	}
@@ -82,7 +84,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 공통
-	rgAppApiCom := r.Group("/com").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiCom := r.Group("/com").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
 		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
@@ -105,19 +107,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	}
 
-	rgAppApiComFile := r.Group("/com").Use(utility.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiComFile := r.Group("/com").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiComFile.POST("/appendixfileregurl", ApndFileRegUrlReq) // COM-05-003 첨부 파일 등록 URL 요청
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-004	첨부 파일 등록 (multipart/form-data)
 	}
 
-	rgAppApiPinTkn := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiPinTkn := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiPinTkn.POST("/lgnpinnopintkncnfm", lgnPinNoPinTknCnfmReq) // MEM-05-004 로그인 핀번호 핀토큰 확인 요청
 	}
 
 	// 회원 - 헤더에 T토큰 사용
-	rgAppApiMemAuth := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(TValidator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiMemAuth := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(TValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		// 회원가입
 		rgAppApiMemAuth.POST("/concernspheresave", cncrnSphrSaveReq)                 // MEM-04-001 관심분야 저장 요청
@@ -136,7 +138,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 회원
-	rgAppApiMem := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiMem := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		{ // 응답에 T토큰 발급
 			rgAppApiMem.POST("/socialcertfc", socCertReq)                             // MEM-02-001 소셜 인증 요청
@@ -231,7 +233,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 지갑
-	rgAppApiWlt := r.Group("/wlt").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiWlt := r.Group("/wlt").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiWlt.POST("/walletcreation", KlytWltCreReq)                            // WLT-01-001 지갑 생성
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
@@ -240,7 +242,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// NFT
-	rgAppApiNft := r.Group("/nft").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiNft := r.Group("/nft").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiNft.POST("/klaytnaddressinfoinquiry", KlytAddrInfoInqReq)                   // NFT-01-001 Klaytn 주소 정보 조회
 		rgAppApiNft.POST("/addressinfoinquiry", AddrInfoInqReq)                             // NFT-01-002 주소 정보 조회
@@ -275,7 +277,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 	}
 	// Drops
-	rgAppApiDrp := r.Group("/drp").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiDrp := r.Group("/drp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiDrp.POST("/mafinftcardslinfoinquiry", MafNftCrdSaleInfoInqReq)              // DRP-01-001 마피아 NFT 카드 판매 정보 조회
 		rgAppApiDrp.POST("/mafinftcardpurchaseinfoinquiry", MafNftCrdPchInfoInqReq)         // DRP-01-002 마피아 NFT 카드 구매 정보 조회
@@ -290,7 +292,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// Staking
-	rgAppApiStk := r.Group("/stk").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiStk := r.Group("/stk").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiStk.POST("stakgrequest", KlytStkReq)                                    // STK-01-001 Klaytn 스테이킹 요청
 		rgAppApiStk.POST("stakgrelease", KlytStkRlsReq)                                 // STK-02-001 Klaytn 스테이킹 해제
@@ -307,7 +309,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔
-	rgAppApiCart := r.Group("/cart").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiCart := r.Group("/cart").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		// 카르텔 개설
 		rgAppApiCart.POST("/cartlregrequest", CartRegReq) // CART-21-003 카르텔 등록 요청
@@ -452,7 +454,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 카르텔 구독
-	rgAppApiSsc := r.Group("/ssc").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiSsc := r.Group("/ssc").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSsc.POST("/subscrpboardreg", sscrpBrdReg)    // SSC-01-001 구독 게시판 등록 요청
 		rgAppApiSsc.POST("/subscrpboardchange", sscrpBrdChg) // SSC-01-002 구독 게시판 수정 요청
@@ -500,7 +502,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartsscrpplanpintupgrd", CartSscrpPlanPintUpgrdReq)             // SSC-06-014 카르텔 구독 플랜 포인트 업그레이드
 	}
 
-	rgAppApiGetFunc := r.Group("/ssc").Use(utility.GinGetRequestLogMiddleware())
+	rgAppApiGetFunc := r.Group("/ssc").Use(mafiaMiddleware.GinGetRequestLogMiddleware())
 	{
 		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
@@ -508,7 +510,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 포인트
-	rgAppApiPint := r.Group("/pint").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiPint := r.Group("/pint").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiPint.POST("/memberholdingpointinquiryrequest", MmbHoldPintInqReq)                    // PINT-01-001 회원 보유 포인트 조회 요청
 		rgAppApiPint.POST("/pointunifyutilizationparticularsinquiryrequest", PintUnfyUtlzPtclInqReq) // PINT-01-002 포인트 통합 이용 내역 조회 요청
@@ -525,7 +527,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 후원
-	rgAppApiSpo := r.Group("/spo").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiSpo := r.Group("/spo").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSpo.POST("/spnshrequest", SposReq)                                  // SPO-01-001 후원 요청
 		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq) // SPO-01-002 후원 내역 목록 조회 요청
@@ -533,7 +535,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 정산
-	rgAppApiSetKD := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiSetKD := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq) // SET-02-001 구독 정산 내역 목록
 		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq) // SET-02-002 구독 정산 상세 정보 조회
@@ -549,7 +551,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq) // SET-01-006 정산 수수료 기준 정보 조회
 	}
 
-	rgAppApiSetLio := r.Group("/set").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiSetLio := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSetLio.POST("/spossttlptcllistinq", SposSttlPtclListInqReq) // SET-03-001 후원 정산 내역 목록
 		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq) // SET-03-002 후원 정산 상세 정보 조회
@@ -557,13 +559,13 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq)           // SET-03-004 후원 정산 신청 취소
 	}
 
-	rgAppApiSetSale := r.Group("/sale").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiSetSale := r.Group("/sale").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiSetSale.POST("/nonprogressnftslinquiryrequest", NonPrgrNftSaleInqReq) // SALE-01-001 미 진행 NFT 판매 조회 요청
 		rgAppApiSetSale.POST("/cartnftsalelistinq", CartNftSaleListInqReq)            // SALE-01-002 카르텔 NFT 판매 목록 조회
 	}
 
-	rgAppApiCartVot := r.Group("/vtg").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	rgAppApiCartVot := r.Group("/vtg").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		// 카르텔 투표 게시판 관리
 		rgAppApiCartVot.POST("/cartlvoteboardlistinquiry", cartVotBrdListInqReq) // VTG-01-001 카르텔 투표 게시판 목록 조회
