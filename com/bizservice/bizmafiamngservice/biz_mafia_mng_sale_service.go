@@ -860,6 +860,12 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt)
 		case "SA00800002":
 			// '시세가격'일 때
+			if strings.Compare(pSalePriceInfoReg.BascPmtMnyCd, "") == 0 || pSalePriceInfoReg.BascPmtMnyPrice == 0 {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->required info missing")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400029, err.Error())
+				return false, bcnmafiamngcommon.ME002400029, bcnmafiamngcommon.ME002400029Msg
+			}
+
 			salePriceInfo.BascPmtMnyCd = pSalePriceInfoReg.BascPmtMnyCd
 			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoReg.BascPmtMnyPrice
 			salePriceInfo.SalePrice = decimal.Zero
@@ -1001,19 +1007,29 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		Modifr:         pAdmnInfo.AdmnNm,
 	}
 
-	// 결제수단이 신용카드일 때
+	// 결제수단이 가상화폐일 때
 	if strings.Compare(pSalePriceInfoChg.PmtMetdCd, "PM01000001") == 0 {
-		salePriceInfo.SalePriceCalcCd = pSalePriceInfoChg.PmtMetdCd
+		salePriceInfo.SalePriceCalcCd = pSalePriceInfoChg.SalePriceCalcDvCd
 
 		// 판매가격계산에 따른 분기
 		switch pSalePriceInfoChg.SalePriceCalcDvCd {
 		case "SA00800001":
 			// '지정가격'일 때
-			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoChg.BascPmtMnyPrice
+			salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt)
 		case "SA00800002":
 			// '시세가격'일 때
+			if strings.Compare(pSalePriceInfoChg.BascPmtMnyCd, "") == 0 || pSalePriceInfoChg.BascPmtMnyPrice == 0 {
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->required info missing")
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400029, err.Error())
+				return false, bcnmafiamngcommon.ME002400029, bcnmafiamngcommon.ME002400029Msg
+			}
+
 			salePriceInfo.BascPmtMnyCd = pSalePriceInfoChg.BascPmtMnyCd
+			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoChg.BascPmtMnyPrice
+			salePriceInfo.SalePrice = decimal.Zero
 		}
+	} else {
+		salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt)
 	}
 
 	// 가격정보 업데이트
