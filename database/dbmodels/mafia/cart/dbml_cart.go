@@ -1265,7 +1265,7 @@ type CartNftPmtInfo struct {
 	PmtMmbRegId        string          `json:"payment_member_reg_id" gorm:"column:pmt_mmb_reg_id"`                          //결제회원등록ID
 	CartNftPmtNo       string          `json:"cartl_nft_payment_number" gorm:"column:cart_nft_pmt_no"`                      //카르텔NFT결제번호
 	PmtReqdt           time.Time       `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                 //결제요청일
-	PmtCpldt           time.Time       `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                      //결제완료일
+	PmtCpldt           sql.NullTime    `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                      //결제완료일
 	PmtStCd            string          `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                  //결제상태코드
 	PmtMetdCd          string          `json:"payment_mthd_code" gorm:"column:pmt_metd_cd"`                                 //결제수단코드
 	PmtMnyCd           string          `json:"payment_money_code" gorm:"column:pmt_mny_cd"`                                 //결제화폐코드
