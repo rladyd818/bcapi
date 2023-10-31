@@ -1009,7 +1009,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 
 	// 결제수단이 가상화폐일 때
 	if strings.Compare(pSalePriceInfoChg.PmtMetdCd, "PM01000001") == 0 {
-		salePriceInfo.SalePriceCalcCd = pSalePriceInfoChg.PmtMetdCd
+		salePriceInfo.SalePriceCalcCd = pSalePriceInfoChg.SalePriceCalcDvCd
 
 		// 판매가격계산에 따른 분기
 		switch pSalePriceInfoChg.SalePriceCalcDvCd {
