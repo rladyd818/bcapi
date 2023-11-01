@@ -1545,9 +1545,9 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 				// upsert - 등급수정
 			} else {
-				cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo
-				db.Find(&cartMmbGrd, &cartMmbGrd)
-				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm
+				cartMmbGrd.CartMmbGrdNo = value.CartMmbGrdNo //카르텔회원등급번호 할당
+				db.Find(&cartMmbGrd, &cartMmbGrd)            //할당한 번호로 해당 등급 db모델 찾음
+				cartMmbGrd.CartMmbGrdNm = value.CartMmbGrdNm //이후 모델인 구조체에 최종List 값을 넣어서 업데이트
 				cartMmbGrd.AuthSeq = 1 + int64(i)
 				cartMmbGrd.NftHoldQnt = value.NftHoldQnt
 				cartMmbGrd.Scor = value.Scor

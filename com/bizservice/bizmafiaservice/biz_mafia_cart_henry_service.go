@@ -1857,7 +1857,7 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailSubscrppostcommentinfoinquiry: {
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
-			// 댓글 작성 회원 프로필 이미지
+			// 댓글 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
 		},
 	},

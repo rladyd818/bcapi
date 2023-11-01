@@ -63,6 +63,7 @@ const (
 	PintUseCdChagCan      = "PT00500005" // 충전 취소
 	PintUseCdPintExch     = "PT00500006" // 포인트 교환
 	PintUseCdSposPintSttl = "PT00500007" // 후원 포인트 정산
+	PintUseCdNftPch       = "PT00500008" // NFT 구매
 
 	// 포인트사용상태코드
 	PintUseStCdInProgress = "PT00600001" // 사용 중

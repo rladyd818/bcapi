@@ -16,15 +16,17 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+
 	as "github.com/awa/go-iap/appstore"
 	asapi "github.com/awa/go-iap/appstore/api"
 	"github.com/pkg/errors"
 
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
 )
 
 var systemModeToAppStoreEnv = map[string]as.Environment{
@@ -1284,6 +1286,7 @@ func getPintUseCdForMmbHoldPint() []string {
 		bcnmafiapint.PintUseCdSysAdj,       // 시스템조정
 		bcnmafiapint.PintUseCdChagCan,      // 충전취소
 		bcnmafiapint.PintUseCdPintExch,     // 포인트교환
+		bcnmafiapint.PintUseCdNftPch,       // NFT 구매
 	}
 }
 
