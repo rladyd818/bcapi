@@ -829,6 +829,10 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`left join cart_vot_brd_auth cvba
 					on cvba.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id and cvba.cart_mmb_dv_cd = admcmg.cart_mmb_dv_cd`).
 		Order(`cvb.srt_seq`)
+	// 공개 설정에 따라서 사용자에게 나와야되니
+	if len(pRequest.VotRlseSettpYn) > 0 {
+		crdValid = crdValid.Where(`cvb.rlse_yn = ?`, pRequest.VotRlseSettpYn)
+	}
 	crdValid = crdValid.Find(&list)
 	err = crdValid.Error
 	if err != nil {
