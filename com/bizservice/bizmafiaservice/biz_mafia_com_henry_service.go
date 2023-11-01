@@ -449,3 +449,44 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	return reply, true, "", ""
 }
+
+// SysImgListInq : COM-05-012 시스템 이미지 목록 조회
+// @Summary :
+// @Description : 카르텔 투표의 소셜 아이콘 목록 조회 API
+func SysImgListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiacommon.SysImgListInqReq) (reply bmlmafiacommon.SysImgListInqReply, yn bool, errCd string, errMsg string) {
+
+	var (
+		crdValid *gorm.DB
+		encNew   *utility.ErrNCode
+		err      error
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	crdValid = db.Select(`sii.sys_img_no      SysImgNo
+							 , sii.sys_img_nm      SysImgNm
+							 , sit.file_logic_path ThumnImgUrl
+							 , sit.file_nm         FileNm
+							 , sit.file_sz         FileSz
+							 , sit.reg_seq         RegIdx`).
+		Table(`(select * from sys_img_info where sys_img_cd = ?) sii`, pRequest.SysImgCd).
+		Joins(`inner join (select * from sys_img_thumn where img_resol_cd = ?) sit
+                    on sii.sys_img_reg_id = sit.sys_img_reg_id`, pRequest.ImgResolCd)
+	crdValid = crdValid.Find(&reply.SysImgList)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)").
+			SetErrCode(bcnmafiacommon.E002210001, bcnmafiacommon.E002210001Caus, bcnmafiacommon.E002210001Msg).
+			SetErr(err).
+			Logfs("reply.SysImgList", reply.SysImgList)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	if len(reply.SysImgList) < 1 || reply.SysImgList == nil {
+		reply.SysImgList = make([]bmlmafiacommon.SysImg, 0)
+	}
+
+	return reply, true, "", ""
+}
