@@ -613,6 +613,7 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA008' AND use_yn = 'Y') cc4 ON cc4.com_cd = cnspi.sale_price_calc_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'BC008' AND use_yn = 'Y') cc5 ON cc5.com_cd = cnspi.basc_pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Where("cnsi.cart_nft_sale_no = ?", pSalePriceListInq.CartNftSaleNo)
+	dbSalePriceInfo = dbSalePriceInfo.Order("srt_seq")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSalePriceInfo, pSalePriceListInq.PageNo, pSalePriceListInq.Pagerecnum, &ret.SalePriceList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceListInqReqInfo-->SimplyPagination", err.Error())
