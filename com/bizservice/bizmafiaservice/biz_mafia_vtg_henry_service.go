@@ -1483,17 +1483,15 @@ func CartVotBrdListChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			Logfs("cartVotUpdateBrds", cartVotUpdateBrds)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-	if crdValid.RowsAffected < int64(len(cartVotUpdateBrds)) {
+	if crdValid.RowsAffected == 0 {
 		encNew.SetTag("CartVotBrdListChg --> Create(&cartVotUpdateBrds)").
-			SetErrCode(bcnmafiacommon.E002210013, bcnmafiacommon.E002210013Caus, bcnmafiacommon.E002210013Msg).
-			Logfs("cartVotUpdateBrds", cartVotUpdateBrds)
-		return reply, false, encNew.Code(), encNew.Msg()
+			Loggingf(bcnmafiacommon.E002210013, bcnmafiacommon.E002210013Caus, bcnmafiacommon.E002210013Msg, "cartVotUpdateBrds", cartVotUpdateBrds)
 	}
 	crdValid = nil
 
 	reply.RqsrCartMmbGrdCd = myDbmlCartMmbGrd.CartMmbDvCd
 
-	// 트랜잭션 커밋
+	// 트랜잭션 커밋 - 하단 처리를 위해 변경값을 미리 적용 후 조회하게 함
 	if err := tx.Commit().Error; err != nil {
 		encNew.SetTag("CartVotBrdListChg --> Error committing transaction").
 			SetErrCode(bcnmafiacommon.E002219999, bcnmafiacommon.E002219999Caus, bcnmafiacommon.E002219999Msg).
