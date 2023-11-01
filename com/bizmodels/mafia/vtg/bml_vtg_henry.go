@@ -173,8 +173,9 @@ type CartNVotNAuth struct {
 
 // CartVotBrdListInqReq : VTG-01-001 카르텔 투표 게시판 목록 조회
 type CartVotBrdListInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"required"`  //카르텔번호
+	MmbNo          string `json:"member_number" binding:"required"`           //회원번호
+	CartNo         string `json:"cartl_number" binding:"required"`            //카르텔번호
+	VotRlseSettpYn string `json:"vote_release_settup_fg" binding:"omitempty"` //투표공개설정여부
 }
 type CartVotBrdListInqReply struct {
 	MmbGrdCd       string           `json:"member_grade_code"`     //회원등급코드
