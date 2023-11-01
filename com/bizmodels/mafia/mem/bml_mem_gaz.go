@@ -46,6 +46,7 @@ type BasicInfo struct {
 	GoglOtimpRegYn   string `json:"gogle_otp_reg_fg" gorm:"gogl_otimp_reg_yn"`               //구글OTP등록여부
 	CphoneNo         string `json:"mphone_number" gorm:"cphone_no"`                          //휴대폰번호
 	CphoneSefCertYn  string `json:"mphone_self_certfc_fg" gorm:"cphone_sef_cert_yn"`         //휴대폰본인인증여부
+	CartVotNotcYn    string `json:"cartl_vote_note_fg"`                                      //카르텔투표알림여부
 }
 
 // 마이페이지회원정보회신 - 관심분야목록
