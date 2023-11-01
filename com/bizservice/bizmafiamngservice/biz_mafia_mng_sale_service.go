@@ -212,7 +212,7 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		RoytPaymMnyCd:    pSaleInfoReg.RoytPaymMnyCd,
 		// SrtSeq: ,
 		Regdt:  srvrTime,
-		Regr:   "",
+		Regr:   pAdmnInfo.AdmnNm,
 		Moddt:  sql.NullTime{},
 		Modifr: "",
 	}
@@ -309,6 +309,7 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		RoytPaymRto:   decimal.NewFromInt(pSaleInfoChg.RoytPaymRto),
 		RoytPaymMnyCd: pSaleInfoChg.RoytPaymMnyCd,
 		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:        pAdmnInfo.AdmnNm,
 	}
 
 	dbSaleInfoUpdate := db.Table("cart_nft_sale_info").Where("cart_nft_sale_no = ?", pSaleInfoChg.CartNftSaleNo).Updates(&saleInfo)
@@ -352,6 +353,7 @@ func SaleInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	saleInfo := dbmlmafiasale.CartNftSaleInfo{
 		SaleStCd: "SA00200006",
 		Moddt:    sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:   pAdmnInfo.AdmnNm,
 	}
 
 	dbSaleInfoUpdates := tx.Where("cart_nft_sale_reg_id = ?", cartNftSaleRegId)
@@ -367,6 +369,7 @@ func SaleInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	salePriceInfo := dbmlmafiasale.CartNftSalePriceInfo{
 		PriceApclStCd: "SA00500004",
 		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:        pAdmnInfo.AdmnNm,
 	}
 
 	dbSalePriceInfoUpdates := tx.Where("cart_nft_sale_reg_id = ?", cartNftSaleRegId)
@@ -395,6 +398,7 @@ func SaleInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
 		DcStCd: "SA00700004",
 		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr: pAdmnInfo.AdmnNm,
 	}
 
 	dbSaleDcInfoUpdates := tx.Where("cart_nft_sale_price_reg_id IN ?", salePriceRegIds)
@@ -507,6 +511,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		saleImgInfo := dbmlmafiasale.CartNftSaleImg{
 			FileLogicPath: imgFilePath,
 			Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+			Modifr:        pAdmnInfo.AdmnNm,
 		}
 		dbSaleImgUpdates := tx.Table("cart_nft_sale_img")
 		dbSaleImgUpdates = dbSaleImgUpdates.Where("cart_nft_sale_img_no = ?", saleImg.CartNftSaleImgNo)
@@ -526,7 +531,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 			FilePhycPath:     "",
 			FileLogicPath:    imgFilePath,
 			Regdt:            srvrTime,
-			Regr:             "",
+			Regr:             pAdmnInfo.AdmnNm,
 			Moddt:            sql.NullTime{},
 			Modifr:           "",
 		}
@@ -845,7 +850,7 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		SrtSeq:                srtSeq,
 		RpsSalePriceYn:        pSalePriceInfoReg.RpsSalePriceYn,
 		Regdt:                 srvrTime,
-		Regr:                  "",
+		Regr:                  pAdmnInfo.AdmnNm,
 		Moddt:                 sql.NullTime{},
 		Modifr:                "",
 	}
@@ -897,7 +902,7 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			CartNftSalePriceRegId: salePriceInfo.CartNftSalePriceRegId,
 			PriceXpsDvCd:          priceXpsDvReq.PriceXpsDvCd,
 			Regdt:                 srvrTime,
-			Regr:                  "",
+			Regr:                  pAdmnInfo.AdmnNm,
 		})
 	}
 
@@ -1050,7 +1055,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			CartNftSalePriceRegId: prevSalePriceInfo.CartNftSalePriceRegId,
 			PriceXpsDvCd:          priceXpsDvReq.PriceXpsDvCd,
 			Regdt:                 srvrTime,
-			Regr:                  "",
+			Regr:                  pAdmnInfo.AdmnNm,
 		})
 	}
 
@@ -1103,6 +1108,7 @@ func SalePriceInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	salePriceInfo := dbmlmafiasale.CartNftSalePriceInfo{
 		PriceApclStCd: "SA00500004",
 		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr:        pAdmnInfo.AdmnNm,
 	}
 
 	dbSalePriceInfoUpdates := tx.Where("cart_nft_sale_price_no = ?", pSalePriceInfoDel.CartNftSalePriceNo)
@@ -1130,6 +1136,7 @@ func SalePriceInfoDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
 		DcStCd: "SA00700004",
 		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr: pAdmnInfo.AdmnNm,
 	}
 
 	dbSaleDcInfoUpdates := tx.Where("cart_nft_sale_price_reg_id IN ?", salePriceRegIds)
@@ -1290,7 +1297,7 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 		DcAmt:                 decimal.NewFromInt(pSaleDcReg.DcAmt),
 		DcRt:                  decimal.NewFromInt(pSaleDcReg.DcRt),
 		Regdt:                 srvrTime,
-		Regr:                  "",
+		Regr:                  pAdmnInfo.AdmnNm,
 		Moddt:                 sql.NullTime{},
 		Modifr:                "",
 	}
@@ -1381,7 +1388,7 @@ func SaleDcChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcChg
 		DcAmt:    decimal.NewFromInt(pSaleDcChg.DcAmt),
 		DcRt:     decimal.NewFromInt(pSaleDcChg.DcRt),
 		Moddt:    sql.NullTime{Time: srvrTime, Valid: true},
-		Modifr:   "",
+		Modifr:   pAdmnInfo.AdmnNm,
 	}
 
 	// 판매 할인 정보 업데이트
@@ -1407,6 +1414,7 @@ func SaleDcDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcDel
 	saleDcInfo := dbmlmafiasale.CartNftSaleDcInfo{
 		DcStCd: "SA00700004",
 		Moddt:  sql.NullTime{Time: srvrTime, Valid: true},
+		Modifr: pAdmnInfo.AdmnNm,
 	}
 
 	// 판매 할인 정보 업데이트
@@ -1490,8 +1498,9 @@ func SaleNftRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleNftR
 	dbCartNftInfo := db.Select(`
 		cn.cart_nft_reg_id,
 		cnsi.cart_nft_sale_reg_id,
-		NOW() as regdt
-	`)
+		NOW() as regdt,
+		? as regr
+	`, pAdmnInfo.AdmnNm)
 	dbCartNftInfo = dbCartNftInfo.Table("cart_nft cn")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart c ON c.cart_reg_id = cn.cart_reg_id")
 	dbCartNftInfo = dbCartNftInfo.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_reg_id = c.cart_reg_id")

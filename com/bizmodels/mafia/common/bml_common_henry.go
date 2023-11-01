@@ -84,3 +84,21 @@ type PostNFilesForMmbNtryCartPostListInqReq struct {
 	FileTotal        int    // 파일의 총 개수
 	FileSeq          int    // 파일 순번
 }
+
+// SysImgListInqReq COM-05-012 시스템 이미지 목록 조회
+type SysImgListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
+	SysImgCd   string `json:"system_img_code" binding:"required"` //시스템이미지코드
+	ImgResolCd string `json:"img_resolu_code" binding:"required"` //이미지해상도코드
+}
+type SysImgListInqReply struct {
+	SysImgList []SysImg `json:"system_img_list"` //시스템이미지목록
+}
+type SysImg struct {
+	SysImgNo    string `json:"system_img_number"` //시스템이미지번호
+	SysImgNm    string `json:"system_img_name"`   //시스템이미지명
+	ThumnImgUrl string `json:"thumbnail_img_url"` //썸네일이미지url
+	FileNm      string `json:"file_name"`         //파일명
+	FileSz      string `json:"file_size"`         //파일크기
+	RegIdx      int64  `json:"reg_indexnumber"`   //등록순번
+}

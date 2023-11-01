@@ -115,7 +115,7 @@ func InitLogger() {
 	)
 
 	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.LogSystemMode)])
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// file or console
 	if strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
@@ -189,11 +189,11 @@ func InitLogger() {
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch bcncommon.SystemLogMode(useConfig.LogSystemMode) {
-	case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
+	switch bcncommon.LogSystemMode(useConfig.LogSystemMode) {
+	case bcncommon.LogSystemModeReal:
 		// new default logger
 		Logger = zerolog.New(logWriter)
-	case bcncommon.SystemLogInfo, bcncommon.SystemLogDebug, bcncommon.SystemLogTrace:
+	case bcncommon.LogSystemModeStage, bcncommon.LogSystemModeDev, bcncommon.LogSystemModeLocal:
 		// simple format
 		Logger = zerolog.New(output)
 	default:
