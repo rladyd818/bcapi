@@ -189,11 +189,11 @@ func InitLogger() {
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch bcncommon.SystemLogMode(useConfig.LogSystemMode) {
-	case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
+	switch bcncommon.LogSystemMode(useConfig.LogSystemMode) {
+	case bcncommon.LogSystemModeReal:
 		// new default logger
 		Logger = zerolog.New(logWriter)
-	case bcncommon.SystemLogInfo, bcncommon.SystemLogDebug, bcncommon.SystemLogTrace:
+	case bcncommon.LogSystemModeStage, bcncommon.LogSystemModeDev, bcncommon.LogSystemModeLocal:
 		// simple format
 		Logger = zerolog.New(output)
 	default:
