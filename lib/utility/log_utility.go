@@ -115,7 +115,7 @@ func InitLogger() {
 	)
 
 	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.LogSystemMode)])
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(useConfig.SystemLogMode)])
 
 	// file or console
 	if strings.Compare(useConfig.SystemLogPrintMode, "F") == 0 {
