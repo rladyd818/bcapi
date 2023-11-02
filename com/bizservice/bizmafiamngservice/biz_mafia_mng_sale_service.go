@@ -81,7 +81,7 @@ func SaleMgntListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	}
 
 	// 판매시작일 ~ 판매종료일
-	dbCartNftSaleInfo = dbCartNftSaleInfo.Where("(DATE(?) BETWEEN cnsi.sale_strdt AND cnsi.sale_enddt) OR (DATE(?) BETWEEN cnsi.sale_strdt AND cnsi.sale_enddt)", pSaleMgntListInq.SaleStrdt, pSaleMgntListInq.SaleEnddt)
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Where("cnsi.sale_strdt BETWEEN ? AND ? OR cnsi.sale_enddt BETWEEN ? AND ?", pSaleMgntListInq.SaleStrdt, pSaleMgntListInq.SaleEnddt, pSaleMgntListInq.SaleStrdt, pSaleMgntListInq.SaleEnddt)
 
 	// 판매검색시작수량
 	if pSaleMgntListInq.SaleSrchStrQnt > 0 && pSaleMgntListInq.SaleSrchEndQnt > 0 {
