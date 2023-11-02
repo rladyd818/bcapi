@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -391,7 +392,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	if strings.Compare(pCartSscrpPlanSave.ImgFilePath, "") != 0 {
 		_, fileName := path.Split(pCartSscrpPlanSave.ImgFilePath)
 		pTgtUrl := path.Join("CM00700023", pCartSscrpPlanSave.CartNo, pCartSscrpPlanSave.SscrpPlanNo, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->AwsS3CopyDeleteFile")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, errMsg)
@@ -1157,7 +1158,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->Unmarshal")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -1494,7 +1495,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		Payload:      sscrpPlanInfo.SscrpPlanRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      useConfig.PgTestYn,
+		TestPay:      bmlcommon.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}
@@ -2832,7 +2833,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->Unmarshal")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -3215,7 +3216,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Payload:      sscrpPlanInfo.SscrpPlanRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      useConfig.PgTestYn,
+		TestPay:      bmlcommon.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}

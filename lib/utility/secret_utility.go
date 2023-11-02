@@ -2,6 +2,7 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"context"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -9,7 +10,7 @@ import (
 )
 
 func GetSecretManagerClient() *secretsmanager.Client {
-	cfg, err := GetAwsConfig(useConfig.SecretAccessKey, useConfig.SecretSecretKey)
+	cfg, err := GetAwsConfig(bmlcommon.GetConfig().SecretAccessKey, bmlcommon.GetConfig().SecretSecretKey)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogDebug, "GetSecretManagerClient->GetAwsConfig", err)
 		return nil

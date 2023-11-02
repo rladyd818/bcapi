@@ -884,7 +884,7 @@ func AppVerListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -941,7 +941,7 @@ func AppVerDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -998,7 +998,7 @@ func AppVerCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1054,7 +1054,7 @@ func AppVerChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1110,7 +1110,7 @@ func AppVerDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1166,7 +1166,7 @@ func PgmListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1223,7 +1223,7 @@ func PgmDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1280,7 +1280,7 @@ func PgmCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1336,7 +1336,7 @@ func PgmChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1392,7 +1392,7 @@ func PgmDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return

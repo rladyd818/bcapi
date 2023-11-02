@@ -29,9 +29,6 @@ import (
 )
 
 var (
-	// system config
-	sysCnfgrn bmlcommon.SysUseConfig
-
 	// 회원등급코드와 카르텔등급코드의 매핑
 	mmbGrdCdToCartGrdCd = map[string]string{
 		bcnmafiamem.MmbGrdCapo:     bcnmafiacart.CartMmbLvCapo,     // capo
@@ -39,11 +36,6 @@ var (
 		bcnmafiamem.MmbGrdCommon:   bcnmafiacart.CartMmbLvCommon,   // common citizen
 	}
 )
-
-func init() {
-	// 설정 파일에서 각 공급자별 정보를 가져옴
-	sysCnfgrn = utility.GetConfig()
-}
 
 // convVotDtToKST : 투표시간 포맷 변경
 // @Summary : 클라이언트로부터 받은 데이터 시간포맷("2022-09-15 am:01:00")으로부터 KST로 변환
@@ -936,7 +928,7 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pBmlMmbInfo b
 	// 파라미터 체크
 	if len(pMmbInfo.MmbRegId) < 1 ||
 		len(pMmbInfo.MmbGrdCd) < 1 ||
-		len(sysCnfgrn.CartRegIds) < 1 {
+		len(bmlcommon.GetConfig().CartRegIds) < 1 {
 		return
 	}
 
@@ -957,7 +949,7 @@ func NtryCartForNewMmb(db *gorm.DB, pMmbInfo dbmlmafiamem.MmbInfo, pBmlMmbInfo b
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 여러 카르텔에 대한 자동가입
-	for _, v := range sysCnfgrn.CartRegIds {
+	for _, v := range bmlcommon.GetConfig().CartRegIds {
 
 		// for 문 내에서의 참조값들 초기화
 		cartNEnty.InitCartNEnty()
@@ -3088,7 +3080,7 @@ func changePostFiles(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, /*s3 *file.S3In
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(tx)
 
-	s3Info = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// 첨부파일여부 확인
 	if strings.Compare(pRequestFileApndYn, bcnmafiacart.FlagN) == 0 {
@@ -3303,7 +3295,7 @@ func changePostFilesRollback(cartPost dbmlmafiacart.CartPost) (enc *utility.ErrN
 		orgDirPath     string
 	)
 
-	s3Info = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// 원본 디렉토리
 	orgDir = []string{bcnmafiamem.FileUploadPostFile, cartPost.BltnNo}
@@ -9689,7 +9681,7 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -9819,7 +9811,7 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -10782,7 +10774,7 @@ func PostApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	PostFileDel(tx, &pMmbInfo, encNew, s3, *pRequest)
 	if encNew.ErrCode() != nil {
@@ -11370,7 +11362,7 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -11499,7 +11491,7 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -11659,7 +11651,7 @@ func NotiMttrApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	PostFileDel(tx, &pMmbInfo, encNew, s3, *pRequest)
 	if encNew.ErrCode() != nil {

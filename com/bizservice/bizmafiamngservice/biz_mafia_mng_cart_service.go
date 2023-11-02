@@ -7,6 +7,7 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -827,7 +828,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		if len(pRequest.CartImgUrl) > 0 {
 			ext := path.Ext(pRequest.CartImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, newCartNoInfo.NewCartNo+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, pTgtUrl)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.CartImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
@@ -1538,7 +1539,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			ext := path.Ext(cartOpenReqProcDBInfo.CartProfImg)
 			ext = strings.ToLower(ext)
 			// 요청 이미지 가져오기
-			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartProfImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartProfImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -1569,7 +1570,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				}
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "PROF"+nowTime+ext)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1616,7 +1617,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			ext = strings.ToLower(ext)
 
 			// 요청 이미지 가져오기
-			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartCvrImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartCvrImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500034, bcnmafiamngcommon.ME001500034Msg
@@ -1646,7 +1647,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				}
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "WebCOV"+nowTime+ext)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->WebCovImg")
@@ -1694,7 +1695,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			ext = strings.ToLower(ext)
 
 			// 요청 이미지 가져오기
-			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartMbleCvrImg, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartMbleCvrImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500036, bcnmafiamngcommon.ME001500036Msg
@@ -1724,7 +1725,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				}
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, newCartNoInfo.NewCartNo, s.sizePath, "MblCOV"+nowTime+ext)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMbleCovImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMbleCovImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->MbleCovImg")

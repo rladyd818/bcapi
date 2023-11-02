@@ -83,8 +83,6 @@ var (
 		"google": bcnmafiamem.Ggl,
 	}
 
-	authCnfgrn bmlcommon.SysUseConfig
-
 	notAllowedString = " !@#$%^&*()-=_+`~[]\\{}|;':\",./<>?"
 	nickRuneSizeMax  = 20
 	stMsgRuneSizeMax = 30
@@ -97,19 +95,17 @@ func init() {
 		kakaoRedirectPath  string
 	)
 
-	// 설정 파일에서 각 공급자별 정보를 가져옴
-	authCnfgrn = utility.GetConfig()
 	// redirect_uri
-	//appleRedirectPath = authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Apple.RdrtPath
-	googleRedirectPath = authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Google.RdrtPath
-	kakaoRedirectPath = authCnfgrn.AuthConfig.SvcURL + authCnfgrn.AuthConfig.AuthPrvds.Kakao.RdrtPath
-	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", authCnfgrn.AuthConfig.SvcURL)
+	//appleRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.RdrtPath
+	googleRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath
+	kakaoRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.RdrtPath
+	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", bmlcommon.GetConfig().AuthConfig.SvcURL)
 	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		//apple.New(authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(authCnfgrn.AuthConfig.AuthPrvds.Google.Ky, authCnfgrn.AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
-		kakao.New(authCnfgrn.AuthConfig.AuthPrvds.Kakao.Ky, authCnfgrn.AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
+		//apple.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
+		kakao.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
 }
 
@@ -195,10 +191,10 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 			client = apple.New() // Generate a new validation client
 		)
 
-		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
+		bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
 		// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
 		if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
-			bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
+			bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
 		}
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> bid", bid)
 
@@ -209,9 +205,9 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		//teamID - Your 10-character Team ID
 		//clientID - Your Services ID, e.g. com.aaronparecki.services
 		//keyID - Find the 10-char Key ID value from the portal
-		secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+		secret, err = apple.GenerateClientSecret(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
 
@@ -985,17 +981,17 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 	data.Set("message", smsReq.Message)
 
 	// 요청생성
-	request, err = http.NewRequest(http.MethodPost, authCnfgrn.SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	request, err = http.NewRequest(http.MethodPost, bmlcommon.GetConfig().SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
 		return enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E000400069, bcnmafiacommon.E000400069Caus, bcnmafiacommon.E000400069Msg, err)
 	}
 
 	// 요청경로
-	client := NewWithURL(authCnfgrn.SmsSimpleInfo.Api)
+	client := NewWithURL(bmlcommon.GetConfig().SmsSimpleInfo.Api)
 
 	// 요청정보
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> authCnfgrn.SmsSimpleInfo.Key.App", authCnfgrn.SmsSimpleInfo.Key.App)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> bmlcommon.GetConfig().SmsSimpleInfo.Key.App", bmlcommon.GetConfig().SmsSimpleInfo.Key.App)
 	request.Header.Add("Authorization", authKey)
 	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
 
@@ -1283,10 +1279,10 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 
-	bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidApp
+	bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
 	// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
 	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
-		bid = authCnfgrn.AuthConfig.AuthPrvds.Apple.BidWeb
+		bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> bid", bid)
 
@@ -1297,7 +1293,7 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 	//teamID - Your 10-character Team ID
 	//clientID - Your Services ID, e.g. com.aaronparecki.services
 	//keyID - Find the 10-char Key ID value from the portal
-	secret, err = apple.GenerateClientSecret(authCnfgrn.AuthConfig.AuthPrvds.Apple.Secrt, authCnfgrn.AuthConfig.AuthPrvds.Apple.Tid, bid, authCnfgrn.AuthConfig.AuthPrvds.Apple.Ky)
+	secret, err = apple.GenerateClientSecret(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 	if err != nil {
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 	}
@@ -1421,9 +1417,9 @@ func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo strin
 
 	// 회원에게 인증번호 전송
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-	enc = sendSmsForJoin(pMmbInfo, pCphoneNo, authCnfgrn.SmsSimpleInfo.Key.App, authNumStr)
+	enc = sendSmsForJoin(pMmbInfo, pCphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.App, authNumStr)
 	if enc != nil {
-		enc = sendSmsForJoin(pMmbInfo, pCphoneNo, authCnfgrn.SmsSimpleInfo.Key.Mng, authNumStr)
+		enc = sendSmsForJoin(pMmbInfo, pCphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.Mng, authNumStr)
 		if enc != nil {
 			authHashKeyStr = ""
 			return

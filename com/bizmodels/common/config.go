@@ -1,5 +1,19 @@
 package common
 
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	"fmt"
+	"gopkg.in/yaml.v3"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+var (
+	isLoadedConfig bool
+	SysConfig      SysUseConfig
+)
+
 // APIConfig : API 서버 환경 설정
 type APIConfig struct {
 	SystemRunMode string  `yaml:"system_run_mode"`
@@ -9,6 +23,68 @@ type APIConfig struct {
 	RealService   Service `yaml:"real_service"`
 	DevService    Service `yaml:"dev_service"`
 	LocalService  Service `yaml:"local_service"`
+}
+
+// LoadConfig load config.yml and unmarshal
+func (config *APIConfig) LoadConfig() {
+	yamlFilePath, _ := filepath.Abs("./config.yml")
+	yamlFile, err := os.ReadFile(yamlFilePath)
+	if err != nil {
+		fmt.Println(err)
+		panic(err)
+	}
+
+	err = yaml.Unmarshal(yamlFile, &config)
+	if err != nil {
+		panic(err)
+	}
+}
+
+// GetOsArgs get excute arguments
+func (config *APIConfig) GetOsArgs() {
+	fmt.Printf("GetConfig() > os.Args[0:1] %v\n", os.Args[0])
+	if len(os.Args) > 1 {
+		config.SystemRunMode = GetOSArgInfo(1)
+		fmt.Printf("GetConfig() > os.Args[1:2] %v\n", os.Args[1])
+	}
+
+	if len(os.Args) > 2 {
+		config.SystemMode = GetOSArgInfo(2)
+		config.LogSystemMode = config.SystemMode
+
+		if strings.Compare(bcncommon.SystemModeStage, config.SystemMode) == 0 {
+			config.SystemMode = bcncommon.SystemModeReal
+		}
+
+		fmt.Printf("GetConfig() > os.Args[2:3] %v\n", os.Args[2])
+	}
+}
+
+// ReSetConfigInfo :
+func (config *APIConfig) ReSetConfigInfo() *APIConfig {
+	if len(GetOSArgInfo(1)) > 0 {
+		config.SystemRunMode = GetOSArgInfo(1)
+	}
+
+	if len(GetOSArgInfo(2)) > 0 {
+		config.SystemMode = GetOSArgInfo(2)
+	}
+
+	return config
+}
+
+// GetOSArgInfo :
+func GetOSArgInfo(pArgNum int) string {
+	switch pArgNum {
+	case 1:
+		argsInfo := os.Args[1]
+		return argsInfo
+	case 2:
+		argsInfo := os.Args[2]
+		return argsInfo
+	default:
+		return ""
+	}
 }
 
 // SysUseConfig : API 서버 환경 설정
@@ -28,7 +104,7 @@ type SysUseConfig struct {
 	ServiceNetworkTLSServerKey string
 	ServiceNetworkPort         string
 
-	DataBaseTarget      string
+	Rds                 Rds
 	RedisMode           string
 	RedisServerIP       []string
 	RedisServerPort     []string
@@ -123,7 +199,7 @@ type Service struct {
 	SystemLogPrintMode string             `yaml:"system_log_print_mode"`
 	ServiceName        string             `yaml:"service_name"`
 	ServiceNetwork     ServiceNetwork     `yaml:"service_network"`
-	DataBase           DataBase           `yaml:"data_base"`
+	Rds                Rds                `yaml:"rds"`
 	Redis              Redis              `yaml:"redis"`
 	SystemLog          SystemLog          `yaml:"system_log"`
 	ImageFile          ImageFile          `yaml:"image_file"`
@@ -159,8 +235,9 @@ type ServiceNetwork struct {
 	TLSServerKey string `yaml:"tls_server_key"`
 	Port         string `yaml:"port"`
 }
-type DataBase struct {
-	Target string `yaml:"target"`
+type Rds struct {
+	Master string `yaml:"master"`
+	Slave  string `yaml:"slave"`
 }
 type Redis struct {
 	RedisMode      string   `yaml:"redis_mode"`
@@ -330,4 +407,162 @@ type EmailAddress struct {
 type LogConfig struct {
 	TeamsChannel []TeamsChannel `yaml:"teams_channel"`
 	Emails       []EmailAddress `yaml:"emails"`
+}
+
+func (c *SysUseConfig) ConvertService(service Service) {
+	c.SystemLogFlag = service.SystemLogFlag
+	c.SystemLogMode = service.SystemLogMode
+	c.SystemLogPrintMode = service.SystemLogPrintMode
+
+	c.ServiceName = service.ServiceName
+	c.ServiceNetworkDomain = service.ServiceNetwork.Domain
+	c.ServiceNetworkTLSServerCrt = service.ServiceNetwork.TLSServerCrt
+	c.ServiceNetworkTLSServerKey = service.ServiceNetwork.TLSServerKey
+	c.ServiceNetworkPort = service.ServiceNetwork.Port
+
+	c.Rds = service.Rds
+	c.RedisMode = service.Redis.RedisMode
+	c.RedisServerIP = service.Redis.ServerIP
+	c.RedisServerPort = service.Redis.ServerPort
+	c.RedisServerPassword = service.Redis.ServerPassword
+
+	c.SystemLogLocalDirectory = service.SystemLog.LocalDirectory
+	c.LocalImageFilePath = service.ImageFile.LocalDirectory
+	c.HTTPImageURL = service.ImageFile.ImageURL
+	c.LocalUploadFilePath = service.UploadFile.LocalDirectory
+	c.LocalTempFilePath = service.TempFile.LocalDirectory
+
+	c.GcloudInfoProjectNm = service.GcloudInfo.ProjectNm
+	c.GcloudInfoProjectID = service.GcloudInfo.ProjectID
+	c.GcloudInfoStorageFileBucketNm = service.GcloudInfo.StorageFileBucketNm
+	c.GcloudInfoStorageFileBucketURL = service.GcloudInfo.StorageFileBucketURL
+	c.GcloudInfoStorageImgBucketNm = service.GcloudInfo.StorageImgBucketNm
+	c.GcloudInfoStorageImgBucketURL = service.GcloudInfo.StorageImgBucketURL
+
+	c.AwsBucketInfoAwsRegion = service.AwsBucketInfo.AwsRegion
+	c.AwsBucketInfoAwsAccessKey = service.AwsBucketInfo.AwsAccessKey
+	c.AwsBucketInfoAwsSecretKey = service.AwsBucketInfo.AwsSecretKey
+	c.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
+
+	c.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
+	c.AwsBlockBucketInfoAwsAccessKey = service.AwsBlockBucketInfo.AwsAccessKey
+	c.AwsBlockBucketInfoAwsSecretKey = service.AwsBlockBucketInfo.AwsSecretKey
+	c.AwsBlockBucketInfoBucketName = service.AwsBlockBucketInfo.BucketName
+
+	c.FirebaseInfoProjectID = service.FirebaseInfo.ProjectID
+
+	c.KeyFileGcloudServiceAuthKey = service.KeyFile.GcloudServiceAuthKey
+	c.KeyFileFirebaseServiceAuthKey = service.KeyFile.FirebaseServiceAuthKey
+	c.KeyFileEthKeyStore = service.KeyFile.EthKeyStore
+	c.KeyFileKlayKeyStore = service.KeyFile.KlayKeystore
+	c.KeyFilePolygonKeyStore = service.KeyFile.PolygonKeystore
+
+	c.SmsLibDirectory = service.SmsInfo.SmsLibDirectory
+	c.SmsSvcSiteCode = service.SmsInfo.SmsSvcSiteCode
+	c.SmsSvcSitePwd = service.SmsInfo.SmsSvcSitePwd
+	c.SmsSimpleInfo.Api = service.SmsSimpleInfo.Api
+	c.SmsSimpleInfo.Key.App = service.SmsSimpleInfo.Key.App
+	c.SmsSimpleInfo.Key.Mng = service.SmsSimpleInfo.Key.Mng
+
+	c.HlfUseYn = service.Hlf.HlfUseYn
+	c.HlfEnvrFilePath = service.Hlf.HlfEnvrFilePath
+	c.HlfChnlNm = service.Hlf.ChnlNm
+	c.HlfMspOrg = service.Hlf.MspOrg
+	c.HlfMspUsr = service.Hlf.MspUsr
+	c.HlfCntnPeer = service.Hlf.CntnPeer
+
+	c.EthUseYn = service.Eth.EthUseYn
+	c.EthServer = service.Eth.EthServer
+	c.EthOrign = service.Eth.EthOrign
+	c.KlaytnUseYn = service.Klaytn.KlaytnUseYn
+	c.KlaytnServer = service.Klaytn.KlaytnServer
+	c.PolygonUseYn = service.Polygon.PolygonUseYn
+	c.PolygonServer = service.Polygon.PolygonServer
+	c.PolygonOrign = service.Polygon.PolygonOrign
+
+	c.AuthConfig.SvcURL = service.AuthConfig.SvcURL
+	c.AuthConfig.AuthPrvds.Kakao.Ky = service.AuthConfig.AuthPrvds.Kakao.Ky
+	c.AuthConfig.AuthPrvds.Kakao.Secrt = service.AuthConfig.AuthPrvds.Kakao.Secrt
+	c.AuthConfig.AuthPrvds.Kakao.RdrtPath = service.AuthConfig.AuthPrvds.Kakao.RdrtPath
+	c.AuthConfig.AuthPrvds.Google.Ky = service.AuthConfig.AuthPrvds.Google.Ky
+	c.AuthConfig.AuthPrvds.Google.Secrt = service.AuthConfig.AuthPrvds.Google.Secrt
+	c.AuthConfig.AuthPrvds.Google.RdrtPath = service.AuthConfig.AuthPrvds.Google.RdrtPath
+	c.AuthConfig.AuthPrvds.Apple.Ky = service.AuthConfig.AuthPrvds.Apple.Ky
+	c.AuthConfig.AuthPrvds.Apple.Secrt = service.AuthConfig.AuthPrvds.Apple.Secrt
+	c.AuthConfig.AuthPrvds.Apple.RdrtPath = service.AuthConfig.AuthPrvds.Apple.RdrtPath
+	c.AuthConfig.AuthPrvds.Apple.Tid = service.AuthConfig.AuthPrvds.Apple.Tid
+	c.AuthConfig.AuthPrvds.Apple.BidApp = service.AuthConfig.AuthPrvds.Apple.BidApp
+	c.AuthConfig.AuthPrvds.Apple.BidWeb = service.AuthConfig.AuthPrvds.Apple.BidWeb
+
+	c.CartRegIds = service.AutoNtryCart.CartRegIds
+
+	c.Host = service.PinpointInfo.Host
+
+	c.SecretName = service.SecretManagerInfo.SecretName
+	c.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
+	c.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
+
+	c.PgBaseUrl = service.PgInfo.PgBaseUrl
+	c.PgTestYn = service.PgInfo.PgTestYn
+
+	c.KafkaNodes = service.KafkaInfo.KafkaNodes
+
+	c.AwsIvsRegion = service.IvsInfo.AwsRegion
+	c.AwsIvsAccessKey = service.IvsInfo.AwsAccessKey
+	c.AwsIvsSecretKey = service.IvsInfo.AwsSecretKey
+
+	c.AwsSesInfoRegion = service.AwsSesInfo.AwsRegion
+	c.AwsSesInfoAccessKey = service.AwsSesInfo.AwsAccessKey
+	c.AwsSesInfoSecretKey = service.AwsSesInfo.AwsSecretKey
+
+	c.MafiChatDomain = service.MafiChat.Domain
+	c.MafiChatProtocol = service.MafiChat.Protocol
+
+	c.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
+	c.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
+
+	c.LogConfig = service.LogConfig
+}
+
+// GetConfig - 설정 가져오기 (싱글톤으로 동작. 설정파일 로드, 구조체 매핑)
+func GetConfig() SysUseConfig {
+	// 최초 한번만 로드. 이미 로드 상태이면 SysConfig 반환
+	if isLoadedConfig && len(SysConfig.SystemMode) > 0 {
+		return SysConfig
+	}
+
+	SysConfig = SysUseConfig{}
+
+	var config APIConfig = APIConfig{}
+
+	config.LoadConfig()
+	SysConfig.SystemVersion = config.SystemVersion
+	SysConfig.ServiceNetworkPort = config.RealService.ServiceNetwork.Port
+	SysConfig.Rds.Master = config.RealService.Rds.Master
+
+	// 시스템 환경변수 불러오기
+	config.GetOsArgs()
+	SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
+	SysConfig.SystemMode = config.SystemMode       // 시스템 모드
+	SysConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
+
+	// 시스템 모드 별 설정
+	var targetService Service
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+		targetService = config.RealService
+	case bcncommon.SystemModeDev:
+		targetService = config.DevService
+	case bcncommon.SystemModeLocal:
+		targetService = config.LocalService
+	}
+	SysConfig.ConvertService(targetService)
+
+	// 시스템 환경변수 다시적용 - 위 convertService()에서 로드한 값들을 덮어씌움
+	SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
+	SysConfig.SystemMode = config.SystemMode       // 시스템 모드
+
+	isLoadedConfig = true
+
+	return SysConfig
 }

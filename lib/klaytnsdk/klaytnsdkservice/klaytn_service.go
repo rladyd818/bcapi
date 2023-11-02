@@ -41,7 +41,6 @@ const (
 )
 
 var (
-	useConfig   bmlcommon.SysUseConfig // 환경설정
 	s3Info      klaytnmodel.S3Info
 	abiMap      = make(map[string]string)
 	mutex       = new(sync.Mutex)
@@ -55,20 +54,19 @@ type PSFileInfo struct {
 }
 
 func init() {
-	useConfig = utility.GetConfig()
 	s3Info = klaytnmodel.S3Info{
-		AwsS3Region:  useConfig.AwsBucketInfoAwsRegion,
-		AwsAccessKey: useConfig.AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: useConfig.AwsBucketInfoAwsSecretKey,
-		BucketName:   useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
+		BucketName:   bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
 	}
 
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
-	switch useConfig.SystemMode {
+	switch bmlcommon.GetConfig().SystemMode {
 	case bcncommon.SystemModeReal:
-		rClientHost = useConfig.KlaytnServer[1]
+		rClientHost = bmlcommon.GetConfig().KlaytnServer[1]
 	default:
-		rClientHost = useConfig.KlaytnServer[0]
+		rClientHost = bmlcommon.GetConfig().KlaytnServer[0]
 	}
 }
 

@@ -2,6 +2,7 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
@@ -319,9 +320,9 @@ func DoClient(req *http.Request) ([]byte, *http.Response) {
 func Login(secrets Secrets) (error, LoginRes) {
 
 	reqBody := ConvertStructToBuff(LoginReq{UserID: secrets.ID, Password: secrets.PW})
-	u, err := url.Parse(useConfig.PgBaseUrl)
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
 		PrintLog(nil, bcncommon.SystemLogError, "PG login url.Parse failed", err.Error())
 		return err, LoginRes{}
 	}
@@ -349,9 +350,9 @@ func Login(secrets Secrets) (error, LoginRes) {
 
 func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error, BillKeycommonRes) {
 	reqBody := ConvertStructToBuff(reqInfo)
-	u, err := url.Parse(useConfig.PgBaseUrl)
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
 		PrintLog(nil, bcncommon.SystemLogError, "PG BillKeyApiRequest url.Parse failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
@@ -383,9 +384,9 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 // PayCancel: 카드 승인 -> 결제 취소
 func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
 	reqBody := ConvertStructToBuff(payCancelInfo)
-	u, err := url.Parse(useConfig.PgBaseUrl)
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", useConfig.PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
 		PrintLog(nil, bcncommon.SystemLogError, "PG PayCancel url.Parse failed", err.Error())
 		return err, PayCancelRes{}
 	}

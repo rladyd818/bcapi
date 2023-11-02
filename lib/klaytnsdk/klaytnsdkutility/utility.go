@@ -42,12 +42,7 @@ import (
 
 var (
 	GAS_LIMIT = uint64(8500000)
-	useConfig bmlcommon.SysUseConfig // 환경설정
 )
-
-func init() {
-	useConfig = utility.GetConfig()
-}
 
 // ConvertArrayToBuff : 배열(슬라이스)을 buffer로 변환해주는 함수
 // @Summary :
@@ -543,7 +538,7 @@ func GetTxFee(gasPrice int64, gasUsed int64) string {
 // @Description :
 func GetKeyUploadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
+	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 업로드 URL생성 실패")
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyUploadURL->AwsS3PresingnUpLoadFile", err)
@@ -558,7 +553,7 @@ func GetKeyUploadURL(keyFilePath string, bucket int) (bool, error, string) {
 // @Description :
 func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
@@ -573,7 +568,7 @@ func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 // @Description :
 func DeleteRemoteKeyFile(keyFilePath string, ingredient, address string, bucket int) bool {
 	psKey := filepath.Join(filepath.Base(keyFilePath), ingredient, address+".json")
-	resultFlag := utility.AwsS3DeleteFile(useConfig.AwsBlockBucketInfoBucketName[bucket], psKey)
+	resultFlag := utility.AwsS3DeleteFile(bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bucket], psKey)
 	if !resultFlag {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "DeleteRemoteKeyFile->AwsS3DeleteFile", "s3 지갑키 파일 삭제 실패")
 		return false
@@ -633,7 +628,7 @@ func UploadKeyFile(keyFilePath string, uploadURL string) (bool, string) {
 // @Description :
 func GetAbiURL(abiPath string) (bool, error, string) {
 	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[0], abiPath)
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[0], abiPath)
 	if !resultFlag {
 		err = errors.New("abi 파일 다운로드 URL생성 실패")
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAbiURL->AwsS3PresingnDownLoadFile", err.Error())

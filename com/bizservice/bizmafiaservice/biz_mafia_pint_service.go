@@ -6,6 +6,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
@@ -412,7 +413,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
 		Installment:  "0",                              // 할부개월수
 		ProductType:  1,                                // 1: 디지털컨텐츠
-		TestPay:      useConfig.PgTestYn,               // Y인 경우 추후 결제 취소됨
+		TestPay:      bmlcommon.GetConfig().PgTestYn,   // Y인 경우 추후 결제 취소됨
 		TaxFlag:      "00",                             // '00': 과세
 		TotalAmount:  withVatPrice.String(),            // 결제금액
 		VatAmount:    vat.String(),                     // VAT 금액
@@ -1294,7 +1295,7 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 
 	// aws secrets manager에서 IAP private key 조회
 	var iapSecret bmlmafiapint.InAppPurchaseKeyInfo
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.AppStoreKeyInfo.SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().AppStoreKeyInfo.SecretName)
 	if err := json.Unmarshal([]byte(value), &iapSecret); err != nil {
 		errCtx := errors.Errorf("err= %v, secretValue= %s", err, value)
 		return nil, errors.Wrap(errCtx, "IAP 관련 AWS Secrets Unmarshal 실패")
@@ -1322,7 +1323,7 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->GetTransactionInfo", errors.Wrap(errCtx, "iOS IAP Production 트랜잭션 조회 실패"))
 
 		// 운영 환경에서 Production 트랜잭션 조회 실패 시 리턴
-		if strings.Compare(useConfig.SystemMode, bcncommon.SystemModeReal) == 0 {
+		if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeReal) == 0 {
 			return nil, errors.New("iOS IAP 트랜잭션 조회 실패")
 		}
 
@@ -1356,8 +1357,8 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 		return nil, errors.Wrap(errCtx, "productId 불일치")
 	}
 
-	if transactionInfo.Environment != systemModeToAppStoreApiEnv[useConfig.SystemMode] {
-		errCtx := errors.Errorf("environment from tx: %s, environment from system mode: %s", transactionInfo.Environment, systemModeToAppStoreApiEnv[useConfig.SystemMode])
+	if transactionInfo.Environment != systemModeToAppStoreApiEnv[bmlcommon.GetConfig().SystemMode] {
+		errCtx := errors.Errorf("environment from tx: %s, environment from system mode: %s", transactionInfo.Environment, systemModeToAppStoreApiEnv[bmlcommon.GetConfig().SystemMode])
 		return nil, errors.Wrap(errCtx, "environment 불일치")
 	}
 
@@ -1388,8 +1389,8 @@ func VrfcRcpt(pMmbInfo bmlmafiamem.MmbInfo, pEncRcptData string, pIapPriceId str
 		return "", errors.Wrap(errCtx, "응답 상태코드 불일치")
 	}
 
-	if resp.Environment != systemModeToAppStoreEnv[useConfig.SystemMode] {
-		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[useConfig.SystemMode], resp.Environment)
+	if resp.Environment != systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode] {
+		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode], resp.Environment)
 		return "", errors.Wrap(errCtx, "App 환경 불일치")
 	}
 

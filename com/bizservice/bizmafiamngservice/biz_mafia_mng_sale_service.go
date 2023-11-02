@@ -6,6 +6,7 @@ import (
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngpint "bcapi/com/bizconst/mafiamng/mngpint"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngsale "bcapi/com/bizmodels/mafiamng/mngsale"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -482,7 +483,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 	if strings.Compare(pSaleImgSave.ImgFilePath, "") != 0 {
 		_, fileName := path.Split(pSaleImgSave.ImgFilePath)
 		pTgtUrl := path.Join(pSaleImgSave.CartNftXpsPsnCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaleImgSave.ImgFilePath, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaleImgSave.ImgFilePath, pTgtUrl)
 		if !ok {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->utility.AwsS3CopyDeleteFile")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, errMsg)

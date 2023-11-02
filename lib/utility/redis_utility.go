@@ -5,14 +5,10 @@ import (
 	"strings"
 	"time"
 
+	bmlcommon "bcapi/com/bizmodels/common"
+
 	"github.com/go-redis/redis"
 )
-
-// 패키지 로드시 초기화
-func init() {
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = GetConfig()
-}
 
 // RedisClient : struct
 type RedisClient struct {
@@ -29,10 +25,10 @@ func RedisInit() *RedisClient {
 
 	var RClient = &RedisClient{}
 
-	if strings.Compare(useConfig.RedisMode, "S") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().RedisMode, "S") == 0 {
 		c := redis.NewClient(&redis.Options{
-			Addr:     useConfig.RedisServerIP[0],
-			Password: useConfig.RedisServerPassword,
+			Addr:     bmlcommon.GetConfig().RedisServerIP[0],
+			Password: bmlcommon.GetConfig().RedisServerPassword,
 			DB:       0,
 			// DialTimeout:  time.Second,
 			// ReadTimeout:  time.Second,
@@ -47,7 +43,7 @@ func RedisInit() *RedisClient {
 		RClient.c = c
 	}
 
-	if strings.Compare(useConfig.RedisMode, "E") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().RedisMode, "E") == 0 {
 
 		opt, err := redis.ParseURL("redis://mafia-prd:reappay@mafia!@#$1234@elasticache-mafia-bnd-prd-0001-001.elasticache-mafia-bnd-prd.ctxb30.apn2.cache.amazonaws.com:6379/<db>")
 		if err != nil {
@@ -64,11 +60,11 @@ func RedisInit() *RedisClient {
 		RClient.c = c
 	}
 
-	// if strings.Compare(useConfig.RedisMode, "C") == 0 {
+	// if strings.Compare(bmlcommon.GetConfig().RedisMode, "C") == 0 {
 	// 	var RClusterClient = &RedisClusterClient{}
 	// 	c := redis.NewClusterClient(&redis.ClusterOptions{
-	// 		Addrs:    useConfig.RedisServerIP,
-	// 		Password: useConfig.RedisServerPassword,
+	// 		Addrs:    bmlcommon.GetConfig().RedisServerIP,
+	// 		Password: bmlcommon.GetConfig().RedisServerPassword,
 	// 	})
 	// 	if err := c.Ping().Err(); err != nil {
 	// 		panic("Unable to connect to redis " + err.Error())
@@ -213,10 +209,10 @@ func RedisClusterClientInit() *RedisClusterClient {
 
 	var RClusterClient = &RedisClusterClient{}
 
-	if strings.Compare(useConfig.RedisMode, "C") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().RedisMode, "C") == 0 {
 		c := redis.NewClusterClient(&redis.ClusterOptions{
-			Addrs:    useConfig.RedisServerIP,
-			Password: useConfig.RedisServerPassword,
+			Addrs:    bmlcommon.GetConfig().RedisServerIP,
+			Password: bmlcommon.GetConfig().RedisServerPassword,
 		})
 		if err := c.Ping().Err(); err != nil {
 			return nil

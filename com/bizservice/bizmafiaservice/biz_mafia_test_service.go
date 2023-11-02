@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
@@ -398,15 +399,15 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	// 생성하고자 하는 업무지갑의 체인에 따른 분기
 	switch pBizWltCre.BlkchnDvCd {
 	case "BC00100001":
-		localKeystorePath = useConfig.KeyFileEthKeyStore
+		localKeystorePath = bmlcommon.GetConfig().KeyFileEthKeyStore
 		wltNm = "Klaytn"
 
 	case "BC00100002":
-		localKeystorePath = useConfig.KeyFileKlayKeyStore
+		localKeystorePath = bmlcommon.GetConfig().KeyFileKlayKeyStore
 		wltNm = "Eth"
 
 	case "BC00100003":
-		localKeystorePath = useConfig.KeyFilePolygonKeyStore
+		localKeystorePath = bmlcommon.GetConfig().KeyFilePolygonKeyStore
 		wltNm = "Polygon"
 
 	default:
