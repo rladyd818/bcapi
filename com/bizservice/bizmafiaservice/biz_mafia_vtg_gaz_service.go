@@ -6,6 +6,8 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
+
 	//bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -170,13 +172,13 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	//// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	//s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	//s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	if len(pRequest.VotImgUrl) > 0 {
 
 		UrlElement := GetSplitFileUrl(pRequest.VotImgUrl)
 
-		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -244,7 +246,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				for _, sliceInfo := range sliceInfoList {
 
 					pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, cartVotBaseInfo.CartVotNo, sliceInfo.imgSize, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-					err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -263,7 +265,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					votThumnImgURL := strings.Replace(pRequest.VotImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 					// 저장된 파일의 헤더 가져오기
-					output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+					output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 					if err != nil {
 						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 					}
@@ -285,7 +287,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			} else {
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, cartVotBaseInfo.CartVotNo, s.sizePath, UrlElement.FilenameExt)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -304,7 +306,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				votThumnImgURL := strings.Replace(pRequest.VotImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				// 저장된 파일의 헤더 가져오기
-				output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 				if err != nil {
 					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 				}
@@ -332,7 +334,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
 		}
 
-		resultFlag, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], UrlElement.PathNFile)
+		resultFlag, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], UrlElement.PathNFile)
 		if !resultFlag {
 			return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
 		}
@@ -570,7 +572,7 @@ func PrgrCartVotInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 		UrlElement := GetSplitFileUrl(pRequest.VotImgUrl)
 
-		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -648,7 +650,7 @@ func PrgrCartVotInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				for _, sliceInfo := range sliceInfoList {
 
 					pSaveUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-					err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
+					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -667,7 +669,7 @@ func PrgrCartVotInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					votThumnImgURL := strings.Replace(pRequest.VotImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
 
 					// 저장된 파일의 헤더 가져오기
-					output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+					output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 					if err != nil {
 						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 					}
@@ -689,7 +691,7 @@ func PrgrCartVotInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 				pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
 
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -708,7 +710,7 @@ func PrgrCartVotInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				votThumnImgURL := strings.Replace(pRequest.VotImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
 
 				// 저장된 파일의 헤더 가져오기
-				output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
 					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 				}
@@ -824,7 +826,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	if len(pRequest.OptoImgUrl) > 0 {
 		UrlElement := GetSplitFileUrl(pRequest.OptoImgUrl)
 
-		img, _, err := utility.S3GetImgFile(pRequest.OptoImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pRequest.OptoImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -871,7 +873,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			} else {
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, cartVotOptoReg.CartVotOptoNo, s.sizePath, UrlElement.FilenameExt)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -890,7 +892,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				votOptoThmnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				// 저장된 파일의 헤더 가져오기
-				output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 				if err != nil {
 					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 				}
@@ -935,7 +937,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			for _, sliceInfo := range sliceInfoList {
 
 				pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, cartVotOptoReg.CartVotOptoNo, sliceInfo.imgSize, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -954,7 +956,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				// 저장된 파일의 헤더 가져오기
-				output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 				if err != nil {
 					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 				}
@@ -1009,7 +1011,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 				UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
 
-				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 				if err != nil {
 					fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 					return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -1078,7 +1080,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						for _, sliceInfo := range sliceInfoList {
 
 							pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, sliceInfo.imgSize, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-							err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 							if err != nil {
 								tx.Rollback()
 								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1097,7 +1099,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 							votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 							// 저장된 파일의 헤더 가져오기
-							output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+							output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 							if err != nil {
 								return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 							}
@@ -1120,7 +1122,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					} else {
 
 						pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, s.sizePath, UrlElement.FilenameExt)
-						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoFileImg)
+						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoFileImg)
 						if err != nil {
 							tx.Rollback()
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1139,7 +1141,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 						// 저장된 파일의 헤더 가져오기
-						output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 						if err != nil {
 							return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 						}
@@ -1517,7 +1519,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 		UrlElement := GetSplitFileUrl(pRequest.OptoImgUrl)
 
-		img, _, err := utility.S3GetImgFile(pRequest.OptoImgUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pRequest.OptoImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -1596,7 +1598,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				for _, sliceInfo := range sliceInfoList {
 
 					pTgtUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-					err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1615,7 +1617,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 					// 저장된 파일의 헤더 가져오기
-					output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+					output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 					if err != nil {
 						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 					}
@@ -1639,7 +1641,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 				pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
 
-				err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoImg)
+				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoImg)
 				if err != nil {
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1658,7 +1660,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				votOptoThmnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
 
 				// 저장된 파일의 헤더 가져오기
-				output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
 					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 				}
@@ -1762,7 +1764,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 				UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
 
-				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 				if err != nil {
 					fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 					return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
@@ -1820,7 +1822,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 						pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
 
-						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
+						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
 						if err != nil {
 							tx.Rollback()
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1839,7 +1841,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
 
 						// 저장된 파일의 헤더 가져오기
-						output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 						if err != nil {
 							return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 						}
@@ -1890,7 +1892,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					for _, sliceInfo := range sliceInfoList {
 
 						pTgtUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-						err = utility.S3SaveImg(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 						if err != nil {
 							tx.Rollback()
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
@@ -1909,7 +1911,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 						// 저장된 파일의 헤더 가져오기
-						output, err := utility.S3GetObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
+						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 						if err != nil {
 							return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
 						}

@@ -5,6 +5,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -33,7 +34,6 @@ const (
 )
 
 var (
-	useConfig = utility.GetConfig()
 	// xlsx column names
 	xlsxColNm = [7]string{"회원번호", "회원닉네임", "회원가입상태", "회원등급", "마피아가입일", "마피아탈퇴일", "마피아휴면일"}
 	// 회원상태코드명
@@ -2374,7 +2374,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // GetKlytnExplrLinkDomain : 클레이튼 트랜잭션ID의 익스플로러 링크 URL
 func GetKlytnExplrLinkDomain() string {
 	urlDomain := bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(useConfig.SystemLogMode, string(bcncommon.SystemLogDebug)) {
+	if !strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 		urlDomain = bcnmafiamngmem.KltnMainNetDomain
 	}
 	return urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix

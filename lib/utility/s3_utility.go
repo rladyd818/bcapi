@@ -4,6 +4,7 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
 	"context"
 	"errors"
@@ -59,7 +60,7 @@ func (s *S3Info) GetFullUrlOfPath(path string) string {
 
 func NewS3InfoByDefault(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region: GetConfig().AwsBucketInfoAwsRegion,
+		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
 		BucketName:  bucketName,
 	}
 
@@ -69,7 +70,7 @@ func NewS3InfoByDefault(bucketName string) *S3Info {
 
 func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:    GetConfig().AwsBucketInfoAwsRegion,
+		AwsS3Region:    bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
 		AwsProfileName: awsProfileName,
 		BucketName:     bucketName,
 	}
@@ -80,9 +81,9 @@ func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 
 func NewS3InfoByKey(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:  GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: GetConfig().AwsBucketInfoAwsSecretKey,
+		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
 		BucketName:   bucketName,
 	}
 
@@ -666,7 +667,7 @@ func NftCardMove(pNftCrdDvCd string, pOrgFldr string, pTgtFldr string) (result b
 
 	//uploader := manager.NewUploader(s3Client)
 	//uploadOutput, err := uploader.Upload(context.Background(), &s3.PutObjectInput{
-	// Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+	// Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 	// Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
 	// Body:   upldFile,
 	//})

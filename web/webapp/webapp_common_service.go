@@ -4,19 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-
-	bmlcommon "bcapi/com/bizmodels/common"
-	utility "bcapi/lib/utility"
 )
-
-// 환경설정
-var useConfig bmlcommon.SysUseConfig
-
-// 패키지 로드시 초기화
-func init() {
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = utility.GetConfig()
-}
 
 // WebMain :
 // @Summary

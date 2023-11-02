@@ -11,19 +11,13 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-var useConfig bmlcommon.SysUseConfig
-
-func init() {
-	useConfig = utility.GetConfig()
-}
-
 // NewKafkaReadWriter : pub/sub용 클라이언트 생성 / 클라이언트 생성 이후 발행된 메시지부터 소비
 func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 	var krw = &kfkbmlcommon.KafkaReadWriter{}
 
 	kw := &kfkbmlcommon.KafkaWriter{
 		Writer: &kafka.Writer{
-			Addr:                   kafka.TCP(useConfig.KafkaNodes...),
+			Addr:                   kafka.TCP(bmlcommon.GetConfig().KafkaNodes...),
 			AllowAutoTopicCreation: false,
 			Topic:                  topic,
 			BatchTimeout:           kfkbcnchat.WritePeriod,
@@ -33,7 +27,7 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 
 	kr := &kfkbmlcommon.KafkaReader{
 		Reader: kafka.NewReader(kafka.ReaderConfig{
-			Brokers:  useConfig.KafkaNodes,
+			Brokers:  bmlcommon.GetConfig().KafkaNodes,
 			Topic:    topic,
 			MinBytes: 10e3, // 10KB
 			MaxBytes: 10e6, // 10MB
@@ -75,7 +69,7 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 
 func ProduceOnce(topic string, msgs ...interface{}) error {
 	w := &kafka.Writer{
-		Addr:  kafka.TCP(useConfig.KafkaNodes...),
+		Addr:  kafka.TCP(bmlcommon.GetConfig().KafkaNodes...),
 		Topic: topic,
 	}
 

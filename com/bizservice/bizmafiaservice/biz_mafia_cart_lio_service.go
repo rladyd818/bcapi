@@ -6,6 +6,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -87,7 +88,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var cartChatImgUrl string
 	if pRequest.CartChatImgUrl != "" {
 		tgtSubDirPath := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, cartChatRoomNo) // 실제 이미지가 저장될 경로(버킷명, 파일명 제외)
-		ok, s3ImgUrl, err := UpldFileFromTmpUrl(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
+		ok, s3ImgUrl, err := UpldFileFromTmpUrl(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogWarn, "CartChatRoomOpen->UpldFileFromTmpUrl", errors.Wrap(err, "채팅방 개설 실패->채팅방 이미지 S3 업로드"))
 			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg, reply
@@ -326,7 +327,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		newImgUrl := pRequest.CartChatImgUrl
 		_, fileName := path.Split(newImgUrl)
 		pTgtUrl := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, pRequest.CartChatRoomNo, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg->AwsS3CopyDeleteFile")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001203000, errMsg)
@@ -540,7 +541,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return bmlmafiacart.CartChatRoomPtcnReply{}, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	reply.ChatCntnUrl = useConfig.MafiChatProtocol + "://" + useConfig.MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
+	reply.ChatCntnUrl = bmlcommon.GetConfig().MafiChatProtocol + "://" + bmlcommon.GetConfig().MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
 	reply.ChatPtcnTkn = utility.Ase256cbcEnc(pMmbInfo.MmbRegId+pRequest.CartChatRoomNo, bcnmafiacommon.AesKey)
 	reply.ChatRoomUsrDvCd = cartChatUsr.ChatRoomUsrDvCd
 	reply.CartChatRoomDvCd = cartChat.CartChatRoomDvCd

@@ -3,7 +3,8 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/mafia/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"bcapi/lib/utility"
@@ -37,7 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
 				// sqlDB 생성
 				var gormManager database.GormManager
-				ok := gormManager.SetSql(useConfig.DataBaseTarget)
+				ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 				if !ok {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 				}
@@ -816,7 +817,7 @@ func Validator() gin.HandlerFunc {
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
 			var (
 				tokenCheck, resultFlag bool
-				tokenInfo              bmlcommon.WebAppTokenInfo
+				tokenInfo              bmlmafiacommon.WebAppTokenInfo
 			)
 			tokenInfo, tokenCheck, errCd, errMsg = utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)

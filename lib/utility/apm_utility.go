@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/pinpoint-apm/pinpoint-go-agent"
 )
 
@@ -46,14 +47,14 @@ func (c *PinpointConfig) SetDefaultOpts() error {
 
 	// 데이터베이스, 핀포인트 로그레벨
 	c.configuration = []pinpoint.ConfigOption{
-		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", useConfig.SystemRunMode, useConfig.SystemMode)),
+		pinpoint.WithAppName(fmt.Sprintf("MAFIA-%s-%s", bmlcommon.GetConfig().SystemRunMode, bmlcommon.GetConfig().SystemMode)),
 		pinpoint.WithAgentId(hostname),
-		pinpoint.WithCollectorHost(useConfig.Host),
+		pinpoint.WithCollectorHost(bmlcommon.GetConfig().Host),
 		pinpoint.WithLogLevel(string(PpLogLvl)),
 	}
 
 	// 시스템 로그를 출력하지 않을 때는 핀포인트 로그의 fatal 레벨 이상만 출력
-	if strings.Compare(useConfig.SystemLogFlag, "N") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().SystemLogFlag, "N") == 0 {
 		c.configuration = append(c.configuration, pinpoint.WithLogLevel(string(PpLogLvlFatal)))
 	}
 

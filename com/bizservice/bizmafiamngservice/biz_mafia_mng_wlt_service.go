@@ -3,6 +3,7 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility/page"
@@ -51,10 +52,6 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
-
-func init() {
-	useConfig = utility.GetConfig()
-}
 
 // MmbWltListInqReqInfo : 회원 지갑 목록 조회
 // @Summary : 회원 지갑 목록을 가져온다.
@@ -2689,7 +2686,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 		copyKeyFilePath := filepath.Join("BC00100003", wltInfo.MmbRegId, "0x"+wltInfo.WltAddr+".json")
 
 		// 버킷
-		bucketName := useConfig.AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+		bucketName := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 		ok, _, _ := utility.AwsS3CopyFile(bucketName, keyFilePath, copyKeyFilePath)
 		if !ok {
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg

@@ -1,6 +1,7 @@
 package database
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/utility"
 	"database/sql"
 	"log" // "github.com/sirupsen/logrus"
@@ -18,6 +19,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"gorm.io/gorm/schema"
+	"gorm.io/plugin/dbresolver"
 )
 
 const (
@@ -112,6 +114,23 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 		db = ppdb
 	default:
 	}
+
+	db.Use(dbresolver.Register(dbresolver.Config{
+		// use `db2` as sources, `db3`, `db4` as replicas
+		Sources:  []gorm.Dialector{mysql.Open(bmlcommon.GetConfig().Rds.Master)},
+		Replicas: []gorm.Dialector{mysql.Open(bmlcommon.GetConfig().Rds.Slave)},
+		// sources/replicas load balancing policy
+		Policy: dbresolver.RandomPolicy{},
+		// print sources/replicas mode in logger
+		TraceResolverMode: true,
+	})) /*.Register(dbresolver.Config{
+		// use `db1` as sources (DB's default connection), `db5` as replicas for `User`, `Address`
+		Replicas: []gorm.Dialector{mysql.Open("db5_dsn")},
+	}, &User{}, &Address{}).Register(dbresolver.Config{
+		// use `db6`, `db7` as sources, `db8` as replicas for `orders`, `Product`
+		Sources:  []gorm.Dialector{mysql.Open("db6_dsn"), mysql.Open("db7_dsn")},
+		Replicas: []gorm.Dialector{mysql.Open("db8_dsn")},
+	}, "orders", &Product{}, "secondary"))*/
 
 	sqlDB, err := db.DB()
 	if err != nil {
