@@ -124,7 +124,7 @@ func CartVotBaseInfoInqReq(c *gin.Context) {
 	}
 }
 
-// PrgrCartVotInfoChgReq : 진행카르텔투표수정요청
+// PrgrCartVotBaseInfoChgReq : 진행카르텔투표기본정보수정요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -132,7 +132,7 @@ func CartVotBaseInfoInqReq(c *gin.Context) {
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func PrgrCartVotInfoChgReq(c *gin.Context) {
+func PrgrCartVotBaseInfoChgReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
@@ -151,7 +151,7 @@ func PrgrCartVotInfoChgReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 회원알림조회
-		resultFlag, errCd, errMsg := bizmafiaservice.PrgrCartVotInfoChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.PrgrCartVotChgReqInfo))
+		resultFlag, errCd, errMsg := bizmafiaservice.PrgrCartVotBaseInfoChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.PrgrCartVotChgReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -174,55 +174,55 @@ func PrgrCartVotInfoChgReq(c *gin.Context) {
 	}
 }
 
-//// CartVotBaseInfoChgReq : 카르텔투표기본정보수정요청
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func CartVotBaseInfoChgReq(c *gin.Context) {
-//	db := c.MustGet("db").(*gorm.DB)
-//
-//	// API 버전 1.0.0 처리
-//	switch c.Request.Header.Get(bcncommon.HeaderV) {
-//	case bcncommon.V100:
-//
-//		// 요쳥정보
-//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotBaseChgReq)}
-//
-//		// json 요청정보 바인딩
-//		if err := c.BindJSON(&reqInfo); err != nil {
-//			// 회신
-//			c.AbortWithStatus(400)
-//			return
-//		}
-//		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-//
-//		// 회원알림조회
-//		resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseChgReq))
-//
-//		// 정상 처리 및 오류 정보 회신
-//		if resultFlag {
-//			// 정상 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-//			})
-//			return
-//		} else {
-//			// 오류 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-//			})
-//			return
-//		}
-//	default:
-//		// 오류 회신 : 400 오류
-//		c.AbortWithStatus(400)
-//		return
-//	}
-//}
+// TmpRsvCartVotBaseInfoChgReq : 예약임시카르텔투표기본정보수정요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func TmpRsvCartVotBaseInfoChgReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.TmpRsvCartVotChgReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 회원알림조회
+		resultFlag, errCd, errMsg := bizmafiaservice.TmpRsvCartVotBaseInfoChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.TmpRsvCartVotChgReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
 
 // CartVotOptoRegReq : 카르텔투표선택지등록요청
 // @Summary :
@@ -446,6 +446,56 @@ func PrgrCartVotOptoChgReq(c *gin.Context) {
 	}
 }
 
+// TmpRsvCartVotOptoChgReq : 임시예약카르텔투표선택지수정요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func TmpRsvCartVotOptoChgReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.TmpRsvCartVotOptoChgReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 회원알림조회
+		resultFlag, errCd, errMsg := bizmafiaservice.TmpRsvCartVotOptoChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.TmpRsvCartVotOptoChgReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // CartVotOptoDelReq : 카르텔투표선택지삭제요청
 // @Summary :
 // @Description
@@ -607,7 +657,7 @@ func CartVotMgntPrgrListInqReq(c *gin.Context) {
 	}
 }
 
-// CartVotMgntRsvListInqReq : 카르텔투표관리예약목록조회요
+// CartVotMgntRsvListInqReq : 카르텔투표관리예약목록조회요청
 // @Summary :
 // @Description
 // @Accept  json
@@ -643,7 +693,7 @@ func CartVotMgntRsvListInqReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		// 회원알림조회
+		// 카르텔투표관리예약목록조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntRsvListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntRsvListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -704,7 +754,7 @@ func CartVotMgntEndListInqReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		// 회원알림조회
+		// 카르텔투표관리종료목록조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntEndListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntEndListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -765,7 +815,7 @@ func CartVotMgntTmpListInqReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		// 회원알림조회
+		// 카르텔투표관리임시목록조회
 		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntTmpListInq(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntTmpListReq))
 
 		// 정상 처리 및 오류 정보 회신
@@ -790,155 +840,152 @@ func CartVotMgntTmpListInqReq(c *gin.Context) {
 	}
 }
 
-//// CartVotEndReq : 카르텔투표종료요청
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func CartVotEndReq(c *gin.Context) {
-//	db := c.MustGet("db").(*gorm.DB)
-//
-//	// API 버전 1.0.0 처리
-//	switch c.Request.Header.Get(bcncommon.HeaderV) {
-//	case bcncommon.V100:
-//
-//		// 요쳥정보
-//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotMgntTmpListReq)}
-//
-//		// json 요청정보 바인딩
-//		if err := c.BindJSON(&reqInfo); err != nil {
-//			// 회신
-//			c.AbortWithStatus(400)
-//			return
-//		}
-//		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-//
-//		// 회원알림조회
-//		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntTmpListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntTmpListReq))
-//
-//		// 정상 처리 및 오류 정보 회신
-//		if resultFlag {
-//			// 정상 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-//				bcncommon.CommonResultD:   resp,
-//			})
-//			return
-//		} else {
-//			// 오류 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-//			})
-//			return
-//		}
-//	default:
-//		// 오류 회신 : 400 오류
-//		c.AbortWithStatus(400)
-//		return
-//	}
-//}
-//
-//// CartVotDelReq : 카르텔투표삭제요청
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func CartVotDelReq(c *gin.Context) {
-//	db := c.MustGet("db").(*gorm.DB)
-//
-//	// API 버전 1.0.0 처리
-//	switch c.Request.Header.Get(bcncommon.HeaderV) {
-//	case bcncommon.V100:
-//
-//		// 요쳥정보
-//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotMgntTmpListReq)}
-//
-//		// json 요청정보 바인딩
-//		if err := c.BindJSON(&reqInfo); err != nil {
-//			// 회신
-//			c.AbortWithStatus(400)
-//			return
-//		}
-//		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-//
-//		// 회원알림조회
-//		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntTmpListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntTmpListReq))
-//
-//		// 정상 처리 및 오류 정보 회신
-//		if resultFlag {
-//			// 정상 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-//				bcncommon.CommonResultD:   resp,
-//			})
-//			return
-//		} else {
-//			// 오류 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-//			})
-//			return
-//		}
-//	default:
-//		// 오류 회신 : 400 오류
-//		c.AbortWithStatus(400)
-//		return
-//	}
-//}
-//
-//// CartVotXpsHidSettpReq : 카르텔투표노출숨김설정
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func CartVotXpsHidSettpReq(c *gin.Context) {
-//	db := c.MustGet("db").(*gorm.DB)
-//
-//	// API 버전 1.0.0 처리
-//	switch c.Request.Header.Get(bcncommon.HeaderV) {
-//	case bcncommon.V100:
-//
-//		// 요쳥정보
-//		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotMgntTmpListReq)}
-//
-//		// json 요청정보 바인딩
-//		if err := c.BindJSON(&reqInfo); err != nil {
-//			// 회신
-//			c.AbortWithStatus(400)
-//			return
-//		}
-//		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-//
-//		// 회원알림조회
-//		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotMgntTmpListInq(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotMgntTmpListReq))
-//
-//		// 정상 처리 및 오류 정보 회신
-//		if resultFlag {
-//			// 정상 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-//				bcncommon.CommonResultD:   resp,
-//			})
-//			return
-//		} else {
-//			// 오류 회신
-//			c.JSON(http.StatusOK, gin.H{
-//				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-//			})
-//			return
-//		}
-//	default:
-//		// 오류 회신 : 400 오류
-//		c.AbortWithStatus(400)
-//		return
-//	}
-//}
+// CartVotEndReq : 카르텔투표종료요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func CartVotEndReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotEndReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔투표종료
+		resultFlag, errCd, errMsg := bizmafiaservice.CartVotEnd(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotEndReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartVotDelReq : 카르텔투표삭제요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func CartVotDelReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotDelReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔투표삭제
+		resultFlag, errCd, errMsg := bizmafiaservice.CartVotDel(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotDelReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// CartVotXpsHidSettpReq : 카르텔투표노출숨김설정
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func CartVotXpsHidSettpReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiavtg.CartVotXpsHidSettpReqInfo)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+		// 카르텔투표노출숨김설정
+		resultFlag, errCd, errMsg := bizmafiaservice.CartVotXpsHidSettp(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotXpsHidSettpReqInfo))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
