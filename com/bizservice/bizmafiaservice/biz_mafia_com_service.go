@@ -133,6 +133,14 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 			utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
+		// 앱 버전 조회되지 않으면 오류
+		if d2.RowsAffected != 1 {
+			var newEnc = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+			newEnc.SetTag("CartVotInfoInq --> Find(&cartVotBaseNAuthInfo)").
+				SetErrCode(bcncommon.E000100036, bcncommon.E000100036Caus, bcncommon.E000100036Msg).
+				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
+			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
+		}
 
 		appSessTknReplyInfo.AppExecCd = appVerInfo.AppExecCd
 		appSessTknReplyInfo.UpdateCd = appVerInfo.UpdateCd
