@@ -3104,10 +3104,7 @@ func NftSwpInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Description :
 func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.NftSwpReq) (bool, string, string, bmlmafianft.NftSwpReply) {
 
-	var (
-		reply      bmlmafianft.NftSwpReply
-		cartNftSwp dbmlmafiacart.CartNftSwp
-	)
+	var reply bmlmafianft.NftSwpReply
 
 	// 핀번호 확인
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
@@ -3116,7 +3113,8 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 		return false, bcnmafiacommon.E000800024, bcnmafiacommon.E000800024Msg, reply
 	}
 
-	// 신규 카드의 컨트랙트 조회
+	// 기존 NFT를 바탕으로 신규 NFT의 카르텔 등록 ID와 스마트컨트랙트 조회
+	var newCartNftSwpInfo dbmlmafiacart.CartNftSwp
 	dbCartSmctrt := db.Select(`
 		cns.cart_reg_id,
 		cns.smctrt_reg_id,
@@ -3125,21 +3123,54 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 	dbCartSmctrt = dbCartSmctrt.Table("cart_nft_swp cns")
 	dbCartSmctrt = dbCartSmctrt.Joins("JOIN cart_nft cn ON cn.cart_reg_id = cns.cart_reg_id AND cn.smctrt_reg_id = cns.smctrt_reg_id")
 	dbCartSmctrt = dbCartSmctrt.Where("cn.cart_nft_no = ? AND cn.cur_ownr_mmb_reg_id = ? AND cn.cart_nft_st_cd = ?", pRequest.CartNftNo, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding)
-	if err := dbCartSmctrt.Take(&cartNftSwp).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Take(&cartNftSwp)", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp", fmt.Sprintf("failed to find swap info of cart_nft_no: %s", pRequest.CartNftNo))
+	if err := dbCartSmctrt.Find(&newCartNftSwpInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Take(&cartNftSwp)", errors.Wrap(err, "신규 NFT 컨트랙트 조회 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	// 스왑하려는 기존 NFT 조회
+	var orgCartNft dbmlmafiacart.CartNft
+	dbCartNft := db.Select("cart_nft_reg_id, blkchn_dv_cd, nft_tkn_id")
+	dbCartNft = dbCartNft.Table("cart_nft")
+	dbCartNft = dbCartNft.Where("cart_nft_no = ? AND cur_ownr_mmb_reg_id = ? AND cart_nft_st_cd = ?", pRequest.CartNftNo, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding)
+	if err := dbCartNft.Take(&orgCartNft).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NftSwp->Take(&orgCartNft)", errors.Wrap(err, "기존 NFT 등록 ID 조회 실패"))
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
 
 	// 미리 민팅된 신규 NFT 중 랜덤 1개 조회
-	var destCartNftNo string
-	dbDestCartNftNo := db.Select("cart_nft_no")
-	dbDestCartNftNo = dbDestCartNftNo.Table("cart_nft")
-	dbDestCartNftNo = dbDestCartNftNo.Where("cur_ownr_mmb_reg_id = '' AND cart_nft_st_cd = ? AND cart_reg_id = ? AND smctrt_reg_id = ?", bcnmafiamem.NftCrdStSold, cartNftSwp.SwpCartRegId, cartNftSwp.SwpSmctrtRegId)
-	dbDestCartNftNo = dbDestCartNftNo.Order("RAND()")
-	if err := dbDestCartNftNo.Take(&destCartNftNo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Take(&destCartNftNo)", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Take(&destCartNftNo)", fmt.Sprintf("failed to find new NFT of cart_nft_no: %s", pRequest.CartNftNo))
+	var newCartNft dbmlmafiacart.CartNft
+	dbNewCartNft := db.Select("cart_nft_no, cart_nft_reg_id, blkchn_dv_cd, nft_tkn_id")
+	dbNewCartNft = dbNewCartNft.Table("cart_nft")
+	dbNewCartNft = dbNewCartNft.Where("cur_ownr_mmb_reg_id = '' AND cart_nft_st_cd = ? AND cart_reg_id = ? AND smctrt_reg_id = ?", bcnmafiamem.NftCrdStSold, newCartNftSwpInfo.SwpCartRegId, newCartNftSwpInfo.SwpSmctrtRegId)
+	dbNewCartNft = dbNewCartNft.Order("RAND()")
+	if err := dbNewCartNft.Take(&newCartNft).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Take(&newCartNft)", errors.Wrap(err, "신규 NFT 카드 랜덤 조회 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	// 신규 NFT 수령할 지갑 주소 조회
+	var coinTknCd string
+	switch newCartNft.BlkchnDvCd {
+	case bcnmafiamem.BlkchnKlaytn:
+		coinTknCd = bcnmafiacommon.CoinTknKlay
+	case bcnmafiamem.BlkchnPolygon:
+		coinTknCd = bcnmafiacommon.CoinTknMatic
+	default:
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp", "신규 NFT의 블록체인 미지원: ", newCartNft.BlkchnDvCd)
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	var wltAddr string
+	dbWltAddr := db.Select("wlt_addr").Table("mmb_wlt").Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND wlt_st_cd = ?", pMmbInfo.MmbRegId, newCartNft.BlkchnDvCd, coinTknCd, bcnmafiacommon.WltStatusUse)
+	if err := dbWltAddr.Find(&wltAddr).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Find(&wltAddr)", errors.Wrap(err, "신규 NFT 수령 지갑 조회 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	if dbWltAddr.RowsAffected != 1 {
+		errCtx := errors.Errorf("blkchn_dv_cd: %s, mmb_reg_id: %s", newCartNft.BlkchnDvCd, pMmbInfo.MmbRegId)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Find(&wltAddr)", errors.Wrap(errCtx, "신규 NFT를 수령할 지갑이 존재하지 않음"))
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
 
@@ -3152,7 +3183,7 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 	}()
 
 	// 기존 NFT 폐기 업데이트(NftCrdStAbrogation)
-	dbSrcNftProc := tx.Exec(`
+	dbOrgNftUpd := tx.Exec(`
 			UPDATE
 			    cart_nft cn
 			SET
@@ -3167,15 +3198,20 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 			    cur_ownr_mmb_reg_id = ? AND
 			    cart_nft_st_cd = ?`,
 		bcnmafiamem.NftCrdStAbrogation, pMmbInfo.MmbRegId, // SET 절
-		pRequest.CartNftNo, cartNftSwp.CartRegId, cartNftSwp.SmctrtRegId, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, // WHERE 절
+		pRequest.CartNftNo, newCartNftSwpInfo.CartRegId, newCartNftSwpInfo.SmctrtRegId, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, // WHERE 절
 	)
-	if dbSrcNftProc.RowsAffected != 1 {
+	if err := dbOrgNftUpd.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", fmt.Sprintf("failed to update org NFT: %s", pRequest.CartNftNo))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", errors.Wrap(err, "기존 NFT 폐기 업데이트 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	} else if dbOrgNftUpd.RowsAffected != 1 {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", fmt.Sprintf("기존 NFT 폐기 업데이트 실패: %s", pRequest.CartNftNo))
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
 
-	dbDestNftProc := tx.Exec(`
+	// 신규 NFT 보유상태 업데이트(NftCrdStHolding)
+	dbNewNftUpd := tx.Exec(`
 		UPDATE cart_nft cn
 		SET 
     		cur_ownr_mmb_reg_id = ?,
@@ -3186,12 +3222,89 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
     		cart_nft_no = ? AND
     		cur_ownr_mmb_reg_id = ''
 		`, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, pMmbInfo.MmbRegId, // SET 절
-		destCartNftNo,
+		newCartNft.CartNftNo,
 	)
-
-	if dbDestNftProc.RowsAffected != 1 {
+	if err := dbNewNftUpd.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", fmt.Sprintf("failed to update new NFT: %s", destCartNftNo))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", errors.Wrap(err, "신규 NFT 보유상태 업데이트 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	} else if dbNewNftUpd.RowsAffected != 1 {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Exec", fmt.Sprintf("신규 NFT 보유상태 업데이트 실패: %s", newCartNft.CartNftNo))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	var cartNftTrscInfos []dbmlmafiacart.CartNftTrscInfo
+
+	// 스왑으로 획득한 카드에 대한 거래정보 생성
+	cartNftTrscInfos = append(cartNftTrscInfos, dbmlmafiacart.CartNftTrscInfo{
+		CartNftTrscRegId: utility.MakeBizID("CT", 4),
+		NftTrscNo:        utility.MakeBizNumber("T", 19),
+		CartNftRegId:     newCartNft.CartNftRegId, // 신규 NFT 등록 ID
+		InoutDvCd:        "CM00600001",
+		TrscDvCd:         bcnmafiamem.TxDvSwp, // 스왑
+		TnsfMmbRegId:     "",
+		TnsfWltAddr:      "",
+		UdtkMmbRegId:     pMmbInfo.MmbRegId,
+		UdtkWltAddr:      wltAddr,
+		Trddy:            srvrTime,
+		TrscCpldt:        sql.NullTime{Time: srvrTime, Valid: true},
+		NftTrscStCd:      "NF00700006",
+		TrscBlkchnDvCd:   newCartNft.BlkchnDvCd,
+		TrscCoinTknCd:    "",
+		TrscCoinQnt:      decimal.Zero,
+		TrscCommCoinQnt:  decimal.Zero,
+		NftTknId:         newCartNft.NftTknId,
+	})
+
+	// 스왑 회수된 카드에 대한 거래정보 생성
+	cartNftTrscInfos = append(cartNftTrscInfos, dbmlmafiacart.CartNftTrscInfo{
+		CartNftTrscRegId: utility.MakeBizID("CT", 4),
+		NftTrscNo:        utility.MakeBizNumber("T", 19),
+		CartNftRegId:     orgCartNft.CartNftRegId, // 기존 NFT 등록 ID
+		InoutDvCd:        "CM00600001",
+		TrscDvCd:         bcnmafiamem.TxDvSwpWthd, // 스왑회수
+		TnsfMmbRegId:     pMmbInfo.MmbRegId,
+		TnsfWltAddr:      wltAddr,
+		UdtkMmbRegId:     "",
+		UdtkWltAddr:      "",
+		Trddy:            srvrTime,
+		TrscCpldt:        sql.NullTime{Time: srvrTime, Valid: true},
+		NftTrscStCd:      "NF00700013", // 폐기완료
+		TrscBlkchnDvCd:   orgCartNft.BlkchnDvCd,
+		TrscCoinTknCd:    "",
+		TrscCoinQnt:      decimal.Zero,
+		TrscCommCoinQnt:  decimal.Zero,
+		NftTknId:         orgCartNft.NftTknId,
+	})
+
+	dbCartNftTrscUpd := tx.Create(&cartNftTrscInfos)
+	if err := dbCartNftTrscUpd.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Create(&cartNftTrscInfos)", errors.Wrap(err, "스왑에 따른 거래정보 생성 실패"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	} else if dbCartNftTrscUpd.RowsAffected != 2 {
+		tx.Rollback()
+		errCtx := errors.Errorf("RowsAffected: %v", dbCartNftTrscUpd.RowsAffected)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->dbCartNftTrscUpd.RowsAffected", errors.Wrap(errCtx, "스왑에 따른 거래정보 2건이 정상 생성되지 않음"))
+		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
+	}
+
+	dbSwpNftInfo := tx.Select(`
+		cn.cart_nft_no AS SwpNftNo,
+		cn.cart_nft_nm AS SwpNftNm,
+		IFNULL(cni.file_logic_path, '') AS SwpNftImgUrl, 
+		cnk.nft_kind_nm AS SwpNftKindNm,
+		IFNULL(cnkif.file_logic_path, '') AS SwpNftKindImgUrl`)
+	dbSwpNftInfo = dbSwpNftInfo.Table("cart_nft cn")
+	dbSwpNftInfo = dbSwpNftInfo.Joins("JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
+	dbSwpNftInfo = dbSwpNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbSwpNftInfo = dbSwpNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
+	dbSwpNftInfo = dbSwpNftInfo.Where("cn.cart_nft_no = ?", newCartNft.CartNftNo)
+	if err := dbSwpNftInfo.Find(&reply).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Find(&reply)", errors.Wrap(err, "최종 스왑 성공 정보 조회 실패"))
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
 
@@ -3203,26 +3316,8 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
 
-	//
-	dbSwpNftInfo := db.Select(`
-		cn.cart_nft_no AS SwpNftNo,
-		cn.cart_nft_nm AS SwpNftNm,
-		IFNULL(cni.file_logic_path, '') AS SwpNftImgUrl, 
-		cnk.nft_kind_nm AS SwpNftKindNm,
-		IFNULL(cnkif.file_logic_path, '') AS SwpNftKindImgUrl
-	`)
-	dbSwpNftInfo = dbSwpNftInfo.Table("cart_nft cn")
-	dbSwpNftInfo = dbSwpNftInfo.Joins("LEFT OUTER JOIN cart_nft_img cni ON cni.cart_nft_reg_id = cn.cart_nft_reg_id")
-	dbSwpNftInfo = dbSwpNftInfo.Joins("JOIN cart_nft_kind cnk ON cnk.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
-	dbSwpNftInfo = dbSwpNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
-	dbSwpNftInfo = dbSwpNftInfo.Where("cn.cart_nft_no = ?", destCartNftNo)
-	if err := dbSwpNftInfo.Find(&reply).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Find(&reply)", err.Error())
-		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
-	}
-
 	// 스왑에 성공 로깅
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "NftSwp", fmt.Sprintf("swap succeess [%s] -> [%s]", pRequest.CartNftNo, destCartNftNo))
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "NftSwp", fmt.Sprintf("swap succeess [%s] -> [%s]", pRequest.CartNftNo, newCartNft.CartNftNo))
 
 	return true, "", "", reply
 }
