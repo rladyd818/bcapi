@@ -454,6 +454,7 @@ const (
 	CartVotStTmpSv  = "CA03700001" //	임시저장
 	CartVotStIng    = "CA03700002" //	진행
 	CartVotStHidden = "CA03700003" //	숨김
+	CartVotStDelete = "CA03700004" //	삭제
 
 	// 카르텔투표상태코드
 	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
