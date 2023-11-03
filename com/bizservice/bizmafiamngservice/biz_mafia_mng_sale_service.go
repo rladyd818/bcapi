@@ -479,10 +479,18 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
 	}
 
+	var fileDvCd string
+	switch pSaleImgSave.CartNftXpsPsnCd {
+	case "SA00300001", "SA00300002":
+		fileDvCd = "CM00700024"
+	case "SA00300003", "SA00300004":
+		fileDvCd = "CM00700025"
+	}
+
 	var imgFilePath string
 	if strings.Compare(pSaleImgSave.ImgFilePath, "") != 0 {
 		_, fileName := path.Split(pSaleImgSave.ImgFilePath)
-		pTgtUrl := path.Join(pSaleImgSave.CartNftXpsPsnCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
+		pTgtUrl := path.Join(fileDvCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
 		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaleImgSave.ImgFilePath, pTgtUrl)
 		if !ok {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->utility.AwsS3CopyDeleteFile")
