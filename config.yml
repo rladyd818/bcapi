@@ -227,8 +227,8 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   rds:
-    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev-instance-0.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev-instance-1.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
@@ -436,8 +436,8 @@ local_service:
     tls_server_key: ""
     port: "8081"
   rds:
-    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev-instance-0.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev-instance-1.cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "root:reappay@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
