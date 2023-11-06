@@ -193,6 +193,10 @@ func getCartNNtryNMmbGrdWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
+	if mmbNtryCartInfo.Wtddt == nil {
+		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
+	}
+	// 카르텔 가입 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
@@ -220,6 +224,10 @@ func getCartNNtryNMmbGrdWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbIn
 		return
 	}
 
+	// 카르텔 가입 상태에 따른 오류 확인
+	if mmbNtryCartInfo.Wtddt == nil {
+		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
+	}
 	// 카르텔 가입 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
@@ -447,6 +455,10 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
+	if mmbNtryCartInfo.Wtddt == nil {
+		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
+	}
+	// 카르텔 가입 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
@@ -474,6 +486,10 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiam
 		return
 	}
 
+	// 카르텔 가입 상태에 따른 오류 확인
+	if mmbNtryCartInfo.Wtddt == nil {
+		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
+	}
 	// 카르텔 가입 상태에 따른 오류 확인
 	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
