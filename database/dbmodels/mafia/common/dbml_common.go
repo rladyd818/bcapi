@@ -30,6 +30,23 @@ func (AppVerInfo) TableName() string {
 	return "app_ver_info"
 }
 
+func (a *AppVerInfo) InitAppVerInfo() {
+	a.MbleOsCd = ""
+	a.AppVer = ""
+	a.AppVerStCd = ""
+	a.AppExecCd = ""
+	a.UpdateCd = ""
+	a.LnkCd = ""
+	a.LnkScrnCd = ""
+	a.LnkScrnRelayInfo = ""
+	a.LnkUrl = ""
+	a.NotcCtt = ""
+	a.Regdt = time.Time{}
+	a.Regr = ""
+	a.Moddt = sql.NullTime{}
+	a.Modifr = sql.NullString{}
+}
+
 // StplInfo : 약관정보
 type StplInfo struct {
 	StplRegId         string         `json:"stip_reg_id" gorm:"primary_key; column:stpl_reg_id"`      // 약관등록ID
