@@ -50,6 +50,11 @@ type CartVotBaseInfoRegReqInfo struct {
 	VotPrtprtMarkCd string `json:"vote_partprate_mark_code" binding:"required"` //투표참여율표기코드
 }
 
+// CartVotBaseInfoRegReply : 카르텔투표기본정보등록회신
+type CartVotBaseInfoRegReply struct {
+	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
+}
+
 // CartVotBaseInfoReq : 카르텔투표기본정보요청
 type CartVotBaseInfoReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호

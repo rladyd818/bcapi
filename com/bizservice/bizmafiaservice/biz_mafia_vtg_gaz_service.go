@@ -7,6 +7,7 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"database/sql"
 
 	//bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
@@ -68,8 +69,10 @@ func votBrdAuthCheck(db *gorm.DB, cartMmbDvCd, cartRegId, votBrdNo string) (stri
 // CartVotBaseInfoReg : 카르텔투표기본정보등록
 // @Summary :
 // @Description
-func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotBaseInfoRegReqInfo) (bool, string, string) {
+func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotBaseInfoRegReqInfo) (bool, string, string, bmlmafiavtg.CartVotBaseInfoRegReply) {
 	var (
+		resp bmlmafiavtg.CartVotBaseInfoRegReply
+
 		cartMmbGrdInfo []bmlmafiavtg.CartMmbGrdInfo
 		//encNew         *utility.ErrNCode
 		cartVotBrdRegId string //카르텔투표게시판등록ID
@@ -83,7 +86,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
-		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg
+		return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -93,13 +96,13 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if err != nil {
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
 	if strings.Compare(votBrdAuthYn, "Y") != 0 {
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
 	// 해당카르텔 전체회원등급등록ID 조회
@@ -110,7 +113,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if err != nil {
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
 	// 해당 카르텔 투표게시판 등록 ID조회
@@ -121,7 +124,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if err != nil {
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
 		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
 	votStrdt, _ := time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt)
@@ -145,8 +148,8 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		CartVotNo:       utility.MakeBizNumber("CV", 18),
 		VotTitle:        pRequest.VotTitle,
 		VotCtt:          pRequest.VotCtt,
-		VotStrdt:        votStrdt,
-		VotEnddt:        votEnddt,
+		VotStrdt:        sql.NullTime{Time: votStrdt, Valid: true},
+		VotEnddt:        sql.NullTime{Time: votEnddt, Valid: true},
 		CartVotStCd:     "",
 		VotPtcnCnt:      0,
 		PlrtyChoYn:      pRequest.PlrtyChoYn,
@@ -159,7 +162,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	if err := tx.Create(&cartVotBaseInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
 	// 투표 참여 권한 생성
@@ -179,7 +182,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		}
 		if err := tx.Create(&cartVotAuthList).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
-			return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+			return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 		}
 	}
 
@@ -193,7 +196,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-			return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
+			return false, bcnmafiamngcommon.ME001500032, "이미지를 다운로드하는 중 오류가 발생했습니다", resp
 		}
 
 		type ResizeList struct {
@@ -263,7 +266,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						tx.Rollback()
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500031)
-						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
+						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg, resp
 					}
 
 					//u, err := url.Parse(pRequest.VotImgUrl)
@@ -279,7 +282,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					// 저장된 파일의 헤더 가져오기
 					output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 					if err != nil {
-						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
+						return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg, resp
 					}
 
 					votThumnImgSliceSave := dbmlmafiacart.CartVotThumnImg{
@@ -304,7 +307,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500031)
-					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
+					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg, resp
 				}
 
 				//u, err := url.Parse(pRequest.VotImgUrl)
@@ -320,7 +323,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl)
 				if err != nil {
-					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg
+					return false, bcnmafiamngcommon.ME001500031, bcnmafiamngcommon.ME001500031Msg, resp
 				}
 
 				votThumnImgSave := dbmlmafiacart.CartVotThumnImg{
@@ -339,11 +342,13 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 		}
 
+		resp.CartVotNo = cartVotBaseInfo.CartVotNo
+
 		if err := tx.Create(&cartVotThumnImgs).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500017, err.Error())
 			tx.Rollback()
-			return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg
+			return false, bcnmafiamngcommon.ME001500017, bcnmafiamngcommon.ME001500017Msg, resp
 		}
 	}
 
@@ -352,7 +357,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	if !rslt {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
+		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg, resp
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
@@ -361,10 +366,10 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		tx.Rollback()
 		utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400010, txErr.Error())
-		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
+		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg, resp
 	}
 
-	return true, "", ""
+	return true, "", "", resp
 }
 
 // CartVotBaseInfoInq : 카르텔투표기본정보조회
@@ -857,7 +862,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		return false, bcnmafiacommon.E001700001, bcnmafiacommon.E001700002Msg
 	}
 
-	// 투표 참여 권한 생성
+	// 투표 참여 권한 재설정
 	if len(pRequest.VotPtcnPosbAuthGrdReqList) > 0 {
 		var cartVotAuthList []dbmlmafiacart.CartVotAuth
 		cartVotAuthList = make([]dbmlmafiacart.CartVotAuth, len(pRequest.VotPtcnPosbAuthGrdReqList))

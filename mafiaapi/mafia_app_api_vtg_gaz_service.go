@@ -40,13 +40,14 @@ func CartVotBaseInfoRegReq(c *gin.Context) {
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 		// 카르텔투표기본정보등록
-		resultFlag, errCd, errMsg := bizmafiaservice.CartVotBaseInfoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoRegReqInfo))
+		resultFlag, errCd, errMsg, resp := bizmafiaservice.CartVotBaseInfoReg(db, &mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotBaseInfoRegReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   resp,
 			})
 			return
 		} else {

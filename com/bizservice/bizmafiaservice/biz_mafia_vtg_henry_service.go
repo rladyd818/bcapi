@@ -842,7 +842,7 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 		case bcnmafiacart.CartVotStIngPeriodNothing:
 			// 현재시간과 비교 후 전, 내, 후를 안내
 			// 현재시간이 시작시간과 비교시 작으면 전
-			if utility.CompareDates(srvrTime, cartVot.VotStrdt) == -1 {
+			if utility.CompareDates(srvrTime, cartVot.VotStrdt.Time) == -1 {
 				encNew.SetTag("getVotNAuthWithCheckVotSt --> utility.CompareDates(srvrTime, cartVot.VotStrdt) == -1").
 					SetErrCode(bcnmafiacommon.E002230005, bcnmafiacommon.E002230005Caus, bcnmafiacommon.E002230005Msg).
 					Logfs("cartVot", cartVot)
@@ -850,7 +850,7 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 			}
 
 			// 현재시간이 투표종료시간보다 크면 후
-			if utility.CompareDates(srvrTime, cartVot.VotEnddt) == 1 {
+			if utility.CompareDates(srvrTime, cartVot.VotEnddt.Time) == 1 {
 				encNew.SetTag("getVotNAuthWithCheckVotSt --> utility.CompareDates(srvrTime, cartVot.VotEnddt) == 1").
 					SetErrCode(bcnmafiacommon.E002230006, bcnmafiacommon.E002230006Caus, bcnmafiacommon.E002230006Msg).
 					Logfs("cartVot", cartVot)
@@ -864,19 +864,19 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 			return
 		case bcnmafiacart.CartVotStIngPeriodBefore:
 			// 투표기간 전이 맞는지 확인
-			if utility.CompareDates(srvrTime, cartVot.VotStrdt) != -1 {
+			if utility.CompareDates(srvrTime, cartVot.VotStrdt.Time) != -1 {
 				getVoteStatusByVotingPeriod(encNew, srvrTime, cartVot.VotStrdt, cartVot.VotEnddt)
 				return
 			}
 		case bcnmafiacart.CartVotStIngPeriodDuring:
 			// 투표기간 중이 맞는지 확인
-			if utility.CompareDates(srvrTime, cartVot.VotStrdt) == -1 || utility.CompareDates(srvrTime, cartVot.VotEnddt) == 1 {
+			if utility.CompareDates(srvrTime, cartVot.VotStrdt.Time) == -1 || utility.CompareDates(srvrTime, cartVot.VotEnddt.Time) == 1 {
 				getVoteStatusByVotingPeriod(encNew, srvrTime, cartVot.VotStrdt, cartVot.VotEnddt)
 				return
 			}
 		case bcnmafiacart.CartVotStIngPeriodAfter:
 			// 투표기간 후가 맞는지 확인
-			if utility.CompareDates(srvrTime, cartVot.VotEnddt) != 1 {
+			if utility.CompareDates(srvrTime, cartVot.VotEnddt.Time) != 1 {
 				getVoteStatusByVotingPeriod(encNew, srvrTime, cartVot.VotStrdt, cartVot.VotEnddt)
 				return
 			}
@@ -889,9 +889,9 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 }
 
 // 투표 기간(시작 종료시간)에 따른 현재 투표 상태 가져오기
-func getVoteStatusByVotingPeriod(encNew *utility.ErrNCode, pCurdt, pVotStrdt, pVotEnddt time.Time) {
+func getVoteStatusByVotingPeriod(encNew *utility.ErrNCode, pCurdt time.Time, pVotStrdt, pVotEnddt sql.NullTime) {
 	// 현재시간이 시작시간과 비교시 작으면 전
-	if utility.CompareDates(pCurdt, pVotStrdt) == -1 {
+	if utility.CompareDates(pCurdt, pVotStrdt.Time) == -1 {
 		encNew.SetTag("getVotNAuthWithCheckVotSt --> utility.CompareDates(srvrTime, cartVot.VotStrdt) == -1").
 			SetErrCode(bcnmafiacommon.E002230005, bcnmafiacommon.E002230005Caus, bcnmafiacommon.E002230005Msg).
 			Logfs("pCurdt", pCurdt, "pVotStrdt", pVotStrdt, "pVotEnddt", pVotEnddt)
@@ -899,7 +899,7 @@ func getVoteStatusByVotingPeriod(encNew *utility.ErrNCode, pCurdt, pVotStrdt, pV
 	}
 
 	// 현재시간이 투표종료시간보다 크면 후
-	if utility.CompareDates(pCurdt, pVotEnddt) == 1 {
+	if utility.CompareDates(pCurdt, pVotEnddt.Time) == 1 {
 		encNew.SetTag("getVotNAuthWithCheckVotSt --> utility.CompareDates(srvrTime, cartVot.VotEnddt) == 1").
 			SetErrCode(bcnmafiacommon.E002230006, bcnmafiacommon.E002230006Caus, bcnmafiacommon.E002230006Msg).
 			Logfs("pCurdt", pCurdt, "pVotStrdt", pVotStrdt, "pVotEnddt", pVotEnddt)
