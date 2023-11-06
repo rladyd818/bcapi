@@ -1399,8 +1399,8 @@ type CartVot struct {
 	CartVotNo       string         `json:"cartl_vote_number" gorm:"column:cart_vot_no"`                  //카르텔투표번호
 	VotTitle        string         `json:"vote_title" gorm:"column:vot_title"`                           //투표제목
 	VotCtt          string         `json:"vote_contents" gorm:"column:vot_ctt"`                          //투표내용
-	VotStrdt        time.Time      `json:"vote_startdt" gorm:"column:vot_strdt"`                         //투표시작일
-	VotEnddt        time.Time      `json:"vote_enddate" gorm:"column:vot_enddt"`                         //투표종료일
+	VotStrdt        sql.NullTime   `json:"vote_startdt" gorm:"column:vot_strdt"`                         //투표시작일
+	VotEnddt        sql.NullTime   `json:"vote_enddate" gorm:"column:vot_enddt"`                         //투표종료일
 	CartVotStCd     string         `json:"cartl_vote_state_code" gorm:"column:cart_vot_st_cd"`           //카르텔투표상태코드
 	VotPtcnCnt      int64          `json:"vote_participation_count" gorm:"column:vot_ptcn_cnt"`          //투표참여수
 	PlrtyChoYn      string         `json:"plulity_choice_fg" gorm:"column:plrty_cho_yn"`                 //복수선택여부

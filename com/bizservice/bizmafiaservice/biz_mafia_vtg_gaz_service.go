@@ -7,6 +7,7 @@ import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"database/sql"
 
 	//bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
@@ -147,8 +148,8 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		CartVotNo:       utility.MakeBizNumber("CV", 18),
 		VotTitle:        pRequest.VotTitle,
 		VotCtt:          pRequest.VotCtt,
-		VotStrdt:        votStrdt,
-		VotEnddt:        votEnddt,
+		VotStrdt:        sql.NullTime{Time: votStrdt, Valid: true},
+		VotEnddt:        sql.NullTime{Time: votEnddt, Valid: true},
 		CartVotStCd:     "",
 		VotPtcnCnt:      0,
 		PlrtyChoYn:      pRequest.PlrtyChoYn,
