@@ -1,6 +1,7 @@
 package utility
 
 import (
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bytes"
 	"errors"
@@ -470,7 +471,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 					SetErrCode(bcncommon.E000100013, "토큰 복호화 오류", bcncommon.E000100013Msg).
 					SetErr(errors.New(aesErr)).
 					Logfs("pTkn", pTkn)
-				return tokenInfo, false, bcncommon.E000100013, bcncommon.E000100013Msg
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 
 			// 요청토큰의 보안토큰 문자열을 구조체로 변환
@@ -481,6 +482,12 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 					SetErr(nil).
 					Logfs("aesDecVal", aesDecVal)
 				return tokenInfo, false, errCd, errMsg
+			}
+
+			// 앱 버전 확인
+			AppVerCheck(db, errLogEnc, tokenInfoTmp)
+			if errLogEnc.ErrCode() != nil {
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 
 			sessionExpireTime = getSessionExpireTime(bcnmafiamem.CntnDv(tokenInfoTmp.TokenCntnDvCd), SessionExpireTime)
@@ -598,6 +605,164 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 		return tokenInfo, false, bcncommon.E000100015, bcncommon.E000100015Msg
 	}
 
+}
+
+// AppVerCheck 앱 버전 확인
+// 참고!! UDID 는 한 디바이스에서 앱을 여러개 설치하더라도 동일하지 않고 모두 다름
+// 프론트에서 앱을 두개 설치 할 수 없다고 답변 받음
+func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.WebAppTokenInfo) {
+
+	var err error
+
+	// 접속구분코드가 앱인 경우 앱 버전 체크
+	if strings.Compare(tokenInfoTmp.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
+		var (
+			mmbDvic    dbmlmafiamem.MmbDvic
+			appVerInfo dbmlmafiacommon.AppVerInfo
+
+			crdValid *gorm.DB
+		)
+
+		// 토큰기반 디바이스 정보
+		mmbDvic.Udid = tokenInfoTmp.TokenUDID
+		mmbDvic.MbleOsCd = tokenInfoTmp.TokenMbleOsCd
+
+		// 디바이스 정보 조회
+		crdValid = db.Find(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			errLogEnc.SetTag("WebAppTokenCheck --> Find(&mmbDvic)").
+				SetErrCode(bcncommon.E000100037, bcncommon.E000100037Caus, bcncommon.E000100037Msg).
+				SetErr(err).
+				Logfs("tokenInfoTmp", tokenInfoTmp, "mmbDvic", mmbDvic)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			errLogEnc.SetTag("WebAppTokenCheck --> rClient.SetKey(pTkn)").
+				SetErrCode(bcncommon.E000100038, bcncommon.E000100038Caus, bcncommon.E000100038Msg).
+				Logfs("tokenInfoTmp", tokenInfoTmp, "mmbDvic", mmbDvic)
+			return
+		}
+		if crdValid.RowsAffected > 1 {
+			errLogEnc.SetTag("WebAppTokenCheck --> rClient.SetKey(pTkn)").
+				SetErrCode(bcncommon.E000100039, bcncommon.E000100039Caus, bcncommon.E000100039Msg).
+				Logfs("tokenInfoTmp", tokenInfoTmp, "mmbDvic", mmbDvic)
+			return
+		}
+		crdValid = nil
+
+		// 앱 버전 정보
+		appVerInfo.MbleOsCd = mmbDvic.MbleOsCd
+		appVerInfo.AppVer = mmbDvic.AppVer
+
+		// 앱 버전 조회
+		crdValid = db.Find(&appVerInfo)
+		err = crdValid.Error
+		if err != nil {
+			errLogEnc.SetTag("WebAppTokenCheck --> Find(&appVerInfo)").
+				SetErrCode(bcncommon.E000100037, bcncommon.E000100037Caus, bcncommon.E000100037Msg).
+				SetErr(err).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+
+		// 조회되지 않았다면 배포되지 않은 버전임
+		if crdValid.RowsAffected < 1 {
+			errLogEnc.SetTag("CartVotInfoInq --> Find(&appVerInfo).RowsAffected < 1").
+				SetErrCode(bcncommon.E000100040, bcncommon.E000100040Caus, bcncommon.E000100040Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+		crdValid = nil
+
+		// 앱 버전 상태 코드
+		switch appVerInfo.AppVerStCd {
+		case bcnmafiamem.AppVerStReg:
+			// 앱 버전 등록 상태
+			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.AppVerStCd, bcnmafiamem.AppVerStReg)").
+				SetErrCode(bcncommon.E000100041, bcncommon.E000100041Caus, bcncommon.E000100041Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		case bcnmafiamem.AppVerStUnused:
+			// 앱 버전에 해당하는 앱이 '미사용'상태인 경우 오류
+			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.AppVerStCd, bcnmafiamem.AppVerStUnused)").
+				SetErrCode(bcncommon.E000100042, bcncommon.E000100042Caus, bcncommon.E000100042Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		case bcnmafiamem.AppVerStUse:
+			// 정상 사용가능
+		default:
+			// 그 외 알 수 없는 앱버전상태코드
+			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.AppVerStCd, bcnmafiamem.AppVerStUnused)").
+				SetErrCode(bcncommon.E000100046, bcncommon.E000100046Caus, bcncommon.E000100046Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+
+		// 앱 실행상태 코드
+		switch appVerInfo.AppExecCd {
+		case bcnmafiamem.AppExecSteady:
+			// 정상실행
+		case bcnmafiamem.AppExecNot:
+			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.AppExecCd, bcnmafiamem.AppExecNot)").
+				SetErrCode(bcncommon.E000100043, bcncommon.E000100043Caus, bcncommon.E000100043Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		case bcnmafiamem.AppExecRunAfterNoti:
+			// default 의 정상실행 그리고 실행불가가 아닌 경우 오류 발생하도록 함
+			fallthrough
+		case bcnmafiamem.AppExecEndAfterNoti:
+			// default 의 정상실행 그리고 실행불가가 아닌 경우 오류 발생하도록 함
+			fallthrough
+		default:
+			errLogEnc.SetTag("CartVotInfoInq --> !bizmafiaservice.IsSame(appVerInfo.AppExecCd, bcnmafiamem.AppExecSteady)").
+				SetErrCode(bcncommon.E000100044, bcncommon.E000100044Caus, bcncommon.E000100044Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+
+		// 마지막 앱 버전을 조회하여 필수업데이트 여부 확인
+		appVerInfo.InitAppVerInfo()
+		crdValid = db.Find(&appVerInfo).Order(`app_ver desc`).Limit(1)
+		err = crdValid.Error
+		if err != nil {
+			errLogEnc.SetTag("WebAppTokenCheck --> Find(&appVerInfo).Order(`app_ver desc`).Limit(1)").
+				SetErrCode(bcncommon.E000100047, bcncommon.E000100047Caus, bcncommon.E000100047Msg).
+				SetErr(err).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+
+		// 조회되지 않았다면 배포되지 않은 버전임
+		if crdValid.RowsAffected < 1 {
+			errLogEnc.SetTag("CartVotInfoInq --> Find(&appVerInfo).Order(`app_ver desc`).Limit(1).RowsAffected < 1").
+				SetErrCode(bcncommon.E000100048, bcncommon.E000100048Caus, bcncommon.E000100048Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		}
+		crdValid = nil
+
+		// 마지막 버전의 앱 업데이트 코드 확인
+		switch appVerInfo.UpdateCd {
+		case bcnmafiamem.AppUdtNone:
+			// 업데이트 없음
+		case bcnmafiamem.AppUdtRecommend:
+			// 권장 업데이트
+		case bcnmafiamem.AppUdtMust:
+			// 강제 업데이트
+			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.UpdateCd, bcnmafiamem.AppUdtMust)").
+				SetErrCode(bcncommon.E000100045, bcncommon.E000100045Caus, bcncommon.E000100045Msg).
+				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			return
+		default:
+			// TODO 이를 오류로 보아야 하는지 확인이 필요할 듯 함!!
+			errLogEnc.SetTag("CartVotInfoInq --> !(strings.Compare(appVerInfo.UpdateCd, bcnmafiamem.AppUdtNone) == 0 || strings.Compare(appVerInfo.UpdateCd, bcnmafiamem.AppUdtRecommend) == 0)").
+				//	SetErrCode(bcncommon.E000100045, bcncommon.E000100045Caus, bcncommon.E000100045Msg).
+				//Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+				Loggingf("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
+			//return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+		}
+	}
 }
 
 // TokenInfoSplit : 토큰 split 처리하여 구조체로 리턴

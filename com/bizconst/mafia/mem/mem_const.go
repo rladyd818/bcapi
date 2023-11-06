@@ -32,6 +32,22 @@ const (
 	Apl = "MB00400002"
 	Ggl = "MB00400003"
 
+	// 앱버전상태코드
+	AppVerStReg    = "AP00200001" //	등록
+	AppVerStUse    = "AP00200002" //	사용
+	AppVerStUnused = "AP00200003" //	미사용
+
+	// 앱실행코드
+	AppExecSteady       = "AP00500001" //	정상실행
+	AppExecRunAfterNoti = "AP00500002" //	공지후 실행
+	AppExecEndAfterNoti = "AP00500003" //	공지후 종료
+	AppExecNot          = "AP00500005" //	실행불가
+
+	// 업데이트코드
+	AppUdtNone      = "AP00300001" //	없음
+	AppUdtRecommend = "AP00300002" //	선택업데이트
+	AppUdtMust      = "AP00300003" //	강제업데이트
+
 	// 접속구분코드
 	CntnDvApp    = "CM00500001"
 	CntnDvWeb    = "CM00500002"
