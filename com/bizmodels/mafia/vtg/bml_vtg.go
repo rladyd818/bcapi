@@ -188,18 +188,18 @@ type OptoThumnImg struct {
 
 // 카르텔투표선택지목록 :선택지원본이미지
 type OptoOrgImg struct {
-	ImgResolCd       string `json:"img_resolu_code"`               //이미지해상도코드
-	OptoOrgImgUrl    string `json:"optiop_original_img_url"`       //선택지원본이미지url
-	OptoOrgImgFileNm string `json:"optiop_original_img_file_name"` //선택지원본이미지파일명
+	ImgResolCd       string `json:"img_resolu_code"`                                           //이미지해상도코드
+	OptoOrgImgUrl    string `json:"optiop_original_img_url" gorm:"opto_org_img_url"`           //선택지원본이미지url
+	OptoOrgImgFileNm string `json:"optiop_original_img_file_name" gorm:"opto_org_img_file_nm"` //선택지원본이미지파일명
 }
 
 // 카르텔투표선택지목록회신 : 카르텔투표선택지관리목록
 type CartVotOptoMgntList struct {
-	CartVotOptoNo string       `json:"cartl_vote_optiop_number"` //카르텔투표선택지번호
-	OptoTitle     string       `json:"optiop_title"`             //선택지제목
-	SrtSeq        int64        `json:"sort_seqen"`               //정렬순서
-	OptoOrgImg    OptoOrgImg   `json:"optiop_original_img"`      //선택지원본이미지
-	OptoThumnImg  OptoThumnImg `json:"optiop_thumbnail_img"`     //선택지썸네일이미지
+	CartVotOptoNo string       `json:"cartl_vote_optiop_number" gorm:"column:cart_vot_opto_no"` //카르텔투표선택지번호
+	OptoTitle     string       `json:"optiop_title" gorm:"column:opto_title"`                   //선택지제목
+	SrtSeq        int64        `json:"sort_seqen" gorm:"column:srt_seq"`                        //정렬순서
+	OptoOrgImg    OptoOrgImg   `json:"optiop_original_img" gorm:"-"`                            //선택지원본이미지
+	OptoThumnImg  OptoThumnImg `json:"optiop_thumbnail_img" gorm:"-"`                           //선택지썸네일이미지
 }
 
 // CartVotOptoListReply : 카르텔투표선택지목록회신
