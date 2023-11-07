@@ -39,78 +39,78 @@ func getCartNNtryNMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *uti
 	}
 
 	crdValid = db.Select(`
-				c.cart_reg_id
-				, c.cart_no
-				, c.cart_nm
-				, c.cart_st_cd
-				, c.cart_credt
-				, c.cur_mmb_cnt
-				, c.cart_destn
-				, c.cncrn_sphr_cd
-				, c.cart_lvl_cd
-				, c.ntry_apv_yn
-				, c.nft_crd_reg_id
-				, c.cart_open_req_reg_id
-				, c.sscrp_plan_comm_rt
-				, c.pint_wdrw_comm_rt
+				c.cart_reg_id 				CartRegId
+				, c.cart_no 				CartNo
+				, c.cart_nm 				CartNm
+				, c.cart_st_cd 				CartStCd
+				, c.cart_credt 				CartCredt
+				, c.cur_mmb_cnt 			CurMmbCnt
+				, c.cart_destn 				CartDestn
+				, c.cncrn_sphr_cd 			CncrnSphrCd
+				, c.cart_lvl_cd 			CartLvlCd
+				, c.ntry_apv_yn 			NtryApvYn
+				, c.nft_crd_reg_id 			NftCrdRegId
+				, c.cart_open_req_reg_id 	CartOpenReqRegId
+				, c.sscrp_plan_comm_rt 		SscrpPlanCommRt
+				, c.pint_wdrw_comm_rt 		PintWdrwCommRt
 
-				, mnci.mmb_reg_id
-				, mnci.cart_mmb_grd_reg_id
-				, mnci.cart_ntry_st_cd
-				, mnci.ntry_reqdt
-				, mnci.ntry_aprdt
-				, mnci.stop_strdt
-				, mnci.stop_enddt
-				, mnci.stop_reledt
-				, mnci.wtddt 					CartWtddt
-				, mnci.cart_acqs_scor
-				, mnci.noti_notc_yn
-				, mnci.coment_notc_yn
-				, mnci.vist_tcnt
-				, mnci.nrst_vistdt
-				, mnci.mmb_grd_ag_calc_yn
+				, mnci.mmb_reg_id 			MmbRegId
+				, mnci.cart_mmb_grd_reg_id 	CartMmbGrdRegId
+				, mnci.cart_ntry_st_cd 		CartNtryStCd
+				, mnci.ntry_reqdt 			NtryReqdt
+				, mnci.ntry_aprdt 			NtryAprdt
+				, mnci.stop_strdt 			StopStrdt
+				, mnci.stop_enddt 			StopEnddt
+				, mnci.stop_reledt 			StopReledt
+				, mnci.wtddt 				CartWtddt
+				, mnci.cart_acqs_scor 		CartAcqsScor
+				, mnci.noti_notc_yn 		NotiNotcYn
+				, mnci.coment_notc_yn 		ComentNotcYn
+				, mnci.vist_tcnt 			VistTcnt
+				, mnci.nrst_vistdt 			NrstVistdt
+				, mnci.mmb_grd_ag_calc_yn 	MmbGrdAgCalcYn
 
-				, mi.mmb_ntry_typ_cd
-				, mi.mmb_st_cd
-				, mi.mmb_no
-				, mi.nick
-				, mi.st_msg
-				, mi.korn_nm
-				, mi.eng_nm
-				, mi.domfgr_dv_cd
-				, mi.birthdt
-				, mi.gndr_cd
-				, mi.eml
-				, mi.lgn_pwd
-				, mi.cphone_cnty_no
-				, mi.cphone_no
-				, mi.ci
-				, mi.pin_no
-				, mi.mmb_grd_cd
-				, mi.prof_nft_crd_reg_id
-				, mi.act_info_rlse_yn
-				, mi.sys_noti_notc_yn
-				, mi.stk_notc_yn
-				, mi.sms_cphone_cert_day
-				, mi.sms_cphone_no
-				, mi.ntrydt
-				, mi.wtddt
-				, mi.inactdt
-				, mi.gogl_otimp_reg_yn
-				, mi.gogl_otimp_ky
-				, mi.chg_gogl_otimp_ky
-				, mi.cphone_sef_cert_yn
-				, mi.cphone_sef_certdt
-				, mi.lgn_err_tcnt
+				, mi.mmb_ntry_typ_cd 		MmbNtryTypCd
+				, mi.mmb_st_cd 				MmbStCd
+				, mi.mmb_no 				MmbNo
+				, mi.nick 					Nick
+				, mi.st_msg 				StMsg
+				, mi.korn_nm 				KornNm
+				, mi.eng_nm 				EngNm
+				, mi.domfgr_dv_cd			DomfgrDvCd
+				, mi.birthdt 				Birthdt
+				, mi.gndr_cd 				GndrCd
+				, mi.eml 					Eml
+				, mi.lgn_pwd 				LgnPwd
+				, mi.cphone_cnty_no 		CphoneCntyNo
+				, mi.cphone_no 				CphoneNo
+				, mi.ci 					Ci
+				, mi.pin_no 				PinNo
+				, mi.mmb_grd_cd 			MmbGrdCd
+				, mi.prof_nft_crd_reg_id 	ProfNftCrdRegId
+				, mi.act_info_rlse_yn 		ActInfoRlseYn
+				, mi.sys_noti_notc_yn 		SysNotiNotcYn
+				, mi.stk_notc_yn 			StkNotcYn
+				, mi.sms_cphone_cert_day 	SmsCphoneCertDay
+				, mi.sms_cphone_no 			SmsCphoneNo
+				, mi.ntrydt 				Ntrydt
+				, mi.wtddt 					Wtddt
+				, mi.inactdt 				Inactdt
+				, mi.gogl_otimp_reg_yn 		GoglOtimpRegYn
+				, mi.gogl_otimp_ky 			GoglOtimpKy
+				, mi.chg_gogl_otimp_ky 		ChgGoglOtimpKy
+				, mi.cphone_sef_cert_yn 	CphoneSefCertYn
+				, mi.cphone_sef_certdt 		CphoneSefCertdt
+				, mi.lgn_err_tcnt 			LgnErrTcnt
 
-				, micmg.cart_mmb_dv_cd
-				, micmg.cart_mmb_grd_no
-				, micmg.cart_mmb_grd_nm
-				, micmg.use_yn
-				, micmg.base_auth_yn
-				, micmg.auth_seq
-				, micmg.nft_hold_qnt
-				, micmg.scor
+				, micmg.cart_mmb_dv_cd 		CartMmbDvCd
+				, micmg.cart_mmb_grd_no 	CartMmbGrdNo
+				, micmg.cart_mmb_grd_nm 	CartMmbGrdNm
+				, micmg.use_yn 				UseYn
+				, micmg.base_auth_yn 		BaseAuthYn
+				, micmg.auth_seq 			AuthSeq
+				, micmg.nft_hold_qnt 		NftHoldQnt
+				, micmg.scor 				Scor
 				`).
 		// 카르텔
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
@@ -263,85 +263,85 @@ func getCartNVotBrdNNtryNBrdAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	}
 
 	crdValid = db.Select(`
-				c.cart_reg_id
-				, c.cart_no
-				, c.cart_nm
-				, c.cart_st_cd
-				, c.cart_credt
-				, c.cur_mmb_cnt
-				, c.cart_destn
-				, c.cncrn_sphr_cd
-				, c.cart_lvl_cd
-				, c.ntry_apv_yn
-				, c.nft_crd_reg_id
-				, c.cart_open_req_reg_id
-				, c.sscrp_plan_comm_rt
-				, c.pint_wdrw_comm_rt
+				c.cart_reg_id 				CartRegId
+				, c.cart_no 				CartNo
+				, c.cart_nm 				CartNm
+				, c.cart_st_cd 				CartStCd
+				, c.cart_credt 				CartCredt
+				, c.cur_mmb_cnt 			CurMmbCnt
+				, c.cart_destn 				CartDestn
+				, c.cncrn_sphr_cd 			CncrnSphrCd
+				, c.cart_lvl_cd 			CartLvlCd
+				, c.ntry_apv_yn 			NtryApvYn
+				, c.nft_crd_reg_id 			NftCrdRegId
+				, c.cart_open_req_reg_id 	CartOpenReqRegId
+				, c.sscrp_plan_comm_rt 		SscrpPlanCommRt
+				, c.pint_wdrw_comm_rt 		PintWdrwCommRt
 
-				, cvb.cart_vot_brd_reg_id
-				, cvb.cart_vot_brd_no
-				, cvb.brd_nm
-				, cvb.cart_vot_brd_st_cd
-				, cvb.rlse_yn
-				, cvb.srt_seq
+				, cvb.cart_vot_brd_reg_id	CartVotBrdRegId
+				, cvb.cart_vot_brd_no		CartVotBrdNo
+				, cvb.brd_nm				BrdNm
+				, cvb.cart_vot_brd_st_cd	CartVotBrdStCd
+				, cvb.rlse_yn				RlseYn
+				, cvb.srt_seq				SrtSeq
 
-				, mnci.mmb_reg_id
-				, mnci.cart_mmb_grd_reg_id
-				, mnci.cart_ntry_st_cd
-				, mnci.ntry_reqdt
-				, mnci.ntry_aprdt
-				, mnci.stop_strdt
-				, mnci.stop_enddt
-				, mnci.stop_reledt
-				, mnci.wtddt 					CartWtddt
-				, mnci.cart_acqs_scor
-				, mnci.noti_notc_yn
-				, mnci.coment_notc_yn
-				, mnci.vist_tcnt
-				, mnci.nrst_vistdt
-				, mnci.mmb_grd_ag_calc_yn
+				, mnci.mmb_reg_id 			MmbRegId
+				, mnci.cart_mmb_grd_reg_id 	CartMmbGrdRegId
+				, mnci.cart_ntry_st_cd 		CartNtryStCd
+				, mnci.ntry_reqdt 			NtryReqdt
+				, mnci.ntry_aprdt 			NtryAprdt
+				, mnci.stop_strdt 			StopStrdt
+				, mnci.stop_enddt 			StopEnddt
+				, mnci.stop_reledt 			StopReledt
+				, mnci.wtddt 				CartWtddt
+				, mnci.cart_acqs_scor 		CartAcqsScor
+				, mnci.noti_notc_yn 		NotiNotcYn
+				, mnci.coment_notc_yn 		ComentNotcYn
+				, mnci.vist_tcnt 			VistTcnt
+				, mnci.nrst_vistdt 			NrstVistdt
+				, mnci.mmb_grd_ag_calc_yn 	MmbGrdAgCalcYn
 
-				, mi.mmb_ntry_typ_cd
-				, mi.mmb_st_cd
-				, mi.mmb_no
-				, mi.nick
-				, mi.st_msg
-				, mi.korn_nm
-				, mi.eng_nm
-				, mi.domfgr_dv_cd
-				, mi.birthdt
-				, mi.gndr_cd
-				, mi.eml
-				, mi.lgn_pwd
-				, mi.cphone_cnty_no
-				, mi.cphone_no
-				, mi.ci
-				, mi.pin_no
-				, mi.mmb_grd_cd
-				, mi.prof_nft_crd_reg_id
-				, mi.act_info_rlse_yn
-				, mi.sys_noti_notc_yn
-				, mi.stk_notc_yn
-				, mi.sms_cphone_cert_day
-				, mi.sms_cphone_no
-				, mi.ntrydt
-				, mi.wtddt
-				, mi.inactdt
-				, mi.gogl_otimp_reg_yn
-				, mi.gogl_otimp_ky
-				, mi.chg_gogl_otimp_ky
-				, mi.cphone_sef_cert_yn
-				, mi.cphone_sef_certdt
-				, mi.lgn_err_tcnt
+				, mi.mmb_ntry_typ_cd 		MmbNtryTypCd
+				, mi.mmb_st_cd 				MmbStCd
+				, mi.mmb_no 				MmbNo
+				, mi.nick 					Nick
+				, mi.st_msg 				StMsg
+				, mi.korn_nm 				KornNm
+				, mi.eng_nm 				EngNm
+				, mi.domfgr_dv_cd			DomfgrDvCd
+				, mi.birthdt 				Birthdt
+				, mi.gndr_cd 				GndrCd
+				, mi.eml 					Eml
+				, mi.lgn_pwd 				LgnPwd
+				, mi.cphone_cnty_no 		CphoneCntyNo
+				, mi.cphone_no 				CphoneNo
+				, mi.ci 					Ci
+				, mi.pin_no 				PinNo
+				, mi.mmb_grd_cd 			MmbGrdCd
+				, mi.prof_nft_crd_reg_id 	ProfNftCrdRegId
+				, mi.act_info_rlse_yn 		ActInfoRlseYn
+				, mi.sys_noti_notc_yn 		SysNotiNotcYn
+				, mi.stk_notc_yn 			StkNotcYn
+				, mi.sms_cphone_cert_day 	SmsCphoneCertDay
+				, mi.sms_cphone_no 			SmsCphoneNo
+				, mi.ntrydt 				Ntrydt
+				, mi.wtddt 					Wtddt
+				, mi.inactdt 				Inactdt
+				, mi.gogl_otimp_reg_yn 		GoglOtimpRegYn
+				, mi.gogl_otimp_ky 			GoglOtimpKy
+				, mi.chg_gogl_otimp_ky 		ChgGoglOtimpKy
+				, mi.cphone_sef_cert_yn 	CphoneSefCertYn
+				, mi.cphone_sef_certdt 		CphoneSefCertdt
+				, mi.lgn_err_tcnt 			LgnErrTcnt
 
-				, micmg.cart_mmb_dv_cd
-				, micmg.cart_mmb_grd_no
-				, micmg.cart_mmb_grd_nm
-				, micmg.use_yn
-				, micmg.base_auth_yn
-				, micmg.auth_seq
-				, micmg.nft_hold_qnt
-				, micmg.scor
+				, micmg.cart_mmb_dv_cd 		CartMmbDvCd
+				, micmg.cart_mmb_grd_no 	CartMmbGrdNo
+				, micmg.cart_mmb_grd_nm 	CartMmbGrdNm
+				, micmg.use_yn 				UseYn
+				, micmg.base_auth_yn 		BaseAuthYn
+				, micmg.auth_seq 			AuthSeq
+				, micmg.nft_hold_qnt 		NftHoldQnt
+				, micmg.scor 				Scor
 				`).
 		// 카르텔
 		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
