@@ -650,7 +650,7 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 		}
 		crdValid = nil
 
-		// 앱 버전 정보
+		// 토큰의 앱 버전 정보
 		appVerInfo.MbleOsCd = mmbDvic.MbleOsCd
 		appVerInfo.AppVer = mmbDvic.AppVer
 
@@ -720,9 +720,10 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 			return
 		}
 
-		// 마지막 앱 버전을 조회하여 필수업데이트 여부 확인
+		// 회원이 사용하는 모바일 OS 종류의 마피아 마지막 앱 버전을 조회하여 필수업데이트 여부 확인
 		appVerInfo.InitAppVerInfo()
-		crdValid = db.Find(&appVerInfo).Order(`app_ver desc`).Limit(1)
+		appVerInfo.MbleOsCd = mmbDvic.MbleOsCd
+		crdValid = db.Order(`app_ver desc`).Limit(1).Find(&appVerInfo)
 		err = crdValid.Error
 		if err != nil {
 			errLogEnc.SetTag("WebAppTokenCheck --> Find(&appVerInfo).Order(`app_ver desc`).Limit(1)").
