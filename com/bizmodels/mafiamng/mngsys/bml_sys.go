@@ -448,3 +448,151 @@ type PgmDelReq struct {
 	PgmId      string `json:"program_id" binding:"required"`       // 프로그램ID
 	PgmCallUrl string `json:"program_call_url" binding:"required"` // 프로그램호출URL
 }
+
+// MenuListInqReq - 메뉴목록조회 요청
+type MenuListInqReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`      // 관리자번호
+	SrchMenuNm string `json:"search_menu_name" binding:"omitempty"` // 검색메뉴명
+}
+
+// MenuListInqReply - 메뉴목록조회 응답
+type MenuListInqReply struct {
+	MenuList []MenuInfo `json:"menu_list"` // 메뉴목록
+}
+
+type MenuInfo struct {
+	MenuNo     string `json:"menu_number"`         // 메뉴번호
+	PrtsMenuYn string `json:"parents_menu_fg"`     // 부모메뉴여부
+	PrtsMenuNo string `json:"parents_menu_number"` // 부모메뉴번호
+	MenuNm     string `json:"menu_name"`           // 메뉴명
+	MenuLvl    int64  `json:"menu_level"`          // 메뉴레벨
+	UseYn      string `json:"use_fg"`              // 사용여부
+	LnkYn      string `json:"lnk_fg"`              // 링크여부
+	MenuUrl    string `json:"menu_url"`            // 메뉴URL
+	SrtSeq     int64  `json:"sort_seqen"`          // 정렬순서
+}
+
+// MenuDtlsInfoInqReq - 메뉴상세정보조회 요청
+type MenuDtlsInfoInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+	MenuNo string `json:"menu_number" binding:"required"`  // 메뉴번호
+}
+
+// MenuDtlsInfoInqReply - 메뉴상세정보조회 응답
+type MenuDtlsInfoInqReply struct {
+	MenuNo     string `json:"menu_number"`         // 메뉴번호
+	MenuCd     string `json:"menu_code"`           // 메뉴코드
+	MenuNm     string `json:"menu_name"`           // 메뉴명
+	PrtsMenuNo string `json:"parents_menu_number"` // 부모메뉴번호
+	PrtsMenuCd string `json:"parents_menu_code"`   // 부모메뉴코드
+	PrtsMenuNm string `json:"parents_menu_name"`   // 부모메뉴명
+	MenuLvl    int64  `json:"menu_level"`          // 메뉴레벨
+	UseYn      string `json:"use_fg"`              // 사용여부
+	LnkYn      string `json:"lnk_fg"`              // 링크여부
+	MenuUrl    string `json:"menu_url"`            // 메뉴URL
+	Regdt      string `json:"registdate"`          // 등록일
+	ModdtNo    string `json:"moddate"`             // 수정일
+}
+
+// MenuSrtSeqChgReq - 메뉴정렬순서변경 요청
+type MenuSrtSeqChgReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`   // 관리자번호
+	MenuNo    string `json:"menu_number" binding:"required"`    // 메뉴번호
+	TopChgYn  string `json:"top_chg_fg" binding:"omitempty"`    // 상단변경여부
+	BottChgYn string `json:"bottom_chg_fg" binding:"omitempty"` // 하단변경여부
+}
+
+// PrtsMenuListInqReq - 부모메뉴목록조회 요청
+type PrtsMenuListInqReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`      // 관리자번호
+	SrchMenuNm string `json:"search_menu_name" binding:"omitempty"` // 검색메뉴명
+	PageNo     int64  `json:"page_number" binding:"required"`       // 페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`        // 페이지당출력레코드수
+}
+
+// PrtsMenuListInqReply - 부모메뉴목록조회 응답
+type PrtsMenuListInqReply struct {
+	PrtsMenuList []PrtsMenuInfo       `json:"parents_menu_list"` // 부모메뉴목록
+	PageInfo     *page.SimplyPageInfo `json:"page_info"`         // 페이지정보
+}
+
+type PrtsMenuInfo struct {
+	MenuNo  string `json:"menu_number"` // 메뉴번호
+	MenuNm  string `json:"menu_name"`   // 메뉴명
+	MenuLvl int64  `json:"menu_level"`  // 메뉴레벨
+	UseYn   string `json:"use_fg"`      // 사용여부
+	LnkYn   string `json:"lnk_fg"`      // 링크여부
+}
+
+// MenuCreReq - 메뉴생성 요청
+type MenuCreReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`         // 관리자번호
+	MenuCd     string `json:"menu_code" binding:"required"`            // 메뉴코드
+	MenuNm     string `json:"menu_name" binding:"required"`            // 메뉴명
+	PrtsMenuNo string `json:"parents_menu_number" binding:"omitempty"` // 부모메뉴번호
+	MenuLvl    int64  `json:"menu_level" binding:"required"`           // 메뉴레벨
+	UseYn      string `json:"use_fg" binding:"required"`               // 사용여부
+	LnkYn      string `json:"lnk_fg" binding:"required"`               // 링크여부
+	MenuUrl    string `json:"menu_url" binding:"omitempty"`            // 메뉴URL
+}
+
+// MenuChgReq - 메뉴수정 요청
+type MenuChgReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`         // 관리자번호
+	MenuNo     string `json:"menu_number" binding:"required"`          // 메뉴번호
+	PrtsMenuNo string `json:"parents_menu_number" binding:"omitempty"` // 부모메뉴번호
+	MenuLvl    int64  `json:"menu_level" binding:"required"`           // 메뉴레벨
+	UseYn      string `json:"use_fg" binding:"required"`               // 사용여부
+	LnkYn      string `json:"lnk_fg" binding:"required"`               // 링크여부
+	MenuUrl    string `json:"menu_url" binding:"required"`             // 메뉴URL
+}
+
+// MenuDelReq - 메뉴삭제 요청
+type MenuDelReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+	MenuNo string `json:"menu_number" binding:"required"`  // 메뉴번호
+}
+
+// MenuPgmListInqReq - 메뉴프로그램목록조회 요청
+type MenuPgmListInqReq struct {
+	AdmnNo  string `json:"admin_number" binding:"required"`      // 관리자번호
+	PgmDvCd string `json:"program_div_code" binding:"omitempty"` // 프로그램구분코드
+	PgmNm   string `json:"program_name" binding:"omitempty"`     // 프로그램명
+}
+
+// MenuPgmListInqReply - 메뉴프로그램목록조회 응답
+type MenuPgmListInqReply struct {
+	PgmList []PgmInfo `json:"program_list"` // 프로그램목록
+}
+
+// MenuPgmAddReq - 메뉴프로그램추가 요청
+type MenuPgmAddReq struct {
+	AdmnNo       string   `json:"admin_number" binding:"required"`        // 관리자번호
+	MenuNo       string   `json:"menu_number" binding:"required"`         // 메뉴번호
+	AddPgmIdList []string `json:"add_program_id_list" binding:"required"` // 추가프로그램ID목록
+}
+
+// MenuRelnPgmListInqReq - 메뉴관련프로그램목록조회 요청
+type MenuRelnPgmListInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+	MenuNo string `json:"menu_number" binding:"required"`  // 메뉴번호
+}
+
+// MenuRelnPgmListInqReply - 메뉴관련프로그램목록조회 응답
+type MenuRelnPgmListInqReply struct {
+	MenuRelnPgmList []MenuRelnPgmInfo `json:"menu_relation_program_list"` // 메뉴관련프로그램목록
+}
+
+type MenuRelnPgmInfo struct {
+	PgmDvCd string `json:"program_div_code"` // 프로그램구분코드
+	PgmDvNm string `json:"program_div_name"` // 프로그램구분명
+	PgmId   string `json:"program_id"`       // 프로그램ID
+	PgmNm   string `json:"program_name"`     // 프로그램명
+}
+
+// MenuPgmDelReq - 메뉴프로그램삭제 요청
+type MenuPgmDelReq struct {
+	AdmnNo       string   `json:"admin_number" binding:"required"`           // 관리자번호
+	MenuNo       string   `json:"menu_number" binding:"required"`            // 메뉴번호
+	DelPgmIdList []string `json:"delete_program_id_list" binding:"required"` // 삭제프로그램ID목록
+}

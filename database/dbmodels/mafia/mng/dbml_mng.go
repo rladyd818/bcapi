@@ -86,19 +86,19 @@ func (AdmnAuthGrpMenuMapp) TableName() string {
 
 // AdmnMenuInfo : 관리자메뉴정보
 type AdmnMenuInfo struct {
-	MenuCd     string         `json:"menu_code" gorm:"primary_key; column:menu_cd"` //메뉴코드
-	MenuNo     string         `json:"menu_number" gorm:"column:menu_no"`            //메뉴번호
-	MenuNm     string         `json:"menu_name" gorm:"column:menu_nm"`              //메뉴명
-	PrtsMenuCd string         `json:"parents_menu_code" gorm:"column:prts_menu_cd"` //부모메뉴코드
-	MenuLvl    string         `json:"menu_level" gorm:"column:menu_lvl"`            //메뉴레벨
-	UseYn      string         `json:"use_fg" gorm:"column:use_yn"`                  //사용여부
-	LnkYn      string         `json:"lnk_fg" gorm:"column:lnk_yn"`                  //링크여부
-	MenuUrl    string         `json:"menu_url" gorm:"column:menu_url"`              //메뉴URL
-	SrtSeq     int64          `json:"sort_seqen" gorm:"column:srt_seq"`             //정렬순서
-	Regdt      time.Time      `json:"registdate" gorm:"column:regdt"`               //등록일
-	Regr       string         `json:"regusr" gorm:"column:regr"`                    //등록자
-	Moddt      sql.NullTime   `json:"moddate" gorm:"column:moddt"`                  //수정일
-	Modifr     sql.NullString `json:"modusr" gorm:"column:modifr"`                  //수정자
+	MenuCd     string         `json:"menu_code" gorm:"primary_key; column:menu_cd"` // 메뉴코드
+	MenuNo     string         `json:"menu_number" gorm:"column:menu_no"`            // 메뉴번호
+	MenuNm     string         `json:"menu_name" gorm:"column:menu_nm"`              // 메뉴명
+	PrtsMenuCd sql.NullString `json:"parents_menu_code" gorm:"column:prts_menu_cd"` // 부모메뉴코드
+	MenuLvl    int64          `json:"menu_level" gorm:"column:menu_lvl"`            // 메뉴레벨
+	UseYn      string         `json:"use_fg" gorm:"column:use_yn"`                  // 사용여부
+	LnkYn      string         `json:"lnk_fg" gorm:"column:lnk_yn"`                  // 링크여부
+	MenuUrl    string         `json:"menu_url" gorm:"column:menu_url"`              // 메뉴URL
+	SrtSeq     int64          `json:"sort_seqen" gorm:"column:srt_seq"`             // 정렬순서
+	Regdt      time.Time      `json:"registdate" gorm:"column:regdt"`               // 등록일
+	Regr       string         `json:"regusr" gorm:"column:regr"`                    // 등록자
+	Moddt      sql.NullTime   `json:"moddate" gorm:"column:moddt"`                  // 수정일
+	Modifr     sql.NullString `json:"modusr" gorm:"column:modifr"`                  // 수정자
 }
 
 // TableName : admn_menu_info

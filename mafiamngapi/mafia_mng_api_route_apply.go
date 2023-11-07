@@ -468,6 +468,18 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/programchangerequest", PgmChgReq)                   // W-MNG-SYS-02-004 프로그램 수정 요청
 		rgMngApiSys.POST("/programdeleterequest", PgmDelReq)                   // W-MNG-SYS-02-005 프로그램 삭제 요청
 
+		// 메뉴 관리
+		rgMngApiSys.POST("/menulistinquiry", MenuListInqReq)                       // W-MNG-SYS-04-001 메뉴 목록 조회 요청
+		rgMngApiSys.POST("/menudetilinfoinquiry", MenuDtlsInfoInqReq)              // W-MNG-SYS-04-002 메뉴 상세 정보 조회 요청
+		rgMngApiSys.POST("/menusortseqenchg", MenuSrtSeqChgReq)                    // W-MNG-SYS-04-003 메뉴 정렬 순서 변경 요청
+		rgMngApiSys.POST("/parentsmenulistinquiry", PrtsMenuListInqReq)            // W-MNG-SYS-04-004 부모 메뉴 목록 조회 요청
+		rgMngApiSys.POST("/menucreation", MenuCreReq)                              // W-MNG-SYS-04-005 메뉴 생성 요청
+		rgMngApiSys.POST("/menuchange", MenuChgReq)                                // W-MNG-SYS-04-006 메뉴 수정 요청
+		rgMngApiSys.POST("/menudelete", MenuDelReq)                                // W-MNG-SYS-04-007 메뉴 삭제 요청
+		rgMngApiSys.POST("/menuprogramlistinquiry", MenuPgmListInqReq)             // W-MNG-SYS-04-008 메뉴 프로그램 목록 조회 요청
+		rgMngApiSys.POST("/menuprogramadd", MenuPgmAddReq)                         // W-MNG-SYS-04-009 메뉴 프로그램 추가 요청
+		rgMngApiSys.POST("/menurelationprogramlistinquiry", MenuRelnPgmListInqReq) // W-MNG-SYS-04-010 메뉴 관련 프로그램 목록 조회 요청
+		rgMngApiSys.POST("/menuprogramdelete", MenuPgmDelReq)                      // W-MNG-SYS-04-011 메뉴 프로그램 삭제 요청
 	}
 }
 
