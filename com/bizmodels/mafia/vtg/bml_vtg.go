@@ -86,16 +86,14 @@ type VotPtcnPosbAuthGrdList struct {
 
 // 투표썸네일이지url : 투표썸네일이미지분할목록
 type VotThumnImgPatList struct {
-	VotThumnImgIdx    string `json:"vote_thumbnail_img_indexnumber"` //투표썸네일이미지순번
-	VotThumnImgUrl    string `json:"vote_thumbnail_img_url"`         //투표썸네일이미지url
-	VotThumnImgFileNm string `json:"vote_thumbnail_img_file_name"`   //투표썸네일이미지파일명
+	VotThumnImgIdx string `json:"vote_thumbnail_img_indexnumber"` //투표썸네일이미지순번
+	VotThumnImgUrl string `json:"vote_thumbnail_img_url"`         //투표썸네일이미지url
 }
 
 // 카르텔투표기본정보회신 : 투표썸네일이미지url
 type VotOrgImg struct {
-	ImgResolCd      string `json:"img_resolu_code"`             //이미지해상도코드
-	VotOrgImgUrl    string `json:"vote_original_img_url"`       //투표원본이미지url
-	VotOrgImgFileNm string `json:"vote_original_img_file_name"` //투표원본이미지파일명
+	ImgResolCd   string `json:"img_resolu_code"`       //이미지해상도코드
+	VotOrgImgUrl string `json:"vote_original_img_url"` //투표원본이미지url
 }
 
 // 카르텔투표기본정보회신 : 투표썸네일이미지url
@@ -174,9 +172,8 @@ type CartVotOptoListReqInfo struct {
 
 // 투표선택지이미지 : 선택지썸네일이미지분할목록
 type OptoThumnImgPatList struct {
-	OptoImgIdx         string `json:"optiop_img_indexnumber"`         //선택지이미지순번
-	OptoThumnImgUrl    string `json:"optiop_thumbnail_img_url"`       //선택지썸네일이미지url
-	OptoThumnImgFileNm string `json:"optiop_thumbnail_img_file_name"` //선택지썸네일이미지파일명
+	OptoImgIdx      string `json:"optiop_img_indexnumber"`   //선택지이미지순번
+	OptoThumnImgUrl string `json:"optiop_thumbnail_img_url"` //선택지썸네일이미지url
 }
 
 // 카르텔투표선택지목록 :선택지썸네일이미지
@@ -188,9 +185,8 @@ type OptoThumnImg struct {
 
 // 카르텔투표선택지목록 :선택지원본이미지
 type OptoOrgImg struct {
-	ImgResolCd       string `json:"img_resolu_code"`                                           //이미지해상도코드
-	OptoOrgImgUrl    string `json:"optiop_original_img_url" gorm:"opto_org_img_url"`           //선택지원본이미지url
-	OptoOrgImgFileNm string `json:"optiop_original_img_file_name" gorm:"opto_org_img_file_nm"` //선택지원본이미지파일명
+	ImgResolCd    string `json:"img_resolu_code"`                                 //이미지해상도코드
+	OptoOrgImgUrl string `json:"optiop_original_img_url" gorm:"opto_org_img_url"` //선택지원본이미지url
 }
 
 // 카르텔투표선택지목록회신 : 카르텔투표선택지관리목록
@@ -244,7 +240,7 @@ type OptoSocInfoList struct {
 // CartVotOptoInfoReply : 카르텔투표선택지정보회신
 type CartVotOptoInfoReply struct {
 	CartVotOptoNo    string            `json:"cartl_vote_optiop_number"`            //카르텔투표선택지번호
-	OptoOrigImg      OptoOrgImg        `json:"optiop_original_img" gorm:"-"`        //선택지원본이미지
+	OptoThumnImg     OptoThumnImg      `json:"optiop_thumbnail_img" gorm:"-"`       //선택지썸네일이미지
 	OptoTitle        string            `json:"optiop_title"`                        //선택지제목
 	OptoCttUseYn     string            `json:"optiop_contents_use_fg"`              //선택지내용사용여부
 	OptoCtt          string            `json:"optiop_contents"`                     //선택지내용
@@ -252,6 +248,16 @@ type CartVotOptoInfoReply struct {
 	OptoFileUrl      string            `json:"optiop_file_url"`                     //선택지파일url
 	OptoFileThumnImg OptoFileThumnImg  `json:"optiop_file_thumbnail_img" gorm:"-"'` //선택지파일썸네일이미지
 	OptoSocInfoList  []OptoSocInfoList `json:"optiop_social_info_list" gorm:"-"`    //선택지소셜정보목록
+}
+
+// CartVotOptoInfoReply : 카르텔투표선택지정보
+type CartVotOptoInfo struct {
+	CartVotOptoNo  string `json:"cartl_vote_optiop_number"`  //카르텔투표선택지번호
+	OptoTitle      string `json:"optiop_title"`              //선택지제목
+	OptoCttUseYn   string `json:"optiop_contents_use_fg"`    //선택지내용사용여부
+	OptoCtt        string `json:"optiop_contents"`           //선택지내용
+	OptoApndFileCd string `json:"optiop_appendix_file_code"` //선택지첨부파일코드
+	OptoFileUrl    string `json:"optiop_file_url"`           //선택지파일url
 }
 
 // PrgrCartVotOptoChgReqInfo : 진행카르텔투표선택지수정요청정보
