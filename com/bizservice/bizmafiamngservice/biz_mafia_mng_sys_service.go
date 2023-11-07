@@ -19,11 +19,17 @@ import (
 	"github.com/pkg/errors"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"io"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"strings"
+)
+
+const (
+	PrtsMenu = 1
+	ChldMenu = 2
 )
 
 // sendSmsForInitPwd 관리자비밀번호초기화SMS송신
