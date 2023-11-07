@@ -243,15 +243,15 @@ type OptoSocInfoList struct {
 
 // CartVotOptoInfoReply : 카르텔투표선택지정보회신
 type CartVotOptoInfoReply struct {
-	CartVotOptoNo    string            `json:"cartl_vote_optiop_number"`  //카르텔투표선택지번호
-	OptoOrigImg      OptoOrgImg        `json:"optiop_original_img"`       //선택지원본이미지
-	OptoTitle        string            `json:"optiop_title"`              //선택지제목
-	OptoCttUseYn     string            `json:"optiop_contents_use_fg"`    //선택지내용사용여부
-	OptoCtt          string            `json:"optiop_contents"`           //선택지내용
-	OptoApndFileCd   string            `json:"optiop_appendix_file_code"` //선택지첨부파일코드
-	OptoFileUrl      string            `json:"optiop_file_url"`           //선택지파일url
-	OptoFileThumnImg OptoFileThumnImg  `json:"optiop_file_thumbnail_img"` //선택지파일썸네일이미지
-	OptoSocInfoList  []OptoSocInfoList `json:"optiop_social_info_list"`   //선택지소셜정보목록
+	CartVotOptoNo    string            `json:"cartl_vote_optiop_number"`            //카르텔투표선택지번호
+	OptoOrigImg      OptoOrgImg        `json:"optiop_original_img" gorm:"-"`        //선택지원본이미지
+	OptoTitle        string            `json:"optiop_title"`                        //선택지제목
+	OptoCttUseYn     string            `json:"optiop_contents_use_fg"`              //선택지내용사용여부
+	OptoCtt          string            `json:"optiop_contents"`                     //선택지내용
+	OptoApndFileCd   string            `json:"optiop_appendix_file_code"`           //선택지첨부파일코드
+	OptoFileUrl      string            `json:"optiop_file_url"`                     //선택지파일url
+	OptoFileThumnImg OptoFileThumnImg  `json:"optiop_file_thumbnail_img" gorm:"-"'` //선택지파일썸네일이미지
+	OptoSocInfoList  []OptoSocInfoList `json:"optiop_social_info_list" gorm:"-"`    //선택지소셜정보목록
 }
 
 // PrgrCartVotOptoChgReqInfo : 진행카르텔투표선택지수정요청정보
