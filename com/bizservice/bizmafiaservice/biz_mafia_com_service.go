@@ -93,7 +93,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		mmbDvic.Udid = pAppSessTknReqInfo.Udid
 
 		// 회원 디바이스 정보 존재 체크 - 여러 사람이 한 디바이스를 사용할 경우가 있음
-		crdValid = db.Find(&mmbDvic).Order(`moddt desc, regdt desc`)
+		crdValid = db.Order(`moddt desc, regdt desc`).Find(&mmbDvic)
 		err = crdValid.Error
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
