@@ -456,17 +456,17 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/externalwithdrawalpolicydelete", ExtnWdrwPlcyDelReq)                   // W-MNG-SYS-05-005 외부 출금 정책 삭제 요청
 
 		// 앱 버전 관리
-		rgMngApiSys.POST("/appversionlistinquiryrequest", AppVerListInqReq)          // W-MNG-SYS-10-001 앱 버전 목록 조회 요청
-		rgMngApiSys.POST("/appversiondetilinfoinquiryrequest", AppVerDtlsInfoInqReq) // W-MNG-SYS-10-002 앱 버전 상세 정보 조회 요청
-		rgMngApiSys.POST("/appversioncreationrequest", AppVerCreReq)                 // W-MNG-SYS-10-003 앱 버전 생성 요청
-		rgMngApiSys.POST("/appversionchangerequest", AppVerChgReq)                   // W-MNG-SYS-10-004 앱 버전 수정 요청
-		rgMngApiSys.POST("/appversiondeleterequest", AppVerDelReq)                   // W-MNG-SYS-10-005 앱 버전 삭제 요청
+		rgMngApiSys.POST("/appversionlistinquiry", AppVerListInqReq)          // W-MNG-SYS-10-001 앱 버전 목록 조회 요청
+		rgMngApiSys.POST("/appversiondetilinfoinquiry", AppVerDtlsInfoInqReq) // W-MNG-SYS-10-002 앱 버전 상세 정보 조회 요청
+		rgMngApiSys.POST("/appversioncreation", AppVerCreReq)                 // W-MNG-SYS-10-003 앱 버전 생성 요청
+		rgMngApiSys.POST("/appversionchange", AppVerChgReq)                   // W-MNG-SYS-10-004 앱 버전 수정 요청
+		rgMngApiSys.POST("/appversiondelete", AppVerDelReq)                   // W-MNG-SYS-10-005 앱 버전 삭제 요청
 
-		rgMngApiSys.POST("/programlistinquiryrequest", PgmListInqReq)          // W-MNG-SYS-02-001 프로그램 목록 조회 요청
-		rgMngApiSys.POST("/programdetilinfoinquiryrequest", PgmDtlsInfoInqReq) // W-MNG-SYS-02-002 프로그램 상세 정보 조회 요청
-		rgMngApiSys.POST("/programcreationrequest", PgmCreReq)                 // W-MNG-SYS-02-003 프로그램 생성 요청
-		rgMngApiSys.POST("/programchangerequest", PgmChgReq)                   // W-MNG-SYS-02-004 프로그램 수정 요청
-		rgMngApiSys.POST("/programdeleterequest", PgmDelReq)                   // W-MNG-SYS-02-005 프로그램 삭제 요청
+		rgMngApiSys.POST("/programlistinquiry", PgmListInqReq)          // W-MNG-SYS-02-001 프로그램 목록 조회 요청
+		rgMngApiSys.POST("/programdetilinfoinquiry", PgmDtlsInfoInqReq) // W-MNG-SYS-02-002 프로그램 상세 정보 조회 요청
+		rgMngApiSys.POST("/programcreation", PgmCreReq)                 // W-MNG-SYS-02-003 프로그램 생성 요청
+		rgMngApiSys.POST("/programchange", PgmChgReq)                   // W-MNG-SYS-02-004 프로그램 수정 요청
+		rgMngApiSys.POST("/programdelete", PgmDelReq)                   // W-MNG-SYS-02-005 프로그램 삭제 요청
 
 		// 메뉴 관리
 		rgMngApiSys.POST("/menulistinquiry", MenuListInqReq)                       // W-MNG-SYS-04-001 메뉴 목록 조회 요청

@@ -1176,7 +1176,7 @@ func PgmChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 
 	orgAdmnPgmUrl := dbmlmafiamng.AdmnPgmUrl{}
 
-	dbOrgAdmnPgmUrl := db.Where("pgm_id = ? AND pgm_call_url = ?", pRequest.PgmId, pRequest.PgmCallUrl)
+	dbOrgAdmnPgmUrl := db.Where("pgm_id = ?", pRequest.PgmId)
 	if err := dbOrgAdmnPgmUrl.Take(&orgAdmnPgmUrl).Error; err != nil {
 		errCtx := errors.Errorf("err: %v, pgm_id: %s, pgm_call_url: %s", err, pRequest.PgmId, pRequest.PgmCallUrl)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmChg->Take(&orgAdmnPgmUrl)", errors.Wrap(errCtx, "프로그램 조회 실패"))
@@ -1203,7 +1203,7 @@ func PgmChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 // @Description :
 func PgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmDelReq) (bool, string, string) {
 
-	dbPgmDel := db.Where("pgm_id = ? AND pgm_call_url = ?", pRequest.PgmId, pRequest.PgmCallUrl).Delete(&dbmlmafiamng.AdmnPgmUrl{})
+	dbPgmDel := db.Where("pgm_id = ?", pRequest.PgmId).Delete(&dbmlmafiamng.AdmnPgmUrl{})
 	if err := dbPgmDel.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel->Delete(&admnPgmUrl)", err.Error())
 		return false, bcnmafiamngcommon.ME002800006, bcnmafiamngcommon.ME002800006Msg
