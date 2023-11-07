@@ -899,7 +899,7 @@ func AppVerListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 	dbAppVerList = dbAppVerList.Joins("JOIN com_cd_info cci4 ON cci4.com_cd = avi.update_cd AND cci4.use_yn = 'Y'")
 	dbAppVerList = dbAppVerList.Joins("LEFT OUTER JOIN com_cd_info cci5 ON cci5.com_cd = avi.lnk_cd AND cci5.use_yn = 'Y'")
 	dbAppVerList = dbAppVerList.Joins("LEFT OUTER JOIN com_cd_info cci6 ON cci6.com_cd = avi.lnk_scrn_cd AND cci6.use_yn = 'Y'")
-
+	dbAppVerList = dbAppVerList.Order("avi.app_ver_st_cd").Order("avi.mble_os_cd").Order("avi.app_ver DESC")
 	if strings.Compare(pRequest.MbleOsCd, "") != 0 {
 		dbAppVerList = dbAppVerList.Where("avi.mble_os_cd = ?", pRequest.MbleOsCd)
 	}
