@@ -1162,7 +1162,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 카르텔투표선택지등록ID 생성
 	cartVotOptoRegId := utility.MakeBizID("CVO", 3) //카르텔투표등록ID,
 
-	// 카르텔 투표 기본 정보 생성
+	// 카르텔 투표 선택지 기본 정보 생성
 	cartVotOptoReg := dbmlmafiacart.CartVotOpto{
 		CartVotOptoRegId: cartVotOptoRegId,
 		CartVotRegId:     optoRegInfo.CartVotRegId,
@@ -1197,11 +1197,12 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			imgSeq   int
 		}
 
-		// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
+		// 투표 선택지 썸네일 경우 리사이즈 목록
 		// 그래서
-		resizList := [2]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},      //원본
-			{375, 250, bcnmafiacart.ImgSize60}, //모바일
+		resizList := [3]ResizeList{
+			{0, 0, bcnmafiacart.ImgSize1},       //원본
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일
+			{100, 100, bcnmafiacart.ImgSize100}, //모바일
 			//{, , }, //pc
 		}
 
@@ -1390,11 +1391,12 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					imgSeq   int
 				}
 
-				// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
+				// 투표 선택지일 첨부 파일인 경우 저장 원본 db와 썸네일 저장 db가 다름
 				// 그래서
-				resizList := [2]ResizeList{
-					{0, 0, bcnmafiacart.ImgSize1},      //원본
-					{375, 250, bcnmafiacart.ImgSize60}, //모바일
+				resizList := [3]ResizeList{
+					{0, 0, bcnmafiacart.ImgSize1},       //원본
+					{335, 200, bcnmafiacart.ImgSize335}, //모바일
+					{600, 0, bcnmafiacart.ImgSize600},   //pc
 					//{, , }, //pc
 				}
 
@@ -1941,9 +1943,9 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
 		// 그래서
 		resizList := [3]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},      //원본
-			{375, 250, bcnmafiacart.ImgSize60}, //모바일
-			//{, , }, //pc
+			{0, 0, bcnmafiacart.ImgSize1},       //원본
+			{60, 60, bcnmafiacart.ImgSize60},    //모바일
+			{100, 100, bcnmafiacart.ImgSize100}, //pc
 		}
 
 		// size를 돌면서 저장
@@ -2194,8 +2196,9 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
 				// 그래서
 				resizList := [3]ResizeList{
-					{0, 0, bcnmafiacart.ImgSize1},      //원본
-					{375, 250, bcnmafiacart.ImgSize60}, //모바일
+					{0, 0, bcnmafiacart.ImgSize1},       //원본
+					{335, 200, bcnmafiacart.ImgSize335}, //모바일
+					{600, 0, bcnmafiacart.ImgSize60},    //pc
 					//{, , }, //pc
 				}
 
@@ -2539,8 +2542,9 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
 		// 그래서
 		resizList := [3]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},      //원본
-			{375, 250, bcnmafiacart.ImgSize60}, //모바일
+			{0, 0, bcnmafiacart.ImgSize1},       //원본
+			{60, 60, bcnmafiacart.ImgSize60},    //모바일
+			{100, 100, bcnmafiacart.ImgSize100}, //pc
 			//{, , }, //pc
 		}
 
@@ -2800,11 +2804,11 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					imgSeq   int
 				}
 
-				// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
-				// 그래서
+				// 투표 선택지 첨부파일의 경우 리사이즈 규격 목록
 				resizList := [3]ResizeList{
-					{0, 0, bcnmafiacart.ImgSize1},      //원본
-					{375, 250, bcnmafiacart.ImgSize60}, //모바일
+					{0, 0, bcnmafiacart.ImgSize1},       //원본
+					{335, 200, bcnmafiacart.ImgSize335}, //모바일
+					{600, 0, bcnmafiacart.ImgSize600},   //pc
 					//{, , }, //pc
 				}
 

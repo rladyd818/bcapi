@@ -608,8 +608,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 }
 
 // AppVerCheck 앱 버전 확인
-// 참고!! UDID 는 한 디바이스에서 앱을 여러개 설치하더라도 동일하지 않고 모두 다름
-// 프론트에서 앱을 두개 설치 할 수 없다고 답변 받음
+// 참고!! UDID 는 한 디바이스에서 앱을 여러개 설치하더라도 동일하지 않고 모두 다름. 프론트에서 앱을 두개 설치 할 수 없다고 답변 받. 또한, 업데이트하여도 삭제 후 설치이기 때문에 UDID 가 변경됨
 func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.WebAppTokenInfo) {
 
 	var err error
