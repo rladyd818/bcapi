@@ -76,7 +76,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		// 요청정보에 UDID 가 없는 경우 오류 - 앱 사용시 UDID 가 없는 경우는 정상 사용 상태가 아님.
 		if len(pAppSessTknReqInfo.Udid) < 1 {
 			newEnc.SetTag("CartVotInfoInq --> len(pAppSessTknReqInfo.Udid) < 1").
-				SetErrCode(bcncommon.E000100050, bcncommon.E000100050Caus, bcncommon.E000100050Msg).
+				SetErrCode(bcncommon.E000100049, bcncommon.E000100049Caus, bcncommon.E000100049Msg).
 				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
 			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
 		}
@@ -84,7 +84,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		// 요청정보에 앱 버전이 없는 경우 오류
 		if len(pAppSessTknReqInfo.AppVer) < 1 {
 			newEnc.SetTag("CartVotInfoInq --> len(pAppSessTknReqInfo.AppVer) < 1").
-				SetErrCode(bcncommon.E000100051, bcncommon.E000100051Caus, bcncommon.E000100051Msg).
+				SetErrCode(bcncommon.E000100050, bcncommon.E000100050Caus, bcncommon.E000100050Msg).
 				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
 			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
 		}
