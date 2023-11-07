@@ -19,11 +19,17 @@ import (
 	"github.com/pkg/errors"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"io"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"strings"
+)
+
+const (
+	PrtsMenu = 1
+	ChldMenu = 2
 )
 
 // sendSmsForInitPwd 관리자비밀번호초기화SMS송신
@@ -1207,6 +1213,591 @@ func PgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 		errCtx := errors.Errorf("pgm_id: %s, pgm_call_url: %s", pRequest.PgmId, pRequest.PgmCallUrl)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel", errors.Wrap(errCtx, "프로그램 삭제 실패 - 존재하지 않는 프로그램"))
 		return false, bcnmafiamngcommon.ME002800007, bcnmafiamngcommon.ME002800007Msg
+	}
+
+	return true, "", ""
+}
+
+// MenuListInq
+// @Summary : 메뉴 목록 조회
+// @Description : srt_seq 를 path로 만들어 정렬 키로 사용
+func MenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuListInqReq) (bool, string, string, bmlmafiamngsys.MenuListInqReply) {
+	var reply bmlmafiamngsys.MenuListInqReply
+
+	dbMenuList := db.Select(`
+		ami.menu_no AS MenuNo,
+		IF(ami2.menu_no IS NULL, 'Y', 'N') AS PrtsMenuYn,
+		ami2.menu_no AS PrtsMenuNo,
+		ami.menu_nm AS MenuNm,
+		ami.menu_lvl AS MenuLvl,
+		ami.use_yn AS UseYn,
+		ami.lnk_yn AS LnkYn,
+		ami.menu_url AS MenuUrl,
+		ami.srt_seq AS SrtSeq,
+		CONCAT_WS('>', LPAD(ami2.srt_seq, 3, '0'), LPAD(ami.srt_seq, 3, '0')) AS path`)
+	dbMenuList = dbMenuList.Table("admn_menu_info ami")
+	dbMenuList = dbMenuList.Joins("LEFT OUTER JOIN admn_menu_info ami2 ON ami.prts_menu_cd = ami2.menu_cd")
+
+	// 메뉴명 검색 시 해당되는 메뉴에 대해 부모자식 메뉴 모두 조회
+	if strings.Compare(pRequest.SrchMenuNm, "") != 0 {
+		subQuery := db.Select("ami.menu_no").Table("admn_menu_info ami3").Joins("JOIN admn_menu_info ami ON ami3.prts_menu_cd = ami.menu_cd").Where("ami3.menu_nm LIKE ?", "%"+pRequest.SrchMenuNm+"%")
+		dbMenuList = dbMenuList.Where("ami.menu_nm LIKE ?", "%"+pRequest.SrchMenuNm+"%").Or("ami.menu_no IN (?)", subQuery).Or("ami2.menu_no IN (?)", subQuery)
+	}
+	if err := dbMenuList.Order("path").Find(&reply.MenuList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuListInq", err.Error())
+		return false, bcnmafiamngcommon.ME002900001, bcnmafiamngcommon.ME002900001Msg, reply
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if reply.MenuList == nil {
+		reply.MenuList = make([]bmlmafiamngsys.MenuInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// MenuDtlsInfoInq
+// @Summary : 메뉴 상세 정보 조회
+// @Description :
+func MenuDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuDtlsInfoInqReq) (bool, string, string, bmlmafiamngsys.MenuDtlsInfoInqReply) {
+	var reply bmlmafiamngsys.MenuDtlsInfoInqReply
+
+	dbMenuDtlsInfo := db.Select(`
+		ami.menu_no AS MenuNo,
+		ami.menu_cd AS MenuCd,
+		ami.menu_nm AS MenuNm,
+		IFNULL((SELECT menu_no FROM admn_menu_info WHERE menu_cd = ami.prts_menu_cd), '') AS PrtsMenuNo,
+		ami.prts_menu_cd AS PrtsMenuCd,
+		cci.com_cd_nm AS PrtsMenuNm,
+		ami.menu_lvl AS MenuLvl,
+		ami.use_yn AS UseYn,
+		ami.lnk_yn AS LnkYn,
+		ami.menu_url AS MenuUrl,
+		DATE_FORMAT(ami.regdt, '%Y.%m.%d %T') AS Regdt,
+		DATE_FORMAT(ami.moddt, '%Y.%m.%d %T') AS Moddt`)
+	dbMenuDtlsInfo = dbMenuDtlsInfo.Table("admn_menu_info ami")
+	dbMenuDtlsInfo = dbMenuDtlsInfo.Joins("LEFT OUTER JOIN com_cd_info cci ON cci.com_cd = ami.prts_menu_cd")
+	dbMenuDtlsInfo = dbMenuDtlsInfo.Where("ami.menu_no = ?", pRequest.MenuNo)
+	if err := dbMenuDtlsInfo.Take(&reply).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel", errors.Wrap(err, "메뉴 상세 정보 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900002, bcnmafiamngcommon.ME002900002Msg, reply
+	}
+
+	return true, "", "", reply
+}
+
+// MenuSrtSeqChg
+// @Summary : 메뉴 정렬 순서 변경
+// @Description :
+func MenuSrtSeqChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuSrtSeqChgReq) (bool, string, string) {
+
+	var admnMenuInfo dbmlmafiamng.AdmnMenuInfo
+	if err := db.Select("menu_lvl, prts_menu_cd, srt_seq").Where("menu_no = ?", pRequest.MenuNo).Take(&admnMenuInfo).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, menu_no = %s", err, pRequest.MenuNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg->Take(&admnMenuInfo)", errors.Wrap(errCtx, "대상 메뉴 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	}
+
+	// 2개의 row를 업데이트, 비정상 업데이트 시 롤백을 위해 트랜잭션 처리
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	dbSrtSeqSwap := tx.Table("admn_menu_info")
+	if admnMenuInfo.MenuLvl == 1 { // 부모메뉴
+		dbSrtSeqSwap = dbSrtSeqSwap.Where("menu_lvl = 1 AND prts_menu_cd IS NULL")
+	} else if admnMenuInfo.MenuLvl == 2 { // 자식메뉴
+		dbSrtSeqSwap = dbSrtSeqSwap.Where("menu_lvl = 2 AND prts_menu_cd = ?", admnMenuInfo.PrtsMenuCd)
+	} else {
+		tx.Rollback()
+		errCtx := errors.Errorf("menu_no: %s, menu_lvl: %d", pRequest.MenuNo, admnMenuInfo.MenuLvl)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg", errors.Wrap(errCtx, "유효하지 않은 메뉴 레벨"))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	}
+
+	switch {
+	case strings.Compare(pRequest.TopChgYn, "Y") == 0 && strings.Compare(pRequest.BottChgYn, "N") == 0: // 상단으로 순서 변경
+		dbSrtSeqSwap = dbSrtSeqSwap.Update("srt_seq", gorm.Expr(`CASE WHEN srt_seq = ? THEN ? WHEN srt_seq = ? THEN ? ELSE srt_seq END`,
+			admnMenuInfo.SrtSeq, admnMenuInfo.SrtSeq-1, admnMenuInfo.SrtSeq-1, admnMenuInfo.SrtSeq))
+
+	case strings.Compare(pRequest.TopChgYn, "N") == 0 && strings.Compare(pRequest.BottChgYn, "Y") == 0: // 하단으로 순서 변경
+		dbSrtSeqSwap = dbSrtSeqSwap.Update("srt_seq", gorm.Expr(`CASE WHEN srt_seq = ? THEN ? WHEN srt_seq = ? THEN ? ELSE srt_seq END`,
+			admnMenuInfo.SrtSeq, admnMenuInfo.SrtSeq+1, admnMenuInfo.SrtSeq+1, admnMenuInfo.SrtSeq))
+
+	default:
+		tx.Rollback()
+		errCtx := errors.Errorf("pRequest.TopChgYn: %s, pRequest.BottChgYn: %s", pRequest.TopChgYn, pRequest.BottChgYn)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg", errors.Wrap(errCtx, "유효하지 않은 이동 방향"))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	}
+
+	if err := dbSrtSeqSwap.Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg->Update", errors.Wrap(err, "순서 변경 db 업데이트 실패"))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	} else if dbSrtSeqSwap.RowsAffected != 2 {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg", fmt.Sprintf("순서 변경 db 업데이트 실패, RowsAffected: %v", dbSrtSeqSwap.RowsAffected))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuSrtSeqChg->Commit", errors.Wrap(err, "순서 변경 db 업데이트 커밋 실패"))
+		return false, bcnmafiamngcommon.ME002900003, bcnmafiamngcommon.ME002900003Msg
+	}
+
+	return true, "", ""
+}
+
+// PrtsMenuListInq
+// @Summary : 부모 메뉴 조회
+// @Description :
+func PrtsMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PrtsMenuListInqReq) (bool, string, string, bmlmafiamngsys.PrtsMenuListInqReply) {
+	var reply bmlmafiamngsys.PrtsMenuListInqReply
+
+	dbPrtsMenuList := db.Table("admn_menu_info").Where("prts_menu_cd IS NULL")
+	if strings.Compare(pRequest.SrchMenuNm, "") != 0 {
+		dbPrtsMenuList = dbPrtsMenuList.Where("menu_nm LIKE ?", "%"+pRequest.SrchMenuNm+"%")
+	}
+	dbPrtsMenuList = dbPrtsMenuList.Order("srt_seq")
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbPrtsMenuList, pRequest.PageNo, pRequest.Pagerecnum, &reply.PrtsMenuList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PrtsMenuListInq->Scan", err.Error())
+		return false, bcnmafiamngcommon.ME002900004, bcnmafiamngcommon.ME002900004Msg, reply
+	}
+
+	reply.PageInfo = sp
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if reply.PrtsMenuList == nil {
+		reply.PrtsMenuList = make([]bmlmafiamngsys.PrtsMenuInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// MenuCre
+// @Summary : 메뉴 생성
+// @Description :
+func MenuCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuCreReq) (bool, string, string) {
+
+	// 동일 메뉴 확인
+	var exists bool
+	if err := db.Raw(`SELECT EXISTS (SELECT 1 FROM admn_menu_info WHERE menu_cd = ?)`, pRequest.MenuCd).Find(&exists).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, menu_cd: %s", err, pRequest.MenuCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre->Find(&exists)", errors.Wrap(errCtx, "동일 메뉴 존재 여부 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900005, bcnmafiamngcommon.ME002900005Msg
+	} else if exists {
+		errCtx := errors.Errorf("menu_cd: %s", pRequest.MenuCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre", errors.Wrap(errCtx, "동일 메뉴 존재"))
+		return false, bcnmafiamngcommon.ME002900006, bcnmafiamngcommon.ME002900006Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	newAdmnMenuInfo := dbmlmafiamng.AdmnMenuInfo{
+		MenuCd:  pRequest.MenuCd,
+		MenuNo:  utility.MakeBizNumber("MN", 18),
+		MenuNm:  pRequest.MenuNm,
+		MenuLvl: pRequest.MenuLvl,
+		UseYn:   pRequest.UseYn,
+		LnkYn:   pRequest.LnkYn,
+		MenuUrl: pRequest.MenuUrl,
+		Regdt:   srvrTime,
+		Regr:    pAdmnInfo.AdmnNo,
+	}
+
+	switch pRequest.MenuLvl {
+	case PrtsMenu:
+
+		// 부모메뉴에 대해 최대 정렬순서 조회
+		var maxSrtSeq int64
+		dbMaxSrtSeq := db.Select("IFNULL(MAX(srt_seq), 0)").Table("admn_menu_info").Where("menu_lvl = 1 AND prts_menu_cd IS NULL")
+		if err := dbMaxSrtSeq.Take(&maxSrtSeq).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre", errors.Wrap(err, "부모메뉴 최대 순서 조회 실패"))
+			return false, bcnmafiamngcommon.ME002900005, bcnmafiamngcommon.ME002900005Msg
+		}
+		newAdmnMenuInfo.SrtSeq = maxSrtSeq + 1
+
+	case ChldMenu:
+		// 부모메뉴코드 조회
+		var prtsMenuInfo dbmlmafiamng.AdmnMenuInfo
+		if err := db.Select("menu_cd").Where("menu_no = ? AND menu_lvl = ?", pRequest.PrtsMenuNo, pRequest.MenuLvl-1).Take(&prtsMenuInfo).Error; err != nil {
+			errCtx := errors.Errorf("err: %v, menu_no: %s, menu_lvl: %d", err.Error(), pRequest.PrtsMenuNo, pRequest.MenuLvl-1)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre", errors.Wrap(errCtx, "부모메뉴코드 조회 실패"))
+			return false, bcnmafiamngcommon.ME002900005, bcnmafiamngcommon.ME002900005Msg
+		}
+		newAdmnMenuInfo.PrtsMenuCd = sql.NullString{String: prtsMenuInfo.MenuCd, Valid: true}
+
+		// 동일한 부모메뉴코드를 가진 메뉴들의 최대 정렬순서 조회
+		var maxSrtSeq int64
+		dbMaxSrtSeq := db.Select("IFNULL(MAX(srt_seq), 0)").Table("admn_menu_info").Where("menu_lvl = ? AND prts_menu_cd = ?", pRequest.MenuLvl, prtsMenuInfo.MenuCd)
+		if err := dbMaxSrtSeq.Take(&maxSrtSeq).Error; err != nil {
+			errCtx := errors.Errorf("err: %v, menu_lvl: %d, prts_menu_cd: %s", err.Error(), pRequest.MenuLvl, prtsMenuInfo.MenuCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre", errors.Wrap(errCtx, "자식메뉴 최대 순서 조회 실패"))
+			return false, bcnmafiamngcommon.ME002900005, bcnmafiamngcommon.ME002900005Msg
+		}
+		newAdmnMenuInfo.SrtSeq = maxSrtSeq + 1
+	}
+
+	if err := db.Create(&newAdmnMenuInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuCre", err.Error())
+		return false, bcnmafiamngcommon.ME002900005, bcnmafiamngcommon.ME002900005Msg
+	}
+
+	return true, "", ""
+}
+
+// MenuChg
+// @Summary : 메뉴 수정
+// @Description :
+func MenuChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuChgReq) (bool, string, string) {
+	var admnMenuInfo dbmlmafiamng.AdmnMenuInfo
+	if err := db.Where("menu_no = ?", pRequest.MenuNo).Take(&admnMenuInfo).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, menu_no: %s", err, pRequest.MenuNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Take(&admnMenuInfo)", errors.Wrap(errCtx, "메뉴 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	switch admnMenuInfo.MenuLvl {
+	case PrtsMenu: // 부모메뉴를 수정하는 경우
+
+		// 본인이 자식메뉴가 되고자 하는 경우
+		if pRequest.MenuLvl == ChldMenu {
+
+			// 보유한 자식메뉴 유무 확인
+			var chldMenuCdList []string
+			if err := tx.Select("menu_cd").Table("admn_menu_info").Where("prts_menu_cd = ?", admnMenuInfo.MenuCd).Find(&chldMenuCdList).Error; err != nil {
+				tx.Rollback()
+				errCtx := errors.Errorf("err: %v, menu_cd: %s", err, admnMenuInfo.MenuCd)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Find(&chldMenuCdList)", errors.Wrap(errCtx, "자식메뉴 보유 여부 조회 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+
+			// 자식메뉴를 보유하고 있는 경우 부모메뉴를 가질 수 없음
+			if len(chldMenuCdList) != 0 {
+				tx.Rollback()
+				errCtx := errors.Errorf("child_menu_cd_list: %v", chldMenuCdList)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MenuChg", errors.Wrap(errCtx, "자식메뉴 보유 시 부모메뉴를 가질 수 없음"))
+				return false, bcnmafiamngcommon.ME002900008, bcnmafiamngcommon.ME002900008Msg
+			}
+
+			// 부모메뉴가 1개 사라지므로 순번 재정렬
+			dbSrtSeqUpd := tx.Table("admn_menu_info").Where("prts_menu_cd IS NULL").Where("srt_seq >= ?", admnMenuInfo.SrtSeq)
+			if err := dbSrtSeqUpd.UpdateColumn("srt_seq", gorm.Expr("srt_seq - 1")).Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->UpdateColumn", errors.Wrap(err, "부모메뉴 정렬순서 재정렬 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+
+			// 새로운 부모메뉴코드 조회
+			var prtsMenuInfo dbmlmafiamng.AdmnMenuInfo
+			if err := tx.Select("menu_cd").Where("menu_no = ?", pRequest.PrtsMenuNo).Take(&prtsMenuInfo).Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Take(&prtsMenuInfo)", errors.Wrap(err, "부모메뉴코드 조회 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+
+			// 새로운 부모메뉴 아래에 있는 자식메뉴 최대 정렬순서 조회
+			var maxSrtSeq int64
+			dbMaxSrtSeq := tx.Select("IFNULL(MAX(srt_seq), 0)").Table("admn_menu_info").Where("menu_lvl = ? AND prts_menu_cd = ?", ChldMenu, prtsMenuInfo.MenuCd)
+			if err := dbMaxSrtSeq.Take(&maxSrtSeq).Error; err != nil {
+				tx.Rollback()
+				errCtx := errors.Errorf("err: %v, menu_lvl: %d, prts_menu_cd: %s", err.Error(), pRequest.MenuLvl, prtsMenuInfo.MenuCd)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Take(&maxSrtSeq)", errors.Wrap(errCtx, "자식메뉴 최대 순서 조회 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+
+			admnMenuInfo.PrtsMenuCd = sql.NullString{String: prtsMenuInfo.MenuCd, Valid: true}
+			admnMenuInfo.SrtSeq = maxSrtSeq + 1
+			admnMenuInfo.MenuLvl = 2
+		}
+
+		// 기본 수정 정보
+		admnMenuInfo.UseYn = pRequest.UseYn
+		admnMenuInfo.LnkYn = pRequest.LnkYn
+		admnMenuInfo.MenuUrl = pRequest.MenuUrl
+		admnMenuInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+		admnMenuInfo.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+
+	case ChldMenu: // 자식메뉴를 수정하는 경우
+
+		// 본인이 부모메뉴가 되고자 하는 경우
+		if pRequest.MenuLvl == 1 {
+
+			// 기존 자식메뉴 순번 재정렬
+			dbSrtSeqUpd := tx.Table("admn_menu_info").Where("prts_menu_cd = ?", &admnMenuInfo.PrtsMenuCd.String).Where("srt_seq >= ?", admnMenuInfo.SrtSeq)
+			if err := dbSrtSeqUpd.UpdateColumn("srt_seq", gorm.Expr("srt_seq - 1")).Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->UpdateColumn", errors.Wrap(err, "자식메뉴 정렬순서 재정렬 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+
+			// 부모메뉴에 대해 최대 정렬순서 조회 후 업데이트
+			var maxSrtSeq int64
+			dbMaxSrtSeq := tx.Select("IFNULL(MAX(srt_seq), 0)").Table("admn_menu_info").Where("menu_lvl = ? AND prts_menu_cd IS NULL", PrtsMenu)
+			if err := dbMaxSrtSeq.Take(&maxSrtSeq).Error; err != nil {
+				tx.Rollback()
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg", errors.Wrap(err, "부모메뉴 최대 순서 조회 실패"))
+				return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+			}
+			admnMenuInfo.SrtSeq = maxSrtSeq + 1
+			admnMenuInfo.PrtsMenuCd = sql.NullString{String: "", Valid: false}
+		}
+
+		admnMenuInfo.UseYn = pRequest.UseYn
+		admnMenuInfo.LnkYn = pRequest.LnkYn
+		admnMenuInfo.MenuUrl = pRequest.MenuUrl
+		admnMenuInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+		admnMenuInfo.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	}
+
+	if err := tx.Save(&admnMenuInfo).Error; err != nil {
+		tx.Rollback()
+		errCtx := errors.Errorf("err: %v, req: %+v", err, pRequest)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Save(&admnMenuInfo)", errors.Wrap(errCtx, "최종 수정 실패"))
+		return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg", err.Error())
+		return false, bcnmafiamngcommon.ME002900007, bcnmafiamngcommon.ME002900007Msg
+	}
+
+	return true, "", ""
+}
+
+// MenuDel
+// @Summary : 메뉴 삭제
+// @Description :
+func MenuDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuDelReq) (bool, string, string) {
+	var admnMenuInfo dbmlmafiamng.AdmnMenuInfo
+	if err := db.Where("menu_no = ?", pRequest.MenuNo).Take(&admnMenuInfo).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, menu_no: %s", err, pRequest.MenuNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuChg->Take(&admnMenuInfo)", errors.Wrap(errCtx, "메뉴 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	switch admnMenuInfo.MenuLvl {
+	case PrtsMenu: // 부모메뉴 삭제 시
+		// 보유한 자식메뉴 유무 확인
+		var chldMenuCdList []string
+		if err := tx.Select("menu_cd").Table("admn_menu_info").Where("prts_menu_cd = ?", admnMenuInfo.MenuCd).Find(&chldMenuCdList).Error; err != nil {
+			tx.Rollback()
+			errCtx := errors.Errorf("err: %v, prts_menu_cd: %s", err, admnMenuInfo.MenuCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Find(&chldMenuCdList)", errors.Wrap(errCtx, ""))
+			return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+		}
+
+		// 자식메뉴를 보유하고 있는 경우 삭제 불가능
+		if len(chldMenuCdList) != 0 {
+			tx.Rollback()
+			errCtx := errors.Errorf("child_menu_cd_list: %v", chldMenuCdList)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel", errors.Wrap(errCtx, "자식메뉴 보유 시 삭제 불가능"))
+			return false, bcnmafiamngcommon.ME002900010, bcnmafiamngcommon.ME002900010Msg
+		}
+
+		// 부모메뉴가 1개 삭제되므로 부모메뉴 순번 재정렬
+		dbSrtSeqUpd := tx.Table("admn_menu_info").Where("menu_lvl = ?", PrtsMenu).Where("srt_seq >= ?", admnMenuInfo.SrtSeq)
+		if err := dbSrtSeqUpd.UpdateColumn("srt_seq", gorm.Expr("srt_seq - 1")).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->UpdateColumn", errors.Wrap(err, "부모메뉴 정렬순서 재정렬 실패"))
+			return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+		}
+
+		if err := tx.Delete(&admnMenuInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete(&admnMenuInfo)", errors.Wrap(err, "부모메뉴 정렬순서 재정렬 실패"))
+			return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+		}
+
+	case ChldMenu: // 자식메뉴 삭제 시
+
+		// 기존 자식메뉴 순번 재정렬
+		dbSrtSeqUpd := tx.Table("admn_menu_info").Where("menu_lvv = ? AND prts_menu_cd = ?", ChldMenu, admnMenuInfo.PrtsMenuCd.String).Where("srt_seq >= ?", admnMenuInfo.SrtSeq)
+		if err := dbSrtSeqUpd.UpdateColumn("srt_seq", gorm.Expr("srt_seq - 1")).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->UpdateColumn", errors.Wrap(err, "자식메뉴 정렬순서 재정렬 실패"))
+			return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+		}
+
+		if err := tx.Delete(&admnMenuInfo).Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete(&admnMenuInfo)", errors.Wrap(err, "부모메뉴 정렬순서 재정렬 실패"))
+			return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Commit", err.Error())
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+
+	return true, "", ""
+}
+
+// MenuPgmListInq
+// @Summary : 메뉴 프로그램 목록 조회
+// @Description : 메뉴에 맵핑할 프로그램 목록을 조회함
+func MenuPgmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuPgmListInqReq) (bool, string, string, bmlmafiamngsys.MenuPgmListInqReply) {
+	var reply bmlmafiamngsys.MenuPgmListInqReply
+
+	dbMenuPgm := db.Select(`
+		apu.pgm_dv_cd,
+		cci.com_cd_nm,
+		apu.pgm_id,
+		apu.pgm_nm`)
+	dbMenuPgm = dbMenuPgm.Table("admn_pgm_url apu")
+	dbMenuPgm = dbMenuPgm.Joins("JOIN com_cd_info cci ON cci.com_cd = apu.pgm_dv_cd AND cci.use_yn = 'Y'")
+
+	if strings.Compare(pRequest.PgmDvCd, "") != 0 {
+		dbMenuPgm = dbMenuPgm.Where("apu.pgm_dv_cd = ?", pRequest.PgmDvCd)
+	}
+
+	if strings.Compare(pRequest.PgmNm, "") != 0 {
+		dbMenuPgm = dbMenuPgm.Where("apu.pgm_nm LIKE ?", "%"+pRequest.PgmNm+"%")
+	}
+
+	if err := dbMenuPgm.Find(&reply.PgmList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmListInq->Find(&reply.PgmList)", errors.Wrap(err, "메뉴에 맵핑할 프로그램 목록 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900011, bcnmafiamngcommon.ME002900011Msg, reply
+	}
+
+	if reply.PgmList == nil {
+		reply.PgmList = make([]bmlmafiamngsys.PgmInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// MenuPgmAdd
+// @Summary : 메뉴 프로그램 추가
+// @Description :
+func MenuPgmAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuPgmAddReq) (bool, string, string) {
+	var menuCd string
+	if err := db.Select("menu_cd").Table("admn_menu_info").Where("menu_no = ?", pRequest.MenuNo).Take(&menuCd).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmAdd->Take(&menuCd)", errors.Wrap(err, "대상 메뉴코드 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900012, bcnmafiamngcommon.ME002900012Msg
+	}
+
+	type pgmSimpleInfo struct {
+		PgmRegId string
+		PgmId    string
+	}
+
+	var pgmSimpleInfoList []pgmSimpleInfo
+	if err := db.Select("pgm_reg_id, pgm_id").Table("admn_pgm_url apu").Where("pgm_id IN (?)", pRequest.AddPgmIdList).Find(&pgmSimpleInfoList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmAdd->Find(&pgmSimpleInfoList)", errors.Wrap(err, "맵핑관계 추가할 프로그램 목록 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900012, bcnmafiamngcommon.ME002900012Msg
+	}
+
+	if len(pgmSimpleInfoList) != len(pRequest.AddPgmIdList) {
+		errCtx := errors.Errorf("len(pgmSimpleInfoList): %d, len(pRequest.AddPgmIdList): %d", len(pgmSimpleInfoList), len(pRequest.AddPgmIdList))
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmAdd->Find(&pgmSimpleInfoList)", errors.Wrap(errCtx, "추가 요청 프로그램 수와 조회된 프로그램 수 불일치"))
+		return false, bcnmafiamngcommon.ME002900012, bcnmafiamngcommon.ME002900012Msg
+	}
+
+	pgmInfoMap := map[string]string{}
+	for _, pgmInfo := range pgmSimpleInfoList {
+		pgmInfoMap[pgmInfo.PgmId] = pgmInfo.PgmRegId
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	var newMenuPgmMappList []dbmlmafiamng.AdmnMenuPgmMapp
+	for _, pgmId := range pRequest.AddPgmIdList {
+		newMenuPgmMappList = append(newMenuPgmMappList, dbmlmafiamng.AdmnMenuPgmMapp{
+			MenuCd:   menuCd,
+			PgmRegId: pgmInfoMap[pgmId],
+			Regdt:    srvrTime,
+			Regr:     pAdmnInfo.AdmnRegId,
+		})
+	}
+
+	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&newMenuPgmMappList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmAdd->Create(&newMenuPgmMappList)", errors.Wrap(err, "메뉴 관련 프로그램 추가 실패"))
+		return false, bcnmafiamngcommon.ME002900012, bcnmafiamngcommon.ME002900012Msg
+	}
+
+	return true, "", ""
+}
+
+// MenuRelnPgmListInq
+// @Summary : 메뉴 관련 프로그램 목록 조회
+// @Description :
+func MenuRelnPgmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuRelnPgmListInqReq) (bool, string, string, bmlmafiamngsys.MenuRelnPgmListInqReply) {
+	var reply bmlmafiamngsys.MenuRelnPgmListInqReply
+
+	dbMenuRelnPgm := db.Select(`
+		apu.pgm_dv_cd AS PgmDvCd,
+		cci.com_cd_nm AS PgmDvNm,
+		apu.pgm_id AS PgmId,
+		apu.pgm_nm AS PgmNm`)
+	dbMenuRelnPgm = dbMenuRelnPgm.Table("admn_pgm_url apu")
+	dbMenuRelnPgm = dbMenuRelnPgm.Joins("JOIN admn_menu_pgm_mapp ampm ON ampm.pgm_reg_id = apu.pgm_reg_id")
+	dbMenuRelnPgm = dbMenuRelnPgm.Joins("JOIN com_cd_info cci ON cci.com_cd = apu.pgm_dv_cd")
+	dbMenuRelnPgm = dbMenuRelnPgm.Where("ampm.menu_cd = (SELECT menu_cd FROM admn_menu_info WHERE menu_no = ?)", pRequest.MenuNo)
+	if err := dbMenuRelnPgm.Find(&reply.MenuRelnPgmList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuRelnPgmListInq->Find(&reply.MenuRelnPgmList)", errors.Wrap(err, "메뉴 관련 프로그램 목록 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900013, bcnmafiamngcommon.ME002900013Msg, reply
+	}
+
+	if reply.MenuRelnPgmList == nil {
+		reply.MenuRelnPgmList = make([]bmlmafiamngsys.MenuRelnPgmInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// MenuPgmDel
+// @Summary : 메뉴 프로그램 삭제
+// @Description :
+func MenuPgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.MenuPgmDelReq) (bool, string, string) {
+	var menuCd string
+
+	if err := db.Select("menu_cd").Table("admn_menu_info").Where("menu_no = ?", pRequest.MenuNo).Take(&menuCd).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, menu_no: %s", err, pRequest.MenuNo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmDel->Take(&menuCd)", errors.Wrap(errCtx, "삭제할 프로그램을 가진 메뉴 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900014, bcnmafiamngcommon.ME002900014Msg
+	}
+
+	var delPgmRegIdList []string
+	if err := db.Select("pgm_reg_id").Table("admn_pgm_url apu").Where("pgm_id IN (?)", pRequest.DelPgmIdList).Find(&delPgmRegIdList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmDel->Find(&delPgmRegIdList)", errors.Wrap(err, "프로그램 목록 조회 실패"))
+		return false, bcnmafiamngcommon.ME002900014, bcnmafiamngcommon.ME002900014Msg
+	}
+
+	if len(delPgmRegIdList) != len(pRequest.DelPgmIdList) {
+		errCtx := errors.Errorf("len(delPgmRegIdList): %d, len(pRequest.DelPgmIdList): %d", len(delPgmRegIdList), len(pRequest.DelPgmIdList))
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmDel->Find(&delPgmRegIdList)", errors.Wrap(errCtx, "삭제 요청 프로그램 수와 조회된 프로그램 수 불일치"))
+		return false, bcnmafiamngcommon.ME002900014, bcnmafiamngcommon.ME002900014Msg
+	}
+
+	dbMenuPgmDel := db.Table("admn_menu_pgm_mapp").Where("menu_cd = ? AND pgm_reg_id IN (?)", menuCd, delPgmRegIdList)
+	if err := dbMenuPgmDel.Delete(&dbmlmafiamng.AdmnMenuPgmMapp{}).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuPgmDel->Delete", errors.Wrap(err, "메뉴 프로그램 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002900014, bcnmafiamngcommon.ME002900014Msg
 	}
 
 	return true, "", ""
