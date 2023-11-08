@@ -231,7 +231,7 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 		rps_pmt_metd_yn
 	`)
 	dbPmtMetdInfo = dbPmtMetdInfo.Table("mmb_legt_pmt_metd_info")
-	dbPmtMetdInfo = dbPmtMetdInfo.Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	dbPmtMetdInfo = dbPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId)
 	dbPmtMetdInfo = dbPmtMetdInfo.Scan(&ret.CrdtcrdList)
 	if err := dbPmtMetdInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchDtlsInfoInqReqInfo->dbPmtMetdInfo.Scan")
@@ -1216,7 +1216,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 		// 신용카드 정보 확인
 		var mmbLegtPmtMetdInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
 		dbMmbLegtPmtMetdInfo := db.Table("mmb_legt_pmt_metd_info")
-		dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_no = ?", pMmbInfo.MmbRegId, pCartNftPch.PmtMetdNo)
+		dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_no = ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId, pCartNftPch.PmtMetdNo)
 		dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Take(&mmbLegtPmtMetdInfo)
 		if err := dbMmbLegtPmtMetdInfo.Error; err != nil {
 			tx.Rollback()
