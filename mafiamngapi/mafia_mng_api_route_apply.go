@@ -480,6 +480,18 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/menuprogramadd", MenuPgmAddReq)                         // W-MNG-SYS-04-009 메뉴 프로그램 추가 요청
 		rgMngApiSys.POST("/menurelationprogramlistinquiry", MenuRelnPgmListInqReq) // W-MNG-SYS-04-010 메뉴 관련 프로그램 목록 조회 요청
 		rgMngApiSys.POST("/menuprogramdelete", MenuPgmDelReq)                      // W-MNG-SYS-04-011 메뉴 프로그램 삭제 요청
+
+		// 권한 그룹 관리
+		rgMngApiSys.POST("/authoritygrouplistinquiry", AuthGrpListInqReq)                     // W-MNG-SYS-05-001 권한 그룹 목록 조회
+		rgMngApiSys.POST("/authoritygroupdetilinfoinquiry", AuthGrpDtlsInfoInqReq)            // W-MNG-SYS-05-002 권한 그룹 상세 정보 조회
+		rgMngApiSys.POST("/authoritygroupcreation", AuthGrpCreReq)                            // W-MNG-SYS-05-003 권한 그룹 생성
+		rgMngApiSys.POST("/authoritygroupchange", AuthGrpChgReq)                              // W-MNG-SYS-05-004 권한 그룹 수정
+		rgMngApiSys.POST("/authoritygroupdelete", AuthGrpDelReq)                              // W-MNG-SYS-05-005 권한 그룹 삭제
+		rgMngApiSys.POST("/authoritygroupmenulistinquiry", AuthGrpMenuListInqReq)             // W-MNG-SYS-05-006 권한 그룹 메뉴 목록 조회
+		rgMngApiSys.POST("/authoritygroupmenuadd", AuthGrpMenuAddReq)                         // W-MNG-SYS-05-007 권한 그룹 메뉴 추가
+		rgMngApiSys.POST("/authoritygrouprelationmenulistinquiry", AuthGrpRelnMenuListInqReq) // W-MNG-SYS-05-008 권한 그룹 관련 메뉴 목록 조회
+		rgMngApiSys.POST("/authoritygroupmenudelete", AuthGrpMenuDelReq)                      // W-MNG-SYS-05-009 권한 그룹 메뉴 삭제
+
 	}
 }
 
