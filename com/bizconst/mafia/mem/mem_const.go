@@ -41,7 +41,6 @@ const (
 	AppExecSteady       = "AP00500001" //	정상실행
 	AppExecRunAfterNoti = "AP00500002" //	공지후 실행
 	AppExecEndAfterNoti = "AP00500003" //	공지후 종료
-	AppExecNot          = "AP00500005" //	실행불가
 
 	// 업데이트코드
 	AppUdtNone      = "AP00300001" //	없음

@@ -1,6 +1,9 @@
 package common
 
-import bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+import (
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+)
 
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
 type MmbNtryCartPostListInqReq struct {
@@ -101,4 +104,11 @@ type SysImg struct {
 	FileNm      string `json:"file_name"`         //파일명
 	FileSz      string `json:"file_size"`         //파일크기
 	RegIdx      int64  `json:"reg_indexnumber"`   //등록순번
+}
+
+// AppVerInfoForSession 웹토큰체크에서 앱 버전정보를 조회하는 구조체 - 회원 디바이스의 앱 버전이 최신버전인지 체크하기 위함
+type AppVerInfoForSession struct {
+	dbmlmafiacommon.AppVerInfo
+	AvNew     int64 // 최신 앱 버전을 정수화한 값 - numeric value of an IP address
+	MmbDvicAv int64 // 회원 디바이스의 앱 버전을 정수화한 값 - numeric value of an IP address
 }
