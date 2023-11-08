@@ -91,14 +91,14 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221003Msg, resp
 	}
 
 	if strings.Compare(votBrdAuthYn, "Y") != 0 {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221013Msg, resp
 	}
 
@@ -108,8 +108,8 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ?`, res.CartRegId)
 	err = d1.Scan(&cartMmbGrdInfo).Error
 	if err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221002, err.Error())
 		return false, bcnmafiacommon.E002221002, bcnmafiacommon.E002221003Msg, resp
 	}
 
@@ -126,6 +126,11 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	votStrdt, _ := time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt)
 	votEnddt, _ := time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt)
+
+	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
+	if srvrTime.After(votStrdt) {
+		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg, resp
+	}
 
 	// 트랜잭션 Start
 	tx := db.Begin()
@@ -3304,12 +3309,11 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			cv.vot_title AS vot_title,
 			cv.vot_strdt AS vot_strdt,
 			cv.vot_enddt AS vot_enddt,
-			cv.vot_ptcv_cnt AS vot_ptcv_cnt
+			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
-		Joins("INNER JOIN cart_vot_opto cvo ON cv.cart_vot_reg_id = cvo.cart_vot_reg_id").
-		Where("cv.vot_strdt =< ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng)
+		Where("cv.vot_strdt <= ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3317,15 +3321,16 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		return false, bcnmafiacommon.E002221072, bcnmafiacommon.E002221072Msg, resp
 	}
 
+	var cartVotMgntPrgrList []bmlmafiavtg.CartVotList
+
 	// 투표 마다 이미지 조회
 	for _, cartVot := range resp.CartVotList {
 		// 투표  원본 이미지 조회
 		d2 := db.Select(`
-			cvti.file_logic_path AS vot_thumn_img_url,
-			cvti.file_nm AS vot_img_file_nm
+			cvti.file_logic_path AS vot_org_img_url
 				`).
 			Table("cart_vot_thumn_img cvti").
-			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvoti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
+			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3337,9 +3342,8 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
 			d3 := db.Select(`
-			cvti.reg_seq AS vot_img_idx,
-			cvti.file_logic_path AS vot_thumn_img_url,
-			cvti.file_nm AS vot_img_file_nm
+			cvti.reg_seq AS vot_thumn_img_idx,
+			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
@@ -3361,9 +3365,8 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		// 웹용 이미지 --- 아직 이미지 사이즈 정해지지 않음
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvWeb {
 			d4 := db.Select(`
-			cvoti.reg_seq AS vot_img_idx,
-			cvoti.file_logic_path AS vot_thumn_img_url,
-			cvoti.file_nm AS vot_img_file_nm
+			cvti.reg_seq AS vot_thumn_img_idx,
+			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
@@ -3381,6 +3384,13 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 				cartVot.VotThumnImg.VotThumnImgPatList = make([]bmlmafiavtg.VotThumnImgPatList, 0)
 			}
 		}
+		cartVotMgntPrgrList = append(cartVotMgntPrgrList, cartVot)
+	}
+	resp.CartVotList = cartVotMgntPrgrList
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartVotList == nil {
+		resp.CartVotList = make([]bmlmafiavtg.CartVotList, 0)
 	}
 
 	return true, "", "", resp
@@ -3430,7 +3440,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Where("cv.vot_strdt >= ?  AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
-	err = d1.Find(&resp.CartVotList).Error
+	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221076, err.Error())
@@ -3511,6 +3521,11 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 	resp.CartVotList = cartVotMgntRsvList
 
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartVotList == nil {
+		resp.CartVotList = make([]bmlmafiavtg.CartVotList, 0)
+	}
+
 	return true, "", "", resp
 }
 
@@ -3553,7 +3568,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cv.vot_title AS vot_title,
 			cv.vot_strdt AS vot_strdt,
 			cv.vot_enddt AS vot_enddt,
-			cv.vot_ptcv_cnt AS vot_ptcv_cnt
+			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
@@ -3576,7 +3591,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	for _, cartVot := range resp.CartVotList {
 		// 투표  원본 이미지 조회
 		d2 := db.Select(`
-			cvti.file_logic_path AS vot_thumn_img_url
+			cvti.file_logic_path AS vot_org_img_url
 				`).
 			Table("cart_vot_thumn_img cvti").
 			Joins("INNER JOIN cart_vot cv ON cv.cart_vot_reg_id = cvti.cart_vot_reg_id").
@@ -3592,7 +3607,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
 			d3 := db.Select(`
-			cvti.reg_seq AS vot_img_idx,
+			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
@@ -3616,8 +3631,8 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		// 웹용 이미지 --- 아직 이미지 사이즈 정해지지 않음
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvWeb {
 			d4 := db.Select(`
-			cvoti.reg_seq AS vot_img_idx,
-			cvoti.file_logic_path AS vot_thumn_img_url
+			cvti.reg_seq AS vot_thumn_img_idx,
+			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Joins("INNER JOIN cart_vot cv ON cv.cart_vot_reg_id = cvti.cart_vot_reg_id").
@@ -3639,6 +3654,11 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		cartVotMgntEndList = append(cartVotMgntEndList, cartVot)
 	}
 	resp.CartVotList = cartVotMgntEndList
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartVotList == nil {
+		resp.CartVotList = make([]bmlmafiavtg.CartVotList, 0)
+	}
 
 	return true, "", "", resp
 }
@@ -3683,7 +3703,6 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
-		Joins("INNER JOIN cart_vot_opto cvo ON cv.cart_vot_reg_id = cvo.cart_vot_reg_id").
 		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
@@ -3692,20 +3711,16 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		return false, bcnmafiacommon.E002221084, bcnmafiacommon.E002221084Msg, resp
 	}
 
-	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
-	if resp.CartVotList == nil {
-		resp.CartVotList = make([]bmlmafiavtg.CartVotList, 0)
-	}
+	var cartVotMgntTmpList []bmlmafiavtg.CartVotList
 
 	// 투표 마다 이미지 조회
 	for _, cartVot := range resp.CartVotList {
 		// 투표  원본 이미지 조회
 		d2 := db.Select(`
-			cvti.file_logic_path AS vot_thumn_img_url,
-			cvti.file_nm AS vot_img_file_nm
+			cvti.file_logic_path AS vot_org_img_url
 				`).
 			Table("cart_vot_thumn_img cvti").
-			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvoti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
+			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3717,9 +3732,8 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
 			d3 := db.Select(`
-			cvti.reg_seq AS vot_img_idx,
-			cvti.file_logic_path AS vot_thumn_img_url,
-			cvti.file_nm AS vot_img_file_nm
+			cvti.reg_seq AS vot_thumn_img_idx,
+			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
@@ -3741,9 +3755,8 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		// 웹용 이미지 --- 아직 이미지 사이즈 정해지지 않음
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvWeb {
 			d4 := db.Select(`
-			cvoti.reg_seq AS vot_img_idx,
-			cvoti.file_logic_path AS vot_thumn_img_url,
-			cvoti.file_nm AS vot_img_file_nm
+			cvti.reg_seq AS vot_thumn_img_idx,
+			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
@@ -3761,6 +3774,13 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				cartVot.VotThumnImg.VotThumnImgPatList = make([]bmlmafiavtg.VotThumnImgPatList, 0)
 			}
 		}
+		cartVotMgntTmpList = append(cartVotMgntTmpList, cartVot)
+	}
+	resp.CartVotList = cartVotMgntTmpList
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartVotList == nil {
+		resp.CartVotList = make([]bmlmafiavtg.CartVotList, 0)
 	}
 
 	return true, "", "", resp
