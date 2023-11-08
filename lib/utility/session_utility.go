@@ -719,7 +719,7 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 			}
 		}
 
-		{ // 강제업데이트 버전보다 낮은 버전을 사용중이라면 오류
+		{ // 회원 디바이스보다 높은 버전들 중 (가장 최신 버전이 아니더라도) 강제업데이트 버전이 있는 경우 그 강제업데이트 버전보다 낮은 버전을 사용중이라면 오류
 			avi.InitAppVerInfoForSession()
 			// 강제업데이트 버전 조회
 			crdValid = db.Select(`*
