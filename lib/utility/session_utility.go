@@ -665,6 +665,7 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 				mmbDvic.AppVer).
 				Model(&appVerInfo).
 				Where(`mble_os_cd = ?`, mmbDvic.MbleOsCd).
+				//Where(`app_ver_st_cd = ?`, bcnmafiamem.AppVerStUse).
 				Order(`AvNew desc`).
 				Limit(1).
 				Find(&avi)
