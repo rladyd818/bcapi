@@ -444,9 +444,8 @@ type PgmChgReq struct {
 
 // PgmDelReq - 프로그램삭제 요청
 type PgmDelReq struct {
-	AdmnNo     string `json:"admin_number" binding:"required"`     // 관리자번호
-	PgmId      string `json:"program_id" binding:"required"`       // 프로그램ID
-	PgmCallUrl string `json:"program_call_url" binding:"required"` // 프로그램호출URL
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+	PgmId  string `json:"program_id" binding:"required"`   // 프로그램ID
 }
 
 // MenuListInqReq - 메뉴목록조회 요청

@@ -462,6 +462,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiSys.POST("/appversionchange", AppVerChgReq)                   // W-MNG-SYS-10-004 앱 버전 수정 요청
 		rgMngApiSys.POST("/appversiondelete", AppVerDelReq)                   // W-MNG-SYS-10-005 앱 버전 삭제 요청
 
+		// 프로그램 관리
 		rgMngApiSys.POST("/programlistinquiry", PgmListInqReq)          // W-MNG-SYS-02-001 프로그램 목록 조회 요청
 		rgMngApiSys.POST("/programdetilinfoinquiry", PgmDtlsInfoInqReq) // W-MNG-SYS-02-002 프로그램 상세 정보 조회 요청
 		rgMngApiSys.POST("/programcreation", PgmCreReq)                 // W-MNG-SYS-02-003 프로그램 생성 요청
