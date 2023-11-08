@@ -314,7 +314,7 @@ type CartVotList struct {
 	VotTitle    string      `json:"vote_title"`                  //투표제목
 	VotStrdt    string      `json:"vote_startdt"`                //투표시작일
 	VotEnddt    string      `json:"vote_enddate"`                //투표종료일
-	VotPtcnCnt  string      `json:"vote_participation_count"`    //투표참여수
+	VotPtcnCnt  int64       `json:"vote_participation_count"`    //투표참여수
 }
 
 // CartVotMgntPrgrListReq : 카르텔투표관리진행목록요청
