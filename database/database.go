@@ -123,7 +123,13 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 		Policy: dbresolver.RandomPolicy{},
 		// print sources/replicas mode in logger
 		TraceResolverMode: true,
-	})) /*.Register(dbresolver.Config{
+	}).
+		SetConnMaxIdleTime(time.Duration(3) * time.Second).
+		//SetConnMaxLifetime(24 * time.Hour).
+		SetConnMaxLifetime(time.Duration(30) * time.Second).
+		SetMaxIdleConns(10).
+		SetMaxOpenConns(100),
+	) /*.Register(dbresolver.Config{
 		// use `db1` as sources (DB's default connection), `db5` as replicas for `User`, `Address`
 		Replicas: []gorm.Dialector{mysql.Open("db5_dsn")},
 	}, &User{}, &Address{}).Register(dbresolver.Config{
@@ -138,9 +144,9 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 		return err
 	}
 
-	sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetMaxOpenConns(100)
+	//sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
+	//sqlDB.SetMaxIdleConns(10)
+	//sqlDB.SetMaxOpenConns(100)
 
 	utility.PrintLog(nil, bcncommon.SystemLogTrace, "Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
 
