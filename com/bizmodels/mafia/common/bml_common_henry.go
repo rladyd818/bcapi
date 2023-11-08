@@ -112,3 +112,7 @@ type AppVerInfoForSession struct {
 	AvNew     int64 // 최신 앱 버전을 정수화한 값 - numeric value of an IP address
 	MmbDvicAv int64 // 회원 디바이스의 앱 버전을 정수화한 값 - numeric value of an IP address
 }
+
+type QueryBindMmb struct {
+	MmbNo string `form:"member_number" binding:"required"` // 회원번호
+}

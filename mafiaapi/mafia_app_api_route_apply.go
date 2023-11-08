@@ -115,6 +115,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiComFile.POST("/appendixfilereg", ApndFileReg)          // COM-05-004	첨부 파일 등록 (multipart/form-data)
 	}
 
+	// 레디스에 토큰정보가 없는 경우이기 때문에 Validator() 제외
 	rgAppApiPinTkn := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgAppApiPinTkn.POST("/lgnpinnopintkncnfm", lgnPinNoPinTknCnfmReq) // MEM-05-004 로그인 핀번호 핀토큰 확인 요청
@@ -504,7 +505,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/cartsscrpplanpintupgrd", CartSscrpPlanPintUpgrdReq)             // SSC-06-014 카르텔 구독 플랜 포인트 업그레이드
 	}
 
-	rgAppApiGetFunc := r.Group("/ssc").Use(mafiaMiddleware.GinGetRequestLogMiddleware())
+	// 구독 - Get 함수
+	rgAppApiGetFunc := r.Group("/ssc").Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
 		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
@@ -860,6 +862,134 @@ func Validator() gin.HandlerFunc {
 
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
+			if !resultFlag {
+				// TODO 보안 오류 - 메일로 받아야할 보안이슈 : 토큰의 회원과 요청정보의 회원이 다름. 이는 의도적으로 해킹시도가 있어야만 발생함.
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
+				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 로그인오류횟수 한도초과시 오류
+			if mmbInfo.LgnErrTcnt.Int64 > 4 {
+				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
+				return
+			}
+
+			// GetMmbInfo 조회 후 없어진 세션토큰 채우기
+			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
+
+			c.Set("tokenInfo", tokenInfo)
+
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+			if !tokenCheck {
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
+				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 접속구분코드
+			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
+			mmbInfo.MmbRegId = ""
+			mmbInfo.MmbNo = ""
+
+			// 토큰의 회원정보 제거
+			tokenInfo.TokenMmbSocCertCd = ""
+			tokenInfo.TokenMmbNo = ""
+			tokenInfo.TokenMmbRegID = ""
+			tokenInfo.TokenMmbStCd = ""
+			tokenInfo.TokenCphoneNo = ""
+
+			c.Set("tokenInfo", tokenInfo)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", c.MustGet("tokenInfo"))
+
+		} else {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
+			returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
+			return
+		}
+
+		mmbInfo.ReqId = requestid.Get(c)
+		c.Set("mmbInfo", mmbInfo)
+		c.Next()
+	}
+}
+
+// GetValidator : 세션토큰 및 회원정보 확인하는 미들웨어
+func GetValidator() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var (
+			db            *gorm.DB
+			mmbInfo       bmlmafiamem.MmbInfo
+			errCd, errMsg string
+		)
+		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
+
+		db = c.MustGet("db").(*gorm.DB)
+
+		srvrTime, timeErr := utility.GetSrvrTime(db)
+		if len(timeErr) > 0 {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->timeErr", timeErr)
+			ResetDb(c)
+			return
+		}
+
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->srvrTime", srvrTime)
+
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->HeaderA", "헤더 토큰 정보 없음")
+			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
+			return
+		}
+
+		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+
+		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
+		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+			var (
+				tokenCheck, resultFlag bool
+				tokenInfo              bmlmafiacommon.WebAppTokenInfo
+				mmb                    bmlmafiacommon.QueryBindMmb
+			)
+			tokenInfo, tokenCheck, errCd, errMsg = utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+			if !tokenCheck {
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
+
+				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
+					c.AbortWithStatus(http.StatusUnauthorized)
+				} else {
+					returnValidatorError(c, errCd, errMsg)
+				}
+
+				return
+			}
+
+			// 요청 파라미터를 구조체에 매핑
+			if err := c.ShouldBindQuery(&mmb); err != nil {
+				c.JSON(400, gin.H{
+					"error": err.Error(),
+				})
+				return
+			}
+
+			// 회원 정보 조회
+			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, mmb.MmbNo, &mmbInfo)
 			if !resultFlag {
 				// TODO 보안 오류 - 메일로 받아야할 보안이슈 : 토큰의 회원과 요청정보의 회원이 다름. 이는 의도적으로 해킹시도가 있어야만 발생함.
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->GetMmbInfo", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
