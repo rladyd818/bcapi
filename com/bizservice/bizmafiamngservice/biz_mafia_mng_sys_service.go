@@ -1802,3 +1802,284 @@ func MenuPgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 
 	return true, "", ""
 }
+
+// AuthGrpListInq
+// @Summary : 권한 그룹 목록 조회
+// @Description :
+func AuthGrpListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpListInqReq) (bool, string, string, bmlmafiamngsys.AuthGrpListInqReply) {
+	var reply bmlmafiamngsys.AuthGrpListInqReply
+
+	dbAuthGrpList := db.Select(`
+		aag.auth_grp_cd AS AuthGrpCd,
+		cci.com_cd_nm AS AuthGrpNm,
+		aag.use_yn AS UseYn,
+		DATE_FORMAT(aag.regdt, '%Y-%m-%d') AS Regdt,
+		DATE_FORMAT(aag.moddt, '%Y-%m-%d') AS Moddt`)
+	dbAuthGrpList = dbAuthGrpList.Table("admn_auth_grp aag")
+	dbAuthGrpList = dbAuthGrpList.Joins("JOIN com_cd_info cci ON cci.com_cd = aag.auth_grp_cd AND cci.use_yn = 'Y'")
+	if err := dbAuthGrpList.Find(&reply.AuthGrpList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpListInq->Find(&reply.AuthGrpList)", err.Error())
+		return false, bcnmafiamngcommon.ME003000001, bcnmafiamngcommon.ME003000001Msg, reply
+	}
+
+	if reply.AuthGrpList == nil {
+		reply.AuthGrpList = make([]bmlmafiamngsys.AuthGrp, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// AuthGrpDtlsInfoInq
+// @Summary : 권한 그룹 상세 정보 조회
+// @Description :
+func AuthGrpDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpDtlsInfoInqReq) (bool, string, string, bmlmafiamngsys.AuthGrpDtlsInfoInqReply) {
+	var reply bmlmafiamngsys.AuthGrpDtlsInfoInqReply
+
+	dbAuthGrp := db.Select(`
+		aag.auth_grp_cd AS AuthGrpCd,
+		cci.com_cd_nm AS AuthGrpNm,
+		aag.use_yn AS UseYn,
+		DATE_FORMAT(aag.regdt, '%Y-%m-%d %T') AS Regdt,
+		DATE_FORMAT(aag.moddt, '%Y-%m-%d %T') AS Moddt`)
+	dbAuthGrp = dbAuthGrp.Table("admn_auth_grp aag")
+	dbAuthGrp = dbAuthGrp.Joins("JOIN com_cd_info cci ON cci.com_cd = aag.auth_grp_cd AND cci.use_yn = 'Y'")
+	dbAuthGrp = dbAuthGrp.Where("aag.auth_grp_cd = ?", pRequest.AuthGrpCd)
+	if err := dbAuthGrp.Take(&reply).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDtlsInfoInq->Take(&reply)", errors.Wrap(errCtx, "권한 그룹 상세 조회 실패"))
+		return false, bcnmafiamngcommon.ME003000002, bcnmafiamngcommon.ME003000002Msg, reply
+	}
+
+	return true, "", "", reply
+}
+
+// AuthGrpCre
+// @Summary : 권한 그룹 생성
+// @Description :
+func AuthGrpCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpCreReq) (bool, string, string) {
+
+	var exists bool
+	if err := db.Raw(`SELECT EXISTS (SELECT 1 FROM admn_auth_grp WHERE auth_grp_cd = ?)`, pRequest.AuthGrpCd).Find(&exists).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpCre->Find(&exists)", errors.Wrap(errCtx, "동일 권한 그룹 존재 여부 조회 실패"))
+		return false, bcnmafiamngcommon.ME003000003, bcnmafiamngcommon.ME003000003Msg
+
+	} else if exists {
+		errCtx := errors.Errorf("auth_grp_cd: %s", pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AuthGrpCre", errors.Wrap(errCtx, "동일 권한 그룹 존재"))
+		return false, bcnmafiamngcommon.ME003000004, bcnmafiamngcommon.ME003000004Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	newAdmnAuthGrp := dbmlmafiamng.AdmnAuthGrp{
+		AuthGrpRegId: utility.MakeBizID("MG", 4),
+		AuthGrpCd:    pRequest.AuthGrpCd,
+		UseYn:        pRequest.UseYn,
+		Regdt:        srvrTime,
+		Regr:         pAdmnInfo.AdmnRegId,
+	}
+
+	if err := db.Create(&newAdmnAuthGrp).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpCre")
+		return false, bcnmafiamngcommon.ME003000003, bcnmafiamngcommon.ME003000003Msg
+	}
+
+	return true, "", ""
+}
+
+// AuthGrpChg
+// @Summary : 권한 그룹 수정
+// @Description :
+func AuthGrpChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpChgReq) (bool, string, string) {
+
+	dbAuthGrpUpd := db.Table("admn_auth_grp").Where("auth_grp_cd = ?", pRequest.AuthGrpCd)
+	if err := dbAuthGrpUpd.Update("use_yn", pRequest.UseYn).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpChg")
+		return false, bcnmafiamngcommon.ME003000005, bcnmafiamngcommon.ME003000005Msg
+	}
+
+	if dbAuthGrpUpd.RowsAffected != 1 {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpChg")
+		return false, bcnmafiamngcommon.ME003000005, bcnmafiamngcommon.ME003000005Msg
+	}
+
+	return true, "", ""
+}
+
+// AuthGrpDel
+// @Summary : 권한 그룹 삭제
+// @Description :
+func AuthGrpDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpDelReq) (bool, string, string) {
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 1. 관리자 권한 그룹 메뉴 맵핑 삭제
+	dbAuthGrpMenuMappDel := tx.Where("auth_grp_reg_id = (SELECT auth_grp_reg_id FROM admn_auth_grp WHERE auth_grp_cd = ?)", pRequest.AuthGrpCd)
+	if err := dbAuthGrpMenuMappDel.Delete(dbmlmafiamng.AdmnAuthGrpMenuMapp{}).Error; err != nil {
+		tx.Rollback()
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDel->Delete(dbmlmafiamng.AdmnAuthGrpMenuMapp{})", errors.Wrap(errCtx, "관리자 권한 그룹 메뉴 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME003000006, bcnmafiamngcommon.ME003000006Msg
+	}
+
+	// 2. 관리자 권한 그룹 맵핑 삭제
+	dbAuthGrpMappDel := tx.Where("auth_grp_reg_id = (SELECT auth_grp_reg_id FROM admn_auth_grp WHERE auth_grp_cd = ?)", pRequest.AuthGrpCd)
+	if err := dbAuthGrpMappDel.Delete(dbmlmafiamng.AdmnAuthGrpMapp{}).Error; err != nil {
+		tx.Rollback()
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDel->Delete(dbmlmafiamng.AdmnAuthGrpMapp{})", errors.Wrap(errCtx, "관리자 권한 그룹 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME003000006, bcnmafiamngcommon.ME003000006Msg
+	}
+
+	// 3. 관리자 권한 그룹 삭제
+	dbAuthGrpDel := tx.Where("auth_grp_cd = ?", pRequest.AuthGrpCd)
+	if err := dbAuthGrpDel.Delete(dbmlmafiamng.AdmnAuthGrp{}).Error; err != nil {
+		tx.Rollback()
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDel->Delete(dbmlmafiamng.AdmnAuthGrp{})", errors.Wrap(errCtx, "관리자 권한 그룹 삭제 실패"))
+		return false, bcnmafiamngcommon.ME003000006, bcnmafiamngcommon.ME003000006Msg
+	}
+
+	if dbAuthGrpDel.RowsAffected != 1 {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDel")
+		return false, bcnmafiamngcommon.ME003000006, bcnmafiamngcommon.ME003000006Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpDel")
+		return false, bcnmafiamngcommon.ME003000006, bcnmafiamngcommon.ME003000006Msg
+	}
+
+	return true, "", ""
+}
+
+// AuthGrpMenuListInq
+// @Summary : 권한 그룹 메뉴 목록 조회
+// @Description :
+func AuthGrpMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpMenuListInqReq) (bool, string, string, bmlmafiamngsys.AuthGrpMenuListInqReply) {
+	var reply bmlmafiamngsys.AuthGrpMenuListInqReply
+
+	dbMenuList := db.Select(`
+		ami.menu_no AS MenuNo,
+		ami.menu_nm AS MenuNm`)
+	dbMenuList = dbMenuList.Table("admn_menu_info ami")
+	dbMenuList = dbMenuList.Joins("JOIN com_cd_info cci ON cci.com_cd = ami.menu_cd AND cci.use_yn = 'Y'")
+
+	if strings.Compare(pRequest.SrchMenuNm, "") != 0 {
+		dbMenuList = dbMenuList.Where("ami.menu_nm LIKE ?", "%"+pRequest.SrchMenuNm+"%")
+	}
+
+	if err := dbMenuList.Find(&reply.MenuList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuListInq", err.Error())
+		return false, bcnmafiamngcommon.ME003000007, bcnmafiamngcommon.ME003000007Msg, reply
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if reply.MenuList == nil {
+		reply.MenuList = make([]bmlmafiamngsys.AuthGrpMenuInfo, 0)
+	}
+
+	return true, "", "", reply
+}
+
+// AuthGrpMenuAdd
+// @Summary : 권한 그룹 메뉴 추가
+// @Description :
+func AuthGrpMenuAdd(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpMenuAddReq) (bool, string, string) {
+
+	var authGrpRegId string
+	if err := db.Select("auth_grp_reg_id").Table("admn_auth_grp").Where("auth_grp_cd = ?", pRequest.AuthGrpCd).Take(&authGrpRegId).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuAdd->Take(&authGrpRegId)")
+		return false, bcnmafiamngcommon.ME003000008, bcnmafiamngcommon.ME003000008Msg
+	}
+
+	var addMenuCdList []string
+	if err := db.Select("menu_cd").Table("admn_menu_info").Where("menu_no IN (?)", pRequest.AddMenuNoList).Find(&addMenuCdList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuAdd->Find(&authGrpRegId)")
+		return false, bcnmafiamngcommon.ME003000008, bcnmafiamngcommon.ME003000008Msg
+	}
+
+	if len(addMenuCdList) != len(pRequest.AddMenuNoList) {
+		errCtx := errors.Errorf("len(addMenuCdList): %d, len(pRequest.AddMenuNoList): %d", len(addMenuCdList), len(pRequest.AddMenuNoList))
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuAdd->Find(&authGrpRegId)", errors.Wrap(errCtx, "추가 요청 메뉴 수와 조회된 메뉴 수 불일치"))
+		return false, bcnmafiamngcommon.ME003000008, bcnmafiamngcommon.ME003000008Msg
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	var authGrpMenuMapp []dbmlmafiamng.AdmnAuthGrpMenuMapp
+	for _, menuCd := range addMenuCdList {
+		authGrpMenuMapp = append(authGrpMenuMapp, dbmlmafiamng.AdmnAuthGrpMenuMapp{
+			AuthGrpRegId: authGrpRegId,
+			MenuCd:       menuCd,
+			Regdt:        srvrTime,
+			Regr:         pAdmnInfo.AdmnRegId,
+		})
+	}
+
+	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&authGrpMenuMapp).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuAdd->Create(&authGrpMenuMapp)", errors.Wrap(err, "권한 그룹 관련 메뉴 추가 실패"))
+		return false, bcnmafiamngcommon.ME003000008, bcnmafiamngcommon.ME003000008Msg
+	}
+
+	return true, "", ""
+}
+
+// AuthGrpRelnMenuListInq
+// @Summary :권한 그룹 관련 메뉴 목록 조회
+// @Description :
+func AuthGrpRelnMenuListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpRelnMenuListInqReq) (bool, string, string, bmlmafiamngsys.AuthGrpRelnMenuListInqReply) {
+	var reply bmlmafiamngsys.AuthGrpRelnMenuListInqReply
+
+	dbAuthGrpRelnMenu := db.Select("ami.menu_no, ami.menu_nm")
+	dbAuthGrpRelnMenu = dbAuthGrpRelnMenu.Table("admn_auth_grp_menu_mapp aagmm")
+	dbAuthGrpRelnMenu = dbAuthGrpRelnMenu.Joins("JOIN admn_menu_info ami on ami.menu_cd = aagmm.menu_cd")
+	dbAuthGrpRelnMenu = dbAuthGrpRelnMenu.Where("aagmm.auth_grp_reg_id = (SELECT auth_grp_reg_id FROM admn_auth_grp WHERE auth_grp_cd = ? AND use_yn = 'Y')", pRequest.AuthGrpCd)
+	if err := dbAuthGrpRelnMenu.Find(&reply.AuthGrpRelnMenuList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpRelnMenuListInq->Find(&reply.AuthGrpRelnMenuList)", errors.Wrap(err, "권한 그룹 관련 메뉴 추가 실패"))
+		return false, bcnmafiamngcommon.ME003000009, bcnmafiamngcommon.ME003000009Msg, reply
+	}
+
+	return true, "", "", reply
+}
+
+// AuthGrpMenuDel
+// @Summary : 권한 그룹 메뉴 삭제
+// @Description :
+func AuthGrpMenuDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.AuthGrpMenuDelReq) (bool, string, string) {
+	var authGrpRegId string
+
+	if err := db.Select("auth_grp_reg_id").Table("admn_auth_grp").Where("auth_grp_cd = ?", pRequest.AuthGrpCd).Take(&authGrpRegId).Error; err != nil {
+		errCtx := errors.Errorf("err: %v, auth_grp_cd: %s", err, pRequest.AuthGrpCd)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuDel->Take(&authGrpRegId)", errors.Wrap(errCtx, "삭제할 메뉴를 가진 권한그룹 조회 실패"))
+		return false, bcnmafiamngcommon.ME003000010, bcnmafiamngcommon.ME003000010Msg
+	}
+
+	var delMenuCdList []string
+	if err := db.Select("menu_cd").Table("admn_menu_info ami").Where("menu_no IN (?)", pRequest.DelMenuNoList).Find(&delMenuCdList).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuDel->Find(&delMenuCdList)", errors.Wrap(err, "메뉴 코드 목록 조회 실패"))
+		return false, bcnmafiamngcommon.ME003000010, bcnmafiamngcommon.ME003000010Msg
+	}
+
+	if len(delMenuCdList) != len(pRequest.DelMenuNoList) {
+		errCtx := errors.Errorf("len(delMenuCdList): %d, len(pRequest.DelMenuNoList): %d", len(delMenuCdList), len(pRequest.DelMenuNoList))
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuDel->Find(&delMenuCdList)", errors.Wrap(errCtx, "삭제 요청 메뉴 수와 조회된 메뉴 수 불일치"))
+		return false, bcnmafiamngcommon.ME003000010, bcnmafiamngcommon.ME003000010Msg
+	}
+
+	dbMenuPgmDel := db.Table("admn_auth_grp_menu_mapp").Where("auth_grp_reg_id = ? AND menu_cd IN (?)", authGrpRegId, delMenuCdList)
+	if err := dbMenuPgmDel.Delete(&dbmlmafiamng.AdmnAuthGrpMenuMapp{}).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "AuthGrpMenuDel->Delete", errors.Wrap(err, "권한그룹 메뉴 삭제 실패"))
+		return false, bcnmafiamngcommon.ME003000010, bcnmafiamngcommon.ME003000010Msg
+	}
+
+	return true, "", ""
+}
