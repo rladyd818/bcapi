@@ -3,6 +3,8 @@ package common
 import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+	"database/sql"
+	"time"
 )
 
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
@@ -111,6 +113,23 @@ type AppVerInfoForSession struct {
 	dbmlmafiacommon.AppVerInfo
 	AvNew     int64 // 최신 앱 버전을 정수화한 값 - numeric value of an IP address
 	MmbDvicAv int64 // 회원 디바이스의 앱 버전을 정수화한 값 - numeric value of an IP address
+}
+
+func (a *AppVerInfoForSession) InitAppVerInfoForSession() {
+	a.MbleOsCd = ""
+	a.AppVer = ""
+	a.AppVerStCd = ""
+	a.AppExecCd = ""
+	a.UpdateCd = ""
+	a.LnkCd = ""
+	a.LnkScrnCd = ""
+	a.LnkScrnRelayInfo = ""
+	a.LnkUrl = ""
+	a.NotcCtt = ""
+	a.Regdt = time.Time{}
+	a.Regr = ""
+	a.Moddt = sql.NullTime{}
+	a.Modifr = sql.NullString{}
 }
 
 type QueryBindMmb struct {

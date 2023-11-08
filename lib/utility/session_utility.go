@@ -656,6 +656,7 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 		}
 
 		{ // 회원이 최신버전을 이용중인지, 그리고 최신버전이 아닌 경우 강제업데이트가 있는지를 체크
+			avi.InitAppVerInfoForSession()
 			// 회원이 사용하는 모바일 OS 종류의 마피아 마지막 앱 버전을 조회하여 필수업데이트 여부 확인
 			crdValid = db.Select(`*
 								, inet_aton(app_ver) AvNew -- 최신 앱버전 정수화
@@ -713,6 +714,41 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 				// 출시된 앱 버전보다 높은 버전 사용중
 				errLogEnc.SetTag("CartVotInfoInq --> avi.MmbDvicAv > avi.AvNew").
 					SetErrCode(bcncommon.E000100044, bcncommon.E000100044Caus, bcncommon.E000100044Msg).
+					Logfs("avi", avi, "mmbDvic", mmbDvic)
+				return
+			}
+		}
+
+		{ // 강제업데이트 버전보다 낮은 버전을 사용중이라면 오류
+			avi.InitAppVerInfoForSession()
+			// 강제업데이트 버전 조회
+			crdValid = db.Select(`*
+								, inet_aton(app_ver) AvNew -- 최신 앱버전 정수화
+								, inet_aton(?) MmbDvicAv -- 회원 디바이스의 앱버전 정수화
+								`,
+				// 회원 디바이스의 앱 버전 정수화
+				mmbDvic.AppVer).
+				Model(&appVerInfo).
+				Where(`mble_os_cd = ?`, mmbDvic.MbleOsCd).
+				Where(`app_ver_st_cd = ?`, bcnmafiamem.AppVerStUse).
+				Where(`update_cd = ?`, bcnmafiamem.AppUdtMust).
+				Order(`AvNew desc`).
+				Limit(1).
+				Find(&avi)
+			err = crdValid.Error
+			if err != nil {
+				errLogEnc.SetTag("WebAppTokenCheck --> Find(&avi).Order(`app_ver desc`).Limit(1)").
+					SetErrCode(bcncommon.E000100047, bcncommon.E000100047Caus, bcncommon.E000100047Msg).
+					SetErr(err).
+					Logfs("avi", avi, "mmbDvic", mmbDvic)
+				return
+			}
+
+			// 강제업데이트 최신버전보다 낮은 버전 사용중이면 강제업데이트 오류
+			if avi.MmbDvicAv < avi.AvNew {
+				// 강제 업데이트
+				errLogEnc.SetTag("CartVotInfoInq --> bcnmafiamem.AppUdtMust").
+					SetErrCode(bcncommon.E000100045, bcncommon.E000100045Caus, bcncommon.E000100045Msg).
 					Logfs("avi", avi, "mmbDvic", mmbDvic)
 				return
 			}
