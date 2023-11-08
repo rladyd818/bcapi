@@ -636,12 +636,14 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 				Logfs("tokenInfoTmp", tokenInfoTmp, "mmbDvic", mmbDvic)
 			return
 		}
+		// 디바이스가 없다는 것은 앱인증되지 않은 단말이기 때문에 오류
 		if crdValid.RowsAffected < 1 {
 			errLogEnc.SetTag("WebAppTokenCheck --> rClient.SetKey(pTkn)").
 				SetErrCode(bcncommon.E000100038, bcncommon.E000100038Caus, bcncommon.E000100038Msg).
 				Logfs("tokenInfoTmp", tokenInfoTmp, "mmbDvic", mmbDvic)
 			return
 		}
+		// 디바이스가 여러개라는 것은 있을 수 없으므로 오류
 		if crdValid.RowsAffected > 1 {
 			errLogEnc.SetTag("WebAppTokenCheck --> rClient.SetKey(pTkn)").
 				SetErrCode(bcncommon.E000100039, bcncommon.E000100039Caus, bcncommon.E000100039Msg).
@@ -698,21 +700,20 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 			return
 		}
 
-		// 앱 실행상태 코드
+		// 앱 실행상태 코드 - 현재 이 버전은 선택적으로 업데이트할 수 있는 버전인지, 강제로 업데이트해야할 버전인지를 체크
 		switch appVerInfo.AppExecCd {
 		case bcnmafiamem.AppExecSteady:
 			// 정상실행
 		case bcnmafiamem.AppExecNot:
+			// 최신 버전을 사용 중입니다
+		case bcnmafiamem.AppExecRunAfterNoti:
+			// 업데이트가 있습니다
+		case bcnmafiamem.AppExecEndAfterNoti:
+			// 필수 업데이트가 있습니다
 			errLogEnc.SetTag("CartVotInfoInq --> bizmafiaservice.IsSame(appVerInfo.AppExecCd, bcnmafiamem.AppExecNot)").
 				SetErrCode(bcncommon.E000100043, bcncommon.E000100043Caus, bcncommon.E000100043Msg).
 				Logfs("appVerInfo", appVerInfo, "mmbDvic", mmbDvic)
 			return
-		case bcnmafiamem.AppExecRunAfterNoti:
-			// default 의 정상실행 그리고 실행불가가 아닌 경우 오류 발생하도록 함
-			fallthrough
-		case bcnmafiamem.AppExecEndAfterNoti:
-			// default 의 정상실행 그리고 실행불가가 아닌 경우 오류 발생하도록 함
-			fallthrough
 		default:
 			errLogEnc.SetTag("CartVotInfoInq --> !bizmafiaservice.IsSame(appVerInfo.AppExecCd, bcnmafiamem.AppExecSteady)").
 				SetErrCode(bcncommon.E000100044, bcncommon.E000100044Caus, bcncommon.E000100044Msg).
