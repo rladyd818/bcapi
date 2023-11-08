@@ -1203,15 +1203,38 @@ func PgmChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamn
 // @Description :
 func PgmDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsys.PgmDelReq) (bool, string, string) {
 
-	dbPgmDel := db.Where("pgm_id = ?", pRequest.PgmId).Delete(&dbmlmafiamng.AdmnPgmUrl{})
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// 1. 관리자 메뉴 프로그램 맵핑 삭제
+	dbMenuPgmMappDel := tx.Where("pgm_reg_id = (SELECT pgm_reg_id FROM admn_pgm_url WHERE pgm_id = ?)", pRequest.PgmId)
+	if err := dbMenuPgmMappDel.Delete(dbmlmafiamng.AdmnMenuPgmMapp{}).Error; err != nil {
+		tx.Rollback()
+		errCtx := errors.Errorf("err: %v, pgm_id: %s", err, pRequest.PgmId)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel->Delete(dbmlmafiamng.AdmnMenuPgmMapp{})", errors.Wrap(errCtx, "메뉴 프로그램 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002800006, bcnmafiamngcommon.ME002800006Msg
+	}
+
+	// 2. 프로그램 삭제
+	dbPgmDel := tx.Where("pgm_id = ?", pRequest.PgmId).Delete(&dbmlmafiamng.AdmnPgmUrl{})
 	if err := dbPgmDel.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel->Delete(&admnPgmUrl)", err.Error())
 		return false, bcnmafiamngcommon.ME002800006, bcnmafiamngcommon.ME002800006Msg
 	}
 
 	if dbPgmDel.RowsAffected == 0 {
-		errCtx := errors.Errorf("pgm_id: %s, pgm_call_url: %s", pRequest.PgmId, pRequest.PgmCallUrl)
+		errCtx := errors.Errorf("pgm_id: %s", pRequest.PgmId)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel", errors.Wrap(errCtx, "프로그램 삭제 실패 - 존재하지 않는 프로그램"))
+		return false, bcnmafiamngcommon.ME002800007, bcnmafiamngcommon.ME002800007Msg
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PgmDel", errors.Wrap(err, "프로그램 삭제 실패"))
 		return false, bcnmafiamngcommon.ME002800007, bcnmafiamngcommon.ME002800007Msg
 	}
 
@@ -1648,6 +1671,20 @@ func MenuDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 	}
 
+	dbAuthGrpMenuMappDel := tx.Table("admn_auth_grp_menu_mapp").Where("menu_cd = ?", admnMenuInfo.MenuCd)
+	if err := dbAuthGrpMenuMappDel.Delete(&dbmlmafiamng.AdmnAuthGrpMenuMapp{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete", errors.Wrap(err, "권한 그룹 메뉴 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+
+	dbMenuPgmMappDel := tx.Table("admn_menu_pgm_mapp").Where("menu_cd = ?", admnMenuInfo.MenuCd)
+	if err := dbMenuPgmMappDel.Delete(&dbmlmafiamng.AdmnMenuPgmMapp{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete", errors.Wrap(err, "메뉴 프로그램 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Commit", err.Error())
@@ -1664,10 +1701,10 @@ func MenuPgmListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	var reply bmlmafiamngsys.MenuPgmListInqReply
 
 	dbMenuPgm := db.Select(`
-		apu.pgm_dv_cd,
-		cci.com_cd_nm,
-		apu.pgm_id,
-		apu.pgm_nm`)
+		apu.pgm_dv_cd AS PgmDvCd,
+		cci.com_cd_nm AS PgmDvNm,
+		apu.pgm_id AS PgmId,
+		apu.pgm_nm AS PgmNm`)
 	dbMenuPgm = dbMenuPgm.Table("admn_pgm_url apu")
 	dbMenuPgm = dbMenuPgm.Joins("JOIN com_cd_info cci ON cci.com_cd = apu.pgm_dv_cd AND cci.use_yn = 'Y'")
 
