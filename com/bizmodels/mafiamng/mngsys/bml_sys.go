@@ -596,3 +596,96 @@ type MenuPgmDelReq struct {
 	MenuNo       string   `json:"menu_number" binding:"required"`            // 메뉴번호
 	DelPgmIdList []string `json:"delete_program_id_list" binding:"required"` // 삭제프로그램ID목록
 }
+
+// AuthGrpListInqReq - 권한 그룹 목록 조회 요청
+type AuthGrpListInqReq struct {
+	AdmnNo string `json:"admin_number" binding:"required"` // 관리자번호
+}
+
+// AuthGrpListInqReply - 권한 그룹 목록 조회 응답
+type AuthGrpListInqReply struct {
+	AuthGrpList []AuthGrp `json:"authority_group_list"` // 권한그룹목록
+}
+
+type AuthGrp struct {
+	AuthGrpCd string `json:"authority_group_code"` // 권한그룹코드
+	AuthGrpNm string `json:"authority_group_name"` // 권한그룹명
+	UseYn     string `json:"use_fg"`               // 사용여부
+	Regdt     string `json:"registdate"`           // 등록일
+	Moddt     string `json:"moddate"`              // 수정일
+}
+
+// AuthGrpDtlsInfoInqReq - 권한 그룹 상세 정보 조회 요청
+type AuthGrpDtlsInfoInqReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` // 권한그룹코드
+}
+
+// AuthGrpDtlsInfoInqReply - 권한 그룹 상세 정보 조회 응답
+type AuthGrpDtlsInfoInqReply struct {
+	AuthGrpCd string `json:"authority_group_code"` // 권한그룹코드
+	AuthGrpNm string `json:"authority_group_name"` // 권한그룹명
+	UseYn     string `json:"use_fg"`               // 사용여부
+	Regdt     string `json:"registdate"`           // 등록일
+	Moddt     string `json:"moddate"`              // 수정일
+}
+
+// AuthGrpCreReq - 권한 그룹 생성 요청
+type AuthGrpCreReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` // 권한그룹코드
+	UseYn     string `json:"use_fg" binding:"required"`               // 사용여부
+}
+
+// AuthGrpChgReq - 권한 그룹 수정 요청
+type AuthGrpChgReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` // 권한그룹코드
+	UseYn     string `json:"use_fg" binding:"required"`               // 사용여부
+}
+
+// AuthGrpDelReq - 권한 그룹 삭제 요청
+type AuthGrpDelReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` // 권한그룹코드
+}
+
+// AuthGrpMenuListInqReq - 권한 그룹 메뉴 목록 조회 요청
+type AuthGrpMenuListInqReq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"`      // 관리자번호
+	SrchMenuNm string `json:"search_menu_name" binding:"omitempty"` // 검색메뉴명
+}
+
+// AuthGrpMenuListInqReply - 권한 그룹 메뉴 목록 조회 응답
+type AuthGrpMenuListInqReply struct {
+	MenuList []AuthGrpMenuInfo `json:"menu_list"` // 메뉴목록
+}
+
+type AuthGrpMenuInfo struct {
+	MenuNo string `json:"menu_number"` // 메뉴번호
+	MenuNm string `json:"menu_name"`   // 메뉴명
+}
+
+// AuthGrpMenuAddReq - 권한 그룹 메뉴 추가 요청
+type AuthGrpMenuAddReq struct {
+	AdmnNo        string   `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd     string   `json:"authority_group_code" binding:"required"` // 권한그룹코드
+	AddMenuNoList []string `json:"add_menu_number_list" binding:"required"` // 추가메뉴번호목록
+}
+
+// AuthGrpRelnMenuListInqReq - 권한 그룹 관련 메뉴 목록 조회 요청
+type AuthGrpRelnMenuListInqReq struct {
+	AdmnNo    string `json:"admin_number" binding:"required"`         // 관리자번호
+	AuthGrpCd string `json:"authority_group_code" binding:"required"` // 권한그룹코드
+}
+
+type AuthGrpRelnMenuListInqReply struct {
+	AuthGrpRelnMenuList []AuthGrpMenuInfo `json:"authority_group_relation_menu_list"` // 권한그룹관련메뉴목록
+}
+
+// AuthGrpMenuDelReq - 권한 그룹 메뉴 삭제 요청
+type AuthGrpMenuDelReq struct {
+	AdmnNo        string   `json:"admin_number" binding:"required"`             // 관리자번호
+	AuthGrpCd     string   `json:"authority_group_code" binding:"required"`     // 권한그룹코드
+	DelMenuNoList []string `json:"delete_menu_number_list" binding:"omitempty"` // 삭제메뉴번호목록
+}
