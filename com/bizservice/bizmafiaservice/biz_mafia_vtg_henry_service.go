@@ -20,7 +20,51 @@ import (
 	"time"
 )
 
+// 접속구분코드/API경로명/이미지종류/화면별이미지크기적용사이즈를 정의한 맵
+var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]bcnmafiacart.ImgApply{
+	// 앱
+	bcnmafiamem.SessionCntnDvApp: {
+		// VTG-03-001 카르텔 투표 게시판 진행 목록 조회
+		bcnmafiacart.PathtailCartlvoteboardprogresslistinquiry: {
+			// 카르텔 투표 목록 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotListMainCoverForBoth,
+		},
+		// VTG-03-002 카르텔 투표 게시판 종료 목록 조회
+		bcnmafiacart.PathtailCartlvoteboardendlistinquiry: {
+			// 카르텔 투표 목록 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotListMainCoverForBoth,
+		},
+		// VTG-03-003 카르텔 투표 정보 조회
+		bcnmafiacart.PathtailCartlvoteinfoinquiry: {
+			// 카르텔 투표 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
+		},
+		// VTG-03-004 카르텔 투표 선택지 상세 정보 조회
+		bcnmafiacart.PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry: {
+			// 카르텔 투표 선택지 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 첨부파일 미리보기 이미지
+			bcnmafiacart.ImgTypeCartVotOptoApndFilePreview: bcnmafiacart.ImgApplyCartVotOptoApndFilePreviewForBoth,
+			// 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeCartVotMmbProfile: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+		},
+		// VTG-03-005 회원 카르텔 투표 선택지 선택 등록
+		bcnmafiacart.PathtailMembercartlvoteoptiopchoicereg: {
+			// 카르텔 투표 선택지 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
+		},
+	},
+}
+
 func init() {
+	// 모바일 웹 이미지는 앱 이미지와 동일
+	CartVtgImgSizeMap[bcnmafiamem.SessionCntnDvMblWeb] = CartVtgImgSizeMap[bcnmafiamem.SessionCntnDvApp]
 }
 
 // 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
@@ -1792,6 +1836,7 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 게시판 진행 목록 조회 - 투표시작시간 <> 투표종료시간 이내의 항목만 조회
 	crdValid = db.Select(`cv.cart_vot_reg_id CartVotRegId
+						, cv.cart_vot_no			CartVotNo
 						, cv.cart_vot_st_cd        CartVotStCd
 						, cv.vot_title             VotTitle
 						, cv.vot_ctt               VotCtt
@@ -1857,6 +1902,7 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 			// 카르텔 투표 목록
 			cartVotIngList = bmlmafiavtg.CartVotIngList{}
+			cartVotIngList.CartVotNo = vo.CartVotNo
 			cartVotIngList.CartVotStCd = vo.CartVotStCd
 			cartVotIngList.VotTitle = vo.VotTitle
 			cartVotIngList.VotCtt = vo.VotCtt
@@ -1875,6 +1921,8 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, cart_vot_thumn_img.reg_seq SrtSeq
 									`).
 				Model(&cartVotThumnImg).
+				Where(`img_resol_cd = ?`,
+					CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 				Find(&votThumnImgList, cartVotThumnImg)
 			err = crdValid.Order(`reg_seq asc`).Error
 			if err != nil {
@@ -1979,7 +2027,8 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		"myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 카르텔 투표 게시판 진행 목록 조회 - 투표시작시간 <> 투표종료시간 이내의 항목만 조회
-	crdValid = db.Select(`cv.cart_vot_st_cd        CartVotStCd
+	crdValid = db.Select(`cv.cart_vot_no			CartVotNo
+						, cv.cart_vot_st_cd        CartVotStCd
 						, cv.vot_title             VotTitle
 						, cv.vot_ctt               VotCtt
 						, cv.vot_strdt             VotStrdt
@@ -2041,6 +2090,7 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 			// 카르텔 투표 목록
 			cartVotEndList = bmlmafiavtg.CartVotEndList{}
+			cartVotEndList.CartVotNo = vo.CartVotNo
 			cartVotEndList.CartVotStCd = vo.CartVotStCd
 			cartVotEndList.VotTitle = vo.VotTitle
 			cartVotEndList.VotCtt = vo.VotCtt
@@ -2059,6 +2109,7 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, cart_vot_thumn_img.reg_seq SrtSeq
 									`).
 				Model(&cartVotThumnImg).
+				Where(`img_resol_cd = ?`, CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 				Find(&votThumnImgList, cartVotThumnImg)
 			err = crdValid.Order(`reg_seq asc`).Error
 			if err != nil {
@@ -2179,6 +2230,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt
@@ -2194,9 +2246,12 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판 : 사용중
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
-		// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
-		Joins(`inner join (select * from cart_vot where cart_vot_no = ? and cart_vot_st_cd = ?) cv
-                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo, "카릍레 삭제코드")
+		// 카르텔 투표 - 투표 상태코드가 어떻든 조회하면 됨
+		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
+                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
+	//// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
+	//Joins(`inner join (select * from cart_vot where cart_vot_no = ? and cart_vot_st_cd = ?) cv
+	//            on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo, "카릍레 삭제코드")
 	crdValid = votBaseInfo.Find(&cartVotBaseInfo)
 	err = crdValid.Error
 	if err != nil {
@@ -2217,7 +2272,8 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 요청자의 카르텔 투표 권한 정보 및 nft 보유여부 조회
 	crdValid = votBaseInfo.Session(&gorm.Session{})
-	crdValid = crdValid.Select(`cv.cart_vot_st_cd                                           CartVotStCd
+	crdValid = crdValid.Select(`cv.cart_vot_no												CartVotNo
+									, cv.cart_vot_st_cd                                           CartVotStCd
 									, cv.vot_title                                                VotTitle
 									, cv.vot_ctt                                                  VotCtt
 									, cv.vot_strdt                                                VotStrdt
@@ -2303,8 +2359,8 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, reg_seq				SrtSeq`).
 		// 카르텔 투표 이미지
 		// TODO 해상도 정의 필요
-		Joins(`inner join cart_vot_thumn_img cvti
-                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`).
+		Joins(`inner join (select * from cart_vot_thumn_img where img_resol_cd = ?) cvti
+                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`, CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 		Order(`reg_seq asc`)
 	crdValid = crdValid.Find(&cartVotThumnImgList)
 	err = crdValid.Error
@@ -2356,6 +2412,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// 투표 선택지 조회
 	crdValid = votBaseInfo.Session(&gorm.Session{})
 	crdValid = crdValid.Select(`cvo.cart_vot_opto_reg_id							CartVotOptoRegId
+									, cvo.cart_vot_opto_no								CartVotOptoNo
 									, cvo.srt_seq                                       SrtSeq
 									, concat(cvoti.file_logic_path, '/', cvoti.file_nm) OrgImgUrl
 									, cvo.opto_title                                    Title
@@ -2367,7 +2424,8 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
 		// 카르텔 투표 선택지 썸네일 이미지 - 원본
 		Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd = ?) cvoti
-                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, bcnmafiacart.ImgSize1).
+                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 		// 카르텔 투표 모든 참여자 수
 		Joins(`left join (select cva.cart_vot_reg_id, count(*) allprtcnt
                     from (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
@@ -2403,6 +2461,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 각 선택지별 썸네일 조회
 	for _, v := range cartVotOptos {
+		cartVotOpto.CartVotOptoNo = v.CartVotOptoNo
 		cartVotOpto.SrtSeq = v.SrtSeq
 		cartVotOpto.OrgImgUrl = v.OrgImgUrl
 		cartVotOpto.Title = v.Title
@@ -2424,7 +2483,8 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
 			// 카르텔 투표 선택지 썸네일 이미지 - 원본 아닌것
 			Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd != ?) cvoti
-                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, bcnmafiacart.ImgSize1).
+                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
+				CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoThumn]).
 			// 순번 정렬
 			Where(`cvo.cart_vot_opto_reg_id = ? and cvo.srt_seq = ?`, v.CartVotOptoRegId, v.SrtSeq)
 		crdValid = crdValid.Find(&cartVotOptoThumnImgList)
@@ -2479,10 +2539,10 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 댓글 작성자가 요청자의 차단자 확인
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          				on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
-		// 댓글 작성자의 프로필 TODO 해상도코드 정리 필요
+		// 댓글 작성자의 프로필
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
 					on mmb_prof_img.mmb_reg_id = mi.mmb_reg_id`,
-			bcnmafiacart.ImgSize1)
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotMmbProfile])
 	// 댓글 목록 조회 - 먼저 테스트
 	crdValid = subQFrom.Find(&coments)
 	err = crdValid.Error
@@ -2711,9 +2771,10 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, cvofti.file_logic_path    ImgUrl
 									, cvofti.file_nm 			FileNm
 									, cvofti.reg_seq            RegSeq`).
-			// 카르텔 투표 선택지 첨부 파일 썸네일 이미지 TODO 보완필요
-			Joins(`left join (select * from cart_vot_opto_file_thumn_img where img_resol_cd = '') cvofti
-                    on cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id`).
+			// 카르텔 투표 선택지 첨부 파일 썸네일 이미지
+			Joins(`left join (select * from cart_vot_opto_file_thumn_img where img_resol_cd = ?) cvofti
+                    on cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id`,
+				CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview]).
 			Order(`cvofti.reg_seq asc`)
 		crdValid = crdValid.Find(&reply.ApndThumnImgList)
 		err = crdValid.Error
@@ -2753,9 +2814,10 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 시스템 이미지 정보
 		Joins(`inner join sys_img_info sii
                     on sii.sys_img_reg_id = cvosi.sys_img_reg_id`).
-		// 시스템 이미지 썸네일 TODO 보완필요
-		Joins(`inner join (select * from sys_img_thumn where img_resol_cd = '') sit
-                    on sit.sys_img_reg_id = sii.sys_img_reg_id`)
+		// 시스템 이미지 썸네일
+		Joins(`inner join (select * from sys_img_thumn where img_resol_cd = ?) sit
+                    on sit.sys_img_reg_id = sii.sys_img_reg_id`,
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview])
 	crdValid = crdValid.Find(&optoSocVos)
 	err = crdValid.Error
 	if err != nil {
@@ -2780,12 +2842,12 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 		// 소셜 이미지 썸네일 조회
 		sysImgThumn.SysImgRegId = v.SysImgRegId
-		// TODO 해상도코드 필요
 		crdValid = db.Select(`img_resolu_code 	ImgResolCd
 									, file_logic_path 	ImgUrl
 									, file_name 		FileNm
 									, reg_seq 			RegSeq`).
-			Model(&sysImgThumn)
+			Model(&sysImgThumn).
+			Where(`img_resol_cd = ?`, CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview])
 		err = crdValid.Find(&reply.OptoSocList[i].SocSysThumnImgList).Error
 		if err != nil {
 			encNew.SetTag("CartVotInfoInq --> Find(&reply.OptoSocList)").
@@ -2965,6 +3027,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt
@@ -3004,6 +3067,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// 투표 선택지 조회
 	crdValid = votBaseInfo.Session(&gorm.Session{})
 	crdValid = crdValid.Select(`cvo.cart_vot_opto_reg_id							CartVotOptoRegId
+									, cvo.cart_vot_opto_no								CartVotOptoNo
 									, cvo.srt_seq                                       SrtSeq
 									, concat(cvoti.file_logic_path, '/', cvoti.file_nm) OrgImgUrl
 									, cvo.opto_title                                    Title
@@ -3015,7 +3079,8 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
 		// 카르텔 투표 선택지 썸네일 이미지 - 원본
 		Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd = ?) cvoti
-                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, bcnmafiacart.ImgSize1).
+                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 		// 카르텔 투표 모든 참여자 수
 		Joins(`left join (select cva.cart_vot_reg_id, count(*) allprtcnt
                     from (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
@@ -3063,7 +3128,8 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
 			// 카르텔 투표 선택지 썸네일 이미지 - 원본 아닌것
 			Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd != ?) cvoti
-                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, bcnmafiacart.ImgSize1).
+                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
+				CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoThumn]).
 			// 순번 정렬
 			Where(`cvo.cart_vot_opto_reg_id = ? and cvo.srt_seq = ?`, v.CartVotOptoRegId, v.SrtSeq)
 		crdValid = crdValid.Find(&cartVotOptoThumnImgList)
@@ -3089,7 +3155,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 }
 
 // CartVotComentReg : VTG-03-006 카르텔 투표 댓글 등록
-// @Summary :
+// @Summary :가
 // @Description :
 func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiavtg.CartVotComentRegReq) (
@@ -3138,6 +3204,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt
@@ -3317,6 +3384,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt
@@ -3458,6 +3526,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt
@@ -3595,6 +3664,7 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 카르텔 투표 기본 정보 조회
 	votBaseInfo = db.Select(`cv.cart_vot_reg_id									CartVotRegId
+						 , cv.cart_vot_no												CartVotNo
 						 , cv.cart_vot_st_cd                                           CartVotStCd
 						 , cv.vot_title                                                VotTitle
 						 , cv.vot_ctt                                                  VotCtt

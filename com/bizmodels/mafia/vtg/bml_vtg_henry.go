@@ -295,6 +295,7 @@ type CartVotBrdPrgrListInqReply struct {
 
 // 카르텔 투표 목록 기본정보
 type CartVotBaseList struct {
+	CartVotNo   string `json:"cartl_vote_number"`        //카르텔투표번호
 	CartVotStCd string `json:"cartl_vote_state_code"`    //카르텔투표상태코드
 	VotTitle    string `json:"vote_title"`               //투표제목
 	VotCtt      string `json:"vote_contents"`            //투표내용
@@ -382,6 +383,7 @@ type VotPtcnPosbAuthGrdList4CartVotInfoInqReply struct {
 }
 type CartVotOpto struct {
 	CartVotOptoRegId string `json:"-"`
+	CartVotOptoNo    string `json:"cartl_vote_optiop_number"`   //카르텔투표선택지번호
 	SrtSeq           int64  `json:"sort_seqen"`                 //정렬순서
 	OrgImgUrl        string `json:"original_img_url"`           //원본이미지url
 	Title            string `json:"title"`                      //제목
