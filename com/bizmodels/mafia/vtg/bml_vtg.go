@@ -307,14 +307,14 @@ type CartVotTmpSaveRegReqInfo struct {
 
 // 진행, 종료 임시저장, 예약 : 카르텔투표목록
 type CartVotList struct {
-	CartVotNo   string      `json:"cartl_vote_number"`        //카르텔투표번호
-	CartVotStCd string      `json:"cartl_vote_state_code"`    //카르텔투표상태코드
-	VotOrgImg   VotOrgImg   `json:"vote_original_img"`        //투표원본이미지
-	VotThumnImg VotThumnImg `json:"vote_thumbnail_img"`       //투표썸네일이미지
-	VotTitle    string      `json:"vote_title"`               //투표제목
-	VotStrdt    string      `json:"vote_startdt"`             //투표시작일
-	VotEnddt    string      `json:"vote_enddate"`             //투표종료일
-	VotPtcnCnt  string      `json:"vote_participation_count"` //투표참여수
+	CartVotNo   string      `json:"cartl_vote_number"`           //카르텔투표번호
+	CartVotStCd string      `json:"cartl_vote_state_code"`       //카르텔투표상태코드
+	VotOrgImg   VotOrgImg   `json:"vote_original_img" gorm:"-"`  //투표원본이미지
+	VotThumnImg VotThumnImg `json:"vote_thumbnail_img" gorm:"-"` //투표썸네일이미지
+	VotTitle    string      `json:"vote_title"`                  //투표제목
+	VotStrdt    string      `json:"vote_startdt"`                //투표시작일
+	VotEnddt    string      `json:"vote_enddate"`                //투표종료일
+	VotPtcnCnt  string      `json:"vote_participation_count"`    //투표참여수
 }
 
 // CartVotMgntPrgrListReq : 카르텔투표관리진행목록요청
