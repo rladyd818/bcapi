@@ -1671,6 +1671,20 @@ func MenuDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 	}
 
+	dbAuthGrpMenuMappDel := tx.Table("admn_auth_grp_menu_mapp").Where("menu_cd = ?", admnMenuInfo.MenuCd)
+	if err := dbAuthGrpMenuMappDel.Delete(&dbmlmafiamng.AdmnAuthGrpMenuMapp{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete", errors.Wrap(err, "권한 그룹 메뉴 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+
+	dbMenuPgmMappDel := tx.Table("admn_menu_pgm_mapp").Where("menu_cd = ?", admnMenuInfo.MenuCd)
+	if err := dbMenuPgmMappDel.Delete(&dbmlmafiamng.AdmnMenuPgmMapp{}).Error; err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Delete", errors.Wrap(err, "메뉴 프로그램 맵핑 삭제 실패"))
+		return false, bcnmafiamngcommon.ME002900009, bcnmafiamngcommon.ME002900009Msg
+	}
+
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MenuDel->Commit", err.Error())
