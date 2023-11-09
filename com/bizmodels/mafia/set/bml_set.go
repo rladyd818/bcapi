@@ -46,7 +46,7 @@ type SscrpSttlDtlsInfoInqReply struct {
 	RcvStNm       string `json:"receive_state_name"`      // 입금상태명
 	SttlApcAmt    int64  `json:"settle_applct_amount"`    // 정산신청금액
 	SscrpPlanComm int64  `json:"subscrp_plan_commis"`     // 구독플랜수수료
-	Adtx          int64  `json:"additional tax"`          // 부가세
+	Adtx          int64  `json:"additional_tax"`          // 부가세
 	WdrwComm      int64  `json:"withdrawal_commis"`       // 출금수수료
 	RcvScheAmt    int64  `json:"receive_schedule_amount"` // 입금예정금액
 }
