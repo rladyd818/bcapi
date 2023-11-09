@@ -1277,7 +1277,7 @@ type CartNftPmtInfo struct {
 	TotPmtAmt          decimal.Decimal `json:"tot_payment_amount" gorm:"column:tot_pmt_amt"`                                //총결제금액
 	TotPmtDcAmt        decimal.Decimal `json:"tot_payment_dc_amount" gorm:"column:tot_pmt_dc_amt"`                          //총결제할인금액
 	DcAfPmtAmt         decimal.Decimal `json:"dc_after_payment_amount" gorm:"column:dc_af_pmt_amt"`                         //할인후결제금액
-	DcAfPmtAmtAdtx     decimal.Decimal `json:"dc_after_payment_amount_additional tax" gorm:"column:dc_af_pmt_amt_adtx"`     //할인후결제금액부가세
+	DcAfPmtAmtAdtx     decimal.Decimal `json:"dc_after_payment_amount_additional_tax" gorm:"column:dc_af_pmt_amt_adtx"`     //할인후결제금액부가세
 	LstPmtAmt          decimal.Decimal `json:"last_payment_amount" gorm:"column:lst_pmt_amt"`                               //최종결제금액
 	PmtTrsnId          string          `json:"payment_transaction_id" gorm:"column:pmt_trsn_id"`                            //결제트랜잭션ID
 	LegtPmtApvNo       string          `json:"leglter_payment_approval_number" gorm:"column:legt_pmt_apv_no"`               //법정화폐결제승인번호

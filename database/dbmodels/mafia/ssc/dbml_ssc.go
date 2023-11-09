@@ -224,7 +224,7 @@ type SscrpPmtInfo struct {
 	PmtAmt                int64           `json:"payment_amount" gorm:"column:pmt_amt"`                                        //결제금액
 	TotDcAmt              int64           `json:"tot_dc_amount" gorm:"column:tot_dc_amt"`                                      //총할인금액
 	DcApclPmtAmt          int64           `json:"dc_apply_payment_amount" gorm:"column:dc_apcl_pmt_amt"`                       //할인적용결제금액
-	DcApclPmtAmtAdtx      int64           `json:"dc_apply_payment_amount_additional tax" gorm:"column:dc_apcl_pmt_amt_adtx"`   //할인적용결제금액부가세
+	DcApclPmtAmtAdtx      int64           `json:"dc_apply_payment_amount_additional_tax" gorm:"column:dc_apcl_pmt_amt_adtx"`   //할인적용결제금액부가세
 	LstPmtAmt             int64           `json:"last_payment_amount" gorm:"column:lst_pmt_amt"`                               //최종결제금액
 	SttlPmtAmt            decimal.Decimal `json:"settle_payment_amount" gorm:"column:sttl_pmt_amt"`                            //정산결제금액
 	PmtCanRsn             string          `json:"payment_ccl_reason" gorm:"column:pmt_can_rsn"`                                //결제취소사유
