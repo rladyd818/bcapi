@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"crypto/sha512"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"github.com/go-sql-driver/mysql"
 	"io"
 	"math/rand"
 	"net/url"
@@ -764,4 +766,15 @@ func GetKeyByValue(myMap map[string]int, targetValue int) (string, bool) {
 		}
 	}
 	return "", false // 특정 값을 가지는 키를 찾지 못한 경우
+}
+
+// DupleCheckForMysqlErr db.Create() 후 에러가 중복오류인지 확인
+func DupleCheckForMysqlErr(err error) (re bool) {
+	var mysqlErr *mysql.MySQLError
+	if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+		re = true
+		return
+	}
+	fmt.Println("mysqlErr.Number", mysqlErr.Number)
+	return
 }
