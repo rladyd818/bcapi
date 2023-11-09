@@ -589,7 +589,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		)
 
 		// 투표 이미지 초기화
-		votImgDel := tx.Where("vot_reg_id = (SELECT cv.vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
+		votImgDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
 		err = votImgDel.Delete(dbmlmafiacart.CartVotThumnImg{}).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
@@ -810,7 +810,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	var (
 		cartMmbGrdInfo []bmlmafiavtg.CartMmbGrdInfo //카르텔회원등급정보
 
-		s3 *file.S3InfoForUpdateSingleDir
+		//s3 *file.S3InfoForUpdateSingleDir
 
 		cartVotRegId string //카르텔투표등록id
 	)
@@ -855,10 +855,16 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	// 카르텔 투표 기본 정보 수정
 	d2 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err = d2.Updates(map[string]interface{}{
-		"vot_title": pRequest.VotTitle,
-		"vot_ctt":   pRequest.VotCtt,
-		"moddt":     srvrTime,
-		"modifr":    pMmbInfo.MmbRegId,
+		"vot_title":          pRequest.VotTitle,
+		"vot_ctt":            pRequest.VotCtt,
+		"vot_strdt":          pRequest.VotStrdt,
+		"vot_enddt":          pRequest.VotEnddt,
+		"plrty_cho_yn":       pRequest.PlrtyChoYn,
+		"coment_wrtg_yn":     pRequest.ComentWrtgYn,
+		"annym_vot_yn":       pRequest.AnnymVotYn,
+		"vot_prtprt_mark_cd": pRequest.VotPrtprtMarkCd,
+		"moddt":              srvrTime,
+		"modifr":             pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
@@ -867,8 +873,8 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	}
 
 	// 투표 참여가능 등급 목록 초기화
-	votPtcnPosbAuthGrdDel := tx.Where("cart_vot_reg_id = (SELECT cv.vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
-	err = votPtcnPosbAuthGrdDel.Delete(dbmlmafiacart.MmbCartVotPtcnInfo{}).Error
+	votPtcnPosbAuthGrdDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
+	err = votPtcnPosbAuthGrdDel.Delete(dbmlmafiacart.CartVotAuth{}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211045, err.Error())
@@ -916,7 +922,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		)
 
 		// 투표 이미지 초기화
-		votImgDel := tx.Where("vot_reg_id = (SELECT cv.vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
+		votImgDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
 		err = votImgDel.Delete(dbmlmafiacart.CartVotThumnImg{}).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
@@ -968,12 +974,12 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 			// 삭제할 URL
 			pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, s.sizePath)
 
-			// 수정 전 이미지 삭제
-			// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
-			err = DeleteVotTempFile(s3, pDelUrl)
-			if err != nil {
-				return false, bcnmafiacommon.E002221046, bcnmafiacommon.E002221040Msg
-			}
+			//// 수정 전 이미지 삭제
+			//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
+			//err = DeleteVotTempFile(s3, pDelUrl)
+			//if err != nil {
+			//	return false, bcnmafiacommon.E002221046, bcnmafiacommon.E002221040Msg
+			//}
 
 			// 규격이 있을때만 리사이징
 			if s.width > 0 {
@@ -1949,7 +1955,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.PrgrCartVotOptoChgReqInfo) (bool, string, string) {
 
 	var (
-		s3 *file.S3InfoForUpdateSingleDir
+		//s3 *file.S3InfoForUpdateSingleDir
 
 		cartVotOptoRegId string //카르텔투표선택지등록ID
 
@@ -2045,12 +2051,13 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			// 삭제할 URL
 			pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, s.sizePath)
 
-			// 수정 전 이미지 삭제
-			// 기존 s3에 저장되어있는 해상도에 따라 투표 선택지 이미지 전부 삭제
-			err = DeleteVotTempFile(s3, pDelUrl)
-			if err != nil {
-				return false, bcnmafiacommon.E002221049, bcnmafiacommon.E002221039Msg
-			}
+			//// 수정 전 이미지 삭제
+			//// 기존 s3에 저장되어있는 해상도에 따라 투표 선택지 이미지 전부 삭제
+			// 현재안됌
+			//err = DeleteVotTempFile(s3, pDelUrl)
+			//if err != nil {
+			//	return false, bcnmafiacommon.E002221049, bcnmafiacommon.E002221039Msg
+			//}
 
 			// 규격이 있을때만 리사이징
 			if s.width > 0 {
@@ -2299,12 +2306,12 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					// 삭제할 URL
 					pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
 
-					// 수정 전 이미지 삭제
-					// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
-					err = DeleteVotTempFile(s3, pDelUrl)
-					if err != nil {
-						return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
-					}
+					//// 수정 전 이미지 삭제
+					//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
+					//err = DeleteVotTempFile(s3, pDelUrl)
+					//if err != nil {
+					//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
+					//}
 
 					// 규격이 있을때만 리사이징
 					if s.width > 0 {
@@ -2530,7 +2537,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.TmpRsvCartVotOptoChgReqInfo) (bool, string, string) {
 
 	var (
-		s3 *file.S3InfoForUpdateSingleDir
+		//s3 *file.S3InfoForUpdateSingleDir
 
 		cartVotOptoRegId string //카르텔투표선택지등록ID
 
@@ -2645,12 +2652,12 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			// 삭제할 URL
 			pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, s.sizePath)
 
-			// 수정 전 이미지 삭제
-			// 기존 s3에 저장되어있는 해상도에 따라 투표 선택지 이미지 전부 삭제
-			err = DeleteVotTempFile(s3, pDelUrl)
-			if err != nil {
-				return false, bcnmafiacommon.E002221049, bcnmafiacommon.E002221039Msg
-			}
+			//// 수정 전 이미지 삭제
+			//// 기존 s3에 저장되어있는 해상도에 따라 투표 선택지 이미지 전부 삭제
+			//err = DeleteVotTempFile(s3, pDelUrl)
+			//if err != nil {
+			//	return false, bcnmafiacommon.E002221049, bcnmafiacommon.E002221039Msg
+			//}
 
 			// 규격이 있을때만 리사이징
 			if s.width > 0 {
@@ -2909,12 +2916,13 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					// 삭제할 URL
 					pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
 
-					// 수정 전 이미지 삭제
-					// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
-					err = DeleteVotTempFile(s3, pDelUrl)
-					if err != nil {
-						return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
-					}
+					//// 수정 전 이미지 삭제
+					//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
+					// 현재 안됨
+					//err = DeleteVotTempFile(s3, pDelUrl)
+					//if err != nil {
+					//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
+					//}
 
 					// 규격이 있을때만 리사이징
 					if s.width > 0 {
