@@ -2187,7 +2187,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		payResForCancel := utility.BillKeycommonRes{
 			Content: &utility.BillKeyCommonContent{
 				ID:      &cartNftPmtInfo.PgTrscNo,
-				Transeq: &cartNftPmtInfo.LegtPmtApvNo,
+				Transeq: &cartNftPmtInfo.PmtTrsnId,
 			},
 		}
 

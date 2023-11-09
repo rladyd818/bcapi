@@ -387,6 +387,9 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 			// 최종결제금액
 			pmtMetd.LstPmtAmtQnt = lstPmtAmtQnt.String()
 
+			// 부가가치세
+			pmtMetd.Vat = vat.BigInt().Int64()
+
 			ret.PmtMetdList = append(ret.PmtMetdList, pmtMetd)
 		}
 	} else {
@@ -440,6 +443,7 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 			// 결제금액
 			pmtMetd.PmtAmtQnt = salePriceQnt.String()
 			pmtMetd.LstPmtAmtQnt = lstPmtAmtQnt.String()
+			pmtMetd.Vat = vat.BigInt().Int64()
 
 			ret.PmtMetdList = append(ret.PmtMetdList, pmtMetd)
 		}
@@ -590,6 +594,13 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 			// NFT 1개에 해당하는 부가세
 			vat = discountedPmtAmtQnt.Mul(decimal.NewFromInt(10)).Div(decimal.NewFromInt(100))
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "CartNftPchReqInfo-->vat", "VAT", vat.String())
+
+			// 부가가치세 비교
+			if vat.BigInt().Int64() != pCartNftPch.Vat/pCartNftPch.PchQnt {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->compare vat to pCartNftPch.Vat", vat.String(), pCartNftPch.Vat)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100013Msg)
+				return false, bcnmafiacommon.E001100013, bcnmafiacommon.E001100013Msg, bmlmafiasale.CartNftPchReply{}
+			}
 
 			srvrLstPmtAmtQnt = discountedPmtAmtQnt.Add(vat).Mul(decimal.NewFromInt(pCartNftPch.PchQnt))
 		} else {

@@ -87,6 +87,7 @@ type PmtMetd struct {
 	DcMthdCd     string `json:"dc_method_code"`               //할인방식코드
 	DcMthdNm     string `json:"dc_method_name"`               //할인방식명
 	DcAmtQnt     string `json:"dc_amount_quantity"`           //할인금액수량
+	Vat          int64  `json:"vat"`                          //부가가치세
 }
 
 // 카르텔NFT구매상세정보조회 회신
@@ -110,6 +111,7 @@ type CartNftPch struct {
 	LstPmtAmtQnt  string `json:"last_payment_amount_quantity" binding:"required"` //최종결제금액수량
 	PmtAmtQnt     string `json:"payment_amount_quantity" binding:"required"`      //결제금액수량
 	DcAmtQnt      string `json:"dc_amount_quantity" binding:"omitempty"`          //할인금액수량
+	Vat           int64  `json:"vat" binding:"required"`                          //부가가치세
 }
 
 type CartNftPchInfo struct {

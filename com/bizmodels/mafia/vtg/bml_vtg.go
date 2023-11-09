@@ -65,11 +65,12 @@ type CartVotBaseInfoReq struct {
 
 // 카르텔투표기본정보회신 : 카르텔투표기본정보
 type CartVotBaseInfo4CartVotBaseInfoReply struct {
-	CartVotNo string `json:"cartl_vote_number"` //카르텔투표번호
-	VotTitle  string `json:"vote_title"`        //투표제목
-	VotCtt    string `json:"vote_contents"`     //투표내용
-	VotStrdt  string `json:"vote_startdt"`      //투표시작일
-	VotEnddt  string `json:"vote_enddate"`      //투표종료일
+	CartVotNo   string `json:"cartl_vote_number"`     //카르텔투표번호
+	VotTitle    string `json:"vote_title"`            //투표제목
+	VotCtt      string `json:"vote_contents"`         //투표내용
+	VotStrdt    string `json:"vote_startdt"`          //투표시작일
+	VotEnddt    string `json:"vote_enddate"`          //투표종료일
+	CartVotStCd string `json:"cartl_vote_state_code"` //카르텔투표상태코드
 	//NftHoldMmbVotPtcnAuthYn string `json:"nft_holding_member_vote_participation_authority_fg"` //nft보유멤버투표참여권한여부
 	PlrtyChoYn      string `json:"plulity_choice_fg"`        //복수선택여부
 	ComentWrtgYn    string `json:"comment_writing_fg"`       //댓글작성여부
@@ -307,14 +308,15 @@ type CartVotTmpSaveRegReqInfo struct {
 
 // 진행, 종료 임시저장, 예약 : 카르텔투표목록
 type CartVotList struct {
-	CartVotNo   string      `json:"cartl_vote_number"`           //카르텔투표번호
-	CartVotStCd string      `json:"cartl_vote_state_code"`       //카르텔투표상태코드
-	VotOrgImg   VotOrgImg   `json:"vote_original_img" gorm:"-"`  //투표원본이미지
-	VotThumnImg VotThumnImg `json:"vote_thumbnail_img" gorm:"-"` //투표썸네일이미지
-	VotTitle    string      `json:"vote_title"`                  //투표제목
-	VotStrdt    string      `json:"vote_startdt"`                //투표시작일
-	VotEnddt    string      `json:"vote_enddate"`                //투표종료일
-	VotPtcnCnt  int64       `json:"vote_participation_count"`    //투표참여수
+	CartVotNo     string      `json:"cartl_vote_number"`           //카르텔투표번호
+	CartVotStCd   string      `json:"cartl_vote_state_code"`       //카르텔투표상태코드
+	CartVotStCdNm string      `json:"cartl_vote_state_code_name"`  //카르텔투표상태코드명
+	VotOrgImg     VotOrgImg   `json:"vote_original_img" gorm:"-"`  //투표원본이미지
+	VotThumnImg   VotThumnImg `json:"vote_thumbnail_img" gorm:"-"` //투표썸네일이미지
+	VotTitle      string      `json:"vote_title"`                  //투표제목
+	VotStrdt      string      `json:"vote_startdt"`                //투표시작일
+	VotEnddt      string      `json:"vote_enddate"`                //투표종료일
+	VotPtcnCnt    int64       `json:"vote_participation_count"`    //투표참여수
 }
 
 // CartVotMgntPrgrListReq : 카르텔투표관리진행목록요청

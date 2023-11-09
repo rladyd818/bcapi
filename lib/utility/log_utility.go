@@ -420,6 +420,11 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		configContentsOfTeamsLog(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
 		// 메일 컨텐츠 설정
 		configContentsOfMailLog(title, mmbNo, st, reqId, fn, pc, line)
+
+		// 로그레벨에 따른 메일로그 비활성화
+		if logModeToZeroLog[pLogMode] < MailHookLvl {
+			emailHook.SetHookYn(false)
+		}
 	}
 
 	if len(args) > 0 {

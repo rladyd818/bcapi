@@ -1923,8 +1923,9 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				Model(&cartVotThumnImg).
 				Where(`img_resol_cd = ?`,
 					CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
+				Order(`reg_seq asc`).
 				Find(&votThumnImgList, cartVotThumnImg)
-			err = crdValid.Order(`reg_seq asc`).Error
+			err = crdValid.Error
 			if err != nil {
 				encNew.SetTag("CartVotBrdPrgrListInq --> Find(&cartVotThumnImgs, cartVotThumnImg)").
 					SetErrCode(bcnmafiacommon.E002230004, bcnmafiacommon.E002230004Caus, bcnmafiacommon.E002230004Msg).
