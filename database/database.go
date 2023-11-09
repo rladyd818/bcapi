@@ -144,9 +144,9 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 		return err
 	}
 
-	//sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
-	//sqlDB.SetMaxIdleConns(10)
-	//sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetConnMaxLifetime(time.Duration(30) * time.Second)
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
 
 	utility.PrintLog(nil, bcncommon.SystemLogTrace, "Database Initialize  sqlDB.Stats() :", sqlDB.Stats())
 
