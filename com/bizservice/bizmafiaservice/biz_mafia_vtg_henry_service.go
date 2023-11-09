@@ -3040,10 +3040,10 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 선택지 등록
-	//crdValid = db.Create(&mmbCartVotInfos)
-	crdValid = db.Updates(&mmbCartVotInfo)
+	crdValid = db.Create(&mmbCartVotInfos)
 	err = crdValid.Error
 	if err != nil {
+		// 이미 등록한 경우 오류
 		if utility.DupleCheckForMysqlErr(err) {
 			encNew.SetTag("CartVotInfoInq --> utility.DupleCheckForMysqlErr(err)").
 				SetErrCode(bcnmafiacommon.E002230033, bcnmafiacommon.E002230033Caus, bcnmafiacommon.E002230033Msg).

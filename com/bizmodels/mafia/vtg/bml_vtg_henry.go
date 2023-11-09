@@ -382,15 +382,14 @@ type VotPtcnPosbAuthGrdList4CartVotInfoInqReply struct {
 	CartMmbGrdNm string `json:"cartl_member_grade_name" binding:"required"`   //카르텔회원등급명
 }
 type CartVotOpto struct {
-	CartVotOptoRegId string
-	//CartVotOptoRegId string `json:"-"`
-	CartVotOptoNo string `json:"cartl_vote_optiop_number"`   //카르텔투표선택지번호
-	SrtSeq        int64  `json:"sort_seqen"`                 //정렬순서
-	OrgImgUrl     string `json:"original_img_url"`           //원본이미지url
-	Title         string `json:"title"`                      //제목
-	OptoPrtprt    string `json:"optiop_partprate"`           //선택지참여율
-	RqsrOptoChoYn string `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
-	OptoInfoUseYn string `json:"optiop_info_use_fg"`         //선택지정보사용여부
+	CartVotOptoRegId string `json:"-"`
+	CartVotOptoNo    string `json:"cartl_vote_optiop_number"`   //카르텔투표선택지번호
+	SrtSeq           int64  `json:"sort_seqen"`                 //정렬순서
+	OrgImgUrl        string `json:"original_img_url"`           //원본이미지url
+	Title            string `json:"title"`                      //제목
+	OptoPrtprt       string `json:"optiop_partprate"`           //선택지참여율
+	RqsrOptoChoYn    string `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
+	OptoInfoUseYn    string `json:"optiop_info_use_fg"`         //선택지정보사용여부
 }
 type CartVotOptoList4CartVotInfoInqReply struct {
 	CartVotOpto
@@ -501,16 +500,15 @@ type MmbVotOptoNoChoList struct {
 	OptoNo string `json:"optiop_number" binding:"required"` //선택지번호
 }
 type CartVotOptoList4MmbCartVotOptoChoRegReply struct {
-	//CartVotOptoRegId string
-	//CartVotOptoRegId string `json:"-"`
-	CartVotOptoNo string         `json:"cartl_vote_optiop_number"`   //카르텔투표선택지번호
-	SrtSeq        int64          `json:"sort_seqen"`                 //정렬순서
-	OrgImgUrl     string         `json:"original_img_url"`           //원본이미지url
-	ThumnImgList  []ThumnImgList `json:"thumbnail_img_list"`         //썸네일이미지목록
-	Title         string         `json:"title"`                      //제목
-	OptoPrtprt    string         `json:"optiop_partprate"`           //선택지참여율
-	RqsrOptoChoYn string         `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
-	OptoInfoUseYn string         `json:"optiop_info_use_fg"`         //선택지정보사용여부
+	CartVotOptoRegId string         `json:"-"`
+	CartVotOptoNo    string         `json:"cartl_vote_optiop_number"`   //카르텔투표선택지번호
+	SrtSeq           int64          `json:"sort_seqen"`                 //정렬순서
+	OrgImgUrl        string         `json:"original_img_url"`           //원본이미지url
+	ThumnImgList     []ThumnImgList `json:"thumbnail_img_list"`         //썸네일이미지목록
+	Title            string         `json:"title"`                      //제목
+	OptoPrtprt       string         `json:"optiop_partprate"`           //선택지참여율
+	RqsrOptoChoYn    string         `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
+	OptoInfoUseYn    string         `json:"optiop_info_use_fg"`         //선택지정보사용여부
 }
 
 // CartVotComentRegReq : VTG-03-006 카르텔 투표 댓글 등록
