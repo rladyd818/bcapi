@@ -117,8 +117,8 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ? AND cart_vot_brd_no = ?`, res.CartRegId, pRequest.CartVotBrdNo)
 	err = d2.Find(&cartVotBrdRegId).Error
 	if err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
 		return false, bcnmafiacommon.E002221004, bcnmafiacommon.E002221003Msg, resp
 	}
 
@@ -214,7 +214,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 투표 썸네일일 경우 375, 600사이즈 필요함
 		resizList := [3]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{375, 250, bcnmafiacart.ImgSize375}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -417,7 +417,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			cv.vot_ctt AS vot_ctt,
 			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
-			cv.cart_vot_st_cd AS cart_vot_st_cd
+			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cv.plrty_cho_yn AS plrty_cho_yn,
 			cv.coment_wrtg_yn AS coment_wrtg_yn,
 			cv.annym_vot_yn AS annym_vot_yn,
@@ -617,10 +617,10 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 			imgSeq   int
 		}
 
-		// 투표 썸네일일 경우 375, 600사이즈 필요함
+		// 투표 썸네일일 경우 335, 600사이즈 필요함
 		resizList := [3]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{375, 250, bcnmafiacart.ImgSize375}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -950,10 +950,10 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 			imgSeq   int
 		}
 
-		// 투표 썸네일일 경우 375, 600사이즈 필요함
+		// 투표 썸네일일 경우 335, 600사이즈 필요함
 		resizList := [3]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{375, 250, bcnmafiacart.ImgSize375}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
