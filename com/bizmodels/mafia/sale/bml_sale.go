@@ -111,7 +111,7 @@ type CartNftPch struct {
 	LstPmtAmtQnt  string `json:"last_payment_amount_quantity" binding:"required"` //최종결제금액수량
 	PmtAmtQnt     string `json:"payment_amount_quantity" binding:"required"`      //결제금액수량
 	DcAmtQnt      string `json:"dc_amount_quantity" binding:"omitempty"`          //할인금액수량
-	Vat           int64  `json:"vat" binding:"required"`                          //부가가치세
+	Vat           int64  `json:"vat" binding:"omitempty"`                         //부가가치세
 }
 
 type CartNftPchInfo struct {
