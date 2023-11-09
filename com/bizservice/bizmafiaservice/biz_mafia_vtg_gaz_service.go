@@ -211,10 +211,11 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			imgSeq   int
 		}
 
-		// 투표 썸네일일 경우 375, 600사이즈 필요함
-		resizList := [3]ResizeList{
+		// 투표 썸네일일 경우 335, 600사이즈 필요함
+		resizList := [4]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{335, 200, bcnmafiacart.ImgSize335}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일(목록)
+			{375, 250, bcnmafiacart.ImgSize335}, //모바일(상세)
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -618,9 +619,10 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		}
 
 		// 투표 썸네일일 경우 335, 600사이즈 필요함
-		resizList := [3]ResizeList{
+		resizList := [4]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{335, 200, bcnmafiacart.ImgSize335}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일(목록)
+			{375, 250, bcnmafiacart.ImgSize335}, //모바일(상세)
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -950,10 +952,11 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 			imgSeq   int
 		}
 
-		// 투표 썸네일일 경우 335, 600사이즈 필요함
-		resizList := [3]ResizeList{
+		// 투표 썸네일일 경우 335,375,(웬용)사이즈 필요함
+		resizList := [4]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
-			{335, 200, bcnmafiacart.ImgSize335}, //모바일
+			{335, 200, bcnmafiacart.ImgSize335}, //모바일(목록)
+			{375, 250, bcnmafiacart.ImgSize335}, //모바일(상세)
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -3355,7 +3358,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
-				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
+				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3490,7 +3493,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Joins("INNER JOIN cart_vot cv ON cv.cart_vot_reg_id = cvti.cart_vot_reg_id").
-				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
+				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3625,7 +3628,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				`).
 				Table("cart_vot_thumn_img cvti").
 				Joins("INNER JOIN cart_vot cv ON cv.cart_vot_reg_id = cvti.cart_vot_reg_id").
-				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
+				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -3751,7 +3754,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cvti.file_logic_path AS vot_thumn_img_url
 				`).
 				Table("cart_vot_thumn_img cvti").
-				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize375)
+				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
