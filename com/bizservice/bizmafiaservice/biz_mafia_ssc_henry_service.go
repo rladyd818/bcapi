@@ -2649,12 +2649,17 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					}
 				}
 			}
+
+			encNew.Loggingf("destUriNPath", destUriNPath, "destFullUrl", destFullUrl, "filenameExt", filenameExt)
+
 			// 원본
 			postFileThumn = postFileBaseThumn
 			// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
 			// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
-			postFileThumn.FileLogicPath = destUriNPath
-			postFileThumn.FileNm = filenameExt
+			postFileThumn.FileLogicPath = destFullUrl
+			// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
+			//postFileThumn.FileLogicPath = destUriNPath
+			//postFileThumn.FileNm = filenameExt
 			postFileThumn.ImgThumnSeq = 1
 			postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
 			postFileThumns = append(postFileThumns, postFileThumn)
@@ -5090,6 +5095,13 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
 			Logs(myDbmlMmbInfo)
 		return
+	}
+
+	// 경로 검사 : 데이터베이스에 로직경로에 파일명 없이 저장했었는데, 전체경로로 변경함에 따른 검사
+	// 기존엔 로직경로+파일명 으로 프론트가 조합해서 보내는데, 이를 로직경로만으로 걸러내게 됨.
+	// 데이터베이스에서 파일명을 모두 제거했기 대문에 프론트에서 로직경로+"/"+파일명 으로 조합했을 경우 파일명이 없으므로 로직경로+"/"+"" 마지막 파일명이 빈문자열이어서 슬래쉬가 남아 있어서 이를 삭제하는 로직임
+	if IsSame("/", pRequest.ApndFileUrl[len(pRequest.ApndFileUrl)-1]) {
+		pRequest.ApndFileUrl = pRequest.ApndFileUrl[:1]
 	}
 
 	u = new(ApndUrlElement)
