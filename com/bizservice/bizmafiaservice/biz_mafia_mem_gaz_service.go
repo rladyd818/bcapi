@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility/page"
@@ -95,10 +96,12 @@ func MpagMmbInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbInfoInq *bmlm
 			mi.sys_noti_notc_yn,
 			mi.stk_notc_yn,
 			mi.act_info_rlse_yn,
+			mi.cart_vot_notc_yn,
 			(SELECT COUNT(mb.blk_mmb_reg_id) FROM mmb_blk mb INNER JOIN mmb_info mi2 ON mi2.mmb_reg_id = mb.blk_mmb_reg_id AND mi2.mmb_st_cd != 'MB00500007' WHERE mb.mmb_reg_id = ?) as blk_cnt,
 			mi.gogl_otimp_reg_yn,
 			mi.cphone_no,
-			mi.cphone_sef_cert_yn
+			mi.cphone_sef_cert_yn,
+			mi.cart_vot_notc_yn
 		`, pMmbInfo.MmbRegId)
 	dbMmbInfo = dbMmbInfo.Table("mmb_info mi")
 	dbMmbInfo = dbMmbInfo.Joins("LEFT OUTER JOIN mmb_prof_img mpi ON mpi.mmb_reg_id = mi.mmb_reg_id AND mi.mmb_st_cd IN ('MB00500005') AND mpi.img_resol_cd = 'CM00300001'")
@@ -1574,7 +1577,7 @@ func ProfInfoSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 		// 업로드한 프로필이미지 S3 Copy and Delete
 
 		// upload file
-		profImgURL, err := utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
+		profImgURL, err := utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
 			MoveObjectName(pProfInfoSaveReq.ImgUrl, pMmbInfo.MmbNo, "CM00700014", pMmbInfo.MmbNo)
 		if err != nil {
 			tx.Rollback()
@@ -1703,7 +1706,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 		if strings.Compare(pProfInfoSaveReq.ProfImgUpldDvCd, "CM01000001") == 0 {
 			ext := path.Ext(pProfInfoSaveReq.ImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
@@ -1758,7 +1761,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 
 		// 기존프로필이미지 삭제
 		if strings.Compare(profImgDvCd, "CM00700014") == 0 {
-			rslt, _, _ := utility.DeleteObject(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
+			rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
 			if !rslt {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3DeleteFile")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700061)
@@ -1912,7 +1915,7 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 
 	// 현재 운영중인 카르텔명과 겹치는지 확인
 	d2 := db.Select(`cart_nm`).Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
-	err := d2.Find(&comparCartNm).Error
+	err := d2.Find(&comparCartNm).Error //카운트해서 갯수따져서 진행
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700047, err.Error())

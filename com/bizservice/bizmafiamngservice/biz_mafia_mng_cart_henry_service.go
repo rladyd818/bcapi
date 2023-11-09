@@ -6,6 +6,7 @@ import (
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -317,7 +318,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 실제 파일 처리를 위한 s3 설정
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작

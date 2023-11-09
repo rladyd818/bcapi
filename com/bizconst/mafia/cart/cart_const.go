@@ -205,74 +205,92 @@ const (
 	ChatRoomPtcnStCdCmplsExt = "CT00300003"
 
 	// request path
-	PathtailCartlmainunifysearch             PathTail = "cartlmainunifysearch"
-	PathtailAllmemberlistsearch              PathTail = "allmemberlistsearch"
-	PathtailAllcartllistinquiry              PathTail = "allcartllistinquiry"
-	PathtailCartlunifysearch                 PathTail = "cartlunifysearch"
-	PathtailCartlmembersearch                PathTail = "cartlmembersearch"
-	PathtailCartlpostsearch                  PathTail = "cartlpostsearch"
-	PathtailCartlmaininfoinquiry             PathTail = "cartlmaininfoinquiry"
-	PathtailRecomcartllistinquiry            PathTail = "recomcartllistinquiry"
-	PathtailCartlinfoinquiry                 PathTail = "cartlinfoinquiry"
-	PathtailBulletinarticleslistinquiry      PathTail = "bulletinarticleslistinquiry"
-	PathtailCartlmenuinquiry                 PathTail = "cartlmenuinquiry"
-	PathtailCartlinvitationmemberlistinquiry PathTail = "cartlinvitationmemberlistinquiry"
-	PathtailPostcommentlistinquiry           PathTail = "postcommentlistinquiry"
-	PathtailPostcommentinfoinquiry           PathTail = "postcommentinfoinquiry"
-	PathtailPostsympatyinquiry               PathTail = "postsympatyinquiry"
-	PathtailPostinfoinquiry                  PathTail = "postinfoinquiry"
-	PathtailBoardpostlistinquiry             PathTail = "boardpostlistinquiry"
-	Postappendixfiledeleterequest            PathTail = "postappendixfiledeleterequest"
-	PathtailNoticemttrsinfoinquiry           PathTail = "noticemttrsinfoinquiry"
-	Noticemttrslistinquiry                   PathTail = "noticemttrslistinquiry"
-	Noticemttrsappendixfiledeleterequest     PathTail = "noticemttrsappendixfiledeleterequest"
-	PathtailOnelincheerlistinquiry           PathTail = "onelincheerlistinquiry"
-	PathtailOnelincheerinfoinquiry           PathTail = "onelincheerinfoinquiry"
-	PathtailMemberentrycartlpostlistinquiry  PathTail = "memberentrycartlpostlistinquiry"
-	PathtailSubscrppostinfoinquiry           PathTail = "subscrppostinfoinquiry"
-	PathtailSubscrppostreg                   PathTail = "subscrppostreg"
-	Subscrppostappendixfiledeleterequest     PathTail = "subscrppostappendixfiledeleterequest"
-	PathtailSubscrppostcommentlistinquiry    PathTail = "subscrppostcommentlistinquiry"
-	PathtailSubscrppostcommentinfoinquiry    PathTail = "subscrppostcommentinfoinquiry"
+	PathtailCartlmainunifysearch                                PathTail = "cartlmainunifysearch"
+	PathtailAllmemberlistsearch                                 PathTail = "allmemberlistsearch"
+	PathtailAllcartllistinquiry                                 PathTail = "allcartllistinquiry"
+	PathtailCartlunifysearch                                    PathTail = "cartlunifysearch"
+	PathtailCartlmembersearch                                   PathTail = "cartlmembersearch"
+	PathtailCartlpostsearch                                     PathTail = "cartlpostsearch"
+	PathtailCartlmaininfoinquiry                                PathTail = "cartlmaininfoinquiry"
+	PathtailRecomcartllistinquiry                               PathTail = "recomcartllistinquiry"
+	PathtailCartlinfoinquiry                                    PathTail = "cartlinfoinquiry"
+	PathtailBulletinarticleslistinquiry                         PathTail = "bulletinarticleslistinquiry"
+	PathtailCartlmenuinquiry                                    PathTail = "cartlmenuinquiry"
+	PathtailCartlinvitationmemberlistinquiry                    PathTail = "cartlinvitationmemberlistinquiry"
+	PathtailPostcommentlistinquiry                              PathTail = "postcommentlistinquiry"
+	PathtailPostcommentinfoinquiry                              PathTail = "postcommentinfoinquiry"
+	PathtailPostsympatyinquiry                                  PathTail = "postsympatyinquiry"
+	PathtailPostinfoinquiry                                     PathTail = "postinfoinquiry"
+	PathtailBoardpostlistinquiry                                PathTail = "boardpostlistinquiry"
+	Postappendixfiledeleterequest                               PathTail = "postappendixfiledeleterequest"
+	PathtailNoticemttrsinfoinquiry                              PathTail = "noticemttrsinfoinquiry"
+	Noticemttrslistinquiry                                      PathTail = "noticemttrslistinquiry"
+	Noticemttrsappendixfiledeleterequest                        PathTail = "noticemttrsappendixfiledeleterequest"
+	PathtailOnelincheerlistinquiry                              PathTail = "onelincheerlistinquiry"
+	PathtailOnelincheerinfoinquiry                              PathTail = "onelincheerinfoinquiry"
+	PathtailMemberentrycartlpostlistinquiry                     PathTail = "memberentrycartlpostlistinquiry"
+	PathtailSubscrppostinfoinquiry                              PathTail = "subscrppostinfoinquiry"
+	PathtailSubscrppostreg                                      PathTail = "subscrppostreg"
+	Subscrppostappendixfiledeleterequest                        PathTail = "subscrppostappendixfiledeleterequest"
+	PathtailSubscrppostcommentlistinquiry                       PathTail = "subscrppostcommentlistinquiry"
+	PathtailSubscrppostcommentinfoinquiry                       PathTail = "subscrppostcommentinfoinquiry"
+	PathtailCartlvoteboardprogresslistinquiry                   PathTail = "cartlvoteboardprogresslistinquiry"
+	PathtailCartlvoteboardendlistinquiry                        PathTail = "cartlvoteboardendlistinquiry"
+	PathtailCartlvoteinfoinquiry                                PathTail = "cartlvoteinfoinquiry"
+	PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry PathTail = "cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry"
+	PathtailMembercartlvoteoptiopchoicereg                      PathTail = "membercartlvoteoptiopchoicereg"
 
 	// 화면별 이미지 적용
-	ImgApplyProfileAtMemberForBoth           ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtMmbChkForBoth           ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
-	ImgApplyTopBackgroundAtCartHomeForMobile ImgApply = ImgSize375  // 카르텔홈	상단 배경 이미지 - Mobile
-	ImgApplyTopBackgroundAtCartHomeForPc     ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
-	ImgApplyTopBannerAtCartHomeForPc         ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
-	ImgApplyApndAtPostListFileForMobile      ImgApply = ImgSize375  // 카르텔홈	게시물 목록 등록 이미지 - Mobile
-	ImgApplyApndAtPostListFileForPc          ImgApply = ImgSize600  // 카르텔홈	게시물 목록 등록 이미지 - PC
-	ImgApplyApndAtPostDetailFileForMobile    ImgApply = ImgSize375  // 카르텔홈	게시물 상세 페이지 등록 이미지 - Mobile
-	ImgApplyApndAtPostDetailFileForPc        ImgApply = ImgSize600  // 카르텔홈	게시물 상세 페이지 등록 이미지 - PC
-	ImgApplyCartNtryListForMobile            ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
-	ImgApplyCartNtryListForPc                ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
-	ImgApplyProfileAtPostListForBoth         ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtPostComentForBoth       ImgApply = ImgSize1    // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtPostComentForMobile     ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - Mobile
-	ImgApplyProfileAtPostComentForPc         ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - PC
-	ImgApplyProfileAtPostSympatyForBoth      ImgApply = ImgSize1    // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtCartSearchListForBoth   ImgApply = ImgSize100  // 카르텔검색목록	카르텔 대표 이미지 - Mobile, PC 공통
-	ImgApplyProfileAtCartSearchPopupForBoth  ImgApply = ImgSize60   // 카르텔검색팝업	카르텔 대표 이미지 - Mobile, PC 공통 >>>> 현재 UI에서 사용되지 않는 듯함.
+	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtMmbChkForBoth            ImgApply = ImgSize1    // 공통	사용자 확인 프로필 이미지 - Mobile, PC 공통
+	ImgApplyTopBackgroundAtCartHomeForMobile  ImgApply = ImgSize375  // 카르텔홈	상단 배경 이미지 - Mobile
+	ImgApplyTopBackgroundAtCartHomeForPc      ImgApply = ImgSize1920 // 카르텔홈	상단 배경 이미지 - PC
+	ImgApplyTopBannerAtCartHomeForPc          ImgApply = ImgSize1920 // 홈	상단 홍보 배너 이미지 - PC
+	ImgApplyApndAtPostListFileForMobile       ImgApply = ImgSize375  // 카르텔홈	게시물 목록 등록 이미지 - Mobile
+	ImgApplyApndAtPostListFileForPc           ImgApply = ImgSize600  // 카르텔홈	게시물 목록 등록 이미지 - PC
+	ImgApplyApndAtPostDetailFileForMobile     ImgApply = ImgSize375  // 카르텔홈	게시물 상세 페이지 등록 이미지 - Mobile
+	ImgApplyApndAtPostDetailFileForPc         ImgApply = ImgSize600  // 카르텔홈	게시물 상세 페이지 등록 이미지 - PC
+	ImgApplyCartNtryListForMobile             ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
+	ImgApplyCartNtryListForPc                 ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
+	ImgApplyProfileAtPostListForBoth          ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostComentForBoth        ImgApply = ImgSize1    // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtPostComentForMobile      ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - Mobile
+	ImgApplyProfileAtPostComentForPc          ImgApply = ImgSize375  // 카르텔>게시판>상세정보	댓글 이미지 - PC
+	ImgApplyProfileAtPostSympatyForBoth       ImgApply = ImgSize1    // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtCartSearchListForBoth    ImgApply = ImgSize100  // 카르텔검색목록	카르텔 대표 이미지 - Mobile, PC 공통
+	ImgApplyProfileAtCartSearchPopupForBoth   ImgApply = ImgSize60   // 카르텔검색팝업	카르텔 대표 이미지 - Mobile, PC 공통 >>>> 현재 UI에서 사용되지 않는 듯함.
+	ImgApplyCartVotListMainCoverForBoth       ImgApply = ImgSize335  // 보팅 수정 진행중 리스트 - 메인 커버 이미지
+	ImgApplyCartVotOptoApndFilePreviewForBoth ImgApply = ImgSize335  // 보팅 수정 - 첨부파일 미리보기 영역
+	ImgApplyCartVotOptoForBoth                ImgApply = ImgSize60   // 보팅 에디트 - 보팅 항목 이미지
+	ImgApplyCartVotTopMainCoverForBoth        ImgApply = ImgSize375  // 보팅 수정 - 메인 커버 이미지
+	ImgApplyCartVotDetailPopupForBoth         ImgApply = ImgSize335  // 보팅 멤버>진행중 보팅 상세보기 팝업 - 상단 동영상
+	ImgApplyCartVotMmbProfileForBoth          ImgApply = ImgSize60   // 보팅 멤버>진행중 보팅 상세보기 팝업 - 보팅 참여자 프로필 이미지
 
 	// 이미지 종류
-	ImgTypeProfileAtMember         ImgType = "ProfileAtMember"         // 공통	회원 프로필 이미지
-	ImgTypeProfileAtMmbChk         ImgType = "ProfileAtMemberCheck"    // 공통	사용자 확인 프로필 이미지
-	ImgTypeTopBackgroundAtCartHome ImgType = "TopBackgroundAtCartHome" // 카르텔홈	상단 배경 이미지
-	ImgTypeApndAtPostListFile      ImgType = "ApndAtPostListFile"      // 카르텔홈	게시물 목록 등록 이미지
-	ImgTypeApndAtPostDetailFile    ImgType = "ApndAtPostDetailFile"    // 카르텔	게시물 상세 페이지 등록 이미지
-	ImgTypeCartNtryList            ImgType = "CartNtryList"            // 카르텔	가입 카르텔 목록 카르텔 이미지
-	ImgTypeProfileAtPostList       ImgType = "ProfileAtPostList"       // 카르텔>게시판	게시판 목록 회원 프로필 이미지
-	ImgTypeProfileAtPostComent     ImgType = "ProfileAtPostComent"     // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지
-	ImgTypeProfileAtPostComentImg  ImgType = "ProfileAtPostComentImg"  // 카르텔>게시판>상세정보	댓글 이미지
-	ImgTypeProfileAtPostSympaty    ImgType = "ProfileAtPostSympaty "   // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지
-	ImgTypeCartSearchList          ImgType = "CartSearchList "         // 카르텔개설	카르텔 대표 이미지
-	ImgTypeCartSearchPopup         ImgType = "CartSearchPopup"         // 카르텔검색	카르텔 대표 이미지 >>>> 현재 UI에서 사용되지 않는 듯함.
+	ImgTypeProfileAtMember            ImgType = "ProfileAtMember"            // 공통	회원 프로필 이미지
+	ImgTypeProfileAtMmbChk            ImgType = "ProfileAtMemberCheck"       // 공통	사용자 확인 프로필 이미지
+	ImgTypeTopBackgroundAtCartHome    ImgType = "TopBackgroundAtCartHome"    // 카르텔홈	상단 배경 이미지
+	ImgTypeApndAtPostListFile         ImgType = "ApndAtPostListFile"         // 카르텔홈	게시물 목록 등록 이미지
+	ImgTypeApndAtPostDetailFile       ImgType = "ApndAtPostDetailFile"       // 카르텔	게시물 상세 페이지 등록 이미지
+	ImgTypeCartNtryList               ImgType = "CartNtryList"               // 카르텔	가입 카르텔 목록 카르텔 이미지
+	ImgTypeProfileAtPostList          ImgType = "ProfileAtPostList"          // 카르텔>게시판	게시판 목록 회원 프로필 이미지
+	ImgTypeProfileAtPostComent        ImgType = "ProfileAtPostComent"        // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지
+	ImgTypeProfileAtPostComentImg     ImgType = "ProfileAtPostComentImg"     // 카르텔>게시판>상세정보	댓글 이미지
+	ImgTypeProfileAtPostSympaty       ImgType = "ProfileAtPostSympaty "      // 카르텔>게시판>좋아요	좋아요 목록 회원 프로필 이미지
+	ImgTypeCartSearchList             ImgType = "CartSearchList "            // 카르텔개설	카르텔 대표 이미지
+	ImgTypeCartSearchPopup            ImgType = "CartSearchPopup"            // 카르텔검색	카르텔 대표 이미지 >>>> 현재 UI에서 사용되지 않는 듯함.
+	ImgTypeCartVotListMainCover       ImgType = "CartVotListMainCover"       // 카르텔 투표 목록 메인 커버 이미지
+	ImgTypeCartVotOptoApndFilePreview ImgType = "CartVotOptoApndFilePreview" // 카르텔 투표 선택지 첨부파일 미리보기 이미지
+	ImgTypeCartVotOptoThumn           ImgType = "CartVotVotThumn"            // 카르텔 투표 선택지 썸네일 이미지
+	ImgTypeCartVotOptoSysThumn        ImgType = "CartVotOptoSysThumn"        // 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
+	ImgTypeCartVotMmbProfile          ImgType = "CartVotVotMmbProfile"       // 카르텔 투표 선택지 선택 회원 프로필 이미지
 
 	// 이미지 해상도
 	ImgSize1    = "CM00300001" // 원본
+	ImgSize38   = "CM00300038" // 38*38
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
 	ImgSize100  = "CM00300100" // 100*100 100 	100	100
+	ImgSize335  = "CM00300335" // 335*200 335 	335	200
 	ImgSize375  = "CM00300375" // 375*250 370 	375	250
 	ImgSize600  = "CM00300600" // 600*400 600 	600	400
 	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920 300
@@ -453,6 +471,7 @@ const (
 	CartVotStTmpSv  = "CA03700001" //	임시저장
 	CartVotStIng    = "CA03700002" //	진행
 	CartVotStHidden = "CA03700003" //	숨김
+	CartVotStDelete = "CA03700004" //	삭제
 
 	// 카르텔투표상태코드
 	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
@@ -484,6 +503,9 @@ const (
 	CartVotPtcnAblMsg      = "참여 가능"
 	// 종료된 보팅 목록에서의 요청자투표참여완료여부 메시지
 	CartVotPtcnInvolvement = "참여완료"
+
+	// 카르텔 투표 그룹 코드
+	CartVotMmbListSrtGrpCd = "CA040" // 카르텔 투표 멤버 목록 정렬 그룹 코드
 )
 
 type (

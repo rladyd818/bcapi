@@ -2,6 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
@@ -45,7 +46,7 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	_ = workArg
 
 	var blkchnDvCds []string
-	switch utility.GetConfig().SystemRunMode {
+	switch bmlcommon.GetConfig().SystemRunMode {
 	case bcncommon.SystemRunModeMafiaBatch:
 		blkchnDvCds = []string{blkchnDvCdKlaytn, blkchnDvCdEth, blkchnDvCdPolygon}
 

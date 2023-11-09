@@ -1,0 +1,130 @@
+package utility
+
+import (
+	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
+	"fmt"
+	"log"
+	"sync"
+	"time"
+
+	"github.com/rs/zerolog"
+	"strings"
+
+	"github.com/atc0005/go-teams-notify/v2/adaptivecard"
+)
+
+type HookInterface interface {
+	SetHookYn()
+	SetTitle()
+	SetContents()
+}
+
+// 이메일 후크
+type EmailHook struct {
+	hookYn   bool
+	title    string
+	contents []string
+	message  string
+	wg       sync.WaitGroup
+	HookInterface
+}
+
+func (h *EmailHook) SetHookYn(yn bool) {
+	h.hookYn = yn
+}
+
+func (h *EmailHook) SetTitle(title string) {
+	h.title = title
+}
+
+func (h *EmailHook) SetContents(contents []string) {
+	h.contents = contents
+}
+
+// Run zerolog 이벤트를 통한 후킹 실행
+func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	// 고루틴내에서 사용할 제목
+	var title = h.title
+	h.contents = append(h.contents, message)
+	message = strings.Join(h.contents, "\r\n")
+	if h.hookYn && len(message) > 0 {
+		h.wg.Add(1)
+		go func() {
+			// SMTP 전송
+			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
+
+			// AWS SES 대량
+			_, err := SendEmails("reappay@gmail.com", title, "", message, emails)
+
+			// AWS SES 단일
+			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
+
+			// 오류시 로그
+			if err != nil {
+				log.Println("Failed to send email:", err)
+				//} else {
+				// 성공시 로그
+				//	log.Println("Email sent successfully.")
+			}
+			h.wg.Done()
+		}()
+	}
+}
+
+// 팀즈 후크
+type TeamsHook struct {
+	hookYn    bool
+	title     string
+	contents  []string
+	message   string
+	wg        sync.WaitGroup
+	targetUrl string
+	HookInterface
+}
+
+func (h *TeamsHook) SetHookYn(yn bool) {
+	h.hookYn = yn
+}
+
+func (h *TeamsHook) SetTitle(title string) {
+	h.title = title
+}
+
+func (h *TeamsHook) SetContents(contents []string) {
+	h.contents = contents
+}
+
+// Run zerolog 이벤트를 통한 후킹 실행
+func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
+	// 고루틴내에서 사용할 제목
+	var (
+		title   = h.title
+		err     error
+		message *adaptivecard.Message
+	)
+	h.contents = append(h.contents, msg)
+	msg = strings.Join(h.contents, "\r\n") + "\r\n\r\n"
+	if h.hookYn && len(msg) > 0 {
+		h.wg.Add(1)
+		go func() {
+			// 웹훅 주소가 없으면 중지
+			if len(h.targetUrl) < 1 {
+				return
+			}
+
+			// Create message using provided formatted title and text.
+			message, err = adaptivecard.NewSimpleMessage(msg, title, true)
+			if err == nil {
+				// send message
+				err = mstClient.Send(h.targetUrl, message)
+			} else {
+				// 로컬인 경우만 오류 메시지 로깅
+				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) != 0 {
+					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
+				}
+			}
+			h.wg.Done()
+		}()
+	}
+}

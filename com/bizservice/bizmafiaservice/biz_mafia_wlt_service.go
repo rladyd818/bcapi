@@ -3,6 +3,7 @@ package bizmafiaservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
@@ -45,15 +46,14 @@ import (
 )
 
 var (
-	useConfig            = utility.GetConfig()
 	localKeystorePathMap map[string]string
 )
 
 func init() {
 	localKeystorePathMap = map[string]string{
-		bcnmafiacommon.ChainEthereum: useConfig.KeyFileEthKeyStore,
-		bcnmafiacommon.ChainKlaytn:   useConfig.KeyFileKlayKeyStore,
-		bcnmafiacommon.ChainPolygon:  useConfig.KeyFilePolygonKeyStore,
+		bcnmafiacommon.ChainEthereum: bmlcommon.GetConfig().KeyFileEthKeyStore,
+		bcnmafiacommon.ChainKlaytn:   bmlcommon.GetConfig().KeyFileKlayKeyStore,
+		bcnmafiacommon.ChainPolygon:  bmlcommon.GetConfig().KeyFilePolygonKeyStore,
 	}
 }
 
@@ -150,7 +150,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	// 실제 생성된 로컬경로의 폴더 이하 삭제
-	LocalRemoveTarget := filepath.Join(basePath, useConfig.KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
+	LocalRemoveTarget := filepath.Join(basePath, bmlcommon.GetConfig().KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
 
 	LocalkeyPath := account.URL.Path
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)

@@ -12,6 +12,11 @@ const (
 	SystemModeLocal             = "LOC"
 	SystemPageLimit             = 10
 
+	LogSystemModeReal  LogSystemMode = SystemModeReal
+	LogSystemModeStage LogSystemMode = SystemModeStage
+	LogSystemModeDev   LogSystemMode = SystemModeDev
+	LogSystemModeLocal LogSystemMode = SystemModeLocal
+
 	CommonResultR                                  = "r"
 	CommonResultD                                  = "d"
 	CommonResultSuccess                            = "OK"
@@ -27,14 +32,18 @@ const (
 	AesCoopKey        = "78417350306934260623980855345156" // 제휴사용
 	AesClientShaerKey = "28564821973954268423982495534578" // 클라이언트 공유용
 
-	SystemLogTrace       SystemLogMode = "T"
-	SystemLogDebug       SystemLogMode = "D"
-	SystemLogInfo        SystemLogMode = "I"
-	SystemLogWarn        SystemLogMode = "W"
-	SystemLogError       SystemLogMode = "E"
-	SystemLogFatal       SystemLogMode = "F"
-	SystemLogPanic       SystemLogMode = "P"
-	SystemLogHookMSTeams SystemLogMode = "TEAMS" // 팀즈 웹후킹용
+	SystemLogTrace SystemLogMode = "T"
+	SystemLogDebug SystemLogMode = "D"
+	SystemLogInfo  SystemLogMode = "I"
+	SystemLogWarn  SystemLogMode = "W"
+	SystemLogError SystemLogMode = "E"
+	SystemLogFatal SystemLogMode = "F"
+	SystemLogPanic SystemLogMode = "P"
+	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
+	// 로그 모드 추가 후 config 에 해당 모드의 채널 url 등록시 팀즈 발송됨 - 단, 문자열 수가 1개인 경우 위의 로그모드로 동작하므로 발송오류 발생함에 유의
+	SystemLogHookMSTeams SystemLogMode = "TEAMS"
+	SystemLogHookTest    SystemLogMode = "test"
+	SystemLogHookJoin    SystemLogMode = "join"
 
 	SessionExpireHoursPerDay int64 = 24 // 세션 만료시간
 	SessionInfoDvStr               = "||"
@@ -48,6 +57,7 @@ const (
 
 type (
 	SystemLogMode    string
+	LogSystemMode    string
 	CommonResultType string
 )
 
@@ -182,4 +192,49 @@ const (
 	E000100035     = "E000100035"
 	E000100035Caus = "API 버전이 이전버전임. 사용하지 말아야 하는 버전(obsoleted) 이므로 접근 불가함."
 	E000100035Msg  = "더 이상 사용하지 않는 기능에 접근하였습니다. 앱을 업데이트 하시거나, 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100036     = "E000100036"
+	E000100036Caus = "앱 버전 정보가 조회되지 않음"
+	E000100036Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100037     = "E000100037"
+	E000100037Caus = "토큰의 UDID 및 모바일 OS 버전으로 앱 인증 받은 이력이 없거나 잘못됨"
+	E000100037Msg  = ""
+	E000100038     = "E000100038"
+	E000100038Caus = "토큰의 UDID 및 모바일 OS 버전으로 발급된 앱인증토큰이 존재하지 않음"
+	E000100038Msg  = ""
+	E000100039     = "E000100039"
+	E000100039Caus = "토큰의 UDID 및 모바일 OS 버전으로 발급된 앱인증토큰이 1개 이상임"
+	E000100039Msg  = ""
+	E000100040     = "E000100040"
+	E000100040Caus = "등록되어 있지 않은 버전 사용"
+	E000100040Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100041     = "E000100041"
+	E000100041Caus = "등록되었지만 아직 개시되지 않은 버전 사용. 버전상태코드 등록!"
+	E000100041Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100042     = "E000100042"
+	E000100042Caus = "버전상태코드 미사용!"
+	E000100042Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100043     = "E000100043"
+	E000100043Caus = "앱 실행코드 : 실행불가"
+	E000100043Msg  = "앱을 더 이상은 이용하실 수 없습니다. 웹에서 메타마피아를 이용하여 주시고, 공지사항을 확인하여주시기 바라며, 어려움이 있으시다면 고객센터에 문의 바랍니다."
+	E000100044     = "E000100044"
+	E000100044Caus = "출시된 앱 버전보다 높은 버전 사용중"
+	E000100044Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100045     = "E000100045"
+	E000100045Caus = "앱버전 강제 업데이트"
+	E000100045Msg  = "새로운 앱 버전이 출시되었습니다. 앱을 업데이트(필수) 후 이용해주시기 바랍니다."
+	E000100046     = "E000100046"
+	E000100046Caus = "버전 등록 상태 알 수 없는 앱버전상태코드"
+	E000100046Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100047     = "E000100047"
+	E000100047Caus = "등록된 앱 버전의 마지막 버전 조회하기 오류"
+	E000100047Msg  = "일시적인 서버 오류입니다. 문제가 지속될 경우 고객센터에 문의 바랍니다."
+	E000100048     = "E000100048"
+	E000100048Caus = " 등록된 앱 버전의 마지막 버전 조회하기 실패 Rows 0. 즉, 모바일OS코드가 새로 추가된 이후 앱이 등록 또는 게시되지 않았을 경우"
+	E000100048Msg  = "신규 앱이 등록되었지만 아직 게시하지 않았습니다. 신규 앱 출시를 기다려주세요."
+	E000100049     = "E000100049"
+	E000100049Caus = "앱 인증시 요청정보에 UDID 가 누락됨"
+	E000100049Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
+	E000100050     = "E000100050"
+	E000100050Caus = "앱 버전 정보가 누락됨"
+	E000100050Msg  = "확인되지 않은 앱을 사용중이십니다. 공식 스토어에서 설치 후 사용해주시기 바라며, 오류가 반복될 경우 고객센터에 문의 바랍니다."
 )

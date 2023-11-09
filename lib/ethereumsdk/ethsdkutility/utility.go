@@ -41,12 +41,7 @@ import (
 
 var (
 	GAS_LIMIT = uint64(70000)
-	useConfig bmlcommon.SysUseConfig // 환경설정
 )
-
-func init() {
-	useConfig = utility.GetConfig()
-}
 
 // ChgHex : change hex, dec
 func ChgHex(pVal int64, pBase int) string {
@@ -749,7 +744,7 @@ func GetCommonTxData(keyPath string, bucket int, password string, client *ethcli
 // @Description :
 func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBlockBucketInfoBucketName[bucket], keyFilePath)
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)

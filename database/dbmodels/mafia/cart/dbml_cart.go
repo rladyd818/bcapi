@@ -1269,7 +1269,7 @@ type CartNftPmtInfo struct {
 	PmtMmbRegId        string          `json:"payment_member_reg_id" gorm:"column:pmt_mmb_reg_id"`                          //결제회원등록ID
 	CartNftPmtNo       string          `json:"cartl_nft_payment_number" gorm:"column:cart_nft_pmt_no"`                      //카르텔NFT결제번호
 	PmtReqdt           time.Time       `json:"payment_requestdate" gorm:"column:pmt_reqdt"`                                 //결제요청일
-	PmtCpldt           time.Time       `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                      //결제완료일
+	PmtCpldt           sql.NullTime    `json:"payment_compdt" gorm:"column:pmt_cpldt"`                                      //결제완료일
 	PmtStCd            string          `json:"payment_state_code" gorm:"column:pmt_st_cd"`                                  //결제상태코드
 	PmtMetdCd          string          `json:"payment_mthd_code" gorm:"column:pmt_metd_cd"`                                 //결제수단코드
 	PmtMnyCd           string          `json:"payment_money_code" gorm:"column:pmt_mny_cd"`                                 //결제화폐코드
@@ -1403,8 +1403,8 @@ type CartVot struct {
 	CartVotNo       string         `json:"cartl_vote_number" gorm:"column:cart_vot_no"`                  //카르텔투표번호
 	VotTitle        string         `json:"vote_title" gorm:"column:vot_title"`                           //투표제목
 	VotCtt          string         `json:"vote_contents" gorm:"column:vot_ctt"`                          //투표내용
-	VotStrdt        time.Time      `json:"vote_startdt" gorm:"column:vot_strdt"`                         //투표시작일
-	VotEnddt        time.Time      `json:"vote_enddate" gorm:"column:vot_enddt"`                         //투표종료일
+	VotStrdt        sql.NullTime   `json:"vote_startdt" gorm:"column:vot_strdt"`                         //투표시작일
+	VotEnddt        sql.NullTime   `json:"vote_enddate" gorm:"column:vot_enddt"`                         //투표종료일
 	CartVotStCd     string         `json:"cartl_vote_state_code" gorm:"column:cart_vot_st_cd"`           //카르텔투표상태코드
 	VotPtcnCnt      int64          `json:"vote_participation_count" gorm:"column:vot_ptcn_cnt"`          //투표참여수
 	PlrtyChoYn      string         `json:"plulity_choice_fg" gorm:"column:plrty_cho_yn"`                 //복수선택여부
@@ -1440,6 +1440,19 @@ func (CartVotThumnImg) TableName() string {
 	return "cart_vot_thumn_img"
 }
 
+// InitPostFileThumn : PostFile{} 초기화
+func (cvti *CartVotThumnImg) InitCartVotThumnImg() {
+	cvti.CartVotRegId = ""
+	cvti.ImgResolCd = ""
+	cvti.RegSeq = int64(0)
+	cvti.FilePhycPath = ""
+	cvti.FileLogicPath = ""
+	cvti.FileNm = ""
+	cvti.FileSz = int64(0)
+	cvti.Regdt = time.Time{}
+	cvti.Regr = ""
+}
+
 // CartVotAuth : 카르텔투표권한
 type CartVotAuth struct {
 	CartVotRegId    string    `json:"cartl_vote_reg_id" gorm:"primary_key; column:cart_vot_reg_id"`             //카르텔투표등록ID
@@ -1456,6 +1469,7 @@ func (CartVotAuth) TableName() string {
 // CartVotOpto : 카르텔투표선택지
 type CartVotOpto struct {
 	CartVotOptoRegId string         `json:"cartl_vote_optiop_reg_id" gorm:"primary_key; column:cart_vot_opto_reg_id"` //카르텔투표선택지등록ID
+	CartVotRegId     string         `json:"cartl_vote_reg_id" gorm:"cart_vot_reg_id"`                                 //카르텔투표등록ID
 	CartVotOptoNo    string         `json:"cartl_vote_optiop_number" gorm:"column:cart_vot_opto_no"`                  //카르텔투표선택지번호
 	OptoTitle        string         `json:"optiop_title" gorm:"column:opto_title"`                                    //선택지제목
 	OptoCttUseYn     string         `json:"optiop_contents_use_fg" gorm:"column:opto_ctt_use_yn"`                     //선택지내용사용여부
@@ -1529,7 +1543,7 @@ func (CartVotOptoFile) TableName() string {
 type CartVotOptoFileThumnImg struct {
 	CartVotOptoFileRegId string    `json:"cartl_vote_optiop_file_reg_id" gorm:"column:cart_vot_opto_file_reg_id"` //카르텔투표선택지파일등록ID
 	ImgResolCd           string    `json:"img_resolu_code" gorm:"column:img_resol_cd"`                            //이미지해상도코드
-	RegSeq               string    `json:"reg_seq" gorm:"column:reg_seq"`                                         //등록SEQ
+	RegSeq               int64     `json:"reg_seq" gorm:"column:reg_seq"`                                         //등록SEQ
 	FilePhycPath         string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                          //파일물리경로
 	FileLogicPath        string    `json:"file_logic_path" gorm:"column:file_logic_path"`                         //파일논리경로
 	FileNm               string    `json:"file_name" gorm:"column:file_nm"`                                       //파일명
@@ -1543,24 +1557,74 @@ func (CartVotOptoFileThumnImg) TableName() string {
 	return "cart_vot_opto_file_thumn_img"
 }
 
+// SysImgInfo : 시스템이미지정보
+type SysImgInfo struct {
+	SysImgRegId string         `json:"system_img_reg_id" gorm:"column:sys_img_reg_id"` //시스템이미지등록id
+	SysImgNo    string         `json:"system_img_number" gorm:"column:sys_img_no"`     //시스템이미지번호
+	SysImgCd    string         `json:"system_img_code" gorm:"column:sys_img_cd"`       //시스템이미지코드
+	SysImgNm    string         `json:"system_img_name" gorm:"column:sys_img_nm"`       //시스템이미지명
+	UseYn       string         `json:"file_physl_path" gorm:"column:file_phyc_path"`   //파일물리경로
+	Regdt       time.Time      `json:"registdate" gorm:"column:regdt"`                 //등록일
+	Regr        string         `json:"regusr" gorm:"column:regr"`                      //등록자
+	Moddt       sql.NullTime   `json:"moddate" gorm:"column:moddt"`                    //수정일
+	Modifr      sql.NullString `json:"modusr" gorm:"column:modifr"`                    //수정자
+}
+
+// TableName : sys_img_info
+func (SysImgInfo) TableName() string {
+	return "sys_img_info"
+}
+
+// SysImgThumn : 시스템이미지썸네일
+type SysImgThumn struct {
+	SysImgRegId   string    `json:"system_img_reg_id" gorm:"column:sys_img_reg_id"` //시스템이미지등록id
+	ImgResolCd    string    `json:"img_resolu_code" gorm:"column:img_resol_cd"`     //이미지해상도코드
+	RegSeq        int64     `json:"reg_seq" gorm:"column:reg_seq"`                  //등록SEQ
+	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`   //파일물리경로
+	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`  //파일논리경로
+	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                //파일명
+	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                //파일크기
+	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                 //등록일
+	Regr          string    `json:"regusr" gorm:"column:regr"`                      //등록자
+}
+
+// TableName : sys_img_info
+func (SysImgThumn) TableName() string {
+	return "sys_img_thumn"
+}
+
 // CartVotComent : 카르텔투표댓글
 type CartVotComent struct {
-	ComentRegId     string    `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
-	CartVotRegId    string    `json:"cartl_vote_reg_id" gorm:"column:cart_vot_reg_id"`         //카르텔투표등록ID
-	ComentNo        string    `json:"comment_number" gorm:"column:coment_no"`                  //댓글번호
-	PrtsComentRegId string    `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
-	ComentLvl       int64     `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
-	MmbRegId        string    `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
-	Coment          string    `json:"comment" gorm:"column:coment"`                            //댓글
-	ComentImgUrl    string    `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
-	DelYn           string    `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
-	Regdt           time.Time `json:"registdate" gorm:"column:regdt"`                          //등록일
-	Regr            string    `json:"regusr" gorm:"column:regr"`                               //등록자
+	ComentRegId     string       `json:"comment_reg_id" gorm:"primary_key; column:coment_reg_id"` //댓글등록ID
+	CartVotRegId    string       `json:"cartl_vote_reg_id" gorm:"column:cart_vot_reg_id"`         //카르텔투표등록ID
+	ComentNo        string       `json:"comment_number" gorm:"column:coment_no"`                  //댓글번호
+	PrtsComentRegId string       `json:"parents_comment_reg_id" gorm:"column:prts_coment_reg_id"` //부모댓글등록ID
+	ComentLvl       int64        `json:"comment_level" gorm:"column:coment_lvl"`                  //댓글레벨
+	MmbRegId        string       `json:"member_reg_id" gorm:"column:mmb_reg_id"`                  //회원등록ID
+	Coment          string       `json:"comment" gorm:"column:coment"`                            //댓글
+	ComentImgUrl    string       `json:"comment_img_url" gorm:"column:coment_img_url"`            //댓글이미지URL
+	DelYn           string       `json:"delete_fg" gorm:"column:del_yn"`                          //삭제여부
+	Regdt           time.Time    `json:"registdate" gorm:"column:regdt"`                          //등록일
+	Moddt           sql.NullTime `json:"moddate" gorm:"column:moddt"`                             //수정일
 }
 
 // TableName : cart_vot_coment
 func (CartVotComent) TableName() string {
 	return "cart_vot_coment"
+}
+
+func (c CartVotComent) Init() {
+	c.ComentRegId = ""
+	c.CartVotRegId = ""
+	c.ComentNo = ""
+	c.PrtsComentRegId = ""
+	c.ComentLvl = int64(0)
+	c.MmbRegId = ""
+	c.Coment = ""
+	c.ComentImgUrl = ""
+	c.DelYn = ""
+	c.Regdt = time.Time{}
+	c.Moddt = sql.NullTime{}
 }
 
 // CartVotSympty : 카르텔투표공감

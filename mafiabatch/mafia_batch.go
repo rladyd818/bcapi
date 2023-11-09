@@ -2,6 +2,7 @@ package mafiabatch
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/batch"
 	"bcapi/lib/utility"
 	"context"
@@ -121,7 +122,7 @@ var timeZone *time.Location
 func SetWorks(b *batch.Batch) (err error) {
 	var workList []workContext
 
-	switch utility.GetConfig().SystemRunMode {
+	switch bmlcommon.GetConfig().SystemRunMode {
 	case bcncommon.SystemRunModeMafiaBatch:
 		workList = []workContext{
 			{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
@@ -163,7 +164,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	//	}
 
 	default:
-		return errors.New("[FATAL] unknown 'system run mode':" + utility.GetConfig().SystemRunMode)
+		return errors.New("[FATAL] unknown 'system run mode':" + bmlcommon.GetConfig().SystemRunMode)
 	}
 
 	if mgrWork != nil {

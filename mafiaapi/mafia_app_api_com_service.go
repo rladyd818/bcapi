@@ -31,13 +31,6 @@ import (
 	"github.com/gochain/web3"
 )
 
-var (
-	useConfig = utility.GetConfig()
-)
-
-func init() {
-}
-
 // ResetDb : gin context DB 재설정
 // @Summary :
 // @Description :
@@ -46,13 +39,13 @@ func init() {
 func ResetDb(c *gin.Context) {
 	// sqlDB 생성
 	var gormManager database.GormManager
-	ok := gormManager.SetSql(useConfig.DataBaseTarget)
+	ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 	if !ok {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 	}
 
 	// gormDB 생성
-	err := gormManager.Initialize(database.GormLogLvl)
+	err := gormManager.Initialize(utility.GormLogLvl)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "database.Initialize", err)
 	}
@@ -635,7 +628,7 @@ func ApndFileReg(c *gin.Context) {
 			s3Client := utility.AwsS3Client()
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket:        aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Bucket:        aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 				Key:           aws.String(bucketUrl),
 				Body:          bytes.NewReader(buffer),
 				ContentLength: upldFileHeadr.Size,   // 파일 헤더에서의 사이즈

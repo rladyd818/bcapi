@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
@@ -35,10 +36,6 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
-
-func init() {
-	useConfig = utility.GetConfig()
-}
 
 // MafCrdListInqReqInfo : 마피아 카드 목록 조회 요청 정보
 // @Summary : 마피아 카드 목록을 가져온다.
@@ -281,7 +278,7 @@ func MafCrdImgDelReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdI
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg
 	}
 
-	bucketName := useConfig.AwsBucketInfoBucketName[1]
+	bucketName := bmlcommon.GetConfig().AwsBucketInfoBucketName[1]
 	startIdx := strings.Index(u.Path, bucketName) + 1
 	if startIdx == -1 {
 		// 이미지저장 경로가 환경구성 컨벤션에 맞지 않아서 찾을 수 없음
@@ -421,7 +418,7 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		if len(pMafCrdMing.NftCrdImgUrl) > 0 {
 			ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
 			pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "NF00100004->MafCrdMingReqJob->AwsS3CopyDeleteFile")
@@ -782,7 +779,7 @@ func MafCrdMingReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMin
 		if len(pMafCrdMing.NftCrdImgUrl) > 0 {
 			ext := path.Ext(pMafCrdMing.NftCrdImgUrl)
 			pTgtUrl := path.Join("CM00700001", cart.NftCrdNo, cart.NftCrdNo+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pMafCrdMing.NftCrdImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafCrdMingReqJob->AwsS3CopyDeleteFile")
@@ -2318,7 +2315,7 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
 	}
 
-	ok, downURL := utility.AwsS3PresingnDownLoadFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], u.Path[1:])
+	ok, downURL := utility.AwsS3PresingnDownLoadFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], u.Path[1:])
 	if !ok {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->utility.AwsS3PresingnDownLoadFile")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007)
@@ -2789,7 +2786,7 @@ func CartSmctrtNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	if pRequest.AbiFilePath != "" {
 		_, fileName := path.Split(pRequest.AbiFilePath)
 		pTgtUrl := path.Join(pRequest.BlkchnDvCd, pRequest.CartNo, pRequest.SmctrtAddr, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketAbiFile], pRequest.AbiFilePath, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketAbiFile], pRequest.AbiFilePath, pTgtUrl)
 		if !ok {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSmctrtNewReg->AwsS3CopyDeleteFile")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)

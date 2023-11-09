@@ -33,7 +33,6 @@ const (
 )
 
 var (
-	useConfig    bmlcommon.SysUseConfig // 환경설정
 	rClientHost  string
 	rClientOrign string
 )
@@ -44,11 +43,9 @@ type PSFileInfo struct {
 }
 
 func init() {
-	useConfig = utility.GetConfig()
-
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
-	rClientHost = useConfig.PolygonServer[0]
-	rClientOrign = useConfig.PolygonOrign
+	rClientHost = bmlcommon.GetConfig().PolygonServer[0]
+	rClientOrign = bmlcommon.GetConfig().PolygonOrign
 }
 
 // CreateAccount : go-ethereum의 keystore를 이용하여 지갑을 생성하여 반환하는 함수
