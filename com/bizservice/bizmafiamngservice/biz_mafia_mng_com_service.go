@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -114,8 +115,14 @@ func ScrnBascInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartRegReq
 		d = d.Where("com_cd_grp_id IN (?)", []string{"PM010", "PM011", "PM004", "SA009"}) //
 	case "WM-SYS-01-T1":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"MG005", "MG001"}) //
+	case "WM-SYS-02":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"CM014"}) //
 	case "WM-SYS-03":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "WL005"}) //
+	case "WM-SYS-04":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"MG003"}) //
+	case "WM-SYS-05":
+		d = d.Where("com_cd_grp_id IN (?)", []string{"MG002"}) //
 	case "WM-SYS-07":
 		d = d.Where("com_cd_grp_id IN (?)", []string{"BC001", "BC002", "WL005"}) //
 	case "WM-SYS-10":
@@ -500,7 +507,7 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
 		return "", err

@@ -17,9 +17,6 @@ import (
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 )
 
-// 환경설정
-var useConfig bmlcommon.SysUseConfig
-
 // HLF SDK List
 var comHlfNdSDKList []hlfbmlcommon.ComHlfNdSDKInfo
 
@@ -27,11 +24,7 @@ var comHlfNdLodbalInfo hlfbmlcommon.ComHlfNdLodbalInfo
 
 // 패키지 로드시 초기화
 func init() {
-
-	// 개발/운영모드 환경설정 가져오기
-	useConfig = utility.GetConfig()
-
-	if strings.Compare(useConfig.HlfUseYn, "Y") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().HlfUseYn, "Y") == 0 {
 		createSDK()
 		qs := newHlfNodeInfoSync()
 		go qs.run()
@@ -74,16 +67,16 @@ func createSDK() {
 		//comHlfNdInfo.GoalNdDmn = "peer0.org3.fabric.reappay.net"
 		//comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 
-		for index, elm := range useConfig.HlfChnlNm {
+		for index, elm := range bmlcommon.GetConfig().HlfChnlNm {
 			utility.PrintLog(bcncommon.SystemLogDebug, "index", index)
 			utility.PrintLog(bcncommon.SystemLogDebug, "uelm", elm)
-			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfMspOrg", useConfig.HlfMspOrg[index])
-			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfMspUsr", useConfig.HlfMspUsr[index])
-			utility.PrintLog(bcncommon.SystemLogDebug, "useConfig.HlfCntnPeer", useConfig.HlfCntnPeer[index])
+			utility.PrintLog(bcncommon.SystemLogDebug, "bmlcommon.GetConfig().HlfMspOrg", bmlcommon.GetConfig().HlfMspOrg[index])
+			utility.PrintLog(bcncommon.SystemLogDebug, "bmlcommon.GetConfig().HlfMspUsr", bmlcommon.GetConfig().HlfMspUsr[index])
+			utility.PrintLog(bcncommon.SystemLogDebug, "bmlcommon.GetConfig().HlfCntnPeer", bmlcommon.GetConfig().HlfCntnPeer[index])
 
-			comHlfNdInfo.OrgID = useConfig.HlfMspOrg[index]
-			comHlfNdInfo.OrgUsrID = useConfig.HlfMspUsr[index]
-			comHlfNdInfo.GoalNdDmn = useConfig.HlfCntnPeer[index]
+			comHlfNdInfo.OrgID = bmlcommon.GetConfig().HlfMspOrg[index]
+			comHlfNdInfo.OrgUsrID = bmlcommon.GetConfig().HlfMspUsr[index]
+			comHlfNdInfo.GoalNdDmn = bmlcommon.GetConfig().HlfCntnPeer[index]
 			comHlfNdList = append(comHlfNdList, comHlfNdInfo)
 		}
 
@@ -137,9 +130,9 @@ func createSDK() {
 		utility.PrintLog(bcncommon.SystemLogDebug, "key=", key)
 		utility.PrintLog(bcncommon.SystemLogDebug, "val=", val)
 
-		tmpHlfEnvrFilePath := useConfig.HlfEnvrFilePath + "-" + strings.ToLower(val.OrgID) + ".yaml"
+		tmpHlfEnvrFilePath := bmlcommon.GetConfig().HlfEnvrFilePath + "-" + strings.ToLower(val.OrgID) + ".yaml"
 
-		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> useConfig.HlfEnvrFilePath", useConfig.HlfEnvrFilePath)
+		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> bmlcommon.GetConfig().HlfEnvrFilePath", bmlcommon.GetConfig().HlfEnvrFilePath)
 		utility.PrintLog(bcncommon.SystemLogDebug, "hlfsdkservice->init--> tmpHlfEnvrFilePath", tmpHlfEnvrFilePath)
 
 		sdk, err := fabsdk.New(config.FromFile(filepath.Clean(tmpHlfEnvrFilePath))) // HLF 환경 설정 yaml 파일 경로

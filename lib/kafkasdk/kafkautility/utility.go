@@ -9,12 +9,6 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-var useConfig bmlcommon.SysUseConfig
-
-func init() {
-	useConfig = utility.GetConfig()
-}
-
 type KafkaClient struct {
 	c       *kafka.Conn
 	address string
@@ -86,7 +80,7 @@ func getClusterInfo() (string, int, error) {
 		nodeCnt int
 	)
 
-	for _, node := range useConfig.KafkaNodes {
+	for _, node := range bmlcommon.GetConfig().KafkaNodes {
 		c, err := kafka.Dial("tcp", node)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getControllerConn() -> Dial()", "kafka address:", node)
@@ -94,7 +88,7 @@ func getClusterInfo() (string, int, error) {
 		}
 		if address == "" {
 			broker, _ := c.Controller()
-			address = useConfig.KafkaNodes[broker.ID-1]
+			address = bmlcommon.GetConfig().KafkaNodes[broker.ID-1]
 		}
 		nodeCnt += 1
 		c.Close()

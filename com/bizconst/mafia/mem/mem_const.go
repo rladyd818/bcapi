@@ -32,6 +32,21 @@ const (
 	Apl = "MB00400002"
 	Ggl = "MB00400003"
 
+	// 앱버전상태코드
+	AppVerStReg    = "AP00200001" //	등록
+	AppVerStUse    = "AP00200002" //	사용
+	AppVerStUnused = "AP00200003" //	미사용
+
+	// 앱실행코드
+	AppExecSteady       = "AP00500001" //	정상실행
+	AppExecRunAfterNoti = "AP00500002" //	공지후 실행
+	AppExecEndAfterNoti = "AP00500003" //	공지후 종료
+
+	// 업데이트코드
+	AppUdtNone      = "AP00300001" //	없음
+	AppUdtRecommend = "AP00300002" //	선택업데이트
+	AppUdtMust      = "AP00300003" //	강제업데이트
+
 	// 접속구분코드
 	CntnDvApp    = "CM00500001"
 	CntnDvWeb    = "CM00500002"
@@ -46,6 +61,7 @@ const (
 	BlkchnDvGrp    = "BC001"
 	BlkchnKlaytn   = "BC00100001"
 	BlkchnEthereum = "BC00100002"
+	BlkchnPolygon  = "BC00100003"
 
 	MmbGrdCapo     = "MB00700001" //	카포
 	MmbGrdGangster = "MB00700002" //	갱스터
@@ -152,6 +168,9 @@ const (
 	TxDvUndbossDismissal = "NF00800004" //	언더보스해임
 	TxDvCartWithdrawal   = "NF00800005" //	카르텔탈퇴
 	TxDvMemberWithdrawal = "NF00800006" //	회원탈퇴
+	TxDvWthd             = "NF00800007" //	회수
+	TxDvSwpWthd          = "NF00800008" //	스왑 회수
+	TxDvSwp              = "NF00800009" //	스왑
 
 	// NFT 거래 상태 코드
 	NftTxStBasket              = "NF00700001" //	장바구니
@@ -181,6 +200,7 @@ const (
 	FileUploadMmbProfImg      = "CM00700014" // 회원프로필이미지
 	FileUploadUpldFile        = "CM00700015" // 임시업로드파일
 	FileUploadCartChatRoomImg = "CM00700016" // 카르텔채팅방이미지
+	FileUploadCartVotImg      = "CM00700027" // 카르텔투표이미지
 )
 
 type LgnStCd string

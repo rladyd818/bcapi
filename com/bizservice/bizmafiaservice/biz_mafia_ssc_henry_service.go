@@ -6,6 +6,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -2611,8 +2612,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 데이터베이스에 저장할 데이터도 함께 생성해 냄
 			if existsPlan {
 				// 구독게시물의 버킷
-				param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
-				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+				param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 				// 원본 파일처리 - 파일을 가공
 				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
@@ -2630,8 +2631,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				}
 			} else {
 				// 일반게시물의 버킷
-				param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
-				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+				param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 				// 비구독 일반 게시물의 첨부파일 처리
 				// 원본 파일처리
@@ -2969,7 +2970,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -4146,8 +4147,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 								// 데이터베이스에 저장할 데이터도 함께 생성해 냄
 								if existsPlan {
 									// 구독게시물의 버킷
-									param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
-									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+									param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 									// 원본 파일처리 - 파일을 가공
 									_, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
@@ -4166,8 +4167,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 									}
 								} else {
 									// 일반게시물의 버킷
-									param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
-									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+									param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 									// 비구독 일반 게시물의 첨부파일 처리
 									// 원본 파일처리
@@ -4286,8 +4287,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 					// 데이터베이스에 저장할 데이터도 함께 생성해 냄
 					if existsPlan {
 						// 구독게시물의 버킷
-						param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
-						param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+						param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+						param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 						// 원본 파일처리 - 파일을 가공
 						_, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
@@ -4306,8 +4307,8 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 						}
 					} else {
 						// 일반게시물의 버킷
-						param.DestBucketName = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
-						param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, useConfig.AwsBucketInfoAwsRegion)
+						param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+						param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
 						// 비구독 일반 게시물의 첨부파일 처리
 						// 원본 파일처리
@@ -4642,7 +4643,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -4897,7 +4898,7 @@ func SscrpPostApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3 = file.NewS3InfoForUpdateSingleDir(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	PostFileDel(tx, &pMmbInfo, encNew, s3, *pRequest)
 	if encNew.ErrCode() != nil {
@@ -4980,8 +4981,8 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	s3ImgFullUrl := utility.MakeBucketDomainUri(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile], useConfig.AwsBucketInfoAwsRegion) + s3ImgPath
-	_, _, _, exists, err = utility.NewS3InfoByKey(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(s3ImgFullUrl)
+	s3ImgFullUrl := utility.MakeBucketDomainUri(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile], bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + s3ImgPath
+	_, _, _, exists, err = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]).ExistsObject(s3ImgFullUrl)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
@@ -5002,7 +5003,7 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 
 	// S3에서 이미지 파일 읽기
 	input := &s3.GetObjectInput{
-		Bucket: aws.String(useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
+		Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]),
 		Key:    aws.String(s3ImgPath),
 	}
 
@@ -5109,19 +5110,19 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
 			SetErr(err).
-			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 	if !exists {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
 			SetErr(err).
-			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 
@@ -5513,19 +5514,19 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 
 	// 해당 파일 존재 유무 확인
 	var exists bool
-	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+	_, _, _, exists, err = utility.NewS3InfoByKey(u.Bucket).ExistsObject(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 	if err != nil {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201176, bcnmafiacommon.E001201176Caus, bcnmafiacommon.E001201176Msg).
 			SetErr(err).
-			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 	if !exists {
 		encNew.SetTag("SscrpPostApndFileDnld --> GetObject(context.Background(), input)").
 			SetErrCode(bcnmafiacommon.E001201171, bcnmafiacommon.E001201171Caus, bcnmafiacommon.E001201171Msg).
 			SetErr(err).
-			Logs(utility.MakeBucketDomainUri(u.Bucket, useConfig.AwsBucketInfoAwsRegion) + u.DestPathNFile)
+			Logs(utility.MakeBucketDomainUri(u.Bucket, bmlcommon.GetConfig().AwsBucketInfoAwsRegion) + u.DestPathNFile)
 		return
 	}
 

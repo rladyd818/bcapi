@@ -17,15 +17,17 @@ import (
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
+	//var mafiaMiddleware utility.RequestInfo
+	//
 	//// token
-	//rgAthctknAPIs := r.Group("/tkn").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//rgAthctknAPIs := r.Group("/tkn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
 	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
 	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
 	//}
 	//
 	//// 로그인, 인증
-	//rgAthctnAPIs := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//rgAthctnAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
 	//	// 통합 로그인 api 들 - 테스트용
 	//	rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
@@ -42,14 +44,14 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
 	//}
 	//
-	//rgAthctnmAPIs := r.Group("/mem").Use(utility.GinPostRequestLogMiddleware()).Use(Validator()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//rgAthctnmAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
 	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
 	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
 	//}
 	//
-	//rgAthtstAPIs := r.Group("/tsttmp").Use(utility.GinPostRequestLogMiddleware()).Use(utility.GinPostResponseBodyLogMiddleware())
+	//rgAthtstAPIs := r.Group("/tsttmp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
 	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
 	//	rgAthtstAPIs.POST("/pushtest", PushTest)             // http status test

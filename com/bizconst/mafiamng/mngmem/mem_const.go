@@ -142,6 +142,9 @@ const (
 	TxDvUndbossDismissal = "NF00800004" //	언더보스해임
 	TxDvCartWithdrawal   = "NF00800005" //	카르텔탈퇴
 	TxDvMemberWithdrawal = "NF00800006" //	회원탈퇴
+	TxDvWthd             = "NF00800007" //	회수
+	TxDvSwpWthd          = "NF00800008" //	스왑 회수
+	TxDvSwp              = "NF00800009" //	스왑
 
 	// NFT 거래 상태 코드
 	NftTxStBasket              = "NF00700001" //	장바구니

@@ -394,7 +394,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 
 	// 임의로 소셜인증을 건너뛸 때
 	// TODO : 개발용 소스코드. 로그모드가 디버그 일 때만
-	//if strings.ContainsAny(useConfig.SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
+	//if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
 	user.Email = pRequest.SocialUserEmail
 	//user.AccessToken = pRequest.SocCertCd
 	user.Provider = pRequest.SocialPrvd

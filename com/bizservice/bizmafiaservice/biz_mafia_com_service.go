@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
@@ -54,39 +55,53 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 		lgnMainSettp        dbmlmafiacommon.LgnMainSettp
 	)
 
-	// sqlDB, err := db.DB()
-	// if err != nil {
-	//	log.Println("Database sqlDB  Error :", err)
-	//	panic(err)
-	// }
-	//
-	// utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre-->sqlDB.Stats()", sqlDB.Stats())
-
-	// 예전에 '앱'(1)에서 사용하지만 '모바일 웹'(3)으로 구분코드로 요청하는 경우가 있었어서 저 예외처리가 있었는데 앱, 웹, 모바일웹 구분하는게 보장된다면 저 예외처리를 제거
-	// // UDID와 PUSH ID 가 같을 경우 웹으로 인식하고 접속구분을 모바일웹 접속으로 강제 변경
-	// if strings.Compare(pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.PushId) == 0 {
-	//	pAppSessTknReqInfo.CntnDvCd = "CM00500003"
-	// }
-
 	// 앱 접속 시 디바이스 정보 처리
 	if strings.Compare(pAppSessTknReqInfo.CntnDvCd, "CM00500001") == 0 {
 
 		var (
 			appVerInfo dbmlmafiacommon.AppVerInfo
 			mmbDvic    dbmlmafiamem.MmbDvic
-			udid       string
+			crdValid   *gorm.DB
+			err        error
+			newEnc     *utility.ErrNCode
 		)
+
+		newEnc = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
 		if pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsAnd && pAppSessTknReqInfo.MbleOsCd != bcnmafiamem.MblOsApl {
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre", "invalid MbleOsCd: ", pAppSessTknReqInfo.MbleOsCd)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 		}
 
-		// 회원 디바이스 정보 존재 체크
-		db.Select("udid").Table("mmb_dvic").Where("udid = ?", pAppSessTknReqInfo.Udid).Limit(1).Find(&udid)
+		// 요청정보에 UDID 가 없는 경우 오류 - 앱 사용시 UDID 가 없는 경우는 정상 사용 상태가 아님.
+		if len(pAppSessTknReqInfo.Udid) < 1 {
+			newEnc.SetTag("CartVotInfoInq --> len(pAppSessTknReqInfo.Udid) < 1").
+				SetErrCode(bcncommon.E000100049, bcncommon.E000100049Caus, bcncommon.E000100049Msg).
+				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
+			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
+		}
 
-		// 회원 디바이스 정보 등록
-		if len(udid) == 0 {
+		// 요청정보에 앱 버전이 없는 경우 오류
+		if len(pAppSessTknReqInfo.AppVer) < 1 {
+			newEnc.SetTag("CartVotInfoInq --> len(pAppSessTknReqInfo.AppVer) < 1").
+				SetErrCode(bcncommon.E000100050, bcncommon.E000100050Caus, bcncommon.E000100050Msg).
+				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
+			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
+		}
+
+		// 디바이스 조회할 조건
+		mmbDvic.Udid = pAppSessTknReqInfo.Udid
+
+		// 회원 디바이스 정보 존재 체크 - 여러 사람이 한 디바이스를 사용할 경우가 있음
+		crdValid = db.Order(`moddt desc, regdt desc`).Find(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+
+		// 디바이스가 등록되지 않았던 것이라면 회원 디바이스 정보 등록
+		if crdValid.RowsAffected < 1 {
 			newMmbDvic := dbmlmafiamem.MmbDvic{
 				MmbRegId: "",
 				Udid:     pAppSessTknReqInfo.Udid,
@@ -101,36 +116,21 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 				utility.PrintLog(nil, bcncommon.SystemLogInfo, "AppSessTknCre-->newMmbMbleMchryInfo", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 			}
-		} else {
-			// 회원 디바이스 정보 조회
-			d1 := db.Where("udid = ?", pAppSessTknReqInfo.Udid)
-			if err := d1.Find(&mmbDvic).Error; err != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
-			}
-
-			// 앱 버전 정보 없을 경우 수집
-			// srvrTime, _ = utility.GetSrvrTime(db)
-			// if len(mmbDvic.AppVer) <= 0 {
-			//	dMmbDvic := db.Table("mmb_dvic").Where("mmb_reg_id = ?", mmbDvic.MmbRegId).Where("udid = ?", mmbDvic.Udid)
-			//	err = dMmbDvic.Updates(map[string]interface{}{
-			//		"os_ver":   pAppSessTknReqInfo.OsVer,
-			//		"moddt": srvrTime,
-			//	}).Error
-			//	if err != nil {
-			//		utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->update mmb_dvic", err.Error())
-			//		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
-			//	}
-			// }
-
 		}
 
 		// 앱 버전 정보 조회
 		d2 := db.Where("mble_os_cd = ?", pAppSessTknReqInfo.MbleOsCd)
 		d2 = db.Where("app_ver = ?", pAppSessTknReqInfo.AppVer)
 		if err := d2.Find(&appVerInfo).Error; err != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+			utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
+		}
+		// 앱 버전 조회되지 않으면 오류
+		if d2.RowsAffected != 1 {
+			newEnc.SetTag("CartVotInfoInq --> Find(&cartVotBaseNAuthInfo)").
+				SetErrCode(bcncommon.E000100036, bcncommon.E000100036Caus, bcncommon.E000100036Msg).
+				Logfs("pAppSessTknReqInfo", pAppSessTknReqInfo)
+			return false, newEnc.Code(), newEnc.Msg(), appSessTknReplyInfo
 		}
 
 		appSessTknReplyInfo.AppExecCd = appVerInfo.AppExecCd
@@ -178,7 +178,7 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// 메인 링크 화면 정보 조회
 	d3 := db.Where("cntn_dv_cd = ?", pAppSessTknReqInfo.CntnDvCd)
 	if err := d3.Find(&lgnMainSettp).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogDebug, "AppSessTknCre-->mmbMbleMchryInfo", err.Error())
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, appSessTknReplyInfo
 	}
 
@@ -524,7 +524,7 @@ func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmaf
 		bucketUrl               string
 	)
 
-	bucketUrl = useConfig.AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
 	if !resultFlag {
@@ -1668,7 +1668,7 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), useConfig.SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
 		return "", err

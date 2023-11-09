@@ -824,7 +824,7 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 		numSlicesY := imgHeight / pSliceHeight
 
 		// 높이가 클 때 슬라이스
-		if numSlicesY > 1 {
+		if numSlicesY > 0 {
 
 			var curSliceHeight int // 현재슬라이스높이
 			for y := 0; y <= numSlicesY; y++ {
@@ -850,8 +850,10 @@ func SliceImg(pImage image.Image, pSliceHeight int) (res []image.Image) {
 			// 슬라이스할 필요 없을 때는 요청 이미지 그대로 반환
 			res = append(res, pImage)
 		}
+	} else {
+		res = append(res, pImage)
 	}
-	return
+	return res
 }
 
 // S3SaveImg 이미지 바이너리를 S3 저장소에 저장
