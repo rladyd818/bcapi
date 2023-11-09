@@ -97,8 +97,6 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if strings.Compare(votBrdAuthYn, "Y") != 0 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221013Msg, resp
 	}
 
@@ -417,8 +415,8 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			cv.cart_vot_no AS cart_vot_no,
 			cv.vot_title AS vot_title,
 			cv.vot_ctt AS vot_ctt,
-			cv.vot_strdt AS vot_strdt,
-			cv.vot_enddt AS vot_enddt,
+			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
+			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.plrty_cho_yn AS plrty_cho_yn,
 			cv.coment_wrtg_yn AS coment_wrtg_yn,
 			cv.annym_vot_yn AS annym_vot_yn,
@@ -3315,8 +3313,8 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cv.vot_title AS vot_title,
-			cv.vot_strdt AS vot_strdt,
-			cv.vot_enddt AS vot_enddt,
+			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
+			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
@@ -3441,8 +3439,8 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cv.vot_title AS vot_title,
-			cv.vot_strdt AS vot_strdt,
-			cv.vot_enddt AS vot_enddt,
+			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
+			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
@@ -3574,8 +3572,8 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cv.vot_title AS vot_title,
-			cv.vot_strdt AS vot_strdt,
-			cv.vot_enddt AS vot_enddt,
+			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
+			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
@@ -3705,8 +3703,8 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	d1 := db.Select(`
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
-			cv.vot_title AS vot_title,
-			cv.vot_strdt AS vot_strdt,
+			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
+			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_enddt AS vot_enddt
 		`).
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
