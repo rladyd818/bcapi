@@ -494,8 +494,8 @@ type MmbCartVotOptoChoRegReq struct {
 	MmbVotOptoNoChoList []MmbVotOptoNoChoList `json:"requester_vote_optiop_choice_list" binding:"required"` //회원투표선택지번호선택목록
 }
 type MmbCartVotOptoChoRegReply struct {
-	VotPrtprtMarkCd string                                      `json:"vote_partprate_mark_code"`  //투표참여율표기코드
-	CartVotOptoList []CartVotOptoList4MmbCartVotOptoChoRegReply `json:"inatvtdt_vote_airdrp_list"` //카르텔투표선택지목록
+	VotPrtprtMarkCd string                                      `json:"vote_partprate_mark_code"` //투표참여율표기코드
+	CartVotOptoList []CartVotOptoList4MmbCartVotOptoChoRegReply `json:"cartl_vote_optiop_list"`   //카르텔투표선택지목록
 }
 type MmbVotOptoNoChoList struct {
 	OptoNo string `json:"optiop_number" binding:"required"` //선택지번호
