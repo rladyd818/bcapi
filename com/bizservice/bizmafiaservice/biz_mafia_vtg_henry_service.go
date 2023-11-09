@@ -3830,11 +3830,12 @@ func CartVotMmbListSrtMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	comCdInfo.ComCdGrpCd = bcnmafiacart.CartVotMmbListSrtGrpCd
 	crdValid = db.Select(`com_cd    SrtCd
 							 , srt_seq   SrtIdx
 							 , com_cd_nm MenuNm`).
-		Model(&comCdInfo)
+		Model(&comCdInfo).
+		Where(`com_cd_grp_id = ?`, bcnmafiacart.CartVotMmbListSrtGrpCd).
+		Order(`srt_seq asc`)
 	crdValid = crdValid.Find(&reply.SrtMenuList)
 	err = crdValid.Error
 	if err != nil {
