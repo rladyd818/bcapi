@@ -5044,14 +5044,10 @@ func AdjustFileUrlBeforeMigration(apndFileUrl string) string {
 	urlSplit = strings.Split(apndFileUrl, "/")
 	lenUrlSplit = len(urlSplit)
 	filename = urlSplit[lenUrlSplit-1]
-	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "lenUrlSplit", lenUrlSplit)
-	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "filename", filename)
-	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "urlSplit[lenUrlSplit]", urlSplit[lenUrlSplit-1])
-	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "urlSplit[lenUrlSplit-1]", urlSplit[lenUrlSplit-2])
 	// 슬래쉬로 split 한 배열의 마지막과 바로 전의 문자열(파일명)이 같으면(두번 들어있으면) 마지막 파일명을 제거(슬래시 포함)
 	if IsSame(filename, urlSplit[lenUrlSplit-2]) {
-		// 슬래시를 포함하기 때문에 +1 하였음
-		apndFileUrl = apndFileUrl[:(lenUrlSplit + 1)]
+		// 슬래시를 포함하기 때문에 파일명길이+1 하였음
+		apndFileUrl = apndFileUrl[:len(apndFileUrl)-(len(filename)+1)]
 	}
 
 	return apndFileUrl
