@@ -2217,3 +2217,73 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 
 	return reply, true, "", ""
 }
+
+func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
+	var (
+		posts []dbmlmafiacart.CartPost
+		//postFiles      []dbmlmafiacart.PostFile
+		//postFileThumns []dbmlmafiacart.PostFileThumn
+
+		encNew       *utility.ErrNCode
+		tx, crdValid *gorm.DB
+		err, txErr   error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 전체 게시물 조회
+	crdValid = db.Find(&posts)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("MigratePostFileThumn -> Find(&post)").
+			SetErrCode("", "", "모든 게시물 조회 실패").
+			Logfs("posts", posts)
+		return
+	}
+	crdValid = nil
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(nil, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return false, encNew.Code(), encNew.Msg()
+	}
+
+	// 삭제된 게시물 모두 첨부파일, 썸네일 삭제
+	for _, v := range posts {
+		if IsSame(v.PostStCd, "CA00900003") {
+
+		}
+	}
+
+	// 삭제된 게시물 모두 첨부파일 삭제
+	// 삭제된 게시물 첨부파일여부 노, 첨부파일수 0
+	// 첨부파일 썸네일 테이블 모두 조회
+	// 첨부파일 경로에 파일명이 없는 경우 파일명을 조합해줌
+}

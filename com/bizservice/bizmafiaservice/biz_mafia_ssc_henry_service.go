@@ -280,7 +280,9 @@ func GetFileNameNExtFromUrl(fullUrl string) (filename, ext string, err error) {
 }
 
 // GetLimitFileNameNExtFromUrl URL 의 파일명을 제한된 크기에 맞춰 가져오기
-func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int) (filename, ext string, err error) {
+// 확장자를 제외한 파일명만 filenameLimit의 크기로 말줄임.
+// 예를 들어 50자의 파일명을 얻고자 할 때 확장자가 html 이라면 파일명은 46이어야 함.
+func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int, seperator string) (filename string, err error) {
 	var u *url.URL
 	u, err = url.Parse(fullUrl)
 	if err != nil {
@@ -290,10 +292,9 @@ func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int) (filename, e
 	// 파일명 추출
 	filename = filepath.Base(u.Path)
 	// 파일명 길이 조정
-	ext = filepath.Ext(filename)
-	filename = filename[:strings.LastIndex(filename, ext)]
+	filename = filename[:strings.LastIndex(filename, filepath.Ext(filename))]
 	// 파일명 길이 제한
-	filename = utility.InsertCharAfterMax(filename, filenameLimit, "~")
+	filename = utility.InsertCharAfterMax(filename, filenameLimit, seperator)
 	//filename = strings.TrimSuffix(filename, ext)
 
 	return
@@ -2245,7 +2246,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceResizedThumbnailPostFileImg
 		postFileThumn.FileNm = pParam.TargetUrlElement.FileName + "_" + strconv.FormatInt(postFileThumn.ImgThumnSeq, 10) + pParam.TargetUrlElement.Ext
 		postFileThumn.ImgResolCd = string(pParam.Resolution)
 		// 파일의 전체경로
-		postFileThumn.FileLogicPath = pParam.DestDomainUriNDBPath
+		postFileThumn.FileLogicPath = pParam.DestDomainUriNDBPath + "/" + postFileThumn.FileNm
 
 		// 이미지를 경로에 파일로 저장 - 파일명이 시퀀스가 붙어 변경되었으므로 변경된 경로로 파일을 저장
 		err = utility.S3SaveImageObject(pParam.DestBucketName, path.Join(pParam.DestDir, postFileThumn.FileNm), v, imgConvertReply.ContentType)
@@ -2298,7 +2299,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeBlurResizedThumbnailPostFileImg(
 	utility.RecastStruct(postFileBaseThumn, &postFileThumn)
 	postFileThumn.FileSz = output.ContentLength
 	postFileThumn.ImgResolCd = string(pParam.Resolution)
-	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath + "/" + postFileThumn.FileNm
 	postFileThumn.ImgThumnSeq = 1
 
 	bluredImgConvertReply.ImgSeq = imgConvertReply.ImgSeq
@@ -2834,7 +2835,6 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				postVotItemFile.InitPostVotItemFile()
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
 				postVotItemFile.RegSeq = int64(i)
-				postVotItemFile.FileNm = v.VotItemNm
 
 				// upload file
 				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
@@ -2846,6 +2846,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					return
 				}
 
+				postVotItemFile.FileNm, err = GetLimitFileNameNExtFromUrl(postVotItemFile.FileLogicPath, 46, "...")
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
