@@ -614,11 +614,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
 	}
 
-	rgAppApiIPFS := r.Group("/ipfs").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		rgAppApiIPFS.POST("accountcre", AccountCreReq) // IPFS 계정 생성 요청
-	}
-
 	// // 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
