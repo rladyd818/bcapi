@@ -5025,6 +5025,30 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 	return
 }
 
+// AdjustFileUrlBeforeMigration 파일 경로를 검사하여 보정
+// 경로 검사 : 데이터베이스에 로직경로에 파일명 없이 저장했었는데, 전체경로로 변경함에 따른 검사
+// 기존엔 로직경로+파일명 으로 프론트가 조합해서 보내는데, 이를 로직경로만으로 걸러내게 됨.
+func AdjustFileUrlBeforeMigration(apndFileUrl string) string {
+	// 데이터베이스에서 파일명을 모두 제거했기 대문에 프론트에서 로직경로+"/"+파일명 으로 조합했을 경우 파일명이 없으므로 로직경로+"/"+"" 마지막 파일명이 빈문자열이어서 슬래쉬가 남아 있어서 이를 삭제하는 로직임
+	if IsSame("/", apndFileUrl[len(apndFileUrl)-1]) {
+		apndFileUrl = apndFileUrl[:1]
+	}
+	// 데이터베이스 마이그레이션 하기 전 파일명 두번 나올 수 있는 부분 보정
+	var (
+		urlSplit    []string
+		lenUrlSplit int
+	)
+	urlSplit = strings.Split(apndFileUrl, "/")
+	lenUrlSplit = len(urlSplit)
+	// 슬래쉬로 split 한 배열의 마지막과 바로 전의 문자열(파일명)이 같으면(두번 들어있으면) 마지막 파일명을 제거(슬래시 포함)
+	if IsSame(urlSplit[lenUrlSplit], urlSplit[lenUrlSplit-1]) {
+		// 슬래시를 포함하기 때문에 +1 하였음
+		apndFileUrl = apndFileUrl[:(lenUrlSplit + 1)]
+	}
+
+	return apndFileUrl
+}
+
 // SscrpPostApndFileUrlDnld : "SSC-02-009	구독 게시글 첨부파일 URL 다운로드"
 // @Summary :
 // @Description :
@@ -5098,12 +5122,8 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 		return
 	}
 
-	// 경로 검사 : 데이터베이스에 로직경로에 파일명 없이 저장했었는데, 전체경로로 변경함에 따른 검사
-	// 기존엔 로직경로+파일명 으로 프론트가 조합해서 보내는데, 이를 로직경로만으로 걸러내게 됨.
-	// 데이터베이스에서 파일명을 모두 제거했기 대문에 프론트에서 로직경로+"/"+파일명 으로 조합했을 경우 파일명이 없으므로 로직경로+"/"+"" 마지막 파일명이 빈문자열이어서 슬래쉬가 남아 있어서 이를 삭제하는 로직임
-	if IsSame("/", pRequest.ApndFileUrl[len(pRequest.ApndFileUrl)-1]) {
-		pRequest.ApndFileUrl = pRequest.ApndFileUrl[:1]
-	}
+	// 로직경로, 파일명 관련 데이터베이스 마이그레이션 전 보정로직
+	pRequest.ApndFileUrl = AdjustFileUrlBeforeMigration(pRequest.ApndFileUrl)
 
 	u = new(ApndUrlElement)
 
@@ -5508,6 +5528,9 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 			Logs(myDbmlMmbInfo)
 		return
 	}
+
+	// 로직경로, 파일명 관련 데이터베이스 마이그레이션 전 보정로직
+	pRequest.ApndFileUrl = AdjustFileUrlBeforeMigration(pRequest.ApndFileUrl)
 
 	u = new(ApndUrlElement)
 
