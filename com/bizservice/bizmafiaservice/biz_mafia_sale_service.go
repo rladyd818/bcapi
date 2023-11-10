@@ -154,9 +154,9 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 	dbSaleInfo = dbSaleInfo.Table("cart_nft_sale_info cnsi")
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
-	dbSaleInfo = dbSaleInfo.Joins("LEFT OUTER JOIN cart_nft_sale_img cnsimg ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
+	dbSaleInfo = dbSaleInfo.Joins("LEFT OUTER JOIN (SELECT * FROM cart_nft_sale_img WHERE cart_nft_xps_psn_cd = ?) cnsimg ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id", cartNftXpsPsnCd)
 	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
-	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = 'PM01000003' AND cnspi.price_apcl_st_cd = 'SA00500002' AND cnsi.sale_st_cd NOT IN ('SA00200001', 'SA00200006') AND cnsimg.cart_nft_xps_psn_cd = ?", cartNftXpsPsnCd)
+	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = 'PM01000003' AND cnspi.price_apcl_st_cd = 'SA00500002' AND cnsi.sale_st_cd NOT IN ('SA00200001', 'SA00200006') AND cnspi.pmt_mny_cd = 'PM01100200'")
 	dbSaleInfo = dbSaleInfo.Scan(&ret.CartNftSaleList)
 	if err := dbSaleInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftSaleListInqReqInfo->dbSaleInfo.Scan")
