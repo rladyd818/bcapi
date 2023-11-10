@@ -2286,4 +2286,5 @@ func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 	// 삭제된 게시물 첨부파일여부 노, 첨부파일수 0
 	// 첨부파일 썸네일 테이블 모두 조회
 	// 첨부파일 경로에 파일명이 없는 경우 파일명을 조합해줌
+	return
 }
