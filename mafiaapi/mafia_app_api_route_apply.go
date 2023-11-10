@@ -569,6 +569,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetSale.POST("/cartnftsalelistinq", CartNftSaleListInqReq)            // SALE-01-002 카르텔 NFT 판매 목록 조회
 		rgAppApiSetSale.POST("/cartnftpchdtlsinfoinq", CartNftPchDtlsInfoInqReq)      // SALE-01-003 카르텔 NFT 구매 상세 정보 조회
 		rgAppApiSetSale.POST("/cartnftpch", CartNftPchReq)                            // SALE-01-004 카르텔 NFT 구매
+		rgAppApiSetSale.POST("/cartnftsalelistinqtemp", CartNftSaleListInqReqTemp)    // SALE-01-002 카르텔 NFT 판매 목록 조회2
+		rgAppApiSetSale.POST("/cartnftiappchvrfc", CartNftIapPchVrfcReq)              // 인앱 구매 검증
 	}
 
 	rgAppApiCartVot := r.Group("/vtg").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
@@ -610,6 +612,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotecommentdelete", cartVotComentDelReq)                                 // VTG-03-008 카르텔 투표 댓글 삭제
 		rgAppApiCartVot.POST("/cartlvotecommentdeclaration", cartVotComentDclReq)                            // VTG-03-009 카르텔 투표 댓글 신고
 		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
+	}
+
+	rgAppApiIPFS := r.Group("/ipfs").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiIPFS.POST("accountcre", AccountCreReq) // IPFS 계정 생성 요청
 	}
 
 	// // 테스트용

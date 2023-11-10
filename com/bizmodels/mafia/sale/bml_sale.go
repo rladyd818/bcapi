@@ -59,6 +59,7 @@ type CartNftSale struct {
 	CartNftSaleImg        //카르텔NFT판매이미지목록
 	SaleStCd       string `json:"sl_state_code"` //판매상태코드
 	SaleStNm       string `json:"sl_state_name"` //판매상태명
+
 }
 
 // 카르텔NFT판매목록조회 회신
@@ -94,9 +95,11 @@ type PmtMetd struct {
 type CartNftPchDtlsInfoInqReply struct {
 	CartNftSaleNo string `json:"cartl_nft_sl_number"` //카르텔NFT판매번호
 	CartNftSaleComInfo
-	SaleBascPrice int64     `json:"sl_basic_price"`    //판매기준가격
-	CrdtcrdList   []Crdtcrd `json:"creditcard_list"`   //신용카드목록
-	PmtMetdList   []PmtMetd `json:"payment_mthd_list"` //결제수단목록
+	SaleBascPrice   int64     `json:"sl_basic_price"`         //판매기준가격
+	IosIapPriceId   string    `json:"ios_inapp_price_id"`     //IOS인앱가격ID
+	AndidIapPriceId string    `json:"android_inapp_price_id"` //안드로이드인앱가격ID
+	CrdtcrdList     []Crdtcrd `json:"creditcard_list"`        //신용카드목록
+	PmtMetdList     []PmtMetd `json:"payment_mthd_list"`      //결제수단목록
 }
 
 // 카르텔NFT구매 요청
@@ -126,6 +129,19 @@ type CartNftPchInfo struct {
 
 // 카르텔NFT구매 회신
 type CartNftPchReply struct {
+	CartNftPchList []CartNftPchInfo `json:"cartl_nft_purchase_list"`      //카르텔NFT구매목록
+	PmtMnyNm       string           `json:"payment_money_name"`           //결제화폐명
+	LstPmtAmtQnt   string           `json:"last_payment_amount_quantity"` //최종결제금액수량
+}
+
+// 카르텔NFT인앱구매검증 요청
+type CartNftIapPchVrfc struct {
+	PchId         string `json:"purchase_id" binding:"required"`         // 구매ID
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` //카르텔NFT판매번호
+}
+
+// 카르텔NFT인앱구매검증 회신
+type CartNftIapPchVrfcReply struct {
 	CartNftPchList []CartNftPchInfo `json:"cartl_nft_purchase_list"`      //카르텔NFT구매목록
 	PmtMnyNm       string           `json:"payment_money_name"`           //결제화폐명
 	LstPmtAmtQnt   string           `json:"last_payment_amount_quantity"` //최종결제금액수량
