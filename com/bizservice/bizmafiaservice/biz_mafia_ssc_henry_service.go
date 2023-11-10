@@ -5029,19 +5029,27 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 // 경로 검사 : 데이터베이스에 로직경로에 파일명 없이 저장했었는데, 전체경로로 변경함에 따른 검사
 // 기존엔 로직경로+파일명 으로 프론트가 조합해서 보내는데, 이를 로직경로만으로 걸러내게 됨.
 func AdjustFileUrlBeforeMigration(apndFileUrl string) string {
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "1. apndFileUrl", apndFileUrl)
 	// 데이터베이스에서 파일명을 모두 제거했기 대문에 프론트에서 로직경로+"/"+파일명 으로 조합했을 경우 파일명이 없으므로 로직경로+"/"+"" 마지막 파일명이 빈문자열이어서 슬래쉬가 남아 있어서 이를 삭제하는 로직임
 	if IsSame("/", apndFileUrl[len(apndFileUrl)-1]) {
 		apndFileUrl = apndFileUrl[:1]
 	}
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "2. apndFileUrl", apndFileUrl)
 	// 데이터베이스 마이그레이션 하기 전 파일명 두번 나올 수 있는 부분 보정
 	var (
 		urlSplit    []string
 		lenUrlSplit int
+		filename    string
 	)
 	urlSplit = strings.Split(apndFileUrl, "/")
 	lenUrlSplit = len(urlSplit)
+	filename = urlSplit[lenUrlSplit-1]
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "lenUrlSplit", lenUrlSplit)
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "filename", filename)
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "urlSplit[lenUrlSplit]", urlSplit[lenUrlSplit-1])
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "urlSplit[lenUrlSplit-1]", urlSplit[lenUrlSplit-2])
 	// 슬래쉬로 split 한 배열의 마지막과 바로 전의 문자열(파일명)이 같으면(두번 들어있으면) 마지막 파일명을 제거(슬래시 포함)
-	if IsSame(urlSplit[lenUrlSplit], urlSplit[lenUrlSplit-1]) {
+	if IsSame(filename, urlSplit[lenUrlSplit-2]) {
 		// 슬래시를 포함하기 때문에 +1 하였음
 		apndFileUrl = apndFileUrl[:(lenUrlSplit + 1)]
 	}
