@@ -598,9 +598,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotemangementreservelistinquiry", CartVotMgntRsvListInqReq)       // VTG-02-013 카르텔 투표 관리 예약 목록 조회
 		rgAppApiCartVot.POST("/cartlvotemangementendlistinquiry", CartVotMgntEndListInqReq)           // VTG-02-014 카르텔 투표 관리 종료 목록 조회
 		rgAppApiCartVot.POST("/cartlvotemangementtemporarylistinquiry", CartVotMgntTmpListInqReq)     // VTG-02-015 카르텔 투표 관리 임시 목록 조회
-		rgAppApiCartVot.POST("/cartlvoteend", CartVotEndReq)                                          // VTG-02-016 카르텔 투표 종료
-		rgAppApiCartVot.POST("/cartlvotedelete", CartVotDelReq)                                       // VTG-02-017 카르텔 투표 삭제
-		rgAppApiCartVot.POST("/cartlvoteexposurehiddensettup", CartVotXpsHidSettpReq)                 // VTG-02-018 카르텔 투표 노출 숨김 설정
+		rgAppApiCartVot.POST("/cartlvoteend", CartVotEndReq)                                          // VTG-02-016 카르텔 투표 종료 요청
+		rgAppApiCartVot.POST("/cartlvotedelete", CartVotDelReq)                                       // VTG-02-017 카르텔 투표 삭제 요청
+		rgAppApiCartVot.POST("/cartlvoteexposurehiddensettup", CartVotXpsHidSettpReq)                 // VTG-02-018 카르텔 투표 노출 숨김 설정 요청
+		rgAppApiCartVot.POST("/cartlvoteoptiopindexnumberchange", CartVotOptoIdxChgReq)               // VTG-02-019 카르텔 투표 선택지 순번 수정 요청
+
 		// 카르텔 투표 조회 및 진행
 		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", cartVotBrdPrgrListInq)                    // VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 		rgAppApiCartVot.POST("/cartlvoteboardendlistinquiry", cartVotBrdEndListInq)                          // VTG-03-002 카르텔 투표 게시판 종료 목록 조회

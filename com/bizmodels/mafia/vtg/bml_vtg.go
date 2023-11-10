@@ -298,12 +298,19 @@ type CartVotOptoDelReqInfo struct {
 	CartVotOptoNo string `json:"cartl_vote_optiop_number" binding:"required"` //카르텔투표선택지번호
 }
 
+// 카르텔투표임시저장등록요청정보 : 카르텔투표선택지순서목록
+type CartVotOptoSeqList struct {
+	CartVotOptoNo string `json:"cartl_vote_optiop_number" binding:"required"` //카르텔투표선택지번호
+	SrtSeq        string `json:"sort_seqen" binding:"required"`               //정렬순서
+}
+
 // CartVotTmpSaveRegReqInfo : 카르텔투표임시저장등록요청정보
 type CartVotTmpSaveRegReqInfo struct {
-	MmbNo       string `json:"member_number" binding:"required"`         //회원번호
-	CartNo      string `json:"cartl_number" binding:"required"`          //카르텔번호
-	CartVotNo   string `json:"cartl_vote_number" binding:"required"`     //카르텔투표번호
-	CartVotStCd string `json:"cartl_vote_state_code" binding:"required"` //카르텔투표상태코드
+	MmbNo              string               `json:"member_number" binding:"required"`                 //회원번호
+	CartNo             string               `json:"cartl_number" binding:"required"`                  //카르텔번호
+	CartVotNo          string               `json:"cartl_vote_number" binding:"required"`             //카르텔투표번호
+	CartVotStCd        string               `json:"cartl_vote_state_code" binding:"required"`         //카르텔투표상태코드
+	CartVotOptoSeqList []CartVotOptoSeqList `json:"cartl_vote_optiop_seqen_list" binding:"omitempty"` //카르텔투표선택지순서목록
 }
 
 // 진행, 종료 임시저장, 예약 : 카르텔투표목록
@@ -389,4 +396,13 @@ type CartVotXpsHidSettpReqInfo struct {
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
 	CartVotNo    string `json:"cartl_vote_number"`                          //카르텔투표번호
+}
+
+// CartVotOptoIdxChgReqInfo : 카르텔투표선택지순번수정요청정보
+type CartVotOptoIdxChgReqInfo struct {
+	MmbNo              string               `json:"member_number" binding:"required"`                 //회원번호
+	CartNo             string               `json:"cartl_number" binding:"required"`                  //카르텔번호
+	CartVotBrdNo       string               `json:"cartl_vote_board_number" binding:"required"`       //카르텔투표게시판번호
+	CartVotNo          string               `json:"cartl_vote_number" binding:"required"`             //카르텔투표번호
+	CartVotOptoSeqList []CartVotOptoSeqList `json:"cartl_vote_optiop_seqen_list" binding:"omitempty"` //카르텔투표선택지순서목록
 }
