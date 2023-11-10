@@ -213,6 +213,28 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPchDtlsInfoInq *bmlmafiasale.CartNftPchDtlsInfoInq) (bool, string, string, bmlmafiasale.CartNftPchDtlsInfoInqReply) {
 	var ret bmlmafiasale.CartNftPchDtlsInfoInqReply
 
+	// 판매중인지 확인
+	var isSale bool
+	dbIsSale := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_nft_sale_info
+			WHERE cart_nft_sale_no = ? AND sale_st_cd = 'SA00200003' AND NOW() BETWEEN sale_strdt AND DATE_ADD(DATE(sale_enddt), INTERVAL 1 DAY)
+		)
+	`, pCartNftPchDtlsInfoInq.CartNftSaleNo)
+	dbIsSale = dbIsSale.Take(&isSale)
+	if err := dbIsSale.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchDtlsInfoInqReqInfo->dbSaleInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300004, err.Error())
+		return false, bcnmafiacommon.E002300004, bcnmafiacommon.E002300004Msg, bmlmafiasale.CartNftPchDtlsInfoInqReply{}
+	}
+
+	if !isSale {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo->dbSaleInfo.Take result false")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300007)
+		return false, bcnmafiacommon.E002300007, bcnmafiacommon.E002300007Msg, bmlmafiasale.CartNftPchDtlsInfoInqReply{}
+	}
+
 	// 카르텔 NFT 판매 공통 정보
 	cartNftSaleComInfo, err := getCartNftSaleComInfo(db, pMmbInfo.CntnDvCd, pCartNftPchDtlsInfoInq.CartNftSaleNo)
 	if err != nil {
@@ -457,6 +479,28 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 // @Description :
 func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *bmlmafiasale.CartNftPch) (bool, string, string, bmlmafiasale.CartNftPchReply) {
 	var ret bmlmafiasale.CartNftPchReply
+
+	// 판매중인지 확인
+	var isSale bool
+	dbIsSale := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_nft_sale_info
+			WHERE cart_nft_sale_no = ? AND sale_st_cd = 'SA00200003' AND NOW() BETWEEN sale_strdt AND DATE_ADD(DATE(sale_enddt), INTERVAL 1 DAY)
+		)
+	`, pCartNftPch.CartNftSaleNo)
+	dbIsSale = dbIsSale.Take(&isSale)
+	if err := dbIsSale.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo->dbSaleInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300005, err.Error())
+		return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
+	}
+
+	if !isSale {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo->dbSaleInfo.Take result false")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300007)
+		return false, bcnmafiacommon.E002300007, bcnmafiacommon.E002300007Msg, bmlmafiasale.CartNftPchReply{}
+	}
 
 	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pCartNftPch.Pin_No)
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
