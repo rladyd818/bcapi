@@ -618,7 +618,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		resizList := [4]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
 			{335, 200, bcnmafiacart.ImgSize335}, //모바일(목록)
-			{375, 250, bcnmafiacart.ImgSize335}, //모바일(상세)
+			{375, 250, bcnmafiacart.ImgSize375}, //모바일(상세)
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
@@ -950,7 +950,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		resizList := [4]ResizeList{
 			{0, 0, bcnmafiacart.ImgSize1},       //원본
 			{335, 200, bcnmafiacart.ImgSize335}, //모바일(목록)
-			{375, 250, bcnmafiacart.ImgSize335}, //모바일(상세)
+			{375, 250, bcnmafiacart.ImgSize375}, //모바일(상세)
 			{600, 400, bcnmafiacart.ImgSize600}, //pc
 		}
 
