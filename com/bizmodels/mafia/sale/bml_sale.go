@@ -80,26 +80,26 @@ type Crdtcrd struct {
 }
 
 type PmtMetd struct {
-	PmtMnyCd     string `json:"payment_money_code"`           // 결제화폐코드
-	PmtMnyNm     string `json:"payment_money_name"`           // 결제화폐명
-	SalePriceQnt string `json:"sl_price_quantity"`            // 판매가격수량
-	LstPmtAmtQnt string `json:"last_payment_amount_quantity"` // 최종결제금액수량
-	PmtAmtQnt    string `json:"payment_amount_quantity"`      // 결제금액수량
-	DcMthdCd     string `json:"dc_method_code"`               // 할인방식코드
-	DcMthdNm     string `json:"dc_method_name"`               // 할인방식명
-	DcAmtQnt     string `json:"dc_amount_quantity"`           // 할인금액수량
-	Vat          int64  `json:"vat"`                          // 부가가치세
+	PmtMnyCd        string `json:"payment_money_code"`           // 결제화폐코드
+	PmtMnyNm        string `json:"payment_money_name"`           // 결제화폐명
+	SalePriceQnt    string `json:"sl_price_quantity"`            // 판매가격수량
+	LstPmtAmtQnt    string `json:"last_payment_amount_quantity"` // 최종결제금액수량
+	PmtAmtQnt       string `json:"payment_amount_quantity"`      // 결제금액수량
+	DcMthdCd        string `json:"dc_method_code"`               // 할인방식코드
+	DcMthdNm        string `json:"dc_method_name"`               // 할인방식명
+	DcAmtQnt        string `json:"dc_amount_quantity"`           // 할인금액수량
+	Vat             int64  `json:"vat"`                          // 부가가치세
+	IosIapPriceId   string `json:"ios_inapp_price_id"`           // IOS인앱가격ID
+	AndidIapPriceId string `json:"android_inapp_price_id"`       // 안드로이드인앱가격ID
 }
 
 // 카르텔NFT구매상세정보조회 회신
 type CartNftPchDtlsInfoInqReply struct {
 	CartNftSaleNo string `json:"cartl_nft_sl_number"` // 카르텔NFT판매번호
 	CartNftSaleComInfo
-	SaleBascPrice   int64     `json:"sl_basic_price"`         // 판매기준가격
-	IosIapPriceId   string    `json:"ios_inapp_price_id"`     // IOS인앱가격ID
-	AndidIapPriceId string    `json:"android_inapp_price_id"` // 안드로이드인앱가격ID
-	CrdtcrdList     []Crdtcrd `json:"creditcard_list"`        // 신용카드목록
-	PmtMetdList     []PmtMetd `json:"payment_mthd_list"`      // 결제수단목록
+	SaleBascPrice int64     `json:"sl_basic_price"`    // 판매기준가격
+	CrdtcrdList   []Crdtcrd `json:"creditcard_list"`   // 신용카드목록
+	PmtMetdList   []PmtMetd `json:"payment_mthd_list"` // 결제수단목록
 }
 
 // 카르텔NFT구매 요청

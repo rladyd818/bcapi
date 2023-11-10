@@ -267,21 +267,22 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 	}
 
 	type PmtMetdInfo struct {
-		PmtMetdCd       string          `json:"pmt_metd_cd"`        // 결제수단코드
-		PmtMnyCd        string          `json:"pmt_mny_cd"`         // 결제화폐코드
-		PmtMnyNm        string          `json:"pmt_mny_nm"`         // 결제화폐명
-		SalePriceQnt    decimal.Decimal `json:"sale_price_qnt"`     // 판매가격수량
-		DcMthdCd        string          `json:"dc_mthd_cd"`         // 할인방식코드
-		DcMthdNm        string          `json:"dc_mthd_nm"`         // 할인방식명
-		DcAmt           decimal.Decimal `json:"dc_amt"`             // 할인금액수량
-		Dcrt            decimal.Decimal `json:"dcrt"`               // 할인율
-		BlkchnDvCd      string          `json:"blkchn_dv_cd"`       // 블록체인구분코드
-		CoinTknCd       string          `json:"coin_tkn_cd"`        // 코인토큰코드
-		PriceApclStCd   string          `json:"price_apcl_st_cd"`   // 가격적용상태코드
-		SalePriceCalcCd string          `json:"sale_price_calc_cd"` // 판매가격계산코드
-		BascPmtMnyCd    string          `json:"basc_pmt_mny_cd"`    // 기준결제화폐코드
-		BascPmtMnyPrice decimal.Decimal `json:"basc_pmt_mny_price"` // 기준결제화폐가격
-		IosIapPriceId   string          `json:"ios_inapp_price_id"` // IOS인앱가격ID
+		PmtMetdCd       string          `json:"pmt_metd_cd"`            // 결제수단코드
+		PmtMnyCd        string          `json:"pmt_mny_cd"`             // 결제화폐코드
+		PmtMnyNm        string          `json:"pmt_mny_nm"`             // 결제화폐명
+		SalePriceQnt    decimal.Decimal `json:"sale_price_qnt"`         // 판매가격수량
+		DcMthdCd        string          `json:"dc_mthd_cd"`             // 할인방식코드
+		DcMthdNm        string          `json:"dc_mthd_nm"`             // 할인방식명
+		DcAmt           decimal.Decimal `json:"dc_amt"`                 // 할인금액수량
+		Dcrt            decimal.Decimal `json:"dcrt"`                   // 할인율
+		BlkchnDvCd      string          `json:"blkchn_dv_cd"`           // 블록체인구분코드
+		CoinTknCd       string          `json:"coin_tkn_cd"`            // 코인토큰코드
+		PriceApclStCd   string          `json:"price_apcl_st_cd"`       // 가격적용상태코드
+		SalePriceCalcCd string          `json:"sale_price_calc_cd"`     // 판매가격계산코드
+		BascPmtMnyCd    string          `json:"basc_pmt_mny_cd"`        // 기준결제화폐코드
+		BascPmtMnyPrice decimal.Decimal `json:"basc_pmt_mny_price"`     // 기준결제화폐가격
+		IosIapPriceId   string          `json:"ios_inapp_price_id"`     // IOS인앱가격ID
+		AndidIapPriceId string          `json:"android_inapp_price_id"` // 안드로이드인앱가격ID
 	}
 
 	// 결제수단 정보 조회
@@ -337,10 +338,12 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 		// 할인 적용일 때 결제수단별 가격 계산
 		for _, _pmtMetdInfo := range pmtMetdInfo {
 			pmtMetd := bmlmafiasale.PmtMetd{
-				PmtMnyCd: _pmtMetdInfo.PmtMnyCd,
-				PmtMnyNm: _pmtMetdInfo.PmtMnyNm,
-				DcMthdCd: _pmtMetdInfo.DcMthdCd,
-				DcMthdNm: _pmtMetdInfo.DcMthdNm,
+				PmtMnyCd:        _pmtMetdInfo.PmtMnyCd,
+				PmtMnyNm:        _pmtMetdInfo.PmtMnyNm,
+				DcMthdCd:        _pmtMetdInfo.DcMthdCd,
+				DcMthdNm:        _pmtMetdInfo.DcMthdNm,
+				AndidIapPriceId: _pmtMetdInfo.AndidIapPriceId,
+				IosIapPriceId:   _pmtMetdInfo.IosIapPriceId,
 			}
 
 			var salePriceQnt decimal.Decimal
@@ -421,8 +424,10 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 		// 할인 미적용일 때 결제수단별 가격 계산
 		for _, _pmtMetdInfo := range pmtMetdInfo {
 			pmtMetd := bmlmafiasale.PmtMetd{
-				PmtMnyCd: _pmtMetdInfo.PmtMnyCd,
-				PmtMnyNm: _pmtMetdInfo.PmtMnyNm,
+				PmtMnyCd:        _pmtMetdInfo.PmtMnyCd,
+				PmtMnyNm:        _pmtMetdInfo.PmtMnyNm,
+				AndidIapPriceId: _pmtMetdInfo.AndidIapPriceId,
+				IosIapPriceId:   _pmtMetdInfo.IosIapPriceId,
 			}
 
 			var salePriceQnt decimal.Decimal
