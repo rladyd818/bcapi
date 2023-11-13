@@ -464,7 +464,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	resp.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 	// 앱용 이미지
-	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 		d4 := db.Select(`
 			cvti.reg_seq AS vot_Thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -570,6 +570,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221042, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221042, bcnmafiacommon.E002221040Msg
 	}
 
@@ -595,6 +596,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221040Msg
 		}
 
@@ -741,6 +743,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221040Msg
 				}
 
@@ -924,6 +927,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221040Msg
 		}
 
@@ -1070,6 +1074,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221040Msg
 				}
 
@@ -1695,7 +1700,7 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		cartVotOpto.OptoOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvoti.reg_seq AS opto_img_idx,
 			cvoti.file_logic_path AS opto_thumn_img_url
@@ -1784,7 +1789,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	}
 
 	//앱용 썸네일
-	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 		// 투표 선택지 썸네일 이미지 조회(수정화면이기에 원본 필요없음)
 		d2 := db.Select(`
 			cvoti.reg_seq AS opto_img_idx,
@@ -1838,7 +1843,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		// 투표 선택지 파일이 이미지 일 경우 썸네일 추가 조회
 		if cartVotOptoInfo.OptoApndFileCd == bcnmafiacart.OptoApndFilePoto {
 			// 앱용 이미지
-			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 				d4 := db.Select(`
 					cvofti.reg_seq AS opto_file_thumn_img_idx,
 					cvofti.file_logic_path AS opto_file_thumn_img_url
@@ -3352,7 +3357,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3484,7 +3489,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3617,7 +3622,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3743,7 +3748,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp && pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
