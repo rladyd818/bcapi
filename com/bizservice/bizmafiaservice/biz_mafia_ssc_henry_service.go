@@ -263,7 +263,7 @@ func ExtractFilenameFromURL(urlString string) (string, error) {
 }
 
 // GetFileNameNExtFromUrl URL 의 파일명 가져오기
-func GetFileNameNExtFromUrl(fullUrl string) (filename, ext string, err error) {
+func GetFileNameNExtFromUrl(fullUrl string) (filename, ext, filenameNExt string, err error) {
 	var u *url.URL
 	u, err = url.Parse(fullUrl)
 	if err != nil {
@@ -275,6 +275,7 @@ func GetFileNameNExtFromUrl(fullUrl string) (filename, ext string, err error) {
 	ext = filepath.Ext(filename)
 	filename = filename[:strings.LastIndex(filename, ext)]
 	//filename = strings.TrimSuffix(filename, ext)
+	filenameNExt = filepath.Join(filename, ext)
 
 	return
 }
@@ -2848,7 +2849,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					return
 				}
 
-				postVotItemFile.FileNm, err = GetLimitFileNameNExtFromUrl(postVotItemFile.FileLogicPath, 46, "...")
+				// url 로부터 파일명 가져오기 - 파일명 길이 제한은 필요 없으므로 가공 없이 가져옴
+				postVotItemFile.FileNm, err = ExtractFilenameFromURL(postVotItemFile.FileLogicPath)
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
