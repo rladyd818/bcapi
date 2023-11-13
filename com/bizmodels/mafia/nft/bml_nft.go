@@ -124,9 +124,9 @@ type CartNftInfo struct {
 	SmctrtAddr        string `json:"smartcontract_address"`   // 스마트컨트랙트주소
 	NftTknId          string `json:"nft_token_id"`            // NFT토큰ID
 	NftSwpYn          string `json:"nft_swap_fg"`             // NFT스왑여부
-	BlkchnDvCd        string `json:"blockchain_div_code"`     //블록체인구분코드
-	CoinTknCd         string `json:"coin_token_code"`         //코인토큰코드
-	CoinTknNm         string `json:"coin_token_name"`         //코인토큰명
+	BlkchnDvCd        string `json:"blockchain_div_code"`     // 블록체인구분코드
+	CoinTknCd         string `json:"coin_token_code"`         // 코인토큰코드
+	CoinTknNm         string `json:"coin_token_name"`         // 코인토큰명
 }
 
 // 카르텔NFT상세정보조회의 거래목록
@@ -566,6 +566,7 @@ type LegtPmtInfo struct {
 	TrscNo     string `json:"transaction_number"`       // 거래번호
 	PmtMetdCd  string `json:"payment_mthd_code"`        // 결제수단코드
 	PmtMetdNm  string `json:"payment_mthd_name"`        // 결제수단명
+	CrdNm      string `json:"card_name"`                // 카드명
 	ApvNo      string `json:"approval_number"`          // 승인번호
 	ItlmMmsCnt string `json:"installment_months_count"` // 할부개월수
 	PmtAmt     string `json:"payment_amount"`           // 결제금액
