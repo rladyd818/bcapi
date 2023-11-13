@@ -56,6 +56,11 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
 	//	rgAthtstAPIs.POST("/pushtest", PushTest)             // http status test
 	//}
+	//
+	//rgMigrateAPIs := r.Group("/migr").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgMigrateAPIs.POST("/migratepostfilethumn", migratePostFileThumn)
+	//}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어

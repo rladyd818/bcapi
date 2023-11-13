@@ -56,7 +56,10 @@ func EncConverter(enc *ErrNCode, encNew *ErrNCode) {
 		encNew.txSuccess = enc.TxSucess()
 		encNew.SetTag(enc.tag)
 		encNew.msg = enc.Msg()
+		encNew.code = enc.code
 		encNew.cause = enc.cause
+		encNew.loggingMode = enc.loggingMode
+		encNew.stack = enc.stack
 	}
 }
 

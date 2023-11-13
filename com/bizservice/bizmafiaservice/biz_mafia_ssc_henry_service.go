@@ -263,7 +263,7 @@ func ExtractFilenameFromURL(urlString string) (string, error) {
 }
 
 // GetFileNameNExtFromUrl URL 의 파일명 가져오기
-func GetFileNameNExtFromUrl(fullUrl string) (filename, ext string, err error) {
+func GetFileNameNExtFromUrl(fullUrl string) (filename, ext, filenameNExt string, err error) {
 	var u *url.URL
 	u, err = url.Parse(fullUrl)
 	if err != nil {
@@ -275,12 +275,15 @@ func GetFileNameNExtFromUrl(fullUrl string) (filename, ext string, err error) {
 	ext = filepath.Ext(filename)
 	filename = filename[:strings.LastIndex(filename, ext)]
 	//filename = strings.TrimSuffix(filename, ext)
+	filenameNExt = filepath.Join(filename, ext)
 
 	return
 }
 
 // GetLimitFileNameNExtFromUrl URL 의 파일명을 제한된 크기에 맞춰 가져오기
-func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int) (filename, ext string, err error) {
+// 확장자를 제외한 파일명만 filenameLimit의 크기로 말줄임.
+// 예를 들어 50자의 파일명을 얻고자 할 때 확장자가 html 이라면 파일명은 46이어야 함.
+func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int, seperator string) (filename string, err error) {
 	var u *url.URL
 	u, err = url.Parse(fullUrl)
 	if err != nil {
@@ -290,10 +293,9 @@ func GetLimitFileNameNExtFromUrl(fullUrl string, filenameLimit int) (filename, e
 	// 파일명 추출
 	filename = filepath.Base(u.Path)
 	// 파일명 길이 조정
-	ext = filepath.Ext(filename)
-	filename = filename[:strings.LastIndex(filename, ext)]
+	filename = filename[:strings.LastIndex(filename, filepath.Ext(filename))]
 	// 파일명 길이 제한
-	filename = utility.InsertCharAfterMax(filename, filenameLimit, "~")
+	filename = utility.InsertCharAfterMax(filename, filenameLimit, seperator)
 	//filename = strings.TrimSuffix(filename, ext)
 
 	return
@@ -2245,7 +2247,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceResizedThumbnailPostFileImg
 		postFileThumn.FileNm = pParam.TargetUrlElement.FileName + "_" + strconv.FormatInt(postFileThumn.ImgThumnSeq, 10) + pParam.TargetUrlElement.Ext
 		postFileThumn.ImgResolCd = string(pParam.Resolution)
 		// 파일의 전체경로
-		postFileThumn.FileLogicPath = pParam.DestDomainUriNDBPath
+		postFileThumn.FileLogicPath = pParam.DestDomainUriNDBPath + "/" + postFileThumn.FileNm
 
 		// 이미지를 경로에 파일로 저장 - 파일명이 시퀀스가 붙어 변경되었으므로 변경된 경로로 파일을 저장
 		err = utility.S3SaveImageObject(pParam.DestBucketName, path.Join(pParam.DestDir, postFileThumn.FileNm), v, imgConvertReply.ContentType)
@@ -2298,7 +2300,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeBlurResizedThumbnailPostFileImg(
 	utility.RecastStruct(postFileBaseThumn, &postFileThumn)
 	postFileThumn.FileSz = output.ContentLength
 	postFileThumn.ImgResolCd = string(pParam.Resolution)
-	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
+	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath + "/" + postFileThumn.FileNm
 	postFileThumn.ImgThumnSeq = 1
 
 	bluredImgConvertReply.ImgSeq = imgConvertReply.ImgSeq
@@ -2649,15 +2651,22 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					}
 				}
 			}
-			// 원본
-			postFileThumn = postFileBaseThumn
-			// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
-			// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
-			postFileThumn.FileLogicPath = destUriNPath
-			postFileThumn.FileNm = filenameExt
-			postFileThumn.ImgThumnSeq = 1
-			postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
-			postFileThumns = append(postFileThumns, postFileThumn)
+
+			encNew.Loggingf("destUriNPath", destUriNPath, "destFullUrl", destFullUrl, "filenameExt", filenameExt)
+
+			// 이미지 썸네일에도 원본 저장
+			if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				postFileThumn = postFileBaseThumn
+				// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
+				// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
+				postFileThumn.FileLogicPath = destFullUrl
+				// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
+				//postFileThumn.FileLogicPath = destUriNPath
+				postFileThumn.FileNm = filenameExt
+				postFileThumn.ImgThumnSeq = 1
+				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
+				postFileThumns = append(postFileThumns, postFileThumn)
+			}
 
 			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
 			//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
@@ -2829,7 +2838,6 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				postVotItemFile.InitPostVotItemFile()
 				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
 				postVotItemFile.RegSeq = int64(i)
-				postVotItemFile.FileNm = v.VotItemNm
 
 				// upload file
 				postVotItemFile.FileLogicPath, err = s3.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
@@ -2841,6 +2849,8 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					return
 				}
 
+				// url 로부터 파일명 가져오기 - 파일명 길이 제한은 필요 없으므로 가공 없이 가져옴
+				postVotItemFile.FileNm, err = ExtractFilenameFromURL(postVotItemFile.FileLogicPath)
 				postVotItemFile.Regdt = srvrTime
 				postVotItemFile.Regr = pMmbInfo.MmbRegId
 				// 투표항목의 첨부파일 등록
@@ -5019,6 +5029,34 @@ func SscrpPostApndFileDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFileD
 	return
 }
 
+// AdjustFileUrlBeforeMigration 파일 경로를 검사하여 보정
+// 경로 검사 : 데이터베이스에 로직경로에 파일명 없이 저장했었는데, 전체경로로 변경함에 따른 검사
+// 기존엔 로직경로+파일명 으로 프론트가 조합해서 보내는데, 이를 로직경로만으로 걸러내게 됨.
+func AdjustFileUrlBeforeMigration(apndFileUrl string) string {
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "1. apndFileUrl", apndFileUrl)
+	// 데이터베이스에서 파일명을 모두 제거했기 대문에 프론트에서 로직경로+"/"+파일명 으로 조합했을 경우 파일명이 없으므로 로직경로+"/"+"" 마지막 파일명이 빈문자열이어서 슬래쉬가 남아 있어서 이를 삭제하는 로직임
+	if IsSame("/", apndFileUrl[len(apndFileUrl)-1]) {
+		apndFileUrl = apndFileUrl[:1]
+	}
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("AdjustFileUrlBeforeMigration", "2. apndFileUrl", apndFileUrl)
+	// 데이터베이스 마이그레이션 하기 전 파일명 두번 나올 수 있는 부분 보정
+	var (
+		urlSplit    []string
+		lenUrlSplit int
+		filename    string
+	)
+	urlSplit = strings.Split(apndFileUrl, "/")
+	lenUrlSplit = len(urlSplit)
+	filename = urlSplit[lenUrlSplit-1]
+	// 슬래쉬로 split 한 배열의 마지막과 바로 전의 문자열(파일명)이 같으면(두번 들어있으면) 마지막 파일명을 제거(슬래시 포함)
+	if IsSame(filename, urlSplit[lenUrlSplit-2]) {
+		// 슬래시를 포함하기 때문에 파일명길이+1 하였음
+		apndFileUrl = apndFileUrl[:len(apndFileUrl)-(len(filename)+1)]
+	}
+
+	return apndFileUrl
+}
+
 // SscrpPostApndFileUrlDnld : "SSC-02-009	구독 게시글 첨부파일 URL 다운로드"
 // @Summary :
 // @Description :
@@ -5091,6 +5129,9 @@ func SscrpPostApndFileUrlDnld(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApndFi
 			Logs(myDbmlMmbInfo)
 		return
 	}
+
+	// 로직경로, 파일명 관련 데이터베이스 마이그레이션 전 보정로직
+	pRequest.ApndFileUrl = AdjustFileUrlBeforeMigration(pRequest.ApndFileUrl)
 
 	u = new(ApndUrlElement)
 
@@ -5495,6 +5536,9 @@ func SscrpPostApndFileUrlDnldBlb(db *gorm.DB, pRequest *bmlmafiassc.SscrpPostApn
 			Logs(myDbmlMmbInfo)
 		return
 	}
+
+	// 로직경로, 파일명 관련 데이터베이스 마이그레이션 전 보정로직
+	pRequest.ApndFileUrl = AdjustFileUrlBeforeMigration(pRequest.ApndFileUrl)
 
 	u = new(ApndUrlElement)
 
