@@ -2653,17 +2653,19 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 			encNew.Loggingf("destUriNPath", destUriNPath, "destFullUrl", destFullUrl, "filenameExt", filenameExt)
 
-			// 원본
-			postFileThumn = postFileBaseThumn
-			// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
-			// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
-			postFileThumn.FileLogicPath = destFullUrl
-			// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
-			//postFileThumn.FileLogicPath = destUriNPath
-			//postFileThumn.FileNm = filenameExt
-			postFileThumn.ImgThumnSeq = 1
-			postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
-			postFileThumns = append(postFileThumns, postFileThumn)
+			// 이미지 썸네일에도 원본 저장
+			if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				postFileThumn = postFileBaseThumn
+				// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
+				// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
+				postFileThumn.FileLogicPath = destFullUrl
+				// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
+				//postFileThumn.FileLogicPath = destUriNPath
+				postFileThumn.FileNm = filenameExt
+				postFileThumn.ImgThumnSeq = 1
+				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
+				postFileThumns = append(postFileThumns, postFileThumn)
+			}
 
 			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
 			//pParam.S3Info.DeleteObject(pParam.UrlElement.Path)
