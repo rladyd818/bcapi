@@ -49,8 +49,8 @@ func votBrdAuthCheck(db *gorm.DB, cartMmbDvCd, cartRegId, votBrdNo string) (stri
 		Where(`cvb.cart_reg_id = ? AND cvba.cart_mmb_dv_cd = ?`, cartRegId, cartMmbDvCd)
 	err := d1.Count(&votBrdAuthCnt).Error
 	if err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "votBrdAuthCheck-->Count", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E002221094, err.Error())
 		return "", nil
 	}
 
@@ -81,7 +81,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, *pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -91,7 +91,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -106,7 +106,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ?`, res.CartRegId)
 	err = d1.Scan(&cartMmbGrdInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartMmbGrdInfo-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221002, err.Error())
 		return false, bcnmafiacommon.E002221002, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -117,7 +117,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ? AND cart_vot_brd_no = ?`, res.CartRegId, pRequest.CartVotBrdNo)
 	err = d2.Find(&cartVotBrdRegId).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartVotBrdRegId-->Count", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
 		return false, bcnmafiacommon.E002221004, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -363,11 +363,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 투표 이미지의 임시파일 삭제
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-		return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221003Msg, resp
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
@@ -772,11 +768,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 		// 투표 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-			return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221040Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 	}
 
 	tx = tx.Commit()
@@ -864,6 +856,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221042, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221042, bcnmafiacommon.E002221040Msg
 	}
 
@@ -1104,11 +1097,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 
 		// 투표 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-			return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221040Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 	}
 
 	tx = tx.Commit()
@@ -1555,11 +1544,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 				// 투표 선택지의 첨부파일 이미지 임시파일 삭제
 				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.ApndUrl)
-				if !rslt {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-					return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-				}
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 
 				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
@@ -1634,16 +1619,12 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 	// 투표 이미지의 임시파일 삭제
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", rslt)
 
 	tx = tx.Commit()
 	if tx.Error != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221010, err.Error())
 		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221019Msg
 	}
 
@@ -2182,11 +2163,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 		// 투표 선택지 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221062)
-			return true, bcnmafiacommon.E002221062, bcnmafiacommon.E002221039Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 	}
 
 	// 선택지내용 사용에 따른 추가 작업 N 인 경우 업데이트 하지 않음
@@ -2782,11 +2759,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 		// 투표 선택지 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221062)
-			return true, bcnmafiacommon.E002221062, bcnmafiacommon.E002221039Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 	}
 
 	// 임시저장, 예약 카르텔 투표 선택지 정보 수정
@@ -3210,11 +3183,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo)
 
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pDelUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 
 	tx = tx.Commit()
 	if tx.Error != nil {
