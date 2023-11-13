@@ -2289,24 +2289,25 @@ func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 			}
 		}
 	}
-	for _, w := range updatedPostFileThumns {
-		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "w.FileLogicPath", w.FileLogicPath, "w.FileNm", w.FileNm)
+	// 이전 첨부파일은 50글자 이상 자르기 가공이 없어 정상적이지 않을 수 있는 것에 대해 무시
+	for i, w := range updatedPostFileThumns {
+		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", i, w)
 	}
 
-	//// upsert
-	//crdValid = tx.Clauses(clause.OnConflict{
-	//	UpdateAll: true,
-	//}).Create(&updatedPostFileThumns)
-	//err = crdValid.Error
-	//if err != nil {
-	//	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "err", err, "updatedPostFileThumns", updatedPostFileThumns)
-	//	return
-	//}
-	//utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
-	//if crdValid.RowsAffected < int64(len(updatedPostFileThumns)) {
-	//	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "updatedPostFileThumns", updatedPostFileThumns)
-	//	return
-	//}
+	// upsert
+	crdValid = db.Clauses(clause.OnConflict{
+		UpdateAll: true,
+	}).Create(&updatedPostFileThumns)
+	err = crdValid.Error
+	if err != nil {
+		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "err", err, "updatedPostFileThumns", updatedPostFileThumns)
+		return
+	}
+	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
+	if crdValid.RowsAffected < int64(len(updatedPostFileThumns)) {
+		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "updatedPostFileThumns", updatedPostFileThumns)
+		return
+	}
 
 	return true, "", ""
 }
