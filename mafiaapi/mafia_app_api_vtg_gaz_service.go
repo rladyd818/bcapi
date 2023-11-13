@@ -1017,7 +1017,7 @@ func CartVotOptoIdxChgReq(c *gin.Context) {
 		}
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		// 카르텔투표노출숨김설정
+		// 카르텔투표선택지순번수정
 		resultFlag, errCd, errMsg := bizmafiaservice.CartVotOptoIdxChg(db, mmbInfo, reqInfo.D.(*bmlmafiavtg.CartVotOptoIdxChgReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
