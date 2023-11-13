@@ -885,6 +885,13 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoReg.BascPmtMnyPrice
 			salePriceInfo.SalePrice = decimal.Zero
 		}
+	} else if strings.Compare(pSalePriceInfoReg.PmtMetdCd, "PM01000003") == 0 {
+		if strings.Compare(pSalePriceInfoReg.PmtMnyCd, "PM01100300") == 0 {
+			salePriceInfo.AndidIapPriceId = pSalePriceInfoReg.AndidIapPriceId
+			salePriceInfo.IosIapPriceId = pSalePriceInfoReg.IosIapPriceId
+		} else {
+			salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt)
+		}
 	} else {
 		salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoReg.SalePriceQnt)
 	}
@@ -1042,6 +1049,13 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			salePriceInfo.BascPmtMnyCd = pSalePriceInfoChg.BascPmtMnyCd
 			salePriceInfo.BascPmtMnyPrice = pSalePriceInfoChg.BascPmtMnyPrice
 			salePriceInfo.SalePrice = decimal.Zero
+		}
+	} else if strings.Compare(pSalePriceInfoChg.PmtMetdCd, "PM01000003") == 0 {
+		if strings.Compare(pSalePriceInfoChg.PmtMnyCd, "PM01100300") == 0 {
+			salePriceInfo.AndidIapPriceId = pSalePriceInfoChg.AndidIapPriceId
+			salePriceInfo.IosIapPriceId = pSalePriceInfoChg.IosIapPriceId
+		} else {
+			salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt)
 		}
 	} else {
 		salePriceInfo.SalePrice = decimal.NewFromInt(pSalePriceInfoChg.SalePriceQnt)
