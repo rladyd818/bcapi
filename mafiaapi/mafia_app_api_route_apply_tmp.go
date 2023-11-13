@@ -59,7 +59,7 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//
 	//rgMigrateAPIs := r.Group("/migr").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
-	//	rgMigrateAPIs.POST("/postfilethumn", migratePostFileThumn)
+	//	rgMigrateAPIs.POST("/migratepostfilethumn", migratePostFileThumn)
 	//}
 }
 

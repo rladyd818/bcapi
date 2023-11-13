@@ -2218,73 +2218,95 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 	return reply, true, "", ""
 }
 
+// MigratePostFileThumn 게시물 첨부파일 썸네일 로직경로 마이그레이션
 func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 	var (
-		posts []dbmlmafiacart.CartPost
+		//posts []dbmlmafiacart.CartPost
 		//postFiles      []dbmlmafiacart.PostFile
-		//postFileThumns []dbmlmafiacart.PostFileThumn
+		postFileThumn         *dbmlmafiacart.PostFileThumn
+		postFileThumns        []dbmlmafiacart.PostFileThumn
+		updatedPostFileThumns []dbmlmafiacart.PostFileThumn
 
-		encNew       *utility.ErrNCode
-		tx, crdValid *gorm.DB
-		err, txErr   error
+		urlSlipt, fileSplit []string
+		lastIdx             int
+
+		encNew   *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
 	// 전체 게시물 조회
-	crdValid = db.Find(&posts)
+	crdValid = db.Find(&postFileThumns)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("MigratePostFileThumn -> Find(&post)").
-			SetErrCode("", "", "모든 게시물 조회 실패").
-			Logfs("posts", posts)
-		return
+			SetErrCode("", "", "모든 게시물 썸네일 조회 실패").
+			SetErr(err).
+			Logfs("postFileThumns", postFileThumns)
+		return false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
 
-	// DB 트랜잭션 시작
-	tx = db.Begin()
-	defer func() {
-		if r := recover(); r != nil {
-			tx.Rollback()
-			utility.PrintLog(nil, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+	// 삭제된 게시물 모두 첨부파일, 썸네일 삭제
+	for _, v := range postFileThumns {
+		// 경로가 없는 경우 패스
+		if len(v.FileLogicPath) < 1 {
+			continue
 		}
 
-		if encNew.ErrCode() != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
-			if !encNew.TxSucess() {
-				tx.Rollback()
-				return
+		postFileThumn = &v
+
+		// 경로 분할해서 마지막 문자열 추출
+		urlSlipt = strings.Split(v.FileLogicPath, "/")
+		lastIdx = len(urlSlipt) - 1
+		// 경로가 슬래쉬로 끝난 경우
+		if len(urlSlipt[lastIdx]) < 1 {
+			// 그냥 파일명과 결합
+			postFileThumn.FileLogicPath = v.FileLogicPath + v.FileNm
+			updatedPostFileThumns = append(updatedPostFileThumns, *postFileThumn)
+			continue
+		} else {
+			fileSplit = strings.Split(urlSlipt[lastIdx], ".")
+			// 경로에 파일명이 없는 경우 = 파일명에 "." 이 존재하면 파일명이라고 치부
+			if len(fileSplit) < 2 {
+				// 파일명이 있는지 확인 후 파일명 합치기
+				if len(v.FileNm) > 0 {
+					// 그냥 파일명과 결합
+					postFileThumn.FileLogicPath = v.FileLogicPath + "/" + v.FileNm
+					updatedPostFileThumns = append(updatedPostFileThumns, *postFileThumn)
+					continue
+				}
+			} else {
+				// 파일명인 경우
+				// 파일명 컬럼이 비어있다면 경로에서 파일명 추출하여 저장
+				if len(v.FileNm) < 1 {
+					postFileThumn.FileNm = urlSlipt[lastIdx]
+					updatedPostFileThumns = append(updatedPostFileThumns, *postFileThumn)
+					continue
+				}
 			}
 		}
-
-		txErr = tx.Commit().Error
-		if txErr != nil {
-			tx.Rollback()
-			utility.NewEnc(nil, bcncommon.SystemLogDebug).SetTag("Commit").
-				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
-				Logs(txErr)
-			return
-		}
-	}()
-
-	if err = tx.Error; err != nil {
-		encNew.SetTag("tx.Error").
-			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
-			SetErr(err)
-		return false, encNew.Code(), encNew.Msg()
+	}
+	for _, w := range updatedPostFileThumns {
+		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "w.FileLogicPath", w.FileLogicPath, "w.FileNm", w.FileNm)
 	}
 
-	// 삭제된 게시물 모두 첨부파일, 썸네일 삭제
-	for _, v := range posts {
-		if IsSame(v.PostStCd, "CA00900003") {
+	//// upsert
+	//crdValid = tx.Clauses(clause.OnConflict{
+	//	UpdateAll: true,
+	//}).Create(&updatedPostFileThumns)
+	//err = crdValid.Error
+	//if err != nil {
+	//	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "err", err, "updatedPostFileThumns", updatedPostFileThumns)
+	//	return
+	//}
+	//utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
+	//if crdValid.RowsAffected < int64(len(updatedPostFileThumns)) {
+	//	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "updatedPostFileThumns", updatedPostFileThumns)
+	//	return
+	//}
 
-		}
-	}
-
-	// 삭제된 게시물 모두 첨부파일 삭제
-	// 삭제된 게시물 첨부파일여부 노, 첨부파일수 0
-	// 첨부파일 썸네일 테이블 모두 조회
-	// 첨부파일 경로에 파일명이 없는 경우 파일명을 조합해줌
-	return
+	return true, "", ""
 }

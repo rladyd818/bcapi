@@ -543,18 +543,6 @@ func migratePostFileThumn(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		_ = c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PanicReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			} else {
-				c.AbortWithStatus(400)
-			}
-			return
-		}
-
 		resultFlag, errCd, errMsg := bizmafiaservice.MigratePostFileThumn(db)
 
 		// 정상 처리 및 오류 정보 회신
