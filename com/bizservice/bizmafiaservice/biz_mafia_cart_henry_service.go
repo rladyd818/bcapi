@@ -4892,7 +4892,7 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 								,apnd_video_file_cnt
 								,srt_seq
 								,rlse_yn`).
-		Table(`(select * from cart_brd where brd_st_cd = 'CA00800002' and brd_typ_cd = 'CA00700005') cb`)
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeSscrp)
 
 	brdQ = db.Select(`cart_brd_reg_id
 								,cart_reg_id
@@ -5804,9 +5804,12 @@ func CartInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd != ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_reg_id = c.cart_reg_id`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			cartNEntyV110.CartRegId,
+			// 한줄응원, 일반, 스토리, 구독
+			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -6487,9 +6490,12 @@ func CartInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중 - 게시판이 공개가 아닌 경우 비회원은 조회할 수 없음
-		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd != ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_reg_id = c.cart_reg_id`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			cartNEntyV110.CartRegId,
+			// 한줄응원, 일반, 스토리, 구독
+			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -7023,9 +7029,12 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd != ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			cartNEntyV110.CartRegId,
+			// 한줄응원, 일반, 스토리, 구독
+			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -10012,7 +10021,7 @@ func PostMvgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// 이동 대상 게시판이 한줄응원, 공지사항이면 안됨
+	// 이동 대상 게시판이 한줄응원, 공지사항이면 안됨. TODO 숏츠도 안될 것임
 	err = db.Select(`com_cd_info.com_cd_nm`).
 		Table(`(select brd_typ_cd from cart_brd where brd_no = ?) cb`, pRequest.BrdNo).
 		Joins(`inner join (select * from com_cd_info where com_cd = ? or com_cd = ?) com_cd_info
@@ -10399,9 +10408,12 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd != ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
-			pRequest.BrdNo, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			pRequest.BrdNo, cartNEntyV110.CartRegId,
+			// 한줄응원, 일반, 스토리, 구독
+			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
@@ -10830,9 +10842,12 @@ func CartNotiMttrListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 : 공지사항이 아닌 게시판, 게시판 상태 : 사용중
-		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_reg_id = c.cart_reg_id`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			cartNEntyV110.CartRegId,
+			// 한줄응원, 일반, 스토리, 구독
+			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 : 게시중
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).

@@ -5662,8 +5662,8 @@ func SscrpBltnatclMvgSscrpBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
     				on mmb_cart_brd_bkmk.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join com_cd_info
 					on com_cd_info.com_cd = cb.brd_typ_cd`).
-		Joins(`inner join (select * from mmb_ntry_cart_info where cart_ntry_st_cd = 'CA00300004' and mmb_reg_id = ?) mnci
-					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`inner join (select * from mmb_ntry_cart_info where cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
+					on mnci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId).
 		// 카르텔 회원 권한
 		Joins(`inner join (select * from cart_mmb_grd) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
