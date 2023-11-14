@@ -1694,6 +1694,7 @@ func SalePmtPtclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 	dbSalePmtList = dbSalePmtList.Joins("JOIN com_cd_info cci3 ON cnspi.basc_pmt_mny_cd = cci3.com_cd")
 	dbSalePmtList = dbSalePmtList.Joins("JOIN com_cd_info cci4 ON cnpi.pmt_st_cd = cci4.com_cd")
 	dbSalePmtList = dbSalePmtList.Joins("JOIN com_cd_info cci5 ON cnpi.pmt_metd_cd = cci5.com_cd")
+	dbSalePmtList = dbSalePmtList.Where("cnsi.cart_nft_sale_no = ?", pRequest.CartNftSaleNo)
 
 	if strings.Compare(pRequest.Nick, "") != 0 {
 		dbSalePmtList = dbSalePmtList.Where("mi.nick LIKE ?", "%"+pRequest.Nick+"%")
