@@ -3459,8 +3459,8 @@ func NftPmtDtlsPtclInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		dbNftPmtWithLegt := db.Select(`
 			cnpi.cart_nft_pmt_no AS TrscNo,
 			cnpi.pmt_metd_cd AS PmtMetdCd,
-			cci.com_cd AS PmtMetdCd,
 			cci.com_cd_nm PmtMetdNm,
+			CONCAT(mlpmi.pmt_metd_nm, '(', LEFT(mlpmi.pmt_metd_reg_no, 4), ')') AS CrdNm,
 			cnpi.legt_pmt_apv_no AS ApvNo,
 			cnpi.itlm_mms_cnt AS ItlmMmsCnt,
 			cnpi.tot_pmt_amt AS PmtAmt,

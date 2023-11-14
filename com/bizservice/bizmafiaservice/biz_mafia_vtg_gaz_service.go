@@ -49,8 +49,8 @@ func votBrdAuthCheck(db *gorm.DB, cartMmbDvCd, cartRegId, votBrdNo string) (stri
 		Where(`cvb.cart_reg_id = ? AND cvba.cart_mmb_dv_cd = ?`, cartRegId, cartMmbDvCd)
 	err := d1.Count(&votBrdAuthCnt).Error
 	if err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, "votBrdAuthCheck-->Count", err.Error())
+		utility.PrintLog(bcncommon.SystemLogError, bcnmafiacommon.E002221094, err.Error())
 		return "", nil
 	}
 
@@ -81,7 +81,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, *pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -91,7 +91,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -106,7 +106,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ?`, res.CartRegId)
 	err = d1.Scan(&cartMmbGrdInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartMmbGrdInfo-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221002, err.Error())
 		return false, bcnmafiacommon.E002221002, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -117,7 +117,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		Where(`cart_reg_id = ? AND cart_vot_brd_no = ?`, res.CartRegId, pRequest.CartVotBrdNo)
 	err = d2.Find(&cartVotBrdRegId).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartVotBrdRegId-->Count", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
 		return false, bcnmafiacommon.E002221004, bcnmafiacommon.E002221003Msg, resp
 	}
@@ -161,7 +161,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if err := tx.Create(&cartVotBaseInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartVotBaseInfo-->Create", err.Error())
 		return false, bcnmafiacommon.E002221003, bcnmafiacommon.E002221003Msg, resp
 	}
 
@@ -181,7 +181,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			}
 		}
 		if err := tx.Create(&cartVotAuthList).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartVotAuth-->Create", err.Error())
 			return false, bcnmafiacommon.E00221005, bcnmafiacommon.E002221003Msg, resp
 		}
 	}
@@ -265,7 +265,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg, resp
 					}
@@ -310,7 +310,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg, resp
 				}
@@ -354,7 +354,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		resp.CartVotNo = cartVotBaseInfo.CartVotNo
 
 		if err := tx.Create(&cartVotThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->cartVotImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221009, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221009, bcnmafiacommon.E002221003Msg, resp
@@ -363,17 +363,13 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 
 	// 투표 이미지의 임시파일 삭제
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-		return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221003Msg, resp
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->VotTempImgFile->AwsS3DeleteFile", rslt)
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
 	txErr := tx.Commit().Error
 	if txErr != nil {
 		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogError, "MafCrdMingReqJob->Commit Error")
+		utility.PrintLog(nil, bcncommon.SystemLogError, "CartVotBaseInfoReg->Commit Error")
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E002221010, txErr.Error())
 		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221020Msg, resp
 	}
@@ -392,7 +388,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221014Msg, resp
 	}
@@ -400,7 +396,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221014Msg, resp
 	}
@@ -426,7 +422,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id AND cart_vot_no = ?", pRequest.CartVotNo)
 	err = d1.Find(&resp.CartVotBaseInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->CartVotBaseInfo-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221014, err.Error())
 		return false, bcnmafiacommon.E002221014, bcnmafiacommon.E002221014Msg, resp
 	}
@@ -443,7 +439,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Where("cmg.cart_mmb_dv_cd != ?", bcnmafiacart.CartMmbDvMaster)
 	err = d2.Scan(&resp.VotPtcnPosbAuthGrdList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->VotPtcnPosbAuthGrdList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002210015, err.Error())
 		return false, bcnmafiacommon.E002210015, bcnmafiacommon.E002221014Msg, resp
 	}
@@ -461,14 +457,14 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", pRequest.CartVotNo, bcnmafiacart.ImgSize1)
 	err = d3.Find(&resp.VotOrgImg).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->VotOrgImg-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221016, err.Error())
 		return false, bcnmafiacommon.E002221016, bcnmafiacommon.E002221014Msg, resp
 	}
 	resp.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 	// 앱용 이미지
-	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 		d4 := db.Select(`
 			cvti.reg_seq AS vot_Thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -477,7 +473,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", pRequest.CartVotNo, bcnmafiacart.ImgSize375)
 		err = d4.Find(&resp.VotThumnImg.VotThumnImgPatList).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->VotThumnImgPatList-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221017, err.Error())
 			return false, bcnmafiacommon.E002221017, bcnmafiacommon.E002221014Msg, resp
 		}
@@ -495,7 +491,7 @@ func CartVotBaseInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", pRequest.CartVotNo, bcnmafiacart.ImgSize600)
 		err = d5.Find(&resp.VotThumnImg.VotThumnImgPatList).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoInq-->VotThumnImgPatList-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221018, err.Error())
 			return false, bcnmafiacommon.E002221018, bcnmafiacommon.E002221014Msg, resp
 		}
@@ -531,14 +527,14 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221040Msg
 	}
 
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221040Msg
 	}
@@ -552,7 +548,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	// 카르텔 투표 등록 ID조회
 	d1 := db.Select("cart_vot_reg_id").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	if err = d1.Take(&cartVotRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg-->cartVotRegId-->Find", err.Error())
 		return false, bcnmafiacommon.E002221041, bcnmafiacommon.E002221040Msg
 	}
 
@@ -572,8 +568,9 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		"modifr":    pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg-->PrgrCartVotBaseInfo-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221042, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221042, bcnmafiacommon.E002221040Msg
 	}
 
@@ -588,7 +585,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		votImgDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
 		err = votImgDel.Delete(dbmlmafiacart.CartVotThumnImg{}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg-->votImgDel-->Delete", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221043, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221043, bcnmafiacommon.E002221040Msg
@@ -599,6 +596,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221040Msg
 		}
 
@@ -678,7 +676,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg->S3SaveImg->VotThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221040Msg
 					}
@@ -723,7 +721,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg->S3SaveImg->VotOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221040Msg
 				}
@@ -745,6 +743,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221040Msg
 				}
 
@@ -764,7 +763,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 		}
 
 		if err := tx.Create(&cartVotThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg->cartVotThumnImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221044, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221044, bcnmafiacommon.E002221040Msg
@@ -772,11 +771,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 		// 투표 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-			return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221040Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotBaseInfoChg->VotTempImg->AwsS3DeleteFile", rslt)
 	}
 
 	tx = tx.Commit()
@@ -815,14 +810,14 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221040Msg
 	}
 
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221040Msg
 	}
@@ -836,7 +831,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	// 카르텔 투표 등록 ID조회
 	d1 := db.Select("cart_vot_reg_id").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	if err = d1.Take(&cartVotRegId).Error; err != nil {
-		//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotRegId-->Find", err.Error())
 		return false, bcnmafiacommon.E002221041, bcnmafiacommon.E002221040Msg
 	}
 
@@ -862,8 +857,9 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		"modifr":             pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->CartVotBaseInfo-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221042, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221042, bcnmafiacommon.E002221040Msg
 	}
 
@@ -871,7 +867,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	votPtcnPosbAuthGrdDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
 	err = votPtcnPosbAuthGrdDel.Delete(dbmlmafiacart.CartVotAuth{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->votPtcnPosbAuthGrdDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211045, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002211045, bcnmafiacommon.E002221040Msg
@@ -883,7 +879,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		Where(`cart_reg_id = ?`, res.CartRegId)
 	err = d3.Scan(&cartMmbGrdInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartMmbGrdInfo-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221002, err.Error())
 		return false, bcnmafiacommon.E002221002, bcnmafiacommon.E002221040Msg
 	}
@@ -904,7 +900,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 			}
 		}
 		if err := tx.Create(&cartVotAuthList).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotAuthList-->Create", err.Error())
 			return false, bcnmafiacommon.E00221005, bcnmafiacommon.E002221040Msg
 		}
 	}
@@ -920,7 +916,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		votImgDel := tx.Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo)
 		err = votImgDel.Delete(dbmlmafiacart.CartVotThumnImg{}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->votImgDel-->Delete", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221043, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221043, bcnmafiacommon.E002221040Msg
@@ -931,6 +927,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		img, _, err := utility.S3GetImgFile(pRequest.VotImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221040Msg
 		}
 
@@ -1010,7 +1007,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg->S3SaveImg->VotThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221040Msg
 					}
@@ -1055,7 +1052,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg->S3SaveImg->VotOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221008)
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221040Msg
 				}
@@ -1077,6 +1074,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221040Msg
 				}
 
@@ -1096,7 +1094,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		}
 
 		if err := tx.Create(&cartVotThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg->cartVotThumnImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221044, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221044, bcnmafiacommon.E002221040Msg
@@ -1104,11 +1102,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 
 		// 투표 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.VotImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221011)
-			return true, bcnmafiacommon.E002221011, bcnmafiacommon.E002221040Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg->VotTempImg->AwsS3DeleteFile", rslt)
 	}
 
 	tx = tx.Commit()
@@ -1138,14 +1132,14 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221019Msg
 	}
 
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221019Msg
 	}
@@ -1170,7 +1164,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		Table("(SELECT cart_vot_reg_id FROM cart_vot WHERE cart_vot_no = ?) AS cv", pRequest.CartVotNo).
 		Joins("LEFT OUTER JOIN cart_vot_opto cvo ON cv.cart_vot_reg_id = cvo.cart_vot_reg_id")
 	if err := d1.Find(&optoRegInfo).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->optoRegInfo-->Find", err.Error())
 		return false, bcnmafiacommon.E002221021, bcnmafiacommon.E002221019Msg
 	}
 
@@ -1267,7 +1261,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->S3SaveImg->VotOptoThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221019Msg
 					}
@@ -1313,7 +1307,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->S3SaveImg->VotOptoOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221019Msg
 				}
@@ -1354,7 +1348,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		}
 
 		if err := tx.Create(&cartVotOptoThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->cartVotOptoThumnImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221022, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221022, bcnmafiacommon.E002221019Msg
@@ -1461,7 +1455,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 							if err != nil {
 								tx.Rollback()
-								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->S3SaveImg->VotOptoFileThumnImg")
 								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 								return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221019Msg
 							}
@@ -1507,7 +1501,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotOptoFileImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->S3SaveImg->VotOptoFileOrgImg")
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221019Msg
 						}
@@ -1555,14 +1549,10 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 
 				// 투표 선택지의 첨부파일 이미지 임시파일 삭제
 				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.ApndUrl)
-				if !rslt {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-					return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-				}
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->VotOptoFileTempImg->AwsS3DeleteFile", rslt)
 
 				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg->cartVotOptoFileImgs->Create", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221023, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221023, bcnmafiacommon.E002221019Msg
@@ -1576,7 +1566,8 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			}
 
 			if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->cartVotOptoFileReg->Create", err.Error())
+				tx.Rollback()
 				return false, bcnmafiacommon.E002221024, bcnmafiacommon.E002221019Msg
 			}
 		}
@@ -1597,7 +1588,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				Table("sys_img_info sii").
 				Joins("INNER JOIN sys_img_thumn sit ON sii.sys_img_reg_id = sit.sys_img_reg_id")
 			if err := d5.Scan(&sysImgInfos).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbList", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->sysImgInfos->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211025, err.Error())
 				return false, bcnmafiacommon.E002211025, bcnmafiacommon.E002221019Msg
 			}
@@ -1621,29 +1612,27 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 				}
 			}
 			if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->cartVotOptoSocInfos-->Create", err.Error())
+				tx.Rollback()
 				return false, bcnmafiacommon.E002221026, bcnmafiacommon.E002221019Msg
 			}
 		}
 	}
 
 	if err := tx.Create(&cartVotOptoReg).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->cartVotOptoReg-->Create", err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221019, bcnmafiacommon.E002221019Msg
 	}
 
-	// 투표 이미지의 임시파일 삭제
+	// 투표 선택지 이미지의 임시파일 삭제
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoReg-->VotOptoTempImg-->AwsS3DeleteFile", rslt)
 
 	tx = tx.Commit()
 	if tx.Error != nil {
 		tx.Rollback()
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221010, err.Error())
 		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221019Msg
 	}
 
@@ -1661,14 +1650,14 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205002, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221027Msg, resp
 	}
 
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221012, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221027Msg, resp
 	}
@@ -1689,7 +1678,7 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Where("cv.cart_vot_no = ?", pRequest.CartVotNo).Order("cvo.srt_seq ASC")
 	err = d1.Find(&resp.CartVotOptoMgntList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->CartVotOptoMgntList-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221028, err.Error())
 		return false, bcnmafiacommon.E002221028, bcnmafiacommon.E002221027Msg, resp
 	}
@@ -1707,14 +1696,14 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", cartVotOpto.CartVotOptoNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVotOpto.OptoOrgImg).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->OptoOrgImg-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221029, err.Error())
 			return false, bcnmafiacommon.E002221029, bcnmafiacommon.E002221027Msg, resp
 		}
 		cartVotOpto.OptoOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvoti.reg_seq AS opto_img_idx,
 			cvoti.file_logic_path AS opto_thumn_img_url
@@ -1723,7 +1712,7 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 				Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", cartVotOpto.CartVotOptoNo, bcnmafiacart.ImgSize375)
 			err = d3.Scan(&cartVotOpto.OptoThumnImg.OptoThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->CntnDvApp(MblWeb)-->OptoThumnImgPatList->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221030, err.Error())
 				return false, bcnmafiacommon.E002221030, bcnmafiacommon.E002221027Msg, resp
 			}
@@ -1746,7 +1735,7 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 				Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", cartVotOpto.CartVotOptoNo, bcnmafiacart.ImgSize100)
 			err = d4.Scan(&cartVotOpto.OptoThumnImg.OptoThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->CntnDvWeb-->OptoThumnImgPatList-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221031, err.Error())
 				return false, bcnmafiacommon.E002221031, bcnmafiacommon.E002221027Msg, resp
 			}
@@ -1797,13 +1786,13 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Where("cvo.cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 	err := d1.Find(&cartVotOptoInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->cartVotOptoInfo-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221033, err.Error())
 		return false, bcnmafiacommon.E002221033, bcnmafiacommon.E002221032Msg, resp
 	}
 
-	//앱용 썸네일
-	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+	// 앱용 썸네일
+	if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 		// 투표 선택지 썸네일 이미지 조회(수정화면이기에 원본 필요없음)
 		d2 := db.Select(`
 			cvoti.reg_seq AS opto_img_idx,
@@ -1813,7 +1802,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", pRequest.CartVotOptoNo, bcnmafiacart.ImgSize60)
 		err = d2.Scan(&resp.OptoThumnImg.OptoThumnImgPatList).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvApp(MblWeb)-->OptoThumnImgPatList-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211035, err.Error())
 			return false, bcnmafiacommon.E002211035, bcnmafiacommon.E002221032Msg, resp
 		}
@@ -1832,7 +1821,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", pRequest.CartVotOptoNo, bcnmafiacart.ImgSize100)
 		err = d3.Scan(&resp.OptoThumnImg.OptoThumnImgPatList).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvWeb-->OptoThumnImgPatList-->Scan", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221034, err.Error())
 			return false, bcnmafiacommon.E002221034, bcnmafiacommon.E002221032Msg, resp
 		}
@@ -1857,7 +1846,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		// 투표 선택지 파일이 이미지 일 경우 썸네일 추가 조회
 		if cartVotOptoInfo.OptoApndFileCd == bcnmafiacart.OptoApndFilePoto {
 			// 앱용 이미지
-			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 				d4 := db.Select(`
 					cvofti.reg_seq AS opto_file_thumn_img_idx,
 					cvofti.file_logic_path AS opto_file_thumn_img_url
@@ -1868,7 +1857,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 					Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize335)
 				err = d4.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvApp(MblWeb)-->OptoFileThumnImgPatList-->Scan", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221036, err.Error())
 					return false, bcnmafiacommon.E002221036, bcnmafiacommon.E002221032Msg, resp
 				}
@@ -1888,7 +1877,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 					Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize600)
 				err = d5.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvWeb-->OptoFileThumnImgPatList-->Scan", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221037, err.Error())
 					return false, bcnmafiacommon.E002221037, bcnmafiacommon.E002221032Msg, resp
 				}
@@ -1911,7 +1900,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			// 소셜시스템이미지 해상도코드 정해지지않음
 			err = d6.Scan(&resp.OptoSocInfoList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->OptoSocInfoList-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221038, err.Error())
 				return false, bcnmafiacommon.E002221038, bcnmafiacommon.E002221032Msg, resp
 			}
@@ -1977,7 +1966,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	// 카르텔 투표 선택지 등록 ID조회
 	d1 := db.Select("cart_vot_opto_reg_id").Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 	if err := d1.Take(&cartVotOptoRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoRegId->Find", err.Error())
 		return false, bcnmafiacommon.E002221047, bcnmafiacommon.E002221039Msg
 	}
 
@@ -1995,7 +1984,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		votOptoImgDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 		err := votOptoImgDel.Delete(dbmlmafiacart.CartVotOptoThumnImg{}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoImgDel-->Delete", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221048, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221048, bcnmafiacommon.E002221039Msg
@@ -2086,7 +2075,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 					}
@@ -2133,7 +2122,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 				}
@@ -2174,7 +2163,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		}
 
 		if err := tx.Create(&cartVotOptoThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->cartVotOptoThumnImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221050, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221050, bcnmafiacommon.E002221039Msg
@@ -2182,11 +2171,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 		// 투표 선택지 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221062)
-			return true, bcnmafiacommon.E002221062, bcnmafiacommon.E002221039Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->VotOptoTempImg->AwsS3DeleteFile", rslt)
 	}
 
 	// 선택지내용 사용에 따른 추가 작업 N 인 경우 업데이트 하지 않음
@@ -2201,8 +2186,9 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			"modifr":          pMmbInfo.MmbRegId,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->VotOptoBaseInfo-->Update", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221051, err.Error())
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221051, bcnmafiacommon.E002221039Msg
 		}
 
@@ -2213,7 +2199,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 			err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
 				tx.Rollback()
 				return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
@@ -2224,7 +2210,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			// 수정 전 카르텔 투표 선택지 파일 등록 번호 조회
 			d3 := db.Select("cart_vot_opto_file_no").Table("cart_vot_opto_file").Where("cart_vot_opto_reg_id = ?", cartVotOptoRegId)
 			if err := d3.Take(&cartVotOptoFileNo).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoFileNo-->Take", err.Error())
 				return false, bcnmafiacommon.E002221052, bcnmafiacommon.E002221039Msg
 			}
 
@@ -2247,7 +2233,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvoi.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
 				err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
@@ -2275,7 +2261,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					imgSeq   int
 				}
 
-				// 투표 선택지일 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
+				// 투표 선택지일 첨부파일의 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
 				// 그래서
 				resizList := [3]ResizeList{
 					{0, 0, bcnmafiacart.ImgSize1},       //원본
@@ -2319,7 +2305,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 						}
@@ -2393,7 +2379,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 						}
@@ -2434,7 +2420,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				}
 
 				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
@@ -2448,7 +2434,8 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			}
 
 			if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				tx.Rollback()
 				return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
 			}
 		}
@@ -2466,7 +2453,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 			votOptoSocDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 			err := votOptoSocDel.Delete(dbmlmafiacart.CartVotOptoSocInfo{}).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoSocDel-->Delete", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221058, err.Error())
 				tx.Rollback()
 				return false, bcnmafiacommon.E002221058, bcnmafiacommon.E002221039Msg
@@ -2481,7 +2468,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				Table("sys_img_info sii").
 				Joins("INNER JOIN sys_img_thumn sit ON sii.sys_img_reg_id = sit.sys_img_reg_id")
 			if err := d6.Scan(&sysImgInfos).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbList", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->sysImgInfos-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211025, err.Error())
 				return false, bcnmafiacommon.E002211025, bcnmafiacommon.E002221039Msg
 			}
@@ -2504,7 +2491,8 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					}
 				}
 				if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
 				}
 			}
@@ -2561,7 +2549,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	d7 := db.Select("vot_strdt, vot_enddt").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err := d7.Find(&votStrEndDt).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votStrEndDt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221060, err.Error())
 		return false, bcnmafiacommon.E002221060, bcnmafiacommon.E002221039Msg
 	}
@@ -2577,7 +2565,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	// 카르텔 투표 선택지 등록 ID조회
 	d1 := db.Select("cart_vot_opto_reg_id").Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 	if err := d1.Take(&cartVotOptoRegId).Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoRegId-->Find", err.Error())
 		return false, bcnmafiacommon.E002221047, bcnmafiacommon.E002221039Msg
 	}
 
@@ -2595,7 +2583,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		votOptoImgDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 		err := votOptoImgDel.Delete(dbmlmafiacart.CartVotOptoThumnImg{}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoImgDel-->Delete", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221048, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221048, bcnmafiacommon.E002221039Msg
@@ -2606,6 +2594,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		img, _, err := utility.S3GetImgFile(pRequest.OptoImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221039Msg
 		}
 
@@ -2686,7 +2675,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoThumnImg")
 						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 					}
@@ -2708,6 +2697,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					// 저장된 파일의 헤더 가져오기
 					output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 					if err != nil {
+						tx.Rollback()
 						return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 					}
 
@@ -2733,7 +2723,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoOrgImg")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 				}
@@ -2755,6 +2745,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				// 저장된 파일의 헤더 가져오기
 				output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 				if err != nil {
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 				}
 
@@ -2774,7 +2765,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		}
 
 		if err := tx.Create(&cartVotOptoThumnImgs).Error; err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->cartVotOptoThumnImgs->Create", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221050, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221050, bcnmafiacommon.E002221039Msg
@@ -2782,11 +2773,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 		// 투표 선택지 이미지의 임시파일 삭제
 		rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pRequest.OptoImgUrl)
-		if !rslt {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221062)
-			return true, bcnmafiacommon.E002221062, bcnmafiacommon.E002221039Msg
-		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->VotOptoTempImg->AwsS3DeleteFile", rslt)
 	}
 
 	// 임시저장, 예약 카르텔 투표 선택지 정보 수정
@@ -2797,8 +2784,9 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		"modifr":     pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->VotOptoBaseInfo-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221063, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221063, bcnmafiacommon.E002221039Msg
 	}
 
@@ -2812,8 +2800,9 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			"opto_ctt":        pRequest.OptoCtt,
 		}).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->VotOptoBaseInfoUseY-->Update", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221051, err.Error())
+			tx.Rollback()
 			return false, bcnmafiacommon.E002221051, bcnmafiacommon.E002221039Msg
 		}
 
@@ -2825,7 +2814,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			// 수정 전 카르텔 투표 선택지 파일 등록 번호 조회
 			d3 := db.Select("cart_vot_opto_file_no").Table("cart_vot_opto_file").Where("cart_vot_opto_reg_id = ?", cartVotOptoRegId)
 			if err := d3.Take(&cartVotOptoFileNo).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetComCdList-->comCdInqReply", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoFileNo-->Find", err.Error())
 				return false, bcnmafiacommon.E002221052, bcnmafiacommon.E002221039Msg
 			}
 
@@ -2848,7 +2837,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 				err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
@@ -2858,7 +2847,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvoi.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
 				err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
@@ -2871,6 +2860,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 				if err != nil {
 					fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221039Msg
 				}
 
@@ -2930,7 +2920,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 						}
@@ -2952,6 +2942,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						// 저장된 파일의 헤더 가져오기
 						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 						if err != nil {
+							tx.Rollback()
 							return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 						}
 
@@ -3004,7 +2995,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 						if err != nil {
 							tx.Rollback()
-							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->S3SaveImg->ProfImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
 							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 						}
@@ -3025,6 +3016,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						// 저장된 파일의 헤더 가져오기
 						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
 						if err != nil {
+							tx.Rollback()
 							return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 						}
 
@@ -3044,7 +3036,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				}
 
 				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->cartProfImgs->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
@@ -3058,7 +3050,8 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			}
 
 			if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				tx.Rollback()
 				return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
 			}
 		}
@@ -3076,7 +3069,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			votOptoSocDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 			err := votOptoSocDel.Delete(dbmlmafiacart.CartVotOptoSocInfo{}).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoSocDel-->Delete", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221058, err.Error())
 				tx.Rollback()
 				return false, bcnmafiacommon.E002221058, bcnmafiacommon.E002221039Msg
@@ -3091,7 +3084,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 				Table("sys_img_info sii").
 				Joins("INNER JOIN sys_img_thumn sit ON sii.sys_img_reg_id = sit.sys_img_reg_id")
 			if err := d6.Scan(&sysImgInfos).Error; err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ApvWatgMmbListInq-->apvWatgMmbList", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->sysImgInfos-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211025, err.Error())
 				return false, bcnmafiacommon.E002211025, bcnmafiacommon.E002221039Msg
 			}
@@ -3114,7 +3107,8 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					}
 				}
 				if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->crdTrscData", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
 				}
 			}
@@ -3160,7 +3154,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	votOptoDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 	err := votOptoDel.Delete(dbmlmafiacart.CartVotOptoThumnImg{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221064, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002221064, bcnmafiacommon.E002221064Msg
@@ -3170,7 +3164,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	votOptoThumnDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 	err = votOptoThumnDel.Delete(dbmlmafiacart.CartVotOptoThumnImg{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoThumnDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211065, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002211065, bcnmafiacommon.E002221064Msg
@@ -3180,7 +3174,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 	err = votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoFileDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221066, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002221066, bcnmafiacommon.E002221064Msg
@@ -3190,7 +3184,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvof.cart_vot_opto_file_reg_id  FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?))", pRequest.CartVotOptoNo)
 	err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoFileThumnDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221067, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002221067, bcnmafiacommon.E002221064Msg
@@ -3199,7 +3193,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	votOptoSocDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 	err = votOptoSocDel.Delete(dbmlmafiacart.CartVotOptoSocInfo{}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave-->CncrnDel-->Delete", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoSocDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221068, err.Error())
 		tx.Rollback()
 		return false, bcnmafiacommon.E002221068, bcnmafiacommon.E002221064Msg
@@ -3210,11 +3204,7 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo)
 
 	rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pDelUrl)
-	if !rslt {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-		return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel->DBCartProfImgUrl->AwsS3DeleteFile", rslt)
 
 	tx = tx.Commit()
 	if tx.Error != nil {
@@ -3242,7 +3232,7 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	d1 := db.Select("vot_strdt, vot_enddt").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err := d1.Find(&votStrEndDt).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->votStrEndDt-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221060, err.Error())
 		return false, bcnmafiacommon.E002221060, bcnmafiacommon.E002221069Msg
 	}
@@ -3266,7 +3256,7 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	d2 := db.Select("cart_vot_opto_no").Table("cart_vot_opto").Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cart_vot_no = ?", pRequest.CartVotNo)
 	err = d2.Scan(&votOptoNoList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->votOptoNoList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221091, err.Error())
 		return false, bcnmafiacommon.E002221091, bcnmafiacommon.E002221072Msg
 	}
@@ -3284,9 +3274,9 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			if strings.Compare(reqOptoSeq.CartVotOptoNo, OptoNo) == 0 {
 				err = tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", reqOptoSeq.CartVotOptoNo).Update("srt_seq", reqOptoSeq.SrtSeq).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq to BeCHgSeq -->Update", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->VotOptoSeqChg-->Update", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221092, err.Error())
-					//tx.Rollback()
+					tx.Rollback()
 					return false, bcnmafiacommon.E002221092, bcnmafiacommon.E002221069Msg
 					break
 				}
@@ -3295,11 +3285,11 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 투표 상태 업데이트
-	err = db.Table("cart_vot").Where(`cart_vot_no = ?`, pRequest.CartVotNo).Update("cart_vot_st_cd", pRequest.CartVotStCd).Error
+	err = tx.Table("cart_vot").Where(`cart_vot_no = ?`, pRequest.CartVotNo).Update("cart_vot_st_cd", pRequest.CartVotStCd).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FaqSeqChg-->ChgSeq to BeCHgSeq -->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->cartVotStCd-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221069, err.Error())
-		//tx.Rollback()
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221069, bcnmafiacommon.E002221069Msg
 	}
 
@@ -3326,7 +3316,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221072Msg, resp
 	}
@@ -3334,7 +3324,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221072Msg, resp
 	}
@@ -3359,7 +3349,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		Where("cv.vot_strdt <= ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CartVotList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221072, err.Error())
 		return false, bcnmafiacommon.E002221072, bcnmafiacommon.E002221072Msg, resp
 	}
@@ -3376,14 +3366,14 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->VotOrgImg-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221073, err.Error())
 			return false, bcnmafiacommon.E002221073, bcnmafiacommon.E002221072Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3392,7 +3382,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CntnApp(MblWeb)-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221074, err.Error())
 				return false, bcnmafiacommon.E002221074, bcnmafiacommon.E002221072Msg, resp
 			}
@@ -3415,7 +3405,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
 			err = d4.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CntnWeb-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211075, err.Error())
 				return false, bcnmafiacommon.E002211075, bcnmafiacommon.E002221072Msg, resp
 			}
@@ -3452,7 +3442,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221076Msg, resp
 	}
@@ -3460,7 +3450,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->votBrdAuthCheck", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221076Msg, resp
 	}
@@ -3485,7 +3475,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Where("cv.vot_strdt >= ?  AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->CartVotList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221076, err.Error())
 		return false, bcnmafiacommon.E002221076, bcnmafiacommon.E002221076Msg, resp
 	}
@@ -3508,14 +3498,14 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->VotOrgImg-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221077, err.Error())
 			return false, bcnmafiacommon.E002221077, bcnmafiacommon.E002221076Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3525,7 +3515,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->CntnApp(MblWeb)-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221078, err.Error())
 				return false, bcnmafiacommon.E002221078, bcnmafiacommon.E002221076Msg, resp
 			}
@@ -3548,7 +3538,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
 			err = d4.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->CntnWeb-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221079, err.Error())
 				return false, bcnmafiacommon.E002221079, bcnmafiacommon.E002221076Msg, resp
 			}
@@ -3585,7 +3575,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221080Msg, resp
 	}
@@ -3593,7 +3583,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->votBrdAuthYn", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221080Msg, resp
 	}
@@ -3618,7 +3608,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Where("cv.vot_enddt <= ? AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CartVotList-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221080, err.Error())
 		return false, bcnmafiacommon.E002221080, bcnmafiacommon.E002221080Msg, resp
 	}
@@ -3641,14 +3631,14 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->VotOrgImg-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221081, err.Error())
 			return false, bcnmafiacommon.E002221081, bcnmafiacommon.E002221080Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3658,7 +3648,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CntnApp(MblWeb)-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221082, err.Error())
 				return false, bcnmafiacommon.E002221082, bcnmafiacommon.E002221080Msg, resp
 			}
@@ -3682,7 +3672,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
 			err = d4.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CntnWeb-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221083, err.Error())
 				return false, bcnmafiacommon.E002221083, bcnmafiacommon.E002221080Msg, resp
 			}
@@ -3717,7 +3707,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->cartAdminAuthInfo-->loginMmbAuth authMmbNo : ", pMmbInfo.MmbNo, err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221084Msg, resp
 	}
@@ -3725,7 +3715,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->votBrdAuthYn", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221084Msg, resp
 	}
@@ -3750,7 +3740,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->CartVotList-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221084, err.Error())
 		return false, bcnmafiacommon.E002221084, bcnmafiacommon.E002221084Msg, resp
 	}
@@ -3767,14 +3757,14 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize1)
 		err = d2.Find(&cartVot.VotOrgImg).Error
 		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->VotOrgImg-->Find", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211085, err.Error())
 			return false, bcnmafiacommon.E002211085, bcnmafiacommon.E002221084Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
 
 		// 앱용 이미지
-		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp {
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d3 := db.Select(`
 			cvti.reg_seq AS vot_thumn_img_idx,
 			cvti.file_logic_path AS vot_thumn_img_url
@@ -3783,7 +3773,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize335)
 			err = d3.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->CntnApp(MblWeb)-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221086, err.Error())
 				return false, bcnmafiacommon.E002221086, bcnmafiacommon.E002221084Msg, resp
 			}
@@ -3806,7 +3796,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				Where("cvti.cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?) AND cvti.img_resol_cd = ?", cartVot.CartVotNo, bcnmafiacart.ImgSize600)
 			err = d4.Scan(&cartVot.VotThumnImg.VotThumnImgPatList).Error
 			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->CntnWeb-->Scan", err.Error())
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221087, err.Error())
 				return false, bcnmafiacommon.E002221087, bcnmafiacommon.E002221084Msg, resp
 			}
@@ -3861,8 +3851,9 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		"modifr":    pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotEnd-->cartVotEnddt->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221088, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221088, bcnmafiacommon.E002221088Msg
 	}
 
@@ -3899,8 +3890,9 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		"modifr":    pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotDel-->votStCd-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221089, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221089, bcnmafiacommon.E002221089Msg
 	}
 
@@ -3937,8 +3929,9 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		"modifr":    pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->votStCd-->Update", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221090, err.Error())
+		tx.Rollback()
 		return false, bcnmafiacommon.E002221090, bcnmafiacommon.E002221090Msg
 	}
 
@@ -3981,7 +3974,7 @@ func CartVotOptoIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 			if strings.Compare(reqOptoSeq.CartVotOptoNo, OptoNo) == 0 {
 				err = tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", reqOptoSeq.CartVotOptoNo).Update("srt_seq", reqOptoSeq.SrtSeq).Error
 				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoIdxChg-->Update", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoIdxChg-->VotOptoSeq-->Update", err.Error())
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221092, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221092, bcnmafiacommon.E002221093Msg
