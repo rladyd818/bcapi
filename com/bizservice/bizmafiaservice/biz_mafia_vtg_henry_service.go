@@ -60,6 +60,44 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
 		},
 	},
+	// 웹
+	bcnmafiamem.SessionCntnDvWeb: {
+		// VTG-03-001 카르텔 투표 게시판 진행 목록 조회
+		bcnmafiacart.PathtailCartlvoteboardprogresslistinquiry: {
+			// 카르텔 투표 목록 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotListMainCoverForBoth,
+		},
+		// VTG-03-002 카르텔 투표 게시판 종료 목록 조회
+		bcnmafiacart.PathtailCartlvoteboardendlistinquiry: {
+			// 카르텔 투표 목록 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotListMainCoverForBoth,
+		},
+		// VTG-03-003 카르텔 투표 정보 조회
+		bcnmafiacart.PathtailCartlvoteinfoinquiry: {
+			// 카르텔 투표 메인 커버 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
+		},
+		// VTG-03-004 카르텔 투표 선택지 상세 정보 조회
+		bcnmafiacart.PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry: {
+			// 카르텔 투표 선택지 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 첨부파일 미리보기 이미지
+			bcnmafiacart.ImgTypeCartVotOptoApndFilePreview: bcnmafiacart.ImgApplyCartVotOptoApndFilePreviewForBoth,
+			// 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeCartVotMmbProfile: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+		},
+		// VTG-03-005 회원 카르텔 투표 선택지 선택 등록
+		bcnmafiacart.PathtailMembercartlvoteoptiopchoicereg: {
+			// 카르텔 투표 선택지 이미지
+			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
+			// 카르텔 투표 선택지 썸네일 이미지
+			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
+		},
+	},
 }
 
 func init() {

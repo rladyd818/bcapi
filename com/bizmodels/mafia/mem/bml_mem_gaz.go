@@ -525,6 +525,12 @@ type CustomRecipientList struct {
 	CustomRecipient string `json:"custom_recipient" binding:"required"` //수신자
 }
 
+// CartVotNotcSettpReq : 카르텔투표알림요청
+type CartVotNotcSettpReq struct {
+	MmbNo         string `json:"member_number" binding:"required"`      //회원번호
+	CartVotNotcYn string `json:"cartl_vote_note_fg" binding:"required"` //카르텔투표알림여부
+}
+
 // SendEmailReqInfo : 전송이메일요청정보
 type SendEmailReqInfo11 struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호

@@ -164,11 +164,11 @@ func MpagMmbInfoInqReq(c *gin.Context) {
 	}
 }
 
-//NftCrdListInqReq : NFT카드목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NftCrdListInqReq : NFT카드목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -245,11 +245,11 @@ func NftCrdListInqReq(c *gin.Context) {
 	}
 }
 
-//ProfInfoSaveReq : 프로필정보저장요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// ProfInfoSaveReq : 프로필정보저장요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -357,11 +357,11 @@ func ProfInfoSaveReq(c *gin.Context) {
 	}
 }
 
-//ProfMafCrdSettpReq : 프로필 마피아 카드 설정 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// ProfMafCrdSettpReq : 프로필 마피아 카드 설정 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -407,11 +407,11 @@ func ProfMafCrdSettpReq(c *gin.Context) {
 	}
 }
 
-//FrndListInqReq : 친구목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// FrndListInqReq : 친구목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -458,11 +458,11 @@ func FrndListInqReq(c *gin.Context) {
 	}
 }
 
-//NotiMttrNotcSettpReq : 공지사항알림설정/해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NotiMttrNotcSettpReq : 공지사항알림설정/해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -507,11 +507,11 @@ func NotiMttrNotcSettpReq(c *gin.Context) {
 	}
 }
 
-//StkPtclNotcSettpReq : 스테이킹내역알림설정/해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// StkPtclNotcSettpReq : 스테이킹내역알림설정/해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -556,11 +556,11 @@ func StkPtclNotcSettpReq(c *gin.Context) {
 	}
 }
 
-//NotiNotcCartListInqReq : 공지글알림카르텔목록조회 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NotiNotcCartListInqReq : 공지글알림카르텔목록조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -637,11 +637,11 @@ func NotiNotcCartListInqReq(c *gin.Context) {
 	}
 }
 
-//NotiAtclNotcSettpReq : 공지글알림설정/해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NotiAtclNotcSettpReq : 공지글알림설정/해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -800,11 +800,11 @@ func ComentNotcCartListInqReq(c *gin.Context) {
 	}
 }
 
-//ComentNotcSettpReq : 댓글알림설정/해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// ComentNotcSettpReq : 댓글알림설정/해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -842,7 +842,7 @@ func ComentNotcSettpReq(c *gin.Context) {
 			})
 			return
 		}
-	// API 버전 1.0.0 처리
+	// API 버전 1.1.0 처리
 	case bcncommon.V110:
 
 		// 요쳥정보
@@ -879,11 +879,11 @@ func ComentNotcSettpReq(c *gin.Context) {
 	}
 }
 
-//ActInfoRlseSettpReq : 활동정보공개설정/해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// ActInfoRlseSettpReq : 활동정보공개설정/해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -928,11 +928,11 @@ func ActInfoRlseSettpReq(c *gin.Context) {
 	}
 }
 
-//BlkMmbListInqReq : 차단회원목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// BlkMmbListInqReq : 차단회원목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -978,11 +978,11 @@ func BlkMmbListInqReq(c *gin.Context) {
 	}
 }
 
-//BlkMmbSettpReq : 차단회원해제 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// BlkMmbSettpReq : 차단회원해제 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1027,11 +1027,11 @@ func BlkMmbSettpReq(c *gin.Context) {
 	}
 }
 
-//NotiMttrListInqReq : 공지사항목록조회 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NotiMttrListInqReq : 공지사항목록조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1077,11 +1077,11 @@ func NotiMttrListInqReq(c *gin.Context) {
 	}
 }
 
-//NotiMttrInfoInqReq : 공지사항정보조회 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// NotiMttrInfoInqReq : 공지사항정보조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1127,11 +1127,11 @@ func NotiMttrInfoInqReq(c *gin.Context) {
 	}
 }
 
-//FaqCtgrListInqReq : 카테고리목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// FaqCtgrListInqReq : 카테고리목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1177,11 +1177,11 @@ func FaqCtgrListInqReq(c *gin.Context) {
 	}
 }
 
-//FaqListInqReq : 카테고리별FAQ목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// FaqListInqReq : 카테고리별FAQ목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1227,11 +1227,11 @@ func FaqListInqReq(c *gin.Context) {
 	}
 }
 
-//FaqInfoInqReq : FAQ정보조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// FaqInfoInqReq : FAQ정보조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1277,11 +1277,11 @@ func FaqInfoInqReq(c *gin.Context) {
 	}
 }
 
-//MmbLgoutReq : 회원로그아웃요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// MmbLgoutReq : 회원로그아웃요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1334,11 +1334,11 @@ func MmbLgoutReq(c *gin.Context) {
 	}
 }
 
-//MmbWtddtReq : 회원탈퇴요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// MmbWtddtReq : 회원탈퇴요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1448,11 +1448,11 @@ func MmbWtddtReq(c *gin.Context) {
 	}
 }
 
-//MmbNotcListInqReq : 회원알림목록조회요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// MmbNotcListInqReq : 회원알림목록조회요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1499,11 +1499,11 @@ func MmbNotcListInqReq(c *gin.Context) {
 	}
 }
 
-//CartOpenReq : 카르텔 개설 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CartOpenReq : 카르텔 개설 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1549,11 +1549,11 @@ func CartOpenReq(c *gin.Context) {
 	}
 }
 
-//CartOpenReqCan : 카르텔 개설 요청 취소
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CartOpenReqCan : 카르텔 개설 요청 취소
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1599,11 +1599,11 @@ func CartOpenReqCan(c *gin.Context) {
 	}
 }
 
-//CartOpenReqChg : 카르텔 개설 요청 수정
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CartOpenReqChg : 카르텔 개설 요청 수정
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1649,11 +1649,11 @@ func CartOpenReqChg(c *gin.Context) {
 	}
 }
 
-//CartOpenReqCnfmListInq : 카르텔 개설 요청 확인 목록 조회
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CartOpenReqCnfmListInq : 카르텔 개설 요청 확인 목록 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1700,11 +1700,11 @@ func CartOpenReqCnfmListInq(c *gin.Context) {
 	}
 }
 
-//CartOpenReqCnfmDtlsInq : 카르텔 개설 요청 상세 정보 조회
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CartOpenReqCnfmDtlsInq : 카르텔 개설 요청 상세 정보 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1751,11 +1751,11 @@ func CartOpenReqCnfmDtlsInq(c *gin.Context) {
 	}
 }
 
-//UIColrSettpReq : UI 색상 설정/변경 요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// UIColrSettpReq : UI 색상 설정/변경 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1801,13 +1801,62 @@ func UIColrSettpReq(c *gin.Context) {
 	}
 }
 
-//SendEmailReq : 이메일전송요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce*gorm.DB,
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
+// CartVotNotcSettpReq : 카르텔투표알림설정
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func CartVotNotcSettpReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CartVotNotcSettpReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+		// 카르텔투표알림설정
+		resultFlag, errCd, errMsg := bizmafiaservice.CartVotNotcSettp(db, mmbInfo, reqInfo.D.(*bmlmafiamem.CartVotNotcSettpReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// SendEmailReq : 이메일전송요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce*gorm.DB,
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
 func SendEmailReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
@@ -1851,11 +1900,11 @@ func SendEmailReq(c *gin.Context) {
 	}
 }
 
-//SendEmailReq : 이메일전송요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// SendEmailReq : 이메일전송요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1901,11 +1950,11 @@ func SendBulkEmailReq(c *gin.Context) {
 	}
 }
 
-//CreateEmailTemplateReq : 이메일 템플릿
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// CreateEmailTemplateReq : 이메일 템플릿
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -1951,11 +2000,11 @@ func CreateEmailTemplateReq(c *gin.Context) {
 	}
 }
 
-//DeleteEmailTemplateReq : 이메일전송요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// DeleteEmailTemplateReq : 이메일전송요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -2001,11 +2050,11 @@ func DeleteEmailTemplateReq(c *gin.Context) {
 	}
 }
 
-//EmailTemplateListReq : 이메일템플릿목록요청
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// EmailTemplateListReq : 이메일템플릿목록요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
@@ -2052,11 +2101,11 @@ func EmailTemplateListReq(c *gin.Context) {
 	}
 }
 
-//EmailTemplateCheckReq : 이메일템플릿확인
-//@Summary :
-//@Description
-//@Accept  json
-//@Produce  json
+// EmailTemplateCheckReq : 이메일템플릿확인
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
 // @Param mmb_no body string  true "mafia member number"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"

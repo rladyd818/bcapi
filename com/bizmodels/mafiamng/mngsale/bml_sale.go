@@ -457,24 +457,25 @@ type SaleNftSrchTrcnListInqReply struct {
 
 // SalePmtPtclListInqReq 판매결제내역목록조회 요청
 type SalePmtPtclListInqReq struct {
-	AdmnNo       string `json:"admin_number" binding:"required"`                 // 관리자번호
-	Nick         string `json:"nickname" binding:"omitempty"`                    // 닉네임
-	MmbNo        string `json:"member_number" binding:"omitempty"`               // 회원번호
-	Eml          string `json:"email" binding:"omitempty"`                       // 이메일
-	CphoneNo     string `json:"mphone_number" binding:"omitempty"`               // 휴대폰번호
-	PmtMetdCd    string `json:"payment_mthd_code" binding:"omitempty"`           // 결제수단코드
-	PmtMnyCd     string `json:"payment_money_code" binding:"omitempty"`          // 결제화폐코드
-	PmtStCd      string `json:"payment_state_code" binding:"omitempty"`          // 결제상태코드
-	SalePmtNo    string `json:"sl_payment_number" binding:"omitempty"`           // 판매결제번호
-	MinTotPmtAmt string `json:"minim_tot_payment_amount" binding:"omitempty"`    // 최소총결제금액
-	MaxTotPmtAmt string `json:"maximum_tot_payment_amount" binding:"omitempty"`  // 최대총결제금액
-	MinLstPmtAmt string `json:"minim_last_payment_amount" binding:"omitempty"`   // 최소최종결제금액
-	MaxLstPmtAmt string `json:"maximum_last_payment_amount" binding:"omitempty"` // 최대최종결제금액
-	SrchTrmDvCd  string `json:"search_term_div_code" binding:"omitempty"`        // 검색기간구분코드
-	SrchStrDt    string `json:"search_start_date" binding:"omitempty"`           // 검색시작일자
-	SrchEndDt    string `json:"search_end_date" binding:"omitempty"`             // 검색종료일자
-	PageNo       int64  `json:"page_number" binding:"required"`                  // 페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                   // 페이지당출력레코드수
+	AdmnNo        string `json:"admin_number" binding:"required"`                 // 관리자번호
+	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"`          // 카르텔NFT판매번호
+	Nick          string `json:"nickname" binding:"omitempty"`                    // 닉네임
+	MmbNo         string `json:"member_number" binding:"omitempty"`               // 회원번호
+	Eml           string `json:"email" binding:"omitempty"`                       // 이메일
+	CphoneNo      string `json:"mphone_number" binding:"omitempty"`               // 휴대폰번호
+	PmtMetdCd     string `json:"payment_mthd_code" binding:"omitempty"`           // 결제수단코드
+	PmtMnyCd      string `json:"payment_money_code" binding:"omitempty"`          // 결제화폐코드
+	PmtStCd       string `json:"payment_state_code" binding:"omitempty"`          // 결제상태코드
+	SalePmtNo     string `json:"sl_payment_number" binding:"omitempty"`           // 판매결제번호
+	MinTotPmtAmt  string `json:"minim_tot_payment_amount" binding:"omitempty"`    // 최소총결제금액
+	MaxTotPmtAmt  string `json:"maximum_tot_payment_amount" binding:"omitempty"`  // 최대총결제금액
+	MinLstPmtAmt  string `json:"minim_last_payment_amount" binding:"omitempty"`   // 최소최종결제금액
+	MaxLstPmtAmt  string `json:"maximum_last_payment_amount" binding:"omitempty"` // 최대최종결제금액
+	SrchTrmDvCd   string `json:"search_term_div_code" binding:"omitempty"`        // 검색기간구분코드
+	SrchStrDt     string `json:"search_start_date" binding:"omitempty"`           // 검색시작일자
+	SrchEndDt     string `json:"search_end_date" binding:"omitempty"`             // 검색종료일자
+	PageNo        int64  `json:"page_number" binding:"required"`                  // 페이지번호
+	Pagerecnum    int64  `json:"pagerecnum" binding:"required"`                   // 페이지당출력레코드수
 }
 
 // SalePmtPtclListInqReply 판매결제내역목록조회 응답
