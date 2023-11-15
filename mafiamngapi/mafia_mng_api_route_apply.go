@@ -662,6 +662,16 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeP) != 0 {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100001, bcncommon.E000100001Msg),
+			})
+			c.Abort()
+			return
+		}
+
 		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)

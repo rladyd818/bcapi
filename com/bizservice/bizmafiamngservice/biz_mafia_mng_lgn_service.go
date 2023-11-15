@@ -76,12 +76,12 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pRequest.CntnIp, admnInfo.AuthGrpCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeT, admnInfo.AdmnNo, admnInfo.AdmnRegId, pRequest.CntnIp, admnInfo.AuthGrpCd)
+	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
@@ -114,7 +114,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	// 마지막 접속시간 업데이트
 	err = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime).Error
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
@@ -126,7 +126,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	}
 
 	if err := tx.Create(&cartImg).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
 		tx.Rollback()
 		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
@@ -210,7 +210,7 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 	}
 
 	// 세션토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -420,12 +420,12 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	crdValid = nil
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()
@@ -506,12 +506,12 @@ func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenI
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	rClient := utility.RedisInit()

@@ -34,6 +34,12 @@ var SessionAdminExpireTime = map[bcnmafiamem.CntnDv]int64{
 	bcnmafiamem.CntnDvMblWeb: 1 * bcncommon.SessionExpireHoursPerDay,
 }
 
+// 토큰타입
+var (
+	TokenTypeT = "t" // 인가 전 서비스 이용을 위한 인증용 토큰임. 회원 정보는 없어야 하는 API 에서만 사용됨.
+	TokenTypeP = "p" // 서비스 이용을 위한 API 사용 인가된 토큰
+)
+
 // getSessionExpireTime 세션만료시간 가져오기 - 접속구분코드가 문제가 있는 경우 기본값 1일로 설정됨
 func getSessionExpireTime(pCntnDvCd bcnmafiamem.CntnDv, pSessionExpireTime map[bcnmafiamem.CntnDv]int64) (t int64) {
 	var ok bool
@@ -842,7 +848,7 @@ func TokenInfoSplit(pToken string) (bmlmafiacommon.WebAppTokenInfo, bool, string
 }
 
 // MakeMngToken :pAdmnNo(관리자번호), pAdmnRegId(관리자등록ID), pAdmnCntnIp(관리자접속IP), pAuthGrpCd(권한그룹코드), pTimeStamp(접속시간)
-func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
+func MakeMngToken(db *gorm.DB, pTknType string, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp string, pAuthGrpCd string) (string, string, bool, string, string) {
 
 	var (
 		tokenSource string = ""
@@ -850,15 +856,17 @@ func MakeMngToken(db *gorm.DB, pAdmnNo string, pAdmnRegId string, pAdmnCntnIp st
 	)
 
 	var byteBuff bytes.Buffer
-	byteBuff.WriteString(pAdmnNo) // 관리자번호[0]
+	byteBuff.WriteString(pTknType) // 토큰타입[0]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnRegId) // 관리자등록ID[1]
+	byteBuff.WriteString(pAdmnNo) // 관리자번호[1]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnCntnIp) // 관리자접속IP[2]
+	byteBuff.WriteString(pAdmnRegId) // 관리자등록ID[2]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAuthGrpCd) // 권한그룹코드[3]
+	byteBuff.WriteString(pAdmnCntnIp) // 관리자접속IP[3]
 	byteBuff.WriteString("||")
-	byteBuff.WriteString(GetSessionDBTime(db, bcncommon.TimeFormatMili, getSessionExpireTime("", SessionAdminExpireTime))) // timestamp[4]
+	byteBuff.WriteString(pAuthGrpCd) // 권한그룹코드[4]
+	byteBuff.WriteString("||")
+	byteBuff.WriteString(GetSessionDBTime(db, bcncommon.TimeFormatMili, getSessionExpireTime("", SessionAdminExpireTime))) // timestamp[5]
 	byteBuff.WriteString("||")
 	byteBuff.WriteString("nil")
 	byteBuff.WriteString("||")
@@ -913,19 +921,31 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 	} else {
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
-
 }
+
+// LogLevel log level
+type TokenMngSplitIdx int
+
+const (
+	TknType TokenMngSplitIdx = iota
+	AdmnNo
+	AdmnRegId
+	AdmnCntnIp
+	AuthGrpCd
+	Timestamp
+)
 
 // MngTokenInfoSplit : 토큰 split 처리하여 구조체로 리턴
 func MngTokenInfoSplit(pToken string) (bmlmafiamngcommon.MngTokenInfo, bool, string, string) {
 	var tokenInfo bmlmafiamngcommon.MngTokenInfo
 
 	spltVal := strings.Split(pToken, "||")
-	tokenInfo.TokenAdmnNo = strings.TrimSpace(spltVal[0])
-	tokenInfo.TokenAdmnRegId = strings.TrimSpace(spltVal[1])
-	tokenInfo.TokenAdmnCntnIp = strings.TrimSpace(spltVal[2])
-	tokenInfo.TokenAuthGrpCd = strings.TrimSpace(spltVal[3])
-	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[4])
+	tokenInfo.TokenType = strings.TrimSpace(spltVal[TknType])
+	tokenInfo.TokenAdmnNo = strings.TrimSpace(spltVal[AdmnNo])
+	tokenInfo.TokenAdmnRegId = strings.TrimSpace(spltVal[AdmnRegId])
+	tokenInfo.TokenAdmnCntnIp = strings.TrimSpace(spltVal[AdmnCntnIp])
+	tokenInfo.TokenAuthGrpCd = strings.TrimSpace(spltVal[AuthGrpCd])
+	tokenInfo.TokenTimeStamp = strings.TrimSpace(spltVal[Timestamp])
 	tokenTime, err := time.Parse(bcncommon.TimeFormatMili, tokenInfo.TokenTimeStamp)
 	if err != nil {
 		return tokenInfo, false, "", err.Error()
