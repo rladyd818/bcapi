@@ -3173,8 +3173,8 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	}()
 
 	// 투표 선택지 삭제
-	votOptoDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
-	err := votOptoDel.Delete(dbmlmafiacart.CartVotOptoThumnImg{}).Error
+	votOptoDel := tx.Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
+	err := votOptoDel.Delete(dbmlmafiacart.CartVotOpto{}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoDel-->votOptoDel-->Delete", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221064, err.Error())
