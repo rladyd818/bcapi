@@ -1731,7 +1731,7 @@ func CartVotOptoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			cvoti.file_logic_path AS opto_thumn_img_url
 				`).
 				Table("cart_vot_opto_thumn_img cvoti").
-				Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", cartVotOpto.CartVotOptoNo, bcnmafiacart.ImgSize375)
+				Where("cvoti.cart_vot_opto_reg_id = (SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) AND cvoti.img_resol_cd = ?", cartVotOpto.CartVotOptoNo, bcnmafiacart.ImgSize60)
 			err = d3.Scan(&cartVotOpto.OptoThumnImg.OptoThumnImgPatList).Error
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoListInq-->CntnDvApp(MblWeb)-->OptoThumnImgPatList->Scan", err.Error())
