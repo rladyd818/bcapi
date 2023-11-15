@@ -563,6 +563,14 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 	return admnInfo, true, "", ""
 }
 
+func returnValidatorError(c *gin.Context, errCd, errMsg string) {
+	// 정상 회신
+	c.JSON(http.StatusOK, gin.H{
+		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+	})
+	c.Abort()
+}
+
 // TValidator : 로그인 절차의 세션토큰 및 관리자 정보 확인하는 미들웨어
 func TValidator() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -576,13 +584,13 @@ func TValidator() gin.HandlerFunc {
 		// utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
 		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng TValidator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
 			c.AbortWithStatus(400)
 			return
 		}
 
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100001, bcncommon.E000100001Msg),
@@ -598,8 +606,8 @@ func TValidator() gin.HandlerFunc {
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-			c.AbortWithStatus(400)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng TValidator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			returnValidatorError(c, errCd, errMsg)
 			return
 		}
 
@@ -618,7 +626,7 @@ func TValidator() gin.HandlerFunc {
 		var wrapedD WrapedD
 		err := json.Unmarshal(ByteBody, &wrapedD)
 		if err != nil {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->Unmarshal", err.Error())
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng TValidator()-->Unmarshal", err.Error())
 			c.AbortWithStatus(400)
 			return
 		}
@@ -626,7 +634,7 @@ func TValidator() gin.HandlerFunc {
 		// 관리자 정보 조회
 		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, wrapedD.D.AdmnNo)
 		if !resultFlag {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->GetMngMmbInfo resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "admnInfo", admnInfo)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng TValidator()-->GetMngMmbInfo resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "admnInfo", admnInfo)
 			c.AbortWithStatus(400)
 			return
 		}
@@ -680,7 +688,12 @@ func Validator() gin.HandlerFunc {
 
 		if !tokenCheck {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-			c.AbortWithStatus(400)
+
+			if strings.Compare(errCd, bcncommon.E000100002) == 0 {
+				c.AbortWithStatus(http.StatusUnauthorized)
+			} else {
+				returnValidatorError(c, errCd, errMsg)
+			}
 			return
 		}
 
@@ -747,8 +760,8 @@ func FileValidator() gin.HandlerFunc {
 		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
-			c.AbortWithStatus(400)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng FileValidator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			returnValidatorError(c, errCd, errMsg)
 			return
 		}
 
