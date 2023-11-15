@@ -3627,7 +3627,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_enddt <= ? AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
+		Where("cv.vot_enddt <= ?", srvrTime)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CartVotList-->Find", err.Error())
@@ -3933,6 +3933,8 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 // @Description :
 func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotXpsHidSettpReqInfo) (bool, string, string) {
 
+	var cartVotStInfo bmlmafiavtg.VotStEndYnInfo
+
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 트랜잭션 Start
@@ -3943,18 +3945,64 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 		}
 	}()
 
-	// 카르텔 투표 종료 업데이트(종료시간만 업데이트)
-	d1 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
-	err := d1.Updates(map[string]interface{}{
-		"vot_st_cd": bcnmafiacart.CartVotStCdHidden,
-		"moddt":     srvrTime,
-		"modifr":    pMmbInfo.MmbRegId,
-	}).Error
+	// 해당 투표의 종료 여부 및 상태 확인
+	d1 := db.Select(`
+			cart_vot_st_cd AS vot_st,
+			CASE WHEN vot_enddt < ? THEN 'Y' ELSE 'N' END AS vot_end_yn
+				`, srvrTime).
+		Table("cart_vot").
+		Where("cart_vot_no = ?", pRequest.CartVotNo)
+	err := d1.Find(&cartVotStInfo).Error
 	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->votStCd-->Update", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221090, err.Error())
-		tx.Rollback()
-		return false, bcnmafiacommon.E002221090, bcnmafiacommon.E002221090Msg
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->cartVotStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221100, err.Error())
+		return false, bcnmafiacommon.E002221100, bcnmafiacommon.E002221099Msg
+	}
+
+	// 요청이 숨김일때
+	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStHidden) == 0 {
+
+		// 종료상태가 아닌 투표는 숨김 처리 불가능
+		if !(strings.Compare(cartVotStInfo.VotEndYn, "Y") == 0 && strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStIng) == 0) {
+			return false, bcnmafiacommon.E002221096, bcnmafiacommon.E002221096Msg
+		}
+
+		// 카르텔 투표 노출 숨김 설정
+		d2 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
+		err = d2.Updates(map[string]interface{}{
+			"cart_vot_st_cd": pRequest.CartVotStCd,
+			"moddt":          srvrTime,
+			"modifr":         pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->votStCd-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221098, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E002221098, bcnmafiacommon.E002221098Msg
+		}
+	}
+
+	// 요청이 노출 일때
+	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStIng) == 0 {
+
+		// 숨김상태가 아니면 노출 불가능
+		if strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStHidden) != 0 {
+			return false, bcnmafiacommon.E002221097, bcnmafiacommon.E002221097Msg
+		}
+
+		// 카르텔 투표 노출 설정
+		d2 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
+		err = d2.Updates(map[string]interface{}{
+			"cart_vot_st_cd": pRequest.CartVotStCd,
+			"moddt":          srvrTime,
+			"modifr":         pMmbInfo.MmbRegId,
+		}).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->votStCd-->Update", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221090, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E002221090, bcnmafiacommon.E002221090Msg
+		}
 	}
 
 	tx = tx.Commit()

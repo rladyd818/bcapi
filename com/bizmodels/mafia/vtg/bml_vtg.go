@@ -27,6 +27,12 @@ type SysImgInfo struct {
 	SysFileLogicPath string `json:"system_file_logic_path"` //시스템파일논리경로
 }
 
+// 투표상태, 종료여부 정보
+type VotStEndYnInfo struct {
+	VotSt    string
+	VotEndYn string
+}
+
 // 카르텔투표기본정보등록요청정보 : 투표참여가능권한등급요청목록
 type VotPtcnPosbAuthGrdReqList struct {
 	CartMmbGrdNo string `json:"cartl_member_grade_number" binding:"required"` //카르텔회원등급번호
@@ -396,6 +402,7 @@ type CartVotXpsHidSettpReqInfo struct {
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
 	CartVotNo    string `json:"cartl_vote_number"`                          //카르텔투표번호
+	CartVotStCd  string `json:"cartl_vote_state_code"`                      //카르텔투표상태코드
 }
 
 // CartVotOptoIdxChgReqInfo : 카르텔투표선택지순번수정요청정보
