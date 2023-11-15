@@ -307,7 +307,7 @@ type CartVotOptoDelReqInfo struct {
 // 카르텔투표임시저장등록요청정보 : 카르텔투표선택지순서목록
 type CartVotOptoSeqList struct {
 	CartVotOptoNo string `json:"cartl_vote_optiop_number" binding:"required"` //카르텔투표선택지번호
-	SrtSeq        string `json:"sort_seqen" binding:"required"`               //정렬순서
+	SrtSeq        int64  `json:"sort_seqen" binding:"required"`               //정렬순서
 }
 
 // CartVotTmpSaveRegReqInfo : 카르텔투표임시저장등록요청정보

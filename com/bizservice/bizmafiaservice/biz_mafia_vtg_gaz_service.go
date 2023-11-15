@@ -3151,7 +3151,8 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 // @Description :
 func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotOptoDelReqInfo) (bool, string, string) {
 	var (
-	//s3 *file.S3InfoForUpdateSingleDir
+		//s3 *file.S3InfoForUpdateSingleDir
+		cartVotOptoNoList []string
 	)
 
 	//srvrTime, _ := utility.GetSrvrTime(db)
@@ -3234,6 +3235,28 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700003)
 		return false, bcnmafiacommon.E000700003, bcnmafiacommon.E000700003Msg
 	}
+
+	// 삭제후 정렬
+	// 삭제된 뒤의 남은 선택지 목록 번호 조회
+	d1 := db.Select("cart_vot_opto_no").Table("cart_vot_opto").Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cv.cart_vot_no = ?)", pRequest.CartVotNo).Order("srt_seq ASC")
+	if err := d1.Scan(&cartVotOptoNoList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->sysImgInfos-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211025, err.Error())
+		return false, bcnmafiacommon.E002211025, bcnmafiacommon.E002221039Msg
+	}
+
+	//for _, cartVotOptoNo := range cartVotOptoNoList {
+	//	if strings.Compare(reqOptoSeq.CartVotOptoNo, OptoNo) == 0 {
+	//		err = tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", reqOptoSeq.CartVotOptoNo).Update("srt_seq", reqOptoSeq.SrtSeq).Error
+	//		if err != nil {
+	//			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoIdxChg-->VotOptoSeq-->Update", err.Error())
+	//			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221092, err.Error())
+	//			tx.Rollback()
+	//			return false, bcnmafiacommon.E002221092, bcnmafiacommon.E002221093Msg
+	//			break
+	//		}
+	//	}
+	//}
 
 	return true, "", ""
 }
