@@ -226,6 +226,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// UI 변경
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
 
+		// 카르텔 투표 알림
+		rgAppApiMem.POST("/cartlvotenotesettup", CartVotNotcSettpReq) // MEM-27-001 카르텔 투표 알림 설정 요청
+
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
 		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청

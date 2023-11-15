@@ -281,7 +281,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 		err, txErr error
 		enc        *utility.ErrNCode
-		s3         *file.S3InfoForUpdateSingleDir
+		s3file     *file.S3InfoForUpdateSingleDir
 
 		//targetPath, destPath string
 		//targetPathSlice      []string
@@ -318,7 +318,7 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 실제 파일 처리를 위한 s3 설정
-	s3 = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작
@@ -326,8 +326,8 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if s3.IsBackup {
-				s3.MoveFileRollback()
+			if s3file.IsBackup {
+				s3file.MoveFileRollback()
 			}
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 			return
@@ -337,8 +337,8 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
 			if !enc.TxSucess() {
 				tx.Rollback()
-				if s3.IsBackup {
-					s3.MoveFileRollback()
+				if s3file.IsBackup {
+					s3file.MoveFileRollback()
 				}
 				return
 			}
@@ -347,8 +347,8 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if s3.IsBackup {
-				s3.MoveFileRollback()
+			if s3file.IsBackup {
+				s3file.MoveFileRollback()
 			}
 			enc = enc.NewTxSuccess(pAdmnInfo, "Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
 			return

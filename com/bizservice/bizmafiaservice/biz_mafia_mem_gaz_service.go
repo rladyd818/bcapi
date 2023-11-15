@@ -2383,6 +2383,38 @@ func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 	return true, "", ""
 }
 
+// CartVotNotcSettp : 카르텔투표알림설정
+// @Summary :
+// @Description :
+func CartVotNotcSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartVotNotcSettpReq) (bool, string, string) {
+
+	// 알림여부
+	cartVotNotcYn := strings.ToUpper(strings.TrimSpace(pRequest.CartVotNotcYn))
+
+	// 요청으로 들어온 알림여부 값 체크
+	if strings.Compare(cartVotNotcYn, "Y") != 0 && strings.Compare(cartVotNotcYn, "N") != 0 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotNotcSettp-->Compare, cartVotNotcYn : ", pRequest.CartVotNotcYn, "'cartVotNotcYn' is not Y or N")
+		return false, bcnmafiacommon.E000700005, bcnmafiacommon.E000700005Msg
+	}
+
+	// 카르텔투표알림설정
+	srvrTime, _ := utility.GetSrvrTime(db)
+	d1 := db.Table("mmb_info")
+	d1 = d1.Where("mmb_reg_id = ? ", pMmbInfo.MmbRegId)
+	err := d1.Updates(map[string]interface{}{
+		"cart_vot_notc_yn": cartVotNotcYn,
+		"moddt":            srvrTime,
+		"modifr":           pMmbInfo.MmbRegId,
+	}).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotNotcSettp-->Updates", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700006, err.Error())
+		return false, bcnmafiacommon.E000700006, bcnmafiacommon.E000700006Msg
+	}
+
+	return true, "", ""
+}
+
 // SendEmail : 이메일 전송
 // @Summary :
 // @Description :
