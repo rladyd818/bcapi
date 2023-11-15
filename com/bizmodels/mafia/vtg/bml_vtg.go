@@ -290,7 +290,7 @@ type TmpRsvCartVotOptoChgReqInfo struct {
 	OptoImgUrl     string           `json:"optiop_img_url" binding:"omitempty"`             //선택지이미지url
 	OptoTitle      string           `json:"optiop_title" binding:"required"`                //선택지제목
 	OptoInfoUseYn  string           `json:"optiop_info_use_fg" binding:"required"`          //선택지정보사용여부
-	OptoCtt        string           `json:"optiop_contents" binding:"required"`             //선택지내용
+	OptoCtt        string           `json:"optiop_contents" binding:"omitempty"`            //선택지내용
 	OptoApndFileCd string           `json:"optiop_appendix_file_code" binding:"omitempty"`  //선택지첨부파일코드
 	ApndUrl        string           `json:"appendix_url" binding:"omitempty"`               //첨부url
 	OptoSocReqList []OptoSocReqList `json:"optiop_social_request_list" binding:"omitempty"` //선택지소셜요청목록
@@ -307,7 +307,7 @@ type CartVotOptoDelReqInfo struct {
 // 카르텔투표임시저장등록요청정보 : 카르텔투표선택지순서목록
 type CartVotOptoSeqList struct {
 	CartVotOptoNo string `json:"cartl_vote_optiop_number" binding:"required"` //카르텔투표선택지번호
-	SrtSeq        string `json:"sort_seqen" binding:"required"`               //정렬순서
+	SrtSeq        int64  `json:"sort_seqen" binding:"required"`               //정렬순서
 }
 
 // CartVotTmpSaveRegReqInfo : 카르텔투표임시저장등록요청정보
