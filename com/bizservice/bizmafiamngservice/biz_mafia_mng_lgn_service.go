@@ -76,7 +76,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeT, admnInfo.AdmnNo, admnInfo.AdmnRegId, pRequest.CntnIp, admnInfo.AuthGrpCd)
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeT, admnInfo.AdmnNo, admnInfo.AdmnRegId, pRequest.CntnIp, admnInfo.AuthGrpCd)
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -87,11 +87,12 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -210,7 +211,7 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 	}
 
 	// 세션토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, pMngTokenInfo.TokenAdmnNo, pMngTokenInfo.TokenAdmnRegId, pMngTokenInfo.TokenAdmnCntnIp, pMngTokenInfo.TokenAuthGrpCd)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -221,11 +222,12 @@ func FstLgnPwdChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMngTokenInfo 
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -420,7 +422,7 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	crdValid = nil
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -431,11 +433,12 @@ func AdmnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenInfo
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -497,16 +500,14 @@ func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenI
 	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.ChgGoglOtimpKy)
 	if !valid {
 		code, _ := totp.GenerateCode(pAdmnInfo.ChgGoglOtimpKy, time.Now().UTC())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() GenerateCode", code)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate() pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate()", "valid", valid, "GenerateCode", code, "pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo, "pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
 		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnOtimpCert --> totp.Validate()", bcnmafiamngcommon.ME000200010, bcnmafiamngcommon.ME000200010Caus, bcnmafiamngcommon.ME000200010Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
 	// 토큰 생성
-	token, encToken, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeMngToken(db, utility.TokenTypeP, admnInfo.AdmnNo, admnInfo.AdmnRegId, pAppTokenInfo.TokenAdmnCntnIp, pAdmnInfo.AuthGrpCd)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
@@ -517,11 +518,12 @@ func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenI
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
