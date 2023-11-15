@@ -33,14 +33,14 @@ import (
 var systemModeToAppStoreEnv = map[string]as.Environment{
 	bcncommon.SystemModeLocal: as.Sandbox,
 	bcncommon.SystemModeDev:   as.Sandbox,
-	bcncommon.SystemModeStage: as.Production,
+	bcncommon.SystemModeStage: as.Sandbox,
 	bcncommon.SystemModeReal:  as.Production,
 }
 
 var systemModeToAppStoreApiEnv = map[string]asapi.Environment{
 	bcncommon.SystemModeLocal: asapi.Sandbox,
 	bcncommon.SystemModeDev:   asapi.Sandbox,
-	bcncommon.SystemModeStage: asapi.Production,
+	bcncommon.SystemModeStage: asapi.Sandbox,
 	bcncommon.SystemModeReal:  asapi.Production,
 }
 
