@@ -1,9 +1,11 @@
 package mafiamngapi
 
 import (
+	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bytes"
 	"encoding/json"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/gin-contrib/requestid"
@@ -56,7 +58,10 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq)                   // W-MNG-LGI-01-003	관리자 로그아웃 요청
 		rgMngApiLgn.POST("/admingogleotpkeyinquiry", admnGoglOtimpKyInq) // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
 		rgMngApiLgn.POST("/adminotpcertfc", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
-		rgMngApiLgn.POST("/adminloginotpcertfc", admnLgnOtimpCert)       // W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
+	}
+	rgMngApiAuth := r.Group("/lgn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(TValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgMngApiAuth.POST("/adminloginotpcertfc", admnLgnOtimpCert) // W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
 	}
 
 	// 공통
@@ -558,9 +563,91 @@ func GetMngMemInfo(db *gorm.DB, pTokenAdmnRegID string, pAdmnNo string) (bmlmafi
 	return admnInfo, true, "", ""
 }
 
+// TValidator : 로그인 절차의 세션토큰 및 관리자 정보 확인하는 미들웨어
+func TValidator() gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+		var admnInfo bmlmafiamnglgn.AdmnInfo
+		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+		admnInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
+
+		db := c.MustGet("db").(*gorm.DB)
+
+		// utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
+
+		if len(c.Request.Header.Get(bcncommon.HeaderA)) == 0 {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 누락.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100001, bcncommon.E000100001Msg),
+			})
+			c.Abort()
+			return
+		}
+
+		tokenInfo, tokenCheck, errCd, errMsg := utility.MngTokenCheck(c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+		utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+
+		if !tokenCheck {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng Validator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// c.Request.Body 복사
+		ByteBody, _ := io.ReadAll(c.Request.Body)
+		c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+
+		type D struct {
+			AdmnNo string `json:"admin_number"`
+		}
+
+		type WrapedD struct {
+			D D `json:"d"`
+		}
+
+		var wrapedD WrapedD
+		err := json.Unmarshal(ByteBody, &wrapedD)
+		if err != nil {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->Unmarshal", err.Error())
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 관리자 정보 조회
+		admnInfo, resultFlag, errCd, errMsg := GetMngMemInfo(db, tokenInfo.TokenAdmnRegId, wrapedD.D.AdmnNo)
+		if !resultFlag {
+			utility.PrintLog(admnInfo, bcncommon.SystemLogError, "Mng Validator()-->GetMngMmbInfo resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "admnInfo", admnInfo)
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 관리자 정보 조회시 사라진 세션토큰 다시 입력
+		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
+		admnInfo.ReqId = requestid.Get(c)
+		c.Set("tokenInfo", tokenInfo)
+		c.Set("admnInfo", admnInfo)
+
+		c.Next()
+	}
+}
+
 // Validator : 세션토큰 및 관리자 정보 확인하는 미들웨어
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
+
+		// TODO p, b 토큰에 대한 구분 필요
+
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		admnInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
