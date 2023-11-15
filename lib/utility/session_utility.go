@@ -872,7 +872,7 @@ func MakeMngToken(db *gorm.DB, pTknType string, pAdmnNo string, pAdmnRegId strin
 	byteBuff.WriteString("||")
 	tokenSource = byteBuff.String()
 	byteBuff.Reset()
-	encToken = Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
+	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
 
 	PrintLog(nil, bcncommon.SystemLogDebug, "MakeToken-->tokenSource", tokenSource)
 	PrintLog(nil, bcncommon.SystemLogDebug, "MakeToken-->encToken", encToken)
