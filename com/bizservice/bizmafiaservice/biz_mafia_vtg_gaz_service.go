@@ -78,6 +78,23 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		cartVotThumnImgs []dbmlmafiacart.CartVotThumnImg
 	)
 
+	loc, _ := time.LoadLocation(bcnmafiacart.TmLocation)
+
+	votStrdt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt, loc)
+	votEnddt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt, loc)
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
+	if srvrTime.After(votStrdt) {
+		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg, resp
+	}
+
+	// 종료시간이 시작시간보다 앞선 시간일 수 없음
+	if votEnddt.Before(votStrdt) {
+		return false, bcnmafiacommon.E002211095, bcnmafiacommon.E002221095Msg, resp
+	}
+
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, *pMmbInfo)
 	if err != nil {
@@ -85,8 +102,6 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221001, err.Error())
 		return false, bcnmafiacommon.E002221001, bcnmafiacommon.E002221003Msg, resp
 	}
-
-	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 투표게시판권한 체크
 	votBrdAuthYn, err := votBrdAuthCheck(db, res.CartMmbDvCd, res.CartRegId, pRequest.CartVotBrdNo)
@@ -120,14 +135,6 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg-->cartVotBrdRegId-->Count", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001700001, err.Error())
 		return false, bcnmafiacommon.E002221004, bcnmafiacommon.E002221003Msg, resp
-	}
-
-	votStrdt, _ := time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt)
-	votEnddt, _ := time.Parse(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt)
-
-	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
-	if srvrTime.After(votStrdt) {
-		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg, resp
 	}
 
 	// 트랜잭션 Start
@@ -807,6 +814,23 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		cartVotRegId string //카르텔투표등록id
 	)
 
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	loc, _ := time.LoadLocation(bcnmafiacart.TmLocation)
+
+	votStrdt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt, loc)
+	votEnddt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt, loc)
+
+	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
+	if srvrTime.After(votStrdt) {
+		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg
+	}
+
+	// 종료시간이 시작시간보다 앞선 시간일 수 없음
+	if votEnddt.Before(votStrdt) {
+		return false, bcnmafiacommon.E002211095, bcnmafiacommon.E002221095Msg
+	}
+
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
@@ -825,8 +849,6 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	if strings.Compare(votBrdAuthYn, "Y") != 0 {
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221013Msg
 	}
-
-	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 카르텔 투표 등록 ID조회
 	d1 := db.Select("cart_vot_reg_id").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
@@ -847,8 +869,8 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	err = d2.Updates(map[string]interface{}{
 		"vot_title":          pRequest.VotTitle,
 		"vot_ctt":            pRequest.VotCtt,
-		"vot_strdt":          pRequest.VotStrdt,
-		"vot_enddt":          pRequest.VotEnddt,
+		"vot_strdt":          votStrdt,
+		"vot_enddt":          votEnddt,
 		"plrty_cho_yn":       pRequest.PlrtyChoYn,
 		"coment_wrtg_yn":     pRequest.ComentWrtgYn,
 		"annym_vot_yn":       pRequest.AnnymVotYn,
@@ -3253,7 +3275,7 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 해당투표의 선택지 목록 조회
-	d2 := db.Select("cart_vot_opto_no").Table("cart_vot_opto").Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cart_vot_no = ?", pRequest.CartVotNo)
+	d2 := db.Select("cart_vot_opto_no").Table("cart_vot_opto").Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cart_vot_no = ?)", pRequest.CartVotNo)
 	err = d2.Scan(&votOptoNoList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->votOptoNoList-->Scan", err.Error())
