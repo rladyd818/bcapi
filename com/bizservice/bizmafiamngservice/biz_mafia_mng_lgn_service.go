@@ -81,7 +81,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	case bcnmafiamnglgn.AdmnStReg:
 		// 등록
 		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
-			SetErrCode(bcnmafiamngcommon.ME000200023, bcnmafiamngcommon.ME000200023Caus, bcnmafiamngcommon.ME000200023Msg).
+			SetErrCode(bcnmafiamngcommon.ME000200016, bcnmafiamngcommon.ME000200016Caus, bcnmafiamngcommon.ME000200016Msg).
 			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	case bcnmafiamnglgn.AdmnStPwdSettp:
@@ -91,13 +91,19 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	case bcnmafiamnglgn.AdmnStStop:
 		// 정지
 		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
-			SetErrCode(bcnmafiamngcommon.ME000200024, bcnmafiamngcommon.ME000200024Caus, bcnmafiamngcommon.ME000200024Msg).
+			SetErrCode(bcnmafiamngcommon.ME000200018, bcnmafiamngcommon.ME000200018Caus, bcnmafiamngcommon.ME000200018Msg).
 			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	case bcnmafiamnglgn.AdmnStDel:
 		// 삭제
 		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
-			SetErrCode(bcnmafiamngcommon.ME000200025, bcnmafiamngcommon.ME000200025Caus, bcnmafiamngcommon.ME000200025Msg).
+			SetErrCode(bcnmafiamngcommon.ME000200019, bcnmafiamngcommon.ME000200019Caus, bcnmafiamngcommon.ME000200019Msg).
+			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	default:
+		// 삭제
+		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
+			SetErrCode(bcnmafiamngcommon.ME000200023, bcnmafiamngcommon.ME000200023Caus, bcnmafiamngcommon.ME000200023Msg).
 			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
