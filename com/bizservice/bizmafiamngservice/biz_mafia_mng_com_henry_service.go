@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -40,7 +41,7 @@ func BrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		Joins(`inner join cart c on c.cart_reg_id = cb.cart_reg_id and c.cart_no = ?`, pRequest.CartNo).
 		Joins(`inner join com_cd_info ccist on ccist.com_cd = cb.brd_st_cd`).
 		Joins(`inner join com_cd_info ccityp on ccityp.com_cd = cb.brd_typ_cd`).
-		Where(`brd_st_cd = ?`, bcnmafiamngcommon.CartBrdUsing)
+		Where(`brd_st_cd = ?`, bcnmafiamngcart.CartBrdUsing)
 	crdValid = crdValid.Find(&brds)
 	err = crdValid.Error
 	if err != nil {

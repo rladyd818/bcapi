@@ -606,9 +606,9 @@ func CartBrdAuthInfoListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 								, mimod.nick 			ModifrNm
 								`).
 		// 카르텔 : 카르텔 번호, 카르텔 사용중
-		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcart.CartUsing).
 		// 카르텔 게시판 : 게시판 사용중
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, bcnmafiamngcart.CartBrdUsing).
 		// 카르텔 게시판 권한 정보
 		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		// 카르텔 회원 등급
@@ -667,9 +667,9 @@ func CartBrdAuthDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 								, mimod.nick 			Modifr
 								`).
 		// 카르텔 : 카르텔 번호, 카르텔 사용중
-		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcart.CartUsing).
 		// 카르텔 게시판 : 게시판 번호, 게시판 사용중
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcart.CartBrdUsing).
 		// 카르텔 게시판 권한 정보
 		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		// 카르텔 회원 등급 : 카르텔 회원 등급 번호
@@ -720,9 +720,9 @@ func CartBrdAuthInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReques
 								, cbai.modifr
 								`).
 		// 카르텔 : 카르텔 번호, 카르텔 사용중
-		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcommon.CartUsing).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiamngcart.CartUsing).
 		// 카르텔 게시판 : 게시판 번호, 게시판 사용중
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ?) cb on cb.cart_reg_id = c.cart_reg_id`, pRequest.BrdNo, bcnmafiamngcart.CartBrdUsing).
 		// 카르텔 게시판 권한 정보
 		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		// 카르텔 회원 등급 : 카르텔 회원 등급 번호
