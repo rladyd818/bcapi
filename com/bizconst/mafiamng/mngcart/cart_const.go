@@ -1,6 +1,18 @@
 package mngcart
 
 const (
+
+	// 카르텔 상태코드
+	CartReg     = "CA00100001" // 등록
+	CartUsing   = "CA00100002" // 운영중
+	CartSuspend = "CA00100003" // 중단
+	CartLockOut = "CA00100004" // 폐쇄
+
+	// 게시판 상태코드
+	CartBrdReg    = "CA00800001" // 등록
+	CartBrdUsing  = "CA00800002" // 사용
+	CartBrdUnused = "CA00800003" // 미사용
+
 	// 첨부파일구분코드
 	PostApndFileImg    = "CA01000001" // 사진
 	PostApndFileVideo  = "CA01000002" // 동영상

@@ -32,47 +32,74 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		admnInfo     bmlmafiamnglgn.AdmnInfo
 		lgnReplyInfo bmlmafiamnglgn.LgnReplyInfo
 		adminInfo    dbmlmafiamng.AdmnInfo
+
+		encNew   *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
 	)
 
-	// 회원상태코드 : 가입완료
-	dAdmnInfo := db.Select(`
-			admn_reg_id, 
-			admn_no, 
-			admn_nm, 
-			lgn_id, 
-			lgn_pwd, 
-			admn_st_cd, 
-			eml, 
-			cphone_no, 
-			nrst_condt,
-			'MG00200001' as auth_grp_cd
-			`)
-	dAdmnInfo = dAdmnInfo.Table(`(SELECT
-					admn_reg_id, 
-					admn_no, 
-					admn_nm, 
-					lgn_id, 
-					lgn_pwd, 
-					admn_st_cd, 
-					eml, 
-					cphone_no, 
-					nrst_condt
-		FROM admn_info
-		WHERE lgn_id = ?
-		AND lgn_pwd = ?
-		AND admn_st_cd in ('MG00100002', 'MG00100003')) ai`, pRequest.AdmnId, utility.MakeHash(pRequest.AdmnPwd))
-	dAdmnInfo = dAdmnInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'MG001' AND use_yn = 'Y') cc1 ON cc1.com_cd = ai.admn_st_cd")
-	dAdmnInfo = dAdmnInfo.Where("ai.lgn_pwd = ?", utility.MakeHash(pRequest.AdmnPwd))
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
-	// 관리자 정보 검색
-	if err := dAdmnInfo.Find(&admnInfo).Error; err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAdmnInfo-->AdmnInfo", err.Error())
-		utility.PrintLog(nil, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	// 관리자 정보 조회
+	adminInfo.LgnId = pRequest.AdmnId
+	crdValid = db.Find(&adminInfo, adminInfo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
+			SetErrCode(bcnmafiamngcommon.ME000200020, bcnmafiamngcommon.ME000200020Caus, bcnmafiamngcommon.ME000200020Msg).
+			SetErr(err).
+			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 관리자 정보 조회 실패
+	if len(adminInfo.AdmnRegId) < 1 {
+		encNew.SetTag("AdmnLgn-->len(adminInfo.AdmnRegId) < 1").
+			SetErrCode(bcnmafiamngcommon.ME000200021, bcnmafiamngcommon.ME000200021Caus, bcnmafiamngcommon.ME000200021Msg).
+			Logs("adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 
-	if len(admnInfo.AdmnRegId) == 0 {
-		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+	// 비밀번호 오류
+	if strings.Compare(adminInfo.LgnPwd, utility.MakeHash(pRequest.AdmnPwd)) != 0 {
+		encNew.SetTag("AdmnLgn-->strings.Compare(adminInfo.LgnPwd, utility.MakeHash(pRequest.AdmnPwd)) != 0").
+			SetErrCode(bcnmafiamngcommon.ME000200022, bcnmafiamngcommon.ME000200022Caus, bcnmafiamngcommon.ME000200022Msg).
+			Logs("adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 관리자 정보 캐스팅
+	_ = utility.RecastStruct(adminInfo, &admnInfo)
+	// 권한 그룹은 관리자로 고정
+	admnInfo.AuthGrpCd = bcnmafiamnglgn.AuthGrpAdmin
+	// 로그에 관리자 정보 설정
+	encNew = encNew.SetInfo(admnInfo)
+
+	// 관리자 상태코드에 따른 오류
+	switch adminInfo.AdmnStCd {
+	case bcnmafiamnglgn.AdmnStReg:
+		// 등록
+		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
+			SetErrCode(bcnmafiamngcommon.ME000200023, bcnmafiamngcommon.ME000200023Caus, bcnmafiamngcommon.ME000200023Msg).
+			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	case bcnmafiamnglgn.AdmnStPwdSettp:
+		// 비밀번호 설정
+	case bcnmafiamnglgn.AdmnStUse:
+		// 사용중
+	case bcnmafiamnglgn.AdmnStStop:
+		// 정지
+		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
+			SetErrCode(bcnmafiamngcommon.ME000200024, bcnmafiamngcommon.ME000200024Caus, bcnmafiamngcommon.ME000200024Msg).
+			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	case bcnmafiamnglgn.AdmnStDel:
+		// 삭제
+		encNew.SetTag("AdmnLgn-->Find(&adminInfo, adminInfo)").
+			SetErrCode(bcnmafiamngcommon.ME000200025, bcnmafiamngcommon.ME000200025Caus, bcnmafiamngcommon.ME000200025Msg).
+			Logs("adminInfo", adminInfo, "adminInfo.LgnId", adminInfo.LgnId)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 토큰 생성
@@ -82,22 +109,6 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
 	utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
-
-	// 토큰 저장
-	rClient := utility.RedisInit()
-	defer rClient.Close()
-	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:           token,
-		RsaPrivateKey:       "",
-		RsaPublicKey:        "",
-		AppRsaPublicKey:     "",
-		SessionAesKey:       "",
-		TokenExpireDateTime: tokenExpireDateTimeString,
-	}
-	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
-	if err != nil {
-		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-	}
 
 	lgnReplyInfo.AdmnNo = admnInfo.AdmnNo
 	lgnReplyInfo.SessTkn = encToken
@@ -113,10 +124,20 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	}()
 
 	// 마지막 접속시간 업데이트
-	err = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime).Error
+	tx = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime)
+	err = tx.Error
 	if err != nil {
-		utility.PrintLog(admnInfo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
-		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
+			SetErrCode(bcnmafiamngcommon.ME000200027, bcnmafiamngcommon.ME000200027Caus, bcnmafiamngcommon.ME000200027Msg).
+			SetErr(err).
+			Logs("pRequest.AdmnId", pRequest.AdmnId, "nrst_condt", srvrTime)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	}
+	if tx.RowsAffected < 1 {
+		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
+			SetErrCode(bcnmafiamngcommon.ME000200028, bcnmafiamngcommon.ME000200028Caus, bcnmafiamngcommon.ME000200028Msg).
+			Logs("pRequest.AdmnId", pRequest.AdmnId, "nrst_condt", srvrTime)
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 관리자 접속로그 생성
@@ -126,17 +147,48 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		AdmnLogCd: "MG00400001",
 	}
 
-	if err := tx.Create(&cartImg).Error; err != nil {
-		utility.PrintLog(admnInfo, bcncommon.SystemLogError, bcncommon.E000100001, bcncommon.E000100001Msg)
+	tx = tx.Create(&cartImg)
+	if err := tx.Error; err != nil {
+		encNew.SetTag("AdmnLgn-->Create(&cartImg)").
+			SetErrCode(bcnmafiamngcommon.ME000200029, bcnmafiamngcommon.ME000200029Caus, bcnmafiamngcommon.ME000200029Msg).
+			SetErr(err).
+			Logs("cartImg", cartImg)
 		tx.Rollback()
-		return lgnReplyInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
+	}
+	if tx.RowsAffected < 1 {
+		encNew.SetTag("AdmnLgn-->Create(&cartImg)").
+			SetErrCode(bcnmafiamngcommon.ME000200030, bcnmafiamngcommon.ME000200030Caus, bcnmafiamngcommon.ME000200030Msg).
+			Logs("cartImg", cartImg)
+		tx.Rollback()
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 최초 로그인 여부 회신
-	if strings.Compare(admnInfo.AdmnStCd, "MG00100002") == 0 {
+	if strings.Compare(admnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) == 0 {
 		lgnReplyInfo.FstLgnYn = "Y"
-	} else if strings.Compare(admnInfo.AdmnStCd, "MG00100003") == 0 {
+	} else if strings.Compare(admnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStUse) == 0 {
 		lgnReplyInfo.FstLgnYn = "N"
+	}
+
+	// 토큰 저장
+	rClient := utility.RedisInit()
+	defer rClient.Close()
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		TokenExpireDateTime: tokenExpireDateTimeString, // 토큰만료일시
+	}
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	if err != nil {
+		encNew.SetTag("AdmnLgn-->SetKey(encToken, &newRedisTokenInfo, 0)").
+			SetErrCode(bcnmafiamngcommon.ME000200026, bcnmafiamngcommon.ME000200026Caus, bcnmafiamngcommon.ME000200026Msg).
+			Logs("newRedisTokenInfo", newRedisTokenInfo)
+		tx.Rollback()
+		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 
 	tx = tx.Commit()
