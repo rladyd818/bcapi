@@ -976,6 +976,13 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 
+				err = rClient.GetKey(pTkn, redisTokenInfoData)
+				if err != nil {
+					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
+					return tokenInfo, false, "", ""
+				}
+				PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->EXTENDED TIME!!", "redisTokenInfoData", redisTokenInfoData)
+
 			} else {
 				// 만료시간 >= 현재시간 --> 토큰만료
 
