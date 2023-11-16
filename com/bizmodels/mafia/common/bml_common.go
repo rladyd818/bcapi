@@ -47,12 +47,13 @@ type AppSessTknReplyInfo struct {
 
 // RedisTokenInfo : Redis 저장용 키
 type RedisTokenInfo struct {
-	TokenInfo       string `json:"key"`               // 토큰정보
-	RsaPrivateKey   string `json:"rsapkey"`           // RSA 개인키
-	RsaPublicKey    string `json:"rsapubkey"`         // RSA 공개키
-	AppRsaPublicKey string `json:"apprsapubkey"`      // 앱 RSA 공개키
-	SessionAesKey   string `json:"aeskey"`            // AES 대칭키
-	CurCntnHr       string `json:"current_conn_hour"` // 현재접속시간
+	TokenInfo           string `json:"key"`                    // 토큰정보
+	RsaPrivateKey       string `json:"rsapkey"`                // RSA 개인키
+	RsaPublicKey        string `json:"rsapubkey"`              // RSA 공개키
+	AppRsaPublicKey     string `json:"apprsapubkey"`           // 앱 RSA 공개키
+	SessionAesKey       string `json:"aeskey"`                 // AES 대칭키
+	CurCntnHr           string `json:"current_conn_hour"`      // 현재접속시간
+	TokenExpireDateTime string `json:"token_expire_date_time"` // 토큰만료시간
 }
 
 // WebAppTokenInfo : 토큰 정보

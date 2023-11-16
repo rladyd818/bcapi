@@ -579,7 +579,7 @@ func main() {
 // printSystemInfo :
 func printSystemInfo() {
 	log.Println("---------------------------------------------------------------------------")
-	log.Println("Started System - " + bmlcommon.GetConfig().SystemRunMode + "(" + bmlcommon.GetConfig().SystemMode + "), v." + bmlcommon.GetConfig().SystemVersion + ", Log(Flag:" + bmlcommon.GetConfig().SystemLogFlag + ", Mode:" + bmlcommon.GetConfig().SystemLogMode + ")")
+	log.Println("Started System - " + bmlcommon.GetConfig().SystemRunMode + "(" + bmlcommon.GetConfig().SystemMode + "), v." + bmlcommon.GetConfig().SystemVersion + ", system_log_mode : " + bmlcommon.GetConfig().SystemLogMode + ", Log(Flag:" + bmlcommon.GetConfig().SystemLogFlag + ", log_system_mode:" + bmlcommon.GetConfig().LogSystemMode + ")")
 	log.Println("---------------------------------------------------------------------------")
 }
 

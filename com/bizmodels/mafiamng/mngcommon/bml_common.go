@@ -38,6 +38,7 @@ type ComCdInfo struct {
 
 // MngTokenInfo : 토큰 정보
 type MngTokenInfo struct {
+	TokenType       string        // 토큰타입
 	TokenAdmnNo     string        //관리자번호
 	TokenAdmnRegId  string        //관리자등록ID
 	TokenAdmnCntnIp string        //관리자접속IP
