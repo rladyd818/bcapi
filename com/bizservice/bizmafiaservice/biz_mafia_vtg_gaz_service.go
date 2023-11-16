@@ -1856,76 +1856,73 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		resp.OptoThumnImg.OptoThumnImgPatList = make([]bmlmafiavtg.OptoThumnImgPatList, 0)
 	}
 
-	// 해당 선택지의 상세사용여부가 Y일때
-	if strings.Compare(cartVotOptoInfo.OptoCttUseYn, "Y") == 0 {
-		resp.CartVotOptoNo = cartVotOptoInfo.CartVotOptoNo
-		resp.OptoTitle = cartVotOptoInfo.OptoTitle
-		resp.OptoCttUseYn = cartVotOptoInfo.OptoCttUseYn
-		resp.OptoCtt = cartVotOptoInfo.OptoCtt
-		resp.OptoApndFileCd = cartVotOptoInfo.OptoApndFileCd
-		resp.OptoFileUrl = cartVotOptoInfo.OptoFileUrl
+	resp.CartVotOptoNo = cartVotOptoInfo.CartVotOptoNo
+	resp.OptoTitle = cartVotOptoInfo.OptoTitle
+	resp.OptoCttUseYn = cartVotOptoInfo.OptoCttUseYn
+	resp.OptoCtt = cartVotOptoInfo.OptoCtt
+	resp.OptoApndFileCd = cartVotOptoInfo.OptoApndFileCd
+	resp.OptoFileUrl = cartVotOptoInfo.OptoFileUrl
 
-		// 투표 선택지 파일이 이미지 일 경우 썸네일 추가 조회
-		if cartVotOptoInfo.OptoApndFileCd == bcnmafiacart.OptoApndFilePoto {
-			// 앱용 이미지
-			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
-				d4 := db.Select(`
+	// 투표 선택지 파일이 이미지 일 경우 썸네일 추가 조회
+	if cartVotOptoInfo.OptoApndFileCd == bcnmafiacart.OptoApndFilePoto {
+		// 앱용 이미지
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
+			d4 := db.Select(`
 					cvofti.reg_seq AS opto_file_thumn_img_idx,
 					cvofti.file_logic_path AS opto_file_thumn_img_url
 					`).
-					Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
-					Joins("INNER JOIN cart_vot_opto_file cvof ON cvo.cart_vot_opto_reg_id = cvof.cart_vot_opto_reg_id").
-					Joins("INNER JOIN cart_vot_opto_file_thumn_img cvofti ON cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id").
-					Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize335)
-				err = d4.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
-				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvApp(MblWeb)-->OptoFileThumnImgPatList-->Scan", err.Error())
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221036, err.Error())
-					return false, bcnmafiacommon.E002221036, bcnmafiacommon.E002221032Msg, resp
-				}
-				resp.OptoFileThumnImg.ImgResolCd = bcnmafiacart.ImgSize335
-				resp.OptoFileThumnImg.ImgPatCnt = d4.RowsAffected
+				Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
+				Joins("INNER JOIN cart_vot_opto_file cvof ON cvo.cart_vot_opto_reg_id = cvof.cart_vot_opto_reg_id").
+				Joins("INNER JOIN cart_vot_opto_file_thumn_img cvofti ON cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id").
+				Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize335)
+			err = d4.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvApp(MblWeb)-->OptoFileThumnImgPatList-->Scan", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221036, err.Error())
+				return false, bcnmafiacommon.E002221036, bcnmafiacommon.E002221032Msg, resp
 			}
+			resp.OptoFileThumnImg.ImgResolCd = bcnmafiacart.ImgSize335
+			resp.OptoFileThumnImg.ImgPatCnt = d4.RowsAffected
+		}
 
-			// 웹용 이미지 --- 아직 이미지 사이즈 정해지지 않음
-			if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvWeb {
-				d5 := db.Select(`
+		// 웹용 이미지 --- 아직 이미지 사이즈 정해지지 않음
+		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvWeb {
+			d5 := db.Select(`
 					cvofti.reg_seq AS opto_file_thumn_img_idx,
 					cvofti.file_logic_path AS opto_file_thumn_img_url
 					`).
-					Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
-					Joins("INNER JOIN cart_vot_opto_file cvof ON cvo.cart_vot_opto_reg_id = cvof.cart_vot_opto_reg_id").
-					Joins("INNER JOIN cart_vot_opto_file_thumn_img cvofti ON cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id").
-					Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize600)
-				err = d5.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
-				if err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvWeb-->OptoFileThumnImgPatList-->Scan", err.Error())
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221037, err.Error())
-					return false, bcnmafiacommon.E002221037, bcnmafiacommon.E002221032Msg, resp
-				}
-				resp.OptoFileThumnImg.ImgResolCd = bcnmafiacart.ImgSize600
-				resp.OptoFileThumnImg.ImgPatCnt = d5.RowsAffected
-
+				Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
+				Joins("INNER JOIN cart_vot_opto_file cvof ON cvo.cart_vot_opto_reg_id = cvof.cart_vot_opto_reg_id").
+				Joins("INNER JOIN cart_vot_opto_file_thumn_img cvofti ON cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id").
+				Where("cvofti.img_resol_cd = ?", bcnmafiacart.ImgSize600)
+			err = d5.Scan(&resp.OptoFileThumnImg.OptoFileThumnImgPatList).Error
+			if err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->CntnDvWeb-->OptoFileThumnImgPatList-->Scan", err.Error())
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221037, err.Error())
+				return false, bcnmafiacommon.E002221037, bcnmafiacommon.E002221032Msg, resp
 			}
+			resp.OptoFileThumnImg.ImgResolCd = bcnmafiacart.ImgSize600
+			resp.OptoFileThumnImg.ImgPatCnt = d5.RowsAffected
 
-			// 선택지 소셜 목록 조회
-			d6 := db.Select(`
+		}
+
+		// 선택지 소셜 목록 조회
+		d6 := db.Select(`
 			cvosi.reg_seq AS srt_seq,
 			sit.file_logic_path AS sys_img_url,
 			cvosi.lnk_url AS lnk_url
 				`).
-				Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
-				Joins("INNER JOIN cart_vot_opto_soc_info cvosi ON cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
-				Joins("INNER JOIN sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id AND sii.use_yn = 'Y'").
-				Joins("INNER JOIN sys_img_thumn sit on sii.sys_img_reg_id = sit.sys_img_reg_id").
-				Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize38)
-			// 소셜시스템이미지 해상도코드 정해지지않음
-			err = d6.Scan(&resp.OptoSocInfoList).Error
-			if err != nil {
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->OptoSocInfoList-->Scan", err.Error())
-				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221038, err.Error())
-				return false, bcnmafiacommon.E002221038, bcnmafiacommon.E002221032Msg, resp
-			}
+			Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
+			Joins("INNER JOIN cart_vot_opto_soc_info cvosi ON cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
+			Joins("INNER JOIN sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id AND sii.use_yn = 'Y'").
+			Joins("INNER JOIN sys_img_thumn sit on sii.sys_img_reg_id = sit.sys_img_reg_id").
+			Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize38)
+		// 소셜시스템이미지 해상도코드 정해지지않음
+		err = d6.Scan(&resp.OptoSocInfoList).Error
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->OptoSocInfoList-->Scan", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221038, err.Error())
+			return false, bcnmafiacommon.E002221038, bcnmafiacommon.E002221032Msg, resp
 		}
 	}
 
@@ -1939,12 +1936,12 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		resp.OptoSocInfoList = make([]bmlmafiavtg.OptoSocInfoList, 0)
 	}
 
-	// 해당 선택지의 상세사용여부가 N일때
-	if strings.Compare(resp.OptoCttUseYn, "N") == 0 {
-		resp.CartVotOptoNo = cartVotOptoInfo.CartVotOptoNo
-		resp.OptoTitle = cartVotOptoInfo.OptoTitle
-		resp.OptoCtt = "N"
-	}
+	//// 해당 선택지의 상세사용여부가 N일때
+	//if strings.Compare(cartVotOptoInfo.OptoCttUseYn, "N") == 0 {
+	//	resp.CartVotOptoNo = cartVotOptoInfo.CartVotOptoNo
+	//	resp.OptoTitle = cartVotOptoInfo.OptoTitle
+	//	resp.OptoCtt = "N"
+	//}
 
 	return true, "", "", resp
 }
