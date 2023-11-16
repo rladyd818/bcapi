@@ -1804,7 +1804,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		`).
 		Table("(SELECT cart_vot_reg_id FROM cart_vot WHERE cart_vot_no = ?) cv", pRequest.CartVotNo).
 		Joins("INNER JOIN cart_vot_opto cvo ON cvo.cart_vot_reg_id = cv.cart_vot_reg_id").
-		Joins("INNER JOIN cart_vot_opto_file cvof ON cvof.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
+		Joins("LEFT OUTER JOIN cart_vot_opto_file cvof ON cvof.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
 		Where("cvo.cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 	err := d1.Find(&cartVotOptoInfo).Error
 	if err != nil {
