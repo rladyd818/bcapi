@@ -456,6 +456,11 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 			} else {
 				// 신용카드 & 포인트
 				salePriceQnt = _pmtMetdInfo.SalePriceQnt
+
+				// 판매기준가격은 신용카드에 적용한 가격을 사용함
+				if strings.Compare(_pmtMetdInfo.PmtMetdCd, "PM01000003") == 0 {
+					ret.SaleBascPrice = salePriceQnt.BigInt().Int64()
+				}
 			}
 
 			// 신용카드일 때는 부가세도 같이 고려해야함
