@@ -948,6 +948,7 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 				return tokenInfo, false, "", err.Error()
 			}
 
+			PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->CHECK!! Expire", "nowTime", nowTime, "expireTime", expireTime, "nowTime.Before(expireTime)", nowTime.Before(expireTime))
 			// 만료시간 < 현재시간 --> 토큰만료시간 갱신
 			if nowTime.Before(expireTime) {
 
