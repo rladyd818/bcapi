@@ -124,8 +124,8 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	}()
 
 	// 마지막 접속시간 업데이트
-	tx = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime)
-	err = tx.Error
+	crdValid = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime)
+	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
 			SetErrCode(bcnmafiamngcommon.ME000200027, bcnmafiamngcommon.ME000200027Caus, bcnmafiamngcommon.ME000200027Msg).
@@ -133,12 +133,13 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 			Logs("pRequest.AdmnId", pRequest.AdmnId, "nrst_condt", srvrTime)
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
-	if tx.RowsAffected < 1 {
+	if crdValid.RowsAffected < 1 {
 		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
 			SetErrCode(bcnmafiamngcommon.ME000200028, bcnmafiamngcommon.ME000200028Caus, bcnmafiamngcommon.ME000200028Msg).
 			Logs("pRequest.AdmnId", pRequest.AdmnId, "nrst_condt", srvrTime)
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
 
 	// 관리자 접속로그 생성
 	cartImg := dbmlmafiamng.AdmnCntnLog{
@@ -147,8 +148,9 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		AdmnLogCd: "MG00400001",
 	}
 
-	tx = tx.Create(&cartImg)
-	if err := tx.Error; err != nil {
+	crdValid = tx.Create(&cartImg)
+	err = crdValid.Error
+	if err != nil {
 		encNew.SetTag("AdmnLgn-->Create(&cartImg)").
 			SetErrCode(bcnmafiamngcommon.ME000200029, bcnmafiamngcommon.ME000200029Caus, bcnmafiamngcommon.ME000200029Msg).
 			SetErr(err).
@@ -156,13 +158,14 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		tx.Rollback()
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
-	if tx.RowsAffected < 1 {
+	if crdValid.RowsAffected < 1 {
 		encNew.SetTag("AdmnLgn-->Create(&cartImg)").
 			SetErrCode(bcnmafiamngcommon.ME000200030, bcnmafiamngcommon.ME000200030Caus, bcnmafiamngcommon.ME000200030Msg).
 			Logs("cartImg", cartImg)
 		tx.Rollback()
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
 
 	// 최초 로그인 여부 회신
 	if strings.Compare(admnInfo.AdmnStCd, bcnmafiamnglgn.AdmnStPwdSettp) == 0 {
