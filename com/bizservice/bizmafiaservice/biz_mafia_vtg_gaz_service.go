@@ -378,7 +378,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		tx.Rollback()
 		utility.PrintLog(nil, bcncommon.SystemLogError, "CartVotBaseInfoReg->Commit Error")
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E002221010, txErr.Error())
-		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221020Msg, resp
+		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221003Msg, resp
 	}
 
 	return true, "", "", resp
@@ -2856,7 +2856,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			case bcnmafiacart.OptoApndFilePoto:
 
 				// 투표 선택지 파일 초기화
-				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
+				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
 				err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
 				if err != nil {
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
