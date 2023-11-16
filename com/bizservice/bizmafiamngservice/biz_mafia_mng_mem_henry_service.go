@@ -3,6 +3,7 @@ package bizmafiamngservice
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -2021,7 +2022,7 @@ func CartMmbAuthInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 							, modmi.nick 			ModifrNm
 							`).
 		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
-		Joins(`inner join cart_brd cb on cb.cart_reg_id = c.cart_reg_id and cb.brd_st_cd = ?`, bcnmafiamngcommon.CartBrdUsing).
+		Joins(`inner join cart_brd cb on cb.cart_reg_id = c.cart_reg_id and cb.brd_st_cd = ?`, bcnmafiamngcart.CartBrdUsing).
 		Joins(`inner join cart_brd_auth_info cbai on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		Joins(`inner join cart_mmb_grd cmg on cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
 		Joins(`inner join mmb_ntry_cart_info mnci
