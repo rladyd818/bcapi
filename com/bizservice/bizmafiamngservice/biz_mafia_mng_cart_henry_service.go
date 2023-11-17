@@ -2,17 +2,14 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-	"bcapi/lib/utility/file"
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"gorm.io/gorm"
@@ -281,7 +278,6 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 
 		err, txErr error
 		enc        *utility.ErrNCode
-		s3file     *file.S3InfoForUpdateSingleDir
 
 		//targetPath, destPath string
 		//targetPathSlice      []string
@@ -317,18 +313,12 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 실제 파일 처리를 위한 s3 설정
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-
 	// 트랜잭션 시작
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
 			tx.Rollback()
-			if s3file.IsBackup {
-				s3file.MoveFileRollback()
-			}
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 			return
 		}
@@ -337,9 +327,6 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
 			if !enc.TxSucess() {
 				tx.Rollback()
-				if s3file.IsBackup {
-					s3file.MoveFileRollback()
-				}
 				return
 			}
 		}
@@ -347,9 +334,6 @@ func CartDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			if s3file.IsBackup {
-				s3file.MoveFileRollback()
-			}
 			enc = enc.NewTxSuccess(pAdmnInfo, "Commit", bcnmafiamngcommon.ME001109996, bcnmafiamngcommon.ME001109996Caus, bcnmafiamngcommon.ME001109996Msg, txErr)
 			return
 		}
