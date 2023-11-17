@@ -51,17 +51,19 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiLg.POST("/adminlogin", AdmnLgnReq) // W-MNG-LGI-01-001	로그인
 	}
 
-	// 로그인
+	// 로그아웃
 	rgMngApiLgn := r.Group("/lgn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
 		rgMngApiLgn.POST("/adminlogout", AdmnLgoutReq) // W-MNG-LGI-01-003	관리자 로그아웃 요청
 	}
+
+	// 로그인 인가
 	rgMngApiAuth := r.Group("/lgn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(TValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		rgMngApiLgn.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq)    // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
-		rgMngApiLgn.POST("/admingogleotpkeyinquiry", admnGoglOtimpKyInq) // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
-		rgMngApiLgn.POST("/adminotpcertfc", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
-		rgMngApiAuth.POST("/adminloginotpcertfc", admnLgnOtimpCert)      // W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
+		rgMngApiAuth.POST("/firstadminloginpaswdchg", FstLgnPwdChgReq)    // W-MNG-LGI-01-002	최초 관리자 로그인 비밀번호 변경
+		rgMngApiAuth.POST("/admingogleotpkeyinquiry", admnGoglOtimpKyInq) // W-MNG-LGI-01-004 관리자 Google OTP 키 조회
+		rgMngApiAuth.POST("/adminotpcertfc", admnOtimpCert)               // W-MNG-LGI-01-005 관리자 Google OTP 인증
+		rgMngApiAuth.POST("/adminloginotpcertfc", admnLgnOtimpCert)       // W-MNG-LGI-01-006 관리자 로그인 Google OTP 인증
 	}
 
 	// 공통
@@ -72,6 +74,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCom.POST("/boardlistinquiry", brdListInqReq)                   // W-MNG-COM-01-004	게시판 목록 조회
 		rgMngApiCom.POST("/smartcontractlistinquiry", SmctrtListInqReq)        // W-MNG-COM-01-005	스마트컨트랙트 목록 조회
 		rgMngApiCom.POST("/cartlistinq", CartListInqReq)                       // W-MNG-COM-01-006	카르텔 목록 조회
+		rgMngApiCom.POST("/cartsrchinq", CartSrchInqReq)                       // W-MNG-COM-01-008	카르텔 검색 조회
 	}
 
 	// 공통 - 파일

@@ -1,6 +1,9 @@
 package mngcommon
 
-import "time"
+import (
+	"bcapi/lib/utility/page"
+	"time"
+)
 
 // ScrnBascInfoReq : 화면기준정보요청
 type ScrnBascInfoReq struct {
@@ -125,4 +128,26 @@ type CartList struct {
 // 카르텔목록조회 회신
 type CartListInqReply struct {
 	CartList []CartList `json:"cartl_list"` //카르텔목록
+}
+
+// 카르텔검색조회 요청
+type CartSrchInq struct {
+	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
+	CartNm     string `json:"cartl_name" binding:"required"`   //카르텔명
+	Nick       string `json:"nickname" binding:"required"`     //닉네임
+	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
+}
+
+// 카르텔 목록
+type CartSrchList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+	Nick   string `json:"nickname"`     //닉네임
+}
+
+// 카르텔검색조회 회신
+type CartSrchInqReply struct {
+	CartList []CartSrchList       `json:"cartl_list"` //카르텔목록
+	PageInfo *page.SimplyPageInfo `json:"page_info"`  // 페이지정보
 }
