@@ -74,6 +74,7 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgMngApiCom.POST("/boardlistinquiry", brdListInqReq)                   // W-MNG-COM-01-004	게시판 목록 조회
 		rgMngApiCom.POST("/smartcontractlistinquiry", SmctrtListInqReq)        // W-MNG-COM-01-005	스마트컨트랙트 목록 조회
 		rgMngApiCom.POST("/cartlistinq", CartListInqReq)                       // W-MNG-COM-01-006	카르텔 목록 조회
+		rgMngApiCom.POST("/cartsrchinq", CartSrchInqReq)                       // W-MNG-COM-01-008	카르텔 검색 조회
 	}
 
 	// 공통 - 파일
