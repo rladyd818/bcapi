@@ -7,11 +7,13 @@ import (
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bcapi/lib/utility"
+	"bcapi/lib/utility/page"
 	"encoding/json"
 	"fmt"
-	"github.com/shopspring/decimal"
 	"net/http"
 	"time"
+
+	"github.com/shopspring/decimal"
 
 	"gorm.io/gorm"
 )
@@ -279,6 +281,35 @@ func CartListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartLis
 	}
 
 	// 카르텔에서 민팅한 NFT의 카테고리 쿼리
+
+	return true, "", "", ret
+}
+
+// CartSrchInqReqInfo : 카르텔 검색 조회 요청 정보
+// @Summary :
+// @Description :
+func CartSrchInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSrchInq *bmlmafiamngcommon.CartSrchInq) (bool, string, string, bmlmafiamngcommon.CartSrchInqReply) {
+	var ret bmlmafiamngcommon.CartSrchInqReply
+
+	// 카르텔 정보 쿼리
+	dbCartInfo := db.Select("c.cart_no, c.cart_nm, mi.nick")
+	dbCartInfo = dbCartInfo.Table("cart c")
+	dbCartInfo = dbCartInfo.Joins("JOIN cart_open_req cor ON cor.cart_open_req_reg_id = c.cart_open_req_reg_id")
+	dbCartInfo = dbCartInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cor.mmb_reg_id")
+	dbCartInfo = dbCartInfo.Scan(&ret.CartList)
+	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartInfo, pCartSrchInq.PageNo, pCartSrchInq.Pagerecnum, &ret.CartList)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSrchInqReqInfo-->SimplyPagination")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcommon.CartSrchInqReply{}
+	}
+
+	ret.PageInfo = sp
+
+	// null반환 방지 코드
+	if ret.CartList == nil {
+		ret.CartList = make([]bmlmafiamngcommon.CartSrchList, 0)
+	}
 
 	return true, "", "", ret
 }
