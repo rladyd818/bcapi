@@ -133,8 +133,8 @@ type CartListInqReply struct {
 // 카르텔검색조회 요청
 type CartSrchInq struct {
 	AdmnNo     string `json:"admin_number" binding:"required"` //관리자번호
-	CartNm     string `json:"cartl_name" binding:"required"`   //카르텔명
-	Nick       string `json:"nickname" binding:"required"`     //닉네임
+	CartNm     string `json:"cartl_name" binding:"omitempty"`  //카르텔명
+	Nick       string `json:"nickname" binding:"omitempty"`    //닉네임
 	PageNo     int64  `json:"page_number" binding:"required"`  //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`   //페이지당출력레코드수
 }
