@@ -558,10 +558,10 @@ func AdmnLgnOtimpCert(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pAppTokenI
 
 	// 1. 디비에 저장된 키를 다시 꺼내옴
 	// 2. 패스코드 검증
-	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.ChgGoglOtimpKy)
+	valid = totp.Validate(pRequest.GoglOtimpCertNo, pAdmnInfo.GoglOtimpKy)
 	if !valid {
-		code, _ := totp.GenerateCode(pAdmnInfo.ChgGoglOtimpKy, time.Now().UTC())
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate()", "valid", valid, "GenerateCode", code, "pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo, "pAdmnInfo.GoglOtimpKy", pAdmnInfo.ChgGoglOtimpKy)
+		code, _ := totp.GenerateCode(pAdmnInfo.GoglOtimpKy, time.Now().UTC())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "AdmnOtimpCert --> totp.Validate()", "valid", valid, "GenerateCode", code, "pRequest.GoglOtimpKy", pRequest.GoglOtimpCertNo, "pAdmnInfo.GoglOtimpKy", pAdmnInfo.GoglOtimpKy)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "OTP Invalid passcode!")
 		enc = enc.NewTxSuccess(pAdmnInfo, "AdmnOtimpCert --> totp.Validate()", bcnmafiamngcommon.ME000200010, bcnmafiamngcommon.ME000200010Caus, bcnmafiamngcommon.ME000200010Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
