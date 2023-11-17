@@ -1917,6 +1917,8 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 	d6 := db.Select(`
 			cvosi.reg_seq AS srt_seq,
 			sit.file_logic_path AS sys_img_url,
+			sii.sys_img_no AS sys_img_no,
+			sii.sys_img_nm AS sys_img_nm,
 			cvosi.lnk_url AS lnk_url
 				`).
 		Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
