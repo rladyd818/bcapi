@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"github.com/go-redis/redis"
 	"strconv"
 	"strings"
 	"time"
@@ -923,12 +924,7 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 
 		// Redis 보안토큰 조회
 		err = rClient.GetKey(pTkn, redisTokenInfoData)
-		if err != nil {
-			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
-			errLogEnc.SetTag("MngTokenCheck --> rClient.GetKey()").
-				SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
-				SetErr(err).
-				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
+		if err == redis.Nil {
 
 			{ // 토큰 조회에 실패하였다면 토큰이 없는 경우임. 이 때는 요청정보의 토큰을 파싱하여 발행시간이 만료시간보다 큰 경우 오래된 토큰이므로 만료로 간주
 
@@ -977,6 +973,15 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 				}
 
 			}
+
+			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+
+		} else if err != nil {
+			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
+			errLogEnc.SetTag("MngTokenCheck --> rClient.GetKey()").
+				SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
+				SetErr(err).
+				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
 
 			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 		}
