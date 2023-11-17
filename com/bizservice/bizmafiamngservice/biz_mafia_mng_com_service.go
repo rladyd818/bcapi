@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/shopspring/decimal"
@@ -294,9 +295,19 @@ func CartSrchInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartSrc
 	// 카르텔 정보 쿼리
 	dbCartInfo := db.Select("c.cart_no, c.cart_nm, mi.nick")
 	dbCartInfo = dbCartInfo.Table("cart c")
-	dbCartInfo = dbCartInfo.Joins("JOIN cart_open_req cor ON cor.cart_open_req_reg_id = c.cart_open_req_reg_id")
-	dbCartInfo = dbCartInfo.Joins("JOIN mmb_info mi ON mi.mmb_reg_id = cor.mmb_reg_id")
-	dbCartInfo = dbCartInfo.Scan(&ret.CartList)
+	dbCartInfo = dbCartInfo.Joins("LEFT OUTER JOIN cart_open_req cor ON cor.cart_open_req_reg_id = c.cart_open_req_reg_id")
+	dbCartInfo = dbCartInfo.Joins("LEFT OUTER JOIN mmb_info mi ON mi.mmb_reg_id = cor.mmb_reg_id")
+
+	// 카르텔명 확인
+	if strings.Compare(pCartSrchInq.CartNm, "") != 0 {
+		dbCartInfo = dbCartInfo.Where("c.cart_nm LIKE ?", "%"+pCartSrchInq.CartNm+"%")
+	}
+
+	// 닉네임 확인
+	if strings.Compare(pCartSrchInq.Nick, "") != 0 {
+		dbCartInfo = dbCartInfo.Where("mi.nick LIKE ?", "%"+pCartSrchInq.Nick+"%")
+	}
+
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartInfo, pCartSrchInq.PageNo, pCartSrchInq.Pagerecnum, &ret.CartList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartSrchInqReqInfo-->SimplyPagination")
