@@ -460,7 +460,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
 				SetErr(err).
 				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
-			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 		}
 
 		if len(redisTokenInfo.TokenInfo) <= 0 {
@@ -904,103 +904,132 @@ func MngTokenCheck(pTkn string) (bmlmafiamngcommon.MngTokenInfo, bool, string, s
 		expireDuration            time.Duration // 연장할 시간
 		tokenExpireDateTimeString string        // 연장된 시간 문자열
 
-		err error
+		errLogEnc *ErrNCode
+		err       error
 	)
 
-	if len(pTkn) > 0 {
-		// 값이 존재하면 복호화
-		aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.MngAesKey)
-		if strings.Compare(aesErr, "err") == 0 {
-			return tokenInfo, false, "", ""
-		}
+	errLogEnc = NewEnc(nil, bcncommon.SystemLogDebug)
 
-		// 보안토큰 문자열 구조체 변환
-		tokenInfo, resultFlag, errCd, errMsg := MngTokenInfoSplit(aesDecVal)
-		if !resultFlag {
-			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->resultFlag", resultFlag)
-			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->errCd", errCd)
-			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->errMsg", errMsg)
-			return tokenInfo, false, errCd, errMsg
-		}
+	if len(pTkn) > 0 {
 
 		// Redis 보안토큰 조회
 		var redisTokenInfo bmlmafiacommon.RedisTokenInfo
 		redisTokenInfoData := &redisTokenInfo
 		rClient := RedisInit()
 		defer rClient.Close()
+
+		// Redis 보안토큰 조회
 		err = rClient.GetKey(pTkn, redisTokenInfoData)
 		if err != nil {
 			PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
-			return tokenInfo, false, "", ""
+			errLogEnc.SetTag("MngTokenCheck --> rClient.GetKey()").
+				SetErrCode(bcncommon.E000100001, "Redis 보안토큰 조회 오류", bcncommon.E000100001Msg).
+				SetErr(err).
+				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
+			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 		}
 
-		{ // 토큰만료 검사 및 처리
-			// 현재시간
-			nowTime, err = getNowLocationDateTime(time.Now(), bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
-			if err != nil {
-				PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->getNowLocationDateTime()", "get now time failed", err.Error())
-				return tokenInfo, false, "", err.Error()
-			}
-
-			expireTime, err = convertLStringToocationDateTime(redisTokenInfoData.TokenExpireDateTime, bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
-			if err != nil {
-				PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->convertLStringToocationDateTime()", "get redis token expired time failed", err.Error())
-				return tokenInfo, false, "", err.Error()
-			}
-
-			PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->CHECK!! Expire", "nowTime", nowTime, "expireTime", expireTime, "nowTime.Before(expireTime)", nowTime.Before(expireTime))
-			// 만료시간 < 현재시간 --> 토큰만료시간 갱신
-			if nowTime.Before(expireTime) {
-
-				// 시간 연장 = 현재시간 + 세션만료시간
-				expireDuration = time.Duration(SessionAdminExpireTime) * SessionAdminExpireTimeDuration
-				tokenExpireDateTimeString, err = getNowLocationDateTimeString(time.Now().Add(expireDuration), bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
-				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->getNowLocationDateTimeString()", "get redis token expire extend time string failed", err.Error())
-					return tokenInfo, false, "", err.Error()
-				}
-
-				// 연장된 토큰 만료시간 업데이트(덮어씌움)
-				rClient := RedisInit()
-				defer rClient.Close()
-				newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-					TokenInfo:           redisTokenInfo.TokenInfo,
-					RsaPrivateKey:       "",
-					RsaPublicKey:        "",
-					AppRsaPublicKey:     "",
-					SessionAesKey:       "",
-					TokenExpireDateTime: tokenExpireDateTimeString,
-				}
-				err = rClient.SetKey(pTkn, &newRedisTokenInfo, 0) //time.Minute*1
-				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", "set redis token expired time failed", err.Error())
-					return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
-				}
-
-				err = rClient.GetKey(pTkn, redisTokenInfoData)
-				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
-					return tokenInfo, false, "", ""
-				}
-				PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->EXTENDED TIME!!", "redisTokenInfoData", redisTokenInfoData)
-
-			} else {
-				// 만료시간 >= 현재시간 --> 토큰만료
-
-				// 토큰 삭제
-				err = rClient.DelKey(pTkn)
-				if err != nil {
-					PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->rClient.DelKey(pTkn)", "del redis token", err.Error())
-				}
-
-				return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
-			}
-		}
-
-		if len(redisTokenInfo.TokenInfo) > 0 {
-			return tokenInfo, true, "", ""
+		if len(redisTokenInfo.TokenInfo) <= 0 {
+			PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->len(redisTokenInfo.TokenInfo) > 0", "Redis 토큰 정보 없음")
+			return tokenInfo, false, bcncommon.E000100012, bcncommon.E000100012Msg
 		} else {
-			return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+
+			// 값이 존재하면 복호화
+			aesDecVal, aesErr := Ase256cbcDec(pTkn[1:], bcnmafiacommon.MngAesKey)
+			if strings.Compare(aesErr, "err") == 0 {
+				errLogEnc.SetTag("WebAppTokenCheck --> Ase256cbcDec()").
+					SetErrCode(bcncommon.E000100013, "토큰 복호화 오류", bcncommon.E000100013Msg).
+					SetErr(errors.New(aesErr)).
+					Logfs("pTkn", pTkn)
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+			}
+
+			// 보안토큰 문자열 구조체 변환
+			tokenInfo, resultFlag, errCd, errMsg := MngTokenInfoSplit(aesDecVal)
+			if !resultFlag {
+				errLogEnc.SetTag("WebAppTokenCheck --> TokenInfoSplit(aesDecVal)").
+					SetErrCode(errCd, "요청토큰의 보안토큰 문자열을 구조체로 변환 실패", errMsg).
+					SetErr(nil).
+					Logfs("aesDecVal", aesDecVal)
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+			}
+
+			{ // 토큰만료 검사 및 처리
+				// 현재시간
+				nowTime, err = getNowLocationDateTime(time.Now(), bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
+				if err != nil {
+					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->getNowLocationDateTime()", "get now time failed", err.Error())
+					return tokenInfo, false, bcncommon.E000100004, bcncommon.E000100004Msg
+				}
+
+				expireTime, err = convertLStringToocationDateTime(redisTokenInfoData.TokenExpireDateTime, bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
+				if err != nil {
+					PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->convertLStringToocationDateTime()", "get redis token expired time failed", err.Error())
+					return tokenInfo, false, bcncommon.E000100019, bcncommon.E000100019Msg
+				}
+
+				PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->CHECK!! Expire", "nowTime", nowTime, "expireTime", expireTime, "nowTime.Before(expireTime)", nowTime.Before(expireTime))
+				// 만료시간 < 현재시간 --> 토큰만료시간 갱신
+				if nowTime.Before(expireTime) {
+
+					// 시간 연장 = 현재시간 + 세션만료시간
+					expireDuration = time.Duration(SessionAdminExpireTime) * SessionAdminExpireTimeDuration
+					tokenExpireDateTimeString, err = getNowLocationDateTimeString(time.Now().Add(expireDuration), bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
+					if err != nil {
+						PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->getNowLocationDateTimeString()", "get redis token expire extend time string failed", err.Error())
+						return tokenInfo, false, bcncommon.E000100017, bcncommon.E000100017Msg
+					}
+
+					// 연장된 토큰 만료시간 업데이트(덮어씌움)
+					rClient := RedisInit()
+					defer rClient.Close()
+					newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+						TokenInfo:           redisTokenInfo.TokenInfo,
+						RsaPrivateKey:       "",
+						RsaPublicKey:        "",
+						AppRsaPublicKey:     "",
+						SessionAesKey:       "",
+						TokenExpireDateTime: tokenExpireDateTimeString,
+					}
+					err = rClient.SetKey(pTkn, &newRedisTokenInfo, 0) //time.Minute*1
+					if err != nil {
+						PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.SetKey(pTkn, &newRedisTokenInfo, 0)", "set redis token expired time failed", err.Error())
+						return tokenInfo, false, bcncommon.E000100017, bcncommon.E000100017Msg
+					}
+
+					// 저장된 만료시간 확인을 위한 레디스 조회
+					err = rClient.GetKey(pTkn, redisTokenInfoData)
+					if err != nil {
+						PrintLog(nil, bcncommon.SystemLogInfo, "MngTokenCheck-->rClient.GetKey(pTkn, redisTokenInfoData)", "get redis token failed", err.Error())
+						return tokenInfo, false, bcncommon.E000100005, bcncommon.E000100005Msg
+					}
+					PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->EXTENDED TIME!!", "redisTokenInfoData", redisTokenInfoData)
+					if strings.Compare(tokenExpireDateTimeString, redisTokenInfoData.TokenExpireDateTime) != 0 {
+						errLogEnc.SetTag("WebAppTokenCheck --> strings.Compare(tokenExpireDateTimeString, redisTokenInfoData.TokenExpireDateTime) != 0").
+							SetErrCode(bcncommon.E000100006, "토큰 복호화 오류", bcncommon.E000100006Msg).
+							SetErr(errors.New(aesErr)).
+							Logfs("pTkn", pTkn)
+						return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+					}
+
+				} else {
+					// 만료시간 >= 현재시간 --> 토큰만료
+
+					// 토큰 삭제
+					err = rClient.DelKey(pTkn)
+					if err != nil {
+						PrintLog(nil, bcncommon.SystemLogDebug, "MngTokenCheck-->rClient.DelKey(pTkn)", "del redis token", err.Error())
+					}
+
+					return tokenInfo, false, bcncommon.E000100002, bcncommon.E000100002Msg
+				}
+			}
+
+			if len(redisTokenInfo.TokenInfo) > 0 {
+				return tokenInfo, true, "", ""
+			} else {
+				return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 		}
 	} else {
 		return tokenInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
