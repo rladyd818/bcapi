@@ -265,7 +265,7 @@ const (
 	ImgApplyCartVotTopMainCoverForBoth        ImgApply = ImgSize375  // 보팅 수정 - 메인 커버 이미지
 	ImgApplyCartVotDetailPopupForBoth         ImgApply = ImgSize335  // 보팅 멤버>진행중 보팅 상세보기 팝업 - 상단 동영상
 	ImgApplyCartVotMmbProfileForBoth          ImgApply = ImgSize60   // 보팅 멤버>진행중 보팅 상세보기 팝업 - 보팅 참여자 프로필 이미지
-	ImgApplyCartVotDetailSnsForBoth           ImgApply = ImgSize30   // 보팅 상세	보팅 상세 sns 버튼 이미지
+	ImgApplyCartVotDetailSnsForBoth           ImgApply = ImgSize60   // 보팅 상세	보팅 상세 sns 버튼 이미지
 
 	// 이미지 종류
 	ImgTypeProfileAtMember            ImgType = "ProfileAtMember"            // 공통	회원 프로필 이미지
@@ -288,7 +288,6 @@ const (
 
 	// 이미지 해상도
 	ImgSize1    = "CM00300001" // 원본
-	ImgSize30   = "CM00300030" // 30*30
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
 	ImgSize100  = "CM00300100" // 100*100 100 	100	100
 	ImgSize335  = "CM00300335" // 335*200 335 	335	200
@@ -298,7 +297,6 @@ const (
 
 	// 이미지 해상도
 	ImgResolSize1    ImgResol = ImgSize1    // 원본
-	ImgResolSize30   ImgResol = ImgSize30   // 30*30
 	ImgResolSize60   ImgResol = ImgSize60   // 60*60 60 	60	60
 	ImgResolSize100  ImgResol = ImgSize100  // 100*100 100 	100	100
 	ImgResolSize335  ImgResol = ImgSize335  // 335*200 335 	335	200

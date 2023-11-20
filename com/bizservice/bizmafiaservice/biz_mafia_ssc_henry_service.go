@@ -48,7 +48,6 @@ var (
 	// MapResolWidthNHeight 해상도별 픽셀
 	MapResolWidthNHeight = map[bcnmafiacart.ImgResol]ImgResolution{
 		bcnmafiacart.ImgResolSize1:    {Width: 0, Height: 0},
-		bcnmafiacart.ImgResolSize30:   {Width: 30, Height: 30},
 		bcnmafiacart.ImgResolSize60:   {Width: 60, Height: 60},
 		bcnmafiacart.ImgResolSize100:  {Width: 100, Height: 100},
 		bcnmafiacart.ImgResolSize335:  {Width: 335, Height: 200},

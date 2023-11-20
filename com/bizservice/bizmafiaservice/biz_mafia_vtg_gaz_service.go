@@ -1925,7 +1925,7 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 		Joins("INNER JOIN cart_vot_opto_soc_info cvosi ON cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
 		Joins("INNER JOIN sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id AND sii.use_yn = 'Y'").
 		Joins("INNER JOIN sys_img_thumn sit on sii.sys_img_reg_id = sit.sys_img_reg_id").
-		Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize30)
+		Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize60)
 	// 소셜시스템이미지 해상도코드 정해지지않음
 	err = d6.Scan(&resp.OptoSocInfoList).Error
 	if err != nil {
