@@ -450,6 +450,7 @@ type CartVotOptoDtlsInfo struct {
 	OptoApndFileCd  string `json:"optiop_appendix_file_code"`         //선택지첨부파일코드
 	ApndUrl         string `json:"appendix_url"`                      //첨부url
 	VotPrtprtMarkCd string `json:"vote_partprate_mark_code"`          //투표참여율표기코드
+	RqsrOptoChoYn   string `json:"requester_optiop_choice_fg"`        //요청자선택지선택여부
 	OptoPrtprt      string `json:"optiop_partprate"`                  //선택지참여율
 	OptoPtcnMmbCnt  int64  `json:"optiop_participation_member_count"` //선택지참여회원수
 }
