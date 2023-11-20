@@ -534,7 +534,7 @@ type CartVotComentChgReq struct {
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
 	ComentNo     string `json:"comment_number" binding:"required"`          //댓글번호
 	Coment       string `json:"comment" binding:"required"`                 //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"required"`         //댓글이미지URL
+	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"`        //댓글이미지URL
 }
 type CartVotComentChgReply struct {
 }

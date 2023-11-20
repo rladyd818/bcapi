@@ -2400,9 +2400,9 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, cvti.file_nm			FileNm
 									, reg_seq				SrtSeq`).
 		// 카르텔 투표 이미지
-		// TODO 해상도 정의 필요
 		Joins(`inner join (select * from cart_vot_thumn_img where img_resol_cd = ?) cvti
-                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`, CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
+                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`,
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover]).
 		Order(`reg_seq asc`)
 	crdValid = crdValid.Find(&cartVotThumnImgList)
 	err = crdValid.Error
@@ -2476,7 +2476,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                              inner join cart_vot_auth cva
                                         on cva.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id) allprt
                    on allprt.cart_vot_reg_id = cv.cart_vot_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.FlagY).
-		// 카르텔 투표 선택지 참여 수 TODO 카르텔 투표 상태 삭제코드 적용
+		// 카르텔 투표 선택지 참여 수
 		Joins(`left join (select cv.cart_vot_reg_id, count(*) votcnt
                     from (select * from cart_vot where cart_vot_no = ?) cv
                              inner join cart_vot_opto cvo on cvo.cart_vot_reg_id = cv.cart_vot_reg_id
@@ -2618,16 +2618,6 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt asc) AS ordstr`).
 			Table(`(?) a`, subQFrom).
 			Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
-		// 댓글 목록 조회 - 먼저 테스트
-		subQParent = subQParent.Find(&coments)
-		err = subQParent.Error
-		if err != nil {
-			encNew.SetTag("CartVotInfoInq --> Find(&coments)").
-				SetErrCode(bcnmafiacommon.E002230018, bcnmafiacommon.E002230018Caus, bcnmafiacommon.E002230018Msg).
-				SetErr(err).
-				Logfs("coments", coments)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
 
 		// 답글 목록 조회
 		subQChild = db.Select(`p.ComentNo
@@ -2647,18 +2637,6 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                , c.ordstr`).
 			Table(`cte c`).
 			Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
-		// 댓글 목록 조회 - 먼저 테스트
-		subQChild = subQChild.Find(&coments)
-		err = subQChild.Error
-		if err != nil {
-			encNew.SetTag("CartVotInfoInq --> Find(&coments)").
-				SetErrCode(bcnmafiacommon.E002230019, bcnmafiacommon.E002230019Caus, bcnmafiacommon.E002230019Msg).
-				SetErr(err).
-				Logfs("coments", coments)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
-
-		encNew.Loggingf("select coment", "subQParent", subQParent, "subQChild", subQChild)
 
 		// 댓글 및 답글 다계층 목록 조회
 		err = db.Scopes(utility.MblePaginate(1, 10, `ordstr, ComentLvl, Regdt`)).
@@ -3290,7 +3268,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 		votBaseInfo, crdValid *gorm.DB
 		tx                    *gorm.DB
-		encNew                *utility.ErrNCode
+		enc, encNew           *utility.ErrNCode
 		err, txErr            error
 		srvrTime              time.Time
 
@@ -3306,6 +3284,8 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
 		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
+		} else {
+			encNew.SetErr(nil).SetErrCode("", "", "")
 		}
 	}
 
@@ -3335,9 +3315,9 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판 : 사용중
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
-		// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
-		Joins(`inner join (select * from cart_vot where cart_vot_no = ? and cart_vot_st_cd != ?) cv
-                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
+		// 카르텔 투표 : 진행중
+		Joins(`inner join (select * from cart_vot where cart_vot_no = ? and cart_vot_st_cd = ?) cv
+                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo, bcnmafiacart.CartVotStIng)
 	crdValid = votBaseInfo.Find(&cartVotBaseInfo)
 	err = crdValid.Error
 	if err != nil {
@@ -3385,6 +3365,9 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
@@ -3421,9 +3404,9 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// insert할 댓글 초기화
 	comment.Init()
 	comment.CartVotRegId = cartVotBaseInfo.CartVotRegId
-	comment.Coment, encNew = getValidTrimCommentV110(pMmbInfo, pRequest.Coment)
-	if encNew != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
+	comment.Coment, enc = getValidTrimCommentV110(pMmbInfo, pRequest.Coment)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	comment.ComentImgUrl = pRequest.ComentImgUrl
 	comment.ComentNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
@@ -3449,6 +3432,8 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
+	reply.ComentNo = comment.ComentNo
+
 	return reply, true, "", ""
 }
 
@@ -3472,7 +3457,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		prtsComentRegId string
 
 		votBaseInfo, crdValid *gorm.DB
-		encNew                *utility.ErrNCode
+		enc, encNew           *utility.ErrNCode
 		err                   error
 		srvrTime              time.Time
 	)
@@ -3515,7 +3500,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판 : 사용중
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
-		// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
+		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
 	crdValid = votBaseInfo.Find(&comment)
@@ -3536,7 +3521,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	// 댓글등록아이디 조회, 권한 : 본인만 가능 TODO 카르텔 투표 상태 삭제코드 적용
+	// 댓글등록아이디 조회, 권한 : 본인만 가능
 	err = db.Table(`(select * from cart_vot_coment where coment_no = ?) cart_vot_coment`, pRequest.ComentNo).
 		Joins(`inner join (select * from cart_vot where cart_vot_reg_id = ?) cv
 					on cv.cart_vot_reg_id = cart_vot_coment.cart_vot_reg_id`, comment.CartVotRegId).
@@ -3567,9 +3552,12 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	comment.Coment, encNew = getValidTrimCommentV110(pMmbInfo, pRequest.Coment)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	comment.Coment, enc = getValidTrimCommentV110(pMmbInfo, pRequest.Coment)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
 	}
 	comment.ComentImgUrl = pRequest.ComentImgUrl
 	comment.PrtsComentRegId = prtsComentRegId
@@ -3657,7 +3645,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판 : 사용중
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
-		// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
+		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
 	crdValid = votBaseInfo.Find(&comment)
@@ -3678,7 +3666,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	// 댓글등록아이디 조회, 권한 : 본인만 가능 TODO 카르텔 투표 상태 삭제코드 적용
+	// 댓글등록아이디 조회, 권한 : 본인만 가능
 	err = db.Table(`(select * from cart_vot_coment where coment_no = ?) cart_vot_coment`, pRequest.ComentNo).
 		Joins(`inner join (select * from cart_vot where cart_vot_reg_id = ?) cv
 					on cv.cart_vot_reg_id = cart_vot_coment.cart_vot_reg_id`, comment.CartVotRegId).
@@ -3708,6 +3696,9 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			Logfs("comment", comment)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// 댓글 삭제
 	comment.DelYn = bcnmafiacart.FlagY
@@ -3795,7 +3786,7 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판 : 사용중
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
-		// 카르텔 투표 TODO 카르텔 투표 상태 삭제코드 적용
+		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
 	crdValid = votBaseInfo.Find(&comment)
@@ -3816,7 +3807,7 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	// 댓글등록아이디 조회, 권한 : 본인만 가능 TODO 카르텔 투표 상태 삭제코드 적용
+	// 댓글등록아이디 조회, 권한 : 본인만 가능
 	err = db.Table(`(select * from cart_vot_coment where coment_no = ?) cart_vot_coment`, pRequest.ComentNo).
 		Joins(`inner join (select * from cart_vot where cart_vot_reg_id = ?) cv
 					on cv.cart_vot_reg_id = cart_vot_coment.cart_vot_reg_id`, comment.CartVotRegId).
