@@ -264,7 +264,7 @@ const (
 	ImgApplyCartVotOptoForBoth                ImgApply = ImgSize60   // 보팅 에디트 - 보팅 항목 이미지
 	ImgApplyCartVotTopMainCoverForBoth        ImgApply = ImgSize375  // 보팅 수정 - 메인 커버 이미지
 	ImgApplyCartVotDetailPopupForBoth         ImgApply = ImgSize335  // 보팅 멤버>진행중 보팅 상세보기 팝업 - 상단 동영상
-	ImgApplyCartVotMmbProfileForBoth          ImgApply = ImgSize60   // 보팅 멤버>진행중 보팅 상세보기 팝업 - 보팅 참여자 프로필 이미지
+	ImgApplyCartVotMmbProfileForBoth          ImgApply = ImgSize1    // 보팅 멤버>진행중 보팅 상세보기 팝업 - 보팅 참여자 프로필 이미지
 	ImgApplyCartVotDetailSnsForBoth           ImgApply = ImgSize60   // 보팅 상세	보팅 상세 sns 버튼 이미지
 
 	// 이미지 종류
