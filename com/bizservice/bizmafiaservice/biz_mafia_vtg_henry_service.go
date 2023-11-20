@@ -48,7 +48,7 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			// 카르텔 투표 선택지 첨부파일 미리보기 이미지
 			bcnmafiacart.ImgTypeCartVotOptoApndFilePreview: bcnmafiacart.ImgApplyCartVotOptoApndFilePreviewForBoth,
 			// 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
-			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotDetailSnsForBoth,
 			// 카르텔 투표 선택지 선택 회원 프로필 이미지
 			bcnmafiacart.ImgTypeCartVotMmbProfile: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
 		},
@@ -86,7 +86,7 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			// 카르텔 투표 선택지 첨부파일 미리보기 이미지
 			bcnmafiacart.ImgTypeCartVotOptoApndFilePreview: bcnmafiacart.ImgApplyCartVotOptoApndFilePreviewForBoth,
 			// 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
-			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+			bcnmafiacart.ImgTypeCartVotOptoSysThumn: bcnmafiacart.ImgApplyCartVotDetailSnsForBoth,
 			// 카르텔 투표 선택지 선택 회원 프로필 이미지
 			bcnmafiacart.ImgTypeCartVotMmbProfile: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
 		},
@@ -2856,7 +2856,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 시스템 이미지 썸네일
 		Joins(`inner join (select * from sys_img_thumn where img_resol_cd = ?) sit
                     on sit.sys_img_reg_id = sii.sys_img_reg_id`,
-			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview])
+			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoSysThumn])
 	crdValid = crdValid.Find(&optoSocVos)
 	err = crdValid.Error
 	if err != nil {
