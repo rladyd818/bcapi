@@ -2694,7 +2694,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		mmbInfo               dbmlmafiamem.MmbInfo
 		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
 
-		sysImgThumn         dbmlmafiacommon.SysImgThumn
+		//sysImgThumn         dbmlmafiacommon.SysImgThumn
 		cartVotOptoDtlsInfo bmlmafiavtg.CartVotOptoDtlsInfo
 		optoSocVos          []bmlmafiavtg.OptoSocVo
 
@@ -2838,7 +2838,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 소셜 목록 조회
 	crdValid = votInfo.Session(&gorm.Session{})
-	crdValid = crdValid.Select(`cvo.srt_seq                                   SrtSeq
+	crdValid = crdValid.Select(`cvosi.reg_seq                                   SrtSeq
 									, sii.sys_img_no                                SocSysNo
 									, sii.sys_img_nm                                SocSysNm
 									, concat(sit.file_logic_path, '/', sit.file_nm) SocSysOrgImgUrl
@@ -2876,29 +2876,31 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		reply.OptoSocList[i].SocSysOrgImgUrl = v.SocSysOrgImgUrl
 		reply.OptoSocList[i].SocUrl = v.SocUrl
 
-		// 소셜 이미지 썸네일 조회
-		sysImgThumn.SysImgRegId = v.SysImgRegId
-		crdValid = votInfo.Session(&gorm.Session{})
-		crdValid = crdValid.Select(`sit.img_resol_cd    ImgResolCd
-									 , sit.file_logic_path ImgUrl
-									 , sit.file_nm         FileNm
-									 , sit.reg_seq         RegSeq`).
-			// 카르텔 투표 선택지 소셜 정보
-			Joins(`inner join cart_vot_opto_soc_info cvosi on cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
-			// 시스템 이미지 정보
-			Joins(`inner join sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id`).
-			// 시스템 이미지 썸네일
-			Joins(`inner join (select * from sys_img_thumn WHERE img_resol_cd = ?) sit
-						on sit.sys_img_reg_id = sii.sys_img_reg_id`, CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoSysThumn])
-		err = crdValid.Find(&reply.OptoSocList[i].SocSysThumnImgList).Error
-		if err != nil {
-			encNew.SetTag("CartVotInfoInq --> Find(&reply.OptoSocList)").
-				SetErrCode(bcnmafiacommon.E002230025, bcnmafiacommon.E002230025Caus, bcnmafiacommon.E002230025Msg).
-				SetErr(err).
-				Logfs("reply.OptoSocList[i].SocSysThumnImgList", reply.OptoSocList[i].SocSysThumnImgList)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
-		crdValid = nil
+		//// 소셜 이미지 썸네일 조회
+		//sysImgThumn.SysImgRegId = v.SysImgRegId
+		//crdValid = votInfo.Session(&gorm.Session{})
+		//crdValid = crdValid.Select(`sit.img_resol_cd    ImgResolCd
+		//							 , sit.file_logic_path ImgUrl
+		//							 , sit.file_nm         FileNm
+		//							 , cvosi.reg_seq         RegSeq`).
+		//	// 카르텔 투표 선택지 소셜 정보
+		//	Joins(`inner join cart_vot_opto_soc_info cvosi on cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
+		//	// 시스템 이미지 정보
+		//	Joins(`inner join sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id`).
+		//	// 시스템 이미지 썸네일
+		//	Joins(`inner join (select * from sys_img_thumn WHERE img_resol_cd = ?) sit
+		//				on sit.sys_img_reg_id = sii.sys_img_reg_id`,
+		//		CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoSysThumn]).
+		//	Order(`cvosi.reg_seq asc`)
+		//err = crdValid.Find(&reply.OptoSocList[i].SocSysThumnImgList).Error
+		//if err != nil {
+		//	encNew.SetTag("CartVotInfoInq --> Find(&reply.OptoSocList)").
+		//		SetErrCode(bcnmafiacommon.E002230025, bcnmafiacommon.E002230025Caus, bcnmafiacommon.E002230025Msg).
+		//		SetErr(err).
+		//		Logfs("reply.OptoSocList[i].SocSysThumnImgList", reply.OptoSocList[i].SocSysThumnImgList)
+		//	return reply, false, encNew.Code(), encNew.Msg()
+		//}
+		//crdValid = nil
 	}
 
 	// 선택지 참여자 목록 조회

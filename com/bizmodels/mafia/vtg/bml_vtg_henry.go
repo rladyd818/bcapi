@@ -465,17 +465,15 @@ type OptoSocVo struct {
 	OptoSoc
 }
 type OptoSoc struct {
-	SrtSeq   int64  `json:"sort_seqen"`           //정렬순서
-	SocSysNo string `json:"social_system_number"` //소셜시스템번호
-	SocSysNm string `json:"social_system_name"`   //소셜시스템명
-
+	SrtSeq          int64  `json:"sort_seqen"`                     //정렬순서
+	SocSysNo        string `json:"social_system_number"`           //소셜시스템번호
+	SocSysNm        string `json:"social_system_name"`             //소셜시스템명
 	SocSysOrgImgUrl string `json:"social_system_original_img_url"` //소셜시스템원본이미지url
-
-	SocUrl string `json:"social_url"` //소셜url
+	SocUrl          string `json:"social_url"`                     //소셜url
 }
 type OptoSocList4CartVotOptoDtlsInfoInqReply struct {
 	OptoSoc
-	SocSysThumnImgList []ApndThumnImgList `json:"social_system_thumbnail_img_list"` //소셜시스템썸네일이미지목록
+	//SocSysThumnImgList []ApndThumnImgList `json:"social_system_thumbnail_img_list"` //소셜시스템썸네일이미지목록
 }
 type OptoPtcnMmbList struct {
 	MmbNo               string `json:"member_number"`                  //회원번호
