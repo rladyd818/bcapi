@@ -450,6 +450,7 @@ type CartVotOptoDtlsInfo struct {
 	OptoApndFileCd  string `json:"optiop_appendix_file_code"`         //선택지첨부파일코드
 	ApndUrl         string `json:"appendix_url"`                      //첨부url
 	VotPrtprtMarkCd string `json:"vote_partprate_mark_code"`          //투표참여율표기코드
+	RqsrOptoChoYn   string `json:"requester_optiop_choice_fg"`        //요청자선택지선택여부
 	OptoPrtprt      string `json:"optiop_partprate"`                  //선택지참여율
 	OptoPtcnMmbCnt  int64  `json:"optiop_participation_member_count"` //선택지참여회원수
 }
@@ -464,17 +465,15 @@ type OptoSocVo struct {
 	OptoSoc
 }
 type OptoSoc struct {
-	SrtSeq   int64  `json:"sort_seqen"`           //정렬순서
-	SocSysNo string `json:"social_system_number"` //소셜시스템번호
-	SocSysNm string `json:"social_system_name"`   //소셜시스템명
-
+	SrtSeq          int64  `json:"sort_seqen"`                     //정렬순서
+	SocSysNo        string `json:"social_system_number"`           //소셜시스템번호
+	SocSysNm        string `json:"social_system_name"`             //소셜시스템명
 	SocSysOrgImgUrl string `json:"social_system_original_img_url"` //소셜시스템원본이미지url
-
-	SocUrl string `json:"social_url"` //소셜url
+	SocUrl          string `json:"social_url"`                     //소셜url
 }
 type OptoSocList4CartVotOptoDtlsInfoInqReply struct {
 	OptoSoc
-	SocSysThumnImgList []ApndThumnImgList `json:"social_system_thumbnail_img_list"` //소셜시스템썸네일이미지목록
+	//SocSysThumnImgList []ApndThumnImgList `json:"social_system_thumbnail_img_list"` //소셜시스템썸네일이미지목록
 }
 type OptoPtcnMmbList struct {
 	MmbNo               string `json:"member_number"`                  //회원번호
@@ -533,7 +532,7 @@ type CartVotComentChgReq struct {
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
 	ComentNo     string `json:"comment_number" binding:"required"`          //댓글번호
 	Coment       string `json:"comment" binding:"required"`                 //댓글
-	ComentImgUrl string `json:"comment_img_url" binding:"required"`         //댓글이미지URL
+	ComentImgUrl string `json:"comment_img_url" binding:"omitempty"`        //댓글이미지URL
 }
 type CartVotComentChgReply struct {
 }

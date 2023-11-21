@@ -871,23 +871,15 @@ func MakeMngToken(db *gorm.DB, pTknType string, pAdmnNo string, pAdmnRegId strin
 		return tokenSource, encToken, tokenExpireDateTimeString, false, "", err.Error()
 	}
 
-	var byteBuff bytes.Buffer
-	byteBuff.WriteString(pTknType) // 토큰타입[0]
-	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnNo) // 관리자번호[1]
-	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnRegId) // 관리자등록ID[2]
-	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAdmnCntnIp) // 관리자접속IP[3]
-	byteBuff.WriteString("||")
-	byteBuff.WriteString(pAuthGrpCd) // 권한그룹코드[4]
-	byteBuff.WriteString("||")
-	byteBuff.WriteString(nowTimeString) // timestamp[5] (토큰 발행시간)
-	byteBuff.WriteString("||")
-	byteBuff.WriteString("nil")
-	byteBuff.WriteString("||")
-	tokenSource = byteBuff.String()
-	byteBuff.Reset()
+	parts := []string{
+		pTknType,      // 토큰타입[0]
+		pAdmnNo,       // 관리자번호[1]
+		pAdmnRegId,    // 관리자등록ID[2]
+		pAdmnCntnIp,   // 관리자접속IP[3]
+		pAuthGrpCd,    // 권한그룹코드[4]
+		nowTimeString, // timestamp[5] (토큰 발행시간)
+		"nil"}
+	tokenSource = strings.Join(parts, "||")
 	encToken = pTknType + Ase256cbcEnc(tokenSource, bcnmafiacommon.MngAesKey)
 
 	PrintLog(nil, bcncommon.SystemLogDebug, "MakeMngToken-->tokenSource", tokenSource)

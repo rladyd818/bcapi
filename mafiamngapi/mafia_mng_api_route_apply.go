@@ -592,6 +592,30 @@ func TValidator() gin.HandlerFunc {
 			return
 		}
 
+		switch c.Request.Header.Get(bcncommon.HeaderA)[:1] {
+		case bcnmafiamem.TokenTypeP:
+			// 인가된 토큰
+			// 잘못된 접근
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100008, bcncommon.E000100008Msg),
+			})
+			c.Abort()
+			return
+		case bcnmafiamem.TokenTypeT:
+			// 비인가 토큰 - 로그인 또는 비밀번호/OTP 등록 단계의 토큰
+		default:
+			// 잘못된 토큰
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100001, bcncommon.E000100001Msg),
+			})
+			c.Abort()
+			return
+		}
+
 		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			// 정상 회신
@@ -657,8 +681,6 @@ func TValidator() gin.HandlerFunc {
 func Validator() gin.HandlerFunc {
 	return func(c *gin.Context) {
 
-		// TODO p, b 토큰에 대한 구분 필요
-
 		var admnInfo bmlmafiamnglgn.AdmnInfo
 		admnInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		admnInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
@@ -673,7 +695,21 @@ func Validator() gin.HandlerFunc {
 			return
 		}
 
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeP) != 0 {
+		switch c.Request.Header.Get(bcncommon.HeaderA)[:1] {
+		case bcnmafiamem.TokenTypeP:
+			// 인가된 토큰
+		case bcnmafiamem.TokenTypeT:
+			// 비인가 토큰 - 로그인 또는 비밀번호/OTP 등록 단계의 토큰
+			// 토큰 만료 반환하여 재로그인 유도
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100002, bcncommon.E000100002Msg),
+			})
+			c.Abort()
+			return
+		default:
+			// 잘못된 토큰
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
