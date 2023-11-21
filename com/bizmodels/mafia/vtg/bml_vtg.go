@@ -239,9 +239,11 @@ type OptoFileThumnImg struct {
 
 // 카르텔투표선택지정보회신 : 선택지소셜정보목록
 type OptoSocInfoList struct {
-	SrtSeq    int64  `json:"sort_seqen"`     //정렬순서
-	SysImgUrl string `json:"system_img_url"` //시스템이미지url
-	LnkUrl    string `json:"lnk_url"`        //링크URL
+	SrtSeq    int64  `json:"sort_seqen"`        //정렬순서
+	SysImgUrl string `json:"system_img_url"`    //시스템이미지url
+	SysImgNo  string `json:"system_img_number"` //시스템이미지번호
+	SysImgNm  string `json:"system_img_name"`   //시스템이미지명
+	LnkUrl    string `json:"lnk_url"`           //링크URL
 }
 
 // CartVotOptoInfoReply : 카르텔투표선택지정보회신

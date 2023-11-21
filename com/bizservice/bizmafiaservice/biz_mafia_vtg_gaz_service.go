@@ -21,20 +21,19 @@ import (
 	bmlmafiavtg "bcapi/com/bizmodels/mafia/vtg"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility"
-	"bcapi/lib/utility/file"
 	"gorm.io/gorm"
 
 	"strings"
 	"time"
 )
 
-// DeletePostTempFile 게시물을 등록/수정 후 임시파일을 삭제
-func DeleteVotTempFile(s3file *file.S3InfoForUpdateSingleDir, VotTemtImgUrl string) (err error) {
-
-	_, err = s3file.S3Info.DeleteObject(VotTemtImgUrl)
-
-	return
-}
+//// DeletePostTempFile 게시물을 등록/수정 후 임시파일을 삭제
+//func DeleteVotTempFile(s3file *file.S3InfoForUpdateSingleDir, VotTemtImgUrl string) (err error) {
+//
+//	_, err = s3file.S3Info.DeleteObject(VotTemtImgUrl)
+//
+//	return
+//}
 
 // 투표게시판 권한 확인
 func votBrdAuthCheck(db *gorm.DB, cartMmbDvCd, cartRegId, votBrdNo string) (string, error) {
@@ -1865,6 +1864,9 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 
 	// 투표 선택지 파일이 이미지 일 경우 썸네일 추가 조회
 	if cartVotOptoInfo.OptoApndFileCd == bcnmafiacart.OptoApndFilePoto {
+
+		resp.OptoFileUrl = ""
+
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
 			d4 := db.Select(`
@@ -1903,32 +1905,33 @@ func CartVotOptoInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenI
 			}
 			resp.OptoFileThumnImg.ImgResolCd = bcnmafiacart.ImgSize600
 			resp.OptoFileThumnImg.ImgPatCnt = d5.RowsAffected
-
-		}
-
-		// 선택지 소셜 목록 조회
-		d6 := db.Select(`
-			cvosi.reg_seq AS srt_seq,
-			sit.file_logic_path AS sys_img_url,
-			cvosi.lnk_url AS lnk_url
-				`).
-			Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
-			Joins("INNER JOIN cart_vot_opto_soc_info cvosi ON cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
-			Joins("INNER JOIN sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id AND sii.use_yn = 'Y'").
-			Joins("INNER JOIN sys_img_thumn sit on sii.sys_img_reg_id = sit.sys_img_reg_id").
-			Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize38)
-		// 소셜시스템이미지 해상도코드 정해지지않음
-		err = d6.Scan(&resp.OptoSocInfoList).Error
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->OptoSocInfoList-->Scan", err.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221038, err.Error())
-			return false, bcnmafiacommon.E002221038, bcnmafiacommon.E002221032Msg, resp
 		}
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
 	if resp.OptoFileThumnImg.OptoFileThumnImgPatList == nil {
 		resp.OptoFileThumnImg.OptoFileThumnImgPatList = make([]bmlmafiavtg.OptoFileThumnImgPatList, 0)
+	}
+
+	// 선택지 소셜 목록 조회
+	d6 := db.Select(`
+			cvosi.reg_seq AS srt_seq,
+			sit.file_logic_path AS sys_img_url,
+			sii.sys_img_no AS sys_img_no,
+			sii.sys_img_nm AS sys_img_nm,
+			cvosi.lnk_url AS lnk_url
+				`).
+		Table("(SELECT cart_vot_opto_reg_id FROM cart_vot_opto WHERE cart_vot_opto_no = ?) cvo", pRequest.CartVotOptoNo).
+		Joins("INNER JOIN cart_vot_opto_soc_info cvosi ON cvosi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id").
+		Joins("INNER JOIN sys_img_info sii on sii.sys_img_reg_id = cvosi.sys_img_reg_id AND sii.use_yn = 'Y'").
+		Joins("INNER JOIN sys_img_thumn sit on sii.sys_img_reg_id = sit.sys_img_reg_id").
+		Where("sit.img_resol_cd = ?", bcnmafiacart.ImgSize60)
+	// 소셜시스템이미지 해상도코드 정해지지않음
+	err = d6.Scan(&resp.OptoSocInfoList).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotOptoInfoInq-->OptoSocInfoList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221038, err.Error())
+		return false, bcnmafiacommon.E002221038, bcnmafiacommon.E002221032Msg, resp
 	}
 
 	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -2260,158 +2263,109 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 				return false, bcnmafiacommon.E002221052, bcnmafiacommon.E002221039Msg
 			}
 
-			//이전 등록 데이터가 있었는지 확인
-			if len(cartVotOptoFileNo) > 0 {
-				// 카르텔 투표 선택지 파일 정보 생성
-				cartVotOptoFileReg := dbmlmafiacart.CartVotOptoFile{
-					CartVotOptoFileRegId: utility.MakeBizID("CVF", 3),
-					CartVotOptoRegId:     cartVotOptoRegId,
-					CartVotOptoFileNo:    utility.MakeBizNumber("CVF", 17),
-					OptoApndFileCd:       pRequest.OptoApndFileCd,
-					FilePhycPath:         "",
-					Regdt:                srvrTime,
-					Regr:                 pMmbInfo.MmbRegId,
+			// 카르텔 투표 선택지 파일 정보 생성
+			cartVotOptoFileReg := dbmlmafiacart.CartVotOptoFile{
+				CartVotOptoFileRegId: utility.MakeBizID("CVF", 3),
+				CartVotOptoRegId:     cartVotOptoRegId,
+				CartVotOptoFileNo:    utility.MakeBizNumber("CVF", 17),
+				OptoApndFileCd:       pRequest.OptoApndFileCd,
+				FilePhycPath:         "",
+				Regdt:                srvrTime,
+				Regr:                 pMmbInfo.MmbRegId,
+			}
+
+			switch pRequest.OptoApndFileCd {
+
+			case bcnmafiacart.OptoApndFilePoto:
+
+				var cartVotOptoFileImgs []dbmlmafiacart.CartVotOptoFileThumnImg
+
+				UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
+
+				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+				if err != nil {
+					fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+					return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 				}
 
-				switch pRequest.OptoApndFileCd {
+				type ResizeList struct {
+					width    int
+					height   int
+					sizePath string
+				}
 
-				case bcnmafiacart.OptoApndFilePoto:
+				type SliceInfo struct {
+					sliceImg image.Image
+					imgSize  string
+					imgSeq   int
+				}
 
-					var cartVotOptoFileImgs []dbmlmafiacart.CartVotOptoFileThumnImg
+				// 투표 선택지일 첨부파일의 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
+				// 그래서
+				resizList := [3]ResizeList{
+					{0, 0, bcnmafiacart.ImgSize1},       //원본
+					{335, 200, bcnmafiacart.ImgSize335}, //모바일
+					{600, 0, bcnmafiacart.ImgSize600},   //pc
+					//{, , }, //pc
+				}
 
-					UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
+				// size를 돌면서 저장
+				for _, s := range resizList {
 
-					img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-					if err != nil {
-						fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-						return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
-					}
+					var (
+						resizVotOptoFileImg image.Image
 
-					type ResizeList struct {
-						width    int
-						height   int
-						sizePath string
-					}
+						sliceImgs []image.Image
 
-					type SliceInfo struct {
-						sliceImg image.Image
-						imgSize  string
-						imgSeq   int
-					}
+						sliceInfoList []SliceInfo
+					)
 
-					// 투표 선택지일 첨부파일의 경우 ???? 저장 원본 db와 썸네일 저장 db가 다름
-					// 그래서
-					resizList := [3]ResizeList{
-						{0, 0, bcnmafiacart.ImgSize1},       //원본
-						{335, 200, bcnmafiacart.ImgSize335}, //모바일
-						{600, 0, bcnmafiacart.ImgSize600},   //pc
-						//{, , }, //pc
-					}
+					originVotOptoFileImg := img
 
-					// size를 돌면서 저장
-					for _, s := range resizList {
+					// 삭제할 URL
+					pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
 
-						var (
-							resizVotOptoFileImg image.Image
+					//// 수정 전 이미지 삭제
+					//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
+					//err = DeleteVotTempFile(s3, pDelUrl)
+					//if err != nil {
+					//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
+					//}
 
-							sliceImgs []image.Image
+					// 규격이 있을때만 리사이징
+					if s.width > 0 {
+						resizVotOptoFileImg = imaging.Resize(originVotOptoFileImg, s.width, 0, imaging.Lanczos)
 
-							sliceInfoList []SliceInfo
-						)
+						// 리사이징 후 해당 이미지의 높이가 규격보다 높을때 슬라이스
+						if resizVotOptoFileImg.Bounds().Max.Y > s.height {
+							sliceImgs = utility.SliceImg(resizVotOptoFileImg, s.height)
 
-						originVotOptoFileImg := img
-
-						// 삭제할 URL
-						pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
-
-						//// 수정 전 이미지 삭제
-						//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
-						//err = DeleteVotTempFile(s3, pDelUrl)
-						//if err != nil {
-						//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
-						//}
-
-						// 규격이 있을때만 리사이징
-						if s.width > 0 {
-							resizVotOptoFileImg = imaging.Resize(originVotOptoFileImg, s.width, 0, imaging.Lanczos)
-
-							// 리사이징 후 해당 이미지의 높이가 규격보다 높을때 슬라이스
-							if resizVotOptoFileImg.Bounds().Max.Y > s.height {
-								sliceImgs = utility.SliceImg(resizVotOptoFileImg, s.height)
-
-								// 슬라이스된 배열 돌면서 슬라이스 정보 구성
-								for i, slice := range sliceImgs {
-									sliceInfo := SliceInfo{
-										sliceImg: slice,
-										imgSize:  s.sizePath,
-										imgSeq:   i + 1,
-									}
-									sliceInfoList = append(sliceInfoList, sliceInfo)
-								}
-								// 리사이징은 했는데 해당 이미지의 높이가 규격보다 적을 경우 시퀀스 1로 그냥 저장
-							} else {
+							// 슬라이스된 배열 돌면서 슬라이스 정보 구성
+							for i, slice := range sliceImgs {
 								sliceInfo := SliceInfo{
-									sliceImg: resizVotOptoFileImg,
+									sliceImg: slice,
 									imgSize:  s.sizePath,
-									imgSeq:   1,
+									imgSeq:   i + 1,
 								}
 								sliceInfoList = append(sliceInfoList, sliceInfo)
 							}
-
-							for _, sliceInfo := range sliceInfoList {
-
-								pSaveUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-								err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
-								if err != nil {
-									tx.Rollback()
-									utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
-									utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
-									return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
-								}
-
-								// 대상 url 요소
-								pTgtFullUrl := UrlElement.DomainUri + "/" + pSaveUrl
-								tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
-
-								//u, err := url.Parse(pRequest.OptoImgUrl)
-								//if err != nil {
-								//	tx.Rollback()
-								//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
-								//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.ME001500018)
-								//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
-								//}
-								//
-								//votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
-								// 저장된 파일의 헤더 가져오기
-								output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
-								if err != nil {
-									return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
-								}
-
-								votOptoFileImgSliceSave := dbmlmafiacart.CartVotOptoFileThumnImg{
-									CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
-									ImgResolCd:           sliceInfo.imgSize,
-									RegSeq:               int64(sliceInfo.imgSeq),
-									FilePhycPath:         "",
-									FileLogicPath:        tgtFullUrlElement.FullUrl,
-									FileNm:               tgtFullUrlElement.FilenameExt,
-									FileSz:               output.ContentLength,
-									Regdt:                srvrTime,
-									Regr:                 pMmbInfo.MmbRegId,
-								}
-								cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSliceSave)
-							}
-
-							// 원본의 경우
+							// 리사이징은 했는데 해당 이미지의 높이가 규격보다 적을 경우 시퀀스 1로 그냥 저장
 						} else {
+							sliceInfo := SliceInfo{
+								sliceImg: resizVotOptoFileImg,
+								imgSize:  s.sizePath,
+								imgSeq:   1,
+							}
+							sliceInfoList = append(sliceInfoList, sliceInfo)
+						}
 
-							pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
+						for _, sliceInfo := range sliceInfoList {
 
-							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
+							pSaveUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
+							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 							if err != nil {
 								tx.Rollback()
-								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
+								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
 								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 								return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 							}
@@ -2428,7 +2382,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 							//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
 							//}
 							//
-							//votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
+							//votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 							// 저장된 파일의 헤더 가져오기
 							output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
@@ -2436,16 +2390,10 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 								return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 							}
 
-							// 원본이미지 정보 추가
-							cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
-							cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-							cartVotOptoFileReg.FileSz = output.ContentLength
-
-							//선택지파일이미지썸네일 정보 생성
-							votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
+							votOptoFileImgSliceSave := dbmlmafiacart.CartVotOptoFileThumnImg{
 								CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
-								ImgResolCd:           bcnmafiacart.ImgSize1,
-								RegSeq:               1,
+								ImgResolCd:           sliceInfo.imgSize,
+								RegSeq:               int64(sliceInfo.imgSeq),
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
@@ -2453,29 +2401,101 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
-							cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSave)
+							cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSliceSave)
 						}
+
+						// 원본의 경우
+					} else {
+
+						pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
+
+						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
+							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
+						}
+
+						// 대상 url 요소
+						pTgtFullUrl := UrlElement.DomainUri + "/" + pSaveUrl
+						tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
+
+						//u, err := url.Parse(pRequest.OptoImgUrl)
+						//if err != nil {
+						//	tx.Rollback()
+						//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
+						//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.ME001500018)
+						//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
+						//}
+						//
+						//votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
+
+						// 저장된 파일의 헤더 가져오기
+						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+						if err != nil {
+							return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
+						}
+
+						// 원본이미지 정보 추가
+						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
+						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
+						cartVotOptoFileReg.FileSz = output.ContentLength
+
+						//선택지파일이미지썸네일 정보 생성
+						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
+							CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
+							ImgResolCd:           bcnmafiacart.ImgSize1,
+							RegSeq:               1,
+							FilePhycPath:         "",
+							FileLogicPath:        tgtFullUrlElement.FullUrl,
+							FileNm:               tgtFullUrlElement.FilenameExt,
+							FileSz:               output.ContentLength,
+							Regdt:                srvrTime,
+							Regr:                 pMmbInfo.MmbRegId,
+						}
+						cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSave)
 					}
-
-					if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
-						tx.Rollback()
-						return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
-					}
-				// 아직 비디오 파일이 온다고 정해지지 않음
-				case bcnmafiacart.OptoApndFileVideo:
-
-				case bcnmafiacart.OptoApndFileUrl:
-					cartVotOptoFileReg.FileLogicPath = pRequest.ApndUrl
-
 				}
 
-				if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
 					tx.Rollback()
-					return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
+					return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
 				}
+			// 아직 비디오 파일이 온다고 정해지지 않음
+			case bcnmafiacart.OptoApndFileVideo:
+
+			case bcnmafiacart.OptoApndFileUrl:
+
+				// 투표 선택지 파일 초기화
+				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
+				err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
+				}
+
+				// 투표 선택지 파일 썸네일 초기화
+				votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvof.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
+				err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
+				}
+
+				cartVotOptoFileReg.FileLogicPath = pRequest.ApndUrl
+			}
+
+			if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				tx.Rollback()
+				return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
 			}
 		}
 
@@ -2521,7 +2541,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 							CartVotOptoRegId: cartVotOptoRegId,
 							RegSeq:           int64(i + 1),
 							SysImgRegId:      SysImgInfo.SysImgRegId,
-							LnkUrl:           SysImgInfo.SysFileLogicPath,
+							LnkUrl:           OptoSocReq.LnkUrl,
 							Regdt:            srvrTime,
 							Regr:             pMmbInfo.MmbRegId,
 						}
@@ -2529,11 +2549,11 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						break
 					}
 				}
-				if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
-					tx.Rollback()
-					return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
-				}
+			}
+			if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PrgrCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
+				tx.Rollback()
+				return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
 			}
 		}
 	}
@@ -2815,25 +2835,26 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->VotOptoTempImg->AwsS3DeleteFile", rslt)
 	}
 
-	// 임시저장, 예약 카르텔 투표 선택지 정보 수정
-	d2 := tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
-	err = d2.Updates(map[string]interface{}{
-		"opto_title": pRequest.OptoTitle,
-		"moddt":      srvrTime,
-		"modifr":     pMmbInfo.MmbRegId,
-	}).Error
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->VotOptoBaseInfo-->Update", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221063, err.Error())
-		tx.Rollback()
-		return false, bcnmafiacommon.E002221063, bcnmafiacommon.E002221039Msg
-	}
+	//// 임시저장, 예약 카르텔 투표 선택지 정보 수정
+	//d2 := tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
+	//err = d2.Updates(map[string]interface{}{
+	//	"opto_title": pRequest.OptoTitle,
+	//	"moddt":      srvrTime,
+	//	"modifr":     pMmbInfo.MmbRegId,
+	//}).Error
+	//if err != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->VotOptoBaseInfo-->Update", err.Error())
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221063, err.Error())
+	//	tx.Rollback()
+	//	return false, bcnmafiacommon.E002221063, bcnmafiacommon.E002221039Msg
+	//}
 
 	// 선택지내용 사용에 따른 추가 작업 N 인 경우 사용여부만 업데이트
 	if pRequest.OptoInfoUseYn == "N" {
 		// 진행중인 카르텔 투표 선택지 정보 수정
 		d2 := tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 		err := d2.Updates(map[string]interface{}{
+			"opto_title":      pRequest.OptoTitle,
 			"opto_ctt_use_yn": pRequest.OptoInfoUseYn,
 			"moddt":           srvrTime,
 			"modifr":          pMmbInfo.MmbRegId,
@@ -2852,8 +2873,11 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 		// 임시, 예약 카르텔 투표 선택지 정보 수정
 		d2 := tx.Table("cart_vot_opto").Where("cart_vot_opto_no = ?", pRequest.CartVotOptoNo)
 		err := d2.Updates(map[string]interface{}{
+			"opto_title":      pRequest.OptoTitle,
 			"opto_ctt_use_yn": pRequest.OptoInfoUseYn,
 			"opto_ctt":        pRequest.OptoCtt,
+			"moddt":           srvrTime,
+			"modifr":          pMmbInfo.MmbRegId,
 		}).Error
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->VotOptoBaseInfoUseY-->Update", err.Error())
@@ -2862,191 +2886,142 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			return false, bcnmafiacommon.E002221051, bcnmafiacommon.E002221039Msg
 		}
 
-		// 선택지 첨부파일이 있을경우 수정
+		// 선택지 첨부파일이 있을경우
 		if len(pRequest.OptoApndFileCd) > 0 && len(pRequest.ApndUrl) > 0 {
 
 			var cartVotOptoFileNo string
 
 			// 수정 전 카르텔 투표 선택지 파일 등록 번호 조회
 			d3 := db.Select("cart_vot_opto_file_no").Table("cart_vot_opto_file").Where("cart_vot_opto_reg_id = ?", cartVotOptoRegId)
-			if err := d3.Take(&cartVotOptoFileNo).Error; err != nil {
+			if err := d3.Find(&cartVotOptoFileNo).Error; err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoFileNo-->Find", err.Error())
 				return false, bcnmafiacommon.E002221052, bcnmafiacommon.E002221039Msg
 			}
 
-			// 이전 파일 등록한게 있는지 확인
-			if len(cartVotOptoFileNo) > 0 {
-				// 카르텔 투표 선택지 파일 정보 생성
-				cartVotOptoFileReg := dbmlmafiacart.CartVotOptoFile{
-					CartVotOptoFileRegId: utility.MakeBizID("CVF", 3),
-					CartVotOptoRegId:     cartVotOptoRegId,
-					CartVotOptoFileNo:    utility.MakeBizNumber("CVF", 17),
-					OptoApndFileCd:       pRequest.OptoApndFileCd,
-					FilePhycPath:         "",
-					Regdt:                srvrTime,
-					Regr:                 pMmbInfo.MmbRegId,
+			// 카르텔 투표 선택지 파일 정보 생성
+			cartVotOptoFileReg := dbmlmafiacart.CartVotOptoFile{
+				CartVotOptoFileRegId: utility.MakeBizID("CVF", 3),
+				CartVotOptoRegId:     cartVotOptoRegId,
+				CartVotOptoFileNo:    utility.MakeBizNumber("CVF", 17),
+				OptoApndFileCd:       pRequest.OptoApndFileCd,
+				FilePhycPath:         "",
+				Regdt:                srvrTime,
+				Regr:                 pMmbInfo.MmbRegId,
+			}
+
+			switch pRequest.OptoApndFileCd {
+
+			case bcnmafiacart.OptoApndFilePoto:
+
+				// 투표 선택지 파일 초기화
+				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
+				err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
 				}
 
-				switch pRequest.OptoApndFileCd {
+				// 투표 선택지 파일 썸네일 초기화
+				votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvof.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
+				err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
+				}
 
-				case bcnmafiacart.OptoApndFilePoto:
+				var cartVotOptoFileImgs []dbmlmafiacart.CartVotOptoFileThumnImg
 
-					// 투표 선택지 파일 초기화
-					votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
-					err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
-					if err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
-						tx.Rollback()
-						return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
-					}
+				UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
 
-					// 투표 선택지 파일 썸네일 초기화
-					votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvof.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
-					err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
-					if err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
-						tx.Rollback()
-						return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
-					}
+				img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+				if err != nil {
+					fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221039Msg
+				}
 
-					var cartVotOptoFileImgs []dbmlmafiacart.CartVotOptoFileThumnImg
+				type ResizeList struct {
+					width    int
+					height   int
+					sizePath string
+				}
 
-					UrlElement := GetSplitFileUrl(pRequest.ApndUrl)
+				type SliceInfo struct {
+					sliceImg image.Image
+					imgSize  string
+					imgSeq   int
+				}
 
-					img, _, err := utility.S3GetImgFile(pRequest.ApndUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
-					if err != nil {
-						fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-						tx.Rollback()
-						return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221039Msg
-					}
+				// 투표 선택지 첨부파일의 경우 리사이즈 규격 목록
+				resizList := [3]ResizeList{
+					{0, 0, bcnmafiacart.ImgSize1},       //원본
+					{335, 200, bcnmafiacart.ImgSize335}, //모바일
+					{600, 0, bcnmafiacart.ImgSize600},   //pc
+					//{, , }, //pc
+				}
 
-					type ResizeList struct {
-						width    int
-						height   int
-						sizePath string
-					}
+				// size를 돌면서 저장
+				for _, s := range resizList {
 
-					type SliceInfo struct {
-						sliceImg image.Image
-						imgSize  string
-						imgSeq   int
-					}
+					var (
+						resizVotOptoFileImg image.Image
 
-					// 투표 선택지 첨부파일의 경우 리사이즈 규격 목록
-					resizList := [3]ResizeList{
-						{0, 0, bcnmafiacart.ImgSize1},       //원본
-						{335, 200, bcnmafiacart.ImgSize335}, //모바일
-						{600, 0, bcnmafiacart.ImgSize600},   //pc
-						//{, , }, //pc
-					}
+						sliceImgs []image.Image
 
-					// size를 돌면서 저장
-					for _, s := range resizList {
+						sliceInfoList []SliceInfo
+					)
 
-						var (
-							resizVotOptoFileImg image.Image
+					originVotOptoFileImg := img
 
-							sliceImgs []image.Image
+					// 삭제할 URL
+					pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
 
-							sliceInfoList []SliceInfo
-						)
+					//// 수정 전 이미지 삭제
+					//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
+					// 현재 안됨
+					//err = DeleteVotTempFile(s3, pDelUrl)
+					//if err != nil {
+					//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
+					//}
 
-						originVotOptoFileImg := img
+					// 규격이 있을때만 리사이징
+					if s.width > 0 {
+						resizVotOptoFileImg = imaging.Resize(originVotOptoFileImg, s.width, 0, imaging.Lanczos)
 
-						// 삭제할 URL
-						pDelUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, pRequest.CartVotNo, pRequest.CartVotOptoNo, cartVotOptoFileNo, pRequest.OptoApndFileCd, s.sizePath)
+						// 리사이징 후 해당 이미지의 높이가 규격보다 높을때 슬라이스
+						if resizVotOptoFileImg.Bounds().Max.Y > s.height {
+							sliceImgs = utility.SliceImg(resizVotOptoFileImg, s.height)
 
-						//// 수정 전 이미지 삭제
-						//// 기존 s3에 저장되어있는 해상도에 따라 투표 이미지 전부 삭제
-						// 현재 안됨
-						//err = DeleteVotTempFile(s3, pDelUrl)
-						//if err != nil {
-						//	return false, bcnmafiacommon.E002211055, bcnmafiacommon.E002221039Msg
-						//}
-
-						// 규격이 있을때만 리사이징
-						if s.width > 0 {
-							resizVotOptoFileImg = imaging.Resize(originVotOptoFileImg, s.width, 0, imaging.Lanczos)
-
-							// 리사이징 후 해당 이미지의 높이가 규격보다 높을때 슬라이스
-							if resizVotOptoFileImg.Bounds().Max.Y > s.height {
-								sliceImgs = utility.SliceImg(resizVotOptoFileImg, s.height)
-
-								// 슬라이스된 배열 돌면서 슬라이스 정보 구성
-								for i, slice := range sliceImgs {
-									sliceInfo := SliceInfo{
-										sliceImg: slice,
-										imgSize:  s.sizePath,
-										imgSeq:   i + 1,
-									}
-									sliceInfoList = append(sliceInfoList, sliceInfo)
-								}
-								// 리사이징은 했는데 해당 이미지의 높이가 규격보다 적을 경우 시퀀스 1로 그냥 저장
-							} else {
+							// 슬라이스된 배열 돌면서 슬라이스 정보 구성
+							for i, slice := range sliceImgs {
 								sliceInfo := SliceInfo{
-									sliceImg: resizVotOptoFileImg,
+									sliceImg: slice,
 									imgSize:  s.sizePath,
-									imgSeq:   1,
+									imgSeq:   i + 1,
 								}
 								sliceInfoList = append(sliceInfoList, sliceInfo)
 							}
-
-							for _, sliceInfo := range sliceInfoList {
-
-								pSaveUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
-								err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
-								if err != nil {
-									tx.Rollback()
-									utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
-									utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
-									return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
-								}
-
-								// 대상 url 요소
-								pTgtFullUrl := UrlElement.DomainUri + "/" + pSaveUrl
-								tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
-								//u, err := url.Parse(pRequest.OptoImgUrl)
-								//if err != nil {
-								//	tx.Rollback()
-								//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
-								//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.ME001500018)
-								//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
-								//}
-								//
-								//votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
-
-								// 저장된 파일의 헤더 가져오기
-								output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
-								if err != nil {
-									tx.Rollback()
-									return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
-								}
-
-								votOptoFileImgSliceSave := dbmlmafiacart.CartVotOptoFileThumnImg{
-									CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
-									ImgResolCd:           sliceInfo.imgSize,
-									RegSeq:               int64(sliceInfo.imgSeq),
-									FilePhycPath:         "",
-									FileLogicPath:        tgtFullUrlElement.FullUrl,
-									FileNm:               tgtFullUrlElement.FilenameExt,
-									FileSz:               output.ContentLength,
-									Regdt:                srvrTime,
-									Regr:                 pMmbInfo.MmbRegId,
-								}
-								cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSliceSave)
-							}
-
-							// 원본의 경우
+							// 리사이징은 했는데 해당 이미지의 높이가 규격보다 적을 경우 시퀀스 1로 그냥 저장
 						} else {
+							sliceInfo := SliceInfo{
+								sliceImg: resizVotOptoFileImg,
+								imgSize:  s.sizePath,
+								imgSeq:   1,
+							}
+							sliceInfoList = append(sliceInfoList, sliceInfo)
+						}
 
-							pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
+						for _, sliceInfo := range sliceInfoList {
 
-							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
+							pSaveUrl := path.Join(pDelUrl, UrlElement.FileName+"_"+strconv.Itoa(sliceInfo.imgSeq)+UrlElement.Ext)
+							err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, sliceInfo.sliceImg)
 							if err != nil {
 								tx.Rollback()
-								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
+								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileThumnImg")
 								utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
 								return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
 							}
@@ -3054,7 +3029,6 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 							// 대상 url 요소
 							pTgtFullUrl := UrlElement.DomainUri + "/" + pSaveUrl
 							tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
-
 							//u, err := url.Parse(pRequest.OptoImgUrl)
 							//if err != nil {
 							//	tx.Rollback()
@@ -3063,7 +3037,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 							//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
 							//}
 							//
-							//votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
+							//votThumnImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 							// 저장된 파일의 헤더 가져오기
 							output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
@@ -3072,16 +3046,10 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 								return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
 							}
 
-							// 원본이미지 정보 추가
-							cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
-							cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-							cartVotOptoFileReg.FileSz = output.ContentLength
-
-							//선택지파일이미지썸네일 정보 생성
-							votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
+							votOptoFileImgSliceSave := dbmlmafiacart.CartVotOptoFileThumnImg{
 								CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
-								ImgResolCd:           bcnmafiacart.ImgSize1,
-								RegSeq:               1,
+								ImgResolCd:           sliceInfo.imgSize,
+								RegSeq:               int64(sliceInfo.imgSeq),
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
@@ -3089,30 +3057,105 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
-							cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSave)
+							cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSliceSave)
 						}
+
+						// 원본의 경우
+					} else {
+
+						pSaveUrl := path.Join(pDelUrl, UrlElement.FilenameExt)
+
+						err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl, originVotOptoFileImg)
+						if err != nil {
+							tx.Rollback()
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->S3SaveImg->VotOptoFileOrgImg")
+							utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
+							return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221039Msg
+						}
+
+						// 대상 url 요소
+						pTgtFullUrl := UrlElement.DomainUri + "/" + pSaveUrl
+						tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
+
+						//u, err := url.Parse(pRequest.OptoImgUrl)
+						//if err != nil {
+						//	tx.Rollback()
+						//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartReg->CartProfImgUrl->Parse")
+						//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.ME001500018)
+						//	return false, bcnmafiacommon.ME001500018, bcnmafiacommon.ME001500017Msg
+						//}
+						//
+						//votOptoFileImgURL := strings.Replace(pRequest.OptoImgUrl, u.EscapedPath(), "/"+pSaveUrl, -1)
+
+						// 저장된 파일의 헤더 가져오기
+						output, err := utility.S3GetObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaveUrl)
+						if err != nil {
+							tx.Rollback()
+							return false, bcnmafiacommon.E002221008, bcnmafiacommon.E002221039Msg
+						}
+
+						// 원본이미지 정보 추가
+						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
+						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
+						cartVotOptoFileReg.FileSz = output.ContentLength
+
+						//선택지파일이미지썸네일 정보 생성
+						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
+							CartVotOptoFileRegId: cartVotOptoFileReg.CartVotOptoFileRegId,
+							ImgResolCd:           bcnmafiacart.ImgSize1,
+							RegSeq:               1,
+							FilePhycPath:         "",
+							FileLogicPath:        tgtFullUrlElement.FullUrl,
+							FileNm:               tgtFullUrlElement.FilenameExt,
+							FileSz:               output.ContentLength,
+							Regdt:                srvrTime,
+							Regr:                 pMmbInfo.MmbRegId,
+						}
+						cartVotOptoFileImgs = append(cartVotOptoFileImgs, votOptoFileImgSave)
 					}
-
-					if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
-						utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
-						tx.Rollback()
-						return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
-					}
-				// 아직 비디오 파일이 온다고 정해지지 않음
-				case bcnmafiacart.OptoApndFileVideo:
-
-				case bcnmafiacart.OptoApndFileUrl:
-					cartVotOptoFileReg.FileLogicPath = pRequest.ApndUrl
-
 				}
 
-				if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				if err := tx.Create(&cartVotOptoFileImgs).Error; err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg->cartVotOptoFileImgs->Create", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221056, err.Error())
 					tx.Rollback()
-					return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
+					return false, bcnmafiacommon.E002221056, bcnmafiacommon.E002221039Msg
 				}
+			// 아직 비디오 파일이 온다고 정해지지 않음
+			case bcnmafiacart.OptoApndFileVideo:
+
+			case bcnmafiacart.OptoApndFileUrl:
+
+				// 투표 선택지 파일 초기화
+				votOptoFileDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
+				err := votOptoFileDel.Delete(dbmlmafiacart.CartVotOptoFile{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221053, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221053, bcnmafiacommon.E002221039Msg
+				}
+
+				// 투표 선택지 파일 썸네일 초기화
+				votOptoFileThumnDel := tx.Where("cart_vot_opto_file_reg_id = (SELECT cvof.cart_vot_opto_file_reg_id FROM cart_vot_opto_file cvof WHERE cvof.cart_vot_opto_reg_id = ?)", cartVotOptoRegId)
+				err = votOptoFileThumnDel.Delete(dbmlmafiacart.CartVotOptoFileThumnImg{}).Error
+				if err != nil {
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votOptoFileThumnDel-->Delete", err.Error())
+					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221054, err.Error())
+					tx.Rollback()
+					return false, bcnmafiacommon.E002221054, bcnmafiacommon.E002221039Msg
+				}
+
+				cartVotOptoFileReg.FileLogicPath = pRequest.ApndUrl
+
 			}
+
+			if err := tx.Create(&cartVotOptoFileReg).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoFileReg->Create", err.Error())
+				tx.Rollback()
+				return false, bcnmafiacommon.E002221057, bcnmafiacommon.E002221039Msg
+			}
+
 		}
 
 		// 선택지 소셜 추가
@@ -3121,8 +3164,18 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 			var (
 				sysImgInfos []bmlmafiavtg.SysImgInfo // 시스템이미지썸네일
 
+				//socMaxSeq int64 //기존 소셜 최고 등록 순번
+
 				cartVotOptoSocInfos []dbmlmafiacart.CartVotOptoSocInfo
 			)
+
+			//// 해당 선택지의 소셜 최고 등록 순번 조회
+			//d8 := db.Select("IFNULL(MAX(reg_seq), 1)").Table("cart_vot_opto_soc_info").Where("cart_vot_opto_reg_id = ?", cartVotOptoRegId)
+			//if err := d8.Find(&socMaxSeq).Error; err != nil {
+			//	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->sysImgInfos-->Scan", err.Error())
+			//	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211025, err.Error())
+			//	return false, bcnmafiacommon.E002211025, bcnmafiacommon.E002221039Msg
+			//}
 
 			// 기존 선택지 소셜 정보 초기화
 			votOptoSocDel := tx.Where("cart_vot_opto_reg_id = (SELECT cvo.cart_vot_opto_reg_id FROM cart_vot_opto cvo WHERE cvo.cart_vot_opto_no = ?)", pRequest.CartVotOptoNo)
@@ -3157,7 +3210,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 							CartVotOptoRegId: cartVotOptoRegId,
 							RegSeq:           int64(i + 1),
 							SysImgRegId:      SysImgInfo.SysImgRegId,
-							LnkUrl:           SysImgInfo.SysFileLogicPath,
+							LnkUrl:           OptoSocReq.LnkUrl,
 							Regdt:            srvrTime,
 							Regr:             pMmbInfo.MmbRegId,
 						}
@@ -3165,11 +3218,11 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						break
 					}
 				}
-				if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
-					tx.Rollback()
-					return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
-				}
+			}
+			if err := tx.Create(&cartVotOptoSocInfos).Error; err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->cartVotOptoSocInfos-->Create", err.Error())
+				tx.Rollback()
+				return false, bcnmafiacommon.E002221059, bcnmafiacommon.E002221039Msg
 			}
 		}
 	}
@@ -3281,7 +3334,6 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221102, err.Error())
 			tx.Rollback()
 			return false, bcnmafiacommon.E002221102, bcnmafiacommon.E002221064Msg
-			break
 		}
 	}
 
@@ -3367,7 +3419,6 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221092, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221092, bcnmafiacommon.E002221069Msg
-					break
 				}
 			}
 		}
@@ -3435,7 +3486,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_strdt <= ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng)
+		Where("cv.vot_strdt <= ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CartVotList-->Scan", err.Error())
@@ -3561,7 +3612,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_strdt >= ?  AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
+		Where("cv.vot_strdt >= ?  AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->CartVotList-->Scan", err.Error())
@@ -3694,7 +3745,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_enddt <= ?", srvrTime)
+		Where("cv.vot_enddt <= ?", srvrTime).Order("cv.vot_enddt DESC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CartVotList-->Find", err.Error())
@@ -3826,7 +3877,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
+		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv).Order("cv.vot_strdt ASC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->CartVotList-->Find", err.Error())
@@ -4115,7 +4166,6 @@ func CartVotOptoIdxChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221092, err.Error())
 					tx.Rollback()
 					return false, bcnmafiacommon.E002221092, bcnmafiacommon.E002221093Msg
-					break
 				}
 			}
 		}

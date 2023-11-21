@@ -15,7 +15,6 @@ import (
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
-	"bcapi/lib/utility/file"
 	"context"
 	"database/sql"
 	"errors"
@@ -51,6 +50,7 @@ var (
 		bcnmafiacart.ImgResolSize1:    {Width: 0, Height: 0},
 		bcnmafiacart.ImgResolSize60:   {Width: 60, Height: 60},
 		bcnmafiacart.ImgResolSize100:  {Width: 100, Height: 100},
+		bcnmafiacart.ImgResolSize335:  {Width: 335, Height: 200},
 		bcnmafiacart.ImgResolSize375:  {Width: 375, Height: 250},
 		bcnmafiacart.ImgResolSize600:  {Width: 600, Height: 400},
 		bcnmafiacart.ImgResolSize1920: {Width: 1920, Height: 300},
@@ -2345,7 +2345,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceBluredResizedThumbnailPostF
 }
 
 // DeletePostTempFile 게시물을 등록/수정 후 임시파일을 삭제
-func DeletePostTempFile(s3file *file.S3InfoForUpdateSingleDir, postFiles []bmlmafiacart.PostFileForPostRegV120) (err error) {
+func DeletePostTempFile(s3Info *utility.S3Info, postFiles []bmlmafiacart.PostFileForPostRegV120) (err error) {
 	var (
 		postFileUrls []string
 	)
@@ -2354,7 +2354,7 @@ func DeletePostTempFile(s3file *file.S3InfoForUpdateSingleDir, postFiles []bmlma
 		postFileUrls = append(postFileUrls, v.PostFileUrl)
 	}
 
-	_, err = s3file.S3Info.DeleteObjects(postFileUrls)
+	_, err = s3Info.DeleteObjects(postFileUrls)
 	return
 }
 
@@ -2362,7 +2362,7 @@ func DeletePostTempFile(s3file *file.S3InfoForUpdateSingleDir, postFiles []bmlma
 // Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터에 게시판 유형에 따라 처리됨.
 //
 //	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
-func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3file *file.S3InfoForUpdateSingleDir,
+func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info,
 	pRequest bmlmafiassc.PostRegistrationReq) (reply bmlmafiassc.PostRegistrationReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
@@ -2591,7 +2591,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			}
 
 			param.Init()
-			param.S3Info = s3file.S3Info
+			param.S3Info = s3Info
 			param.SrvrTime = srvrTime
 			param.CartNo = myDbmlCart.CartNo
 			param.BrdNo = myDbmlCartBrd.BrdNo
@@ -2688,7 +2688,6 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 			// 임시디렉토리의 파일 삭제
 			// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
-			//s3file.S3Info.DeleteObject(param.TargetUrlElement.PathNFile)
 			deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
 		}
 
@@ -2843,9 +2842,9 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				postVotItemFile.RegSeq = int64(i)
 
 				// upload file
-				postVotItemFile.FileLogicPath, err = s3file.S3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+				postVotItemFile.FileLogicPath, err = s3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
 				if err != nil {
-					encNew.SetTag("PostRegistration --> s3file.S3Info.MoveObjectName()").
+					encNew.SetTag("PostRegistration --> s3Info.MoveObjectName()").
 						SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
 						SetErr(err).
 						Logs(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
@@ -2942,11 +2941,11 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 
 	// 임시파일의 버킷으로 설정
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 	var out *s3.DeleteObjectOutput
 	// 임시파일 삭제
 	for _, tpf := range deleteAWSTmpFiles {
-		out, err = s3file.S3Info.DeleteObject(tpf.PathNFile)
+		out, err = s3Info.DeleteObject(tpf.PathNFile)
 		if err != nil {
 			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).Loggingf("SscrpPostReg --> s3.S3Info.DeleteObject(tpf.PathNFile)", "out", out, "err", err)
 		}
@@ -2991,13 +2990,13 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		tx    *gorm.DB
 		txErr error
 
-		s3file *file.S3InfoForUpdateSingleDir
+		s3Info *utility.S3Info
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -3033,13 +3032,13 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3file, commonReq)
+	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3Info, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	// 게시물 첨부파일의 임시파일 삭제
 	defer func() {
-		err = DeletePostTempFile(s3file, commonReq.PostFileList)
+		err = DeletePostTempFile(s3Info, commonReq.PostFileList)
 		if err != nil {
 			encNew.Logging("DeletePostTempFile()", err)
 		}
@@ -3575,7 +3574,7 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 }
 
 // PostFileDel 게시물 첨부파일 삭제
-func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, s3file *file.S3InfoForUpdateSingleDir, pRequest bmlmafiacart.PostApndFileDelReq) {
+func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, s3Info *utility.S3Info, pRequest bmlmafiacart.PostApndFileDelReq) {
 
 	var (
 		myDbmlCart                 dbmlmafiacart.Cart
@@ -3826,7 +3825,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	// 첨부파일 s3 에서 삭제
 	// 첨부파일 삭제
 	urlElement = GetSplitFileUrl(deleteS3PostFile.FileLogicPath)
-	_, _ = s3file.S3Info.DeleteObject(urlElement.PathNFile)
+	_, _ = s3Info.DeleteObject(urlElement.PathNFile)
 	// 썸네일 삭제시 구독 분기(유무료 경로가 다르므로)
 	if existsPlan {
 		// 해상도 수만큼 조회되었을 것임
@@ -3835,16 +3834,16 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			if IsSame(w.ImgResolCd, bcnmafiacart.ImgSize1) {
 				// 경로 + 파일명 = full url
 				urlElement = GetSplitFileUrl(w.FileLogicPath + w.FileNm)
-				_, _ = s3file.S3Info.DeleteObject(urlElement.PathNFile)
+				_, _ = s3Info.DeleteObject(urlElement.PathNFile)
 			} else {
 				// 블러 이미지
 				// 경로 + 파일명 = full url
 				urlElement = GetSplitFileUrl(w.FileLogicPath + path.Join(string(bcnmafiacart.ImgSscrpN), w.FileNm))
-				_, _ = s3file.S3Info.DeleteObject(urlElement.PathNFile)
+				_, _ = s3Info.DeleteObject(urlElement.PathNFile)
 				// 구독 이미지
 				// 경로 + 파일명 = full url
 				urlElement = GetSplitFileUrl(w.FileLogicPath + path.Join(string(bcnmafiacart.ImgSscrpY), w.FileNm))
-				_, _ = s3file.S3Info.DeleteObject(urlElement.PathNFile)
+				_, _ = s3Info.DeleteObject(urlElement.PathNFile)
 			}
 		}
 	} else {
@@ -3852,7 +3851,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		for _, w := range deleteS3PostFileThumns {
 			// 경로 + 파일명 = full url
 			urlElement = GetSplitFileUrl(w.FileLogicPath + w.FileNm)
-			_, _ = s3file.S3Info.DeleteObject(urlElement.PathNFile)
+			_, _ = s3Info.DeleteObject(urlElement.PathNFile)
 		}
 	}
 
@@ -3862,7 +3861,7 @@ func PostFileDel(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 // PostEdit 게시물 수정 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 요청파라미터 및 반환값은 게시물 등록과 동일함.  함수파라미터에 게시판 유형에 따라 처리됨.
 // pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
-func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3file *file.S3InfoForUpdateSingleDir, pRequest bmlmafiassc.PostEditReq) (
+func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info, pRequest bmlmafiassc.PostEditReq) (
 	reply bmlmafiassc.PostEditReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
@@ -4150,7 +4149,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 								return
 							}
 
-							param.S3Info = s3file.S3Info
+							param.S3Info = s3Info
 							param.SrvrTime = srvrTime
 							param.CartNo = myDbmlCart.CartNo
 							param.BrdNo = myDbmlCartBrd.BrdNo
@@ -4296,7 +4295,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 							SetErr(err)
 						return
 					}
-					param.S3Info = s3file.S3Info
+					param.S3Info = s3Info
 					param.SrvrTime = srvrTime
 					param.CartNo = myDbmlCart.CartNo
 					param.BrdNo = myDbmlCartBrd.BrdNo
@@ -4629,11 +4628,11 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 	crdValid = nil
 
 	// 임시파일의 버킷으로 설정
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 	var out *s3.DeleteObjectOutput
 	// 임시파일 삭제
 	for _, tpf := range deleteAWSTmpFiles {
-		out, err = s3file.S3Info.DeleteObject(tpf.PathNFile)
+		out, err = s3Info.DeleteObject(tpf.PathNFile)
 		if err != nil {
 			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).Loggingf("SscrpPostReg --> s3.S3Info.DeleteObject(tpf.PathNFile)", "out", out, "err", err)
 		}
@@ -4684,13 +4683,13 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		err    error
 		tx     *gorm.DB
 		txErr  error
-		s3file *file.S3InfoForUpdateSingleDir
+		s3Info *utility.S3Info
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -4726,7 +4725,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3file, commonReq)
+	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, s3Info, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -4734,7 +4733,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	defer func() {
 		var postFileList []bmlmafiacart.PostFileForPostRegV120
 		_ = utility.RecastStruct(commonReq.PostFileList, &postFileList)
-		err = DeletePostTempFile(s3file, postFileList)
+		err = DeletePostTempFile(s3Info, postFileList)
 		if err != nil {
 			encNew.Logging("DeletePostTempFile()", err)
 		}
@@ -4939,15 +4938,15 @@ func SscrpPostApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	reply bmlmafiassc.SscrpPostInfoInqReq, success bool, errCd string, errMsg string) {
 	var (
 		err    error
-		s3file *file.S3InfoForUpdateSingleDir
+		s3Info *utility.S3Info
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3file = file.NewS3InfoForUpdateSingleDir(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
-	PostFileDel(tx, &pMmbInfo, encNew, s3file, *pRequest)
+	PostFileDel(tx, &pMmbInfo, encNew, s3Info, *pRequest)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

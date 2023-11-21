@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/gin-contrib/requestid"
 	"io"
+	"net/http"
 	"regexp"
 	//"github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
@@ -56,6 +57,13 @@ func (r *RequestInfo) GinGetRequestLogMiddleware() gin.HandlerFunc {
 		r.ReqId = requestid.Get(c)
 		r.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
+		// Check if there are multipart files in the request
+		if isFileDataByKey(c.Request, "appendix_file_name") {
+			// Log other request information excluding the body
+			PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request (multipart file present)", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart file present: skipping body logging")
+			return
+		}
+
 		// 요청 토큰
 		PrintLog(r, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
 
@@ -79,6 +87,7 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			byteBody []byte
 			reqBody  string
 			err      error
+			isFile   bool
 		)
 
 		r.ReqId = requestid.Get(c)
@@ -91,6 +100,11 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 		byteBody, _ = io.ReadAll(c.Request.Body)
 		c.Request.Body = io.NopCloser(bytes.NewBuffer(byteBody))
 
+		// Check if there are multipart files in the request
+		if isFileDataByKey(c.Request, "appendix_file_name") {
+			isFile = true
+		}
+
 		reqBody = string(byteBody)
 		// 특정 로그레벨에서는 개행문자를 제거
 		switch bcncommon.SystemLogMode(bmlcommon.GetConfig().SystemLogMode) {
@@ -100,6 +114,10 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			reqBody = regexp.MustCompile(`\"`).ReplaceAllString(reqBody, "'")
 			reqBody = regexp.MustCompile(`  `).ReplaceAllString(reqBody, "")
 		default:
+			if isFile {
+				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart Form Data Ignored!")
+				return
+			}
 			if len(byteBody) > 0 {
 				reqBody, err = PrettyString(string(byteBody))
 				if err != nil {
@@ -149,4 +167,18 @@ func (r *RequestInfo) GinPostResponseBodyLogMiddleware() gin.HandlerFunc {
 
 		PrintLog(r, bcncommon.SystemLogDebug, "API Response ::::::::::::::", bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), res)
 	}
+}
+
+// isFileDataByKey 함수: 주어진 키가 파일 데이터를 가리키는지 확인
+func isFileDataByKey(req *http.Request, key string) bool {
+	// 멀티파트 폼 데이터 파싱
+	err := req.ParseMultipartForm(32 << 20) // 32MB를 넘는 파일 처리 가능
+	if err != nil {
+		// 에러 처리
+		return false
+	}
+
+	// 파일 데이터를 나타내는 키에 해당하는 값을 확인
+	files := req.MultipartForm.File[key]
+	return len(files) > 0 // 파일 데이터가 있는지 여부 반환
 }
