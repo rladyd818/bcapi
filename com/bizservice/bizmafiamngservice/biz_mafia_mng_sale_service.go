@@ -211,6 +211,7 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		SaleCpltQnt:      0,
 		RoytPaymRto:      decimal.NewFromInt(pSaleInfoReg.RoytPaymRto),
 		RoytPaymMnyCd:    pSaleInfoReg.RoytPaymMnyCd,
+		NotcTrmsStCd:     "AL00400001",
 		// SrtSeq: ,
 		Regdt:  srvrTime,
 		Regr:   pAdmnInfo.AdmnNm,
@@ -309,6 +310,7 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 		SaleQnt:       pSaleInfoChg.SaleQnt,
 		RoytPaymRto:   decimal.NewFromInt(pSaleInfoChg.RoytPaymRto),
 		RoytPaymMnyCd: pSaleInfoChg.RoytPaymMnyCd,
+		NotcTrmsStCd:  "AL00400001",
 		Moddt:         sql.NullTime{Time: srvrTime, Valid: true},
 		Modifr:        pAdmnInfo.AdmnNm,
 	}
