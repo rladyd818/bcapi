@@ -293,43 +293,81 @@ type CartVotBrdPrgrListInqReply struct {
 	CartVotList          []CartVotIngList `json:"cartl_vote_list"`                        //카르텔투표목록
 }
 
-// 카르텔 투표 목록 기본정보
-type CartVotBaseList struct {
-	CartVotNo   string `json:"cartl_vote_number"`        //카르텔투표번호
-	CartVotStCd string `json:"cartl_vote_state_code"`    //카르텔투표상태코드
-	VotTitle    string `json:"vote_title"`               //투표제목
-	VotCtt      string `json:"vote_contents"`            //투표내용
-	VotStrdt    string `json:"vote_startdt"`             //투표시작일
-	VotEnddt    string `json:"vote_enddate"`             //투표종료일
-	VotPtcnCnt  int64  `json:"vote_participation_count"` //투표참여수
-}
+//// 카르텔 투표 목록 기본정보
+//type CartVotBaseList1 struct {
+//	CartVotNo   string `json:"cartl_vote_number"`        //카르텔투표번호
+//	CartVotStCd string `json:"cartl_vote_state_code"`    //카르텔투표상태코드
+//	VotTitle    string `json:"vote_title"`               //투표제목
+//	VotCtt      string `json:"vote_contents"`            //투표내용
+//	VotStrdt    string `json:"vote_startdt"`             //투표시작일
+//	VotEnddt    string `json:"vote_enddate"`             //투표종료일
+//	VotPtcnCnt  int64  `json:"vote_participation_count"` //투표참여수
+//}
 
 // 카르텔 투표 진행 목록 정보
 type CartVotIngList struct {
 	CartVotBaseList
-	RqsrVotPtcnPosbYn  string            `json:"requester_vote_participation_possible_fg"`   //요청자투표참여가능여부
-	RqsrVotPtcnUablRsn string            `json:"requester_vote_participation_unable_reason"` //요청자투표참여불가사유
-	VotThumnImgList    []VotThumnImgList `json:"vote_thumbnail_img_list"`                    //투표썸네일이미지목록
+	RqsrVotPtcnPosbYn  string `json:"requester_vote_participation_possible_fg"`   //요청자투표참여가능여부
+	RqsrVotPtcnUablRsn string `json:"requester_vote_participation_unable_reason"` //요청자투표참여불가사유
+	//VotThumnImgList    []VotThumnImgList `json:"vote_thumbnail_img_list"`                    //투표썸네일이미지목록
 }
 
 // 카르텔 투표 종료 목록 정보
 type CartVotEndList struct {
 	CartVotBaseList
-	RqsrVotPtcnCpltYn string            `json:"requester_vote_participation_compl_fg"` //요청자투표참여완료여부
-	RqsrVotPtcnDtm    string            `json:"requester_vote_participation_daytime"`  //요청자투표참여일시
-	VotThumnImgList   []VotThumnImgList `json:"vote_thumbnail_img_list"`               //투표썸네일이미지목록
+	RqsrVotPtcnCpltYn string `json:"requester_vote_participation_compl_fg"` //요청자투표참여완료여부
+	RqsrVotPtcnDtm    string `json:"requester_vote_participation_daytime"`  //요청자투표참여일시
+	//VotThumnImgList   []VotThumnImgList `json:"vote_thumbnail_img_list"`               //투표썸네일이미지목록
 }
-type VotThumnImgList struct {
-	ImgResolCd string `json:"img_resolu_code"` //이미지해상도코드
-	ImgUrl     string `json:"img_url"`         //이미지url
-	FileNm     string `json:"file_name"`       //파일명
-	SrtSeq     int64  `json:"sort_seqen"`      //정렬순서
+
+//type VotThumnImgList struct {
+//	ImgResolCd string `json:"img_resolu_code"` //이미지해상도코드
+//	ImgUrl     string `json:"img_url"`         //이미지url
+//	FileNm     string `json:"file_name"`       //파일명
+//	SrtSeq     int64  `json:"sort_seqen"`      //정렬순서
+//}
+//type CartVotBrdPrgrListVo struct {
+//	CartVotRegId string
+//	CartVotBaseList
+//	RqsrVotPtcnPosbYn    string `json:"requester_vote_participation_possible_fg"`   //요청자투표참여가능여부
+//	RqsrVotPtcnUablRsn   string `json:"requester_vote_participation_unable_reason"` //요청자투표참여불가사유
+//	RqsrVotPtcnCpltYn    string `json:"requester_vote_participation_compl_fg"`      //요청자투표참여완료여부
+//	RqsrVotPtcnDtm       string `json:"requester_vote_participation_daytime"`       //요청자투표참여일시
+//	CartVotBrdMgntPosbYn string `json:"cartl_vote_board_mangement_possible_fg"`     //카르텔투표게시판관리가능여부
+//}
+
+// 카르텔 투표 목록 기본정보
+type CartVotBaseList struct {
+	CartVotNo     string                          `json:"cartl_vote_number"`           //카르텔투표번호
+	CartVotStCd   string                          `json:"cartl_vote_state_code"`       //카르텔투표상태코드
+	CartVotStCdNm string                          `json:"cartl_vote_state_code_name"`  //카르텔투표상태코드명
+	VotOrgImg     VotOrgImg4CartVotInfoInqReply   `json:"vote_original_img" gorm:"-"`  //투표원본이미지
+	VotThumnImg   VotThumnImg4CartVotInfoInqReply `json:"vote_thumbnail_img" gorm:"-"` //투표썸네일이미지
+	VotTitle      string                          `json:"vote_title"`                  //투표제목
+	VotCtt        string                          `json:"vote_contents"`               //투표내용
+	VotStrdt      string                          `json:"vote_startdt"`                //투표시작일
+	VotEnddt      string                          `json:"vote_enddate"`                //투표종료일
+	VotPtcnCnt    int64                           `json:"vote_participation_count"`    //투표참여수
 }
-type CartVotBrdPrgrListVo struct {
-	CartVotRegId string
-	CartVotBaseList
+
+// 카르텔 투표 목록 기본정보
+type CartVotBaseVo struct {
+	CartVotRegId         string `json:"-"`
+	CartVotNo            string `json:"cartl_vote_number"`                          //카르텔투표번호
+	CartVotStCd          string `json:"cartl_vote_state_code"`                      //카르텔투표상태코드
+	CartVotStCdNm        string `json:"cartl_vote_state_code_name"`                 //카르텔투표상태코드명
+	ImgResolCd           string `json:"img_resolu_code"`                            //이미지해상도코드
+	VotOrgImgUrl         string `json:"vote_original_img_url"`                      //투표원본이미지url
+	VotTitle             string `json:"vote_title"`                                 //투표제목
+	VotCtt               string `json:"vote_contents"`                              //투표내용
+	VotStrdt             string `json:"vote_startdt"`                               //투표시작일
+	VotEnddt             string `json:"vote_enddate"`                               //투표종료일
+	VotPtcnCnt           int64  `json:"vote_participation_count"`                   //투표참여수
+	RqsrAuthGrdNo        string `json:"requester_authority_grade_number"`           //요청자권한등급번호
+	RqsrAuthGrdCd        string `json:"requester_authority_grade_code"`             //요청자권한등급코드
 	RqsrVotPtcnPosbYn    string `json:"requester_vote_participation_possible_fg"`   //요청자투표참여가능여부
 	RqsrVotPtcnUablRsn   string `json:"requester_vote_participation_unable_reason"` //요청자투표참여불가사유
+	RqsrVotPtcnStNm      string `json:"requester_vote_participation_state_name"`    //요청자투표참여상태명
 	RqsrVotPtcnCpltYn    string `json:"requester_vote_participation_compl_fg"`      //요청자투표참여완료여부
 	RqsrVotPtcnDtm       string `json:"requester_vote_participation_daytime"`       //요청자투표참여일시
 	CartVotBrdMgntPosbYn string `json:"cartl_vote_board_mangement_possible_fg"`     //카르텔투표게시판관리가능여부
