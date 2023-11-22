@@ -24,6 +24,7 @@ type CartNftSaleInfo struct {
 	SrtSeq           int64           `json:"sort_seqen" gorm:"column:srt_seq"`                                    //정렬순서
 	RoytPaymRto      decimal.Decimal `json:"royaty_pmt_ratio" gorm:"column:royt_paym_rto"`                        //로열티지급비율
 	RoytPaymMnyCd    string          `json:"royaty_pmt_money_code" gorm:"column:royt_paym_mny_cd"`                //로열티지급화폐코드
+	NotcTrmsYn       string          `json:"note_tranmsn_fg" gorm:"column:notc_trms_yn"`                          //알림전송여부
 	NotcTrmsStCd     string          `json:"note_tranmsn_state_code" gorm:"column:notc_trms_st_cd"`               //알림전송상태코드
 	Regdt            time.Time       `json:"registdate" gorm:"column:regdt"`                                      //등록일
 	Regr             string          `json:"regusr" gorm:"column:regr"`                                           //등록자
