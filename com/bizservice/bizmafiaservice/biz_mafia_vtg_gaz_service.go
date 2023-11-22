@@ -799,18 +799,12 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 // @Failure 400 {string} string "http status 400"
 func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.TmpRsvCartVotChgReqInfo) (bool, string, string) {
 
-	// 진행카르텔투표수정
-	// 진행중인지 검증 필요 - 애당초 진행만할꺼니까 검증 필요없음
-	// 제목, 투표이미지, 내용수정만
-	// 요청 이미지 Url 길이체크
-	// s3 기존 이미지 삭제 (원본, 슬라이스) - 해상도코드까지만 넣어도 삭제되는지 확인
-
 	var (
 		cartMmbGrdInfo []bmlmafiavtg.CartMmbGrdInfo //카르텔회원등급정보
 
 		//s3 *file.S3InfoForUpdateSingleDir
 
-		cartVotRegId string //카르텔투표등록id
+		cartVotInfo dbmlmafiacart.CartVot
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -820,12 +814,12 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	votStrdt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt, loc)
 	votEnddt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt, loc)
 
-	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
+	// 현재시간이 시작시간보다 이후면 수정안됨
 	if srvrTime.After(votStrdt) {
 		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg
 	}
 
-	// 종료시간이 시작시간보다 앞선 시간일 수 없음
+	// 종료시간이 시작시간보다 앞서면 수정 불가
 	if votEnddt.Before(votStrdt) {
 		return false, bcnmafiacommon.E002211095, bcnmafiacommon.E002221095Msg
 	}
@@ -849,11 +843,22 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		return false, bcnmafiacommon.E002221012, bcnmafiacommon.E002221013Msg
 	}
 
-	// 카르텔 투표 등록 ID조회
-	d1 := db.Select("cart_vot_reg_id").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
-	if err = d1.Take(&cartVotRegId).Error; err != nil {
+	// 요청대상 카르텔 투표 조회
+	d1 := db.Where("cart_vot_no = ?", pRequest.CartVotNo)
+	if err = d1.Find(&cartVotInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotRegId-->Find", err.Error())
 		return false, bcnmafiacommon.E002221041, bcnmafiacommon.E002221040Msg
+	}
+
+	// 예약된 투표일 경우
+	if strings.Compare(cartVotInfo.CartVotStCd, bcnmafiacart.CartVotStRsv) == 0 {
+		// 현재시간보다 한시간 전
+		befOneHourNow := srvrTime.Add(-time.Hour)
+
+		// 요청된 투표 시작시간이 현시간의 1시간전보다 뒤일수없음
+		if votStrdt.After(befOneHourNow) {
+			return false, bcnmafiacommon.E002221104, bcnmafiacommon.E002221104Msg
+		}
 	}
 
 	tx := db.Begin()
@@ -912,7 +917,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 		for idx, v1 := range pRequest.VotPtcnPosbAuthGrdReqList {
 			for _, v2 := range cartMmbGrdInfo {
 				if v1.CartMmbGrdNo == v2.CartMmbGrdNo {
-					cartVotAuthList[idx].CartVotRegId = cartVotRegId
+					cartVotAuthList[idx].CartVotRegId = cartVotInfo.CartVotRegId
 					cartVotAuthList[idx].CartMmbGrdRegId = v2.CartMmbGrdRegId
 					cartVotAuthList[idx].Regdt = srvrTime
 					cartVotAuthList[idx].Regr = pMmbInfo.MmbRegId
@@ -1054,7 +1059,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 					}
 
 					votThumnImgSliceSave := dbmlmafiacart.CartVotThumnImg{
-						CartVotRegId:  cartVotRegId,
+						CartVotRegId:  cartVotInfo.CartVotRegId,
 						ImgResolCd:    sliceInfo.imgSize,
 						RegSeq:        int64(sliceInfo.imgSeq),
 						FilePhycPath:  "",
@@ -1100,7 +1105,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 				}
 
 				votThumnImgSave := dbmlmafiacart.CartVotThumnImg{
-					CartVotRegId:  cartVotRegId,
+					CartVotRegId:  cartVotInfo.CartVotRegId,
 					ImgResolCd:    s.sizePath,
 					RegSeq:        1,
 					FilePhycPath:  "",
@@ -2580,10 +2585,11 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 	var (
 		//s3 *file.S3InfoForUpdateSingleDir
 
+		cartVotInfo dbmlmafiacart.CartVot
+
 		cartVotOptoRegId string //카르텔투표선택지등록ID
 
 		cartVotOptoThumnImgs []dbmlmafiacart.CartVotOptoThumnImg
-		votStrEndDt          bmlmafiavtg.VotStrEndDt
 	)
 
 	//// 로그인한 회원의 권한체크
@@ -2604,21 +2610,22 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	// 해당 투표 시작, 종료시간 조회
-	d7 := db.Select("vot_strdt, vot_enddt").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
-	err := d7.Find(&votStrEndDt).Error
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotOptoChg-->votStrEndDt-->Find", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221060, err.Error())
-		return false, bcnmafiacommon.E002221060, bcnmafiacommon.E002221039Msg
+	// 요청대상 카르텔 투표 조회
+	d7 := db.Where("cart_vot_no = ?", pRequest.CartVotNo)
+	if err := d7.Find(&cartVotInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotRegId-->Find", err.Error())
+		return false, bcnmafiacommon.E002221041, bcnmafiacommon.E002221040Msg
 	}
 
 	// 보팅시작시간의 한시간 전
-	befOneHourVotStr := votStrEndDt.VotStrdt.Add(-time.Hour)
+	befOneHourVotStr := cartVotInfo.VotStrdt.Time.Add(-time.Hour)
 
-	// 현재시간보다 시작시간이 1시간 이내면 수정할수없음
-	if srvrTime.After(befOneHourVotStr) {
-		return false, bcnmafiacommon.E002221061, bcnmafiacommon.E002221061Msg
+	// 예약 카르텔 선택지 수정의 경우
+	if strings.Compare(cartVotInfo.CartVotStCd, bcnmafiacart.CartVotStRsv) == 0 {
+		// 현재시간이 투표시작 1시간 전보다 뒤일경우 수정 불가
+		if srvrTime.After(befOneHourVotStr) {
+			return false, bcnmafiacommon.E002221061, bcnmafiacommon.E002221061Msg
+		}
 	}
 
 	// 카르텔 투표 선택지 등록 ID조회
@@ -3362,40 +3369,31 @@ func CartVotOptoDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 // @Description :
 func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotTmpSaveRegReqInfo) (bool, string, string) {
 	var (
-		votStrEndDt bmlmafiavtg.VotStrEndDt
+		cartVotInfo dbmlmafiacart.CartVot
 
 		votOptoNoList []string
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	// 해당 투표 시작, 종료시간 조회
-	d1 := db.Select("vot_strdt, vot_enddt").Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
-	err := d1.Find(&votStrEndDt).Error
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->votStrEndDt-->Find", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221060, err.Error())
-		return false, bcnmafiacommon.E002221060, bcnmafiacommon.E002221069Msg
+	// 요청대상 카르텔 투표 조회
+	d1 := db.Where("cart_vot_no = ?", pRequest.CartVotNo)
+	if err := d1.Find(&cartVotInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotRegId-->Find", err.Error())
+		return false, bcnmafiacommon.E002221041, bcnmafiacommon.E002221040Msg
 	}
 
-	// 현재시간보다 시작시간이 1시간 이내면 임시저장 할 수 없음
-	if pRequest.CartVotStCd == bcnmafiacart.CartVotStTmpSv {
-
-		befOneHour := votStrEndDt.VotStrdt.Add(-time.Hour)
-
-		if srvrTime.After(befOneHour) {
-			return false, bcnmafiacommon.E002221070, bcnmafiacommon.E002221070Msg
+	// 등록의 경우 투표시작시간에 따라 예약이나 진행으로 변경
+	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStIng) == 0 {
+		// 투표시작시간이 현재시간보다 뒤면 요청 투표상태코드 예약으로 변경
+		if cartVotInfo.VotStrdt.Time.After(srvrTime) {
+			pRequest.CartVotStCd = bcnmafiacart.CartVotStRsv
 		}
 	}
 
-	// 현재시간이 시작시간보다 이후면 등록, 임시저장 할 수 없음
-	if srvrTime.After(votStrEndDt.VotStrdt) {
-		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg
-	}
-
-	// 해당투표의 선택지 목록 조회
+	// 해당투표의 선택지 목록 조회(순번저장)
 	d2 := db.Select("cart_vot_opto_no").Table("cart_vot_opto").Where("cart_vot_reg_id = (SELECT cv.cart_vot_reg_id FROM cart_vot cv WHERE cart_vot_no = ?)", pRequest.CartVotNo)
-	err = d2.Scan(&votOptoNoList).Error
+	err := d2.Scan(&votOptoNoList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotTmpSaveReg-->votOptoNoList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221091, err.Error())
@@ -3486,7 +3484,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_strdt <= ? AND cv.vot_enddt >= ? AND cv.cart_vot_st_cd = ?", srvrTime, srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
+		Where("? BETWEEN cv.vot_strdt AND cv.vot_enddt AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CartVotList-->Scan", err.Error())
@@ -3511,6 +3509,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			return false, bcnmafiacommon.E002221073, bcnmafiacommon.E002221072Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
+		cartVot.ChgPosbYn = "Y"
 
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
@@ -3600,19 +3599,23 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 
 	// 예약 카르텔 투표 목록 조회
-	d1 := db.Select(`
+	d1 := db.Raw(`
+			SELECT
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cc1.com_cd_nm AS cart_vot_st_cd_nm,
 			cv.vot_title AS vot_title,
 			DATE_FORMAT(cv.vot_strdt, '%Y-%m-%d %H:%i:%s') AS vot_strdt,
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
-			cv.vot_ptcn_cnt AS vot_ptcn_cnt
-		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
-		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
-		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_strdt >= ?  AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
+			cv.vot_ptcn_cnt AS vot_ptcn_cnt,
+			CASE WHEN DATE_SUB(cv.vot_strdt, INTERVAL 1 HOUR) <= ? THEN 'N' ELSE 'Y' END AS chg_posb_yn
+			FROM	
+			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
+			INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id
+			INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd
+			WHERE cv.cart_vot_st_cd = ? ORDER BY cv.vot_strdt ASC
+			`, srvrTime, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
+
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntRsvListInq-->CartVotList-->Scan", err.Error())
@@ -3710,8 +3713,6 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		resp bmlmafiavtg.CartVotMgntEndListReply
 	)
 
-	srvrTime, _ := utility.GetSrvrTime(db)
-
 	// 로그인한 회원의 권한체크
 	res, err := cartAdminAuthInfo(db, pRequest.CartNo, pMmbInfo)
 	if err != nil {
@@ -3745,7 +3746,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.vot_enddt <= ?", srvrTime).Order("cv.vot_enddt DESC")
+		Where("cv.cart_vot_st_cd IN(?, ?)", bcnmafiacart.CartVotStCdHidden, bcnmafiacart.CartVotStEnd).Order("cv.vot_enddt DESC")
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CartVotList-->Find", err.Error())
@@ -3776,6 +3777,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			return false, bcnmafiacommon.E002221081, bcnmafiacommon.E002221080Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
+		cartVot.ChgPosbYn = "N"
 
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
@@ -3902,6 +3904,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			return false, bcnmafiacommon.E002211085, bcnmafiacommon.E002221084Msg, resp
 		}
 		cartVot.VotOrgImg.ImgResolCd = bcnmafiacart.ImgSize1
+		cartVot.ChgPosbYn = "Y"
 
 		// 앱용 이미지
 		if pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvApp || pWebAppTokenInfo.TokenCntnDvCd == bcnmafiamem.CntnDvMblWeb {
@@ -3983,12 +3986,12 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		}
 	}()
 
-	// 카르텔 투표 종료 업데이트(종료시간만 업데이트)
+	// 카르텔 투표 종료 업데이트
 	d1 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err := d1.Updates(map[string]interface{}{
-		"vot_enddt": srvrTime,
-		"moddt":     srvrTime,
-		"modifr":    pMmbInfo.MmbRegId,
+		"cart_vot_st_cd": bcnmafiacart.CartVotStEnd,
+		"moddt":          srvrTime,
+		"modifr":         pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotEnd-->cartVotEnddt->Update", err.Error())
@@ -4022,7 +4025,7 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		}
 	}()
 
-	// 카르텔 투표 종료 업데이트(종료시간만 업데이트)
+	// 카르텔 투표 삭제
 	d1 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err := d1.Updates(map[string]interface{}{
 		"vot_st_cd": bcnmafiacart.CartVotStDelete,
@@ -4081,7 +4084,7 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStHidden) == 0 {
 
 		// 종료상태가 아닌 투표는 숨김 처리 불가능
-		if !(strings.Compare(cartVotStInfo.VotEndYn, "Y") == 0 && strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStIng) == 0) {
+		if !(strings.Compare(cartVotStInfo.VotEndYn, "Y") == 0 && strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStEnd) == 0) {
 			return false, bcnmafiacommon.E002221096, bcnmafiacommon.E002221096Msg
 		}
 

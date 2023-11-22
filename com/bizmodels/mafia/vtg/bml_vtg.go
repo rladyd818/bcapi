@@ -321,7 +321,7 @@ type CartVotTmpSaveRegReqInfo struct {
 	CartVotOptoSeqList []CartVotOptoSeqList `json:"cartl_vote_optiop_seqen_list" binding:"omitempty"` //카르텔투표선택지순서목록
 }
 
-// 진행, 종료 임시저장, 예약 : 카르텔투표목록
+// 진행, 종료 임시저장, 예약 : 회카르텔투표목록
 type CartVotList struct {
 	CartVotNo     string      `json:"cartl_vote_number"`           //카르텔투표번호
 	CartVotStCd   string      `json:"cartl_vote_state_code"`       //카르텔투표상태코드
@@ -332,6 +332,7 @@ type CartVotList struct {
 	VotStrdt      string      `json:"vote_startdt"`                //투표시작일
 	VotEnddt      string      `json:"vote_enddate"`                //투표종료일
 	VotPtcnCnt    int64       `json:"vote_participation_count"`    //투표참여수
+	ChgPosbYn     string      `json:"change_possible_fg"`          //수정가능여부
 }
 
 // CartVotMgntPrgrListReq : 카르텔투표관리진행목록요청
