@@ -124,7 +124,7 @@ type PrgrCartVotChgReqInfo struct {
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
-	VotImgUrl    string `json:"vote_img_url" binding:"required"`            //투표이미지url
+	VotImgUrl    string `json:"vote_img_url" binding:"omitempty"`           //투표이미지url
 	VotTitle     string `json:"vote_title" binding:"required"`              //투표제목
 	VotCtt       string `json:"vote_contents" binding:"required"`           //투표내용
 }

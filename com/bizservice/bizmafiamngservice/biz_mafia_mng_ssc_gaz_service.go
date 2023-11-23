@@ -522,7 +522,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 			},
 		}
 
-		ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, decimal.NewFromInt(cpltSscrpPmtInfo.PmtAmt), payResForCancel)
+		ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, decimal.NewFromInt(cpltSscrpPmtInfo.LstPmtAmt), payResForCancel)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->VoidTransaction", err)

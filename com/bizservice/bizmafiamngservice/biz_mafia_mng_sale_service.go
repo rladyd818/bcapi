@@ -491,6 +491,190 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 
 	var imgFilePath string
 	if strings.Compare(pSaleImgSave.ImgFilePath, "") != 0 {
+
+		//var cartNftSaleImgs []dbmlmafiasale.CartNftSaleImg
+		//
+		//img, _, err := utility.S3GetImgFile(pSaleImgSave.ImgFilePath, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		//if err != nil {
+		//	fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
+		//	return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221003Msg
+		//}
+		//
+		//type SliceInfo struct {
+		//	sliceImg image.Image
+		//	imgSize  string
+		//	imgSeq   int
+		//}
+		//
+		//type ResizeList struct {
+		//	width    int
+		//	height   int
+		//	sizePath string
+		//}
+		//
+		//// 투표 썸네일일 경우 335, 600사이즈 필요함
+		//mbleResizList1 := [2]ResizeList{
+		//	{0, 0, bcnmafiacart.ImgSize1},       //원본
+		//	{335, 335, bcnmafiacart.ImgSize335}, //모바일(목록)
+		//}
+		//
+		//mbleResizList2 := [2]ResizeList{
+		//	{0, 0, bcnmafiacart.ImgSize1},       //원본
+		//	{335, 600, bcnmafiacart.ImgSize335}, //모바일(목록)
+		//}
+		//
+		//// 투표 썸네일일 경우 335, 600사이즈 필요함
+		//webResizList1 := [2]ResizeList{
+		//	{0, 0, bcnmafiacart.ImgSize1},       //원본
+		//	{270, 270, bcnmafiacart.}, //pc
+		//}
+		//
+		//// 투표 썸네일일 경우 335, 600사이즈 필요함
+		//webResizList2 := [4]ResizeList{
+		//	{0, 0, bcnmafiacart.ImgSize1},       //원본
+		//	{552, 1500, bcnmafiacart.ImgSize600}, //pc
+		//}
+		//
+		//resizeMap := map[string]interface{}{
+		//	"SA00300001":mbleResizList1,
+		//	"SA00300002":mbleResizList2,
+		//	"SA00300003":webResizList1,
+		//	"SA00300004":webResizList2,
+		//}
+		//
+		//// pSaleImgSave.CartNftXpsPsnCd에 해당하는 리사이징 정보 가져오기
+		//resizeListRaw, ok := resizeMap[pSaleImgSave.CartNftXpsPsnCd]
+		//if !ok {
+		//	return false, bcnmafiamngcommon.ME002400007, "올바르지 않은 CartNftXpsPsnCd입니다."
+		//}
+		//
+		//// resizeListRaw를 []ResizeList로 변환
+		//resizeList, ok := resizeListRaw.([]ResizeList)
+		//if !ok {
+		//	return false, bcnmafiamngcommon.ME002400007, "올바르지 않은 리사이징 정보 형식입니다."
+		//}
+		//
+		//// 각 리사이징 정보에 따라 이미지 처리
+		//for _, resizeInfo := range resizeList {
+		//	//UrlElement := GetSplitFileUrl(pRequest.VotImgUrl)
+		//
+		//		var (
+		//			resizSaleImg image.Image
+		//
+		//			sliceImgs []image.Image
+		//
+		//			sliceInfoList []SliceInfo
+		//		)
+		//
+		//		originSaleImg := img
+		//
+		//		// 규격이 있을때만 리사이징
+		//		if resizeInfo.width > 0 {
+		//			resizSaleImg = imaging.Resize(originSaleImg, resizeInfo.width, 0, imaging.Lanczos)
+		//
+		//			// 리사이징 후 해당 이미지의 높이가 규격보다 높을때 슬라이스
+		//			if resizSaleImg.Bounds().Max.Y > resizeInfo.height {
+		//				sliceImgs = utility.SliceImg(resizSaleImg, resizeInfo.height)
+		//
+		//				// 슬라이스된 배열 돌면서 슬라이스 정보 구성
+		//				for i, slice := range sliceImgs {
+		//					sliceInfo := SliceInfo{
+		//						sliceImg: slice,
+		//						imgSize:  resizeInfo.sizePath,
+		//						imgSeq:   i + 1,
+		//					}
+		//					sliceInfoList = append(sliceInfoList, sliceInfo)
+		//				}
+		//				// 리사이징은 했는데 해당 이미지의 높이가 규격보다 적을 경우 시퀀스 1로 그냥 저장
+		//			} else {
+		//				sliceInfo := SliceInfo{
+		//					sliceImg: resizSaleImg,
+		//					imgSize:  resizeInfo.sizePath,
+		//					imgSeq:   1,
+		//				}
+		//				sliceInfoList = append(sliceInfoList, sliceInfo)
+		//			}
+		//
+		//			for _, sliceInfo := range sliceInfoList {
+		//
+		//				_, fileName := path.Split(pSaleImgSave.ImgFilePath)
+		//				pTgtUrl := path.Join(fileDvCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
+		//				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
+		//				if err != nil {
+		//					tx.Rollback()
+		//					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotThumnImg")
+		//					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
+		//					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg
+		//				}
+		//
+		//				u, err := url.Parse(pSaleImgSave.ImgFilePath)
+		//				if err != nil {
+		//					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->Parse")
+		//					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007)
+		//					return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		//				}
+		//				imgFilePath = strings.Replace(pSaleImgSave.ImgFilePath, u.EscapedPath(), "/"+pTgtUrl, -1)
+		//
+		//
+		//
+		//				saleThumnImgSliceSave := dbmlmafiasale.CartNftSaleImg{
+		//					CartNftSaleRegId: ,
+		//					CartNftXpsPsnCd: ,
+		//					ImgResolCd: ,
+		//					RegSeq: ,
+		//					CartNftSaleImgNo: ,
+		//					FilePhycPath: ,
+		//					FileLogicPath: ,
+		//					Regdt: ,
+		//					Regr: ,
+		//					Moddt: ,
+		//					Modifr: ,
+		//
+		//
+		//					CartVotRegId:  cartVotRegId,
+		//					ImgResolCd:    sliceInfo.imgSize,
+		//					RegSeq:        int64(sliceInfo.imgSeq),
+		//					FilePhycPath:  "",
+		//					FileLogicPath: tgtFullUrlElement.FullUrl,
+		//					FileNm:        tgtFullUrlElement.FilenameExt,
+		//					FileSz:        output.ContentLength,
+		//					Regdt:         srvrTime,
+		//					Regr:          pMmbInfo.MmbRegId,
+		//				}
+		//				cartNftSaleImgs = append(cartNftSaleImgs, saleThumnImgSliceSave)
+		//			}
+		//
+		//		} else {
+		//
+		//			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartVotImg, pRequest.CartNo, cartVotBaseInfo.CartVotNo, s.sizePath, UrlElement.FilenameExt)
+		//			err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originVotImg)
+		//			if err != nil {
+		//				tx.Rollback()
+		//				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotOrgImg")
+		//				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
+		//				return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg, resp
+		//			}
+		//
+		//			// 대상 url 요소
+		//			pTgtFullUrl := UrlElement.DomainUri + "/" + pTgtUrl
+		//			tgtFullUrlElement := GetSplitFileUrl(pTgtFullUrl)
+		//
+		//			saleThumnImgSave := dbmlmafiasale.CartNftSaleImg{
+		//				CartVotRegId:  cartVotRegId,
+		//				ImgResolCd:    s.sizePath,
+		//				RegSeq:        1,
+		//				FilePhycPath:  "",
+		//				FileLogicPath: tgtFullUrlElement.FullUrl,
+		//				FileNm:        tgtFullUrlElement.FilenameExt,
+		//				FileSz:        output.ContentLength,
+		//				Regdt:         srvrTime,
+		//				Regr:          pMmbInfo.MmbRegId,
+		//			}
+		//			cartVotThumnImgs = append(cartVotThumnImgs, votThumnImgSave)
+		//		}
+		//
+		//}
+
 		_, fileName := path.Split(pSaleImgSave.ImgFilePath)
 		pTgtUrl := path.Join(fileDvCd, pSaleImgSave.CartNftSaleNo, pSaleImgSave.CartNftXpsPsnCd, fileName)
 		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pSaleImgSave.ImgFilePath, pTgtUrl)
@@ -2208,7 +2392,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 			},
 		}
 
-		ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, decimal.NewFromInt(cartNftPmtInfo.LstPmtAmt.IntPart()), payResForCancel)
+		ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, cartNftPmtInfo.LstPmtAmt, payResForCancel)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->VoidTransaction", "망취소 실패")
