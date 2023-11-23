@@ -4054,7 +4054,7 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 // @Description :
 func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotXpsHidSettpReqInfo) (bool, string, string) {
 
-	var cartVotStInfo bmlmafiavtg.VotStEndYnInfo
+	var cartVotStCd string
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
@@ -4068,12 +4068,11 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 	// 해당 투표의 종료 여부 및 상태 확인
 	d1 := db.Select(`
-			cart_vot_st_cd AS vot_st,
-			CASE WHEN vot_enddt < ? THEN 'Y' ELSE 'N' END AS vot_end_yn
+			cart_vot_st_cd
 				`, srvrTime).
 		Table("cart_vot").
 		Where("cart_vot_no = ?", pRequest.CartVotNo)
-	err := d1.Find(&cartVotStInfo).Error
+	err := d1.Find(&cartVotStCd).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotXpsHidSettp-->cartVotStCd-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221100, err.Error())
@@ -4084,7 +4083,7 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStHidden) == 0 {
 
 		// 종료상태가 아닌 투표는 숨김 처리 불가능
-		if !(strings.Compare(cartVotStInfo.VotEndYn, "Y") == 0 && strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStEnd) == 0) {
+		if !(strings.Compare(cartVotStCd, bcnmafiacart.CartVotStEnd) == 0) {
 			return false, bcnmafiacommon.E002221096, bcnmafiacommon.E002221096Msg
 		}
 
@@ -4107,7 +4106,7 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStIng) == 0 {
 
 		// 숨김상태가 아니면 노출 불가능
-		if strings.Compare(cartVotStInfo.VotSt, bcnmafiacart.CartVotStHidden) != 0 {
+		if strings.Compare(cartVotStCd, bcnmafiacart.CartVotStHidden) != 0 {
 			return false, bcnmafiacommon.E002221097, bcnmafiacommon.E002221097Msg
 		}
 
