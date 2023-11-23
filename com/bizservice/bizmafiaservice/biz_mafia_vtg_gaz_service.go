@@ -4069,7 +4069,7 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	// 해당 투표의 종료 여부 및 상태 확인
 	d1 := db.Select(`
 			cart_vot_st_cd
-				`, srvrTime).
+				`).
 		Table("cart_vot").
 		Where("cart_vot_no = ?", pRequest.CartVotNo)
 	err := d1.Find(&cartVotStCd).Error
