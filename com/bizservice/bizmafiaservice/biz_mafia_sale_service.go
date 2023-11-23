@@ -313,7 +313,7 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN pmt_mny_gear_info pmgi ON pmgi.pmt_mny_cd = cnspi.pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM007' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsdi.dc_mthd_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnspi.pmt_mny_cd")
-	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.cart_nft_sale_reg_id = (SELECT cart_nft_sale_reg_id FROM cart_nft_sale_info WHERE cart_nft_sale_no = ?)", pCartNftPchDtlsInfoInq.CartNftSaleNo)
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.price_apcl_st_cd = 'SA00500002' AND cnspi.cart_nft_sale_reg_id = (SELECT cart_nft_sale_reg_id FROM cart_nft_sale_info WHERE cart_nft_sale_no = ?)", pCartNftPchDtlsInfoInq.CartNftSaleNo)
 	dbSalePriceInfo = dbSalePriceInfo.Where("NOW() BETWEEN cnspi.apcl_strdt AND cnspi.apcl_enddt")
 	dbSalePriceInfo = dbSalePriceInfo.Scan(&pmtMetdInfo)
 	if err := dbSalePriceInfo.Error; err != nil {
@@ -566,7 +566,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN pmt_mny_gear_info pmgi ON pmgi.pmt_mny_cd = cnspi.pmt_mny_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("LEFT OUTER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM007' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsdi.dc_mthd_cd")
 	dbSalePriceInfo = dbSalePriceInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM011' AND use_yn = 'Y') cc2 ON cc2.com_cd = cnspi.pmt_mny_cd")
-	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.cart_nft_sale_reg_id = (SELECT cart_nft_sale_reg_id FROM cart_nft_sale_info WHERE cart_nft_sale_no = ?) AND cnspi.pmt_mny_cd = ?", pCartNftPch.CartNftSaleNo, pCartNftPch.PmtMnyCd)
+	dbSalePriceInfo = dbSalePriceInfo.Where("cnspi.price_apcl_st_cd = 'SA00500002' AND cnspi.cart_nft_sale_reg_id = (SELECT cart_nft_sale_reg_id FROM cart_nft_sale_info WHERE cart_nft_sale_no = ?) AND cnspi.pmt_mny_cd = ?", pCartNftPch.CartNftSaleNo, pCartNftPch.PmtMnyCd)
 	dbSalePriceInfo = dbSalePriceInfo.Where("NOW() BETWEEN cnspi.apcl_strdt AND cnspi.apcl_enddt")
 	dbSalePriceInfo = dbSalePriceInfo.Scan(&pmtMetdInfo)
 	if err := dbSalePriceInfo.Error; err != nil {
