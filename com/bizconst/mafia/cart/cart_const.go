@@ -260,6 +260,7 @@ const (
 	ImgApplyProfileAtCartSearchListForBoth    ImgApply = ImgSize100  // 카르텔검색목록	카르텔 대표 이미지 - Mobile, PC 공통
 	ImgApplyProfileAtCartSearchPopupForBoth   ImgApply = ImgSize60   // 카르텔검색팝업	카르텔 대표 이미지 - Mobile, PC 공통 >>>> 현재 UI에서 사용되지 않는 듯함.
 	ImgApplyCartVotListMainCoverForBoth       ImgApply = ImgSize335  // 보팅 수정 진행중 리스트 - 메인 커버 이미지
+	ImgTypeCartVotOptoImgPreviewForBoth       ImgApply = ImgSize375  // 보팅 수정 - 첨부파일 미리보기 영역
 	ImgApplyCartVotOptoApndFilePreviewForBoth ImgApply = ImgSize335  // 보팅 수정 - 첨부파일 미리보기 영역
 	ImgApplyCartVotOptoForBoth                ImgApply = ImgSize60   // 보팅 에디트 - 보팅 항목 이미지
 	ImgApplyCartVotTopMainCoverForBoth        ImgApply = ImgSize375  // 보팅 수정 - 메인 커버 이미지
@@ -281,6 +282,7 @@ const (
 	ImgTypeCartSearchList             ImgType = "CartSearchList "            // 카르텔개설	카르텔 대표 이미지
 	ImgTypeCartSearchPopup            ImgType = "CartSearchPopup"            // 카르텔검색	카르텔 대표 이미지 >>>> 현재 UI에서 사용되지 않는 듯함.
 	ImgTypeCartVotListMainCover       ImgType = "CartVotListMainCover"       // 카르텔 투표 목록 메인 커버 이미지
+	ImgTypeCartVotOptoImgPreview      ImgType = "CartVotOptoIngPreview"      // 카르텔 투표 선택지 첨부파일 미리보기 이미지
 	ImgTypeCartVotOptoApndFilePreview ImgType = "CartVotOptoApndFilePreview" // 카르텔 투표 선택지 첨부파일 미리보기 이미지
 	ImgTypeCartVotOptoThumn           ImgType = "CartVotVotThumn"            // 카르텔 투표 선택지 썸네일 이미지
 	ImgTypeCartVotOptoSysThumn        ImgType = "CartVotOptoSysThumn"        // 카르텔 투표 선택지 SNS 시스템 썸네일 이미지

@@ -41,7 +41,7 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			// 카르텔 투표 선택지 썸네일 이미지
 			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
 			// 카르텔 투표 선택지 첨부파일 미리보기 이미지
-			bcnmafiacart.ImgTypeCartVotOptoApndFilePreview: bcnmafiacart.ImgApplyCartVotOptoApndFilePreviewForBoth,
+			bcnmafiacart.ImgTypeCartVotOptoImgPreview: bcnmafiacart.ImgTypeCartVotOptoImgPreviewForBoth,
 		},
 		// VTG-03-004 카르텔 투표 선택지 상세 정보 조회
 		bcnmafiacart.PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry: {
@@ -2281,7 +2281,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		coments                 []bmlmafiacart.ComentForOnlneCherInfoInq
 		cartVotOptos            []bmlmafiavtg.CartVotOptoVoList
 		cartVotOptoVo           bmlmafiavtg.CartVotOptoList4CartVotInfoInqReply
-		cartVotOptoThumnImgList []bmlmafiavtg.VotThumnImgPatList4CartVotInfoInqReply
+		cartVotOptoThumnImgList []bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply
 
 		subQFrom, subQParent, subQChild *gorm.DB
 		comments                        []bmlmafiacart.ComentForOnlneCherInfoInq
@@ -2471,9 +2471,10 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 									, cvo.opto_title                                    		OptoTitle
 									, cvo.srt_seq                                       		SrtSeq
 									, cvoti.img_resol_cd										ImgResolCd
-									, cvoti.file_logic_path										VotOrgImgUrl
+									, cvoti.file_logic_path										OptoOrgImgUrl
 									-- 선택지참여율
 									, round(votprt.votcnt / allprt.allprtcnt, 1)        		OptoPrtprt
+									, votprt.votcnt												OptoVotCnt
 									, if(isnull(nullif(mmbcvi.cart_vot_opto_reg_id, '')), ?, ?)	RqsrOptoChoYn
 									, opto_ctt_use_yn                                   		OptoInfoUseYn`,
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
@@ -2483,7 +2484,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 선택지 썸네일 이미지 - 원본
 		Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd = ?) cvoti
                    on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
-			CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview]).
+			bcnmafiacart.ImgSize1).
 		// 카르텔 투표 모든 참여자 수
 		Joins(`left join (select cva.cart_vot_reg_id, count(*) allprtcnt
                     from (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
@@ -2526,15 +2527,16 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartVotOptoVo.OptoTitle = v.OptoTitle
 		cartVotOptoVo.SrtSeq = v.SrtSeq
 		cartVotOptoVo.OptoOrgImg.ImgResolCd = v.ImgResolCd
-		cartVotOptoVo.OptoOrgImg.VotOrgImgUrl = v.VotOrgImgUrl
+		cartVotOptoVo.OptoOrgImg.OptoOrgImgUrl = v.OptoOrgImgUrl
 		cartVotOptoVo.OptoPrtprt = v.OptoPrtprt
+		cartVotOptoVo.OptoVotCnt = v.OptoVotCnt
 		cartVotOptoVo.RqsrOptoChoYn = v.RqsrOptoChoYn
 		cartVotOptoVo.OptoInfoUseYn = v.OptoInfoUseYn
 		cartVotOptoVo.OptoThumnImg.ImgResolCd = string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoThumn])
 
 		crdValid = votBaseInfo.Session(&gorm.Session{})
-		crdValid = crdValid.Select(`cvoti.file_logic_path VotThumnImgUrl
-										, cvoti.reg_seq 		VotThumnImgIdx`).
+		crdValid = crdValid.Select(`cvoti.file_logic_path OptoThumnImgUrl
+										, cvoti.reg_seq 		OptoImgIdx`).
 			// 카르텔 투표 선택지
 			Joins(`inner join cart_vot_opto cvo
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
@@ -2558,11 +2560,11 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 		// 카르텔 투표 권한 등급이 없는 경우
 		if len(cartVotOptoThumnImgList) < 1 || cartVotOptoThumnImgList == nil {
-			cartVotOptoThumnImgList = make([]bmlmafiavtg.VotThumnImgPatList4CartVotInfoInqReply, 0)
+			cartVotOptoThumnImgList = make([]bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply, 0)
 		}
 
 		cartVotOptoVo.OptoThumnImg.ImgPatCnt = int64(len(cartVotOptoThumnImgList))
-		cartVotOptoVo.OptoThumnImg.VotThumnImgPatList = cartVotOptoThumnImgList
+		cartVotOptoVo.OptoThumnImg.OptoThumnImgPatList = cartVotOptoThumnImgList
 
 		reply.CartVotOptoList = append(reply.CartVotOptoList, cartVotOptoVo)
 	}
@@ -2811,29 +2813,29 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 투표 썸네일 이미지 목록
 	crdValid = votOptoInfo.Session(&gorm.Session{})
-	crdValid = crdValid.Select(`cvti.file_logic_path    VotThumnImgUrl
-									, cvti.reg_seq            VotThumnImgIdx`).
+	crdValid = crdValid.Select(`cvti.file_logic_path    OptoThumnImgUrl
+									, cvti.reg_seq            OptoImgIdx`).
 		// 카르텔 투표 썸네일 이미지
 		Joins(`inner join (select * from cart_vot_thumn_img where img_resol_cd = ?) cvti
                     on cvti.cart_vot_reg_id = cvo.cart_vot_reg_id`,
 			reply.OptoThumnImg.ImgResolCd).
 		Order(`cvti.reg_seq asc`)
-	crdValid = crdValid.Find(&reply.OptoThumnImg.VotThumnImgPatList)
+	crdValid = crdValid.Find(&reply.OptoThumnImg.OptoThumnImgPatList)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("CartVotInfoInq --> Find(&reply.OptoThumnImg.VotThumnImgPatList)").
 			SetErrCode(bcnmafiacommon.E002230004, bcnmafiacommon.E002230004Caus, bcnmafiacommon.E002230004Msg).
 			SetErr(err).
-			Logfs("reply.OptoThumnImg.VotThumnImgPatList", reply.OptoThumnImg.VotThumnImgPatList)
+			Logfs("reply.OptoThumnImg.VotThumnImgPatList", reply.OptoThumnImg.OptoThumnImgPatList)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 없으면 빈 값 처리
-	if len(reply.OptoThumnImg.VotThumnImgPatList) < 1 || reply.OptoThumnImg.VotThumnImgPatList == nil {
-		reply.OptoThumnImg.VotThumnImgPatList = make([]bmlmafiavtg.VotThumnImgPatList4CartVotInfoInqReply, 0)
+	if len(reply.OptoThumnImg.OptoThumnImgPatList) < 1 || reply.OptoThumnImg.OptoThumnImgPatList == nil {
+		reply.OptoThumnImg.OptoThumnImgPatList = make([]bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply, 0)
 	}
 
-	reply.OptoThumnImg.ImgPatCnt = int64(len(reply.OptoThumnImg.VotThumnImgPatList))
+	reply.OptoThumnImg.ImgPatCnt = int64(len(reply.OptoThumnImg.OptoThumnImgPatList))
 
 	// 선택지첨부파일코드가 이미지인 경우
 	if IsSame(cartVotOptoDtlsInfo.OptoApndFileCd, bcnmafiacart.OptoApndFilePoto) {
@@ -3011,7 +3013,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		"mmbInfo", mmbInfo,
 		"myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
-	for _, v := range pRequest.MmbVotOptoNoChoList {
+	for _, v := range pRequest.RqsrVotOptoChoList {
 		cartVotOptoNos = append(cartVotOptoNos, v.OptoNo)
 	}
 
