@@ -2400,6 +2400,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
+	_ = utility.RecastStruct(cartVotBaseInfoVo, &reply)
 	_ = utility.RecastStruct(cartVotBaseInfoVo, &reply.CartVotBaseInfo)
 	_ = utility.RecastStruct(cartVotBaseInfoVo, &reply.VotOrgImg)
 	reply.VotThumnImg.ImgResolCd = string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotListMainCover])
