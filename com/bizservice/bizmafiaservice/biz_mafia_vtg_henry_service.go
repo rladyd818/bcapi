@@ -2883,8 +2883,8 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	crdValid = votInfo.Session(&gorm.Session{})
 	crdValid = crdValid.Select(`cvosi.reg_seq        SrtSeq
 									, sit.file_logic_path	SysImgUrl
-									, sii.sys_img_no        SocSysNo
-									, sii.sys_img_nm        SocSysNm
+									, sii.sys_img_no        SysImgNo
+									, sii.sys_img_nm        SysImgNm
 									, cvosi.lnk_url         LnkUrl
 									`).
 		// 카르텔 투표 선택지 소셜 정보
