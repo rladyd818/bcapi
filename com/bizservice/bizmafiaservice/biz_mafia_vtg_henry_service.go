@@ -1019,8 +1019,6 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// TODO 공개 게시판인 경우 비회원 조회 가능
-
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 투표 게시판 조회 권한을 확인
 	myDbmlCart, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getCartNNtryNMmbGrdWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo)
 	if encNew.ErrCode() != nil {
@@ -1049,7 +1047,7 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 : 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ?) c`, myDbmlCart.CartRegId, bcnmafiacart.CartUsing).
 		// 카르텔 투표 게시판 : 사용중
-		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and rlse_yn = ?) cvb
+		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and rlse_yn like ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, brdRlseYn).
 		// 요청자의 가입 카르텔 정보
 		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ? and cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
@@ -3637,7 +3635,6 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
-	// TODO 회원공개 필터링 필요
 
 	encNew.Loggingf("CartVotInfoInq --> getVotNAuth()",
 		"myDbmlCart", myDbmlCart,
@@ -3829,7 +3826,6 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
-	// TODO 회원공개 필터링 필요
 
 	encNew.Loggingf("CartVotInfoInq --> getVotNAuth()",
 		"myDbmlCart", myDbmlCart,
