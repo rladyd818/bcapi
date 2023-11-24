@@ -590,7 +590,7 @@ type CartVotOptoList4CartVotInfoInqReply struct {
 
 	OptoPrtprt    string `json:"optiop_partprate"`           //선택지참여율
 	OptoVotCnt    int64  `json:"optiop_vote_count"`          //선택지투표수
-	OptoRank      string `json:"optiop_rank"`                //선택지순위
+	OptoRank      int64  `json:"optiop_rank"`                //선택지순위
 	RqsrOptoChoYn string `json:"requester_optiop_choice_fg"` //요청자선택지선택여부
 	OptoInfoUseYn string `json:"optiop_info_use_fg"`         //선택지정보사용여부
 }
@@ -605,7 +605,7 @@ type CartVotOptoVoList struct {
 	OptoOrgImgUrl    string `json:"optiop_original_img_url"`                                 //투표원본이미지url
 	OptoPrtprt       string `json:"optiop_partprate"`                                        //선택지참여율
 	OptoVotCnt       int64  `json:"optiop_vote_count"`                                       //선택지투표수
-	OptoRank         string `json:"optiop_rank"`                                             //선택지순위
+	OptoRank         int64  `json:"optiop_rank"`                                             //선택지순위
 	RqsrOptoChoYn    string `json:"requester_optiop_choice_fg"`                              //요청자선택지선택여부
 	OptoInfoUseYn    string `json:"optiop_info_use_fg"`                                      //선택지정보사용여부
 }
