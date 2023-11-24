@@ -2,6 +2,7 @@ package bizmafiamngservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
@@ -182,16 +183,23 @@ func SaleInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	saleStrdt, err := time.Parse("2006-01-02 15:04", pSaleInfoReg.SaleStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
 		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
 	}
 
-	saleEnddt, err := time.Parse("2006-01-02 15:04", pSaleInfoReg.SaleEnddt)
+	saleStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleInfoReg.SaleStrdt, loc)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
+		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
+	}
+
+	saleEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleInfoReg.SaleEnddt, loc)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400003, err.Error())
 		return false, bcnmafiamngcommon.ME002400003, bcnmafiamngcommon.ME002400003Msg
 	}
@@ -285,16 +293,23 @@ func SaleInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleInf
 
 	srvrTime, _ := utility.GetSrvrTime(db)
 
-	saleStrdt, err := time.Parse("2006-01-02 15:04", pSaleInfoChg.SaleStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
 		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
 	}
 
-	saleEnddt, err := time.Parse("2006-01-02 15:04", pSaleInfoChg.SaleEnddt)
+	saleStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleInfoChg.SaleStrdt, loc)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
+		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
+	}
+
+	saleEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleInfoChg.SaleEnddt, loc)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleInfoRegReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400004, err.Error())
 		return false, bcnmafiamngcommon.ME002400004, bcnmafiamngcommon.ME002400004Msg
 	}
@@ -981,7 +996,7 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 			SELECT 1
 			FROM cart_nft_sale_price_info cnspi
 			JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnspi.cart_nft_sale_reg_id
-			WHERE cnsi.cart_nft_sale_no = ? AND cnspi.pmt_mny_cd = ? AND cnspi.pmt_metd_cd = ?
+			WHERE cnsi.cart_nft_sale_no = ? AND cnspi.pmt_mny_cd = ? AND cnspi.pmt_metd_cd = ? AND cnspi.price_apcl_st_cd != 'SA00500004'
 		)
 	`, pSalePriceInfoReg.CartNftSaleNo, pSalePriceInfoReg.PmtMnyCd, pSalePriceInfoReg.PmtMetdCd)
 	if err := dbIsExistsSalePriceInfo.Take(&isExistsSalePrice).Error; err != nil {
@@ -1017,16 +1032,23 @@ func SalePriceInfoRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
 
-	apclStrdt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoReg.ApclStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
 
-	apclEnddt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoReg.ApclEnddt)
+	apclStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSalePriceInfoReg.ApclStrdt, loc)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
+		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
+	}
+
+	apclEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSalePriceInfoReg.ApclEnddt, loc)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoRegReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400012, err.Error())
 		return false, bcnmafiamngcommon.ME002400012, bcnmafiamngcommon.ME002400012Msg
 	}
@@ -1187,18 +1209,26 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
 
-	apclStrdt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoChg.ApclStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
 
-	apclEnddt, err := time.Parse("2006-01-02 15:04", pSalePriceInfoChg.ApclEnddt)
+	apclStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSalePriceInfoChg.ApclStrdt, loc)
 	if err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
+		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	apclEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSalePriceInfoChg.ApclEnddt, loc)
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
@@ -1253,7 +1283,7 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	dbSalePriceInfoUpdates = dbSalePriceInfoUpdates.Updates(&salePriceInfo)
 	if err := dbSalePriceInfoUpdates.Error; err != nil {
 		tx.Rollback()
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbSalePriceInfoUpdates.Updates")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
@@ -1469,16 +1499,23 @@ func SaleDcRegReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcReg
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
 
-	dcStrdt, err := time.Parse("2006-01-02 15:04", pSaleDcReg.DcStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
 
-	dcEnddt, err := time.Parse("2006-01-02 15:04", pSaleDcReg.DcEnddt)
+	dcStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleDcReg.DcStrdt, loc)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
+		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
+	}
+
+	dcEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleDcReg.DcEnddt, loc)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcRegReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400020, err.Error())
 		return false, bcnmafiamngcommon.ME002400020, bcnmafiamngcommon.ME002400020Msg
 	}
@@ -1571,16 +1608,23 @@ func SaleDcChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleDcChg
 		return false, bcnmafiamngcommon.ME002400022, bcnmafiamngcommon.ME002400022Msg
 	}
 
-	dcStrdt, err := time.Parse("2006-01-02 15:04", pSaleDcChg.DcStrdt)
+	loc, err := time.LoadLocation(bcnmafiacart.TmLocation)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.LoadLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
 		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
 	}
 
-	dcEnddt, err := time.Parse("2006-01-02 15:04", pSaleDcChg.DcEnddt)
+	dcStrdt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleDcChg.DcStrdt, loc)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.Parse")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.ParseInLocation")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
+		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
+	}
+
+	dcEnddt, err := time.ParseInLocation(bcncommon.TimeFormatHHMM, pSaleDcChg.DcEnddt, loc)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcChgReqInfo-->time.ParseInLocation")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400021, err.Error())
 		return false, bcnmafiamngcommon.ME002400021, bcnmafiamngcommon.ME002400021Msg
 	}
