@@ -1034,12 +1034,12 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		brdRlseYn = "%%"
 	}
 
-	crdValid = db.Select(`cvb.cart_vot_brd_no                                  BrdNo
+	crdValid = db.Select(`cvb.cart_vot_brd_no                                 BrdNo
 							 , cvb.brd_nm                                           BrdNm
 							 , cvb.srt_seq                                          BrdSrtSeq
-							 , if(isnull(nullif(cvba.cart_mmb_dv_cd, '')), ?, ?) AdminAuthSettpYn
+							 , if(isnull(nullif(cvba.cart_mmb_dv_cd, '')), ?, ?) 	AdminAuthSettpYn
 							 , cvb.rlse_yn                                          VotRlseSettpYn
-							 , micmg.cart_mmb_dv_cd                                   MmbGrdCd
+							 , micmg.cart_mmb_dv_cd                                 MmbGrdCd
 							 , micmg.cart_mmb_grd_no
 							 , micmg.cart_mmb_grd_nm`,
 		// 관리자 권한 설정 여부
@@ -4027,6 +4027,86 @@ func CartVotMmbListSrtMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
+
+	return reply, true, "", ""
+}
+
+// UsrCartVotBrdDtlsInq : VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
+// @Summary :
+// @Description :
+func UsrCartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
+	pRequest *bmlmafiavtg.CartVotBrdDtlsInqReq) (
+	reply bmlmafiavtg.CartVotBrdDtlsInqReply, yn bool, errCd string, errMsg string) {
+
+	var (
+		myDbmlCart            dbmlmafiacart.Cart
+		myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		mmbInfo               dbmlmafiamem.MmbInfo
+		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
+
+		cartVotBrd     dbmlmafiacart.CartVotBrd
+		cartVotBrdAuth dbmlmafiacart.CartVotBrdAuth
+
+		crdValid *gorm.DB
+		encNew   *utility.ErrNCode
+		err      error
+
+		isAuthAdmin string // 운영자 관리 권한 여부
+	)
+
+	isAuthAdmin = bcnmafiacart.FlagN
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 투표 게시판 조회 권한을 확인
+	myDbmlCart, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getCartNNtryNMmbGrdWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 카르텔 투표 게시판 조회
+	cartVotBrd.CartRegId = myDbmlCart.CartRegId
+	cartVotBrd.CartVotBrdNo = pRequest.CartVotBrdNo
+	crdValid = db.Find(&cartVotBrd, cartVotBrd)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("CartVotBrdDtlsInq --> Find(&cartVotBrd, cartVotBrd)").
+			SetErrCode(bcnmafiacommon.E002210004, bcnmafiacommon.E002210004Caus, bcnmafiacommon.E002210004Msg).
+			SetErr(err).
+			Logfs("cartVotBrd", cartVotBrd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("CartVotBrdDtlsInq --> Find(&cartVotBrd, cartVotBrd)").
+			SetErrCode(bcnmafiacommon.E002210023, bcnmafiacommon.E002210023Caus, bcnmafiacommon.E002210023Msg).
+			Logfs("cartVotBrd", cartVotBrd)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	encNew.Loggingf("CartVotBrdDtlsInq --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()", "myDbmlCart", myDbmlCart, "cartVotBrd", cartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+
+	// 카르텔 투표 게시판 권한 목록 조회
+	cartVotBrdAuth.CartVotBrdRegId = cartVotBrd.CartVotBrdRegId
+	cartVotBrdAuth.CartMmbDvCd = bcnmafiacart.CartMmbDvAdmin
+	crdValid = db.Find(&cartVotBrdAuth)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("CartVotBrdDtlsInq --> Find(&cartVotBrdAuths, cartVotBrdAuth)").
+			SetErrCode(bcnmafiacommon.E002210014, bcnmafiacommon.E002210014Caus, bcnmafiacommon.E002210014Msg).
+			SetErr(err).
+			Logfs("cartVotBrdAuth", cartVotBrdAuth)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	// 조회된 것이 있다라면 관리 운영자 권한이 있음
+	if crdValid.RowsAffected > 0 {
+		isAuthAdmin = bcnmafiacart.FlagY
+	}
+	crdValid = nil
+
+	reply.RqsrCartMmbGrdCd = myDbmlCartMmbGrd.CartMmbDvCd
+	reply.CartVotBrdNm = cartVotBrd.BrdNm
+	reply.VotRlseSettpYn = cartVotBrd.RlseYn
+	reply.AdminAuthSettpYn = isAuthAdmin
 
 	return reply, true, "", ""
 }
