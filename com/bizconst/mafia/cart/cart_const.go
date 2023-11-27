@@ -480,18 +480,6 @@ const (
 	CartVotStRsv    = "CA03700005" //	예약
 	CartVotStEnd    = "CA03700006" //	종료
 
-	// 카르텔투표상태코드
-	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
-	CartVotStCdIng    CartVotSt = CartVotStIng    //	진행
-	CartVotStCdHidden CartVotSt = CartVotStHidden //	숨김
-	CartVotStCdDelete CartVotSt = CartVotStDelete //	삭제
-
-	// 카르텔 투표 기간 전, 내, 후
-	CartVotStIngPeriodNothing CartVotStIngPeriod = ""
-	CartVotStIngPeriodBefore  CartVotStIngPeriod = "VOTBEFORE"
-	CartVotStIngPeriodDuring  CartVotStIngPeriod = "VOTDURING"
-	CartVotStIngPeriodAfter   CartVotStIngPeriod = "VOTAFTER"
-
 	// 투표참여율표기코드
 	CartVotPrtprtMarkUnitPple   = "CA03800001" //	투표 참여율을 0명으로 표기
 	CartVotPrtprtMarkUnitRto    = "CA03800002" //	투표 참여율을 %로 표기
