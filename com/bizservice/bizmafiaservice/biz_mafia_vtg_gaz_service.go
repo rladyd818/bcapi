@@ -4103,7 +4103,7 @@ func CartVotXpsHidSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 	}
 
 	// 요청이 노출 일때
-	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStIng) == 0 {
+	if strings.Compare(pRequest.CartVotStCd, bcnmafiacart.CartVotStEnd) == 0 {
 
 		// 숨김상태가 아니면 노출 불가능
 		if strings.Compare(cartVotStCd, bcnmafiacart.CartVotStHidden) != 0 {
