@@ -2996,8 +2996,9 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		mmbInfo               dbmlmafiamem.MmbInfo
 		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
 
-		mmbCartVotInfo  dbmlmafiacart.MmbCartVotInfo
-		mmbCartVotInfos []dbmlmafiacart.MmbCartVotInfo
+		mmbCartVotPtcnInfo dbmlmafiacart.MmbCartVotPtcnInfo
+		mmbCartVotInfo     dbmlmafiacart.MmbCartVotInfo
+		mmbCartVotInfos    []dbmlmafiacart.MmbCartVotInfo
 
 		votInfo, crdValid, tx *gorm.DB
 		encNew                *utility.ErrNCode
@@ -3132,6 +3133,48 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			SetErrCode(bcnmafiacommon.E002230030, bcnmafiacommon.E002230030Caus, bcnmafiacommon.E002230030Msg).
 			SetErr(err).
 			Logfs("mmbCartVotInfos", mmbCartVotInfos)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	mmbCartVotPtcnInfo.MmbRegId = pMmbInfo.MmbRegId
+	mmbCartVotPtcnInfo.CartVotRegId = myDbmlCartVot.CartVotRegId
+	mmbCartVotPtcnInfo.Regdt = srvrTime
+	mmbCartVotPtcnInfo.Regr = pMmbInfo.MmbRegId
+	crdValid = db.Create(&mmbCartVotPtcnInfo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("MmbCartVotOptoChoReg --> Create(&mmbCartVotPtcnInfo)").
+			SetErrCode(bcnmafiacommon.E002230036, bcnmafiacommon.E002230036Caus, bcnmafiacommon.E002230036Msg).
+			SetErr(err).
+			Logfs("myDbmlCartVot", myDbmlCartVot)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		crdValid = nil
+		// 보팅 참여 이력 조회
+		mmbCartVotPtcnInfo.MmbRegId = pMmbInfo.MmbRegId
+		mmbCartVotPtcnInfo.CartVotRegId = myDbmlCartVot.CartVotRegId
+		crdValid = db.Find(&mmbCartVotPtcnInfo, mmbCartVotPtcnInfo)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("MmbCartVotOptoChoReg --> Create(&mmbCartVotPtcnInfo)").
+				SetErrCode(bcnmafiacommon.E002230036, bcnmafiacommon.E002230036Caus, bcnmafiacommon.E002230036Msg).
+				SetErr(err).
+				Logfs("myDbmlCartVot", myDbmlCartVot)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		// 참여 이력 존재함
+		if crdValid.RowsAffected > 0 {
+			encNew.SetTag("MmbCartVotOptoChoReg --> Create(&mmbCartVotPtcnInfo)").
+				SetErrCode(bcnmafiacommon.E002230038, bcnmafiacommon.E002230038Caus, bcnmafiacommon.E002230038Msg).
+				Logfs("myDbmlCartVot", myDbmlCartVot)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		// 참여 이력 생성 단순 실패 오류
+		encNew.SetTag("MmbCartVotOptoChoReg --> Create(&mmbCartVotPtcnInfo)").
+			SetErrCode(bcnmafiacommon.E002230037, bcnmafiacommon.E002230037Caus, bcnmafiacommon.E002230037Msg).
+			Logfs("myDbmlCartVot", myDbmlCartVot)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
