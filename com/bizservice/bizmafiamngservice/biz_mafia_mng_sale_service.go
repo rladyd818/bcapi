@@ -524,7 +524,6 @@ func SaleImgListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSale
 
 	dbSaleImgInfo := db.Select(`
 		cart_nft_sale_no,
-		cart_nft_sale_img_no,
 		cart_nft_xps_psn_cd,
 		img_resol_cd,
 		file_logic_path as img_file_path
@@ -589,7 +588,15 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		img, _, err := utility.S3GetImgFile(pSaleImgSave.ImgFilePath, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
-			return false, bcnmafiacommon.E002221006, bcnmafiacommon.E002221003Msg
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
+		}
+
+		// 기존 판매이미지 정보 삭제
+		dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ?", pSaleImgSave.CartNftXpsPsnCd).Delete(&dbmlmafiasale.CartNftSaleImg{})
+		if err := dbSaleImgDelete.Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->dbSaleImgDelete.Delete")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
 		}
 
 		type SliceInfo struct {
@@ -623,12 +630,12 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		}
 
 		// 웹 하단 이미지
-		webResizList2 := [4]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},     //원본
-			{552, 0, bcnmafiacart.ImgSize600}, //pc
+		webResizList2 := [2]ResizeList{
+			{0, 0, bcnmafiacart.ImgSize1},        //원본
+			{552, 1000, bcnmafiacart.ImgSize552}, //pc
 		}
 
-		resizeMap := map[string]interface{}{
+		resizeMap := map[string][2]ResizeList{
 			"SA00300001": mbleResizList1,
 			"SA00300002": mbleResizList2,
 			"SA00300003": webResizList1,
@@ -636,15 +643,9 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		}
 
 		// pSaleImgSave.CartNftXpsPsnCd에 해당하는 리사이징 정보 가져오기
-		resizeListRaw, ok := resizeMap[pSaleImgSave.CartNftXpsPsnCd]
+		resizeList, ok := resizeMap[pSaleImgSave.CartNftXpsPsnCd]
 		if !ok {
 			return false, bcnmafiamngcommon.ME002400007, ""
-		}
-
-		// resizeListRaw를 []ResizeList로 변환
-		resizeList, ok := resizeListRaw.([]ResizeList)
-		if !ok {
-			return false, bcnmafiamngcommon.ME002400007, "올바르지 않은 리사이징 정보 형식입니다."
 		}
 
 		// 각 리사이징 정보에 따라 이미지 처리
@@ -694,9 +695,9 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 					err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, sliceInfo.sliceImg)
 					if err != nil {
 						tx.Rollback()
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotThumnImg")
-						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
-						return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->S3SaveImg->SaleThumnImg")
+						utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007)
+						return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
 					}
 
 					pTgtFullUrl := UrlElement.DomainUri + "/" + pTgtUrl
@@ -720,9 +721,9 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 				err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, originSaleImg)
 				if err != nil {
 					tx.Rollback()
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->S3SaveImg->VotOrgImg")
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221007)
-					return false, bcnmafiacommon.E002221007, bcnmafiacommon.E002221003Msg
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->S3SaveImg->SaleOrgImg")
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007)
+					return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
 				}
 
 				// 대상 url 요소
@@ -743,10 +744,10 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		}
 
 		if err := tx.Create(&cartNftSaleImgs).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartVotBaseInfoReg->cartVotImgs->Create", err.Error())
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221009, err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo->cartVotImgs->Create", err.Error())
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
 			tx.Rollback()
-			return false, bcnmafiacommon.E002221009, bcnmafiacommon.E002221003Msg
+			return false, bcnmafiamngcommon.ME002400007, bcnmafiamngcommon.ME002400007Msg
 		}
 	}
 

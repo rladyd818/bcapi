@@ -4,6 +4,7 @@ import (
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"context"
+	"encoding/base64"
 	"net/http"
 	"path/filepath"
 
@@ -389,9 +390,13 @@ func ApndFileReg(c *gin.Context) {
 		apndFileRegUrlReqInfo.ApndFileDvCd = c.PostForm("appendix_file_div_code")
 		upldFile, upldFileHeadr, err := c.Request.FormFile("appendix_file_name") // 업로드 파일
 		if err == nil {
-			PhyFileName := filepath.Base(upldFileHeadr.Filename)
+			// 중요!! 파일명을 인코딩하여 s3 파일저장시의 파일명과 DB 상의 url 모두 동일하게 적용 - 파일명 길이 제한 40자
+			phyFileName := base64.URLEncoding.EncodeToString([]byte(filepath.Base(upldFileHeadr.Filename)))
+			if len(phyFileName) > 40 {
+				phyFileName = phyFileName[:40]
+			}
 			FileExtension := filepath.Ext(upldFileHeadr.Filename)
-			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
+			apndFileRegUrlReqInfo.ApndFileNm = phyFileName
 
 			// bucketUrl = bmlcommon.GetConfig().AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd + "/" + apndFileRegUrlReqInfo.AdmnNo + "/" + utility.MakeStrRandom(10)
@@ -411,7 +416,7 @@ func ApndFileReg(c *gin.Context) {
 
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
-			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", PhyFileName)
+			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", phyFileName)
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", FileExtension)
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->bucketUrl", bucketUrl)

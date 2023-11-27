@@ -118,12 +118,16 @@ type SaleImgListInq struct {
 	CartNftSaleNo string `json:"cartl_nft_sl_number" binding:"required"` // 카르텔NFT판매번호
 }
 
+// 판매이미지분할목록
+type SaleImgPatList struct {
+	ImgResolCd  string `json:"img_resolu_code"` // 이미지해상도코드
+	ImgFilePath string `json:"img_file_path"`   // 이미지파일경로
+}
+
 type CartNftSaleImg struct {
-	CartNftSaleNo    string `json:"cartl_nft_sl_number"`              // 카르텔NFT판매번호
-	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number"`          // 카르텔NFT판매이미지번호
-	CartNftXpsPsnCd  string `json:"cartl_nft_exposure_position_code"` // 카르텔NFT노출위치코드
-	ImgResolCd       string `json:"img_resolu_code"`                  // 이미지해상도코드
-	ImgFilePath      string `json:"img_file_path"`                    // 이미지파일경로
+	CartNftSaleNo   string           `json:"cartl_nft_sl_number"`              // 카르텔NFT판매번호
+	CartNftXpsPsnCd string           `json:"cartl_nft_exposure_position_code"` // 카르텔NFT노출위치코드
+	SaleImgPatList  []SaleImgPatList `json:"sl_img_partial_list"`              //판매이미지분할목록
 }
 
 // 판매이미지목록조회 회신
