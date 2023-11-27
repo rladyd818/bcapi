@@ -585,6 +585,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 		var smctrtAddr string
 		dbSmctrtAddr := tx.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", bcnmafiacommon.ChainKlaytn).Take(&smctrtAddr)
 		if err := dbSmctrtAddr.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayMafiWdrw-->dbSmctrtAddr.Take")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg

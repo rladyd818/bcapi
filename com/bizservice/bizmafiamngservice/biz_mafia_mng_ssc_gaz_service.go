@@ -15,6 +15,7 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"database/sql"
+
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
@@ -464,6 +465,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Where("cart_reg_id = ? AND mmb_reg_id = ?", cartRegId, cartOpenrMmbRegId)
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Take(&cartMmbSttlStat)
 		if err := dbCartMmbSttlStatInfo.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->cartMmbSttlStat.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500017)
 			return false, bcnmafiamngcommon.ME002500017, bcnmafiamngcommon.ME002500013Msg
@@ -535,7 +537,8 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		cpltSscrpPmtInfo.PmtCancldt = sql.NullTime{Time: srvrTime, Valid: true}
 		cpltSscrpPmtInfo.LegtCanTrsnNo = *payCancelRes.Content.TranSeq
 		cpltSscrpPmtInfo.PmtCanRsn = pRequest.PmtCanRsn
-		if err := db.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+		if err := tx.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500022, err.Error())
 			return false, bcnmafiamngcommon.ME002500022, bcnmafiamngcommon.ME002500013Msg
 		}
@@ -568,6 +571,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Where("cart_reg_id = ? AND mmb_reg_id = ?", cartRegId, cartOpenrMmbRegId)
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Take(&cartMmbSttlStat)
 		if err := dbCartMmbSttlStatInfo.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->dbCartMmbSttlStatInfo.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500017)
 			return false, bcnmafiamngcommon.ME002500017, bcnmafiamngcommon.ME002500023Msg
@@ -630,6 +634,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		dbMmbWltInfo = dbMmbWltInfo.Where("mi.mmb_no = ? AND mi.mmb_st_cd = 'MB00500005' AND mw.coin_tkn_cd = ?", pRequest.MmbNo, cpltSscrpPmtInfo.CoinTknCd)
 		dbMmbWltInfo = dbMmbWltInfo.Take(&mmbWlt)
 		if err := dbMmbWltInfo.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->dbMmbInfo.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500025, err.Error())
 			return false, bcnmafiamngcommon.ME002500025, bcnmafiamngcommon.ME002500023Msg
@@ -698,7 +703,8 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		}
 
 		// 지갑거래정보 테이블에 거래남김
-		if tx := db.Create(&wltTrscInfo); tx.Error != nil {
+		if err := tx.Create(&wltTrscInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->wltTrscInfo-->Create")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500027, err.Error())
 			return false, bcnmafiamngcommon.ME002500027, bcnmafiamngcommon.ME002500023Msg
@@ -723,7 +729,8 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		cpltSscrpPmtInfo.PmtCancldt = sql.NullTime{Time: srvrTime, Valid: true}
 		cpltSscrpPmtInfo.WltPmtCanTrscRegId = canTrscRegId
 		cpltSscrpPmtInfo.PmtCanRsn = pRequest.PmtCanRsn
-		if err := db.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+		if err := tx.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500022, err.Error())
 			return false, bcnmafiamngcommon.ME002500022, bcnmafiamngcommon.ME002500023Msg
 		}
@@ -765,6 +772,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Where("cart_reg_id = ? AND mmb_reg_id = ?", cartRegId, cartOpenrMmbRegId)
 		dbCartMmbSttlStatInfo = dbCartMmbSttlStatInfo.Take(&cartMmbSttlStat)
 		if err := dbCartMmbSttlStatInfo.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan-->dbCartMmbSttlStatInfo.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500017)
 			return false, bcnmafiamngcommon.ME002500017, bcnmafiamngcommon.ME002500030Msg
@@ -811,6 +819,7 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		// 회원 보유 포인트 조회
 		ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, InqMmbInfo.MmbRegId, pint.PintRegId)
 		if !ok {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpPmtCan->GetMmbHoldPint", errCd, errMsg)
 			return false, bcnmafiamngcommon.ME002500031, bcnmafiamngcommon.ME002500030Msg
 		}
@@ -827,7 +836,8 @@ func SscrpPmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		cpltSscrpPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtCan                      // 결제취소
 		cpltSscrpPmtInfo.PmtCancldt = sql.NullTime{Time: srvrTime, Valid: true}
 		cpltSscrpPmtInfo.PmtCanRsn = pRequest.PmtCanRsn
-		if err := db.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+		if err := tx.Updates(&cpltSscrpPmtInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002500022, err.Error())
 			return false, bcnmafiamngcommon.ME002500022, bcnmafiamngcommon.ME002500030Msg
 		}

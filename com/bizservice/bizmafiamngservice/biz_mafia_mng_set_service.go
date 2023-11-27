@@ -10,8 +10,9 @@ import (
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
-	"gorm.io/gorm"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -323,6 +324,7 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 		"modifr":    pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcProc-->CartMmbSttlRcvApc-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200012, err.Error())
 		return false, bcnmafiamngcommon.ME002200012, bcnmafiamngcommon.ME002200012Msg
@@ -340,6 +342,7 @@ func SscrpRcvCpltProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 			`, srvrTime, pAdmnInfo.AdmnRegId, sscrpRcvApcDBInfo.CartRegId).Error
 
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcProc-->CartMmbSttlStat-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200012, err.Error())
 		return false, bcnmafiamngcommon.ME002200012, bcnmafiamngcommon.ME002200012Msg
@@ -413,6 +416,7 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		"modifr":      pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcProc-->CartMmbSttlRcvApc-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200014, err.Error())
 		return false, bcnmafiamngcommon.ME002200014, bcnmafiamngcommon.ME002200014Msg
@@ -430,6 +434,7 @@ func SscrpRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			`, srvrTime, pAdmnInfo.AdmnRegId, sscrpRcvApcDBInfo.CartRegId).Error
 
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SscrpRcvApcProc-->CartMmbSttlStat-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200015, err.Error())
 		return false, bcnmafiamngcommon.ME002200015, bcnmafiamngcommon.ME002200015Msg
@@ -816,6 +821,7 @@ func SposRcvRejProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 		"modifr":      pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SposRcvRejProc-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002200026, err.Error())
 		return false, bcnmafiamngcommon.ME002200026, bcnmafiamngcommon.ME002200026Msg
