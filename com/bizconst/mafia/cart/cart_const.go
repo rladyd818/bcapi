@@ -483,6 +483,7 @@ const (
 	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
 	CartVotStCdIng    CartVotSt = CartVotStIng    //	진행
 	CartVotStCdHidden CartVotSt = CartVotStHidden //	숨김
+	CartVotStCdDelete CartVotSt = CartVotStDelete //	삭제
 
 	// 카르텔 투표 기간 전, 내, 후
 	CartVotStIngPeriodNothing CartVotStIngPeriod = ""

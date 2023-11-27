@@ -618,6 +618,7 @@ type CartVotOptoDtlsInfoInqReq struct {
 	CartVotNo            string `json:"cartl_vote_number" binding:"required"`                          //카르텔투표번호
 	CartVotOptoNo        string `json:"cartl_vote_optiop_number" binding:"required"`                   //카르텔투표선택지번호
 	OptoPtcnMmbListSrtCd string `json:"optiop_participation_member_list_sort_code" binding:"required"` //선택지참여회원목록정렬코드
+	AnnymProcChr         string `json:"anoyms_process_character" binding:"required"`                   //익명처리문자
 }
 
 //	type CartVotOptoDtlsInfoInqReply struct {
@@ -669,6 +670,7 @@ type CartVotOptoDtlsInfoInqReq struct {
 //	}
 type OptoPtcnMmbList struct {
 	MmbNo               string `json:"member_number"`                  //회원번호
+	Nick                string `json:"nickname"`                       // 닉네임
 	MmbProfNftCrdImgUrl string `json:"member_profle_nft_card_img_url"` //회원프로필NFT카드이미지URL
 	MmbGrdNo            string `json:"member_grade_number"`            //회원등급번호
 	MmbGrdNm            string `json:"member_grade_name"`              //회원등급명
