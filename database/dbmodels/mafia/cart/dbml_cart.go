@@ -496,12 +496,13 @@ func (PostVotItemFile) TableName() string {
 type PostFile struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    // 등록SEQ
+	PostFileNo    string    `json:"post_file_number" gorm:"column:post_file_no"`                   //게시물파일번호
 	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"`          // 첨부파일구분코드
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  // 파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 // 파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               // 파일명
 	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               // 파일크기
-	TrnfCanId     string    `json:"transform_ccl_id" gorm:"column:trnf_can_id"`                    //변환취소ID
+	TrnfId        string    `json:"transform_id" gorm:"column:trnf_id"`                            //변환ID
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                     // 등록자
 }
