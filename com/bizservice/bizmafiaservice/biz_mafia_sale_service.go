@@ -1127,8 +1127,8 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 		if srvrLstPmtAmtQnt.Cmp(decimal.NewFromInt(mmbHoldPintInfo.HoldPint)) > 0 {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->compare price", "hold", mmbHoldPintInfo.HoldPint, "server", srvrLstPmtAmtQnt.String())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300005)
-			return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300008)
+			return false, bcnmafiacommon.E002300008, bcnmafiacommon.E002300008Msg, bmlmafiasale.CartNftPchReply{}
 		}
 
 		// 포인트 사용 처리
