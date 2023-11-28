@@ -59,6 +59,9 @@ real_service:
       - "mafia-r-ex-down"
       - "mafiarmaf"
       - "mafiarunc"
+      - "mafiastream"
+      - "mafiastream-svc"
+  streaming_serving_domain: "https://de29otvs6crnn.cloudfront.net"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLSLIHEIHA"
@@ -267,6 +270,9 @@ dev_service:
       - "mafia-d-ex-down"
       - "mafiadmaf-d"
       - "mafiadunc-d"
+      - "mafiastream-d"
+      - "mafiastream-svc-d"
+  streaming_serving_domain: "https://d1zs62y9445oxb.cloudfront.net"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLSLIHEIHA"
@@ -478,6 +484,9 @@ local_service:
       - "mafia-d-ex-down"
       - "mafiadmaf-d"
       - "mafiadunc-d"
+      - "mafiastream-d"
+      - "mafiastream-svc-d"
+  streaming_serving_domain: "https://d1zs62y9445oxb.cloudfront.net"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYLSLIHEIHA"

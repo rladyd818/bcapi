@@ -21,6 +21,8 @@ const (
 	MafiaBucketExFile         = 3 // 관리자 엑셀 파일
 	MafiaBucketNftCrdFile     = 4 // 마피아 NFT 카드 이미지, Json 파일
 	MafiaBucketNftUninCrdFile = 5 // 마피아 유니온 카드 이미지, Json  파일
+	MafiaBucketStrmUpldFile   = 6 // 스트리밍용 HLS 변환 전 원본 동영상
+	MafiaBucketStrmSvcFile    = 7 // 스트리밍 HLS 동영상 파일
 )
 
 // 공통코드 기본값구분코드
