@@ -501,6 +501,7 @@ type PostFile struct {
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 // 파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               // 파일명
 	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               // 파일크기
+	TrnfCanId     string    `json:"transform_ccl_id" gorm:"column:trnf_can_id"`                    //변환취소ID
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                     // 등록자
 }
