@@ -92,27 +92,55 @@ func getCartNftSaleComInfo(db *gorm.DB, pCntnDvCd string, pCartNftSaleNo string)
 	}
 
 	// 접속구분코드에 따른 판매이미지 조회 대상 설정
-	var cartNftXpsPsnCds []string
+	var imgResolCds []string
 	switch pCntnDvCd {
 	case bcnmafiamem.CntnDvApp:
-		cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd2) // 모바일용
+		imgResolCds = append(imgResolCds, bcnmafiacart.ImgSize335) // 모바일용
 	case bcnmafiamem.CntnDvWeb:
-		cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadPcItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadPcItrd2) // PC용
+		imgResolCds = append(imgResolCds, bcnmafiacart.ImgSize270, bcnmafiacart.ImgSize552) // PC용
 	case bcnmafiamem.CntnDvMblWeb:
-		cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd2) // 모바일용
+		imgResolCds = append(imgResolCds, bcnmafiacart.ImgSize335) // 모바일용
 	default:
 		return bmlmafiasale.CartNftSaleComInfo{}, errors.Errorf("올바르지 않은 접속구분코드: %s", pCntnDvCd)
 	}
 
 	dbCartNftSaleImg := db.Select(`
-		cnsimg.cart_nft_sale_img_no AS CartNftSaleImgNo,
 		cnsimg.cart_nft_xps_psn_cd AS XpsPsnCd,
-		cnsimg.file_logic_path AS SaleImgFilePath`)
+		cnsimg.img_resol_cd`)
 	dbCartNftSaleImg = dbCartNftSaleImg.Table("cart_nft_sale_img cnsimg")
 	dbCartNftSaleImg = dbCartNftSaleImg.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsimg.cart_nft_sale_reg_id")
-	dbCartNftSaleImg = dbCartNftSaleImg.Where("cnsi.cart_nft_sale_no = ? AND cnsimg.cart_nft_xps_psn_cd IN (?)", pCartNftSaleNo, cartNftXpsPsnCds)
-	if err := dbCartNftSaleImg.Find(&cartNftSaleComInfo.CartNftSaleImgList).Error; err != nil {
+	dbCartNftSaleImg = dbCartNftSaleImg.Where("cnsi.cart_nft_sale_no = ? AND cnsimg.img_resol_cd IN (?)", pCartNftSaleNo, imgResolCds).Group("cnsimg.cart_nft_xps_psn_cd")
+	if err := dbCartNftSaleImg.Scan(&cartNftSaleComInfo.CartNftSaleImgList).Error; err != nil {
 		return cartNftSaleComInfo, errors.Wrap(err, "CartNftSaleComInfo.CartNftSaleImgList 조회 오류")
+	}
+
+	var cartNftSaleImgs []bmlmafiasale.CartNftSaleImg
+
+	for _, CartNftSaleImg := range cartNftSaleComInfo.CartNftSaleImgList {
+		d3 := db.Select(`
+			cnsimg.reg_seq AS img_idx,
+			cnsimg.file_logic_path AS img_file_path
+				`).
+			Table("cart_nft_sale_img cnsimg").
+			Joins("INNER JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsimg.cart_nft_sale_reg_id").
+			Where("cnsi.cart_nft_sale_no = ? AND cnsimg.cart_nft_xps_psn_cd = ? AND cnsimg.img_resol_cd != ?", pCartNftSaleNo, CartNftSaleImg.XpsPsnCd, bcnmafiacart.ImgSize1)
+		if err := d3.Scan(&CartNftSaleImg.SaleImgPatList).Error; err != nil {
+			return cartNftSaleComInfo, errors.Wrap(err, "CartNftSaleComInfo.CartNftSaleImgList 조회 오류")
+		}
+
+		// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+		if CartNftSaleImg.SaleImgPatList == nil {
+			CartNftSaleImg.SaleImgPatList = make([]bmlmafiasale.SaleImgPatList, 0)
+		}
+		cartNftSaleImgs = append(cartNftSaleImgs, CartNftSaleImg)
+
+	}
+
+	cartNftSaleComInfo.CartNftSaleImgList = cartNftSaleImgs
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if cartNftSaleComInfo.CartNftSaleImgList == nil {
+		cartNftSaleComInfo.CartNftSaleImgList = make([]bmlmafiasale.CartNftSaleImg, 0)
 	}
 
 	return cartNftSaleComInfo, nil
@@ -153,7 +181,8 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 		cnspi.sale_price,
 		DATE_FORMAT(cnsi.sale_strdt, '%m/%d') as sale_strdt,
 		DATE_FORMAT(cnsi.sale_enddt, '%m/%d') as sale_enddt,
-		cnsimg.cart_nft_xps_psn_cd as xps_psn_cd, 
+		cnsimg.cart_nft_xps_psn_cd as xps_psn_cd,
+		cnsimg.img_resol_cd as img_resol_cd,
 		cnsimg.file_logic_path as sale_img_file_path,
 		cnsi.sale_st_cd,
 		cc1.com_cd_nm as sale_st_nm
