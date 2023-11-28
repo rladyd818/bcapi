@@ -3304,6 +3304,7 @@ func NftSwp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafianft.Nft
 	dbSwpNftInfo = dbSwpNftInfo.Joins("LEFT OUTER JOIN cart_nft_kind_img_file cnkif ON cnkif.cart_nft_kind_reg_id = cn.cart_nft_kind_reg_id")
 	dbSwpNftInfo = dbSwpNftInfo.Where("cn.cart_nft_no = ?", newCartNft.CartNftNo)
 	if err := dbSwpNftInfo.Find(&reply).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftSwp->Find(&reply)", errors.Wrap(err, "최종 스왑 성공 정보 조회 실패"))
 		return false, bcnmafiacommon.E000800025, bcnmafiacommon.E000800025Msg, reply
 	}
