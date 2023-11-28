@@ -2,6 +2,7 @@ package cart
 
 import (
 	"bcapi/lib/utility/page"
+	"net/http"
 	"time"
 )
 
@@ -872,4 +873,17 @@ type SscrpUnfySscrpEndPtclList struct {
 // SscrpUnfySscrpEndPtclReply : 구독통합구독종료내역회신
 type SscrpUnfySscrpEndPtclReply struct {
 	SscrpUnfySscrpEndPtclList []SscrpUnfySscrpEndPtclList `json:"subscrp_unify_subscrp_end_particulars_list"` // 구독통합구독종료내역목록
+}
+
+// StrmVideoObjectTag : 스트리밍 비디오 객체 태그
+type StrmVideoObjectTag struct {
+	BltnNo       string `json:"bulletin_number"`     // 게시번호
+	PostFileNo   string `json:"post_file_number"`    // 게시물파일번호
+	TrnfFilePath string `json:"transform_file_path"` // 변환파일경로
+}
+
+// PresignedRequestInfo
+type PresignedRequestInfo struct {
+	UpldUrl string      `json:"upload_url"`       // 업로드URL
+	Header  http.Header `json:"presigned_header"` // 헤더
 }

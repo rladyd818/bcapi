@@ -36,10 +36,24 @@ type CartNftSaleComInfo struct {
 	CartNftSaleImgList []CartNftSaleImg `json:"cartl_nft_sl_img_list" gorm:"-"` // 카르텔NFT판매이미지목록
 }
 
+// 판매이미지분할목록
+type SaleImgPatList struct {
+	ImgIdx      int64  `json:"img_indexnumber"` //이미지순번
+	ImgFilePath string `json:"img_file_path"`   // 이미지파일경로
+}
+
 // CartNftSaleImg 카르텔NFT판매이미지
 type CartNftSaleImg struct {
-	XpsPsnCd        string   `json:"exposure_position_code"` // 노출위치코드
-	SaleImgFilePath []string `json:"sl_img_file_path"`       // 판매이미지파일경로
+	XpsPsnCd       string           `json:"exposure_position_code"`       // 노출위치코드
+	ImgResolCd     string           `json:"img_resolu_code"`              // 이미지해상도코드
+	SaleImgPatList []SaleImgPatList `json:"sl_img_partial_list" gorm:"-"` //판매이미지분할목록
+}
+
+// CartNftSaleListImg 카르텔NFT판매목록이미지
+type CartNftSaleListImg struct {
+	XpsPsnCd        string `json:"exposure_position_code"` // 노출위치코드
+	ImgResolCd      string `json:"img_resolu_code"`        // 이미지해상도코드
+	SaleImgFilePath string `json:"sl_img_file_path"`       // 판매이미지파일경로
 }
 
 // 카르텔NFT판매목록조회 요청
@@ -48,16 +62,16 @@ type CartNftSaleListInq struct {
 }
 
 type CartNftSale struct {
-	CartNo         string `json:"cartl_number"`        // 카르텔번호
-	CartNftSaleNo  string `json:"cartl_nft_sl_number"` // 카르텔NFT판매번호
-	CartNm         string `json:"cartl_name"`          // 카르텔명
-	SaleNm         string `json:"sl_name"`             // 판매명
-	SalePrice      string `json:"sl_price"`            // 판매가격
-	SaleStrdt      string `json:"sl_startdt"`          // 판매시작일
-	SaleEnddt      string `json:"sl_enddate"`          // 판매종료일
-	CartNftSaleImg        // 카르텔NFT판매이미지목록
-	SaleStCd       string `json:"sl_state_code"` // 판매상태코드
-	SaleStNm       string `json:"sl_state_name"` // 판매상태명
+	CartNo             string `json:"cartl_number"`        // 카르텔번호
+	CartNftSaleNo      string `json:"cartl_nft_sl_number"` // 카르텔NFT판매번호
+	CartNm             string `json:"cartl_name"`          // 카르텔명
+	SaleNm             string `json:"sl_name"`             // 판매명
+	SalePrice          string `json:"sl_price"`            // 판매가격
+	SaleStrdt          string `json:"sl_startdt"`          // 판매시작일
+	SaleEnddt          string `json:"sl_enddate"`          // 판매종료일
+	CartNftSaleListImg        // 카르텔NFT판매이미지목록
+	SaleStCd           string `json:"sl_state_code"` // 판매상태코드
+	SaleStNm           string `json:"sl_state_name"` // 판매상태명
 
 }
 
