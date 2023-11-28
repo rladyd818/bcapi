@@ -5103,6 +5103,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 					 , a.coment_tot_cnt                                                                 ComentCnt
 					 , a.regdt                                                                          Regdt
 					 , post_file.apnd_file_dv_cd                                                        ApndFileDvCd
+					 , post_file.reg_seq                                                        		RegSeq
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), post_file.file_logic_path, '')    FileUrl
 					 , count(post_file.cart_post_reg_id) over (partition by post_file.cart_post_reg_id) FileTotal
 					 , row_number() over (partition by a.cart_post_reg_id order by a.regdt)             FileSeq
@@ -5167,7 +5168,8 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 			if strings.Compare(bltnNo, v.BltnNo) == 0 {
 				reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply{
 					PostApndFileDvCd: v.ApndFileDvCd,
-					PostApndFileUrl:  v.FileUrl,
+					PostApndFileIdx:  v.RegSeq,
+					PostFileUrl:      v.FileUrl,
 				})
 				fileNum--
 			}

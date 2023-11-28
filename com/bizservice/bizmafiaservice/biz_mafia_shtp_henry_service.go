@@ -195,7 +195,7 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 // ShtplPostReg : SHTP-02-001 숏플 게시물 등록 요청
 // @Summary :
-// @Description :
+// @Description : 이미지는 커버로 사용됨. 동영상은 url에 파일명만 받아서 프리사인드경로를 받을 때 사용함
 func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostRegReq) (
 	reply bmlmafiashtp.ShtplPostRegReply, yn bool, errCd string, errMsg string) {
@@ -255,7 +255,13 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3Info, commonReq)
+	commonReq.FileApndYn = bcnmafiacart.FlagY
+	commonReq.BdyRlseYn = bcnmafiacart.FlagY
+	commonReq.ComentRlseYn = bcnmafiacart.FlagY
+	commonReq.VotYn = bcnmafiacart.FlagN
+	commonReq.ComentWrtgYn = bcnmafiacart.FlagY
+
+	commonReply = PostRegistration(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeShortPle, s3Info, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -266,6 +272,13 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			encNew.Logging("DeletePostTempFile()", err)
 		}
 	}()
+
+	//// 동영상 수 만큼 프리사인드 경로 받아오기
+	//for _, v := range pRequest.PostFileList {
+	//	if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+	//		getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.PostFileUrl, v.PostApndFileIdx)
+	//	}
+	//}
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -320,7 +333,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 // ShtplPostChg : SHTP-02-002 숏플 게시물 수정 요청
 // @Summary :
-// @Description : 동영상 수정은 불가능함
+// @Description : 동영상 수정은 불가능함. 이미지는 커버로 사용됨.
 func ShtplPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostChgReq) (
 	reply bmlmafiashtp.ShtplPostChgReply, yn bool, errCd string, errMsg string) {
@@ -384,7 +397,7 @@ func ShtplPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3Info, commonReq)
+	commonReply = PostEdit(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeShortPle, s3Info, commonReq)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

@@ -1161,8 +1161,9 @@ type PostList4ShtplBltnAtclListInqReply struct {
 	PostFileList []PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list"` //게시물파일목록
 }
 type PostFileList4ShtplBltnAtclListInqReply struct {
-	PostApndFileDvCd string `json:"post_appendix_file_div_code"` //게시물첨부파일구분코드
-	PostApndFileUrl  string `json:"post_appendix_file_url"`      //게시물첨부파일url
+	PostApndFileDvCd string `json:"post_appendix_file_div_code"`       //게시물첨부파일구분코드
+	PostApndFileIdx  int64  `json:"post_appendix_file_indexnumber"`    // 게시물첨부파일순번
+	PostFileUrl      string `json:"post_file_url" binding:"omitempty"` // 게시물파일URL
 }
 
 // PostNFile4ShtplBltnAtclListInqReply 게시물 목록
@@ -1184,6 +1185,7 @@ type PostNFile4ShtplBltnAtclListInqReply struct {
 	//PostListVotInfo        //카르텔게시물투표정보
 	//FileApndYn      string `json:"file_appendix_fg"`       //파일첨부여부
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	RegSeq       int64  `json:"reg_seq"`                // 등록SEQ
 	FileUrl      string `json:"file_url"`               //파일URL
 	FileTotal    int    // 파일의 총 개수
 	FileSeq      int    // 파일 순번
