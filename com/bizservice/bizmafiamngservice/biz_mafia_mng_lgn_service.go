@@ -13,11 +13,12 @@ import (
 	"bcapi/lib/utility"
 	"database/sql"
 	"errors"
+	"strings"
+	"time"
+
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 	"gorm.io/gorm"
-	"strings"
-	"time"
 )
 
 func init() {
@@ -133,6 +134,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 	crdValid = tx.Model(&adminInfo).Where("lgn_id = ?", pRequest.AdmnId).Update("nrst_condt", srvrTime)
 	err = crdValid.Error
 	if err != nil {
+		tx.Rollback()
 		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
 			SetErrCode(bcnmafiamngcommon.ME000200027, bcnmafiamngcommon.ME000200027Caus, bcnmafiamngcommon.ME000200027Msg).
 			SetErr(err).
@@ -140,6 +142,7 @@ func AdmnLgn(db *gorm.DB, pRequest *bmlmafiamnglgn.LgnReqInfo) (bmlmafiamnglgn.L
 		return lgnReplyInfo, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
+		tx.Rollback()
 		encNew.SetTag("AdmnLgn-->Update('nrst_condt', srvrTime)").
 			SetErrCode(bcnmafiamngcommon.ME000200028, bcnmafiamngcommon.ME000200028Caus, bcnmafiamngcommon.ME000200028Msg).
 			Logs("pRequest.AdmnId", pRequest.AdmnId, "nrst_condt", srvrTime)

@@ -15,16 +15,17 @@ import (
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"fmt"
-	"github.com/goccy/go-json"
-	"github.com/pkg/errors"
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 	"io"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"strings"
+
+	"github.com/goccy/go-json"
+	"github.com/pkg/errors"
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 const (
@@ -585,6 +586,7 @@ func AdmnAuthReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
 		err := d1.Find(&authGrpRegId).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
@@ -634,6 +636,7 @@ func AdmnAuthDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := tx.Select(`auth_grp_reg_id`).Table(`admn_auth_grp`).Where(`auth_grp_cd = ?`, value.AuthGrpCd)
 		err := d1.Find(&authGrpDelId).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
