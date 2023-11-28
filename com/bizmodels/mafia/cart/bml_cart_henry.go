@@ -1134,13 +1134,13 @@ type CartNtryReqReply struct {
 // ShtplBltnAtclListInqReq CART-03-004 숏플 게시물 목록 조회
 type ShtplBltnAtclListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
 
 }
 type ShtplBltnAtclListInqReply struct {
-	PostList          []PostList4ShtplBltnAtclListInqReply `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply               `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
 }
 
 type PostList4ShtplBltnAtclListInqReply struct {
@@ -1825,9 +1825,9 @@ type CartMenuBkmkRegReplyV110 struct {
 
 // BrdTypCbyCartMenuInqReq CART-04-005 게시판 유형별 카르텔 메뉴 조회
 type BrdTypCbyCartMenuInqReq struct {
-	MmbNo        string `json:"member_number" binding:"required"`        //회원번호
-	CartNo       string `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdTypCdList string `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
+	MmbNo        string   `json:"member_number" binding:"required"`        //회원번호
+	CartNo       string   `json:"cartl_number" binding:"required"`         //카르텔번호
+	BrdTypCdList []string `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
 }
 type BrdTypCbyCartMenuInqReply struct {
 	BrdList           []BrdNAuthForCartMenuInqV120 `json:"board_list"`                  //게시판목록

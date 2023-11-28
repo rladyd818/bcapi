@@ -5074,7 +5074,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
            , cp.vot_yn
            , cp.file_apnd_yn`).
 		// 카르텔 상태 운영중
-		Table(`(select * from cart where cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+		Table(`(select * from cart where cart_st_cd = ? and if(isnull(nullif(?, '')), 1=1, cart_no = ?)) c`, bcnmafiacart.CartUsing, pRequest.CartNo, pRequest.CartNo).
 		// 게시판 종류 : 숏플
 		Joins(`inner join (select * from cart_brd where brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
