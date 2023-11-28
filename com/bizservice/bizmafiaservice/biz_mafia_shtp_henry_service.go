@@ -32,8 +32,6 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartBrd          dbmlmafiacart.CartBrd
 		cartBrdAuthInfos []dbmlmafiacart.CartBrdAuthInfo
 		cartBaseBrd      dbmlmafiacart.CartBaseBrd
-		cartMmbGrd       dbmlmafiacart.CartMmbGrd
-		cartMmbGrds      []dbmlmafiacart.CartMmbGrd
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -78,7 +76,8 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ShtplBrdReg --> brdCount", brdCount)
 
 	// 기본 게시판 설정 정보
-	err = db.Model(&cartBaseBrd).Limit(1).Find(&cartBaseBrd).Error
+	cartBaseBrd.BrdTypCd = bcnmafiacart.CartBrdTypeShortPle
+	err = db.Find(&cartBaseBrd, cartBaseBrd).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -118,18 +117,14 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// 게시판 정보
 	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) // 카르텔게시판등록ID
 	cartBrd.CartRegId = cart.CartRegId                                                                       // 카르텔등록ID
-	cartBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal                                                        // 게시판유형코드
+	cartBrd.BrdTypCd = cartBaseBrd.BrdTypCd                                                                  // 게시판유형코드
 	cartBrd.BrdNm = pRequest.BrdNm                                                                           // 게시판명
 	cartBrd.BrdNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)              // 게시판번호
 	cartBrd.BrdStCd = bcnmafiacart.CartBrdUsing                                                              // 게시판상태코드
 	cartBrd.ApndImgFileCnt = cartBaseBrd.ApndImgFileCnt                                                      // 첨부이미지파일수
 	cartBrd.ApndVideoFileCnt = cartBaseBrd.ApndVideoFileCnt                                                  // 첨부동영상파일수
 	cartBrd.SrtSeq = brdCount + 1                                                                            // 정렬순서 - 해당 카르텔 게시판의 수를 1만큼 증가시켜 등록함
-	if !(strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagY) == 0 || strings.Compare(pRequest.BrdRlseYn, bcnmafiacart.FlagN) == 0) {
-		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> pRequest.BrdRlseYn", bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg, errors.New("pRequest.BrdRlseYn : "+pRequest.BrdRlseYn))
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	cartBrd.RlseYn = pRequest.BrdRlseYn // 공개여부
+	cartBrd.RlseYn = cartBaseBrd.RlseYn                                                                      // 공개여부
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Create(&cartBrd)", cartBrd)
 
 	// 카르텔 보드 생성
@@ -145,17 +140,6 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	crdValid = tx.Model(&cartMmbGrd).Where(`cart_reg_id = ?`, cartNEntyV110.CartRegId).Find(&cartMmbGrds)
-	err = crdValid.Error
-	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> Find(&cartMmbGrds)", bcnmafiacommon.E001201135, bcnmafiacommon.E001201135Caus, bcnmafiacommon.E001201135Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> Find(&cartMmbGrds)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, errors.New(cartNEntyV110.CartNm+" 카르텔의 맴버 등급 설정 오류 - 맴버등급 조회 안됨"))
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	// 기본 게시판 권한 설정 정보
 	crdValid = tx.Select(`? 						CartBrdRegId
 							 , cmg.cart_mmb_grd_reg_id  CartMmbGrdRegId
@@ -167,21 +151,18 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 							 , cbbasi.admn_auth_yn   	AdmnAuthYn
 							 , now()                 	Regdt
 							 , ?                  	 	Regr`,
+		// 게시판 등록 아이디
 		cartBrd.CartBrdRegId,
 		// 등록자
 		pMmbInfo.MmbRegId).
-		// 카르텔 기본 게시판 권한 설정 정보 : 숏플
-		Table(`(select * from cart_base_brd_auth_settp_info where brd_typ_cd = ?) cbbasi`, bcnmafiacart.CartBrdTypeShortPle).
-		// 카르텔 게시판 : 사용중, 숏플
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb
-                    on cb.brd_typ_cd = cbbasi.brd_typ_cd`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
 		// 카르텔 : 운영중
-		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
-                    on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ? and cart_reg_id = ?) c`, pRequest.CartNo, bcnmafiacart.CartUsing, cart.CartRegId).
 		// 카르텔 회원 등급 : 사용중
-		Joins(`inner join (select * from cart_mmb_grd where use_yn = ? group by cart_mmb_dv_cd, cart_reg_id) cmg
-                    on cmg.cart_mmb_dv_cd = cbbasi.cart_mmb_dv_cd
-                        and cmg.cart_reg_id = cb.cart_reg_id`, bcnmafiacart.FlagY)
+		Joins(`inner join (select * from cart_mmb_grd where use_yn = ? and cart_reg_id = ?) cmg
+                    on cmg.cart_reg_id = c.cart_reg_id`, bcnmafiacart.FlagY, cart.CartRegId).
+		// 카르텔 기본 게시판 권한 설정 정보 : 숏플
+		Joins(`left join (select * from cart_base_brd_auth_settp_info where brd_typ_cd = ?) cbbasi
+					on cbbasi.cart_mmb_dv_cd = cmg.cart_mmb_dv_cd`, bcnmafiacart.CartBrdTypeShortPle)
 	crdValid = crdValid.Find(&cartBrdAuthInfos)
 	err = crdValid.Error
 	if err != nil {
