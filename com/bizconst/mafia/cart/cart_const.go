@@ -103,6 +103,7 @@ const (
 	CartBrdTypeNormal      = "CA00700003" // 일반
 	CartBrdTypeStory       = "CA00700004" // 스토리
 	CartBrdTypeSscrp       = "CA00700005" // 구독
+	CartBrdTypeShortPle    = "CA00700006" // 숏플
 	CartBrdNmTailStory     = " 스토리"
 
 	CartBrdTypesNoticemttrs BrdTypes = CartBrdTypeNoticemttrs // 공지사항
@@ -110,6 +111,7 @@ const (
 	CartBrdTypesNormal      BrdTypes = CartBrdTypeNormal      // 일반
 	CartBrdTypesStory       BrdTypes = CartBrdTypeStory       // 스토리
 	CartBrdTypesSscrp       BrdTypes = CartBrdTypeSscrp       // 구독
+	CartBrdTypesShortPle    BrdTypes = CartBrdTypeShortPle    // 구독
 
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록
@@ -122,9 +124,10 @@ const (
 	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
-	CartPostTempSave = "CA00900001" // 임시저장
-	CartPosting      = "CA00900002" // 게시중
-	CartPostDeleted  = "CA00900003" // 삭제
+	CartPostTempSave            = "CA00900001" // 변환중
+	CartPosting                 = "CA00900002" // 게시중
+	CartPostDeleted             = "CA00900003" // 삭제
+	CartPostFailConvertShortPle = "CA00900004" // 변환실패
 
 	// 투표상태코드
 	VotReg        = "CA01500001" // 등록

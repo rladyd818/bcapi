@@ -1,6 +1,7 @@
 package cart
 
 import (
+	bmlmafiashtp "bcapi/com/bizmodels/mafia/shtp"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
 	"time"
@@ -1131,6 +1132,60 @@ type CartNtryReqReply struct {
 	NtryApvYn string `json:"entry_approval_fg"` // 가입승인여부
 }
 
+// ShtplBltnAtclListInqReq CART-03-004 숏플 게시물 목록 조회
+type ShtplBltnAtclListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+
+}
+type ShtplBltnAtclListInqReply struct {
+	PostList          []PostList4ShtplBltnAtclListInqReply `json:"post_list"`                   //게시물목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply               `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+type PostList4ShtplBltnAtclListInqReply struct {
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	BrdNo        string `json:"board_number"`           //게시판번호
+	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
+	PostMmbNo    string `json:"post_member_number"`     //게시물회원번호
+	PostMmbStCd  string `json:"post_member_state_code"` //게시물회원상태코드
+	PostMmbNick  string `json:"post_member_nickname"`   //게시물회원닉네임
+	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
+	BltnNo       string `json:"bulletin_number"`        //게시번호
+	Ctt          string `json:"contents"`               //내용
+	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
+	Regdt        string `json:"registdate"`             //등록일
+
+	PostFileList []bmlmafiashtp.PostFileList4ShtplPostRegReq `json:"post_file_list"` //게시물파일목록
+}
+
+// PostNFile4ShtplBltnAtclListInqReply 게시물 목록
+type PostNFile4ShtplBltnAtclListInqReply struct {
+	PostRegId    string
+	CartNo       string `json:"cartl_number"`           //카르텔번호
+	BrdNo        string `json:"board_number"`           //게시판번호
+	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
+	BltnNo       string `json:"bulletin_number"`        //게시번호
+	PostMmbNo    string `json:"post_member_number"`     //게시회원번호
+	PostMmbStCd  string `json:"post_member_state_code"` //게시회원상태코드
+	PostMmbNick  string `json:"post_member_nickname"`   //게시물회원닉네임
+	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
+	Ctt          string `json:"contents"`               //내용
+	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
+	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
+	ComentCnt    int64  `json:"comment_count"`          //댓글수
+	Regdt        string `json:"registdate"`             //등록일
+	//PostListVotInfo        //카르텔게시물투표정보
+	//FileApndYn      string `json:"file_appendix_fg"`       //파일첨부여부
+	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
+	FileUrl      string `json:"file_url"`               //파일URL
+	FileTotal    int    // 파일의 총 개수
+	FileSeq      int    // 파일 순번
+}
+
 // CartInfoInqReq "CART-04-001	카르텔 정보 조회"
 type CartInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
@@ -1763,6 +1818,17 @@ type CartMenuBkmkRegReply struct {
 // CartMenuBkmkRegReplyV110 "CART-04-004	카르텔 메뉴 즐겨찾기 등록/해제 요청"
 type CartMenuBkmkRegReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// BrdTypCbyCartMenuInqReq CART-04-005 게시판 유형별 카르텔 메뉴 조회
+type BrdTypCbyCartMenuInqReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`        //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`         //카르텔번호
+	BrdTypCdList string `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
+}
+type BrdTypCbyCartMenuInqReply struct {
+	BrdList           []BrdNAuthForCartMenuInqV120 `json:"board_list"`                  //게시판목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // CartIvtnMmbListInqReq "CART-05-001	 카르텔 초대 회원 목록 조회"
