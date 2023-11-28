@@ -45,7 +45,7 @@ func shtplBrdReg(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplBrdRegReq).CartNo,
 			})
 		}
 
@@ -101,7 +101,7 @@ func shtplPostReg(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostRegReq).CartNo,
 			})
 		}
 
@@ -157,7 +157,7 @@ func shtplPostChg(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostChgReq).CartNo,
 			})
 		}
 
@@ -213,7 +213,7 @@ func shtplPostDel(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostDelReq).CartNo,
 			})
 		}
 
@@ -269,7 +269,7 @@ func shtplPostComentListInq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuBkmkRegReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostComentListInqReq).CartNo,
 			})
 		}
 

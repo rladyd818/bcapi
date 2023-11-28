@@ -111,7 +111,7 @@ const (
 	CartBrdTypesNormal      BrdTypes = CartBrdTypeNormal      // 일반
 	CartBrdTypesStory       BrdTypes = CartBrdTypeStory       // 스토리
 	CartBrdTypesSscrp       BrdTypes = CartBrdTypeSscrp       // 구독
-	CartBrdTypesShortPle    BrdTypes = CartBrdTypeShortPle    // 구독
+	CartBrdTypesShortPle    BrdTypes = CartBrdTypeShortPle    // 숏플
 
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록

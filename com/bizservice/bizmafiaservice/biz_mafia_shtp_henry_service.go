@@ -30,16 +30,13 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartNEntyV110    bmlmafiacart.CartNEntyV110
 		cart             dbmlmafiacart.Cart
 		cartBrd          dbmlmafiacart.CartBrd
-		cartBrdAuthInfo  dbmlmafiacart.CartBrdAuthInfo
 		cartBrdAuthInfos []dbmlmafiacart.CartBrdAuthInfo
-		cartBaseBrdAuths []dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		cartBaseBrd      dbmlmafiacart.CartBaseBrd
 		cartMmbGrd       dbmlmafiacart.CartMmbGrd
 		cartMmbGrds      []dbmlmafiacart.CartMmbGrd
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
-		srvrTime time.Time
 
 		err, txErr error
 		enc        *utility.ErrNCode
@@ -118,9 +115,6 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
-	// DB 시간 조회
-	srvrTime, _ = utility.GetSrvrTime(db)
-
 	// 게시판 정보
 	cartBrd.CartBrdRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCarBrd, bcnmafiacart.SuffixRegIdCarBrd) // 카르텔게시판등록ID
 	cartBrd.CartRegId = cart.CartRegId                                                                       // 카르텔등록ID
@@ -163,29 +157,42 @@ func ShtplBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 기본 게시판 권한 설정 정보
-	err = tx.Scan(&cartBaseBrdAuths).Error
+	crdValid = tx.Select(`? 						CartBrdRegId
+							 , cmg.cart_mmb_grd_reg_id  CartMmbGrdRegId
+							 , cbbasi.reg            	Reg
+							 , cbbasi.inq            	Inq
+							 , cbbasi.chg            	Chg
+							 , cbbasi.del            	Del
+							 , cbbasi.mvg            	Mvg
+							 , cbbasi.admn_auth_yn   	AdmnAuthYn
+							 , now()                 	Regdt
+							 , ?                  	 	Regr`,
+		cartBrd.CartBrdRegId,
+		// 등록자
+		pMmbInfo.MmbRegId).
+		// 카르텔 기본 게시판 권한 설정 정보 : 숏플
+		Table(`(select * from cart_base_brd_auth_settp_info where brd_typ_cd = ?) cbbasi`, bcnmafiacart.CartBrdTypeShortPle).
+		// 카르텔 게시판 : 사용중, 숏플
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb
+                    on cb.brd_typ_cd = cbbasi.brd_typ_cd`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
+		// 카르텔 : 운영중
+		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
+                    on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+		// 카르텔 회원 등급 : 사용중
+		Joins(`inner join (select * from cart_mmb_grd where use_yn = ? group by cart_mmb_dv_cd, cart_reg_id) cmg
+                    on cmg.cart_mmb_dv_cd = cbbasi.cart_mmb_dv_cd
+                        and cmg.cart_reg_id = cb.cart_reg_id`, bcnmafiacart.FlagY)
+	crdValid = crdValid.Find(&cartBrdAuthInfos)
+	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> Scan(&cartBaseBrdAuths)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> Find(&cartBrdAuthInfos)", bcnmafiacommon.E001201182, bcnmafiacommon.E001201182Caus, bcnmafiacommon.E001201182Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ShtplBrdReg --> Scan(&cartBaseBrdAuths)", cartBaseBrdAuths)
-
-	for _, v := range cartBaseBrdAuths {
-		cartBrdAuthInfo.InitCartBrdAuthInfo()
-		cartBrdAuthInfo.CartBrdRegId = cartBrd.CartBrdRegId // 카르텔게시판등록ID
-		// 기본 권한 설정 후 하단에서 개별등급권한 또는 전체권한으로 덮어씌움
-		cartBrdAuthInfo.CartMmbGrdRegId = getCartMmbGrdFromDvCd(cartMmbGrds, v.CartMmbDvCd).CartMmbGrdRegId
-		cartBrdAuthInfo.Reg = v.Reg               // 등록
-		cartBrdAuthInfo.Inq = v.Inq               // 조회
-		cartBrdAuthInfo.Chg = v.Chg               // 수정
-		cartBrdAuthInfo.Del = v.Del               // 삭제
-		cartBrdAuthInfo.Mvg = v.Mvg               // 이동
-		cartBrdAuthInfo.AdmnAuthYn = v.AdmnAuthYn // 관리자권한여부
-		cartBrdAuthInfo.Regdt = srvrTime
-		cartBrdAuthInfo.Regr = pMmbInfo.MmbRegId
-
-		cartBrdAuthInfos = append(cartBrdAuthInfos, cartBrdAuthInfo)
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "ShtplBrdReg --> Find(&cartBrdAuthInfos)", bcnmafiacommon.E001201183, bcnmafiacommon.E001201183Caus, bcnmafiacommon.E001201183Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
 	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "ShtplBrdReg --> Scan(&cartBrdAuthInfos)", cartBrdAuthInfos)
 
 	// 게시판 권한 한번에 생성
 	crdValid = tx.Create(&cartBrdAuthInfos)

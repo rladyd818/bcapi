@@ -518,6 +518,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
 	}
 
+	// 숏플
+	rgAppApiShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiShortPle.POST("/shrtpleboardreg", shtplBrdReg)                          // SHTP-01-001 숏플 게시판 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostreg", shtplPostReg)                          // SHTP-02-001 숏플 게시물 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostchange", shtplPostChg)                       // SHTP-02-002 숏플 게시물 수정 요청
+		rgAppApiShortPle.POST("/shrtplepostdelete", shtplPostDel)                       // SHTP-02-003 숏플 게시물 삭제 요청
+		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
+
+	}
+
 	// 포인트
 	rgAppApiPint := r.Group("/pint").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
