@@ -2,7 +2,6 @@ package bizmafiaservice
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiashtp "bcapi/com/bizmodels/mafia/shtp"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"database/sql"
@@ -5051,7 +5050,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	reply bmlmafiacart.ShtplBltnAtclListInqReply, yn bool, errCd string, errMsg string) {
 	var (
 		postList     []bmlmafiacart.PostNFile4ShtplBltnAtclListInqReply
-		postFileList []bmlmafiashtp.PostFileList4ShtplPostRegReq
+		postFileList []bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply
 
 		err            error
 		enc            *utility.ErrNCode
@@ -5166,7 +5165,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		// 첨부파일 수가 0보다 클 경우 첨부파일이 존재
 		if v.FileTotal > 0 {
 			if strings.Compare(bltnNo, v.BltnNo) == 0 {
-				reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiashtp.PostFileList4ShtplPostRegReq{
+				reply.PostList[postNum].PostFileList = append(reply.PostList[postNum].PostFileList, bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply{
 					PostApndFileDvCd: v.ApndFileDvCd,
 					PostApndFileUrl:  v.FileUrl,
 				})
@@ -5178,7 +5177,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 			}
 		} else {
 			// 첨부파일이 존재하지 않을 경우 첨부파일 목록을 비우고 게시물 번호 증가
-			reply.PostList[postNum].PostFileList = make([]bmlmafiashtp.PostFileList4ShtplPostRegReq, 0)
+			reply.PostList[postNum].PostFileList = make([]bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply, 0)
 			postNum++
 		}
 	}

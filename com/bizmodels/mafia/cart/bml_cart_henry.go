@@ -1,7 +1,6 @@
 package cart
 
 import (
-	bmlmafiashtp "bcapi/com/bizmodels/mafia/shtp"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
 	"time"
@@ -1159,7 +1158,11 @@ type PostList4ShtplBltnAtclListInqReply struct {
 	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
 	Regdt        string `json:"registdate"`             //등록일
 
-	PostFileList []bmlmafiashtp.PostFileList4ShtplPostRegReq `json:"post_file_list"` //게시물파일목록
+	PostFileList []PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list"` //게시물파일목록
+}
+type PostFileList4ShtplBltnAtclListInqReply struct {
+	PostApndFileDvCd string `json:"post_appendix_file_div_code"` //게시물첨부파일구분코드
+	PostApndFileUrl  string `json:"post_appendix_file_url"`      //게시물첨부파일url
 }
 
 // PostNFile4ShtplBltnAtclListInqReply 게시물 목록
