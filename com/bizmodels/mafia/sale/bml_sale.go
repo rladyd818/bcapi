@@ -38,9 +38,8 @@ type CartNftSaleComInfo struct {
 
 // CartNftSaleImg 카르텔NFT판매이미지
 type CartNftSaleImg struct {
-	CartNftSaleImgNo string `json:"cartl_nft_sl_img_number"` // 카르텔NFT판매이미지번호
-	XpsPsnCd         string `json:"exposure_position_code"`  // 노출위치코드
-	SaleImgFilePath  string `json:"sl_img_file_path"`        // 판매이미지파일경로
+	XpsPsnCd        string   `json:"exposure_position_code"` // 노출위치코드
+	SaleImgFilePath []string `json:"sl_img_file_path"`       // 판매이미지파일경로
 }
 
 // 카르텔NFT판매목록조회 요청
