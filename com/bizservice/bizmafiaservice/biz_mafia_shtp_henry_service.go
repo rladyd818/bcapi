@@ -200,18 +200,27 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostRegReq) (
 	reply bmlmafiashtp.ShtplPostRegReply, yn bool, errCd string, errMsg string) {
 	var (
+		cartPost  dbmlmafiacart.CartPost
+		postFile  dbmlmafiacart.PostFile
+		postFiles []dbmlmafiacart.PostFile
+
 		commonReq   bmlmafiassc.PostRegistrationReq
 		commonReply bmlmafiassc.PostRegistrationReply
 		encNew      *utility.ErrNCode
+
+		strmVideoFile  bmlmafiashtp.StrmVideoFileList4ShtplPostRegReply
+		strmVideoFiles []bmlmafiashtp.StrmVideoFileList4ShtplPostRegReply
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
 		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
 		pushMsgReqInfo   map[string]string
 		resultFlag       bool
 
-		err   error
-		tx    *gorm.DB
-		txErr error
+		presignedRequestInfo bmlmafiacart.PresignedRequestInfo
+
+		err          error
+		tx, crdValid *gorm.DB
+		txErr        error
 
 		s3Info *utility.S3Info
 	)
@@ -273,12 +282,71 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		}
 	}()
 
-	//// 동영상 수 만큼 프리사인드 경로 받아오기
-	//for _, v := range pRequest.PostFileList {
-	//	if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-	//		getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.PostFileUrl, v.PostApndFileIdx)
-	//	}
-	//}
+	// 스트리밍 동영상 DB 모델 생성
+	for _, v := range pRequest.StrmVideoFileList {
+		postFile.InitPostFile()
+		postFile.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
+		postFile.RegSeq = v.StrmVideoFileIdx
+		postFile.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
+		postFile.ApndFileDvCd = bcnmafiacart.PostApndFileVideo
+		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.StrmVideoFileNm, postFile.PostFileNo)
+		if err != nil {
+			encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
+				SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+				SetErr(err).
+				Logfs("CartNo", commonReply.DbmlCart.CartNo, "BltnNo", commonReply.BltnNo, "StrmVideoFileNm", v.StrmVideoFileNm, "PostFileNo", postFile.PostFileNo)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		postFile.FileLogicPath = presignedRequestInfo.UpldUrl
+		postFile.FileNm = v.StrmVideoFileNm
+		// DB 시간 조회
+		postFile.Regdt, _ = utility.GetSrvrTime(db)
+		postFile.Regr = pMmbInfo.MmbRegId
+
+		postFiles = append(postFiles, postFile)
+
+		strmVideoFile.StrmVideoFileIdx = v.StrmVideoFileIdx
+		strmVideoFile.StrmVideoFileUrl = postFile.FileLogicPath
+		strmVideoFiles = append(strmVideoFiles, strmVideoFile)
+	}
+
+	// 스트리밍 동영상 DB 등록
+	crdValid = tx.Create(&postFiles)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("SscrpPostReg --> Create(&postFiles)").
+			SetErrCode(bcnmafiacommon.E002400003, bcnmafiacommon.E002400003Caus, bcnmafiacommon.E002400003Msg).
+			SetErr(err).
+			Logfs("postFiles", postFiles)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < int64(len(postFiles)) {
+		encNew.SetTag("SscrpPostReg --> Create(&postFiles)").
+			SetErrCode(bcnmafiacommon.E002400004, bcnmafiacommon.E002400004Caus, bcnmafiacommon.E002400004Msg).
+			Logfs("postFiles", postFiles)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 게시물 상태 변환중으로 변경
+	cartPost.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
+	cartPost.PostStCd = bcnmafiacart.CartPostTempSave
+	crdValid = tx.Updates(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("SscrpPostReg --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400005, bcnmafiacommon.E002400005Caus, bcnmafiacommon.E002400005Msg).
+			SetErr(err).
+			Logfs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("SscrpPostReg --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400006, bcnmafiacommon.E002400006Caus, bcnmafiacommon.E002400006Msg).
+			Logfs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -327,6 +395,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = strmVideoFiles
 
 	return reply, true, "", ""
 }
