@@ -65,6 +65,7 @@ const (
 	PrefixCartVotOpto     = "CVO"   // 카르텔 투표 선택지 번호	CVO	17	0
 	PrefixSysImg          = "SI"    // 시스템 이미지 번호	SI	18	0
 	PrefixCartVotOptoFile = "CVF"   // 카르텔 투표 선택지 파일 번호	CVF	17	0
+	PrefixPostFile        = "PFN"   // 게시물 파일 번호	PFN	17	0
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
