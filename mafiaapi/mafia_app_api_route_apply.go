@@ -525,6 +525,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiShortPle.POST("/shrtplepostreg", shtplPostReg)                          // SHTP-02-001 숏플 게시물 등록 요청
 		rgAppApiShortPle.POST("/shrtplepostchange", shtplPostChg)                       // SHTP-02-002 숏플 게시물 수정 요청
 		rgAppApiShortPle.POST("/shrtplepostdelete", shtplPostDel)                       // SHTP-02-003 숏플 게시물 삭제 요청
+		rgAppApiShortPle.POST("/shrtplepostinfoinquiry", shtplPostInfoInq)              // SHTP-02-004 숏플 게시물 정보 조회
+		rgAppApiShortPle.POST("/shrtplepostdeclarationrequest", shtplPostDclReq)        // SHTP-02-005 숏플 게시물 신고 요청
 		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
 
 	}
