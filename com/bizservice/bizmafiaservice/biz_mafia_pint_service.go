@@ -1389,9 +1389,12 @@ func VrfcRcpt(pMmbInfo bmlmafiamem.MmbInfo, pEncRcptData string, pIapPriceId str
 		return "", errors.Wrap(errCtx, "응답 상태코드 불일치")
 	}
 
-	if resp.Environment != systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode] {
-		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode], resp.Environment)
-		return "", errors.Wrap(errCtx, "App 환경 불일치")
+	// IOS 앱 심사용 계정은 환경 검증(Production, Sandbox) 생략
+	if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") != 0 {
+		if resp.Environment != systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode] {
+			errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode], resp.Environment)
+			return "", errors.Wrap(errCtx, "App 환경 불일치")
+		}
 	}
 
 	if len(resp.Receipt.InApp) != 1 {
