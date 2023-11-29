@@ -191,49 +191,15 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart c ON c.cart_reg_id = cnsi.cart_reg_id")
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
 	dbSaleInfo = dbSaleInfo.Joins("LEFT OUTER JOIN (SELECT * FROM cart_nft_sale_img WHERE cart_nft_xps_psn_cd = ? AND img_resol_cd = ?) cnsimg ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id", cartNftXpsPsnCd, imgResolCd)
-	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
+	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, srt_seq FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
 	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = 'PM01000003' AND cnspi.price_apcl_st_cd = 'SA00500002' AND cnsi.sale_st_cd NOT IN ('SA00200001', 'SA00200006') AND cnspi.pmt_mny_cd = 'PM01100200'")
+	dbSaleInfo = dbSaleInfo.Order("cc1.srt_seq ASC, cnsi.sale_enddt ASC")
 	dbSaleInfo = dbSaleInfo.Scan(&ret.CartNftSaleList)
 	if err := dbSaleInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftSaleListInqReqInfo->dbSaleInfo.Scan")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300003, err.Error())
 		return false, bcnmafiacommon.E002300003, bcnmafiacommon.E002300003Msg, bmlmafiasale.CartNftSaleListInqReply{}
 	}
-
-	// // 응답이 있을 때
-	// if ret.CartNftSaleList != nil {
-	// 	// var cartNftSaleImgList []bmlmafiasale.CartNftSaleImg
-	// 	for idx, _ := range ret.CartNftSaleList {
-	// 		// 접속구분코드에 따른 판매이미지 조회 대상 설정
-	// 		var cartNftXpsPsnCds []string
-	// 		switch pMmbInfo.CntnDvCd {
-	// 		case bcnmafiamem.CntnDvApp:
-	// 			cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd2) // 모바일용
-	// 		case bcnmafiamem.CntnDvWeb:
-	// 			cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadPcItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadPcItrd2) // PC용
-	// 		case bcnmafiamem.CntnDvMblWeb:
-	// 			cartNftXpsPsnCds = append(cartNftXpsPsnCds, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd1, bcnmafiasale.CartNftXpsPsnCdLaunchPadMbleItrd2) // 모바일용
-	// 		default:
-	// 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftSaleListInqReqInfo->dbSaleInfo.Scan")
-	// 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300003, "올바르지 않은 접속구분코드: %s", pMmbInfo.CntnDvCd)
-	// 			return false, bcnmafiacommon.E002300003, bcnmafiacommon.E002300003Msg, bmlmafiasale.CartNftSaleListInqReply{}
-	// 		}
-
-	// 		dbCartNftSaleImg := db.Select(`
-	// 			cnsimg.cart_nft_sale_img_no AS CartNftSaleImgNo,
-	// 			cnsimg.cart_nft_xps_psn_cd AS XpsPsnCd,
-	// 			cnsimg.file_logic_path AS SaleImgFilePath`)
-	// 		dbCartNftSaleImg = dbCartNftSaleImg.Table("cart_nft_sale_img cnsimg")
-	// 		dbCartNftSaleImg = dbCartNftSaleImg.Joins("JOIN cart_nft_sale_info cnsi ON cnsi.cart_nft_sale_reg_id = cnsimg.cart_nft_sale_reg_id")
-	// 		dbCartNftSaleImg = dbCartNftSaleImg.Where("cnsi.cart_nft_sale_no = ? AND cnsimg.cart_nft_xps_psn_cd IN (?)", ret.CartNftSaleList[0].CartNftSaleNo, cartNftXpsPsnCds)
-	// 		dbCartNftSaleImg = dbCartNftSaleImg.Scan(&ret.CartNftSaleList[idx].CartNftSaleImgList)
-	// 		if err := dbCartNftSaleImg.Error; err != nil {
-	// 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftSaleListInqReqInfo->dbCartNftSaleImg.Scan")
-	// 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300003, err.Error())
-	// 			return false, bcnmafiacommon.E002300003, bcnmafiacommon.E002300003Msg, bmlmafiasale.CartNftSaleListInqReply{}
-	// 		}
-	// 	}
-	// }
 
 	// null반환 방지 코드
 	if ret.CartNftSaleList == nil {
