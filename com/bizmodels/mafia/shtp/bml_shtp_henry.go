@@ -1,6 +1,9 @@
 package shtp
 
-import bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+import (
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	"net/http"
+)
 
 // ShtplBrdRegReq SHTP-01-001 숏플 게시판 등록 요청
 type ShtplBrdRegReq struct {
@@ -34,8 +37,9 @@ type StrmVideoFileList4ShtplPostRegReq struct {
 	StrmVideoFileNm  string `json:"stremg_video_file_name" binding:"required"`        //스트리밍동영상파일명
 }
 type StrmVideoFileList4ShtplPostRegReply struct {
-	StrmVideoFileIdx int64  `json:"stremg_video_file_indexnumber"` //스트리밍동영상파일순번
-	StrmVideoFileUrl string `json:"stremg_video_file_url"`         //스트리밍동영상파일url
+	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` //스트리밍동영상파일순번
+	StrmVideoFileUrl   string      `json:"stremg_video_file_url"`         //스트리밍동영상파일url
+	StrmVideoUpldHeadr http.Header `json:"stremg_video_upload_header"`    //스트리밍동영상업로드헤더
 }
 
 // ShtplPostChgReq SHTP-02-002 숏플 게시물 수정 요청

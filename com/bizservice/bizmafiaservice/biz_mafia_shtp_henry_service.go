@@ -307,6 +307,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 		strmVideoFile.StrmVideoFileIdx = v.StrmVideoFileIdx
 		strmVideoFile.StrmVideoFileUrl = postFile.FileLogicPath
+		strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
 		strmVideoFiles = append(strmVideoFiles, strmVideoFile)
 	}
 
