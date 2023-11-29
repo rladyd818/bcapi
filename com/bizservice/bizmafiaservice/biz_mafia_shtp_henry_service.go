@@ -329,9 +329,10 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	// 게시물 상태 변환중으로 변경
+	// 게시물 상태 변환중으로 변경, 첨부파일 수에 동영상 수 적용
 	cartPost.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
 	cartPost.PostStCd = bcnmafiacart.CartPostTempSave
+	cartPost.FileTotCnt = sql.NullInt64{Int64: cartPost.FileTotCnt.Int64 + int64(len(postFiles)), Valid: true}
 	crdValid = tx.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
