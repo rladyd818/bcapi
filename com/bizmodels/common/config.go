@@ -127,6 +127,7 @@ type SysUseConfig struct {
 	AwsBucketInfoAwsAccessKey string
 	AwsBucketInfoAwsSecretKey string
 	AwsBucketInfoBucketName   []string
+	StreamingServingDomain    string
 
 	AwsBlockBucketInfoAwsRegion    string
 	AwsBlockBucketInfoAwsAccessKey string
@@ -194,39 +195,40 @@ type SysUseConfig struct {
 }
 
 type Service struct {
-	SystemLogFlag      string             `yaml:"system_log_flag"`
-	SystemLogMode      string             `yaml:"system_log_mode"`
-	SystemLogPrintMode string             `yaml:"system_log_print_mode"`
-	ServiceName        string             `yaml:"service_name"`
-	ServiceNetwork     ServiceNetwork     `yaml:"service_network"`
-	Rds                Rds                `yaml:"rds"`
-	Redis              Redis              `yaml:"redis"`
-	SystemLog          SystemLog          `yaml:"system_log"`
-	ImageFile          ImageFile          `yaml:"image_file"`
-	UploadFile         UploadFile         `yaml:"upload_file"`
-	TempFile           TempFile           `yaml:"temp_file"`
-	GcloudInfo         GcloudInfo         `yaml:"gcloud_info"`
-	AwsBucketInfo      AwsBucketInfo      `yaml:"aws_bucket_info"`
-	AwsBlockBucketInfo AwsBlockBucketInfo `yaml:"aws_block_bucket_info"`
-	FirebaseInfo       FirebaseInfo       `yaml:"firebase_info"`
-	KeyFile            KeyFile            `yaml:"key_file"`
-	SmsInfo            SmsInfo            `yaml:"sms_info"`
-	SmsSimpleInfo      SmsSimpleInfo      `yaml:"sms_simple_info"`
-	Hlf                Hlf                `yaml:"hlf"`
-	Eth                Eth                `yaml:"eth"`
-	Klaytn             Klaytn             `yaml:"klaytn"`
-	Polygon            Polygon            `yaml:"polygon"`
-	AuthConfig         AuthConfig         `yaml:"auth_config"`
-	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
-	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
-	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
-	PgInfo             PgInfo             `yaml:"pg_info"`
-	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
-	IvsInfo            IvsInfo            `yaml:"ivs_info"`
-	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
-	MafiChat           MafiChat           `yaml:"mafi_chat"`
-	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
-	LogConfig          LogConfig          `yaml:"log_conf"`
+	SystemLogFlag          string             `yaml:"system_log_flag"`
+	SystemLogMode          string             `yaml:"system_log_mode"`
+	SystemLogPrintMode     string             `yaml:"system_log_print_mode"`
+	ServiceName            string             `yaml:"service_name"`
+	ServiceNetwork         ServiceNetwork     `yaml:"service_network"`
+	Rds                    Rds                `yaml:"rds"`
+	Redis                  Redis              `yaml:"redis"`
+	SystemLog              SystemLog          `yaml:"system_log"`
+	ImageFile              ImageFile          `yaml:"image_file"`
+	UploadFile             UploadFile         `yaml:"upload_file"`
+	TempFile               TempFile           `yaml:"temp_file"`
+	GcloudInfo             GcloudInfo         `yaml:"gcloud_info"`
+	AwsBucketInfo          AwsBucketInfo      `yaml:"aws_bucket_info"`
+	StreamingServingDomain string             `yaml:"streaming_serving_domain"`
+	AwsBlockBucketInfo     AwsBlockBucketInfo `yaml:"aws_block_bucket_info"`
+	FirebaseInfo           FirebaseInfo       `yaml:"firebase_info"`
+	KeyFile                KeyFile            `yaml:"key_file"`
+	SmsInfo                SmsInfo            `yaml:"sms_info"`
+	SmsSimpleInfo          SmsSimpleInfo      `yaml:"sms_simple_info"`
+	Hlf                    Hlf                `yaml:"hlf"`
+	Eth                    Eth                `yaml:"eth"`
+	Klaytn                 Klaytn             `yaml:"klaytn"`
+	Polygon                Polygon            `yaml:"polygon"`
+	AuthConfig             AuthConfig         `yaml:"auth_config"`
+	AutoNtryCart           AutoNtryCart       `yaml:"auto_ntry_cart"`
+	PinpointInfo           PinpointInfo       `yaml:"pinpoint_info"`
+	SecretManagerInfo      SecretManagerInfo  `yaml:"secret_manager_info"`
+	PgInfo                 PgInfo             `yaml:"pg_info"`
+	KafkaInfo              KafkaInfo          `yaml:"kafka_info"`
+	IvsInfo                IvsInfo            `yaml:"ivs_info"`
+	AwsSesInfo             AwsSesInfo         `yaml:"ses_info"`
+	MafiChat               MafiChat           `yaml:"mafi_chat"`
+	AppStoreKeyInfo        AppStoreKeyInfo    `yaml:"app_store_key_info"`
+	LogConfig              LogConfig          `yaml:"log_conf"`
 }
 
 type ServiceNetwork struct {
@@ -443,6 +445,7 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.AwsBucketInfoAwsAccessKey = service.AwsBucketInfo.AwsAccessKey
 	c.AwsBucketInfoAwsSecretKey = service.AwsBucketInfo.AwsSecretKey
 	c.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
+	c.StreamingServingDomain = service.StreamingServingDomain
 
 	c.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
 	c.AwsBlockBucketInfoAwsAccessKey = service.AwsBlockBucketInfo.AwsAccessKey

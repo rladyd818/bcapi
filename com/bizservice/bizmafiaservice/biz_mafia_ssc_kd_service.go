@@ -394,6 +394,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 		pTgtUrl := path.Join("CM00700023", pCartSscrpPlanSave.CartNo, pCartSscrpPlanSave.SscrpPlanNo, fileName)
 		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
 		if !ok {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->AwsS3CopyDeleteFile")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, errMsg)
 			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
@@ -401,6 +402,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 
 		u, err := url.Parse(pCartSscrpPlanSave.ImgFilePath)
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->Parse")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800003, errMsg)
 			return false, bcnmafiacommon.E001800003, bcnmafiacommon.E001800003Msg
@@ -3942,6 +3944,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 구독 결제 할인 정보 데이터 생성
 	if err := tx.Create(&sscrpPmtDcInfo).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->tx.create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
@@ -3949,6 +3952,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 
 	// 구독 플랜 결제 계산 정보들 생성
 	if err := tx.Create(&sscrpPlanPmtCalcs).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->sscrpPlanPmtCalcs.Create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanCoinTknUpgrdReply{}
@@ -4474,6 +4478,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 
 	// 구독 결제 할인 정보 데이터 생성
 	if err := tx.Create(&sscrpPmtDcInfo).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->tx.create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}
@@ -4481,6 +4486,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 
 	// 구독 플랜 결제 계산 정보들 생성
 	if err := tx.Create(&sscrpPlanPmtCalcs).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->sscrpPlanPmtCalcs.Create")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009)
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanPintUpgrdReply{}

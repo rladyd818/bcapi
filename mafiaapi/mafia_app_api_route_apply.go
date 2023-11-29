@@ -331,15 +331,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlpostsearch", cartPostSrchReq)  // CART-02-003	카르텔  게시물  검색
 
 		// 카르텔 메인
-		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq)  // CART-03-001	카르텔  메인  정보  조회
-		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq) // CART-03-002	추천  카르텔  목록  조회
-		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq)         // CART-03-003	카르텔  가입  요청
+		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq)                 // CART-03-001	카르텔  메인  정보  조회
+		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq)                // CART-03-002	추천  카르텔  목록  조회
+		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq)                        // CART-03-003	카르텔  가입  요청
+		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq) // CART-03-004 숏플 게시물 목록 조회
 
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq)                // CART-04-001	카르텔  정보  조회
-		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq) // CART-04-002	게시물  목록  조회
-		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                // CART-04-003	카르텔  메뉴  조회
-		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)        // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq)                            // CART-04-001	카르텔  정보  조회
+		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq)             // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)                    // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", brdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
 
 		// 카르텔 회원 초대
 		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartIvtnMmbListInqReq) // CART-05-001	카르텔  초대  회원  목록  조회
@@ -516,6 +518,19 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
 	}
 
+	// 숏플
+	rgAppApiShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiShortPle.POST("/shrtpleboardreg", shtplBrdReg)                          // SHTP-01-001 숏플 게시판 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostreg", shtplPostReg)                          // SHTP-02-001 숏플 게시물 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostchange", shtplPostChg)                       // SHTP-02-002 숏플 게시물 수정 요청
+		rgAppApiShortPle.POST("/shrtplepostdelete", shtplPostDel)                       // SHTP-02-003 숏플 게시물 삭제 요청
+		rgAppApiShortPle.POST("/shrtplepostinfoinquiry", shtplPostInfoInq)              // SHTP-02-004 숏플 게시물 정보 조회
+		rgAppApiShortPle.POST("/shrtplepostdeclarationrequest", shtplPostDclReq)        // SHTP-02-005 숏플 게시물 신고 요청
+		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
+
+	}
+
 	// 포인트
 	rgAppApiPint := r.Group("/pint").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
@@ -617,6 +632,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotecommentdelete", cartVotComentDelReq)                                 // VTG-03-008 카르텔 투표 댓글 삭제
 		rgAppApiCartVot.POST("/cartlvotecommentdeclaration", cartVotComentDclReq)                            // VTG-03-009 카르텔 투표 댓글 신고
 		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
+		rgAppApiCartVot.POST("/usrcartlvoteboarddetilinquiry", usrCartVotBrdDtlsInq)                         // VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
 	}
 
 	// // 테스트용

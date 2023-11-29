@@ -8,18 +8,20 @@ import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/utility/page"
 	"fmt"
-	"github.com/aws/aws-sdk-go-v2/service/sesv2"
-	"github.com/shopspring/decimal"
 	"net/url"
 	"path"
 	"strings"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
+	"github.com/shopspring/decimal"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
@@ -848,6 +850,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 			dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnc.mmb_reg_id = ? AND mnc.cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 
 			if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfos).Error; err != nil {
+				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
 			}
@@ -1175,6 +1178,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 		}
 
 	} else {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd : ", mmbStCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "MmbWtddt-->mmbStCd", bcncommon.E000100001+":"+bcnmafiacommon.E000700025Msg)
 		return false, bcnmafiacommon.E000700025, bcnmafiacommon.E000700025Msg
@@ -1444,6 +1448,7 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 		dbSelCartMmbGrdCd = dbSelCartMmbGrdCd.Where("mnci.mmb_reg_id = ? AND mnci.cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 
 		if err := dbSelCartMmbGrdCd.Scan(&wtddtMmbNtryCartInfosV110).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->mmbNtryCart", err.Error())
 			return false, bcnmafiacommon.E000700065, bcnmafiacommon.E000700063Msg
 		}
@@ -1754,6 +1759,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 			}
 
 		} else {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ProfImgUpldDvCd-->Error")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700035)
 			return false, bcnmafiacommon.E000700035, bcnmafiacommon.E000700003Msg
@@ -1763,6 +1769,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 		if strings.Compare(profImgDvCd, "CM00700014") == 0 {
 			rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
 			if !rslt {
+				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3DeleteFile")
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700061)
 				return true, bcnmafiacommon.E000700061, bcnmafiacommon.E000700003Msg
@@ -1975,6 +1982,7 @@ func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiame
 		Regr:                   pMmbInfo.MmbRegId,
 	}
 	if err := tx.Create(&CartOpenNewReq).Error; err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->CartOpenNewReq--?Create", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700037, err.Error())
 		return false, bcnmafiacommon.E000700037, bcnmafiacommon.E000700037Msg
@@ -2143,11 +2151,13 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 			"modifr":                      pMmbInfo.MmbRegId,
 		}).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->Update", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700041, err.Error())
 			return false, bcnmafiacommon.E000700041, bcnmafiacommon.E000700041Msg
 		}
 	} else {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqChg-->cartOpenReqStCd--> ", cartOpenReqStCd)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700044)
 		return false, bcnmafiacommon.E000700044, bcnmafiacommon.E000700044Msg

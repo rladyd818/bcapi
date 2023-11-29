@@ -65,6 +65,7 @@ const (
 	PrefixCartVotOpto     = "CVO"   // 카르텔 투표 선택지 번호	CVO	17	0
 	PrefixSysImg          = "SI"    // 시스템 이미지 번호	SI	18	0
 	PrefixCartVotOptoFile = "CVF"   // 카르텔 투표 선택지 파일 번호	CVF	17	0
+	PrefixPostFile        = "PFN"   // 게시물 파일 번호	PFN	17	0
 
 	SuffixNumber     = 20
 	SuffixNoChatRoom = 17
@@ -103,6 +104,7 @@ const (
 	CartBrdTypeNormal      = "CA00700003" // 일반
 	CartBrdTypeStory       = "CA00700004" // 스토리
 	CartBrdTypeSscrp       = "CA00700005" // 구독
+	CartBrdTypeShortPle    = "CA00700006" // 숏플
 	CartBrdNmTailStory     = " 스토리"
 
 	CartBrdTypesNoticemttrs BrdTypes = CartBrdTypeNoticemttrs // 공지사항
@@ -110,6 +112,7 @@ const (
 	CartBrdTypesNormal      BrdTypes = CartBrdTypeNormal      // 일반
 	CartBrdTypesStory       BrdTypes = CartBrdTypeStory       // 스토리
 	CartBrdTypesSscrp       BrdTypes = CartBrdTypeSscrp       // 구독
+	CartBrdTypesShortPle    BrdTypes = CartBrdTypeShortPle    // 숏플
 
 	// 게시판 상태코드
 	CartBrdReg     = "CA00800001" // 등록
@@ -122,9 +125,10 @@ const (
 	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
-	CartPostTempSave = "CA00900001" // 임시저장
-	CartPosting      = "CA00900002" // 게시중
-	CartPostDeleted  = "CA00900003" // 삭제
+	CartPostTempSave            = "CA00900001" // 변환중
+	CartPosting                 = "CA00900002" // 게시중
+	CartPostDeleted             = "CA00900003" // 삭제
+	CartPostFailConvertShortPle = "CA00900004" // 변환실패
 
 	// 투표상태코드
 	VotReg        = "CA01500001" // 등록
@@ -260,6 +264,7 @@ const (
 	ImgApplyProfileAtCartSearchListForBoth    ImgApply = ImgSize100  // 카르텔검색목록	카르텔 대표 이미지 - Mobile, PC 공통
 	ImgApplyProfileAtCartSearchPopupForBoth   ImgApply = ImgSize60   // 카르텔검색팝업	카르텔 대표 이미지 - Mobile, PC 공통 >>>> 현재 UI에서 사용되지 않는 듯함.
 	ImgApplyCartVotListMainCoverForBoth       ImgApply = ImgSize335  // 보팅 수정 진행중 리스트 - 메인 커버 이미지
+	ImgTypeCartVotOptoImgPreviewForBoth       ImgApply = ImgSize375  // 보팅 수정 - 첨부파일 미리보기 영역
 	ImgApplyCartVotOptoApndFilePreviewForBoth ImgApply = ImgSize335  // 보팅 수정 - 첨부파일 미리보기 영역
 	ImgApplyCartVotOptoForBoth                ImgApply = ImgSize60   // 보팅 에디트 - 보팅 항목 이미지
 	ImgApplyCartVotTopMainCoverForBoth        ImgApply = ImgSize375  // 보팅 수정 - 메인 커버 이미지
@@ -281,6 +286,7 @@ const (
 	ImgTypeCartSearchList             ImgType = "CartSearchList "            // 카르텔개설	카르텔 대표 이미지
 	ImgTypeCartSearchPopup            ImgType = "CartSearchPopup"            // 카르텔검색	카르텔 대표 이미지 >>>> 현재 UI에서 사용되지 않는 듯함.
 	ImgTypeCartVotListMainCover       ImgType = "CartVotListMainCover"       // 카르텔 투표 목록 메인 커버 이미지
+	ImgTypeCartVotOptoImgPreview      ImgType = "CartVotOptoIngPreview"      // 카르텔 투표 선택지 첨부파일 미리보기 이미지
 	ImgTypeCartVotOptoApndFilePreview ImgType = "CartVotOptoApndFilePreview" // 카르텔 투표 선택지 첨부파일 미리보기 이미지
 	ImgTypeCartVotOptoThumn           ImgType = "CartVotVotThumn"            // 카르텔 투표 선택지 썸네일 이미지
 	ImgTypeCartVotOptoSysThumn        ImgType = "CartVotOptoSysThumn"        // 카르텔 투표 선택지 SNS 시스템 썸네일 이미지
@@ -290,8 +296,10 @@ const (
 	ImgSize1    = "CM00300001" // 원본
 	ImgSize60   = "CM00300060" // 60*60 60 	60	60
 	ImgSize100  = "CM00300100" // 100*100 100 	100	100
+	ImgSize270  = "CM00300270" // 270*auto 270 	270	auto
 	ImgSize335  = "CM00300335" // 335*200 335 	335	200
 	ImgSize375  = "CM00300375" // 375*250 370 	375	250
+	ImgSize552  = "CM00300552" // 552*400 600 	600	400
 	ImgSize600  = "CM00300600" // 600*400 600 	600	400
 	ImgSize1920 = "CM00301920" // 1920*30 1920 	1920 300
 
@@ -475,17 +483,6 @@ const (
 	CartVotStDelete = "CA03700004" //	삭제
 	CartVotStRsv    = "CA03700005" //	예약
 	CartVotStEnd    = "CA03700006" //	종료
-
-	// 카르텔투표상태코드
-	CartVotStCdTmpSv  CartVotSt = CartVotStTmpSv  //	임시저장
-	CartVotStCdIng    CartVotSt = CartVotStIng    //	진행
-	CartVotStCdHidden CartVotSt = CartVotStHidden //	숨김
-
-	// 카르텔 투표 기간 전, 내, 후
-	CartVotStIngPeriodNothing CartVotStIngPeriod = ""
-	CartVotStIngPeriodBefore  CartVotStIngPeriod = "VOTBEFORE"
-	CartVotStIngPeriodDuring  CartVotStIngPeriod = "VOTDURING"
-	CartVotStIngPeriodAfter   CartVotStIngPeriod = "VOTAFTER"
 
 	// 투표참여율표기코드
 	CartVotPrtprtMarkUnitPple   = "CA03800001" //	투표 참여율을 0명으로 표기

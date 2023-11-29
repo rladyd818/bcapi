@@ -362,6 +362,10 @@ func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *uti
 			// 구독 게시판 확인
 			encNew.SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
 				Logs(pBrdTypCd, pMyBrdType)
+		case bcnmafiacart.CartBrdTypesShortPle:
+			// 구독 게시판 확인
+			encNew.SetErrCode(bcnmafiacommon.E001701121, bcnmafiacommon.E001701121Caus, bcnmafiacommon.E001701121Msg).
+				Logs(pBrdTypCd, pMyBrdType)
 		default:
 			// 기타 한줄응원은 올바르지 않은 요청임.
 			encNew.SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).

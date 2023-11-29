@@ -14,17 +14,21 @@ import (
 	"bcapi/lib/kafkasdk/kafkautility"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
+	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"net/url"
-	"path"
-	"sort"
-	"strings"
-
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"net/url"
+	"path"
+	"path/filepath"
+	"sort"
+	"strings"
 )
 
 // CartChatRoomOpen
@@ -1697,4 +1701,40 @@ func UpldFileFromTmpUrl(pS3BucketName string, pS3SubDirPath string, pTmpImgUrl s
 	ret = strings.Replace(pTmpImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 	return true, ret, nil
+}
+
+// getPresignedUrlForCartVideoUpld
+// @Summary : 카르텔 게시물 비디오 업로드 전용 Presigned Request 정보를 반환
+// @Description :
+func getPresignedUrlForCartVideoUpld(pCartNo string, pBltnNo string, pFileNm string, pPostFileNo string) (bmlmafiacart.PresignedRequestInfo, error) {
+	var reply bmlmafiacart.PresignedRequestInfo
+
+	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) // 파일명 base64 인코딩
+
+	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.%s", bmlcommon.GetConfig().StreamingServingDomain, pCartNo, pBltnNo, base64FileNm, "m3u8")
+
+	putObjectInput := &s3.PutObjectInput{
+		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
+		Bucket:      aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketStrmUpldFile]),
+		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
+		ContentType: aws.String("video/*"),
+		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
+			BltnNo:       pBltnNo,
+			PostFileNo:   pPostFileNo,
+			TrnfFilePath: trnfFilePath,
+		})),
+	}
+
+	putObjectOutput, err := utility.AwsS3PresignClient().PresignPutObject(context.TODO(), putObjectInput)
+	if err != nil {
+		return bmlmafiacart.PresignedRequestInfo{}, errors.Wrap(err, "S3 PresignedUrl 발급 오류")
+	}
+
+	// 사용하지 않는 Host 헤더 제거 후 응답
+	putObjectOutput.SignedHeader.Del("Host")
+	reply.UpldUrl = putObjectOutput.URL
+	reply.Header = putObjectOutput.SignedHeader
+
+	return reply, nil
 }

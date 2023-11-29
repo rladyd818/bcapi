@@ -7,14 +7,15 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	"database/sql"
 	"fmt"
-	"github.com/disintegration/imaging"
-	"gorm.io/gorm/clause"
 	"image"
 	"net/url"
 	"path"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/disintegration/imaging"
+	"gorm.io/gorm/clause"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -1565,6 +1566,7 @@ func CartMmbGrdSave(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 		}).Create(&cartMmbGrdList)
 
 		if cartMmbGrdUpSert.Error != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdSave-->Upsert", cartMmbGrdUpSert.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205025, cartMmbGrdUpSert.Error.Error())
 			return false, bcnmafiacommon.E001205025, bcnmafiacommon.E001205025Msg, resp
@@ -2397,6 +2399,7 @@ func CartClseV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *b
 
 	// 인원수가 1보다 많을떄
 	if mmbCount > 1 {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartClse-->mmbCnt : ", mmbCount)
 		return false, bcnmafiacommon.E001205012, bcnmafiacommon.E001205012Msg
 	}
@@ -2414,6 +2417,7 @@ func CartClseV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *b
 		`, srvrTime, pMmbInfo.MmbRegId, pCartClseInfoReq.CartNo).Error
 
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartClse-->Cart-->Updates", err.Error())
 		return false, bcnmafiacommon.E001205011, bcnmafiacommon.E001205011Msg
 	}
@@ -2431,6 +2435,7 @@ func CartClseV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartClseInfoReq *b
 		`, srvrTime, pMmbInfo.MmbRegId, srvrTime, pCartClseInfoReq.CartNo, pMmbInfo.MmbRegId).Error
 
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartClse-->MmbNtryCart-->Updates", err.Error())
 		return false, bcnmafiacommon.E001205011, bcnmafiacommon.E001205011Msg
 	}
@@ -2534,6 +2539,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		ext = strings.ToLower(ext)
 		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartProfImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
+			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 		}
@@ -2606,6 +2612,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			if len(cartImgDBInfo.CartProfImgUrl) > 0 {
 				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
 				if !rslt {
+					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
 					return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
@@ -2621,6 +2628,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		ext = strings.ToLower(ext)
 		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartCvrImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
+			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 		}
@@ -2692,6 +2700,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
 				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
 				if !rslt {
+					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartCovImgUrl->AwsS3DeleteFile")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205052)
 					return true, bcnmafiacommon.E001205052, bcnmafiacommon.E001205014Msg
@@ -2707,6 +2716,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		ext = strings.ToLower(ext)
 		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartMbleCvrImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
+			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 			return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 		}
@@ -2779,6 +2789,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
 				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
 				if !rslt {
+					tx.Rollback()
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartMblCovImgUrl->AwsS3DeleteFile")
 					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205053)
 					return true, bcnmafiacommon.E001205053, bcnmafiacommon.E001205014Msg
