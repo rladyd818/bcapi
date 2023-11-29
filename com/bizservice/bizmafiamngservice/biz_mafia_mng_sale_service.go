@@ -186,6 +186,7 @@ func SaleMgntListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 		// 종료 수량만 있는 경우
 		dbCartNftSaleInfo = dbCartNftSaleInfo.Where("sale_qnt <= ?", pSaleMgntListInq.SaleCpltSrchEndQnt)
 	}
+	dbCartNftSaleInfo = dbCartNftSaleInfo.Order("cnsi.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbCartNftSaleInfo, pSaleMgntListInq.PageNo, pSaleMgntListInq.Pagerecnum, &ret.SaleList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleMgntListInqReqInfo-->SimplyPagination", err.Error())
@@ -1425,6 +1426,7 @@ func SaleDcListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleD
 	dbSaleDcInfo = dbSaleDcInfo.Joins("JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'PM007' AND use_yn = 'Y') cc3 ON cc3.com_cd = cnsdi.dc_mthd_cd")
 	dbSaleDcInfo = dbSaleDcInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_price_reg_id = cnsdi.cart_nft_sale_price_reg_id")
 	dbSaleDcInfo = dbSaleDcInfo.Where("cnspi.cart_nft_sale_price_no = ?", pSaleDcListInq.CartNftSalePriceNo)
+	dbSaleDcInfo = dbSaleDcInfo.Order("cnsdi.regdt DESC")
 	err, sp := new(page.SimplyPageInfo).SimplyPagination(dbSaleDcInfo, pSaleDcListInq.PageNo, pSaleDcListInq.Pagerecnum, &ret.SaleDcList)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleDcListInqReqInfo-->SimplyPagination")
