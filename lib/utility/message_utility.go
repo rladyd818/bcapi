@@ -7,6 +7,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
+
 	"gorm.io/gorm"
 )
 
@@ -740,6 +741,218 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		if !resultFlag {
 			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
 			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100012->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100013":
+		var pushMsgAL00100013 bmlmafiacommon.PushMsgAL00100013 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100013)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100013->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100013->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100013 : 런치패드 판매 시작 알림
+		// type PushMsgAL00100013 struct {
+		//	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+		// }
+		//
+		// // PushMsgDataAL00100013 : 런치패드 판매 시작 알림
+		// type PushMsgDataAL00100013 struct {
+		//	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+		// }
+		// {런치패드} 판매시작
+		// {NFT_SALE_NAME}이 판매 시작하였습니다
+		msgTitle = pNotcTmpl.NotcTitle
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100013.NftSaleNm, -1) // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100013 := bmlmafiacommon.PushMsgDataAL00100013{
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100013)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100013->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100013->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100014":
+		var pushMsgAL00100014 bmlmafiacommon.PushMsgAL00100014 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100014)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100014->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100014->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100014 : 런치패드 판매 종료 알림
+		// type PushMsgAL00100014 struct {
+		//	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+		// }
+		//
+		// // PushMsgDataAL00100014 : 런치패드 판매 종료 알림
+		// type PushMsgDataAL00100014 struct {
+		//	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+		// }
+		// {런치패드} 판매종료
+		// {NFT_SALE_NAME}이 판매 종료되었습니다
+		msgTitle = pNotcTmpl.NotcTitle
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100014.NftSaleNm, -1) // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100014 := bmlmafiacommon.PushMsgDataAL00100014{
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100014)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100014->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100014->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100015":
+		var pushMsgAL00100015 bmlmafiacommon.PushMsgAL00100015 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100015)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100015->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100015->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100015 : 런치패드 판매 예정 알림
+		// type PushMsgAL00100015 struct {
+		// 	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+		// 	SaleStrdt string `json:"sl_startdt"`  //판매시작일
+		// }
+		//
+		// // PushMsgDataAL00100015 : 런치패드 판매 예정 알림
+		// type PushMsgDataAL00100015 struct {
+		//	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+		//	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+		// }
+		// {런치패드} 판매예정
+		// {NFT_SALE_NAME}이 {SALE_STRDT} 판매될 예정입니다
+		msgTitle = pNotcTmpl.NotcTitle
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100015.NftSaleNm, -1) // 메시지
+		msgCtt = strings.Replace(msgCtt, "{SALE_STRDT}", pushMsgAL00100015.SaleStrdt, -1)               // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100015 := bmlmafiacommon.PushMsgDataAL00100015{
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100015)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100015->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100015->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100016":
+		var pushMsgAL00100016 bmlmafiacommon.PushMsgAL00100016 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100016)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100016->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100016->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100016 : 카르텔 투표 진행(신규) 상태 변경
+		// type PushMsgAL00100016 struct {
+		// 	CartNm   string `json:"cartl_name"`        //카르텔명
+		// 	CartNo   string `json:"cartl_number"`      //카르텔번호
+		// 	VotTitle string `json:"vote_title"`        //투표제목
+		// 	VotBrdNo string `json:"vote_board_number"` //투표게시판번호
+		// 	VotNo    string `json:"vote_number"`       //투표번호
+		// }
+		//
+		// // PushMsgDataAL00100016 : 카르텔 투표 진행(신규) 상태 변경
+		// type PushMsgDataAL00100016 struct {
+		// 	NotcTypCd string `json:"note_type_code"`    //알림유형코드
+		// 	LnkScrnCd string `json:"lnk_screen_code"`   //링크화면코드
+		// 	CartNo    string `json:"cartl_number"`      //카르텔번호
+		// 	VotBrdNo  string `json:"vote_board_number"` //투표게시판번호
+		// 	VotNo     string `json:"vote_number"`       //투표번호
+		// }
+		// {CARTL_NAME} 보팅 시작
+		// {VOT_TITLE}의 보팅이 시작되었습니다
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100016.CartNm, -1) // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100016.VotTitle, -1)    // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100016 := bmlmafiacommon.PushMsgDataAL00100016{
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
+			CartNo:    pushMsgAL00100016.CartNo,
+			VotBrdNo:  pushMsgAL00100016.VotBrdNo,
+			VotNo:     pushMsgAL00100016.VotNo,
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100016)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100016->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100016->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
+		}
+	case "AL00100017":
+		var pushMsgAL00100017 bmlmafiacommon.PushMsgAL00100017 // struct to map 변환용
+
+		// byte to struct
+		err := json.Unmarshal(pMarshVal, &pushMsgAL00100017)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgAL00100017->Unmarshal", "json.Unmarshal error")
+			return false, "json.Unmarshal error", "MsgDataTrnf->pushMsgAL00100017->Unmarshal Error", msgTitle, msgCtt, pushMsgData
+		}
+
+		// 알림 템플릿 정보 설정
+		// PushMsgAL00100017 : 참여한 카르텔 투표 종료 상태 변경
+		// type PushMsgAL00100017 struct {
+		// 	CartNm   string `json:"cartl_name"`        //카르텔명
+		// 	CartNo   string `json:"cartl_number"`      //카르텔번호
+		// 	VotTitle string `json:"vote_title"`        //투표제목
+		// 	VotBrdNo string `json:"vote_board_number"` //투표게시판번호
+		// 	VotNo    string `json:"vote_number"`       //투표번호
+		// }
+		//
+		// // PushMsgDataAL00100017 : 참여한 카르텔 투표 종료 상태 변경
+		// type PushMsgDataAL00100017 struct {
+		// 	NotcTypCd string `json:"note_type_code"`    // 알림유형코드
+		// 	LnkScrnCd string `json:"lnk_screen_code"`   // 링크화면코드
+		// 	CartNo    string `json:"cartl_number"`      //카르텔번호
+		// 	VotBrdNo  string `json:"vote_board_number"` //투표게시판번호
+		// 	VotNo     string `json:"vote_number"`       //투표번호
+		// }
+		// {CARTL_NAME} 보팅 종료
+		// {VOT_TITLE}의 보팅이 종료되었습니다. 보팅결과를 확인하세요
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100017.CartNm, -1) // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100017.VotTitle, -1)    // 메시지
+
+		// 메시지 데이터 생성
+		pushMsgDataAL00100017 := bmlmafiacommon.PushMsgDataAL00100017{
+			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
+			CartNo:    pushMsgAL00100017.CartNo,
+			VotBrdNo:  pushMsgAL00100017.VotBrdNo,
+			VotNo:     pushMsgAL00100017.VotNo,
+		}
+
+		// Push Data 생성
+		resultFlag, errPushMsg, pushMsgData = ConvertStructToMap(pushMsgDataAL00100017)
+		if !resultFlag {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgDataTrnf->pushMsgDataAL00100017->ConvertStructToMap", "ConvertStructToMap error("+errPushMsg+")")
+			return false, "ConvertStructToMap error", "MsgDataTrnf->pushMsgDataAL00100017->ConvertStructToMap Error", msgTitle, msgCtt, pushMsgData
 		}
 	default:
 
