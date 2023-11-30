@@ -206,6 +206,67 @@ func lgnSocCertFakeReq(c *gin.Context) {
 	}
 }
 
+// nunStopLogin
+// @Summary :
+// @Description 앱인증부터 핀번호까지 모두 완료
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func nunStopLogin(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NonStopLoginReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		// 앱토큰정보
+		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+			})
+			return
+		}
+
+		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
+
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.NunStopLogin(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.NonStopLoginReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
+				bcncommon.CommonResultD:   loginSocialCertfcReply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // checkToken 토큰 정보
 // @Summary :
 // @Description
