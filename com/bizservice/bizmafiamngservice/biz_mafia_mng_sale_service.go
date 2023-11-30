@@ -1163,6 +1163,27 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
 	}
 
+	// 등록된 판매가격정보를 사용하여 이미 결제된건이 있는지 확인
+	var isExistsPmtInfo bool
+	dbIsExistsPmtInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_nft_pmt_info
+			WHERE cart_nft_sale_price_reg_id = ?
+		)
+	`, prevSalePriceInfo.CartNftSalePriceRegId)
+	if err := dbIsExistsPmtInfo.Take(&isExistsPmtInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbIsExistsPmtInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
+		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	if isExistsPmtInfo {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbIsExistsPmtInfo.Take result true")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400030, isExistsPmtInfo)
+		return false, bcnmafiamngcommon.ME002400030, bcnmafiamngcommon.ME002400030Msg
+	}
+
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 트랜잭션 시작
