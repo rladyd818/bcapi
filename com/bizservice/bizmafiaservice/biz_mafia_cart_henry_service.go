@@ -6374,7 +6374,8 @@ func CartInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		// 게시물에 대한 나의 구독
 		Joins(`left join (?) pp
 					on pp.cart_reg_id = c.cart_reg_id
-						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ)
+						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ).
+		Order(`Regdt desc`)
 
 	// 미가입 맴버이면 구독 확인 안함
 	if !isJoinedCart(cartNEntyV110.CartNtryStCd) {
