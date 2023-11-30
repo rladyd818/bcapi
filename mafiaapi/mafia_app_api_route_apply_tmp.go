@@ -17,51 +17,54 @@ import (
 
 func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 
-	var mafiaMiddleware utility.RequestInfo
-
-	// token
-	rgAthctknAPIs := r.Group("/tkn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
-		rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
-	}
-
-	// 로그인, 인증
-	rgAthctnAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		// 통합 로그인 api 들 - 테스트용
-		rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
-		rgAthctnAPIs.GET("/logout/:provider", logout)
-		rgAthctnAPIs.GET("/auth/:provider", cmpltUsrAthtcn)
-		// 인증코드를 요청 후 콜백되는 함수
-		// 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
-		// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
-		rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
-		rgAthctnAPIs.GET("/test", reqAuth)
-		rgAthctnAPIs.POST("/delmbr", delMbrReq)                                        // 회원 hard 삭제 - 테스트
-		rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)                                   // 삭제 회원의 카르텔 흔적 청소
-		rgAthctnAPIs.POST("/revokeApple", revokeApple)                                 // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
-		rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
-	}
-
-	rgAthctnmAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		rgAthctnmAPIs.POST("/nunstoplogin", nunStopLogin)             // 앱인증, 로그인소셜인증, 핀번호입력까지 일사천리 로그인
-		rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
-		rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
-		rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
-	}
-
-	rgAthtstAPIs := r.Group("/tsttmp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
-		rgAthtstAPIs.POST("/pushtest", PushTest)             // http status test
-	}
-
-	rgMigrateAPIs := r.Group("/migr").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
-	{
-		rgMigrateAPIs.POST("/migratepostfilethumn", migratePostFileThumn)
-	}
+	//var mafiaMiddleware utility.RequestInfo
+	//
+	//// token
+	//rgAthctknAPIs := r.Group("/tkn").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgAthctknAPIs.POST("/chktkn", checkToken)               // 토큰 정보 확인
+	//	rgAthctknAPIs.POST("/chgsstm", changeSessionExpireTime) // 토큰만료시간 설정(초)
+	//}
+	//
+	//// 로그인, 인증
+	//rgAthctnAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	// 통합 로그인 api 들 - 테스트용
+	//	rgAthctnAPIs.GET("/auth/:provider/callback", calbkAthtcn)
+	//	rgAthctnAPIs.GET("/logout/:provider", logout)
+	//	rgAthctnAPIs.GET("/auth/:provider", cmpltUsrAthtcn)
+	//	// 인증코드를 요청 후 콜백되는 함수
+	//	// 인증코드 및 상태를 반환 - 받은 값으로 소셜인증API에 값을 채워 요청하면 엑세스토큰을 받을 수 있음
+	//	// 콜백시 엑세스 토큰까지 발급 받아버리면 하나의 인증코드로 토큰을 여러번 받아 오류가 발생하기 때문에 토큰은 발급하지 않은 인증코드를 사용하여야 함
+	//	rgAthctnAPIs.GET("/auth/:provider/callback1", getAuthCode)
+	//	rgAthctnAPIs.GET("/test", reqAuth)
+	//	rgAthctnAPIs.POST("/delmbr", delMbrReq)                                        // 회원 hard 삭제 - 테스트
+	//	rgAthctnAPIs.POST("/cleanmbr", cleanCartReq)                                   // 삭제 회원의 카르텔 흔적 청소
+	//	rgAthctnAPIs.POST("/revokeApple", revokeApple)                                 // 마피아 회원탈퇴시 소셜공급자에게 마피아와 연결된 개인정보 삭제 요청
+	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
+	//}
+	//
+	//rgAthAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgAthAPIs.POST("/nunstoplogin", nunStopLogin) // 앱인증, 로그인소셜인증, 핀번호입력까지 일사천리 로그인
+	//}
+	//rgAthctnmAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청
+	//	rgAthctnmAPIs.POST("/loginsocialcertfcfk", lgnSocCertFakeReq) // MEM-05-001 로그인 소셜 인증 요청
+	//	rgAthctnmAPIs.POST("/test/panic", testPanic)                  // panic test
+	//}
+	//
+	//rgAthtstAPIs := r.Group("/tsttmp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgAthtstAPIs.POST("/testhttpstatus", testHttpStatus) // http status test
+	//	rgAthtstAPIs.POST("/pushtest", PushTest)             // http status test
+	//}
+	//
+	//rgMigrateAPIs := r.Group("/migr").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgMigrateAPIs.POST("/migratepostfilethumn", migratePostFileThumn)
+	//}
 }
 
 // FakeValidator : Validator 개발버전 - 세션토큰을 지외한 회원정보 확인하는 미들웨어
