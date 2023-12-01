@@ -528,7 +528,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiShortPle.POST("/shrtplepostinfoinquiry", shtplPostInfoInq)              // SHTP-02-004 숏플 게시물 정보 조회
 		rgAppApiShortPle.POST("/shrtplepostdeclarationrequest", shtplPostDclReq)        // SHTP-02-005 숏플 게시물 신고 요청
 		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
-
+	}
+	rgAppApiOpenShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformresultprocess", shtplVideoTrnfRsltProc) // SHTP-04-001 숏플 동영상 변환 결과 처리
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformloggathering", shtplVideoTrnfLogGath)   // SHTP-04-002 숏플 동영상 변환 로그 수집
 	}
 
 	// 포인트

@@ -130,6 +130,10 @@ const (
 	CartPostDeleted             = "CA00900003" // 삭제
 	CartPostFailConvertShortPle = "CA00900004" // 변환실패
 
+	PostFileVideoTrnfComplete PostFileVideoTrnfSt = "COMPLETE"
+	PostFileVideoTrnfError    PostFileVideoTrnfSt = "ERROR"
+	PostFileVideoTrnfCanceled PostFileVideoTrnfSt = "CANCELED"
+
 	// 투표상태코드
 	VotReg        = "CA01500001" // 등록
 	VotInProgress = "CA01500002" // 진행중
@@ -510,14 +514,15 @@ const (
 )
 
 type (
-	PathTail           string // request path
-	ImgApply           string // 화면별 이미지 적용
-	ImgType            string // 이미지 종류
-	ImgDv              string // 이미지 유료 구분
-	ImgResol           string // 이미지 유료 구분
-	BrdTypes           string // 게시판 유형
-	ApndFileTypes      string // 첨부파일 유형
-	CartBrdBkmkSt      string // 카르텔 게시판 북마크 상태
-	CartVotSt          string // 카르텔 투표 상태
-	CartVotStIngPeriod string // 카르텔 투표 기간
+	PathTail            string // request path
+	ImgApply            string // 화면별 이미지 적용
+	ImgType             string // 이미지 종류
+	ImgDv               string // 이미지 유료 구분
+	ImgResol            string // 이미지 유료 구분
+	BrdTypes            string // 게시판 유형
+	ApndFileTypes       string // 첨부파일 유형
+	CartBrdBkmkSt       string // 카르텔 게시판 북마크 상태
+	CartVotSt           string // 카르텔 투표 상태
+	CartVotStIngPeriod  string // 카르텔 투표 기간
+	PostFileVideoTrnfSt string // 동영상파일비디오변환 상태
 )
