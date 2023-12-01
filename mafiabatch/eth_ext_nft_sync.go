@@ -105,7 +105,7 @@ func ethExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, 
 
 	latestBlockNum, err := ethsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ethExtNftSyncTimerFunc->GetLatestBlockNumber", err)
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethExtNftSyncTimerFunc->GetLatestBlockNumber", err)
 		return ethExtNftSyncPeriodError, err
 	}
 
