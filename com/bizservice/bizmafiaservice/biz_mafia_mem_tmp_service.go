@@ -1103,7 +1103,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 	return reply, true, "", ""
 }
 
-func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, db *gorm.DB, pRequest *bmlmafiamem.NonStopLoginReq) (
+func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey string, */ db *gorm.DB, pRequest *bmlmafiamem.NonStopLoginReq) (
 	reply bmlmafiamem.LgnSocCertReply, yn bool, errCd string, errMsg string) {
 
 	var (
@@ -1112,7 +1112,6 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		err, txErr error
 		encNew     *utility.ErrNCode
 
-		sessTkn   string // 반환할 세션 토큰
 		tokenType string
 
 		//user     User
@@ -1125,7 +1124,7 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		msgi      dbmlmafiamem.MmbSocGearInfo
 		comCdInfo dbmlcommon.ComCdInfo
 
-		rClient  utility.RedisClient
+		rClient  *utility.RedisClient
 		enc      *utility.ErrNCode
 		pMmbInfo bmlmafiamem.MmbInfo
 	)
@@ -1270,7 +1269,7 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 	srvrTime, _ = utility.GetSrvrTime(db)
 
 	// redis client
-	rClient = *utility.RedisInit()
+	rClient = utility.RedisInit()
 	defer rClient.Close()
 
 	// 가입 단계를 체크
@@ -1310,15 +1309,41 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 				return reply, yn, encNew.Code(), encNew.Msg()
 			}
 
-			// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-			// -------------3-9. [Redis] 앱세션토큰 저장
-			sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
-			utility.EncConverter(enc, encNew)
-			if enc != nil {
+			//// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+			//// -------------3-9. [Redis] 앱세션토큰 저장
+			//sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+			//utility.EncConverter(enc, encNew)
+			//if enc != nil {
+			//	return reply, yn, encNew.Code(), encNew.Msg()
+			//}
+
+			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+			// 토큰 저장
+			newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+				TokenInfo:       token,
+				RsaPrivateKey:   "",
+				RsaPublicKey:    "",
+				AppRsaPublicKey: "",
+				SessionAesKey:   "",
+				CurCntnHr:       sessHr,
+			}
+			err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
+			if err != nil {
+				encNew.SetTag("NunStopLogin --> Create(&newMmbDvic)").
+					SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+					SetErr(err).
+					Logfs("mmbDvic", mmbDvic)
 				return reply, yn, encNew.Code(), encNew.Msg()
 			}
 
-			reply.SessTkn = sessTkn
+			reply.SessTkn = encToken
 			reply.MmbStCd = mmbInfo.MmbStCd
 			reply.MmbNtryStMsg = comCdInfo.RefnValue2
 			return reply, true, "", ""
@@ -1362,25 +1387,25 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
-	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
+	//pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
+	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
-	if strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
+	if strings.Compare(pRequest.CntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
 		// 디바이스 테이블에 현재 앱세션의 디바이스를 조회 - 여러개일 수 있는데 첫번째 것으로 조회 - 디바이스의 상태는 다중접속이 가능하기에 체크하지 않음.
-		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pWebAppTokenInfo.TokenUDID).
+		err = tx.Table(`(select * from mmb_dvic where udid = ?) mmb_dvic`, pRequest.Udid).
 			Limit(1).Find(&mmbDvic).Error
 		if err != nil {
 			encNew.SetTag("LgnSocCert --> Find(&mmbDvic)").
 				SetErrCode(bcnmafiacommon.E000500003, bcnmafiacommon.E000500003Caus, bcnmafiacommon.E000500003Msg).
 				SetErr(err).
-				Logfs("pWebAppTokenInfo.MmbRegId", pWebAppTokenInfo.TokenMmbRegID)
+				Logfs("pWebAppTokenInfo.MmbRegId", mmbInfo.MmbRegId)
 			return reply, yn, encNew.Code(), encNew.Msg()
 		}
 		if len(mmbDvic.Udid) < 1 {
 			encNew.SetTag("LgnSocCert --> Find(&mmbDvic)").
 				SetErrCode(bcnmafiacommon.E000500004, bcnmafiacommon.E000500004Caus, bcnmafiacommon.E000500004Msg).
-				Logfs("pWebAppTokenInfo.MmbRegId", pWebAppTokenInfo.TokenMmbRegID)
+				Logfs("pWebAppTokenInfo.MmbRegId", mmbInfo.MmbRegId)
 			return reply, yn, encNew.Code(), encNew.Msg()
 		}
 
@@ -1422,16 +1447,42 @@ func NunStopLogin(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
 
-	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-	// -------------3-9. [Redis] 앱세션토큰 저장
-	// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	sessTkn, enc = deleteAndMakeAppSessionToken(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
-	utility.EncConverter(enc, encNew)
-	if enc != nil {
+	//// -------------3-8. [Redis] 기존 앱세션토큰 삭제
+	//// -------------3-9. [Redis] 앱세션토큰 저장
+	//// 핀번호 확인 요청에서 최종 p토큰이 생성됨
+	//sessTkn, enc = deleteAndMakeAppSessionToken(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	//utility.EncConverter(enc, encNew)
+	//if enc != nil {
+	//	return reply, yn, encNew.Code(), encNew.Msg()
+	//}
+
+	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, tokenType, pRequest.CntnDvCd, msgi.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, mmbInfo.CphoneNo)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
+
+	// 토큰 저장
+	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
+		TokenInfo:       token,
+		RsaPrivateKey:   "",
+		RsaPublicKey:    "",
+		AppRsaPublicKey: "",
+		SessionAesKey:   "",
+		CurCntnHr:       sessHr,
+	}
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
+	if err != nil {
+		encNew.SetTag("NunStopLogin --> Create(&newMmbDvic)").
+			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+			SetErr(err).
+			Logfs("mmbDvic", mmbDvic)
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
 
-	reply.SessTkn = sessTkn
+	reply.SessTkn = encToken
 	reply.MmbStCd = mmbInfo.MmbStCd
 	reply.MmbNtryStMsg = comCdInfo.RefnValue1
 

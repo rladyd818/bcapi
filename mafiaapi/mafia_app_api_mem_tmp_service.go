@@ -231,19 +231,19 @@ func nunStopLogin(c *gin.Context) {
 			return
 		}
 
-		// 앱토큰정보
-		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-			})
-			return
-		}
+		//// 앱토큰정보
+		//appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
+		//if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
+		//	// 오류 회신
+		//	c.JSON(http.StatusOK, gin.H{
+		//		bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
+		//	})
+		//	return
+		//}
+		//
+		//tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
 
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.NunStopLogin(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.NonStopLoginReq))
+		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.NunStopLogin( /*appTokenInfo, tokenKey, */ db, reqInfo.D.(*bmlmafiamem.NonStopLoginReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
