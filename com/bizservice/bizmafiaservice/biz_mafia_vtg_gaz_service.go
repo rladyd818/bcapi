@@ -4000,9 +4000,16 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 // @Description :
 func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotEndReqInfo) (bool, string, string) {
 
+	var (
+		pushMsgData      bmlmafiacommon.PushMsgAL00100017
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+
+		cartVotInfo bmlmafiavtg.CartVotInfo
+	)
+
 	srvrTime, _ := utility.GetSrvrTime(db)
-	//
-	//votBrdAuthYn, err := votBrdAdminAuthCheck(db, pMmbInfo, pRequest.CartNo, pRequest.CartVotBrdNo)
+
+	//votBrdAuthYn, err := votBrdAuthCheck(db, pMmbInfo, pRequest.CartNo, pRequest.CartVotBrdNo)
 	//
 	//if strings.Compare(votBrdAuthYn, "Y") != 0 {
 	//	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpPlanSscrpMmbListInq-->TotSscrpMmbCnt-->Count", err.Error())
@@ -4037,6 +4044,57 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221010)
 		return false, bcnmafiacommon.E002221010, bcnmafiacommon.E002221088Msg
+	}
+
+	// 카르텔명, 투표제목 조회
+	d2 := db.Select(`
+			c.cart_nm,
+			cv.vot_title
+		`).
+		Table("(SELECT cart_reg_id, cart_nm FROM cart WHERE cart_no = ?) c", pRequest.CartNo).
+		Joins("INNER JOIN cart_vot_brd cvb ON cvb.cart_reg_id = c.cart_reg_id").
+		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
+		Where("cv.cart_vot_no = ?", pRequest.CartVotNo)
+	err = d2.Find(&cartVotInfo).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->VotOrgImg-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211085, err.Error())
+		return false, bcnmafiacommon.E002211085, bcnmafiacommon.E002221088Msg
+	}
+
+	// 투표 참여자 조회
+	d3 := db.Select(`
+			receiver_mi.mmb_reg_id 	MmbRegId,
+			? 	SndgMmbRegId,
+			receiver_md.push_id   PushId
+		`, pMmbInfo.MmbRegId).
+		Table(`(SELECT cart_vot_reg_id FROM cart_vot WHERE cart_vot_no = ?) cv`, pRequest.CartVotNo).
+		Joins("INNER JOIN mmb_cart_vot_ptcn_info mcvpi ON mcvpi.cart_vot_reg_id = cv.cart_vot_reg_id").
+		Joins("INNER JOIN (SELECT * FROM mmb_info WHERE mmb_st_cd = ?) receiver_mi ON receiver_mi.mmb_reg_id = mcvpi.mmb_reg_id", bcnmafiamem.StepAllCompl).
+		Joins("LEFT OUTER JOIN (SELECT * FROM mmb_dvic WHERE dvic_st_cd = ?) receiver_md ON receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id", bcnmafiamem.DvicStUsing)
+	err = d3.Scan(&pushMsgTrmsInfos).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotEnd-->pushMsgTrmsInfos-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211085, err.Error())
+		return false, bcnmafiacommon.E002211085, bcnmafiacommon.E002221088Msg
+	}
+
+	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+	pushMsgData.CartNm = cartVotInfo.CartNm
+	pushMsgData.CartNo = pRequest.CartNo
+	pushMsgData.VotTitle = cartVotInfo.CartVotTitle
+	pushMsgData.VotBrdNo = pRequest.CartVotBrdNo
+	pushMsgData.VotNo = pRequest.CartVotNo
+
+	resultFlag, errMsg, pushMsgReqInfo := utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartVotEnd --> ConvertStructToMap(pushMsgData)", errMsg)
+	}
+
+	// Push 발송
+	resultFlag, errCd, errMsg := utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdCartVotEnd, pushMsgTrmsInfos, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartVotEnd --> MsgMassTrms", errCd, errMsg)
 	}
 
 	return true, "", ""
