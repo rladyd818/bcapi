@@ -16,8 +16,8 @@ type OptoRegInfo struct {
 
 // 카르텔투표정보
 type CartVotInfo struct {
-	CartNm       string //카르텔명
-	CartVotTitle string //카르텔투표제목
+	CartNm   string //카르텔명
+	VotTitle string //카르텔투표제목
 }
 
 // 카르텔회원등급정보

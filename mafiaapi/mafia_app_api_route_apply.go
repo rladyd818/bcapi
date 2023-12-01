@@ -639,10 +639,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/usrcartlvoteboarddetilinquiry", usrCartVotBrdDtlsInq)                         // VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
 	}
 
-	// // 테스트용
+	// 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
-	//	//rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	// rgAppApiTest.POST("/pointchargprocess", PintChagProc) // 포인트 충전 처리
+	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
 	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트

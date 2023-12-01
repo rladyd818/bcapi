@@ -4082,7 +4082,7 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNm = cartVotInfo.CartNm
 	pushMsgData.CartNo = pRequest.CartNo
-	pushMsgData.VotTitle = cartVotInfo.CartVotTitle
+	pushMsgData.VotTitle = cartVotInfo.VotTitle
 	pushMsgData.VotBrdNo = pRequest.CartVotBrdNo
 	pushMsgData.VotNo = pRequest.CartVotNo
 

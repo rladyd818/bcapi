@@ -841,7 +841,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		vots = make([]bmlmafiacart.VotItemForPostInfoInq, 0)
 	}
 
-	post.VotPtcnPpleCnt = votPtcnPpleCnt //투표참여인원수
+	post.VotPtcnPpleCnt = votPtcnPpleCnt // 투표참여인원수
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 				SymptyMmbNo
@@ -1066,8 +1066,6 @@ func ShtplPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostComentListInqReq) (
 	reply bmlmafiashtp.ShtplPostComentListInqReply, yn bool, errCd string, errMsg string) {
 	var (
-		//cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
-		//enc               *utility.ErrNCode
 		encNew *utility.ErrNCode
 	)
 

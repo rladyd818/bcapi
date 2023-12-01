@@ -8,6 +8,7 @@
 *.log
 *.tar.gz
 .idea/
+.DS_Store
 
 # Hyperledger Fabric MSP
 org1/

@@ -101,10 +101,8 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 	if workCtx.bcNodeCumErrNum >= ethReconThr {
 		if workCtx.bcNodeCumErrNum == ethReconThr {
 			workCtx.bcNodeCumErrNum++
-			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "[FATAL] no response from eth node server")
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "[FATAL][ETH] NO RESPONSE from node server. Recovering...")
 		}
-
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "Recovering Eth connection...")
 
 		rpcClient, err := rpc.Dial(w.MustGet("eth_url").(string))
 		if err == nil {
@@ -116,18 +114,16 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 
 			chainID, nodeErr := newClient.ChainID(ctx)
 			if nodeErr == nil {
-				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "Connection RECOVERED!")
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "[ETH] Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
 
 				w.Use("eth", newClient)
 				w.Use("eth_signer", types.LatestSignerForChainID(chainID))
 			} else {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->ChainID", nodeErr)
 				return ethSyncPeriodRecon, nodeErr
 			}
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->Dial", err)
 			return ethSyncPeriodRecon, err
 		}
 	}
@@ -137,7 +133,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 
 	latestBlockNum, err := client.BlockNumber(ctx)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc->BlockNumber", err)
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "ethNodeSyncTimerFunc->BlockNumber", err)
 		workCtx.bcNodeCumErrNum++
 		return ethSyncPeriodError, err
 	}
