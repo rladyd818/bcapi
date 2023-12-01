@@ -291,7 +291,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		postFile.RegSeq = v.StrmVideoFileIdx
 		postFile.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 		postFile.ApndFileDvCd = bcnmafiacart.PostApndFileVideo
-		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.StrmVideoFileNm, postFile.PostFileNo)
+		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BrdNo, commonReply.BltnNo, postFile.PostFileNo, v.StrmVideoFileNm)
 		if err != nil {
 			encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
 				SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
@@ -836,7 +836,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		vots = make([]bmlmafiacart.VotItemForPostInfoInq, 0)
 	}
 
-	post.VotPtcnPpleCnt = votPtcnPpleCnt //투표참여인원수
+	post.VotPtcnPpleCnt = votPtcnPpleCnt // 투표참여인원수
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 				SymptyMmbNo
@@ -1088,20 +1088,20 @@ func ShtplPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostComentListInqReq) (
 	reply bmlmafiashtp.ShtplPostComentListInqReply, yn bool, errCd string, errMsg string) {
 	var (
-		//cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
-		//enc               *utility.ErrNCode
+		// cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
+		// enc               *utility.ErrNCode
 		encNew *utility.ErrNCode
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	//// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	//cartNBrdNEntyV110, enc = /*CART-15-001	댓글  목록  조회*/ getCartNBrdNEntryAfterCheckPostAuthV110(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
-	//if enc != nil {
+	// // -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
+	// cartNBrdNEntyV110, enc = /*CART-15-001	댓글  목록  조회*/ getCartNBrdNEntryAfterCheckPostAuthV110(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	// if enc != nil {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
+	// }
+	// utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
 	// 게시물 조회
 	reply.ComentList = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
