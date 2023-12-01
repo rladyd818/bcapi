@@ -272,7 +272,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReq.FileApndYn = bcnmafiacart.FlagY
+	commonReq.FileApndYn = bcnmafiacart.FlagN
 	commonReq.BdyRlseYn = bcnmafiacart.FlagY
 	commonReq.ComentRlseYn = bcnmafiacart.FlagY
 	commonReq.VotYn = bcnmafiacart.FlagN
@@ -1225,20 +1225,20 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	//// 레코드 락
-	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&cartPost, cartPost)
-	//err = crdValid.Error
-	//if err != nil {
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&cartPost, cartPost)
+	// err = crdValid.Error
+	// if err != nil {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//if crdValid.RowsAffected < 1 {
+	// }
+	// if crdValid.RowsAffected < 1 {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//crdValid = nil
+	// }
+	// crdValid = nil
 
 	// 게시물 상태 및 변환아이디 업데이트
 	cartPost.PostStCd = videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)]
@@ -1258,20 +1258,20 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	}
 	crdValid = nil
 
-	//// 레코드 락
-	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
-	//err = crdValid.Error
-	//if err != nil {
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	// err = crdValid.Error
+	// if err != nil {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//if crdValid.RowsAffected < 1 {
+	// }
+	// if crdValid.RowsAffected < 1 {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//crdValid = nil
+	// }
+	// crdValid = nil
 
 	postFile.FileLogicPath = pRequest.TrnfFilePath
 	postFile.TrnfId = pRequest.JobId
@@ -1431,20 +1431,20 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	//// 레코드 락
-	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
-	//err = crdValid.Error
-	//if err != nil {
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	// err = crdValid.Error
+	// if err != nil {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//if crdValid.RowsAffected < 1 {
+	// }
+	// if crdValid.RowsAffected < 1 {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
-	//crdValid = nil
+	// }
+	// crdValid = nil
 
 	// 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
 	postFile.TrnfId = pRequest.JobId
