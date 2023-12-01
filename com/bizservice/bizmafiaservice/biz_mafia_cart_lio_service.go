@@ -1710,7 +1710,7 @@ func UpldFileFromTmpUrl(pS3BucketName string, pS3SubDirPath string, pTmpImgUrl s
 func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo string, pPostFileNo string, pFileNm string) (bmlmafiacart.PresignedRequestInfo, error) {
 	var reply bmlmafiacart.PresignedRequestInfo
 
-	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format(time.RFC3339) // 파일명 base64 인코딩+타임스탬프
+	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
 	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingServingDomain, pCartNo, pBltnNo, base64FileNm)
