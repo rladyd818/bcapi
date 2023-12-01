@@ -1192,7 +1192,6 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
-	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
@@ -1201,9 +1200,9 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
-		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
-			if !enc.TxSucess() {
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -1212,15 +1211,34 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
+	//// 레코드 락
+	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&cartPost, cartPost)
+	//err = crdValid.Error
+	//if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//crdValid = nil
 
 	// 게시물 상태 및 변환아이디 업데이트
 	cartPost.PostStCd = videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)]
@@ -1239,6 +1257,21 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
+
+	//// 레코드 락
+	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	//err = crdValid.Error
+	//if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//crdValid = nil
 
 	postFile.FileLogicPath = pRequest.TrnfFilePath
 	postFile.TrnfId = pRequest.JobId
@@ -1365,7 +1398,6 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
 	postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 
-	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
 	tx = db.Begin()
 	defer func() {
@@ -1374,9 +1406,9 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
 		}
 
-		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", enc.TxSucess(), enc.Name(), enc.Error())
-			if !enc.TxSucess() {
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
 				tx.Rollback()
 				return
 			}
@@ -1385,15 +1417,34 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		txErr = tx.Commit().Error
 		if txErr != nil {
 			tx.Rollback()
-			enc = enc.NewTxSuccess(pMmbInfo, "Commit", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, txErr)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
 			return
 		}
 	}()
 
 	if err = tx.Error; err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "tx.Error", bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
+	//// 레코드 락
+	//crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	//err = crdValid.Error
+	//if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
+	//crdValid = nil
 
 	// 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
 	postFile.TrnfId = pRequest.JobId
