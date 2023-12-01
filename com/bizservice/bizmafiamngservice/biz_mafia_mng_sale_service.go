@@ -773,7 +773,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 // @Description :
 func SaleImgDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgDel *bmlmafiamngsale.SaleImgDel) (bool, string, string) {
 
-	dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ?", pSaleImgDel.CartNftXpsPsnCd).Delete(&dbmlmafiasale.CartNftSaleInfo{})
+	dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ? AND cart_nft_sale_reg_id = (SELECT cnsi.cart_nft_sale_reg_id FROM cart_nft_sale_info cnsi WHERE cnsi.cart_nft_sale_no = ?)", pSaleImgDel.CartNftXpsPsnCd, pSaleImgDel.CartNftSaleNo).Delete(&dbmlmafiasale.CartNftSaleImg{})
 	if err := dbSaleImgDelete.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgDelReqInfo-->dbSaleImgDelete.Delete")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400008, err.Error())

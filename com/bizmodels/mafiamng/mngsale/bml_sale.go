@@ -144,8 +144,8 @@ type SaleImgListInqReply struct {
 
 // 판매이미지저장 요청
 type SaleImgSave struct {
-	AdmnNo          string `json:"admin_number" binding:"required"`
-	CartNftSaleNo   string `json:"cartl_nft_sl_number" binding:"required"`              // 카르텔NFT판매번호        //관리자번호
+	AdmnNo          string `json:"admin_number" binding:"required"`                     //관리자번호
+	CartNftSaleNo   string `json:"cartl_nft_sl_number" binding:"required"`              // 카르텔NFT판매번호
 	CartNftXpsPsnCd string `json:"cartl_nft_exposure_position_code" binding:"required"` // 카르텔NFT노출위치코드
 	ImgFilePath     string `json:"img_file_path" binding:"required"`                    // 이미지파일경로
 }
@@ -153,6 +153,7 @@ type SaleImgSave struct {
 // 판매이미지삭제 요청
 type SaleImgDel struct {
 	AdmnNo          string `json:"admin_number" binding:"required"`                     // 관리자번호
+	CartNftSaleNo   string `json:"cartl_nft_sl_number" binding:"required"`              // 카르텔NFT판매번호
 	CartNftXpsPsnCd string `json:"cartl_nft_exposure_position_code" binding:"required"` // 카르텔NFT노출위치코드
 }
 

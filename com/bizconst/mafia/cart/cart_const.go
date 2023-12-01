@@ -369,6 +369,7 @@ const (
 	NotcTyCdCartMmbGrdRnw   = "AL00100010" // 카르텔 맴버 권한 변경 알림
 	NotcTyCdCartOpenApcRslt = "AL00100011" // 카르텔 개설 신청 결과 알림
 	NotcTyCdSpos            = "AL00100012" // 후원 알림
+	NotcTyCdCartVotEnd      = "AL00100017" // 카르텔 투표 종료 알림
 
 	// 그룹코드
 	CdGrpIdPostApndFileDv = "CA010" // 	첨부파일구분 그룹코드
