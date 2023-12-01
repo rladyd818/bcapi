@@ -442,6 +442,76 @@ type PushMsgDataAL00100012 struct {
 	CartNo    string `json:"cartl_number"`    // 카르텔번호
 }
 
+// PushMsgAL00100013 : 런치패드 판매 시작 알림
+type PushMsgAL00100013 struct {
+	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+}
+
+// PushMsgDataAL00100013 : 런치패드 판매 시작 알림
+type PushMsgDataAL00100013 struct {
+	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+}
+
+// PushMsgAL00100014 : 런치패드 판매 종료 알림
+type PushMsgAL00100014 struct {
+	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+}
+
+// PushMsgDataAL00100014 : 런치패드 판매 종료 알림
+type PushMsgDataAL00100014 struct {
+	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+}
+
+// PushMsgAL00100015 : 런치패드 판매 예정 알림
+type PushMsgAL00100015 struct {
+	NftSaleNm string `json:"nft_sl_name"` //NFT판매명
+	SaleStrdt string `json:"sl_startdt"`  //판매시작일
+}
+
+// PushMsgDataAL00100015 : 런치패드 판매 예정 알림
+type PushMsgDataAL00100015 struct {
+	NotcTypCd string `json:"note_type_code"`  // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"` // 링크화면코드
+}
+
+// PushMsgAL00100016 : 카르텔 투표 진행(신규) 상태 변경
+type PushMsgAL00100016 struct {
+	CartNm   string `json:"cartl_name"`        //카르텔명
+	CartNo   string `json:"cartl_number"`      //카르텔번호
+	VotTitle string `json:"vote_title"`        //투표제목
+	VotBrdNo string `json:"vote_board_number"` //투표게시판번호
+	VotNo    string `json:"vote_number"`       //투표번호
+}
+
+// PushMsgDataAL00100016 : 카르텔 투표 진행(신규) 상태 변경
+type PushMsgDataAL00100016 struct {
+	NotcTypCd string `json:"note_type_code"`    // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"`   // 링크화면코드
+	CartNo    string `json:"cartl_number"`      //카르텔번호
+	VotBrdNo  string `json:"vote_board_number"` //투표게시판번호
+	VotNo     string `json:"vote_number"`       //투표번호
+}
+
+// PushMsgAL00100017 : 참여한 카르텔 투표 종료 상태 변경
+type PushMsgAL00100017 struct {
+	CartNm   string `json:"cartl_name"`        //카르텔명
+	CartNo   string `json:"cartl_number"`      //카르텔번호
+	VotTitle string `json:"vote_title"`        //투표제목
+	VotBrdNo string `json:"vote_board_number"` //투표게시판번호
+	VotNo    string `json:"vote_number"`       //투표번호
+}
+
+// PushMsgDataAL00100017 : 참여한 카르텔 투표 종료 상태 변경
+type PushMsgDataAL00100017 struct {
+	NotcTypCd string `json:"note_type_code"`    // 알림유형코드
+	LnkScrnCd string `json:"lnk_screen_code"`   // 링크화면코드
+	CartNo    string `json:"cartl_number"`      //카르텔번호
+	VotBrdNo  string `json:"vote_board_number"` //투표게시판번호
+	VotNo     string `json:"vote_number"`       //투표번호
+}
+
 // MsgTrmsList : 메시지 전송 목록
 type MsgTrmsList struct {
 	MsgTrmsInfo []MsgTrmsInfo `json:"message_tranmsn_info"` // 메시지전송정보

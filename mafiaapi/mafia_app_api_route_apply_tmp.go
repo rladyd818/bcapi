@@ -44,6 +44,10 @@ func MafiaAppAPIApplyRoutesTmp(r *gin.RouterGroup) {
 	//	rgAthctnAPIs.POST("/joinforcetothemafiaofficial", joinForceToTheMafiaOfficial) // 마피아 카르텔 미가입자의 강제 가입
 	//}
 	//
+	//rgAthAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	//{
+	//	rgAthAPIs.POST("/nunstoplogin", nunStopLogin) // 앱인증, 로그인소셜인증, 핀번호입력까지 일사천리 로그인
+	//}
 	//rgAthctnmAPIs := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	//{
 	//	rgAthctnmAPIs.POST("/socialcertfcfk", socCertFakeReq)         // MEM-02-001 소셜 인증 요청

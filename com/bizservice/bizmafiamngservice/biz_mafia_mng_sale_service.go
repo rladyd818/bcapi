@@ -595,7 +595,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 		}
 
 		// 기존 판매이미지 정보 삭제
-		dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ?", pSaleImgSave.CartNftXpsPsnCd).Delete(&dbmlmafiasale.CartNftSaleImg{})
+		dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ? AND cart_nft_sale_reg_id = (SELECT cnsi.cart_nft_sale_reg_id FROM cart_nft_sale_info cnsi WHERE cnsi.cart_nft_sale_no = ?)", pSaleImgSave.CartNftXpsPsnCd, pSaleImgSave.CartNftSaleNo).Delete(&dbmlmafiasale.CartNftSaleImg{})
 		if err := dbSaleImgDelete.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgSaveReqInfo-->dbSaleImgDelete.Delete")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400007, err.Error())
@@ -773,7 +773,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 // @Description :
 func SaleImgDelReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImgDel *bmlmafiamngsale.SaleImgDel) (bool, string, string) {
 
-	dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ?", pSaleImgDel.CartNftXpsPsnCd).Delete(&dbmlmafiasale.CartNftSaleInfo{})
+	dbSaleImgDelete := db.Where("cart_nft_xps_psn_cd = ? AND cart_nft_sale_reg_id = (SELECT cnsi.cart_nft_sale_reg_id FROM cart_nft_sale_info cnsi WHERE cnsi.cart_nft_sale_no = ?)", pSaleImgDel.CartNftXpsPsnCd, pSaleImgDel.CartNftSaleNo).Delete(&dbmlmafiasale.CartNftSaleImg{})
 	if err := dbSaleImgDelete.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleImgDelReqInfo-->dbSaleImgDelete.Delete")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400008, err.Error())
@@ -1161,6 +1161,27 @@ func SalePriceInfoChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbIsExistsSalePriceInfo.Take")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
 		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	// 등록된 판매가격정보를 사용하여 이미 결제된건이 있는지 확인
+	var isExistsPmtInfo bool
+	dbIsExistsPmtInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_nft_pmt_info
+			WHERE cart_nft_sale_price_reg_id = ?
+		)
+	`, prevSalePriceInfo.CartNftSalePriceRegId)
+	if err := dbIsExistsPmtInfo.Take(&isExistsPmtInfo).Error; err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbIsExistsPmtInfo.Take")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400014, err.Error())
+		return false, bcnmafiamngcommon.ME002400014, bcnmafiamngcommon.ME002400014Msg
+	}
+
+	if isExistsPmtInfo {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePriceInfoChgReqInfo-->dbIsExistsPmtInfo.Take result true")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME002400030, isExistsPmtInfo)
+		return false, bcnmafiamngcommon.ME002400030, bcnmafiamngcommon.ME002400030Msg
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
