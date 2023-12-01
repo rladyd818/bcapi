@@ -9,13 +9,13 @@ import (
 
 // ShtplBrdRegReq SHTP-01-001 숏플 게시판 등록 요청
 type ShtplBrdRegReq struct {
-	MmbNo     string `json:"member_number" binding:"required"`     //회원번호
-	CartNo    string `json:"cartl_number" binding:"required"`      //카르텔번호
-	BrdNm     string `json:"board_name" binding:"required"`        //게시판명
-	BrdRlseYn string `json:"board_release_fg" binding:"omitempty"` //게시판공개여부
+	MmbNo     string `json:"member_number" binding:"required"`     // 회원번호
+	CartNo    string `json:"cartl_number" binding:"required"`      // 카르텔번호
+	BrdNm     string `json:"board_name" binding:"required"`        // 게시판명
+	BrdRlseYn string `json:"board_release_fg" binding:"omitempty"` // 게시판공개여부
 }
 type ShtplBrdRegReply struct {
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
 // ShtplPostRegReq SHTP-02-001 숏플 게시물 등록 요청
@@ -25,23 +25,23 @@ type ShtplPostRegReq struct {
 	BrdNo             string                                                `json:"board_number" binding:"required"`           // 게시판번호
 	PostCtt           string                                                `json:"post_contents" binding:"required"`          // 게시물내용
 	PostFileList      []bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
-	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReq                   `json:"stremg_video_file_list" binding:"required"` //스트리밍동영상파일목록
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReq                   `json:"stremg_video_file_list" binding:"required"` // 스트리밍동영상파일목록
 }
 type ShtplPostRegReply struct {
-	BrdNo             string                                `json:"board_number"`                //게시판번호
-	BrdTypCd          string                                `json:"board_type_code"`             //게시판유형코드
-	BltnNo            string                                `json:"bulletin_number"`             //게시번호
-	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      //스트리밍동영상파일목록
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+	BrdNo             string                                `json:"board_number"`                // 게시판번호
+	BrdTypCd          string                                `json:"board_type_code"`             // 게시판유형코드
+	BltnNo            string                                `json:"bulletin_number"`             // 게시번호
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 type StrmVideoFileList4ShtplPostRegReq struct {
-	StrmVideoFileIdx int64  `json:"stremg_video_file_indexnumber" binding:"required"` //스트리밍동영상파일순번
-	StrmVideoFileNm  string `json:"stremg_video_file_name" binding:"required"`        //스트리밍동영상파일명
+	StrmVideoFileIdx int64  `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
+	StrmVideoFileNm  string `json:"stremg_video_file_name" binding:"required"`        // 스트리밍동영상파일명
 }
 type StrmVideoFileList4ShtplPostRegReply struct {
-	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` //스트리밍동영상파일순번
-	StrmVideoFileUrl   string      `json:"stremg_video_file_url"`         //스트리밍동영상파일url
-	StrmVideoUpldHeadr http.Header `json:"stremg_video_upload_header"`    //스트리밍동영상업로드헤더
+	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` // 스트리밍동영상파일순번
+	StrmVideoFileUrl   string      `json:"stremg_video_file_url"`         // 스트리밍동영상파일url
+	StrmVideoUpldHeadr http.Header `json:"stremg_video_upload_header"`    // 스트리밍동영상업로드헤더
 }
 
 // ShtplPostChgReq SHTP-02-002 숏플 게시물 수정 요청
@@ -63,27 +63,27 @@ type ShtplPostDelReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
 }
 type ShtplPostDelReply struct {
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
 // ShtplPostComentListInqReq SHTP-03-001 숏플 댓글 목록 조회
 type ShtplPostComentListInqReq = bmlmafiacart.PostComentListInqReq
 type ShtplPostComentListInqReply struct {
-	ComentList        []bmlmafiacart.ComentForPostComentListInq `json:"comment_list"`                //댓글목록
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+	ComentList        []bmlmafiacart.ComentForPostComentListInq `json:"comment_list"`                // 댓글목록
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
 // ShtplVideoTrnfRsltProcReq SHTP-04-001 숏플 동영상 변환 결과 처리
 type ShtplVideoTrnfRsltProcReq struct {
-	CartNo       string `json:"cartl_number" binding:"required"`           //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`           //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`        //게시번호
-	PostFileNo   string `json:"post_file_number" binding:"required"`       //게시물파일번호
-	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"`   //변환파일경로
-	JobSt        string `json:"job_state" binding:"required"`              //작업상태
-	JobId        string `json:"job_id" binding:"omitempty"`                //작업id
-	ProcErrMsg   string `json:"process_error_message" binding:"omitempty"` //처리오류메시지
-	GudMsg       string `json:"guide_message" binding:"omitempty"`         //안내메시지
+	CartNo       string `json:"cartl_number" binding:"omitempty"`          // 카르텔번호
+	BrdNo        string `json:"board_number" binding:"omitempty"`          // 게시판번호
+	BltnNo       string `json:"bulletin_number" binding:"omitempty"`       // 게시번호
+	PostFileNo   string `json:"post_file_number" binding:"omitempty"`      // 게시물파일번호
+	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"`   // 변환파일경로
+	JobSt        string `json:"job_state" binding:"omitempty"`             // 작업상태
+	JobId        string `json:"job_id" binding:"omitempty"`                // 작업id
+	ProcErrMsg   string `json:"process_error_message" binding:"omitempty"` // 처리오류메시지
+	GudMsg       string `json:"guide_message" binding:"omitempty"`         // 안내메시지
 }
 type ShtplVideoTrnfRsltProcReply struct {
 }
@@ -101,15 +101,15 @@ type ShtplVideoTrnfRsltVo struct {
 	dbmlmafiacart.CartPost
 
 	// post_file
-	//CartPostRegId string `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
+	// CartPostRegId string `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`           // 등록SEQ
-	PostFileNo    string    `json:"post_file_number" gorm:"column:post_file_no"`          //게시물파일번호
+	PostFileNo    string    `json:"post_file_number" gorm:"column:post_file_no"`          // 게시물파일번호
 	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"` // 첨부파일구분코드
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`         // 파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`        // 파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                      // 파일명
 	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                      // 파일크기
-	TrnfId        string    `json:"transform_id" gorm:"column:trnf_id"`                   //변환ID
+	TrnfId        string    `json:"transform_id" gorm:"column:trnf_id"`                   // 변환ID
 	PfRegdt       time.Time `json:"registdate" gorm:"column:regdt"`                       // 등록일
 	PfRegr        string    `json:"regusr" gorm:"column:regr"`                            // 등록자
 }
