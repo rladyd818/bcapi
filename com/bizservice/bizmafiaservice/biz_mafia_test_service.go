@@ -2,18 +2,22 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
 	"bcapi/lib/utility"
 	"context"
+	"database/sql"
 	"fmt"
 	"math/big"
 	"net/http"
@@ -543,4 +547,181 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	fmt.Println("password: " + hashed)
 
 	return true, "", ""
+}
+
+// PintChagProc : 포인트 충전 처리
+// @Summary :
+// @Description :
+func PintChagProc(db *gorm.DB, pRequest *bmlmafiacommon.PintChagProcReq) (bool, string, string, bmlmafiacommon.PintChagProcReply) {
+
+	var reply bmlmafiacommon.PintChagProcReply
+
+	ok, errCd, errMsg, pMmbInfo := GetMmbInfo(db, "", pRequest.MmbNo)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagProc->GetMmbInfo", errCd, errMsg)
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	var pint dbmlmafiapint.Pint
+	dbPint := db.Select("p.pint_reg_id").Table("pint p").Where("p.pint_st_cd = ? AND p.pint_dv_cd = ?", bcnmafiapint.PintStUse, bcnmafiapint.PintDvCdPy)
+	if err := dbPint.Take(&pint).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagProc->Take", err.Error())
+		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
+	}
+
+	var pintChagInfo dbmlmafiapint.PintChagInfo
+	dbPintChagInfo := db.Table("pint_chag_info pci")
+	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.pint_chag_no = ? AND use_yn = 'Y'", pint.PintRegId, pRequest.PintChagNo)
+	if err := dbPintChagInfo.Take(&pintChagInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Take(&pintChagInfo)", err.Error())
+		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
+	}
+
+	ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(db, pMmbInfo.MmbRegId, pint.PintRegId)
+	if !ok {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->GetMmbHoldPint", errCd, errMsg)
+		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
+	}
+
+	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// '결제중' 상태의 충전결제정보 생성
+	pintChagPmtInfo := dbmlmafiapint.PintChagPmtInfo{
+		PintChagPmtRegId: utility.MakeBizID(bcnmafiapint.PrefixRegIdPintChagPmt, bcnmafiapint.SuffixRegId4),
+		ChagPmtNo:        utility.MakeBizNumber(bcnmafiapint.PrefixNoPintChagPmt, bcnmafiapint.SuffixNo18),
+		MmbRegId:         pMmbInfo.MmbRegId,
+		PintChagRegId:    pintChagInfo.PintChagRegId,    // 충전정보의 등록 ID
+		ChagPint:         pintChagInfo.ChagPint,         // 충전정보의 충전 포인트
+		PmtAmt:           pintChagInfo.ChagPmtAmt,       // 충전정보의 충전 결제금액
+		MbleOsCd:         pintChagInfo.MbleOsCd,         // 충전정보의 모바일 OS 코드
+		ItlmMmsCnt:       0,                             // 할부 개월수
+		PmtTypCd:         bcnmafiacart.PmtTypCreditCard, // 신용카드
+		PmtReqdt:         srvrTime,                      // 결제요청일
+		PmtStCd:          bcnmafiacart.PmtStPaying,      // 결제중 -> 결제완료 or 결제실패 업데이트
+	}
+
+	if err := db.Table("pint_chag_pmt_info").Create(&pintChagPmtInfo).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Create(PintChagPmtInfo)", err.Error())
+		return false, bcnmafiacommon.E001900003, bcnmafiacommon.E001900003Msg, reply
+	}
+
+	// --------- 신용카드 결제 시작 ---------
+	//
+	// // PG 액세스 토큰 획득
+	// payAcsTkn, err := GetPGAcsTkn(pMmbInfo)
+	// if err != nil {
+	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->GetPGAcsTkn", err.Error())
+	// 	return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg
+	// }
+	//
+	// var cardCate string
+	// switch mmbLegtPmtMetdInfo.PmtMetdDvCd {
+	// case bcnmafiacommon.PmtMetdDvPsnl: // 개인
+	// 	cardCate = "0"
+	// case bcnmafiacommon.PmtMetdDvCrpn: // 법인
+	// 	cardCate = "1"
+	// }
+	//
+	// withVatPrice := decimal.NewFromInt(pintChagInfo.ChagPmtAmt)
+	// vat := withVatPrice.Div(decimal.NewFromInt(11)).Floor() // VAT 소수점 버림
+	//
+	// // 빌키결제 요청정보 생성
+	// payInfo := utility.BillKeyPayReq{
+	// 	BillingToken: mmbLegtPmtMetdInfo.PmtTkn,        // 빌키
+	// 	BuyerTel:     pMmbInfo.CphoneNo,                // 휴대폰번호
+	// 	CardCate:     cardCate,                         // 개인 법인 구분
+	// 	GoodsName:    pintChagInfo.PintChagNm,          // 상품명 	 ex) 100 불렛
+	// 	Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
+	// 	Installment:  "0",                              // 할부개월수
+	// 	ProductType:  1,                                // 1: 디지털컨텐츠
+	// 	TestPay:      bmlcommon.GetConfig().PgTestYn,   // Y인 경우 추후 결제 취소됨
+	// 	TaxFlag:      "00",                             // '00': 과세
+	// 	TotalAmount:  withVatPrice.String(),            // 결제금액
+	// 	VatAmount:    vat.String(),                     // VAT 금액
+	// }
+	//
+	// err, payRes := utility.BillKeyApiRequest(payAcsTkn, "billkeypay", payInfo)
+	// if err != nil {
+	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch-->BillKeyApiRequest", err.Error())
+	// 	return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg
+	// }
+	//
+	// /*
+	// 	pseudo code
+	// 	if 결제실패 {
+	// 		pint_chag_pmt_info 			-> 상태코드[결제실패] 업데이트
+	// 		if update fail {
+	// 			팀즈 알림
+	// 		}
+	// 	}
+	// 	else 결제성공 {
+	// 		pint_chag_pmt_info 			-> PG응답 업데이트
+	// 		transaction {
+	// 			1. pint_acml 			-> 적립 데이터 생성
+	// 			2. pint_chag_pmt_info 	-> 상태코드[결제완료], 결제완료일 업데이트
+	// 			3. pint 				-> 충전 포인트, 적립 포인트 업데이트 (string Exec)
+	// 			4. mmb_hold_pint 		-> 보유 포인트 업데이트 (string Exec)
+	// 		}
+	// 		if commit failed {
+	// 			상태코드[결제실패], 결제취소일 업데이트
+	// 			망취소
+	// 			if 망취소 실패 {
+	// 				팀즈 알림
+	// 			}
+	// 		}
+	// 	}
+	// */
+	// scssYn := utility.ResValidator(&payRes).ResValid()
+	// if !scssYn {
+	// 	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStPmtFlr // 결제실패
+	// 	if err := db.Model(&pintChagPmtInfo).Updates(&pintChagPmtInfo).Error; err != nil {
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates", fmt.Sprintf("payment failed AND also failed to update PmtStCd to 'failure': %#v", pintChagPmtInfo))
+	// 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates", err.Error())
+	// 	}
+	//
+	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch", fmt.Sprintf("payment failed, PintChagPmtRegId: %v", pintChagPmtInfo.PintChagPmtRegId))
+	// 	return false, bcnmafiacommon.E001900009, bcnmafiacommon.E001900009Msg
+	// }
+	//
+	// // 결제성공 로그 transeq, ID로 승인 취소 가능
+	// utility.PrintLog(pMmbInfo, bcncommon.SystemLogInfo, "PintLegtPch->payInfo", fmt.Sprintf("payment success->PintChagPmtRegId: %v, approvalNumber: %v, transeq: %v, ID: %v", pintChagPmtInfo.PintChagPmtRegId, *payRes.Content.ApprovalNumber, *payRes.Content.Transeq, *payRes.Content.ID))
+
+	// 결제성공 시 상태코드를 제외한 PG정보를 먼저 업데이트함
+	pmtCplDt, _ := utility.GetSrvrTime(db)
+	pintChagPmtInfo.PmtCpldt = sql.NullTime{Time: pmtCplDt, Valid: true} // 결제완료일
+	pintChagPmtInfo.PmtStCd = bcnmafiacart.PmtStCompletePayment
+	// pintChagPmtInfo.LegtPmtApvNo = sql.NullString{String: *payRes.Content.ApprovalNumber, Valid: true} // 법정화폐결제승인번호
+	// pintChagPmtInfo.PgOrdrNo = sql.NullString{String: *payRes.Content.OrderNo, Valid: true}            // PG주문번호
+	// pintChagPmtInfo.PgTrscNo = sql.NullString{String: *payRes.Content.ID, Valid: true}                 // PG트랜잭션번호
+	// pintChagPmtInfo.LegtTrsnNo = sql.NullString{String: *payRes.Content.Transeq, Valid: true}          // 법정화폐거래번호
+	if err := db.Updates(&pintChagPmtInfo).Error; err != nil {
+		// utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Updates(&pintChagPmtInfo)", fmt.Sprintf("payment success->PintChagPmtRegId: %v, approvalNumber: %v, transeq: %v, ID: %v", pintChagPmtInfo.PintChagPmtRegId, *payRes.Content.ApprovalNumber, *payRes.Content.Transeq, *payRes.Content.ID))
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintLegtPch->Updates(&pintChagPmtInfo)", err.Error())
+		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
+	}
+
+	tx := db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+	if ok, err := PintAcmlProcWithTx(tx, pMmbInfo, mmbHoldPint.HoldPint, pintChagPmtInfo.ChagPint, bcnmafiapint.PintAcmlCdChag, pintChagPmtInfo.PintChagPmtRegId); !ok {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->PintAcmlProcWithTx", err.Error())
+		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
+	}
+
+	// 트랜잭션 COMMIT or 오류시 Rollback
+	txErr := tx.Commit().Error
+	if txErr != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "PintLegtPch->Commit Error", txErr.Error())
+		return false, bcnmafiacommon.E001900008, bcnmafiacommon.E001900008Msg, reply
+	}
+
+	reply.ChagBefPint = mmbHoldPint.HoldPint
+	reply.ChagAfPint = mmbHoldPint.HoldPint + pintChagInfo.ChagPint
+
+	return true, "", "", reply
 }

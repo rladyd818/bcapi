@@ -543,3 +543,13 @@ type LgnMainPoupInfoReplyInfo struct {
 	Title  string `json:"title" gorm:"column:noti_title"`  // 제목
 	Ctt    string `json:"contents" gorm:"column:noti_ctt"` // 내용
 }
+
+type PintChagProcReq struct {
+	MmbNo      string `json:"member_number"`      // 회원번호
+	PintChagNo string `json:"point_charg_number"` // 포인트충전번호
+}
+
+type PintChagProcReply struct {
+	ChagBefPint int64 `json:"charg_before_point"` // 충전전포인트
+	ChagAfPint  int64 `json:"charg_after_point"`  // 충전후포인트
+}
