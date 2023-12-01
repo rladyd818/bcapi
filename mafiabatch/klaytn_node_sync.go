@@ -108,10 +108,8 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	if workCtx.bcNodeCumErrNum >= klaytnReconThr {
 		if workCtx.bcNodeCumErrNum == klaytnReconThr {
 			workCtx.bcNodeCumErrNum++
-			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL] no response from klaytn node server")
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL][KLAYTN] NO RESPONSE from node server. Recovering...")
 		}
-
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "Recovering Klaytn connection...")
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := web3.Dial(url)
@@ -119,16 +117,14 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 			var num uint64
 			num, err = klaytnsdkservice.GetLatestBlockNumber(newClient, nil)
 			if err == nil && num > workCtx.blockNum {
-				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "Connection RECOVERED! [klaytn]")
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[KLAYTN] Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
 				w.Use("klaytn", newClient)
 			} else {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", "failed to get latest blockNum. err:", err)
 				return klaytnSyncPeriodRecon, err
 			}
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->Dial", err)
 			return klaytnSyncPeriodRecon, err
 		}
 	}
@@ -137,7 +133,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 
 	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", err)
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnNodeSyncTimerFunc->GetLatestBlockNumber", err)
 		workCtx.bcNodeCumErrNum++
 		return klaytnSyncPeriodError, err
 	}
