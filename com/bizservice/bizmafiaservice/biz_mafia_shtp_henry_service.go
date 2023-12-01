@@ -1137,16 +1137,16 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 							, pf.regdt					PfRegdt
 							, pf.regr					PfRegr
 							`).
-		Table(`(select * from cart where cart_no = @cartNo`, sql.Named("cartNo", pRequest.CartNo)).
-		Joins(`inner join (select * from cart_brd where brd_no = @brdNo) cb
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
 				on cb.cart_reg_id = c.cart_reg_id`,
-			sql.Named("brdNo", pRequest.BrdNo)).
-		Joins(`inner join (select * from cart_post where bltn_no = @bltnNo) cp
+			pRequest.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
 				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
-			sql.Named("bltnNo", pRequest.BltnNo)).
-		Joins(`inner join (select * from post_file where post_file_no = @postFileNo and apnd_file_dv_cd = @dvCd) pf
+			pRequest.BltnNo).
+		Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
 				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
-			sql.Named("postFileNo", pRequest.PostFileNo), sql.Named("postFileNo", bcnmafiacart.PostApndFileVideo)).
+			pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
 		Joins(`inner join com_cd_info cci on cci.com_cd = cp.post_st_cd`)
 	crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
 	err = crdValid.Error
@@ -1177,7 +1177,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	}
 
 	// 게시물 변환중 상태 확인
-	if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+	if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
 		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
@@ -1314,16 +1314,16 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 							, pf.regdt					PfRegdt
 							, pf.regr					PfRegr
 							`).
-		Table(`(select * from cart where cart_no = @cartNo`, sql.Named("cartNo", pRequest.CartNo)).
-		Joins(`inner join (select * from cart_brd where brd_no = @brdNo) cb
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
 				on cb.cart_reg_id = c.cart_reg_id`,
-			sql.Named("brdNo", pRequest.BrdNo)).
-		Joins(`inner join (select * from cart_post where bltn_no = @bltnNo) cp
+			pRequest.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
 				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
-			sql.Named("bltnNo", pRequest.BltnNo)).
-		Joins(`inner join (select * from post_file where post_file_no = @postFileNo and apnd_file_dv_cd = @dvCd) pf
+			pRequest.BltnNo).
+		Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
 				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
-			sql.Named("postFileNo", pRequest.PostFileNo), sql.Named("postFileNo", bcnmafiacart.PostApndFileVideo)).
+			pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
 		Joins(`inner join com_cd_info cci on cci.com_cd = cp.post_st_cd`)
 	crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
 	err = crdValid.Error
