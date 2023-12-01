@@ -297,7 +297,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		postFile.RegSeq = v.StrmVideoFileIdx
 		postFile.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 		postFile.ApndFileDvCd = bcnmafiacart.PostApndFileVideo
-		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.StrmVideoFileNm, postFile.PostFileNo)
+		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BrdNo, commonReply.BltnNo, postFile.PostFileNo, v.StrmVideoFileNm)
 		if err != nil {
 			encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
 				SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
