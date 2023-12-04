@@ -840,7 +840,7 @@ func SalePriceListInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSa
 	return true, "", "", ret
 }
 
-// SalePriceListInqReqInfo : 판매 가격 정렬 순서 변경
+// SalePriceSrtSeqChgReqInfo : 판매 가격 정렬 순서 변경
 // @Summary : 판매 가격 정렬 순서를 변경한다.
 // @Description :
 func SalePriceSrtSeqChgReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSalePriceSrtSeqChg *bmlmafiamngsale.SalePriceSrtSeqChg) (bool, string, string) {
