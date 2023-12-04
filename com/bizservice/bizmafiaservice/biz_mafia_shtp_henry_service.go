@@ -238,7 +238,10 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 이미지 및 동영상 첨부는 필수여야 함
 	if len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1 {
-
+		encNew.SetTag("SscrpPostReg --> len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1").
+			SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).
+			Logfs("pRequest.PostFileList", pRequest.PostFileList, "pRequest.StrmVideoFileList", pRequest.StrmVideoFileList)
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
