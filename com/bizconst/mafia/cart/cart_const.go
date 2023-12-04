@@ -130,6 +130,8 @@ const (
 	CartPostDeleted             = "CA00900003" // 삭제
 	CartPostFailConvertShortPle = "CA00900004" // 변환실패
 
+	// 미디어컨버터 변환상태 코드
+	PostFileVideoTrnfSubmitted   PostFileVideoTrnfSt = "SUBMITTED"         // CreateJob 요청시 작업 상태
 	PostFileVideoTrnfInput       PostFileVideoTrnfSt = "INPUT_INFORMATION" // 영상정보 전달 - 프레임 높이 및 너비, 프레임 속도, 코덱 등 입력에 대한 미디어 정보
 	PostFileVideoTrnfProgressing PostFileVideoTrnfSt = "PROGRESSING"       // 작업이 SUBMITTED 상태에서 PROGRESSING 상태로 이동할 때 PROGRESSING에 대한 이벤트
 	PostFileVideoTrnfUpdate      PostFileVideoTrnfSt = "STATUS_UPDATE"     // 작업 처리를 시작한 후 약 1분 후에 STATUS_UPDATE에 대한 이벤트를 보냅니다. 기본적으로 업데이트는 서비스가 트랜스코딩을 완료하거나 오류가 발생할 때까지 대략 1분마다 전송
