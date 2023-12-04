@@ -5,6 +5,7 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
@@ -235,6 +236,11 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
+	// 이미지 및 동영상 첨부는 필수여야 함
+	if len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1 {
+
+	}
+
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
 	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
@@ -272,7 +278,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	_ = utility.RecastStruct(pRequest, &commonReq)
-	commonReq.FileApndYn = bcnmafiacart.FlagN
+	commonReq.FileApndYn = bcnmafiacart.FlagY
 	commonReq.BdyRlseYn = bcnmafiacart.FlagY
 	commonReq.ComentRlseYn = bcnmafiacart.FlagY
 	commonReq.VotYn = bcnmafiacart.FlagN
@@ -1293,9 +1299,103 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 }
 
 // ShtplVideoTrnfLogGath : SHTP-04-002 숏플 동영상 변환 로그 수집
-// @Summary :
+// @Summary : ProcErrMsg 값이 있을 때만 로깅
 // @Description : 두개의 람다로 동영상 변환이 수행되며, 1번 람다 처리 후의 결과가 이 API 로 전달됨. 이 때 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
 func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLogGathReq) (
+	reply bmlmafiashtp.ShtplVideoTrnfLogGathReply, yn bool, errCd string, errMsg string) {
+	var (
+		postFile dbmlmafiacart.PostFile
+
+		shtplVideoTrnfRsltVo bmlmafiashtp.ShtplVideoTrnfRsltVo
+
+		encNew   *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	if len(pRequest.PostFileNo) > 0 {
+		// 게시물 조회
+		crdValid = db.Select(`c.cart_st_cd			CartStCd
+							, cb.brd_st_cd				BrdStCd
+							, ccibrdst.com_cd_nm		BrdStNm
+							, cp.cart_post_reg_id 		CartPostRegId
+							, cp.cart_brd_reg_id		CartBrdRegId
+							, cp.prts_cart_post_reg_id	PrtsCartPostRegId
+							, cp.post_lvl				PostLvl
+							, cp.mmb_reg_id				MmbRegId
+							, cp.bltn_no				BltnNo
+							, cp.title					Title
+							, cp.ctt					Ctt
+							, cp.post_st_cd				PostStCd
+							, ccipostst.com_cd_nm		PostStNm
+							, cp.file_apnd_yn			FileApndYn
+							, cp.vot_yn					VotYn
+							, cp.file_tot_cnt			FileTotCnt
+							, cp.coment_tot_cnt			ComentTotCnt
+							, cp.coment_wrtg_yn			ComentWrtgYn
+							, cp.sscrp_post_inq_yn		SscrpPostInqYn
+							, cp.sscrp_coment_inq_yn	SscrpComentInqYn
+							, cp.regdt					Regdt
+							, cp.regr					Regr
+							, cp.moddt					Moddt
+							, cp.modifr					Modifr
+							-- 첨부파일
+							, pf.reg_seq				RegSeq
+							, pf.post_file_no			PostFileNo
+							, pf.apnd_file_dv_cd		ApndFileDvCd
+							, ccifiledvst.com_cd_nm		ApndFileDvNm
+							, pf.file_phyc_path			FilePhycPath
+							, pf.file_logic_path		FileLogicPath
+							, pf.file_nm				FileNm
+							, pf.file_sz				FileSz
+							, pf.trnf_id				TrnfId
+							, pf.regdt					PfRegdt
+							, pf.regr					PfRegr
+							`).
+			Table(`(select * from cart where cart_no like ? escape ?) c`, utility.GetLikeSearchSrchw(pRequest.CartNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from cart_brd where brd_no like ? escape ?) cb
+				on cb.cart_reg_id = c.cart_reg_id`,
+				utility.GetLikeSearchSrchw(pRequest.BrdNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from cart_post where bltn_no like ? escape ?) cp
+				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
+				utility.GetLikeSearchSrchw(pRequest.BltnNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
+				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
+				pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
+			Joins(`inner join com_cd_info ccibrdst on ccibrdst.com_cd = cp.brd_st_cd`).
+			Joins(`inner join com_cd_info ccipostst on ccipostst.com_cd = cp.post_st_cd`).
+			Joins(`inner join com_cd_info ccibrdst on ccifiledvst.com_cd = cp.apnd_file_dv_cd`)
+		crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+				SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+				SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		crdValid = nil
+
+		_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
+		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
+		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
+	}
+
+	encNew.SetMode(bcncommon.SystemLogError).
+		Loggingf("ShtplVideoTrnfRsltProc --> Updates(&cartPost)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
+
+	return reply, true, "", ""
+}
+
+// ShtplVideoTrnfIdUpdate : SHTP-04-003 숏플 동영상 변환 ID 업데이트
+// @Summary : ProcErrMsg 값이 있을 때만 로깅
+// @Description : 두개의 람다로 동영상 변환이 수행되며, 1번 람다 처리 후의 결과가 이 API 로 전달됨. 이 때 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
+func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfIdUpdateReq) (
 	reply bmlmafiashtp.ShtplVideoTrnfLogGathReply, yn bool, errCd string, errMsg string) {
 	var (
 		postFile dbmlmafiacart.PostFile
@@ -1461,13 +1561,6 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
-
-	// 로깅
-
-	encNew.SetMode(bcncommon.SystemLogError).
-		SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
-		Loggingf("pRequest", pRequest)
-	return reply, false, encNew.Code(), encNew.Msg()
 
 	return reply, true, "", ""
 }

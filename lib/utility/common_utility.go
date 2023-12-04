@@ -536,7 +536,7 @@ func ContainsStringInSlice(s []string, str string) bool {
 func GetLikeSearchSrchw(pSrchw string, escStr string) string {
 	var rtnStr = "%" + escStr + pSrchw + "%"
 	// escape 문자열이 없는 경우
-	if len(escStr) < 1 {
+	if len(pSrchw) < 1 || len(escStr) < 1 {
 		rtnStr = "%" + pSrchw + "%"
 	}
 	return rtnStr

@@ -533,6 +533,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformresultprocess", shtplVideoTrnfRsltProc) // SHTP-04-001 숏플 동영상 변환 결과 처리
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformloggathering", shtplVideoTrnfLogGath)   // SHTP-04-002 숏플 동영상 변환 로그 수집
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformidupdate", shtplVideoTrnfIdUpdate)      // SHTP-04-003 숏플 동영상 변환 ID 업데이트
 	}
 
 	// 포인트
