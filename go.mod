@@ -8,6 +8,7 @@ require (
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20220114155622-499fb6086c70
 	github.com/atc0005/go-teams-notify/v2 v2.8.0
 	github.com/awa/go-iap v1.21.4
+	github.com/aws/aws-sdk-go v1.25.48
 	github.com/aws/aws-sdk-go-v2 v1.19.1
 	github.com/aws/aws-sdk-go-v2/config v1.18.8
 	github.com/aws/aws-sdk-go-v2/credentials v1.13.8

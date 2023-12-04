@@ -186,6 +186,8 @@ type SysUseConfig struct {
 	AwsSesInfoAccessKey string
 	AwsSesInfoSecretKey string
 
+	AwsMediaconvertInfo AwsMediaconvertInfo
+
 	MafiChatDomain   string
 	MafiChatProtocol string
 
@@ -195,40 +197,41 @@ type SysUseConfig struct {
 }
 
 type Service struct {
-	SystemLogFlag          string             `yaml:"system_log_flag"`
-	SystemLogMode          string             `yaml:"system_log_mode"`
-	SystemLogPrintMode     string             `yaml:"system_log_print_mode"`
-	ServiceName            string             `yaml:"service_name"`
-	ServiceNetwork         ServiceNetwork     `yaml:"service_network"`
-	Rds                    Rds                `yaml:"rds"`
-	Redis                  Redis              `yaml:"redis"`
-	SystemLog              SystemLog          `yaml:"system_log"`
-	ImageFile              ImageFile          `yaml:"image_file"`
-	UploadFile             UploadFile         `yaml:"upload_file"`
-	TempFile               TempFile           `yaml:"temp_file"`
-	GcloudInfo             GcloudInfo         `yaml:"gcloud_info"`
-	AwsBucketInfo          AwsBucketInfo      `yaml:"aws_bucket_info"`
-	StreamingServingDomain string             `yaml:"streaming_serving_domain"`
-	AwsBlockBucketInfo     AwsBlockBucketInfo `yaml:"aws_block_bucket_info"`
-	FirebaseInfo           FirebaseInfo       `yaml:"firebase_info"`
-	KeyFile                KeyFile            `yaml:"key_file"`
-	SmsInfo                SmsInfo            `yaml:"sms_info"`
-	SmsSimpleInfo          SmsSimpleInfo      `yaml:"sms_simple_info"`
-	Hlf                    Hlf                `yaml:"hlf"`
-	Eth                    Eth                `yaml:"eth"`
-	Klaytn                 Klaytn             `yaml:"klaytn"`
-	Polygon                Polygon            `yaml:"polygon"`
-	AuthConfig             AuthConfig         `yaml:"auth_config"`
-	AutoNtryCart           AutoNtryCart       `yaml:"auto_ntry_cart"`
-	PinpointInfo           PinpointInfo       `yaml:"pinpoint_info"`
-	SecretManagerInfo      SecretManagerInfo  `yaml:"secret_manager_info"`
-	PgInfo                 PgInfo             `yaml:"pg_info"`
-	KafkaInfo              KafkaInfo          `yaml:"kafka_info"`
-	IvsInfo                IvsInfo            `yaml:"ivs_info"`
-	AwsSesInfo             AwsSesInfo         `yaml:"ses_info"`
-	MafiChat               MafiChat           `yaml:"mafi_chat"`
-	AppStoreKeyInfo        AppStoreKeyInfo    `yaml:"app_store_key_info"`
-	LogConfig              LogConfig          `yaml:"log_conf"`
+	SystemLogFlag          string              `yaml:"system_log_flag"`
+	SystemLogMode          string              `yaml:"system_log_mode"`
+	SystemLogPrintMode     string              `yaml:"system_log_print_mode"`
+	ServiceName            string              `yaml:"service_name"`
+	ServiceNetwork         ServiceNetwork      `yaml:"service_network"`
+	Rds                    Rds                 `yaml:"rds"`
+	Redis                  Redis               `yaml:"redis"`
+	SystemLog              SystemLog           `yaml:"system_log"`
+	ImageFile              ImageFile           `yaml:"image_file"`
+	UploadFile             UploadFile          `yaml:"upload_file"`
+	TempFile               TempFile            `yaml:"temp_file"`
+	GcloudInfo             GcloudInfo          `yaml:"gcloud_info"`
+	AwsBucketInfo          AwsBucketInfo       `yaml:"aws_bucket_info"`
+	StreamingServingDomain string              `yaml:"streaming_serving_domain"`
+	AwsBlockBucketInfo     AwsBlockBucketInfo  `yaml:"aws_block_bucket_info"`
+	FirebaseInfo           FirebaseInfo        `yaml:"firebase_info"`
+	KeyFile                KeyFile             `yaml:"key_file"`
+	SmsInfo                SmsInfo             `yaml:"sms_info"`
+	SmsSimpleInfo          SmsSimpleInfo       `yaml:"sms_simple_info"`
+	Hlf                    Hlf                 `yaml:"hlf"`
+	Eth                    Eth                 `yaml:"eth"`
+	Klaytn                 Klaytn              `yaml:"klaytn"`
+	Polygon                Polygon             `yaml:"polygon"`
+	AuthConfig             AuthConfig          `yaml:"auth_config"`
+	AutoNtryCart           AutoNtryCart        `yaml:"auto_ntry_cart"`
+	PinpointInfo           PinpointInfo        `yaml:"pinpoint_info"`
+	SecretManagerInfo      SecretManagerInfo   `yaml:"secret_manager_info"`
+	PgInfo                 PgInfo              `yaml:"pg_info"`
+	KafkaInfo              KafkaInfo           `yaml:"kafka_info"`
+	IvsInfo                IvsInfo             `yaml:"ivs_info"`
+	AwsSesInfo             AwsSesInfo          `yaml:"ses_info"`
+	MafiChat               MafiChat            `yaml:"mafi_chat"`
+	AppStoreKeyInfo        AppStoreKeyInfo     `yaml:"app_store_key_info"`
+	LogConfig              LogConfig           `yaml:"log_conf"`
+	AwsMediaconvertInfo    AwsMediaconvertInfo `yaml:"aws_mediaconvert_info"`
 }
 
 type ServiceNetwork struct {
@@ -411,6 +414,12 @@ type LogConfig struct {
 	Emails       []EmailAddress `yaml:"emails"`
 }
 
+type AwsMediaconvertInfo struct {
+	AwsRegion   string `yaml:"aws_region"`
+	SecretsName string `yaml:"secrets_name"`
+	ApiEndpoint string `yaml:"api_endpoint"`
+}
+
 func (c *SysUseConfig) ConvertService(service Service) {
 	c.SystemLogFlag = service.SystemLogFlag
 	c.SystemLogMode = service.SystemLogMode
@@ -523,6 +532,10 @@ func (c *SysUseConfig) ConvertService(service Service) {
 
 	c.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
 	c.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
+
+	c.AwsMediaconvertInfo.AwsRegion = service.AwsMediaconvertInfo.AwsRegion
+	c.AwsMediaconvertInfo.SecretsName = service.AwsMediaconvertInfo.SecretsName
+	c.AwsMediaconvertInfo.ApiEndpoint = service.AwsMediaconvertInfo.ApiEndpoint
 
 	c.LogConfig = service.LogConfig
 }
