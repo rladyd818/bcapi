@@ -1367,9 +1367,9 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 			Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
 				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
 				pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
-			Joins(`inner join com_cd_info ccibrdst on ccibrdst.com_cd = cp.brd_st_cd`).
+			Joins(`inner join com_cd_info ccibrdst on ccibrdst.com_cd = cb.brd_st_cd`).
 			Joins(`inner join com_cd_info ccipostst on ccipostst.com_cd = cp.post_st_cd`).
-			Joins(`inner join com_cd_info ccibrdst on ccifiledvst.com_cd = cp.apnd_file_dv_cd`)
+			Joins(`inner join com_cd_info ccifiledvst on ccifiledvst.com_cd = pf.apnd_file_dv_cd`)
 		crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
 		err = crdValid.Error
 		if err != nil {
@@ -1389,7 +1389,7 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 	}
 
-	encNew.SetMode(bcncommon.SystemLogError).
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
 		Loggingf("ShtplVideoTrnfRsltProc --> Updates(&cartPost)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
 
 	return reply, true, "", ""
