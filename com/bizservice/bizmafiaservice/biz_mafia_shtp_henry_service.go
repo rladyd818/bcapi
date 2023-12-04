@@ -554,10 +554,12 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
-	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
+	if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// 게시판 권한 확인
