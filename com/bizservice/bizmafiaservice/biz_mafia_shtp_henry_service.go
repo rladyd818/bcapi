@@ -347,6 +347,11 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
+	// 로그
+	vo, _ := json.Marshal(postFiles)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		Loggingf("SscrpPostReg --> Create(&postFiles)", "postFiles", string(vo))
+
 	// 게시물 상태 변환중으로 변경, 첨부파일 수에 동영상 수 적용
 	cartPost.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
 	cartPost.PostStCd = bcnmafiacart.CartPostTempSave
@@ -367,6 +372,11 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
+
+	// 로그
+	vo, _ = json.Marshal(cartPost)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		Loggingf("SscrpPostReg --> Updates(&cartPost)", "cartPost", string(vo))
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -656,6 +666,11 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 미디어컨버터에 변환작업 중지 요청
 		for _, v := range postFiles {
 			if len(v.TrnfId) > 0 {
+
+				// 로그
+				vo, _ := json.Marshal(v)
+				encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+					Loggingf("PostDel --> GetJob(v.TrnfId)", "postFile", string(vo))
 				// 변환중인 작업 아이디 가져오기로 작업확인
 				jobInfo, err = mediaConvertClient.GetJob(v.TrnfId)
 				if err != nil {
