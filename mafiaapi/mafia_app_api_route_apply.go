@@ -912,7 +912,7 @@ func Validator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1040,7 +1040,7 @@ func GetValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1118,7 +1118,7 @@ func FileValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
