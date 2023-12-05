@@ -75,30 +75,35 @@ type ShtplPostComentListInqReply struct {
 
 // ShtplVideoTrnfRsltProcReq SHTP-04-001 숏플 동영상 변환 결과 처리
 type ShtplVideoTrnfRsltProcReq struct {
-	CartNo       string `json:"cartl_number" binding:"required"`           //카르텔번호
-	BrdNo        string `json:"board_number" binding:"required"`           //게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"required"`        //게시번호
-	PostFileNo   string `json:"post_file_number" binding:"required"`       //게시물파일번호
-	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"`   //변환파일경로
-	JobSt        string `json:"job_state" binding:"required"`              //작업상태
-	JobId        string `json:"job_id" binding:"omitempty"`                //작업id
-	ProcErrMsg   string `json:"process_error_message" binding:"omitempty"` //처리오류메시지
-	GudMsg       string `json:"guide_message" binding:"omitempty"`         //안내메시지
+	CartNo       string    `json:"cartl_number" binding:"required"`         //카르텔번호
+	BrdNo        string    `json:"board_number" binding:"required"`         //게시판번호
+	BltnNo       string    `json:"bulletin_number" binding:"required"`      //게시번호
+	PostFileNo   string    `json:"post_file_number" binding:"required"`     //게시물파일번호
+	TrnfFilePath string    `json:"transform_file_path" binding:"omitempty"` //변환파일경로
+	JobSt        string    `json:"job_state" binding:"required"`            //작업상태
+	JobId        string    `json:"job_id" binding:"omitempty"`              //작업id
+	ProcLogs     []ProcLog `json:"process_log" binding:"omitempty"`         // 처리로그
 }
 type ShtplVideoTrnfRsltProcReply struct {
 }
 
+// 미디어컨버터 작업 처리로그
+type ProcLog struct {
+	LogLvl string `json:"log_level" binding:"omitempty"`     // 로그레벨
+	LogMsg string `json:"log_message" binding:"omitempty"`   // 로그메시지
+	GudMsg string `json:"guide_message" binding:"omitempty"` // 안내메시지
+}
+
 // ShtplVideoTrnfLogGathReq SHTP-04-002 숏플 동영상 변환 로그 수집
 type ShtplVideoTrnfLogGathReq struct {
-	CartNo       string `json:"cartl_number" binding:"omitempty"`          // 카르텔번호
-	BrdNo        string `json:"board_number" binding:"omitempty"`          // 게시판번호
-	BltnNo       string `json:"bulletin_number" binding:"omitempty"`       // 게시번호
-	PostFileNo   string `json:"post_file_number" binding:"omitempty"`      // 게시물파일번호
-	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"`   // 변환파일경로
-	JobSt        string `json:"job_state" binding:"omitempty"`             // 작업상태
-	JobId        string `json:"job_id" binding:"omitempty"`                // 작업id
-	ProcErrMsg   string `json:"process_error_message" binding:"omitempty"` // 처리오류메시지
-	GudMsg       string `json:"guide_message" binding:"omitempty"`         // 안내메시지
+	CartNo       string    `json:"cartl_number" binding:"omitempty"`        // 카르텔번호
+	BrdNo        string    `json:"board_number" binding:"omitempty"`        // 게시판번호
+	BltnNo       string    `json:"bulletin_number" binding:"omitempty"`     // 게시번호
+	PostFileNo   string    `json:"post_file_number" binding:"omitempty"`    // 게시물파일번호
+	TrnfFilePath string    `json:"transform_file_path" binding:"omitempty"` // 변환파일경로
+	JobSt        string    `json:"job_state" binding:"omitempty"`           // 작업상태
+	JobId        string    `json:"job_id" binding:"omitempty"`              // 작업id
+	ProcLogs     []ProcLog `json:"process_log" binding:"omitempty"`         // 처리로그
 }
 type ShtplVideoTrnfLogGathReply struct {
 }

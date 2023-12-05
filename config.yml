@@ -201,9 +201,9 @@ real_service:
         info:
           allows_log_system_modes: "REL"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
-      - name: "join"
+      - name: "StreamJob"
         info:
-          allows_log_system_modes: "REL,LOC"
+          allows_log_system_modes: "REL,STG,DEV,LOC"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
     emails:
       - key: "hubert"
@@ -416,9 +416,9 @@ dev_service:
         info:
           allows_log_system_modes: "REL"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
-      - name: "join"
+      - name: "StreamJob"
         info:
-          allows_log_system_modes: "REL,LOC"
+          allows_log_system_modes: "REL,STG,DEV,LOC"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
     emails:
       - key: "hubert"
@@ -634,9 +634,9 @@ local_service:
         info:
           allows_log_system_modes: "REL"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/6d9c1dcf08614a5284ec1606229bae30/c9c4954e-c88f-4c59-a773-2149e7857b22"
-      - name: "join"
+      - name: "StreamJob"
         info:
-          allows_log_system_modes: "REL,LOC"
+          allows_log_system_modes: "REL,STG,DEV,LOC"
           url: "https://coinvestkr.webhook.office.com/webhookb2/9a8856df-d137-4ca1-9c84-9f393938ac11@39f7a433-8d5e-4731-9b26-1e4fd432ff58/IncomingWebhook/74e13df5e3dd42ca836b25e1511eddf7/c9c4954e-c88f-4c59-a773-2149e7857b22"
     emails:
       - key: "hubert"

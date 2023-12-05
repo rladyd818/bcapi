@@ -1464,12 +1464,12 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
 		err = crdValid.Error
 		if err != nil {
-			encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+			encNew.SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
 				SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
-			encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+			encNew.SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
 				SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
@@ -1478,10 +1478,13 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
 		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
 		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
-	}
 
-	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-		Loggingf("ShtplVideoTrnfRsltProc --> Updates(&cartPost)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
+		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+			Loggingf("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
+	} else {
+		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+			Loggingf("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing", "pRequest", pRequest)
+	}
 
 	return reply, true, "", ""
 }
@@ -1555,16 +1558,19 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
 	err = crdValid.Error
 	if err != nil {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 			SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 			SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
+
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		Loggingf("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
 
 	// 카르텔 상태에 따른 오류 확인
 	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
@@ -1582,7 +1588,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 
 	// 게시물 변환중 상태 확인
 	if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -1645,12 +1651,12 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	crdValid = tx.Updates(&postFile)
 	err = crdValid.Error
 	if err != nil {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Updates(&cartPost)").
 			SetErrCode(bcnmafiacommon.E002400012, bcnmafiacommon.E002400012Caus, bcnmafiacommon.E002400012Msg).SetErr(err)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Updates(&cartPost)").
 			SetErrCode(bcnmafiacommon.E002400013, bcnmafiacommon.E002400013Caus, bcnmafiacommon.E002400013Msg)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
