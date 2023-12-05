@@ -16,6 +16,7 @@ import (
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -1479,11 +1480,16 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
 		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 
+		// 로그
+		req, _ := json.Marshal(pRequest)
+		vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
 		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-			Loggingf("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
+			Loggingf("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
 	} else {
+		// 로그
+		req, _ := json.Marshal(pRequest)
 		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-			Loggingf("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing", "pRequest", pRequest)
+			Loggingf("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing", "pRequest", string(req))
 	}
 
 	return reply, true, "", ""
@@ -1569,8 +1575,11 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	}
 	crdValid = nil
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
 	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-		Loggingf("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "pRequest", pRequest, "shtplVideoTrnfRsltVo", shtplVideoTrnfRsltVo)
+		Loggingf("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
 
 	// 카르텔 상태에 따른 오류 확인
 	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
