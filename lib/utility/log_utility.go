@@ -28,10 +28,8 @@ import (
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
 var (
-	Logger    zerolog.Logger
-	teamsHook TeamsHook
-	emailHook EmailHook
-	emails    []string
+	Logger zerolog.Logger
+	emails []string
 
 	GormLogLvl  logger.LogLevel // 데이터베이스 로그 레벨
 	ZeroLogLvl  zerolog.Level
@@ -288,23 +286,6 @@ func InitLogger() {
 	for _, v := range bmlcommon.GetConfig().LogConfig.Emails {
 		emails = append(emails, v.Email)
 	}
-
-	// Hook logs
-	teamsHook = TeamsHook{
-		hookYn: true,
-		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
-	}
-	Logger = Logger.Hook(&teamsHook)
-	teamsHook.wg.Wait()
-	// 로그 메일 전송은 운영에서만 사용
-	if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
-		emailHook = EmailHook{
-			hookYn: true,
-			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
-		}
-		Logger = Logger.Hook(&emailHook)
-		emailHook.wg.Wait()
-	}
 }
 
 // NOTI
@@ -361,6 +342,9 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		ri     RequestInfo
 		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
 		title  string
+
+		teamsHook TeamsHook
+		emailHook EmailHook
 	)
 
 	{ // 로그 레벨
@@ -416,8 +400,14 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		// hook title
 		title = "[" + lvlStr + "] " + pLogKey
 
+		// Hook logs
+		teamsHook = TeamsHook{
+			hookYn: true,
+			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+		}
+
 		// 팀즈 컨텐츠 설정
-		configContentsOfTeamsLog(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
+		teamsHook.MakeContentData(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
 
 		// 괄호의 조건일 때, yn이 false 가 되어 후킹되지 않음
 		teamsHook.SetHookYn(!(logModeToZeroLog[pLogMode] < HookLvl &&
@@ -428,9 +418,22 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 				pLogMode == bcncommon.SystemLogError ||
 				pLogMode == bcncommon.SystemLogFatal ||
 				pLogMode == bcncommon.SystemLogPanic)))
+		Logger = Logger.Hook(&teamsHook)
+		teamsHook.wg.Wait()
 
-		// 메일 컨텐츠 설정
-		configContentsOfMailLog(title, mmbNo, st, reqId, fn, pc, line)
+		// 로그 메일 전송은 운영에서만 사용
+		if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+
+			emailHook = EmailHook{
+				hookYn: true,
+				title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+			}
+
+			// 메일 컨텐츠 설정
+			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
+			Logger = Logger.Hook(&emailHook)
+			emailHook.wg.Wait()
+		}
 
 		// 로그레벨에 따른 메일로그 비활성화
 		if logModeToZeroLog[pLogMode] < MailHookLvl {
@@ -443,37 +446,6 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		argsStr = concatenateWithSeparator(" | ", args...)
 	}
 	logEvt.Msg(argsStr)
-}
-
-func configContentsOfTeamsLog(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
-	// 웹훅 주소 - 시스템모드에 따른 기본값
-	teamsHook.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
-	// 커스텀 모드인 경우
-	if len(pLogMode) > 1 {
-		// AllowsLogSystemModes == LogSystemMode 일치하여야만 url이 생성될 것임
-		teamsHook.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
-	}
-
-	h, _ := os.Hostname()
-	title = fmt.Sprintf("%s :: %s%s", h, bmlcommon.GetConfig().LogSystemMode, title)
-	teamsHook.SetTitle(title)
-	teamsHook.SetContents([]string{
-		formatLogContents(false, "Member No.", mmbNo),
-		formatLogContents(false, "Token", st),
-		formatLogContents(false, "Gin Request ID", reqId),
-		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
-	})
-}
-
-func configContentsOfMailLog(title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
-	// mailHook contents
-	emailHook.SetTitle(title)
-	emailHook.SetContents([]string{
-		formatLogContents(true, "Member No.", mmbNo),
-		formatLogContents(true, "Token", st),
-		formatLogContents(true, "Gin Request ID", reqId),
-		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
-	})
 }
 
 func concatenateWithSeparator(separator string, values ...interface{}) string {
