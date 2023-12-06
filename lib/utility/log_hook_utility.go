@@ -25,13 +25,16 @@ type HookInterface interface {
 	Run(e *zerolog.Event, level zerolog.Level, msg string)
 }
 
+var (
+	WgEmail, WgTeams sync.WaitGroup
+)
+
 // 이메일 후크
 type EmailHook struct {
 	hookYn   bool
 	title    string
 	contents []string
 	message  string
-	wg       sync.WaitGroup
 	HookInterface
 }
 
@@ -54,8 +57,9 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	h.contents = append(h.contents, message)
 	message = strings.Join(h.contents, "\r\n")
 	if h.hookYn && len(message) > 0 {
-		h.wg.Add(1)
+		WgEmail.Add(1)
 		go func() {
+			defer WgEmail.Done()
 			// SMTP 전송
 			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
 
@@ -72,7 +76,6 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 				// 성공시 로그
 				//	log.Println("Email sent successfully.")
 			}
-			h.wg.Done()
 		}()
 	}
 }
@@ -94,7 +97,6 @@ type TeamsHook struct {
 	title     string
 	contents  []string
 	message   string
-	wg        sync.WaitGroup
 	targetUrl string
 	HookInterface
 }
@@ -122,8 +124,9 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 	h.contents = append(h.contents, msg)
 	msg = strings.Join(h.contents, "\r\n") + "\r\n\r\n"
 	if h.hookYn && len(msg) > 0 {
-		h.wg.Add(1)
+		WgTeams.Add(1)
 		go func() {
+			defer WgTeams.Done()
 			// 웹훅 주소가 없으면 중지
 			if len(h.targetUrl) < 1 {
 				return
@@ -140,7 +143,6 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
 				}
 			}
-			h.wg.Done()
 		}()
 	}
 }
