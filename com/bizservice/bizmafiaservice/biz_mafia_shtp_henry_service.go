@@ -1496,9 +1496,9 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
 		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 
-		// 로그
-		vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
-		encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "shtplVideoTrnfRsltVo", string(vo))
+		//// 로그
+		//vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
+		//encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "shtplVideoTrnfRsltVo", string(vo))
 	}
 
 	return reply, true, "", ""
@@ -1588,9 +1588,9 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	}
 	crdValid = nil
 
-	// 로그
-	vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
-	encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "shtplVideoTrnfRsltVo", string(vo))
+	//// 로그
+	//vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
+	//encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "shtplVideoTrnfRsltVo", string(vo))
 
 	// 카르텔 상태에 따른 오류 확인
 	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)

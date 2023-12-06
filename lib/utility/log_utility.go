@@ -295,7 +295,7 @@ func InitLogger() {
 		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
 	}
 	Logger = Logger.Hook(&teamsHook)
-	WgTeams.Wait()
+	teamsHook.wg.Wait()
 	// 로그 메일 전송은 운영에서만 사용
 	if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		emailHook = EmailHook{
@@ -303,7 +303,7 @@ func InitLogger() {
 			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
 		}
 		Logger = Logger.Hook(&emailHook)
-		WgEmail.Wait()
+		emailHook.wg.Wait()
 	}
 }
 
