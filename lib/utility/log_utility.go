@@ -28,8 +28,10 @@ import (
 // https://pkg.go.dev/github.com/rs/zerolog#readme-getting-started
 // customize - https://github.com/rs/zerolog/issues/84
 var (
-	Logger zerolog.Logger
-	emails []string
+	Logger    zerolog.Logger
+	teamsHook TeamsHook
+	emailHook EmailHook
+	emails    []string
 
 	GormLogLvl  logger.LogLevel // 데이터베이스 로그 레벨
 	ZeroLogLvl  zerolog.Level
@@ -286,6 +288,23 @@ func InitLogger() {
 	for _, v := range bmlcommon.GetConfig().LogConfig.Emails {
 		emails = append(emails, v.Email)
 	}
+
+	// Hook logs
+	teamsHook = TeamsHook{
+		hookYn: true,
+		title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+	}
+	Logger = Logger.Hook(&teamsHook)
+	WgTeams.Wait()
+	// 로그 메일 전송은 운영에서만 사용
+	if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+		emailHook = EmailHook{
+			hookYn: true,
+			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
+		}
+		Logger = Logger.Hook(&emailHook)
+		WgEmail.Wait()
+	}
 }
 
 // NOTI
@@ -342,9 +361,6 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		ri     RequestInfo
 		logEvt *zerolog.Event // 이벤트는 로그 이벤트를 나타냅니다. Logger의 레벨 방식 중 하나에 의해 인스턴스화되고 Msg 또는 Msgf 방식에 의해 종료됩니다.
 		title  string
-
-		teamsHook TeamsHook
-		emailHook EmailHook
 	)
 
 	{ // 로그 레벨
@@ -400,12 +416,6 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		// hook title
 		title = "[" + lvlStr + "] " + pLogKey
 
-		// Hook logs
-		teamsHook = TeamsHook{
-			hookYn: true,
-			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
-		}
-
 		// 팀즈 컨텐츠 설정
 		teamsHook.MakeContentData(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
 
@@ -418,28 +428,22 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 				pLogMode == bcncommon.SystemLogError ||
 				pLogMode == bcncommon.SystemLogFatal ||
 				pLogMode == bcncommon.SystemLogPanic)))
-		Logger = Logger.Hook(&teamsHook)
-		teamsHook.wg.Wait()
 
 		// 로그 메일 전송은 운영에서만 사용
 		if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
-
-			emailHook = EmailHook{
-				hookYn: true,
-				title:  string(zeroLvlToLogMode[ZeroLogLvl]),
-			}
-
 			// 메일 컨텐츠 설정
 			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
-			Logger = Logger.Hook(&emailHook)
-			emailHook.wg.Wait()
-		}
 
-		// 로그레벨에 따른 메일로그 비활성화
-		if logModeToZeroLog[pLogMode] < MailHookLvl {
-			emailHook.SetHookYn(false)
+			// 로그레벨에 따른 메일로그 비활성화
+			if logModeToZeroLog[pLogMode] < MailHookLvl {
+				emailHook.SetHookYn(false)
+			}
 		}
 	}
+
+	// 현재 고루틴의 개수 조회
+	num := runtime.NumGoroutine()
+	fmt.Println("현재 실행 중인 고루틴의 수:", num)
 
 	if len(args) > 0 {
 		//argsStr = fmt.Sprint(args...)
