@@ -441,9 +441,9 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		}
 	}
 
-	// 현재 고루틴의 개수 조회
-	num := runtime.NumGoroutine()
-	fmt.Println("현재 실행 중인 고루틴의 수:", num)
+	//// 현재 고루틴의 개수 조회
+	//num := runtime.NumGoroutine()
+	//fmt.Println("현재 실행 중인 고루틴의 수:", num)
 
 	if len(args) > 0 {
 		//argsStr = fmt.Sprint(args...)

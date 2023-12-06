@@ -1525,7 +1525,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 
 	// 로그
 	req, _ := json.Marshal(pRequest)
-	encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)", "pRequest", string(req))
+	encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> ", "pRequest", string(req))
 
 	// 게시물 조회
 	crdValid = db.Select(`c.cart_st_cd			CartStCd
@@ -1606,13 +1606,13 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	// 게시물 변환중 상태 확인
-	if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
-		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
-			// 게시물이 변환중 상태에서만 하단 처리가 가능함
-			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	//// 게시물 변환중 상태 확인
+	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
+	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
+	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
+	//		return reply, false, encNew.Code(), encNew.Msg()
+	//	}
 
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
 	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
