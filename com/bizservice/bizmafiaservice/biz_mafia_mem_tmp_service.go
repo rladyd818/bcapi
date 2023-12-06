@@ -1193,7 +1193,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 		}
 	}
 
-	//token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
+	//token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
@@ -1317,7 +1317,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			//	return reply, yn, encNew.Code(), encNew.Msg()
 			//}
 
-			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, "b", pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
+			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)

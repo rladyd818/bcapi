@@ -5,6 +5,7 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
@@ -15,12 +16,19 @@ import (
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"strings"
 	"time"
 )
+
+var videoTrnfStCd = map[bcnmafiacart.PostFileVideoTrnfSt]string{
+	bcnmafiacart.PostFileVideoTrnfComplete: bcnmafiacart.CartPosting,
+	bcnmafiacart.PostFileVideoTrnfError:    bcnmafiacart.CartPostFailConvertShortPle,
+	bcnmafiacart.PostFileVideoTrnfCanceled: bcnmafiacart.CartPostDeleted,
+}
 
 // ShtplBrdReg : SHTP-01-001 숏플 게시판 등록 요청
 // @Summary :
@@ -229,6 +237,20 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplPostReg --> ").
+		Logfs("pRequest", string(req))
+
+	// 이미지 및 동영상 첨부는 필수여야 함
+	if len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1 {
+		encNew.SetTag("SscrpPostReg --> len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1").
+			SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).
+			Logfs("pRequest.PostFileList", pRequest.PostFileList, "pRequest.StrmVideoFileList", pRequest.StrmVideoFileList)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
 	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
@@ -291,7 +313,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		postFile.RegSeq = v.StrmVideoFileIdx
 		postFile.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 		postFile.ApndFileDvCd = bcnmafiacart.PostApndFileVideo
-		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BltnNo, v.StrmVideoFileNm, postFile.PostFileNo)
+		presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(commonReply.DbmlCart.CartNo, commonReply.BrdNo, commonReply.BltnNo, postFile.PostFileNo, v.StrmVideoFileNm)
 		if err != nil {
 			encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
 				SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
@@ -501,12 +523,25 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	var (
 		cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
 		cartPost          dbmlmafiacart.CartPost
-		srvrTime          time.Time
-		err               error
-		enc               *utility.ErrNCode
+		postFile          dbmlmafiacart.PostFile
+		postFiles         []dbmlmafiacart.PostFile
 
-		crdValid *gorm.DB
+		mediaConvertClient utility.MediaConvertClient
+		jobInfo            utility.JobInfo
+		srvrTime           time.Time
+		err, txErr         error
+		enc, encNew        *utility.ErrNCode
+
+		crdValid, tx *gorm.DB
 	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplPostDel --> ").
+		Logfs("pRequest", string(req))
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEntyV110, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
@@ -532,10 +567,12 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
-	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
+	if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// 게시판 권한 확인
@@ -551,22 +588,106 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
 
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
 	// 게시물 스키마에 삭제코드 적용
 	cartPost.PostStCd = bcnmafiacart.CartPostDeleted
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
-	crdValid = db.Updates(&cartPost)
+	crdValid = tx.Updates(&cartPost)
 	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg, err)
-		return reply, false, enc.Code(), enc.Msg()
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg).SetErr(err).
+			Logfs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	if crdValid.RowsAffected < 1 {
-		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Updates(&cartPost)", bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg, errors.New("게시물 삭제시 상태코드 업데이트 실패"))
-		return reply, false, enc.Code(), enc.Msg()
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg).
+			Logfs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
+
+	{ // 컨버팅된 동영상 파일 삭제
+		// 미디어컨버터 생성
+		mediaConvertClient = utility.NewMediaConvertClient()
+
+		// 게시물 동영상 파일 목록 조회
+		postFile.CartPostRegId = cartPost.CartPostRegId
+		postFile.ApndFileDvCd = bcnmafiacart.PostApndFileVideo
+		crdValid = tx.Find(&postFiles, postFile)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostDel --> Updates(&cartPost)").
+				SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg).SetErr(err).
+				Logfs("cartPost", cartPost)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostDel --> Updates(&cartPost)").
+				SetErrCode(bcnmafiacommon.E002400016, bcnmafiacommon.E002400016Caus, bcnmafiacommon.E002400016Msg).
+				Logfs("cartPost", cartPost)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		crdValid = nil
+
+		// 미디어컨버터에 변환작업 중지 요청
+		for _, v := range postFiles {
+			if len(v.TrnfId) > 0 {
+				// 변환중인 작업 아이디 가져오기로 작업확인
+				jobInfo, err = mediaConvertClient.GetJob(v.TrnfId)
+				if err != nil {
+					encNew.Loggingf("mediaConvertClient.GetJob(v.TrnfId)", "v.TrnfId", v.TrnfId)
+				} else {
+					// 변환완료, 변환중지, 변환오류가 아닐 때 변환작업 중지 요청
+					if !(IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfComplete) ||
+						IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfCanceled) ||
+						IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfError)) {
+						err = mediaConvertClient.CancelJob(v.TrnfId)
+						if err != nil {
+							encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+								SetTag("mediaConvertClient.CancelJob(v.TrnfId)").
+								Logfs("v.TrnfId", v.TrnfId)
+						}
+					}
+				}
+			}
+		}
+	}
 
 	return reply, true, "", ""
 }
@@ -599,13 +720,12 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		subQChild           *gorm.DB
 		votPtcnPpleCnt      int64 = 0 // 투표참여수
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV120
-		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
-		sympties       []bmlmafiacart.SymptyForPostInfoInq
-		coments        []bmlmafiacart.ComentForPostInfoInq
-		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
-		vots           []bmlmafiacart.VotItemForPostInfoInq
+		post      bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties  []bmlmafiacart.SymptyForPostInfoInq
+		coments   []bmlmafiacart.ComentForPostInfoInq
+		votInfo   bmlmafiacart.VotInfoForPostInfoInq
+		vots      []bmlmafiacart.VotItemForPostInfoInq
 
 		encNew *utility.ErrNCode
 	)
@@ -836,7 +956,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		vots = make([]bmlmafiacart.VotItemForPostInfoInq, 0)
 	}
 
-	post.VotPtcnPpleCnt = votPtcnPpleCnt //투표참여인원수
+	post.VotPtcnPpleCnt = votPtcnPpleCnt // 투표참여인원수
 
 	// 공감목록 조회
 	err = db.Select(`mmb_info.mmb_no 				SymptyMmbNo
@@ -961,33 +1081,6 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		coments = make([]bmlmafiacart.ComentForPostInfoInq, 0)
 	}
 
-	// 구독 게시물의 플랜 조회
-	if strings.Compare(post.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) == 0 {
-		crdValid = db.Select(`sp.sscrp_plan_no SscrpPlanNo`).
-			Table(`(select * from cart_post where cart_post_reg_id = ? and post_st_cd = ?) cp`, post.CartPostRegId, bcnmafiacart.CartPosting).
-			Joins(`inner join (select * from post_sscrp_plan where cart_post_reg_id = ?) psp
-						on cp.cart_post_reg_id = psp.cart_post_reg_id`, post.CartPostRegId).
-			Joins(`inner join (select * from sscrp_plan where cart_reg_id = ?) sp
-						on sp.sscrp_plan_reg_id = psp.sscrp_plan_reg_id`, myDbmlCart.CartRegId).
-			Find(&postSscrpPlans)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("PostInquiry --> Find(&postSscrpPlans)").
-				SetErrCode(bcnmafiacommon.E001701101, bcnmafiacommon.E001701101Caus, bcnmafiacommon.E001701101Msg).SetErr(err)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			encNew.SetTag("PostInquiry --> Find(&postSscrpPlans) crdValid.RowsAffected < 1").
-				SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).Logs("post.CartPostStCd", post.CartPostStCd)
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
-		crdValid = nil
-
-		if len(postSscrpPlans) < 1 || postSscrpPlans == nil {
-			postSscrpPlans = make([]bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply, 0)
-		}
-	}
-
 	_ = utility.RecastStruct(post, &reply)
 	reply.PostFileList = postFiles
 	reply.SymptyList = sympties
@@ -1088,26 +1181,522 @@ func ShtplPostComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostComentListInqReq) (
 	reply bmlmafiashtp.ShtplPostComentListInqReply, yn bool, errCd string, errMsg string) {
 	var (
-		//cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
-		//enc               *utility.ErrNCode
 		encNew *utility.ErrNCode
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
-
-	//// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	//cartNBrdNEntyV110, enc = /*CART-15-001	댓글  목록  조회*/ getCartNBrdNEntryAfterCheckPostAuthV110(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
-	//if enc != nil {
-	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
 	// 게시물 조회
 	reply.ComentList = PostCommentsInquiry(db, pMmbInfo, pRequest, encNew)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
+	return reply, true, "", ""
+}
+
+// ShtplVideoTrnfRsltProc : SHTP-04-001 숏플 동영상 변환 결과 처리
+// @Summary :
+// @Description : 두개의 람다로 동영상 변환이 수행되며, 2번 람다 처리 후의 결과가 이 API 로 전달됨
+func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRsltProcReq) (
+	reply bmlmafiashtp.ShtplVideoTrnfRsltProcReply, yn bool, errCd string, errMsg string) {
+	var (
+		cartPost dbmlmafiacart.CartPost
+		postFile dbmlmafiacart.PostFile
+
+		shtplVideoTrnfRsltVo bmlmafiashtp.ShtplVideoTrnfRsltVo
+
+		pMmbInfo bmlmafiamem.MmbInfo
+
+		srvrTime     time.Time
+		enc, encNew  *utility.ErrNCode
+		crdValid, tx *gorm.DB
+		err, txErr   error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfRsltProc --> ").
+		Logfs("pRequest", string(req))
+
+	// 게시물 조회
+	crdValid = db.Select(`c.cart_st_cd			CartStCd
+							, cb.brd_st_cd				BrdStCd
+							, cci.com_cd_nm				PostStNm
+							, cp.cart_post_reg_id 		CartPostRegId
+							, cp.cart_brd_reg_id		CartBrdRegId
+							, cp.prts_cart_post_reg_id	PrtsCartPostRegId
+							, cp.post_lvl				PostLvl
+							, cp.mmb_reg_id				MmbRegId
+							, cp.bltn_no				BltnNo
+							, cp.title					Title
+							, cp.ctt					Ctt
+							, cp.post_st_cd				PostStCd
+							, cp.file_apnd_yn			FileApndYn
+							, cp.vot_yn					VotYn
+							, cp.file_tot_cnt			FileTotCnt
+							, cp.coment_tot_cnt			ComentTotCnt
+							, cp.coment_wrtg_yn			ComentWrtgYn
+							, cp.sscrp_post_inq_yn		SscrpPostInqYn
+							, cp.sscrp_coment_inq_yn	SscrpComentInqYn
+							, cp.regdt					Regdt
+							, cp.regr					Regr
+							, cp.moddt					Moddt
+							, cp.modifr					Modifr
+							-- 첨부파일
+							, pf.reg_seq				RegSeq
+							, pf.post_file_no			PostFileNo
+							, pf.apnd_file_dv_cd		ApndFileDvCd
+							, pf.file_phyc_path			FilePhycPath
+							, pf.file_logic_path		FileLogicPath
+							, pf.file_nm				FileNm
+							, pf.file_sz				FileSz
+							, pf.trnf_id				TrnfId
+							, pf.regdt					PfRegdt
+							, pf.regr					PfRegr
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+				on cb.cart_reg_id = c.cart_reg_id`,
+			pRequest.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
+				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
+			pRequest.BltnNo).
+		Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
+				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
+			pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
+		Joins(`inner join com_cd_info cci on cci.com_cd = cp.post_st_cd`)
+	crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+			SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+			SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 카르텔 상태에 따른 오류 확인
+	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
+	utility.EncConverter(enc, encNew)
+	if enc != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시판 상태에 따른 오류 확인
+	enc = getErrorMsgForCartBrdSt(pMmbInfo, shtplVideoTrnfRsltVo.CartBrdRegId, shtplVideoTrnfRsltVo.BrdStCd)
+	utility.EncConverter(enc, encNew)
+	if enc != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시물 변환중 상태 확인
+	if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+			// 게시물이 변환중 상태에서만 하단 처리가 가능함
+			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &cartPost)
+	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
+	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
+	postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&cartPost, cartPost)
+	// err = crdValid.Error
+	// if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// crdValid = nil
+
+	// 게시물 상태 및 변환아이디 업데이트
+	cartPost.PostStCd = videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)]
+	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	cartPost.Modifr = sql.NullString{String: "LAMBDA", Valid: true}
+	crdValid = tx.Updates(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400010, bcnmafiacommon.E002400010Caus, bcnmafiacommon.E002400010Msg).SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400011, bcnmafiacommon.E002400011Caus, bcnmafiacommon.E002400011Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	// err = crdValid.Error
+	// if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// crdValid = nil
+
+	postFile.FileLogicPath = pRequest.TrnfFilePath
+	postFile.TrnfId = pRequest.JobId
+	crdValid = tx.Updates(&postFile)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400012, bcnmafiacommon.E002400012Caus, bcnmafiacommon.E002400012Msg).SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("ShtplVideoTrnfRsltProc --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400013, bcnmafiacommon.E002400013Caus, bcnmafiacommon.E002400013Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	return reply, true, "", ""
+}
+
+// ShtplVideoTrnfLogGath : SHTP-04-002 숏플 동영상 변환 로그 수집
+// @Summary : ProcErrMsg 값이 있을 때만 로깅
+// @Description : 두개의 람다로 동영상 변환이 수행되며, 1번 람다 처리 후의 결과가 이 API 로 전달됨. 이 때 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
+func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLogGathReq) (
+	reply bmlmafiashtp.ShtplVideoTrnfLogGathReply, yn bool, errCd string, errMsg string) {
+	var (
+		postFile dbmlmafiacart.PostFile
+
+		shtplVideoTrnfRsltVo bmlmafiashtp.ShtplVideoTrnfRsltVo
+
+		encNew   *utility.ErrNCode
+		crdValid *gorm.DB
+		err      error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfLogGath --> ").
+		Logfs("pRequest", string(req))
+
+	if len(pRequest.PostFileNo) > 0 {
+		// 게시물 조회
+		crdValid = db.Select(`c.cart_st_cd			CartStCd
+							, cb.brd_st_cd				BrdStCd
+							, ccibrdst.com_cd_nm		BrdStNm
+							, cp.cart_post_reg_id 		CartPostRegId
+							, cp.cart_brd_reg_id		CartBrdRegId
+							, cp.prts_cart_post_reg_id	PrtsCartPostRegId
+							, cp.post_lvl				PostLvl
+							, cp.mmb_reg_id				MmbRegId
+							, cp.bltn_no				BltnNo
+							, cp.title					Title
+							, cp.ctt					Ctt
+							, cp.post_st_cd				PostStCd
+							, ccipostst.com_cd_nm		PostStNm
+							, cp.file_apnd_yn			FileApndYn
+							, cp.vot_yn					VotYn
+							, cp.file_tot_cnt			FileTotCnt
+							, cp.coment_tot_cnt			ComentTotCnt
+							, cp.coment_wrtg_yn			ComentWrtgYn
+							, cp.sscrp_post_inq_yn		SscrpPostInqYn
+							, cp.sscrp_coment_inq_yn	SscrpComentInqYn
+							, cp.regdt					Regdt
+							, cp.regr					Regr
+							, cp.moddt					Moddt
+							, cp.modifr					Modifr
+							-- 첨부파일
+							, pf.reg_seq				RegSeq
+							, pf.post_file_no			PostFileNo
+							, pf.apnd_file_dv_cd		ApndFileDvCd
+							, ccifiledvst.com_cd_nm		ApndFileDvNm
+							, pf.file_phyc_path			FilePhycPath
+							, pf.file_logic_path		FileLogicPath
+							, pf.file_nm				FileNm
+							, pf.file_sz				FileSz
+							, pf.trnf_id				TrnfId
+							, pf.regdt					PfRegdt
+							, pf.regr					PfRegr
+							`).
+			Table(`(select * from cart where cart_no like ? escape ?) c`, utility.GetLikeSearchSrchw(pRequest.CartNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from cart_brd where brd_no like ? escape ?) cb
+				on cb.cart_reg_id = c.cart_reg_id`,
+				utility.GetLikeSearchSrchw(pRequest.BrdNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from cart_post where bltn_no like ? escape ?) cp
+				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
+				utility.GetLikeSearchSrchw(pRequest.BltnNo, bcnmafiamngmem.EscStr), bcnmafiamngmem.EscStr).
+			Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
+				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
+				pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
+			Joins(`inner join com_cd_info ccibrdst on ccibrdst.com_cd = cb.brd_st_cd`).
+			Joins(`inner join com_cd_info ccipostst on ccipostst.com_cd = cp.post_st_cd`).
+			Joins(`inner join com_cd_info ccifiledvst on ccifiledvst.com_cd = pf.apnd_file_dv_cd`)
+		crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
+				SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
+				SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		crdValid = nil
+
+		_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
+		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
+		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
+
+		// 로그
+		vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
+		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+			SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
+			Logfs("shtplVideoTrnfRsltVo", string(vo))
+	}
+
+	return reply, true, "", ""
+}
+
+// ShtplVideoTrnfIdUpdate : SHTP-04-003 숏플 동영상 변환 ID 업데이트
+// @Summary : ProcErrMsg 값이 있을 때만 로깅
+// @Description : 두개의 람다로 동영상 변환이 수행되며, 1번 람다 처리 후의 결과가 이 API 로 전달됨. 이 때 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
+func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfIdUpdateReq) (
+	reply bmlmafiashtp.ShtplVideoTrnfLogGathReply, yn bool, errCd string, errMsg string) {
+	var (
+		postFile dbmlmafiacart.PostFile
+
+		shtplVideoTrnfRsltVo bmlmafiashtp.ShtplVideoTrnfRsltVo
+
+		pMmbInfo bmlmafiamem.MmbInfo
+
+		enc, encNew  *utility.ErrNCode
+		crdValid, tx *gorm.DB
+		err, txErr   error
+	)
+
+	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfLogGath --> ").
+		Logfs("pRequest", string(req))
+
+	// 게시물 조회
+	crdValid = db.Select(`c.cart_st_cd			CartStCd
+							, cb.brd_st_cd				BrdStCd
+							, cci.com_cd_nm				PostStNm
+							, cp.cart_post_reg_id 		CartPostRegId
+							, cp.cart_brd_reg_id		CartBrdRegId
+							, cp.prts_cart_post_reg_id	PrtsCartPostRegId
+							, cp.post_lvl				PostLvl
+							, cp.mmb_reg_id				MmbRegId
+							, cp.bltn_no				BltnNo
+							, cp.title					Title
+							, cp.ctt					Ctt
+							, cp.post_st_cd				PostStCd
+							, cp.file_apnd_yn			FileApndYn
+							, cp.vot_yn					VotYn
+							, cp.file_tot_cnt			FileTotCnt
+							, cp.coment_tot_cnt			ComentTotCnt
+							, cp.coment_wrtg_yn			ComentWrtgYn
+							, cp.sscrp_post_inq_yn		SscrpPostInqYn
+							, cp.sscrp_coment_inq_yn	SscrpComentInqYn
+							, cp.regdt					Regdt
+							, cp.regr					Regr
+							, cp.moddt					Moddt
+							, cp.modifr					Modifr
+							-- 첨부파일
+							, pf.reg_seq				RegSeq
+							, pf.post_file_no			PostFileNo
+							, pf.apnd_file_dv_cd		ApndFileDvCd
+							, pf.file_phyc_path			FilePhycPath
+							, pf.file_logic_path		FileLogicPath
+							, pf.file_nm				FileNm
+							, pf.file_sz				FileSz
+							, pf.trnf_id				TrnfId
+							, pf.regdt					PfRegdt
+							, pf.regr					PfRegr
+							`).
+		Table(`(select * from cart where cart_no = ?) c`, pRequest.CartNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+				on cb.cart_reg_id = c.cart_reg_id`,
+			pRequest.BrdNo).
+		Joins(`inner join (select * from cart_post where bltn_no = ?) cp
+				on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
+			pRequest.BltnNo).
+		Joins(`inner join (select * from post_file where post_file_no = ? and apnd_file_dv_cd = ?) pf
+				on pf.cart_post_reg_id = cp.cart_post_reg_id`,
+			pRequest.PostFileNo, bcnmafiacart.PostApndFileVideo).
+		Joins(`inner join com_cd_info cci on cci.com_cd = cp.post_st_cd`)
+	crdValid = crdValid.Find(&shtplVideoTrnfRsltVo)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
+			SetErrCode(bcnmafiacommon.E002400007, bcnmafiacommon.E002400007Caus, bcnmafiacommon.E002400007Msg).SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
+			SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 로그
+	vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)").
+		Logfs("shtplVideoTrnfRsltVo", string(vo))
+
+	// 카르텔 상태에 따른 오류 확인
+	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
+	utility.EncConverter(enc, encNew)
+	if enc != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시판 상태에 따른 오류 확인
+	enc = getErrorMsgForCartBrdSt(pMmbInfo, shtplVideoTrnfRsltVo.CartBrdRegId, shtplVideoTrnfRsltVo.BrdStCd)
+	utility.EncConverter(enc, encNew)
+	if enc != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시물 변환중 상태 확인
+	if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
+			// 게시물이 변환중 상태에서만 하단 처리가 가능함
+			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
+	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
+	postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// // 레코드 락
+	// crdValid = tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&postFile, postFile)
+	// err = crdValid.Error
+	// if err != nil {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400014, bcnmafiacommon.E002400014Caus, bcnmafiacommon.E002400014Msg).SetErr(err)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		SetErrCode(bcnmafiacommon.E002400015, bcnmafiacommon.E002400015Caus, bcnmafiacommon.E002400015Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	// }
+	// crdValid = nil
+
+	// 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
+	postFile.TrnfId = pRequest.JobId
+	crdValid = tx.Updates(&postFile)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400012, bcnmafiacommon.E002400012Caus, bcnmafiacommon.E002400012Msg).SetErr(err)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E002400013, bcnmafiacommon.E002400013Caus, bcnmafiacommon.E002400013Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }

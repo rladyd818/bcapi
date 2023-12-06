@@ -528,7 +528,12 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiShortPle.POST("/shrtplepostinfoinquiry", shtplPostInfoInq)              // SHTP-02-004 숏플 게시물 정보 조회
 		rgAppApiShortPle.POST("/shrtplepostdeclarationrequest", shtplPostDclReq)        // SHTP-02-005 숏플 게시물 신고 요청
 		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
-
+	}
+	rgAppApiOpenShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformresultprocess", shtplVideoTrnfRsltProc) // SHTP-04-001 숏플 동영상 변환 결과 처리
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformloggathering", shtplVideoTrnfLogGath)   // SHTP-04-002 숏플 동영상 변환 로그 수집
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformidupdate", shtplVideoTrnfIdUpdate)      // SHTP-04-003 숏플 동영상 변환 ID 업데이트
 	}
 
 	// 포인트
@@ -907,7 +912,7 @@ func Validator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1035,7 +1040,7 @@ func GetValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1113,7 +1118,7 @@ func FileValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)

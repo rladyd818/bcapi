@@ -130,6 +130,17 @@ const (
 	CartPostDeleted             = "CA00900003" // 삭제
 	CartPostFailConvertShortPle = "CA00900004" // 변환실패
 
+	// 미디어컨버터 변환상태 코드
+	PostFileVideoTrnfSubmitted   PostFileVideoTrnfSt = "SUBMITTED"         // CreateJob 요청시 작업 상태
+	PostFileVideoTrnfInput       PostFileVideoTrnfSt = "INPUT_INFORMATION" // 영상정보 전달 - 프레임 높이 및 너비, 프레임 속도, 코덱 등 입력에 대한 미디어 정보
+	PostFileVideoTrnfProgressing PostFileVideoTrnfSt = "PROGRESSING"       // 작업이 SUBMITTED 상태에서 PROGRESSING 상태로 이동할 때 PROGRESSING에 대한 이벤트
+	PostFileVideoTrnfUpdate      PostFileVideoTrnfSt = "STATUS_UPDATE"     // 작업 처리를 시작한 후 약 1분 후에 STATUS_UPDATE에 대한 이벤트를 보냅니다. 기본적으로 업데이트는 서비스가 트랜스코딩을 완료하거나 오류가 발생할 때까지 대략 1분마다 전송
+	PostFileVideoTrnfComplete    PostFileVideoTrnfSt = "COMPLETE"          // 모든 출력이 오류 없이 Amazon S3에 기록
+	PostFileVideoTrnfCanceled    PostFileVideoTrnfSt = "CANCELED"          // 작업 취소
+	PostFileVideoTrnfError       PostFileVideoTrnfSt = "ERROR"             // 하나 이상의 출력에 오류가 있는 경우 ERROR
+	PostFileVideoTrnfWarning     PostFileVideoTrnfSt = "NEW_WARNING"       // 경고 조건이 발생 - 경고 조건은 작업 실행을 중지하지 않음. 여기에는 제출 대기열 ARN, 작업 ID 및 경고 메시지가 포함됨
+	PostFileVideoTrnfHop         PostFileVideoTrnfSt = "QUEUE_HOP"         // 작업이 대기열을 홉할 때 QUEUE_HOP 이벤트. 여기에는 두 대기열 모두에 대한 ARN과 대기열 내 작업 우선순위가 포함
+
 	// 투표상태코드
 	VotReg        = "CA01500001" // 등록
 	VotInProgress = "CA01500002" // 진행중
@@ -510,14 +521,15 @@ const (
 )
 
 type (
-	PathTail           string // request path
-	ImgApply           string // 화면별 이미지 적용
-	ImgType            string // 이미지 종류
-	ImgDv              string // 이미지 유료 구분
-	ImgResol           string // 이미지 유료 구분
-	BrdTypes           string // 게시판 유형
-	ApndFileTypes      string // 첨부파일 유형
-	CartBrdBkmkSt      string // 카르텔 게시판 북마크 상태
-	CartVotSt          string // 카르텔 투표 상태
-	CartVotStIngPeriod string // 카르텔 투표 기간
+	PathTail            string // request path
+	ImgApply            string // 화면별 이미지 적용
+	ImgType             string // 이미지 종류
+	ImgDv               string // 이미지 유료 구분
+	ImgResol            string // 이미지 유료 구분
+	BrdTypes            string // 게시판 유형
+	ApndFileTypes       string // 첨부파일 유형
+	CartBrdBkmkSt       string // 카르텔 게시판 북마크 상태
+	CartVotSt           string // 카르텔 투표 상태
+	CartVotStIngPeriod  string // 카르텔 투표 기간
+	PostFileVideoTrnfSt string // 동영상파일비디오변환 상태
 )
