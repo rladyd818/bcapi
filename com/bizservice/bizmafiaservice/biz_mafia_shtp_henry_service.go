@@ -1606,13 +1606,13 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	// 게시물 변환중 상태 확인
-	if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
-		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
-			// 게시물이 변환중 상태에서만 하단 처리가 가능함
-			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	//// 게시물 변환중 상태 확인
+	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
+	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
+	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
+	//		return reply, false, encNew.Code(), encNew.Msg()
+	//	}
 
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
 	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
