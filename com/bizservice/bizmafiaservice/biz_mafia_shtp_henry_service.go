@@ -1525,7 +1525,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 
 	// 로그
 	req, _ := json.Marshal(pRequest)
-	encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)", "pRequest", string(req))
+	encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> ", "pRequest", string(req))
 
 	// 게시물 조회
 	crdValid = db.Select(`c.cart_st_cd			CartStCd

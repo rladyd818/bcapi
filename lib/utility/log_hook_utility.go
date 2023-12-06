@@ -137,7 +137,7 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 				err = mstClient.Send(h.targetUrl, message)
 			} else {
 				// 로컬인 경우만 오류 메시지 로깅
-				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) != 0 {
+				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
 					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
 				}
 			}
