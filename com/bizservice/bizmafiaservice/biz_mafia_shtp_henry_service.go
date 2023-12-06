@@ -670,7 +670,8 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				// 로그
 				vo, _ := json.Marshal(v)
 				encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-					Loggingf("PostDel --> GetJob(v.TrnfId)", "postFile", string(vo))
+					SetTag("PostDel --> GetJob(v.TrnfId)").
+					Logfs("postFile", string(vo))
 				// 변환중인 작업 아이디 가져오기로 작업확인
 				jobInfo, err = mediaConvertClient.GetJob(v.TrnfId)
 				if err != nil {
@@ -682,7 +683,9 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfError)) {
 						err = mediaConvertClient.CancelJob(v.TrnfId)
 						if err != nil {
-							encNew.Loggingf("mediaConvertClient.CancelJob(v.TrnfId)", "v.TrnfId", v.TrnfId)
+							encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+								SetTag("mediaConvertClient.CancelJob(v.TrnfId)").
+								Logfs("v.TrnfId", v.TrnfId)
 						}
 					}
 				}
@@ -1499,12 +1502,14 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		req, _ := json.Marshal(pRequest)
 		vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
 		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-			Loggingf("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
+			SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
+			Logfs("pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
 	} else {
 		// 로그
 		req, _ := json.Marshal(pRequest)
 		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-			Loggingf("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing", "pRequest", string(req))
+			SetTag("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing").
+			Logfs("pRequest", string(req))
 	}
 
 	return reply, true, "", ""
