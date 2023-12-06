@@ -237,6 +237,12 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplPostReg --> ").
+		Logfs("pRequest", string(req))
+
 	// 이미지 및 동영상 첨부는 필수여야 함
 	if len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1 {
 		encNew.SetTag("SscrpPostReg --> len(pRequest.PostFileList) < 1 || len(pRequest.StrmVideoFileList) < 1").
@@ -347,11 +353,6 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	crdValid = nil
 
-	// 로그
-	vo, _ := json.Marshal(postFiles)
-	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-		Loggingf("SscrpPostReg --> Create(&postFiles)", "postFiles", string(vo))
-
 	// 게시물 상태 변환중으로 변경, 첨부파일 수에 동영상 수 적용
 	cartPost.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
 	cartPost.PostStCd = bcnmafiacart.CartPostTempSave
@@ -372,11 +373,6 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
-
-	// 로그
-	vo, _ = json.Marshal(cartPost)
-	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-		Loggingf("SscrpPostReg --> Updates(&cartPost)", "cartPost", string(vo))
 
 	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.FrndNick = pMmbInfo.Nick
@@ -541,6 +537,12 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplPostDel --> ").
+		Logfs("pRequest", string(req))
+
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
 	cartNBrdNEntyV110, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
 	if enc != nil {
@@ -666,12 +668,6 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 미디어컨버터에 변환작업 중지 요청
 		for _, v := range postFiles {
 			if len(v.TrnfId) > 0 {
-
-				// 로그
-				vo, _ := json.Marshal(v)
-				encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-					SetTag("PostDel --> GetJob(v.TrnfId)").
-					Logfs("postFile", string(vo))
 				// 변환중인 작업 아이디 가져오기로 작업확인
 				jobInfo, err = mediaConvertClient.GetJob(v.TrnfId)
 				if err != nil {
@@ -1220,6 +1216,12 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfRsltProc --> ").
+		Logfs("pRequest", string(req))
+
 	// 게시물 조회
 	crdValid = db.Select(`c.cart_st_cd			CartStCd
 							, cb.brd_st_cd				BrdStCd
@@ -1428,6 +1430,12 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfLogGath --> ").
+		Logfs("pRequest", string(req))
+
 	if len(pRequest.PostFileNo) > 0 {
 		// 게시물 조회
 		crdValid = db.Select(`c.cart_st_cd			CartStCd
@@ -1499,17 +1507,10 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 
 		// 로그
-		req, _ := json.Marshal(pRequest)
 		vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
 		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
 			SetTag("ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)").
-			Logfs("pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
-	} else {
-		// 로그
-		req, _ := json.Marshal(pRequest)
-		encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-			SetTag("ShtplVideoTrnfLogGath --> pRequest.PostFileNo is nothing").
-			Logfs("pRequest", string(req))
+			Logfs("shtplVideoTrnfRsltVo", string(vo))
 	}
 
 	return reply, true, "", ""
@@ -1533,6 +1534,12 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	)
 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
+
+	// 로그
+	req, _ := json.Marshal(pRequest)
+	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
+		SetTag("ShtplVideoTrnfLogGath --> ").
+		Logfs("pRequest", string(req))
 
 	// 게시물 조회
 	crdValid = db.Select(`c.cart_st_cd			CartStCd
@@ -1596,10 +1603,10 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	crdValid = nil
 
 	// 로그
-	req, _ := json.Marshal(pRequest)
 	vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
 	encNew.SetMode(bcncommon.SystemLogHookStreamJob).
-		Loggingf("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "pRequest", string(req), "shtplVideoTrnfRsltVo", string(vo))
+		SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)").
+		Logfs("shtplVideoTrnfRsltVo", string(vo))
 
 	// 카르텔 상태에 따른 오류 확인
 	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
