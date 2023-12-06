@@ -418,6 +418,17 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 
 		// 팀즈 컨텐츠 설정
 		configContentsOfTeamsLog(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
+
+		// 괄호의 조건일 때, yn이 false 가 되어 후킹되지 않음
+		teamsHook.SetHookYn(!(logModeToZeroLog[pLogMode] < HookLvl &&
+			(pLogMode == bcncommon.SystemLogTrace ||
+				pLogMode == bcncommon.SystemLogDebug ||
+				pLogMode == bcncommon.SystemLogInfo ||
+				pLogMode == bcncommon.SystemLogWarn ||
+				pLogMode == bcncommon.SystemLogError ||
+				pLogMode == bcncommon.SystemLogFatal ||
+				pLogMode == bcncommon.SystemLogPanic)))
+
 		// 메일 컨텐츠 설정
 		configContentsOfMailLog(title, mmbNo, st, reqId, fn, pc, line)
 
