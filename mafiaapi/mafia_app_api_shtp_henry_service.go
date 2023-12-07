@@ -269,7 +269,7 @@ func shtplPostInfoInq(c *gin.Context) {
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostComentListInqReq).CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.PostInfoInqReq).CartNo,
 			})
 		}
 
