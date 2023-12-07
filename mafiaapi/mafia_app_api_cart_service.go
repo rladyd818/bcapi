@@ -1688,11 +1688,8 @@ func brdTypCbyCartMenuInq(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		var reqInfo struct {
-			D bmlmafiacart.BrdTypCbyCartMenuInqReq `json:"d" binding:"required"`
-		}
 		// 구조체에 JSON 배열을 문자열로 변환하려는 시도 때문에 발생하는 것으로 보입니다. 바인딩 시 board_type_code_list 필드에 JSON 배열을 직접 매핑하려 하기 때문입니다.
-		//reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BrdTypCbyCartMenuInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BrdTypCbyCartMenuInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -1702,12 +1699,12 @@ func brdTypCbyCartMenuInq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdTypCbyCartMenuInq(db, &mmbInfo, &reqInfo.D)
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BrdTypCbyCartMenuInq(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BrdTypCbyCartMenuInqReq))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
 				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.CartNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.BrdTypCbyCartMenuInqReq).CartNo,
 			})
 		}
 

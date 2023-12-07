@@ -6,6 +6,7 @@ import (
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -6664,9 +6665,11 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		profile       bmlmafiacart.ProfileForCartMenuInqV110
 		brdInfos      []bmlmafiacart.BrdInfoForCartMenuInqV120
 		// brdNAuths     []bmlmafiacart.BrdNAuthForCartMenuInqV120
-		err  error
-		enc  *utility.ErrNCode
-		subQ *gorm.DB
+
+		err      error
+		enc      *utility.ErrNCode
+		subQ     *gorm.DB
+		brdQStrs []string // 게시판 쿼리
 	)
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
@@ -6713,6 +6716,20 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	reply.CartMmbGrdNo = profile.CartMmbGrdNo
 	reply.CartMmbGrdNm = profile.CartMmbGrdNm
 
+	subQ = nil
+	// 게시판 유형별 union 서브 쿼리 생성
+	for _, v := range pRequest.BrdTypCdList {
+		if v.InqLim == 0 {
+			v.InqLim = 1
+		}
+		if len(v.SrtTrcn) == 0 || !(IsSame(strings.ToLower(v.SrtTrcn), "desc") || IsSame(strings.ToLower(v.SrtTrcn), "asc")) {
+			v.SrtTrcn = "desc"
+		}
+		brdQStrs = append(brdQStrs, fmt.Sprintf("(select * from cart_brd where cart_reg_id = '%s' and brd_st_cd = '%s' and brd_typ_cd = '%s' order by srt_seq %s limit %d)",
+			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdTypCd, v.SrtTrcn, v.InqLim))
+	}
+	subQ = db.Raw(strings.Join(brdQStrs, " union "))
+
 	// 카르텔의 게시판 목록
 	err = db.Select(`cb.brd_no 		BrdNo
 						, cb.brd_typ_cd 		BrdTypCd
@@ -6732,7 +6749,7 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, cbai.admn_auth_yn	 		AdmnAuthYn
 						`,
 		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd in ?) cb`, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, pRequest.BrdTypCdList).
+		Table(`(?) cb`, subQ).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
 		Joins(`left join (select * from mmb_cart_brd_bkmk where mmb_reg_id = ?) mmb_cart_brd_bkmk
@@ -6749,7 +6766,6 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		Joins(`left join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
-		Order(`cb.srt_seq`).
 		Scan(&brdInfos).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq --> Scan(&brds)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
