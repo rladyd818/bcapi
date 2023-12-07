@@ -1218,40 +1218,48 @@ func cartInfoInqReq(c *gin.Context) {
 		return
 	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartInfoInqReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			} else {
-				c.AbortWithStatus(400)
+		if false {
+			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartInfoInqReq)}
+			if err := c.BindJSON(&reqInfo); err != nil {
+				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+				} else {
+					c.AbortWithStatus(400)
+				}
+				return
 			}
-			return
+
+			reply, resultFlag, errCd, errMsg := bizmafiaservice.CartInfoInqV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq))
+			// 등급 갱신
+			if resultFlag {
+				reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+					MmbNo:  mmbInfo.MmbNo,
+					CartNo: reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo,
+				})
+			}
+
+			// 정상 처리 및 오류 정보 회신
+			if resultFlag {
+				// 정상 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+					bcncommon.CommonResultD:   reply,
+				})
+				return
+			} else {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				})
+				return
+			}
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartInfoInqV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReq))
-		// 등급 갱신
-		if resultFlag {
-			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
-				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartInfoInqReq).CartNo,
-			})
-		}
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		// 오류 회신
+		c.JSON(http.StatusOK, gin.H{
+			bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100035, bcncommon.E000100035Msg),
+		})
+		return
 	case bcncommon.V121:
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartInfoInqReqV121)}

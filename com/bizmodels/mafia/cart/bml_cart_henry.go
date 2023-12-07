@@ -1231,7 +1231,7 @@ type CartInfoInqReplyV120 struct {
 type CartInfoInqReqV121 struct {
 	CartInfoInqReq
 	NotiMttrListPage PageReq `json:"notice_mttrs_list_page" binding:"omitempty"` //공지사항목록페이지
-	PostListPagePage PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
+	PostListPage     PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
 }
 
 // MmbCartSscrpPlanInfo 회원구독플랜정보
