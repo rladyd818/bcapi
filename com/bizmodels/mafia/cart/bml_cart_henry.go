@@ -1231,7 +1231,7 @@ type CartInfoInqReplyV120 struct {
 type CartInfoInqReqV121 struct {
 	CartInfoInqReq
 	NotiMttrListPage PageReq `json:"notice_mttrs_list_page" binding:"omitempty"` //공지사항목록페이지
-	PostListPagePage PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
+	PostListPage     PageReq `json:"post_list_page" binding:"omitempty"`         //게시물목록페이지
 }
 
 // MmbCartSscrpPlanInfo 회원구독플랜정보
@@ -1830,13 +1830,18 @@ type CartMenuBkmkRegReplyV110 struct {
 
 // BrdTypCbyCartMenuInqReq CART-04-005 게시판 유형별 카르텔 메뉴 조회
 type BrdTypCbyCartMenuInqReq struct {
-	MmbNo        string   `json:"member_number" binding:"required"`        //회원번호
-	CartNo       string   `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdTypCdList []string `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
+	MmbNo        string       `json:"member_number" binding:"required"`        //회원번호
+	CartNo       string       `json:"cartl_number" binding:"required"`         //카르텔번호
+	BrdTypCdList []BrdTypList `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
 }
 type BrdTypCbyCartMenuInqReply struct {
 	BrdList           []BrdNAuthForCartMenuInqV120 `json:"board_list"`                  //게시판목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+type BrdTypList struct {
+	BrdTypCd string `json:"board_type_code" binding:"required"` //게시판유형코드
+	InqLim   int64  `json:"inquiry_limit" binding:"required"`   //조회한도
+	SrtTrcn  string `json:"sort_condition" binding:"required"`  //정렬조건
 }
 
 // CartIvtnMmbListInqReq "CART-05-001	 카르텔 초대 회원 목록 조회"
