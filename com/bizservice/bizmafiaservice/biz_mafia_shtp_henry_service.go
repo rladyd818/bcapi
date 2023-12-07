@@ -779,7 +779,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		).
 		Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cp`, pRequest.BltnNo, bcnmafiacart.CartPosting).
 		// 게시판 상태 : 사용중, 숏플
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and brd_type_cd = ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and brd_typ_cd = ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
 			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
 		// 카르텔 상태 운영중
