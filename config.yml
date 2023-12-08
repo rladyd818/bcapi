@@ -61,7 +61,7 @@ real_service:
       - "mafiarunc"
       - "mafiastream"
       - "mafiastream-svc"
-  streaming_serving_domain: "https://de29otvs6crnn.cloudfront.net"
+  streaming_serving_domain: "https://strm.mafinft.com"
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"
@@ -276,7 +276,7 @@ dev_service:
       - "mafiadunc-d"
       - "mafiastream-d"
       - "mafiastream-svc-d"
-  streaming_serving_domain: "https://d1zs62y9445oxb.cloudfront.net"
+  streaming_serving_domain: "https://devstrm.mafinft.com"
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"
@@ -494,7 +494,7 @@ local_service:
       - "mafiadunc-d"
       - "mafiastream-d"
       - "mafiastream-svc-d"
-  streaming_serving_domain: "https://d1zs62y9445oxb.cloudfront.net"
+  streaming_serving_domain: "https://devstrm.mafinft.com"
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"
