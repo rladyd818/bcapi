@@ -2329,7 +2329,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cvti.file_logic_path										VotOrgImgUrl
 						`,
 		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
 		// 카르텔투표게시판관리가능여부
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
@@ -3279,7 +3279,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cvti.file_logic_path										VotOrgImgUrl
 						`,
 		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
 		// 카르텔투표게시판관리가능여부
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
@@ -3514,7 +3514,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cvti.file_logic_path										VotOrgImgUrl
 						`,
 		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
 		// 카르텔투표게시판관리가능여부
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
@@ -3709,7 +3709,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cvti.file_logic_path										VotOrgImgUrl
 						`,
 		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
 		// 카르텔투표게시판관리가능여부
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
@@ -3900,7 +3900,7 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 						, cvti.file_logic_path										VotOrgImgUrl
 						`,
 		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagN, bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
 		// 카르텔투표게시판관리가능여부
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
