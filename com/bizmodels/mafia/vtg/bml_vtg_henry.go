@@ -479,7 +479,7 @@ type CartVotInfoInqReply struct {
 
 	RqsrAuthGrdNo        string `json:"requester_authority_grade_number"`             //요청자권한등급번호
 	RqsrAuthGrdCd        string `json:"requester_authority_grade_code"`               //요청자권한등급코드
-	RqsrVotPtcnGrdUablYn string `json:"requester_vote_participation_grade_unable_fg"` //요청자투표참여등급불가여부 - 의도는 Y가 불가였는데, 구현은 반대로 되어 Y는 투표참여 가능함
+	RqsrVotPtcnGrdUablYn string `json:"requester_vote_participation_grade_unable_fg"` //요청자투표참여등급불가여부
 	RqsrVotPtcnCpltYn    string `json:"requester_vote_participation_compl_fg"`        //요청자투표참여완료여부
 	RqsrNftHoldYn        string `json:"requester_nft_holding_fg"`                     //요청자nft보유여부
 
@@ -519,7 +519,7 @@ type CartVotBaseInfoVo struct {
 	VotPtcnCnt           int64  `json:"vote_participation_count" binding:"required"`  //투표참여수
 	RqsrAuthGrdNo        string `json:"requester_authority_grade_number"`             //요청자권한등급번호
 	RqsrAuthGrdCd        string `json:"requester_authority_grade_code"`               //요청자권한등급코드
-	RqsrVotPtcnGrdUablYn string `json:"requester_vote_participation_grade_unable_fg"` //요청자투표참여등급불가여부 - 의도는 Y가 불가였는데, 구현은 반대로 되어 Y는 투표참여 가능함
+	RqsrVotPtcnGrdUablYn string `json:"requester_vote_participation_grade_unable_fg"` //요청자투표참여등급불가여부 :
 	RqsrVotPtcnCpltYn    string `json:"requester_vote_participation_compl_fg"`        //요청자투표참여완료여부
 	RqsrNftHoldYn        string `json:"requester_nft_holding_fg"`                     //요청자nft보유여부
 	ImgResolCd           string `json:"img_resolu_code"`                              //이미지해상도코드
