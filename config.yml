@@ -2,7 +2,7 @@
 system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "LOC"
+system_mode: "REL"
 # log_system_mode : REL, STG, DEV, LOC
 log_system_mode: "LOC"
 real_service:
@@ -150,7 +150,7 @@ real_service:
   pinpoint_info:
     host: "10.9.20.63"
   secret_manager_info:
-    secret_name: "secrets-payment-system"
+    secret_name: "secrets-payment-system-release"
     secret_access_key: "AKIARIOFCQYLTBJKVSPH"
     secret_secret_key: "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"
   pg_info:
