@@ -627,6 +627,7 @@ func CartSscrpPosbPlanListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, 
 		cc1.com_cd_nm as sscrp_plan_st_nm,
 		sp.sscrp_plan_lvl,
 		spi.img_logic_path as img_phyc_path,
+		sp.sscrp_plan_destn,
 		sp.sscrp_amt
 	`)
 	dbSscrpPlanInfo = dbSscrpPlanInfo.Table("sscrp_plan sp")
