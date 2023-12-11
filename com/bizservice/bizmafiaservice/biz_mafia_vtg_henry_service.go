@@ -2269,11 +2269,12 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		mmbInfo               dbmlmafiamem.MmbInfo
 		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
 
-		cartVotBaseInfoVo       bmlmafiavtg.CartVotBaseInfoVo
-		coments                 []bmlmafiacart.ComentForOnlneCherInfoInq
-		cartVotOptos            []bmlmafiavtg.CartVotOptoVoList
-		cartVotOptoVo           bmlmafiavtg.CartVotOptoList4CartVotInfoInqReply
-		cartVotOptoThumnImgList []bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply
+		cartVotBaseInfoVo           bmlmafiavtg.CartVotBaseInfoVo
+		coments                     []bmlmafiacart.ComentForOnlneCherInfoInq
+		cartVotOptos                []bmlmafiavtg.CartVotOptoVoList
+		cartVotOptoVo               bmlmafiavtg.CartVotOptoList4CartVotInfoInqReply
+		cartVotOptoThumnImgList     []bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply
+		cartVotOptoThumnImgListCopy []bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply
 
 		subQFrom, subQParent, subQChild *gorm.DB
 		comments                        []bmlmafiacart.ComentForOnlneCherInfoInq
@@ -2563,10 +2564,12 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartVotOptoVo.OptoInfoUseYn = v.OptoInfoUseYn
 		cartVotOptoVo.OptoThumnImg.ImgResolCd = string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoThumn])
 
+		// 복제를 위한 초기화
+		cartVotOptoThumnImgListCopy = make([]bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply, 0)
+
 		crdValid = votInfo.Session(&gorm.Session{})
 		crdValid = crdValid.Select(`cvoti.file_logic_path OptoThumnImgUrl
 										, cvoti.reg_seq 		OptoImgIdx`).
-			//Table(`(select * from cart_vot where cart_vot_no = ?) cv`, pRequest.CartVotNo).
 			// 카르텔 투표 선택지
 			Joins(`inner join (select * from cart_vot_opto where cart_vot_opto_no = ? and srt_seq = ?) cvo
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, v.CartVotOptoNo, v.SrtSeq).
@@ -2592,8 +2595,11 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			cartVotOptoThumnImgList = make([]bmlmafiavtg.OptoThumnImgPatList4CartVotInfoInqReply, 0)
 		}
 
-		cartVotOptoVo.OptoThumnImg.ImgPatCnt = int64(len(cartVotOptoThumnImgList))
-		cartVotOptoVo.OptoThumnImg.OptoThumnImgPatList = cartVotOptoThumnImgList
+		// cartVotOptoThumnImgList 값 복제
+		_ = utility.RecastStruct(cartVotOptoThumnImgList, &cartVotOptoThumnImgListCopy)
+
+		cartVotOptoVo.OptoThumnImg.ImgPatCnt = int64(len(cartVotOptoThumnImgListCopy))
+		cartVotOptoVo.OptoThumnImg.OptoThumnImgPatList = cartVotOptoThumnImgListCopy
 
 		reply.CartVotOptoList = append(reply.CartVotOptoList, cartVotOptoVo)
 	}
