@@ -2742,10 +2742,11 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 		//sysImgThumn         dbmlmafiacommon.SysImgThumn
 		cartVotOptoDtlsInfo bmlmafiavtg.CartVotOptoDtlsInfoVo
+		//cartVotOpto bmlmafiavtg.CartVotOptoVoList
 
-		votInfo, votOptoInfo, crdValid *gorm.DB
-		encNew                         *utility.ErrNCode
-		err                            error
+		votInfo, crdValid, allPtcn, votOptoInfo, optoVot, rnk, optoVotCntList *gorm.DB
+		encNew                                                                *utility.ErrNCode
+		err                                                                   error
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -2776,39 +2777,88 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
 		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
+                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
+
+	votOptoInfo = db.
+		// 카르텔 : 운영중
+		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ?) c`, myDbmlCart.CartRegId, bcnmafiacart.CartUsing).
+		// 카르텔 투표 게시판 : 사용중
+		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
+                    on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
+		// 카르텔 투표
+		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo).
 		// 카르텔 투표 선택지
 		Joins(`inner join (select * from cart_vot_opto where cart_vot_opto_no = ?) cvo
                     on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, pRequest.CartVotOptoNo)
 
-	// 카르텔 투표 선택지 파일 조회
+	// 투표의 모든 투표수
 	crdValid = votInfo.Session(&gorm.Session{})
-	votOptoInfo = crdValid.Select(`cvo.cart_vot_opto_no									CartVotOptoNo
+	allPtcn = crdValid.Select(`cv.cart_vot_reg_id, cvo.vot_cnt`).
+		Joins(`inner join cart_vot_opto cvo
+                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`)
+	crdValid = nil
+
+	// 선택지별 투표 수
+	crdValid = votInfo.Session(&gorm.Session{})
+	optoVotCntList = crdValid.Select(`cvo.cart_vot_opto_no              CartVotOptoNo,
+     								ifnull(count(cvo.cart_vot_opto_no), 0) OptoVotCnt`).
+		Joins(`inner join cart_vot_opto cvo
+                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
+		Joins(`inner join mmb_cart_vot_info mcvi
+                   on mcvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
+		Group(`cvo.cart_vot_opto_no`).
+		Order(`OptoVotCnt desc`)
+	crdValid = nil
+
+	// 카르텔 투표 선택지 - for ranking
+	crdValid = votInfo.Session(&gorm.Session{})
+	optoVot = crdValid.Select(`cvo.cart_vot_opto_no`).
+		Joins(`inner join cart_vot_opto cvo
+                          on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`)
+	crdValid = nil
+
+	// 카르텔 투표 참여 수 - for ranking
+	rnk = db.Select(`cvo.cart_vot_opto_no CartVotOptoNo
+     					, ifnull(vono.OptoVotCnt, 0) OptoVotCnt`).
+		Table(`(?) cvo`, optoVot).
+		Joins(`left join (?) vono
+					on cvo.cart_vot_opto_no = vono.CartVotOptoNo`, optoVotCntList)
+
+	// 투표 선택지 조회
+	crdValid = votInfo.Session(&gorm.Session{})
+	crdValid = crdValid.Select(`cvo.cart_vot_opto_no									CartVotOptoNo
 									, cvo.opto_title                                    		OptoTitle
 									, cvo.opto_ctt_use_yn										OptoCttUseYn
 									, cvo.opto_ctt                                    			OptoCtt
 									, cvof.opto_apnd_file_cd                          			OptoApndFileCd
 									, cvof.file_logic_path							 			OptoFileUrl
 									, cv.vot_prtprt_mark_cd                           			VotPrtprtMarkCd
-									, if(mnvi.cnt = 0 || isnull(mnvi.cnt), 'N', 'Y') 			RqsrOptoChoYn
-									, ifnull(round((votprt.votcnt / allprt.allprtcnt) * 100, 1), 0)     OptoPrtprt
-									, ifnull(votprt.votcnt, 0)                                  OptoPtcnMmbCnt`).
+									, if(isnull(mnvi.cart_vot_opto_reg_id), ?, ?) 			RqsrOptoChoYn
+									-- 선택지참여율
+									 , if(isnull(rnk.OptoVotCnt), 0, ifnull(round((rnk.OptoVotCnt / allprt.allprtcnt) * 100, 1), 0)) OptoPrtprt
+									 , if(isnull(rnk.OptoVotCnt), 0, rnk.OptoVotCnt)                                                 OptoPtcnMmbCnt`,
+		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+		// 카르텔 투표 선택지
+		Joins(`inner join (select * from cart_vot_opto where cart_vot_opto_no = ?) cvo
+                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, pRequest.CartVotOptoNo).
+		// 카르텔 투표 선택지 썸네일 이미지 - 원본
+		Joins(`left join (select * from cart_vot_opto_thumn_img where img_resol_cd = ?) cvoti
+                   on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
+			bcnmafiacart.ImgSize1).
+		// 카르텔 투표 모든 참여자 수
+		Joins(`left join (select a.cart_vot_reg_id, sum(a.vot_cnt) allprtcnt
+                    from (?) a) allprt
+                   on allprt.cart_vot_reg_id = cv.cart_vot_reg_id`, allPtcn).
+		// 선택지별 투표 순위
+		Joins(`left join (select a.CartVotOptoNo
+										, a.OptoVotCnt
+										, rank() over (order by a.OptoVotCnt desc) OptoRank
+								from (?) a) rnk
+					on rnk.CartVotOptoNo = cvo.cart_vot_opto_no`, rnk).
 		// 카르텔 투표 선택지 첨부 파일
 		Joins(`left join cart_vot_opto_file cvof
                     on cvof.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
-		// 카르텔 투표 모든 참여자 수
-		Joins(`left join (select cva.cart_vot_reg_id, count(*) allprtcnt
-                    from (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
-                             inner join cart_vot_auth cva
-                                        on cva.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id) allprt
-                   on allprt.cart_vot_reg_id = cv.cart_vot_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.FlagY).
-		// 카르텔 투표 선택지 참여 수
-		Joins(`left join (select cv.cart_vot_reg_id, count(*) votcnt
-                    from (select * from cart_vot where cart_vot_no = ?) cv
-                             inner join cart_vot_opto cvo on cvo.cart_vot_reg_id = cv.cart_vot_reg_id
-                             inner join mmb_cart_vot_info mcvi
-                                        on mcvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id) votprt
-                   on votprt.cart_vot_reg_id = cv.cart_vot_reg_id`, pRequest.CartVotNo).
 		// 요청자의 회원 가입 카르텔 정보
 		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
                     on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
@@ -2816,10 +2866,11 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ?) mi
                     on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 요청자의 회원 카르텔 투표 정보
-		Joins(`left join (select count(*) cnt, mmb_reg_id, cart_vot_opto_reg_id from mmb_cart_vot_info where mmb_reg_id = ?) mnvi
+		Joins(`left join (select * from mmb_cart_vot_info where mmb_reg_id = ?) mnvi
                    on mnvi.mmb_reg_id = mi.mmb_reg_id
-                    and mnvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, pMmbInfo.MmbRegId)
-	crdValid = votOptoInfo.Find(&cartVotOptoDtlsInfo)
+                    and mnvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, pMmbInfo.MmbRegId).
+		Order(`cvo.srt_seq asc, cvoti.reg_seq asc`)
+	crdValid = crdValid.Find(&cartVotOptoDtlsInfo)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("CartVotInfoInq --> Find(&cartVotOptoDtlsInfo)").
@@ -2865,6 +2916,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			Logfs("reply.OptoThumnImg.VotThumnImgPatList", reply.OptoThumnImg.OptoThumnImgPatList)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	crdValid = nil
 
 	// 없으면 빈 값 처리
 	if len(reply.OptoThumnImg.OptoThumnImgPatList) < 1 || reply.OptoThumnImg.OptoThumnImgPatList == nil {
@@ -2911,13 +2963,8 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			}
 		}
 
-		// 없으면 빈 값 처리
-		if len(reply.OptoFileThumnImg.OptoFileThumnImgPatList) < 1 || reply.OptoFileThumnImg.OptoFileThumnImgPatList == nil {
-			reply.OptoFileThumnImg.OptoFileThumnImgPatList = make([]bmlmafiavtg.OptoFileThumnImgPatList4CartVotOptoDtlsInfoInqReply, 0)
-		}
-
 		// 소셜 목록 조회
-		crdValid = votInfo.Session(&gorm.Session{})
+		crdValid = votOptoInfo.Session(&gorm.Session{})
 		crdValid = crdValid.Select(`cvosi.reg_seq        SrtSeq
 									, sit.file_logic_path	SysImgUrl
 									, sii.sys_img_no        SysImgNo
@@ -2944,15 +2991,20 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		crdValid = nil
+	}
 
-		// 없으면 빈 값 처리
-		if len(reply.OptoSocInfoList) < 1 || reply.OptoSocInfoList == nil {
-			reply.OptoSocInfoList = make([]bmlmafiavtg.OptoSocInfoList4CartVotOptoDtlsInfoInqReply, 0)
-		}
+	// 없으면 빈 값 처리
+	if len(reply.OptoFileThumnImg.OptoFileThumnImgPatList) < 1 || reply.OptoFileThumnImg.OptoFileThumnImgPatList == nil {
+		reply.OptoFileThumnImg.OptoFileThumnImgPatList = make([]bmlmafiavtg.OptoFileThumnImgPatList4CartVotOptoDtlsInfoInqReply, 0)
+	}
+
+	// 없으면 빈 값 처리
+	if len(reply.OptoSocInfoList) < 1 || reply.OptoSocInfoList == nil {
+		reply.OptoSocInfoList = make([]bmlmafiavtg.OptoSocInfoList4CartVotOptoDtlsInfoInqReply, 0)
 	}
 
 	// 선택지 참여자 목록 조회
-	crdValid = votInfo.Session(&gorm.Session{})
+	crdValid = votOptoInfo.Session(&gorm.Session{})
 	crdValid = crdValid.Select(`if(? = ?, ?, mi.mmb_no)                       MmbNo
 									, if(? = ?, ?, mi.nick)                        	Nick
 									, if(? = ?, ?, mpi.file_logic_path)             MmbProfNftCrdImgUrl
@@ -2967,8 +3019,8 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`inner join mmb_cart_vot_info mcvi
                     on mcvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
 		// 투표 선택지 참여자 카르텔 회원 정보
-		Joins(`inner join (select * from mmb_ntry_cart_info) mnci
-                    on mcvi.mmb_reg_id = mnci.mmb_reg_id`).
+		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ?) mnci
+                    on mcvi.mmb_reg_id = mnci.mmb_reg_id`, myDbmlCart.CartRegId).
 		// 투표 신턱지 참여자 회원 정보
 		Joins(`inner join mmb_info mi
                     on mi.mmb_reg_id = mcvi.mmb_reg_id`).
