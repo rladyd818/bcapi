@@ -2278,9 +2278,9 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		subQFrom, subQParent, subQChild *gorm.DB
 		comments                        []bmlmafiacart.ComentForOnlneCherInfoInq
 
-		votInfo, votBaseInfo, crdValid, allPtcn, optoVotCntList *gorm.DB
-		encNew                                                  *utility.ErrNCode
-		err                                                     error
+		votInfo, votBaseInfo, crdValid, allPtcn, optoVot, rnk, optoVotCntList *gorm.DB
+		encNew                                                                *utility.ErrNCode
+		err                                                                   error
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
@@ -2480,6 +2480,20 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Order(`OptoVotCnt desc`)
 	crdValid = nil
 
+	// 카르텔 투표 선택지 - for ranking
+	crdValid = votInfo.Session(&gorm.Session{})
+	optoVot = crdValid.Select(`cvo.cart_vot_opto_no`).
+		Joins(`inner join cart_vot_opto cvo
+                          on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`)
+	crdValid = nil
+
+	// 카르텔 투표 참여 수 - for ranking
+	rnk = db.Select(`cvo.cart_vot_opto_no CartVotOptoNo
+     					, ifnull(vono.OptoVotCnt, 0) OptoVotCnt`).
+		Table(`(?) cvo`, optoVot).
+		Joins(`left join (?) vono
+					on cvo.cart_vot_opto_no = vono.CartVotOptoNo`, optoVotCntList)
+
 	// 투표 선택지 조회
 	crdValid = votInfo.Session(&gorm.Session{})
 	crdValid = crdValid.Select(`cvo.cart_vot_opto_reg_id									CartVotOptoRegId
@@ -2511,7 +2525,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 										, a.OptoVotCnt
 										, rank() over (order by a.OptoVotCnt desc) OptoRank
 								from (?) a) rnk
-					on rnk.CartVotOptoNo = cvo.cart_vot_opto_no`, optoVotCntList).
+					on rnk.CartVotOptoNo = cvo.cart_vot_opto_no`, rnk).
 		// 회원 카르텔 투표 정보 - 선택지 투표 여부 조회
 		Joins(`left join (select * from mmb_cart_vot_info where mmb_reg_id = ?) mmbcvi
 					on mmbcvi.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`, pMmbInfo.MmbRegId).
