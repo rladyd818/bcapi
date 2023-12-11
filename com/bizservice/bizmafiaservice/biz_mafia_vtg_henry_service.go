@@ -2543,18 +2543,17 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartVotOptoVo.OptoInfoUseYn = v.OptoInfoUseYn
 		cartVotOptoVo.OptoThumnImg.ImgResolCd = string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoThumn])
 
-		crdValid = votBaseInfo.Session(&gorm.Session{})
-		crdValid = crdValid.Select(`cvoti.file_logic_path OptoThumnImgUrl
+		crdValid = db.Select(`cvoti.file_logic_path OptoThumnImgUrl
 										, cvoti.reg_seq 		OptoImgIdx`).
+			Table(`(select * from cart_vot where cart_vot_no = ?) cv`, pRequest.CartVotNo).
 			// 카르텔 투표 선택지
-			Joins(`inner join cart_vot_opto cvo
-                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`).
+			Joins(`inner join (select * from cart_vot_opto where cart_vot_opto_no = ? and srt_seq = ?) cvo
+                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, v.CartVotOptoNo, v.SrtSeq).
 			// 카르텔 투표 선택지 썸네일 이미지 - 원본 아닌것
-			Joins(`inner join (select * from cart_vot_opto_thumn_img where img_resol_cd != ?) cvoti
+			Joins(`inner join (select * from cart_vot_opto_thumn_img where img_resol_cd = ?) cvoti
                    on cvoti.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`,
 				cartVotOptoVo.OptoThumnImg.ImgResolCd).
 			// 순번 정렬
-			Where(`cvo.cart_vot_opto_reg_id = ? and cvo.srt_seq = ?`, v.CartVotOptoRegId, v.SrtSeq).
 			Order(`cvoti.reg_seq asc`)
 		crdValid = crdValid.Find(&cartVotOptoThumnImgList)
 		err = crdValid.Error
