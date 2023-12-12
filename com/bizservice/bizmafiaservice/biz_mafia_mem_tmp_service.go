@@ -1132,7 +1132,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	encNew = utility.NewEnc(nil, bcncommon.SystemLogDebug)
 
 	if IsEmptyString(pRequest.CntnDvCd) {
-		pRequest.Udid = bcnmafiamem.CntnDvWeb
+		pRequest.CntnDvCd = bcnmafiamem.CntnDvWeb
 	}
 
 	if IsEmptyString(pRequest.Udid) {
@@ -1140,23 +1140,23 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	}
 
 	if IsEmptyString(pRequest.MbleOsCd) {
-		pRequest.Udid = bcnmafiamem.MblOsAnd
+		pRequest.MbleOsCd = bcnmafiamem.MblOsAnd
 	}
 
 	if IsEmptyString(pRequest.OsVer) {
-		pRequest.Udid = "mac silicon"
+		pRequest.OsVer = "mac silicon"
 	}
 
 	if IsEmptyString(pRequest.PushId) {
-		pRequest.Udid = "FAKE_DEVICE_PUSH_ID"
+		pRequest.PushId = "FAKE_DEVICE_PUSH_ID"
 	}
 
 	if IsEmptyString(pRequest.AppVer) {
-		pRequest.Udid = "1.1.14"
+		pRequest.AppVer = "1.1.14"
 	}
 
 	if IsEmptyString(pRequest.CntnIp) {
-		pRequest.Udid = "0.0.0.0"
+		pRequest.CntnIp = "0.0.0.0"
 	}
 
 	mmbDvic.Udid = pRequest.Udid
@@ -1184,14 +1184,24 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			AppVer:   pRequest.AppVer,
 		}
 
-		if err := db.Create(&newMmbDvic).Error; err != nil {
+		crdValid = nil
+		crdValid = db.Create(&newMmbDvic)
+		err = crdValid.Error
+		if err != nil {
 			encNew.SetTag("NunStopLogin --> Create(&newMmbDvic)").
 				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
 				SetErr(err).
 				Logfs("mmbDvic", mmbDvic)
 			return reply, yn, encNew.Code(), encNew.Msg()
 		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("NunStopLogin --> Create(&newMmbDvic)").
+				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+				Logfs("mmbDvic", mmbDvic)
+			return reply, yn, encNew.Code(), encNew.Msg()
+		}
 	}
+	crdValid = nil
 
 	//token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
@@ -1519,7 +1529,7 @@ func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafi
 	// 기본등급 여부
 	cartMmbGrd.BaseAuthYn = bcnmafiacart.FlagY
 	cartMmbGrd.UseYn = bcnmafiacart.FlagY
-	crdValid = db.Find(&cartMmbGrd)
+	crdValid = db.Find(&cartMmbGrd, cartMmbGrd)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
@@ -1540,7 +1550,7 @@ func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafi
 	// 가입 완료된 회원
 	mmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
 	// 마피아 카르텔에 등록되지 않은 회원 조회
-	crdValid = db.Find(&mmbInfo, &mmbInfos).Where(`mmb_reg_id not in (?)`, subQ)
+	crdValid = db.Find(&mmbInfos, &mmbInfo).Where(`mmb_reg_id not in (?)`, subQ)
 	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(nil, "JoinForceToTheMafiaOfficialReq --> Find(&mmbInfo, mmbInfos)", bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg, err)
