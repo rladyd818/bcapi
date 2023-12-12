@@ -165,7 +165,7 @@ func GetPTknFromPinTknAtRedis(pPinTkn string, rClient *RedisClient, encNew *ErrN
 	// 핀토큰 복호화
 	if len(sessTkn) < 1 {
 		encNew.SetTag("LgnPinNoPinTknCnfm --> len(pinTknInfo.SessTkn) < 1").
-			SetErrCode(bcncommon.E000100002, "핀토큰가져왔지만 토큰 문제", bcncommon.E000100002Msg).
+			SetErrCode(bcncommon.E000100001, "핀토큰가져왔지만 토큰 문제", bcncommon.E000100001Msg).
 			Logs(pPinTkn)
 		return
 	}
@@ -324,7 +324,7 @@ func GetPinTknInfoFromPinCertSessTknAtRedis(pPinCertSessTkn string, rClient *Red
 	// 핀토큰 존재여부 확인
 	if len(pinTkn) < 1 {
 		encNew.SetTag("LgnPinNoPinTknCnfm --> len(pinCertSessTknInfo.SessTkn) < 1").
-			SetErrCode(bcncommon.E000100002, "핀토큰 가져왔지만 토큰 문제", bcncommon.E000100002Msg).
+			SetErrCode(bcncommon.E000100001, "핀토큰 가져왔지만 토큰 문제", bcncommon.E000100001Msg).
 			Logs(pinCertSessTknInfo)
 		return
 	}
@@ -561,7 +561,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 							err = rClient.DelKey(pTkn)
 							if err != nil {
 								errLogEnc.SetTag("WebAppTokenCheck --> rClient.DelKey(pTkn)").
-									SetErrCode(bcncommon.E000100002, "레디스에 토큰 만료로 삭제시 오류", bcncommon.E000100002Msg).
+									SetErrCode(bcncommon.E000100001, "레디스에 토큰 만료로 삭제시 오류", bcncommon.E000100001Msg).
 									SetErr(err).
 									Logfs("pTkn", pTkn)
 							}
