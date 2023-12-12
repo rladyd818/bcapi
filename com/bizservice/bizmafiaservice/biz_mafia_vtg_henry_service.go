@@ -3032,8 +3032,8 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on mi.mmb_reg_id = mcvi.mmb_reg_id`).
 		// 게시자의 프로필 이미지
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mpi
-					on mnci.mmb_reg_id = mi.mmb_reg_id`,
-			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotMmbProfile])).
+					on mpi.mmb_reg_id = mi.mmb_reg_id`,
+			string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotMmbProfile])).
 		// 요청자의 카르텔 멤버 그룹
 		Joins(`inner join cart_mmb_grd cmg
                     on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`)
