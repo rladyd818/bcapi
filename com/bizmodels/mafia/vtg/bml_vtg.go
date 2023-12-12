@@ -346,6 +346,8 @@ type CartVotMgntPrgrListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntPrgrListReply : 카르텔투표관리진행목록회신
@@ -358,6 +360,8 @@ type CartVotMgntRsvListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntRsvListReply : 카르텔투표관리예약목록회신
@@ -370,6 +374,8 @@ type CartVotMgntEndListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntEndListReply : 카르텔투표관리종료목록회신
@@ -382,6 +388,8 @@ type CartVotMgntTmpListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntTmpListReply : 카르텔투표관리임시목록회신
