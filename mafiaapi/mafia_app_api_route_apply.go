@@ -1114,8 +1114,6 @@ func FileValidator() gin.HandlerFunc {
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
-
 			c.Set("tokenInfo", tokenInfo)
 
 		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
