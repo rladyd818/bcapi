@@ -3515,7 +3515,8 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	}
 
 	// 카르텔 투표 관리 진행 목록 조회
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cv.vot_strdt ASC")).
+		Select(`
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cc1.com_cd_nm AS cart_vot_st_cd_nm,
@@ -3527,7 +3528,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("? BETWEEN cv.vot_strdt AND cv.vot_enddt AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng).Order("cv.vot_strdt ASC")
+		Where("? BETWEEN cv.vot_strdt AND cv.vot_enddt AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntPrgrListInq-->CartVotList-->Scan", err.Error())
@@ -3642,7 +3643,8 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 
 	// 예약 카르텔 투표 목록 조회
-	d1 := db.Raw(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cv.vot_strdt ASC")).
+		Raw(`
 			SELECT
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
@@ -3656,7 +3658,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
 			INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id
 			INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd
-			WHERE cv.cart_vot_st_cd = ? ORDER BY cv.vot_strdt ASC
+			WHERE cv.cart_vot_st_cd = ?
 			`, srvrTime, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
 
 	err = d1.Scan(&resp.CartVotList).Error
@@ -3777,7 +3779,8 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 
 	// 종료 카르텔 투표 목록 조회
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cv.vot_enddt DESC")).
+		Select(`
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cc1.com_cd_nm AS cart_vot_st_cd_nm,
@@ -3789,7 +3792,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.cart_vot_st_cd IN(?, ?)", bcnmafiacart.CartVotStHidden, bcnmafiacart.CartVotStEnd).Order("cv.vot_enddt DESC")
+		Where("cv.cart_vot_st_cd IN(?, ?)", bcnmafiacart.CartVotStHidden, bcnmafiacart.CartVotStEnd)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntEndListInq-->CartVotList-->Find", err.Error())
@@ -3910,7 +3913,8 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 	}
 
 	// 임시예약 카르텔 투표 목록 조회
-	d1 := db.Select(`
+	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cv.vot_strdt ASC")).
+		Select(`
 			cv.cart_vot_no AS cart_vot_no,
 			cv.cart_vot_st_cd AS cart_vot_st_cd,
 			cc1.com_cd_nm AS cart_vot_st_cd_nm,
@@ -3922,7 +3926,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
-		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv).Order("cv.vot_strdt ASC")
+		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotMgntTmpListInq-->CartVotList-->Find", err.Error())

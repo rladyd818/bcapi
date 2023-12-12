@@ -1,7 +1,6 @@
 package mem
 
 import (
-	"bcapi/lib/utility/page"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 )
 
@@ -289,8 +288,7 @@ type NotiMttrList struct {
 
 // NotiMttrListReply : 공지사항목록회신
 type NotiMttrListReply struct {
-	NotiMttrList []NotiMttrList       `json:"notice_mttrs_list"` //공지사항목록
-	PageInfo     *page.SimplyPageInfo `json:"page_info"`         //페이지정보
+	NotiMttrList []NotiMttrList `json:"notice_mttrs_list"` //공지사항목록
 }
 
 // NotiMttrInfoReq : 공지사항정보요청
@@ -336,8 +334,7 @@ type FaqList struct {
 
 // FaqCtgrListReply : FAQ카테고리별FAQ목록회신
 type FaqCtgrListReply struct {
-	FaqList  []FaqList            `json:"faq_list"`  //FAQ목록
-	PageInfo *page.SimplyPageInfo `json:"page_info"` //페이지정보
+	FaqList []FaqList `json:"faq_list"` //FAQ목록
 }
 
 // FaqCtgrInfoReq : FAQ카테고리별FAQ정보요청
@@ -402,8 +399,7 @@ type MmbNotcList struct {
 
 // MmbNotcListReply : 회원알림목록회신
 type MmbNotcListReply struct {
-	MmbNotcList []MmbNotcList        `json:"member_note_list"` //회원알림목록
-	PageInfo    *page.SimplyPageInfo `json:"page_info"`        //페이지정보
+	MmbNotcList []MmbNotcList `json:"member_note_list"` //회원알림목록
 }
 
 // MmbSocUrlList : 회원알림목록회신
@@ -549,8 +545,7 @@ type RegShtplCartList struct {
 
 // RegShtplCartListReply : 등록숏플카르텔목록회신
 type RegShtplCartListReply struct {
-	RegShtplCartList []RegShtplCartList   `json:"reg_shrtple_cartl_list"` //등록숏플카르텔목록
-	PageInfo         *page.SimplyPageInfo `json:"page_info"`              //페이지정보
+	RegShtplCartList []RegShtplCartList `json:"reg_shrtple_cartl_list"` //등록숏플카르텔목록
 }
 
 // RegShtplListReq : 등록숏플목록요청
@@ -573,10 +568,9 @@ type RegShtplList struct {
 
 // RegShtplListReply : 등록숏플목록회신
 type RegShtplListReply struct {
-	RegShtplCnt  int64                `json:"reg_shrtple_count"`         //등록숏플수
-	BltnShtplCnt int64                `json:"bulletin_shrtple_count"`    //게시숏플수
-	RegShtplList []RegShtplList       `json:"reg_shrtple_list" gorm:"-"` //등록숏플목록
-	PageInfo     *page.SimplyPageInfo `json:"page_info" gorm:"-"`        //페이지정보
+	RegShtplCnt  int64          `json:"reg_shrtple_count"`         //등록숏플수
+	BltnShtplCnt int64          `json:"bulletin_shrtple_count"`    //게시숏플수
+	RegShtplList []RegShtplList `json:"reg_shrtple_list" gorm:"-"` //등록숏플목록
 }
 
 // SendEmailReqInfo : 전송이메일요청정보
