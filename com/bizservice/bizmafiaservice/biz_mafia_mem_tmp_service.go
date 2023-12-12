@@ -10,6 +10,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	dbmlmafianft "bcapi/database/dbmodels/mafia/nft"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
@@ -1120,6 +1121,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 		mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
 
+		appVer    dbmlmafiacommon.AppVerInfo
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
 		comCdInfo dbmlcommon.ComCdInfo
@@ -1399,25 +1401,44 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 	// 유저가 사용중인 디바이스의 os 코드가 디비에 등록된 os 코드가 다를 경우 다음 요청시 토큰 체크할 때 os에 해당하는 디바이스가 조회되지 않아 오류가 발생하기 때문에
 	// os 코드가 다릴 경우 강제로 업데이트
-	if strings.Compare(mmbDvic.MbleOsCd, pRequest.MbleOsCd) != 0 {
-		mmbDvic.MbleOsCd = pRequest.MbleOsCd
-		crdValid = tx.Updates(&mmbDvic)
-		err = crdValid.Error
-		if err != nil {
-			encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
-				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
-				SetErr(err).
-				Logfs("mmbDvic", mmbDvic)
-			return reply, yn, encNew.Code(), encNew.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
-				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
-				Logfs("mmbDvic", mmbDvic)
-			return reply, yn, encNew.Code(), encNew.Msg()
-		}
-		crdValid = nil
+	//if strings.Compare(mmbDvic.MbleOsCd, pRequest.MbleOsCd) != 0 {
+	appVer.MbleOsCd = pRequest.MbleOsCd
+	crdValid = tx.Select(`app_ver`).Limit(1).Order(`inet_aton(app_ver) desc`).
+		Model(&appVer).Find(&mmbDvic.AppVer, appVer)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("NunStopLogin --> Find(&mmbDvic.AppVer)").
+			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+			SetErr(err).
+			Logfs("mmbDvic", mmbDvic)
+		return reply, yn, encNew.Code(), encNew.Msg()
 	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("NunStopLogin --> Find(&mmbDvic.AppVer)").
+			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+			Logfs("mmbDvic", mmbDvic)
+		return reply, yn, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	mmbDvic.MbleOsCd = pRequest.MbleOsCd
+	crdValid = tx.Updates(&mmbDvic)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
+			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+			SetErr(err).
+			Logfs("mmbDvic", mmbDvic)
+		return reply, yn, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
+			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+			Logfs("mmbDvic", mmbDvic)
+		return reply, yn, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+	//}
 
 	//pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
 	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
