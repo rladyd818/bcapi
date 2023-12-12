@@ -1171,9 +1171,10 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			Logfs("mmbDvic", mmbDvic)
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
-
 	// 디바이스가 등록되지 않았던 것이라면 회원 디바이스 정보 등록
 	if crdValid.RowsAffected < 1 {
+		crdValid = nil
+
 		newMmbDvic := dbmlmafiamem.MmbDvic{
 			MmbRegId: "",
 			Udid:     pRequest.Udid,
@@ -1184,7 +1185,6 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			AppVer:   pRequest.AppVer,
 		}
 
-		crdValid = nil
 		crdValid = db.Create(&newMmbDvic)
 		err = crdValid.Error
 		if err != nil {
@@ -1395,6 +1395,28 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
 			SetErr(err).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 유저가 사용중인 디바이스의 os 코드가 디비에 등록된 os 코드가 다를 경우 다음 요청시 토큰 체크할 때 os에 해당하는 디바이스가 조회되지 않아 오류가 발생하기 때문에
+	// os 코드가 다릴 경우 강제로 업데이트
+	if strings.Compare(mmbDvic.MbleOsCd, pRequest.MbleOsCd) != 0 {
+		mmbDvic.MbleOsCd = pRequest.MbleOsCd
+		crdValid = tx.Updates(&mmbDvic)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
+				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+				SetErr(err).
+				Logfs("mmbDvic", mmbDvic)
+			return reply, yn, encNew.Code(), encNew.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
+				SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+				Logfs("mmbDvic", mmbDvic)
+			return reply, yn, encNew.Code(), encNew.Msg()
+		}
+		crdValid = nil
 	}
 
 	//pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
