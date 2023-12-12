@@ -1577,6 +1577,8 @@ func MmbInfoInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
+		actRlseYn string
+
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
 	)
 
@@ -1587,14 +1589,19 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
-	switch InqMmbInfo.ActInfoRlseYn {
+	actRlseYn = InqMmbInfo.ActInfoRlseYn
+	if pMmbNtryCartListReq.MmbNo == pMmbNtryCartListReq.InqMmbNo {
+		actRlseYn = "Y"
+	}
+
+	switch actRlseYn {
 	case "Y":
 		// 회원의 가입한 카르텔 목록조회
 		d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
 		d2 = d2.Select("c.cart_no, c.cart_nm, ci.img_logic_path").
 			Table("(SELECT cart_reg_id, ntry_aprdt FROM mmb_ntry_cart_info WHERE cart_ntry_st_cd = 'CA00300004' AND mmb_reg_id = ?) AS mnci", InqMmbInfo.MmbRegId).
 			Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002'").
-			Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
+			Joins("LEFT OUTER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
 		if err := d2.Scan(&mmbNtryCartListReply.CartSrchRslt).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", d2.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700016, err.Error())
