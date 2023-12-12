@@ -2940,9 +2940,12 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			crdValid = votOptoInfo.Session(&gorm.Session{})
 			crdValid = crdValid.Select(`cvofti.file_logic_path    OptoFileThumnImgUrl
 										, cvofti.reg_seq            OptoFileThumnImgIdx`).
+				// 카르텔 투표 선택지 첨부파일
+				Joins(`inner join cart_vot_opto_file cvof
+						on cvof.cart_vot_opto_reg_id = cvo.cart_vot_opto_reg_id`).
 				// 카르텔 투표 선택지 첨부 파일 썸네일 이미지
 				Joins(`inner join (select * from cart_vot_opto_file_thumn_img where img_resol_cd = ?) cvofti
-                    on cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id`,
+                    	on cvofti.cart_vot_opto_file_reg_id = cvof.cart_vot_opto_file_reg_id`,
 					CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartVotOptoApndFilePreview]).
 				Order(`cvofti.reg_seq asc`)
 			crdValid = crdValid.Find(&reply.OptoFileThumnImg.OptoFileThumnImgPatList)
