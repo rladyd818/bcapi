@@ -629,12 +629,13 @@ func AppVerCheck(db *gorm.DB, errLogEnc *ErrNCode, tokenInfoTmp bmlmafiacommon.W
 		)
 
 		{ // 토큰의 디바이스가 정상 앱인증 받은 디바이스인지 확인
+			// 만약 udid가 여러 운영체제를 사용하는 경우 조회되지 않을 수 있음 - 여러 운영체제 사용이 가능하지 않을 것으로 예상되어 udid만이 마스터키가 됨.
 			// 토큰기반 디바이스 정보
 			mmbDvic.Udid = tokenInfoTmp.TokenUDID
 			mmbDvic.MbleOsCd = tokenInfoTmp.TokenMbleOsCd
 
 			// 디바이스 정보 조회
-			crdValid = db.Find(&mmbDvic)
+			crdValid = db.Find(&mmbDvic, mmbDvic)
 			err = crdValid.Error
 			if err != nil {
 				errLogEnc.SetTag("WebAppTokenCheck --> Find(&mmbDvic)").
