@@ -229,6 +229,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 카르텔 투표 알림
 		rgAppApiMem.POST("/cartlvotenotesettup", CartVotNotcSettpReq) // MEM-27-001 카르텔 투표 알림 설정 요청
 
+		// 숏플 등록 관리
+		rgAppApiMem.POST("/regshrtplecartllistinquiry", RegShtplCartListInqReq) // MEM-28-001 등록 숏플 카르텔 목록 조회 요청
+		rgAppApiMem.POST("/regshrtplelistinquiry", RegShtplListInqReq)          // MEM-28-002 등록 숏플 목록 조회청 요청
+
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
 		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청

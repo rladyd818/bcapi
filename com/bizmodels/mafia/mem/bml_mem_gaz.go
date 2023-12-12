@@ -531,6 +531,54 @@ type CartVotNotcSettpReq struct {
 	CartVotNotcYn string `json:"cartl_vote_note_fg" binding:"required"` //카르텔투표알림여부
 }
 
+// RegShtplCartListReq : 등록숏플카르텔목록요청
+type RegShtplCartListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+// 등록숏플카르텔목록회신 : 등록숏플카르텔목록
+type RegShtplCartList struct {
+	CartNo       string `json:"cartl_number" binding:"required"`  //카르텔번호
+	CartImgUrl   string `json:"cartl_img_url" binding:"required"` //카르텔이미지URL
+	CartNm       string `json:"cartl_name" binding:"required"`    //카르텔명
+	RegShtplCnt  int64  `json:"reg_shrtple_count"`                //등록숏플수
+	BltnShtplCnt int64  `json:"bulletin_shrtple_count"`           //게시숏플수
+}
+
+// RegShtplCartListReply : 등록숏플카르텔목록회신
+type RegShtplCartListReply struct {
+	RegShtplCartList []RegShtplCartList   `json:"reg_shrtple_cartl_list"` //등록숏플카르텔목록
+	PageInfo         *page.SimplyPageInfo `json:"page_info"`              //페이지정보
+}
+
+// RegShtplListReq : 등록숏플목록요청
+type RegShtplListReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`    //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`     //카르텔번호
+	PostStCd   string `json:"post_state_code" binding:"omitempty"` //게시물상태코드
+	Srchw      string `json:"srchtext" binding:"omitempty"`        //검색어
+	PageNo     int64  `json:"page_number" binding:"required"`      //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`       //페이지당출력레코드수
+}
+
+// 등록숏플목록회신 : 등록숏플목록
+type RegShtplList struct {
+	BrdNo       string `json:"board_number"`    //게시판번호
+	BltnNo      string `json:"bulletin_number"` //게시번호
+	ShtplImgUrl string `json:"shrtple_img_url"` //숏플이미지URL
+	PostStCd    string `json:"post_state_code"` //게시물상태코드
+}
+
+// RegShtplListReply : 등록숏플목록회신
+type RegShtplListReply struct {
+	RegShtplCnt  int64                `json:"reg_shrtple_count"`         //등록숏플수
+	BltnShtplCnt int64                `json:"bulletin_shrtple_count"`    //게시숏플수
+	RegShtplList []RegShtplList       `json:"reg_shrtple_list" gorm:"-"` //등록숏플목록
+	PageInfo     *page.SimplyPageInfo `json:"page_info" gorm:"-"`        //페이지정보
+}
+
 // SendEmailReqInfo : 전송이메일요청정보
 type SendEmailReqInfo11 struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
