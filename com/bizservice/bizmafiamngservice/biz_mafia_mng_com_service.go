@@ -571,6 +571,11 @@ func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 
 // 망취소
 func VoidTransaction(token string, pAdminInfo bmlmafiamnglgn.AdmnInfo, withVatPrice decimal.Decimal, payRes utility.BillKeycommonRes) (bool, utility.PayCancelRes) {
+	var (
+		err          error
+		payCancelRes utility.PayCancelRes
+	)
+
 	for i := 0; i < 3; i++ {
 		if i > 0 {
 			time.Sleep(10 * time.Second)
@@ -582,7 +587,7 @@ func VoidTransaction(token string, pAdminInfo bmlmafiamnglgn.AdmnInfo, withVatPr
 			RequestID:    *payRes.Content.ID,
 			TranSeq:      *payRes.Content.Transeq,
 		}
-		err, payCancelRes := utility.PayCancel(token, payCancelInfo)
+		err, payCancelRes = utility.PayCancel(token, payCancelInfo)
 		if err != nil {
 			utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "VoidTransaction-->망 취소 ", i+1, "회차 실패")
 			continue
@@ -598,5 +603,5 @@ func VoidTransaction(token string, pAdminInfo bmlmafiamnglgn.AdmnInfo, withVatPr
 
 	// 결제취소 3회 시도가 모두 실패했을 때 teams로 알람
 	utility.PrintLog(pAdminInfo, bcncommon.SystemLogHookMSTeams, "VoidTransaction-->망 취소 ", "최종 실패")
-	return false, utility.PayCancelRes{}
+	return false, payCancelRes
 }

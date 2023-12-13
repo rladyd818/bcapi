@@ -1197,10 +1197,10 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 	var cardCate string
 	switch mmbLegtPmtMetdInfo.PmtMetdDvCd {
 	case "PM00100001":
-		//개인
+		// 개인
 		cardCate = "0"
 	case "PM00100002":
-		//법인
+		// 법인
 		cardCate = "1"
 	}
 
@@ -2209,10 +2209,10 @@ func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNf
 	var cardCate string
 	switch mmbLegtPmtMetdInfo.PmtMetdDvCd {
 	case "PM00100001":
-		//개인
+		// 개인
 		cardCate = "0"
 	case "PM00100002":
-		//법인
+		// 법인
 		cardCate = "1"
 	}
 
@@ -3162,6 +3162,11 @@ func RecoverQnt(db *gorm.DB, saleQnt int64, caovQnt int64, totSaleQnt int64, tot
 
 // 망취소
 func VoidTransaction(token string, pMmbInfo bmlmafiamem.MmbInfo, withVatPrice decimal.Decimal, payRes utility.BillKeycommonRes) (bool, utility.PayCancelRes) {
+	var (
+		err          error
+		payCancelRes utility.PayCancelRes
+	)
+
 	for i := 0; i < 3; i++ {
 		if i > 0 {
 			time.Sleep(10 * time.Second)
@@ -3173,7 +3178,7 @@ func VoidTransaction(token string, pMmbInfo bmlmafiamem.MmbInfo, withVatPrice de
 			RequestID:    *payRes.Content.ID,
 			TranSeq:      *payRes.Content.Transeq,
 		}
-		err, payCancelRes := utility.PayCancel(token, payCancelInfo)
+		err, payCancelRes = utility.PayCancel(token, payCancelInfo)
 		if err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VoidTransaction-->망 취소 ", i+1, "회차 실패")
 			continue
@@ -3189,5 +3194,5 @@ func VoidTransaction(token string, pMmbInfo bmlmafiamem.MmbInfo, withVatPrice de
 
 	// 결제취소 3회 시도가 모두 실패했을 때 teams로 알람
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogHookMSTeams, "VoidTransaction-->망 취소 ", "최종 실패")
-	return false, utility.PayCancelRes{}
+	return false, payCancelRes
 }
