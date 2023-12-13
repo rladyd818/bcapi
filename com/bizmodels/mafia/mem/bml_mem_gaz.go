@@ -564,6 +564,7 @@ type RegShtplList struct {
 	BltnNo      string `json:"bulletin_number"` //게시번호
 	ShtplImgUrl string `json:"shrtple_img_url"` //숏플이미지URL
 	PostStCd    string `json:"post_state_code"` //게시물상태코드
+	PostStNm    string `json:"post_state_name"` //게시물상태명
 }
 
 // RegShtplListReply : 등록숏플목록회신

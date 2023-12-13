@@ -2456,12 +2456,14 @@ func RegShtplListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 		cb.brd_no AS BrdNo,
 		cp.bltn_no AS BltnNo,  
 		pf.file_logic_path AS ShtplImgUrl,
-		cp.post_st_cd AS PostStCd
+		cp.post_st_cd AS PostStCd,
+		cc1.refn_value_1 AS PostStNm
 		`).
 		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = ?) AS c", pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`INNER JOIN cart_brd cb ON cb.cart_reg_id = c.cart_reg_id AND cb.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeShortPle).
 		Joins(`INNER JOIN cart_post cp ON cp.cart_brd_reg_id = cb.cart_brd_reg_id AND cp.mmb_reg_id = ? AND cp.post_st_cd != ?`, pMmbInfo.MmbRegId, bcnmafiacart.CartPostDeleted).
-		Joins("INNER JOIN post_file pf ON pf.cart_post_reg_id = cp.cart_post_reg_id AND pf.apnd_file_dv_cd = ?", bcnmafiacart.PostApndFileImg)
+		Joins("INNER JOIN post_file pf ON pf.cart_post_reg_id = cp.cart_post_reg_id AND pf.apnd_file_dv_cd = ?", bcnmafiacart.PostApndFileImg).
+		Joins("INNER JOIN (SELECT com_cd, refn_value_1 FROM com_cd_info WHERE com_cd_grp_id = 'CA009' AND use_yn = 'Y') cc1 ON cc1.com_cd = cp.post_st_cd")
 
 	if strings.Compare(pRequest.Srchw, "") != 0 {
 		d1 = d1.Where("cp.ctt LIKE ?", "%"+strings.TrimSpace(pRequest.Srchw)+"%")
