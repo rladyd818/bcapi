@@ -597,7 +597,7 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 	}
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	token, encToken, sessHr, success, errCd, errMsg := utility.MakeToken(
+	token, encToken, tokenExpireDateTimeString, success, errCd, errMsg := utility.MakeToken(
 		db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
@@ -633,12 +633,13 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 		rClient = utility.RedisInit()
 	}
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -1694,7 +1695,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 			TokenTimeGap:      pTokenInfo.TokenTimeGap,
 		}
 
-		token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(
+		token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(
 			db,
 			newWebAppTokenInfo.TokenType,
 			newWebAppTokenInfo.TokenCntnDvCd,
@@ -1715,12 +1716,13 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 
 		// 토큰 저장
 		newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-			TokenInfo:       token,
-			RsaPrivateKey:   "",
-			RsaPublicKey:    "",
-			AppRsaPublicKey: "",
-			SessionAesKey:   "",
-			CurCntnHr:       sessHr,
+			TokenInfo:           token,
+			RsaPrivateKey:       "",
+			RsaPublicKey:        "",
+			AppRsaPublicKey:     "",
+			SessionAesKey:       "",
+			CurCntnHr:           "",
+			TokenExpireDateTime: tokenExpireDateTimeString,
 		}
 		err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 		if err != nil {
@@ -2001,7 +2003,7 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 	}
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	token, encToken, sessHr, success, errCd, errMsg := utility.MakeToken(
+	token, encToken, tokenExpireDateTimeString, success, errCd, errMsg := utility.MakeToken(
 		db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
@@ -2037,12 +2039,13 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 		rClient = utility.RedisInit()
 	}
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {

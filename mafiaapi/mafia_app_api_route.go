@@ -21,7 +21,8 @@ func ApplyRoutes(r *gin.Engine) {
 		MafiaAppAPIApplyRoutes(arMafiaAppAPI)
 
 		//회원인증 관련 디버깅용 코드
-		if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeDev) == 0 {
+		if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeDev) == 0 ||
+			strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeLocal) == 0 {
 			MafiaAppAPIApplyRoutesTmp(arMafiaAppAPI)
 		}
 

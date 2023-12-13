@@ -1205,34 +1205,6 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	}
 	crdValid = nil
 
-	//token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
-	//utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
-	//
-	//// 토큰 저장
-	//rClient := utility.RedisInit()
-	//defer rClient.Close()
-	//newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-	//	TokenInfo:       token,
-	//	RsaPrivateKey:   "",
-	//	RsaPublicKey:    "",
-	//	AppRsaPublicKey: "",
-	//	SessionAesKey:   "",
-	//	CurCntnHr:       sessHr,
-	//}
-	//err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
-	//if err != nil {
-	//	encNew.SetTag("NunStopLogin --> Create(&newMmbDvic)").
-	//		SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
-	//		SetErr(err).
-	//		Logfs("mmbDvic", mmbDvic)
-	//	return reply, yn, encNew.Code(), encNew.Msg()
-	//}
-
 	// 회원등록아이디가 우선시됨.
 	err = db.Table(`(select * from mmb_info
 							where if(? <> '' and ? is not null, mmb_reg_id = ?, 1=1 
@@ -1329,22 +1301,23 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			//	return reply, yn, encNew.Code(), encNew.Msg()
 			//}
 
-			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, utility.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
+			token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(db, utility.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
+			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenExpireDateTimeString", tokenExpireDateTimeString)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 			// 토큰 저장
 			newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-				TokenInfo:       token,
-				RsaPrivateKey:   "",
-				RsaPublicKey:    "",
-				AppRsaPublicKey: "",
-				SessionAesKey:   "",
-				CurCntnHr:       sessHr,
+				TokenInfo:           token,
+				RsaPrivateKey:       "",
+				RsaPublicKey:        "",
+				AppRsaPublicKey:     "",
+				SessionAesKey:       "",
+				CurCntnHr:           "",
+				TokenExpireDateTime: tokenExpireDateTimeString,
 			}
 			err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 			if err != nil {
@@ -1431,12 +1404,12 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			Logfs("mmbDvic", mmbDvic)
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
-	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
-			SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
-			Logfs("mmbDvic", mmbDvic)
-		return reply, yn, encNew.Code(), encNew.Msg()
-	}
+	//if crdValid.RowsAffected < 1 {
+	//	encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
+	//		SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
+	//		Logfs("mmbDvic", mmbDvic)
+	//	return reply, yn, encNew.Code(), encNew.Msg()
+	//}
 	crdValid = nil
 	//}
 
@@ -1509,22 +1482,23 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 	//	return reply, yn, encNew.Code(), encNew.Msg()
 	//}
 
-	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, tokenType, pRequest.CntnDvCd, msgi.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, mmbInfo.CphoneNo)
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(db, tokenType, pRequest.CntnDvCd, msgi.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, mmbInfo.CphoneNo)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenExpireDateTimeString", tokenExpireDateTimeString)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
 
 	// 토큰 저장
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
@@ -2639,20 +2613,49 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 	//	ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
 	//}, true, "", ""
 	var (
-		err               error
-		sessionExpireTime int64
-		reply             bmlmafiamem.ChangeSessionExpireTimeReply
+		err                  error
+		appSessionExpireTime int64
+		webSessionExpireTime int64
+		mblSessionExpireTime int64
+		reply                bmlmafiamem.ChangeSessionExpireTimeReply
 	)
-	sessionExpireTime, err = strconv.ParseInt(pRequest.ExpireTimeSecond, 0, 64)
+
+	appSessionExpireTime, err = strconv.ParseInt(pRequest.AppExpireTimeHours, 0, 64)
 	if err != nil {
 		return bmlmafiamem.ChangeSessionExpireTimeReply{}, false, "", err.Error()
 	}
 
-	utility.SessionExpireTime[bcnmafiamem.CntnDvApp] = sessionExpireTime
-	utility.SessionExpireTime[bcnmafiamem.CntnDvWeb] = sessionExpireTime
-	utility.SessionExpireTime[bcnmafiamem.CntnDvMblWeb] = sessionExpireTime
+	webSessionExpireTime, err = strconv.ParseInt(pRequest.WebExpireTimeHours, 0, 64)
+	if err != nil {
+		return bmlmafiamem.ChangeSessionExpireTimeReply{}, false, "", err.Error()
+	}
 
-	reply.ExpireTimeHours = strconv.FormatInt(sessionExpireTime, 10)
+	mblSessionExpireTime, err = strconv.ParseInt(pRequest.MblExpireTimeHours, 0, 64)
+	if err != nil {
+		return bmlmafiamem.ChangeSessionExpireTimeReply{}, false, "", err.Error()
+	}
+
+	utility.SessionExpireTimeMap[bcnmafiamem.CntnDvApp] = appSessionExpireTime
+	utility.SessionExpireTimeMap[bcnmafiamem.CntnDvWeb] = webSessionExpireTime
+	utility.SessionExpireTimeMap[bcnmafiamem.CntnDvMblWeb] = mblSessionExpireTime
+
+	switch strings.ToLower(pRequest.ExpireTimeDurationOfToken) {
+	case "day":
+		utility.SessionExpireTimeDuration = 24 * time.Hour
+	case "hour":
+		utility.SessionExpireTimeDuration = time.Hour
+	case "minute":
+		utility.SessionExpireTimeDuration = time.Minute
+	case "second":
+		utility.SessionExpireTimeDuration = time.Second
+	default:
+		utility.SessionExpireTimeDuration = time.Hour
+	}
+
+	reply.AppExpireTimeHours = strconv.FormatInt(appSessionExpireTime, 10)
+	reply.WebExpireTimeHours = strconv.FormatInt(webSessionExpireTime, 10)
+	reply.MblExpireTimeHours = strconv.FormatInt(mblSessionExpireTime, 10)
+	reply.ExpireTimeDurationOfToken = utility.SessionExpireTimeDuration.String()
 
 	return reply, true, "", ""
 }
