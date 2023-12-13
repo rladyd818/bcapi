@@ -1,7 +1,6 @@
 package mafiamngapi
 
 import (
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -593,7 +592,7 @@ func TValidator() gin.HandlerFunc {
 		}
 
 		switch c.Request.Header.Get(bcncommon.HeaderA)[:1] {
-		case bcnmafiamem.TokenTypeP:
+		case utility.TokenTypeP:
 			// 인가된 토큰
 			// 잘못된 접근
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
@@ -603,7 +602,7 @@ func TValidator() gin.HandlerFunc {
 			})
 			c.Abort()
 			return
-		case bcnmafiamem.TokenTypeT:
+		case utility.TokenTypeT:
 			// 비인가 토큰 - 로그인 또는 비밀번호/OTP 등록 단계의 토큰
 		default:
 			// 잘못된 토큰
@@ -616,7 +615,7 @@ func TValidator() gin.HandlerFunc {
 			return
 		}
 
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeT) != 0 {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "Mng TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			// 정상 회신
 			c.JSON(http.StatusOK, gin.H{
@@ -696,9 +695,9 @@ func Validator() gin.HandlerFunc {
 		}
 
 		switch c.Request.Header.Get(bcncommon.HeaderA)[:1] {
-		case bcnmafiamem.TokenTypeP:
+		case utility.TokenTypeP:
 			// 인가된 토큰
-		case bcnmafiamem.TokenTypeT:
+		case utility.TokenTypeT:
 			// 비인가 토큰 - 로그인 또는 비밀번호/OTP 등록 단계의 토큰
 			// 토큰 만료 반환하여 재로그인 유도
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])

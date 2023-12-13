@@ -17,10 +17,6 @@ import (
 )
 
 var (
-	// 토큰타입
-	TokenTypeT = "t" // 인가 전 서비스 이용을 위한 인증용 토큰임. 회원 정보는 없어야 하는 API 에서만 사용됨.
-	TokenTypeP = "p" // 서비스 이용을 위한 API 사용 인가된 토큰
-
 	// 관리자 세션시간 관련
 	SessionAdminExpireTime         int64         = 1         // 관리자 세션 만료시간
 	SessionAdminExpireTimeDuration time.Duration = time.Hour // 관리자 세션 만료시간 단위

@@ -18,6 +18,15 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 )
 
+// 토큰타입
+const (
+	TokenTypeB = "b" // 인가 전 서비스 이용을 위한 인증용 토큰임. 회원 정보는 없어야 하는 API 에서만 사용됨.
+	TokenTypeP = "p" // 서비스 이용을 위한 API 사용 인가된 토큰
+	TokenTypeS = "s" // 핀토큰
+	TokenTypeC = "c" // 핀세션토큰
+	TokenTypeT = "t" // p토큰 발급 전까지 회원가입 또는 로그인 절차 중간에 사용되는 토큰
+)
+
 // SessionExpireTime 세션 만료시간 - 앱 30일, 그 외 1시간
 var SessionExpireTime = map[bcnmafiamem.CntnDv]int64{
 	bcnmafiamem.CntnDvApp:    30 * bcncommon.SessionExpireHoursPerDay,
@@ -89,7 +98,7 @@ func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam, encNew *Err
 	pinTknSrc = fmt.Sprintf("%s%s%s%s%s", pinTknInfo.MmbRegId, bcncommon.SessionInfoDvStr, pinTknInfo.SessTkn, bcncommon.SessionInfoDvStr, pinTknInfo.TimeStamp)
 
 	// 암호화 하여 반한
-	reply.PinTkn = bcnmafiamem.TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
+	reply.PinTkn = TokenTypeS + Ase256cbcEnc(pinTknSrc, bcnmafiacommon.AesKey)
 	reply.MmbInfo = mmbInfo
 
 	// 토큰 저장
@@ -240,7 +249,7 @@ func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertS
 		pinCertSessTknInfo.TimeStamp)
 
 	// 암호화 하여 반한
-	reply.PinCertSessTkn = bcnmafiamem.TokenTypeC + Ase256cbcEnc(pinCertSessTknSrc, bcnmafiacommon.AesKey)
+	reply.PinCertSessTkn = TokenTypeC + Ase256cbcEnc(pinCertSessTknSrc, bcnmafiacommon.AesKey)
 	reply.MmbInfo = mmbInfo
 
 	// 토큰 저장

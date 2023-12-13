@@ -2,7 +2,6 @@
 package mafiaapi
 
 import (
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -201,7 +200,7 @@ func FakeValidator() gin.HandlerFunc {
 			c.Set("tokenInfo", tokenInfo)
 			c.Set("mmbInfo", mmbInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenInfo", tokenInfo)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "tokenCheck", tokenCheck)

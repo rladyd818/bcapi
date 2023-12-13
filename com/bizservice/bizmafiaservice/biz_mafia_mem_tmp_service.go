@@ -369,7 +369,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//}
 
 	// 가입단계에서의 토큰은 b토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// redis client
 	rClient = *utility.RedisInit()
@@ -709,7 +709,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		pMmbInfo bmlmafiamem.MmbInfo
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// 회원등록아이디가 우선시됨.
 	err = db.Table(`(select * from mmb_info
@@ -799,7 +799,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		}
 	}
 
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -922,7 +922,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		pMmbInfo bmlmafiamem.MmbInfo
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// 회원등록아이디가 우선시됨.
 	crdValid = db.Table(`(select * from mmb_info where if(? <> '' and ? is not null, mmb_reg_id = ?, if(? <> '' and ? is not null, mmb_no = ?, 1=1 and if(? <> '' and ? is not null, eml = ?, 1=1)))) mi`,
@@ -1008,7 +1008,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		}
 	}
 
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -1329,7 +1329,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			//	return reply, yn, encNew.Code(), encNew.Msg()
 			//}
 
-			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
+			token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, utility.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
@@ -1364,7 +1364,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 		}
 	}
 
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
