@@ -1862,7 +1862,8 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 카르텔 투표 게시판 진행 목록 조회 - 투표시작시간 <> 투표종료시간 이내의 항목만 조회
-	crdValid = db.Select(`cv.cart_vot_reg_id                                         CartVotRegId
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cv.regdt desc`)).
+		Select(`cv.cart_vot_reg_id                                         CartVotRegId
 							 , cv.cart_vot_no                                             	CartVotNo
 							 , cv.cart_vot_st_cd                                          	CartVotStCd
 							 , votstcdcci.com_cd_nm                                       	CartVotStCdNm
@@ -1881,16 +1882,16 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 							 , if(isnull(nullif(mcvpi.mmb_reg_id, '')), ?, ?)         		RqsrVotPtcnCpltYn
 							 , mcvpi.regdt                                                	RqsrVotPtcnDtm
 							 , if(isnull(nullif(cvba.cart_vot_brd_reg_id, '')), ?, ?) 	CartVotBrdMgntPosbYn`,
-		// 요청자투표참여가능여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		// 요청자투표참여불가사유, 요청자투표참여가능메시지
-		bcnmafiacart.CartVotPtcnUablRsnAuth, bcnmafiacart.CartVotPtcnAblMsg,
-		// 요청자투표참여상태명
-		bcnmafiacart.CartVotPtcnInvolvement,
-		// 카르텔투표게시판관리가능여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		// 요청자투표참여완료여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+			// 요청자투표참여가능여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 요청자투표참여불가사유, 요청자투표참여가능메시지
+			bcnmafiacart.CartVotPtcnUablRsnAuth, bcnmafiacart.CartVotPtcnAblMsg,
+			// 요청자투표참여상태명
+			bcnmafiacart.CartVotPtcnInvolvement,
+			// 카르텔투표게시판관리가능여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 요청자투표참여완료여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ?) c`, myDbmlCart.CartRegId, bcnmafiacart.CartUsing).
 		// 카르텔 투표 게시판
@@ -2082,7 +2083,8 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 카르텔 투표 게시판 진행 목록 조회 - 투표시작시간 <> 투표종료시간 이내의 항목만 조회
-	crdValid = db.Select(`cv.cart_vot_reg_id                                         CartVotRegId
+	crdValid = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `cv.regdt desc`)).
+		Select(`cv.cart_vot_reg_id                                         CartVotRegId
 							 , cv.cart_vot_no                                             	CartVotNo
 							 , cv.cart_vot_st_cd                                          	CartVotStCd
 							 , votstcdcci.com_cd_nm                                       	CartVotStCdNm
@@ -2101,16 +2103,16 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 							 , if(isnull(nullif(mcvpi.mmb_reg_id, '')), ?, ?)         		RqsrVotPtcnCpltYn
 							 , mcvpi.regdt                                                	RqsrVotPtcnDtm
 							 , if(isnull(nullif(cvba.cart_vot_brd_reg_id, '')), ?, ?) 	CartVotBrdMgntPosbYn`,
-		// 요청자투표참여가능여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		// 요청자투표참여불가사유, 요청자투표참여가능메시지
-		bcnmafiacart.CartVotPtcnUablRsnAuth, bcnmafiacart.CartVotPtcnAblMsg,
-		// 요청자투표참여상태명
-		bcnmafiacart.CartVotPtcnInvolvement,
-		// 카르텔투표게시판관리가능여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		// 요청자투표참여완료여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+			// 요청자투표참여가능여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 요청자투표참여불가사유, 요청자투표참여가능메시지
+			bcnmafiacart.CartVotPtcnUablRsnAuth, bcnmafiacart.CartVotPtcnAblMsg,
+			// 요청자투표참여상태명
+			bcnmafiacart.CartVotPtcnInvolvement,
+			// 카르텔투표게시판관리가능여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 요청자투표참여완료여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
 		// 카르텔
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ?) c`, myDbmlCart.CartRegId, bcnmafiacart.CartUsing).
 		// 카르텔 투표 게시판
