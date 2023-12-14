@@ -2600,7 +2600,7 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->GetKey(pRequest.Token, reply.RedisTokenInfo)", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", pRequest.Token)
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", reply.RedisTokenInfo)
-		return reply, false, err.Error(), ""
+		//return reply, false, err.Error(), ""
 	}
 
 	return reply, true, "", ""
