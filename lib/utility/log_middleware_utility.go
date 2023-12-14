@@ -20,12 +20,7 @@ var (
 	// ApiRequestLogBaseLvl API request 로그 기준레벨
 	ApiRequestLogBaseLvl bcncommon.SystemLogMode
 	// body 로그 관련 처리를 무시할 요청
-	IgnoreReqPaths = []string{"appendixfilereg",
-		"appendixfileregurl",
-		"subscrppostappendixfiledownload",
-		"subscrppostappendixfileurldownload",
-		"subscrppostappendixfileurldownloadblb",
-	}
+	IgnoreReqPaths = []string{"appendixfilereg"}
 )
 
 // gin 응답 본문 로그 객체
@@ -107,7 +102,6 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			byteBody []byte
 			reqBody  string
 			err      error
-			isFile   bool
 		)
 
 		r.ReqId = requestid.Get(c)
@@ -115,22 +109,6 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 
 		// 요청 토큰
 		PrintLog(r, bcncommon.SystemLogDebug, "SESSION_TOKEN", c.Request.Header.Get(bcncommon.HeaderA))
-
-		{ //첨부파일은 요청 경로만 출력 후 리턴
-			// Request 객체의 URL.Path를 가져옴
-			path := c.Request.URL.Path
-
-			// 경로를 '/'로 분할하여 각 부분을 슬라이스에 저장
-			parts := strings.Split(path, "/")
-
-			// 슬라이스의 마지막 요소가 마지막 경로일 것이므로 해당 요소를 가져옴
-			lastPart := parts[len(parts)-1]
-
-			if ContainsStringInSlice(IgnoreReqPaths, lastPart) {
-				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart Form Data Ignored!")
-				return
-			}
-		}
 
 		// c.Request.Body 복사
 		byteBody, _ = io.ReadAll(c.Request.Body)
@@ -145,14 +123,31 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			reqBody = regexp.MustCompile(`\"`).ReplaceAllString(reqBody, "'")
 			reqBody = regexp.MustCompile(`  `).ReplaceAllString(reqBody, "")
 		default:
-			if isFile {
-				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart Form Data Ignored!")
+			// Request 객체의 URL.Path를 가져옴
+			path := c.Request.URL.Path
+
+			// 경로를 '/'로 분할하여 각 부분을 슬라이스에 저장
+			parts := strings.Split(path, "/")
+
+			// 슬라이스의 마지막 요소가 마지막 경로일 것이므로 해당 요소를 가져옴
+			lastPart := parts[len(parts)-1]
+
+			if ContainsStringInSlice(IgnoreReqPaths, lastPart) && isFileDataByKey(c.Request, "appendix_file_name") {
+				form, _ := c.MultipartForm()
+				values := form.Value
+				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request",
+					c.Request.Header.Get(bcncommon.HeaderV),
+					bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(),
+					"member_number", values["member_number"][0],
+					"file_upload_code", values["file_upload_code"][0],
+					"appendix_file_div_code", values["appendix_file_div_code"][0],
+				)
 				return
 			}
-			if len(byteBody) > 0 {
-				reqBody, err = PrettyString(string(byteBody))
+			if len(reqBody) > 0 {
+				reqBody, err = PrettyString(reqBody)
 				if err != nil {
-					PrintLog(r, bcncommon.SystemLogDebug, "PrettyString string(ByteBody)", string(byteBody))
+					PrintLog(r, bcncommon.SystemLogDebug, "PrettyString reqBody", reqBody)
 					PrintLog(r, bcncommon.SystemLogDebug, "PrettyString err", err.Error())
 				}
 			}

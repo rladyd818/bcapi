@@ -287,6 +287,8 @@ type CartVotBrdPrgrListInqReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 type CartVotBrdPrgrListInqReply struct {
 	CartVotBrdMgntPosbYn string           `json:"cartl_vote_board_mangement_possible_fg"` //카르텔투표게시판관리가능여부
@@ -378,6 +380,8 @@ type CartVotBrdEndListInqReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 type CartVotBrdEndListInqReply struct {
 	CartVotBrdMgntPosbYn string           `json:"cartl_vote_board_mangement_possible_fg"` //카르텔투표게시판관리가능여부

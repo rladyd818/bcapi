@@ -2,7 +2,6 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -228,6 +227,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 카르텔 투표 알림
 		rgAppApiMem.POST("/cartlvotenotesettup", CartVotNotcSettpReq) // MEM-27-001 카르텔 투표 알림 설정 요청
+
+		// 숏플 등록 관리
+		rgAppApiMem.POST("/regshrtplecartllistinquiry", RegShtplCartListInqReq) // MEM-28-001 등록 숏플 카르텔 목록 조회 요청
+		rgAppApiMem.POST("/regshrtplelistinquiry", RegShtplListInqReq)          // MEM-28-002 등록 숏플 목록 조회청 요청
 
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
@@ -782,7 +785,7 @@ func TValidator() gin.HandlerFunc {
 			return
 		}
 
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeT) != 0 {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
@@ -846,7 +849,7 @@ func Validator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			var (
 				tokenCheck, resultFlag bool
 				tokenInfo              bmlmafiacommon.WebAppTokenInfo
@@ -912,7 +915,7 @@ func Validator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -985,7 +988,7 @@ func GetValidator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			var (
 				tokenCheck, resultFlag bool
 				tokenInfo              bmlmafiacommon.WebAppTokenInfo
@@ -1040,7 +1043,7 @@ func GetValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1094,7 +1097,7 @@ func FileValidator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1116,7 +1119,7 @@ func FileValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeB) == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)

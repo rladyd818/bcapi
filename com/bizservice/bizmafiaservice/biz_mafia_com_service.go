@@ -149,10 +149,10 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	// pMmbRegID(회원등록ID), -->
 	// pMmbCntnIP(회원접속IP), -->
 	// pUDID(앱UDID) -->
-	token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(db, bcnmafiamem.TokenTypeB, pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
+	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(db, utility.TokenTypeB, pAppSessTknReqInfo.CntnDvCd, "", "", "", pAppSessTknReqInfo.CntnIp, pAppSessTknReqInfo.Udid, pAppSessTknReqInfo.MbleOsCd, "")
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenVal", encToken)
-	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->sessHr", sessHr)
+	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->tokenExpireDateTimeString", tokenExpireDateTimeString)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->resultVal", resultVal)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errCd", errCd)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->errMsg", errMsg)
@@ -161,12 +161,13 @@ func AppSessTknCre(db *gorm.DB, pAppSessTknReqInfo *bmlmafiacommon.AppSessTknReq
 	rClient := utility.RedisInit()
 	defer rClient.Close()
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err := rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
@@ -1577,6 +1578,8 @@ func MmbInfoInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryCartListReq *bmlmafiacommon.MmbNtryCartListReq) (bool, string, string, bmlmafiacommon.MmbNtryCartListReply) {
 
 	var (
+		actRlseYn string
+
 		mmbNtryCartListReply bmlmafiacommon.MmbNtryCartListReply
 	)
 
@@ -1587,14 +1590,19 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 		return false, bcnmafiacommon.E000600004, bcnmafiacommon.E000700016Msg, bmlmafiacommon.MmbNtryCartListReply{}
 	}
 
-	switch InqMmbInfo.ActInfoRlseYn {
+	actRlseYn = InqMmbInfo.ActInfoRlseYn
+	if pMmbNtryCartListReq.MmbNo == pMmbNtryCartListReq.InqMmbNo {
+		actRlseYn = "Y"
+	}
+
+	switch actRlseYn {
 	case "Y":
 		// 회원의 가입한 카르텔 목록조회
 		d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
 		d2 = d2.Select("c.cart_no, c.cart_nm, ci.img_logic_path").
 			Table("(SELECT cart_reg_id, ntry_aprdt FROM mmb_ntry_cart_info WHERE cart_ntry_st_cd = 'CA00300004' AND mmb_reg_id = ?) AS mnci", InqMmbInfo.MmbRegId).
 			Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = 'CA00100002'").
-			Joins("INNER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
+			Joins("LEFT OUTER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = 'CM00300060'")
 		if err := d2.Scan(&mmbNtryCartListReply.CartSrchRslt).Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbNtryCartListInq-->Scan", d2.Error.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700016, err.Error())

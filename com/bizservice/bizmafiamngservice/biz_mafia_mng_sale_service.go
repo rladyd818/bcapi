@@ -8,6 +8,7 @@ import (
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngpint "bcapi/com/bizconst/mafiamng/mngpint"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngsale "bcapi/com/bizmodels/mafiamng/mngsale"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -616,26 +617,26 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 
 		// 모바일 웹, 앱 상단 이미지
 		mbleResizList1 := [2]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},     //원본
-			{335, 0, bcnmafiacart.ImgSize335}, //모바일(목록)
+			{0, 0, bcnmafiacart.ImgSize1},     // 원본
+			{335, 0, bcnmafiacart.ImgSize335}, // 모바일(목록)
 		}
 
 		// 모바일 웹, 앱 하단 이미지
 		mbleResizList2 := [2]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},        //원본
-			{335, 1000, bcnmafiacart.ImgSize335}, //모바일(목록)
+			{0, 0, bcnmafiacart.ImgSize1},        // 원본
+			{335, 1000, bcnmafiacart.ImgSize335}, // 모바일(목록)
 		}
 
 		// 웹 상단 이미지
 		webResizList1 := [2]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},     //원본
-			{270, 0, bcnmafiacart.ImgSize270}, //pc
+			{0, 0, bcnmafiacart.ImgSize1},     // 원본
+			{270, 0, bcnmafiacart.ImgSize270}, // pc
 		}
 
 		// 웹 하단 이미지
 		webResizList2 := [2]ResizeList{
-			{0, 0, bcnmafiacart.ImgSize1},        //원본
-			{552, 1000, bcnmafiacart.ImgSize552}, //pc
+			{0, 0, bcnmafiacart.ImgSize1},        // 원본
+			{552, 1000, bcnmafiacart.ImgSize552}, // pc
 		}
 
 		resizeMap := map[string][2]ResizeList{
@@ -653,7 +654,7 @@ func SaleImgSaveReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSaleImg
 
 		// 각 리사이징 정보에 따라 이미지 처리
 		for _, resizeInfo := range resizeList {
-			//UrlElement := GetSplitFileUrl(pRequest.VotImgUrl)
+			// UrlElement := GetSplitFileUrl(pRequest.VotImgUrl)
 
 			var (
 				resizSaleImg image.Image
@@ -2286,7 +2287,9 @@ func SalePmtDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest
 // SalePmtCan
 // @Summary : 판매 결제 취소
 // @Description :
-func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsale.SalePmtCanReq) (bool, string, string) {
+func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiamngsale.SalePmtCanReq) (bool, string, string, bmlmafiamngcommon.LegtPmtCanErrReply) {
+
+	var legtPmtCanErrReply bmlmafiamngcommon.LegtPmtCanErrReply // 신용카드 결제 취소에 한해서 VoidTransaction 오류 메시지를 응답하기 위함
 
 	// 완료된 결제 정보 조회
 	var cartNftPmtInfo dbmlmafiacart.CartNftPmtInfo
@@ -2294,7 +2297,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	dbSalePmt = dbSalePmt.Where("cnpi.cart_nft_pmt_no = ? AND cnpi.pmt_st_cd = 'PM00400003'", pRequest.CartNftPmtNo)
 	if err := dbSalePmt.Take(&cartNftPmtInfo).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Take(&cartNftPmtInfo)", errors.Wrap(err, "카르텔 NFT 결제 정보 조회 실패"))
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
 	// 구매한 NFT 보유 확인을 위한 조회
@@ -2306,7 +2309,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	dbHoldCartNftInfo = dbHoldCartNftInfo.Where("cnpn.cart_nft_pmt_reg_id = ?", cartNftPmtInfo.CartNftPmtRegId)
 	if err := dbHoldCartNftInfo.Find(&holdCartNftInfos).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Find(&holdCartNftInfos)", errors.Wrap(err, "결제된 카르텔 NFT 조회 실패"))
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
 	// 구매한 NFT의 보유 상태에 따른 결제 취소 가능여부 로깅
@@ -2321,7 +2324,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	if len(errMsgs) != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan", fmt.Sprintf("결제한 %d 개의 카드 중 %d 개의 카드 환불 불가", cartNftPmtInfo.TotPmtNftQnt.IntPart(), len(errMsgs)))
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan", errMsgs)
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
 	tx := db.Begin()
@@ -2342,7 +2345,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := dbMmbWltTrscInfo.Take(&mmbWltTrscInfo).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Take(&mmbWltTrscInfo)", errors.Wrap(err, "회원지갑거래정보 조회 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 회원지갑 조회 - 해당 row 에 LOCK
@@ -2351,7 +2354,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := dbMmbWlt.Take(&mmbWlt).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Take(&mmbWlt)", errors.Wrap(err, "회원지갑 조회 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 회원지갑이력 생성(회원지갑 capture)
@@ -2359,7 +2362,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := utility.RecastStruct(mmbWlt, &mmbWltHist); err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->RecastStruct", errors.Wrap(err, "회원지갑이력 구조체 생성 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		logCredt, _ := utility.GetSrvrTime(tx)
@@ -2372,7 +2375,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := db.Create(&mmbWltHist).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Create(&mmbWltHist)", errors.Wrap(err, "회원지갑이력 생성 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 환불에 의한 지갑거래정보 생성
@@ -2399,7 +2402,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := tx.Create(&refdWltTrscInfo).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Create(&refdWltTrscInfo)", errors.Wrap(err, "결제 취소 지갑거래정보 생성 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 결제취소 트랜잭션 등록 ID 할당
@@ -2410,7 +2413,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := tx.Where("mmb_reg_id = ? AND wlt_reg_seq = ?", mmbWlt.MmbRegId, mmbWlt.WltRegSeq).Updates(&mmbWlt).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Updates(&mmbWlt)", errors.Wrap(err, "보유 코인 수량 업데이트 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 포인트
@@ -2422,21 +2425,21 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err := dbPintRegId.Find(&pintRegId).Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Find(&pintRegId)", errors.Wrap(err, "포인트등록ID 조회 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		ok, errCd, errMsg, mmbHoldPint := GetMmbHoldPint(tx, cartNftPmtInfo.PmtMmbRegId, pintRegId)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->GetMmbHoldPint", errCd, errMsg)
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		_, err := PintAcmlProcWithTx(tx, pAdmnInfo, cartNftPmtInfo.PmtMmbRegId, mmbHoldPint.HoldPint, cartNftPmtInfo.LstPmtAmt.IntPart(), bcnmafiamngpint.PintAcmlCdRefd, cartNftPmtInfo.CartNftPmtRegId)
 		if err != nil {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->PintAcmlProcWithTx", errCd, errMsg)
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->PintAcmlProcWithTx", err.Error())
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 신용카드
@@ -2446,7 +2449,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->GetPGAcsTkn")
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 
 		// 성공된 결제건을 바탕으로 결제취소 로직에 사용될 payResForCancel 생성
@@ -2460,8 +2463,10 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		ok, payCancelRes := VoidTransaction(payAcsTkn, pAdmnInfo, cartNftPmtInfo.LstPmtAmt, payResForCancel)
 		if !ok {
 			tx.Rollback()
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->VoidTransaction", "망취소 실패")
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			errInfo := errors.Errorf("PgTrscNo: %v, PmtTrsnId: %v, pg response for cancel: %+v", *payResForCancel.Content.ID, *payResForCancel.Content.Transeq, payCancelRes)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->VoidTransaction", errors.Wrap(errInfo, "망취소 실패"))
+			legtPmtCanErrReply.ErrMsg = payCancelRes.Message
+			return false, bcnmafiamngcommon.ME002401004, bcnmafiamngcommon.ME002401004Msg, legtPmtCanErrReply
 		}
 
 		cartNftPmtInfo.CanTrsnId = *payCancelRes.Content.TranSeq
@@ -2472,7 +2477,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	default:
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan", "미지원 결제수단코드: ", cartNftPmtInfo.PmtMetdCd)
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
 	/*
@@ -2489,7 +2494,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 		tx.Rollback()
 		errCtx := errors.Errorf("err: %v, cart_nft_pmt_no: %s", err, cartNftPmtInfo.CartNftPmtNo)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->Updates(&cartNftPmtInfo)", errors.Wrap(errCtx, "카르텔NFT결제정보 업데이트 실패"))
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
 	for _, cartNft := range holdCartNftInfos {
@@ -2502,7 +2507,7 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 			tx.Rollback()
 			errCtx := errors.Errorf("err: %v, cart_nft_reg_id: %s", err, cartNft.CartNftRegId)
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->UpdateColumns", errors.Wrap(errCtx, "카르텔NFT 업데이트 실패"))
-			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+			return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 		}
 	}
 
@@ -2511,8 +2516,8 @@ func SalePmtCan(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmaf
 	if txErr != nil {
 		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SalePmtCan->tx.Commit()", txErr.Error())
-		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg
+		return false, bcnmafiamngcommon.ME002401003, bcnmafiamngcommon.ME002401003Msg, bmlmafiamngcommon.LegtPmtCanErrReply{}
 	}
 
-	return true, "", ""
+	return true, "", "", bmlmafiamngcommon.LegtPmtCanErrReply{}
 }

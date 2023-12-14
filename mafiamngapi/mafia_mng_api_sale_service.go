@@ -7,6 +7,7 @@ import (
 	bmlmafiamngsale "bcapi/com/bizmodels/mafiamng/mngsale"
 	"bcapi/com/bizservice/bizmafiamngservice"
 	"bcapi/lib/utility"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -1304,7 +1305,7 @@ func SalePmtCanReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg := bizmafiamngservice.SalePmtCan(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePmtCanReq))
+		resultFlag, errCd, errMsg, pmtCanErrReply := bizmafiamngservice.SalePmtCan(db, admnInfo, reqInfo.D.(*bmlmafiamngsale.SalePmtCanReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -1316,7 +1317,7 @@ func SalePmtCanReq(c *gin.Context) {
 		} else {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, fmt.Sprintf("%s %s", errMsg, pmtCanErrReply.ErrMsg)),
 			})
 			return
 		}

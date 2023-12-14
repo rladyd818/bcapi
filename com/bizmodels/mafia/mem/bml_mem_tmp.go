@@ -47,10 +47,16 @@ type CheckTokenReply struct {
 }
 
 type ChangeSessionExpireTimeReq struct {
-	ExpireTimeSecond string `json:"expire_time_hours"`
+	AppExpireTimeHours        string `json:"app_expire_time_hours"`
+	WebExpireTimeHours        string `json:"web_expire_time_hours"`
+	MblExpireTimeHours        string `json:"mobile_expire_time_hours"`
+	ExpireTimeDurationOfToken string `json:"expire_time_duration_token"`
 }
 type ChangeSessionExpireTimeReply struct {
-	ExpireTimeHours string `json:"expire_time_hours"`
+	AppExpireTimeHours        string `json:"app_expire_time_hours"`
+	WebExpireTimeHours        string `json:"web_expire_time_hours"`
+	MblExpireTimeHours        string `json:"mobile_expire_time_hours"`
+	ExpireTimeDurationOfToken string `json:"expire_time_duration_token"`
 }
 
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입
