@@ -758,7 +758,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, cp.sscrp_post_inq_yn 										BdyRlseYn
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
-						, '' MmbPostSscrpYn
+						, ? MmbPostSscrpYn
 						, '' SscrpPlanNo
 						, '' SscrpPlanNm
 						, 0 SscrpPlanLvl
@@ -774,6 +774,8 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 회원게시물구독여부
+			bcnmafiacart.FlagN,
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).

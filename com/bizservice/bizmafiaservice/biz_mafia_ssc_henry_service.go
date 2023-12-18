@@ -1561,7 +1561,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cp.sscrp_post_inq_yn 										BdyRlseYn
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
-						, '' MmbPostSscrpYn
+						, ? MmbPostSscrpYn
 						, '' SscrpPlanNo
 						, '' SscrpPlanNm
 						, 0 SscrpPlanLvl
@@ -1577,6 +1577,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 회원게시물구독여부
+			bcnmafiacart.FlagN,
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).
@@ -1772,14 +1774,14 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
 						, cbai.admn_auth_yn																	AdminAuthYn
-					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
-					, pp.sscrp_plan_no                           SscrpPlanNo
-					, pp.sscrp_plan_nm                           SscrpPlanNm
-					, pp.sscrp_plan_lvl                          SscrpPlanLvl
-					, pp.sscrp_plan_st_cd                        SscrpPlanStCd
-					, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
-					, pp.strdt                                   MmbSscrpStrdt
-					, pp.enddt                                   MmbSscrpEnddt
+						, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
+						, pp.sscrp_plan_no                           SscrpPlanNo
+						, pp.sscrp_plan_nm                           SscrpPlanNm
+						, pp.sscrp_plan_lvl                          SscrpPlanLvl
+						, pp.sscrp_plan_st_cd                        SscrpPlanStCd
+						, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
+						, pp.strdt                                   MmbSscrpStrdt
+						, pp.enddt                                   MmbSscrpEnddt
 						`,
 					bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 					// 구독게시판
