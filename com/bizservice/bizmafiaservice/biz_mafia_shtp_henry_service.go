@@ -24,6 +24,16 @@ import (
 	"time"
 )
 
+/*
+숏플 동영상 등록 프로세스
+숏플 게시물 생성(게시물 등록, 파일번호 생성, 람다로부터 생성된 첨부파일주소를 프론트에 반환) -> 프론트에서 첨부파일 영상 업로드 -> 람다에서 작업아이디 및 변환완료 또는 에러 등의 이벤트로 게시물의 상태 변경
+게시물이 정상 게시중일 때 사용자에게 노출됨
+
+람다로부터 생성된 첨부파일주소 : presigned url
+프론트에서 업로드하는 버킷 : 비공개
+미디어컨버터가 컨버팅한 파일이 저장되는 버킷 : 공개
+*/
+
 var videoTrnfStCd = map[bcnmafiacart.PostFileVideoTrnfSt]string{
 	bcnmafiacart.PostFileVideoTrnfComplete: bcnmafiacart.CartPosting,
 	bcnmafiacart.PostFileVideoTrnfError:    bcnmafiacart.CartPostFailConvertShortPle,
