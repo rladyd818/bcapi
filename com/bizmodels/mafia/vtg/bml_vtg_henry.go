@@ -811,3 +811,26 @@ type SrtMenuList struct {
 	SrtIdx int64  `json:"sort_indexnumber"` //정렬순번
 	MenuNm string `json:"menu_name"`        //메뉴명
 }
+
+// CartVotComentListInqReq : VTG-03-012 카르텔 투표 댓글 목록 조회
+type CartVotComentListInqReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
+	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
+}
+type CartVotComentListInqReply struct {
+	ComentList []ComentList `json:"comment_list"` //댓글목록
+}
+
+// CartVotComentInfoInqReq : VTG-03-013	카르텔 투표 댓글 정보 조회
+type CartVotComentInfoInqReq struct {
+	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
+	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
+	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
+	ComentNo     string `json:"comment_number" binding:"required"`          //댓글번호
+}
+type CartVotComentInfoInqReply = ComentList

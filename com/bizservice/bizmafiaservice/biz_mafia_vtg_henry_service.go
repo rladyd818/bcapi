@@ -61,6 +61,16 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			// 카르텔 투표 선택지 썸네일 이미지
 			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
 		},
+		// VTG-03-012 카르텔 투표 댓글 목록 조회
+		bcnmafiacart.PathtailCartlvotecommentlistinquiry: {
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+		},
+		// VTG-03-013	카르텔 투표 댓글 정보 조회
+		bcnmafiacart.PathtailCartlvotecommentinfoinquiry: {
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+		},
 	},
 	// 웹
 	bcnmafiamem.SessionCntnDvWeb: {
@@ -100,6 +110,16 @@ var CartVtgImgSizeMap = map[bcnmafiamem.CntnDv]map[bcnmafiacart.PathTail]map[bcn
 			bcnmafiacart.ImgTypeCartVotListMainCover: bcnmafiacart.ImgApplyCartVotTopMainCoverForBoth,
 			// 카르텔 투표 선택지 썸네일 이미지
 			bcnmafiacart.ImgTypeCartVotOptoThumn: bcnmafiacart.ImgApplyCartVotOptoForBoth,
+		},
+		// VTG-03-012 카르텔 투표 댓글 목록 조회
+		bcnmafiacart.PathtailCartlvotecommentlistinquiry: {
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
+		},
+		// VTG-03-013	카르텔 투표 댓글 정보 조회
+		bcnmafiacart.PathtailCartlvotecommentinfoinquiry: {
+			// 카르텔 투표 선택지 선택 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyCartVotMmbProfileForBoth,
 		},
 	},
 }
@@ -828,7 +848,7 @@ func getVotNAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	return
 }
 
-// 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
+// getVotNAuthWithCheckDefault 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
 func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string) (
 	cart dbmlmafiacart.Cart, cartVotBrd dbmlmafiacart.CartVotBrd, cartVot dbmlmafiacart.CartVot, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
 
@@ -871,9 +891,8 @@ func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	return
 }
 
-// 투표를 조회할껀데, 상태에 따른 메시지. 임시저장, 예약(게시전), 진행중(게시됨), 종료
-// 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
-func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string, pRequiredCartVotStCds []string) (
+// getVotNAuthWithCheckOpenVot 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회. 비공개 게시판인 경우 비회원은 오류
+func getVotNAuthWithCheckOpenVot(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string) (
 	cart dbmlmafiacart.Cart, cartVotBrd dbmlmafiacart.CartVotBrd, cartVot dbmlmafiacart.CartVot, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
 
 	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuthWithCheckDefault(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
@@ -892,6 +911,16 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 			Logfs("cartVotBrd", cartVotBrd, "mmbNtryCartInfo", mmbNtryCartInfo)
 		return
 	}
+
+	return
+}
+
+// getVotNAuthWithCheckVotSt 투표를 조회할껀데, 상태에 따른 메시지. 임시저장, 예약(게시전), 진행중(게시됨), 종료
+// 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
+func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string, pRequiredCartVotStCds []string) (
+	cart dbmlmafiacart.Cart, cartVotBrd dbmlmafiacart.CartVotBrd, cartVot dbmlmafiacart.CartVot, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
+
+	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuthWithCheckOpenVot(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
 
 	if !utility.StringInSlice(pRequiredCartVotStCds, cartVot.CartVotStCd) {
 		// 투표 상태에 따른 오류
@@ -3980,9 +4009,9 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 기본정보 조회 - 투표 진행 중만 조회
-	myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getVotNAuthWithCheckVotSt(
-		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
+	// 기본정보 조회
+	myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getVotNAuthWithCheckOpenVot(
+		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo)
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
 		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
@@ -4194,7 +4223,7 @@ func CartVotMmbListSrtMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	return reply, true, "", ""
 }
 
-// UsrCartVotBrdDtlsInq : VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
+// UsrCartVotBrdDtlsInq : VTG-03-012 카르텔 투표 댓글 목록 조회
 // @Summary :
 // @Description :
 func UsrCartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
@@ -4272,4 +4301,268 @@ func UsrCartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	reply.AdminAuthSettpYn = isAuthAdmin
 
 	return reply, true, "", ""
+}
+
+// CartVotComentListInq : VTG-03-012 카르텔 투표 댓글 목록 조회
+// @Summary : 댓글과 그의 대댓글이 연이어서 나오도록 정렬. 이 때 댓글은 시간역순이며, 대댓글들은 시간순.
+// @Description : 댓글 관련 API는 권한 확인하지 않음. 이미 게시물을 조회할 때 권한 체크가 되었기 때문. 게시물 조회 가능한 사용자는 댓글을 아무나 달 수 있음
+func CartVotComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotComentListInqReq) (bmlmafiavtg.CartVotComentListInqReply, bool, string, string) {
+	var (
+		reply bmlmafiavtg.CartVotComentListInqReply
+
+		myDbmlCart            dbmlmafiacart.Cart
+		myDbmlCartVot         dbmlmafiacart.CartVot
+		myDbmlCartVotBrd      dbmlmafiacart.CartVotBrd
+		myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		mmbInfo               dbmlmafiamem.MmbInfo
+		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 기본정보 조회 - 투표 진행 중만 조회
+	myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getVotNAuthWithCheckVotSt(
+		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
+	if encNew.ErrCode() != nil {
+		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
+		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+			encNew.Loggingf("!IsSame(encNew.Code(), bcnmafiacommon.E002230006)", myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd)
+			return reply, false, encNew.Code(), encNew.Msg()
+		} else {
+			encNew.SetErr(nil).SetErrCode("", "", "")
+		}
+	}
+
+	// 게시물 조회
+	reply.ComentList = CartVotCommentsInquiry(db, pMmbInfo, pRequest, encNew)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	return reply, true, "", ""
+}
+
+// CartVotCommentsInquiry 카르텔 투표 댓글 목록 조회
+func CartVotCommentsInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotComentListInqReq,
+	encNew *utility.ErrNCode) (reply []bmlmafiavtg.ComentList) {
+	var (
+		err        error
+		subQFrom   *gorm.DB
+		subQParent *gorm.DB
+		subQChild  *gorm.DB
+	)
+
+	subQFrom = db.Select(`cvc.coment_no      				ComentNo
+							, cvc.coment_reg_id
+							, cvc.prts_coment_reg_id
+							, cvcs.coment_no               			UprComentNo
+							, mi.mmb_no            					ComentMmbNo
+							, mi.mmb_st_cd							ComentMmbStCd
+							, mi.nick              					ComentMmbNick
+							, cvc.coment_lvl     					ComentLvl
+							, mpi.file_logic_path 					ComentMmbProfNftCrdImgUrl
+							, if(cvc.del_yn = 'Y' or !isnull(nullif(mb.blk_mmb_reg_id, '')), '', cvc.coment)         Coment
+							, if(cvc.del_yn = 'Y' or !isnull(nullif(mb.blk_mmb_reg_id, '')), '', cvc.coment_img_url) ComentImgUrl
+							, cvc.del_yn 		  					ComentDelYn
+							, if(isnull(nullif(mb.blk_mmb_reg_id, '')), 'N', 'Y') BlkMmbYn
+							, cvc.regdt          					Regdt
+							`).
+		// 카르텔 투표 댓글
+		Table(`cart_vot_coment cvc`).
+		// 카르텔 투표 자식 댓글을 위한 재귀
+		Joins(`left join cart_vot_coment cvcs
+					on cvcs.coment_reg_id = cvc.prts_coment_reg_id`).
+		// 카르텔 투표 - 투표 상태코드가 어떻든 조회하면 됨
+		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
+                    on cvc.cart_vot_reg_id = cv.cart_vot_reg_id`, pRequest.CartVotNo).
+		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_no = ?) cvb
+    				on cvb.cart_vot_brd_reg_id = cv.cart_vot_brd_reg_id`, pRequest.CartVotBrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+					on c.cart_reg_id = cvb.cart_reg_id`, pRequest.CartNo).
+		Joins(`inner join mmb_info mi
+					on mi.mmb_reg_id = cvc.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
+         			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mpi
+                		on mpi.mmb_reg_id = mi.mmb_reg_id`,
+			string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent]))
+
+	subQParent = db.Select(`a.ComentNo
+               , a.coment_reg_id
+               , a.prts_coment_reg_id
+               , a.UprComentNo
+               , a.ComentMmbNo
+               , a.ComentMmbStCd
+               , a.ComentMmbNick
+               , a.ComentLvl
+               , a.ComentMmbProfNftCrdImgUrl
+               , a.Coment
+               , a.ComentImgUrl
+			   , a.ComentDelYn
+               , a.BlkMmbYn
+               , a.Regdt
+               , ROW_NUMBER() OVER (PARTITION BY a.ComentLvl ORDER BY a.Regdt asc) AS ordstr`).
+		Table(`(?) a`, subQFrom).
+		Where(`a.ComentLvl = ?`, bcnmafiacart.TopCommentLevel)
+
+	subQChild = db.Select(`p.ComentNo
+               , p.coment_reg_id
+               , p.prts_coment_reg_id
+               , p.UprComentNo
+               , p.ComentMmbNo
+               , p.ComentMmbStCd
+               , p.ComentMmbNick
+               , p.ComentLvl
+               , p.ComentMmbProfNftCrdImgUrl
+               , p.Coment
+               , p.ComentImgUrl
+			   , p.ComentDelYn
+               , p.BlkMmbYn
+               , p.Regdt
+               , c.ordstr`).
+		Table(`cte c`).
+		Joins(`inner join (?) p on c.coment_reg_id = p.prts_coment_reg_id`, subQFrom)
+
+	if pRequest.PageNo == 0 {
+		pRequest.PageNo = 1
+	}
+	switch {
+	case pRequest.Pagerecnum > bcnmafiacommon.MaxPaginateListCnt:
+		pRequest.Pagerecnum = bcnmafiacommon.MaxPaginateListCnt
+	case pRequest.Pagerecnum <= 0:
+		pRequest.Pagerecnum = bcnmafiacommon.DfltListCnt
+	}
+	offset := (pRequest.PageNo - 1) * pRequest.Pagerecnum
+
+	err = db.Raw(`with recursive cte (ComentNo
+					, coment_reg_id
+					, prts_coment_reg_id
+					, UprComentNo
+					, ComentMmbNo
+					, ComentMmbStCd
+					, ComentMmbNick
+					, ComentLvl
+					, ComentMmbProfNftCrdImgUrl
+					, Coment
+					, ComentImgUrl
+					, ComentDelYn
+					, BlkMmbYn
+					, Regdt
+					, ordstr
+				) as (
+					(?) union all (?)
+				) select * from cte order by ordstr, ComentLvl, Regdt limit ? offset ?`, subQParent, subQChild, pRequest.Pagerecnum, offset).
+		Scan(&reply).Error
+	if err != nil {
+		encNew.SetTag("PostCommentsInquiry --> Scan(&comments)").
+			SetErrCode(bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg).
+			SetErr(err)
+		return
+	}
+
+	if len(reply) < 1 || reply == nil {
+		reply = make([]bmlmafiavtg.ComentList, 0)
+	}
+
+	return
+}
+
+// CartVotComentInfoInq : VTG-03-013	카르텔 투표 댓글 정보 조회
+// @Summary :
+// @Description :
+func CartVotComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotComentInfoInqReq) (bmlmafiavtg.CartVotComentInfoInqReply, bool, string, string) {
+	var (
+		reply bmlmafiavtg.CartVotComentInfoInqReply
+
+		myDbmlCart            dbmlmafiacart.Cart
+		myDbmlCartVot         dbmlmafiacart.CartVot
+		myDbmlCartVotBrd      dbmlmafiacart.CartVotBrd
+		myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		mmbInfo               dbmlmafiamem.MmbInfo
+		myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 기본정보 조회 - 투표 진행 중만 조회
+	myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd = getVotNAuthWithCheckVotSt(
+		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
+	if encNew.ErrCode() != nil {
+		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
+		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+			encNew.Loggingf("!IsSame(encNew.Code(), bcnmafiacommon.E002230006)", myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd)
+			return reply, false, encNew.Code(), encNew.Msg()
+		} else {
+			encNew.SetErr(nil).SetErrCode("", "", "")
+		}
+	}
+
+	// 게시물 조회
+	reply = CartVotCommentInquiry(db, pMmbInfo, pRequest, encNew)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	return reply, true, "", ""
+}
+
+func CartVotCommentInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotComentInfoInqReq,
+	encNew *utility.ErrNCode) (reply bmlmafiavtg.ComentList) {
+	var (
+		err error
+	)
+
+	err = db.Select(`cvc.coment_no 										ComentNo
+						, cvcs.coment_no 										UprComentNo
+						, mi.mmb_no 											ComentMmbNo
+						, mi.mmb_st_cd 											ComentMmbStCd
+						, mi.nick 												ComentMmbNick
+						, mpi.file_logic_path 									ComentMmbProfNftCrdImgUrl
+						, cvc.coment_lvl 										ComentLvl
+						, cvc.coment 											Coment
+						, cvc.coment_img_url 									ComentImgUrl
+					 	, cvc.del_yn 		  									ComentDelYn
+						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), 'N', 'Y') 	BlkMmbYn
+						, cvc.regdt 											Regdt
+						`).
+		// 카르텔 투표 댓글
+		Table(`(select * from cart_vot_coment where coment_no = ?) cvc`, pRequest.ComentNo).
+		// 카르텔 투표 자식 댓글을 위한 재귀
+		Joins(`left join cart_vot_coment cvcs
+					on cvcs.coment_reg_id = cvc.prts_coment_reg_id`).
+		// 카르텔 투표 - 투표 상태코드가 어떻든 조회하면 됨
+		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
+                    on cvc.cart_vot_reg_id = cv.cart_vot_reg_id`, pRequest.CartVotNo).
+		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_no = ?) cvb
+    				on cvb.cart_vot_brd_reg_id = cv.cart_vot_brd_reg_id`, pRequest.CartVotBrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+					on c.cart_reg_id = cvb.cart_reg_id`, pRequest.CartNo).
+		Joins(`inner join mmb_ntry_cart_info
+					on cvb.cart_reg_id = mmb_ntry_cart_info.cart_reg_id
+					and mmb_ntry_cart_info.mmb_reg_id = cvc.mmb_reg_id`).
+		Joins(`inner join mmb_info mi
+					on mi.mmb_reg_id = mmb_ntry_cart_info.mmb_reg_id`).
+		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
+         			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mpi
+                		on mpi.mmb_reg_id = mi.mmb_reg_id`,
+			string(CartVtgImgSizeMap[bcnmafiamem.CntnDv(pMmbInfo.CntnDvCd)][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostComent])).
+		Limit(1).Find(&reply).Error
+	if err != nil {
+		encNew.SetTag("PostCommentInquiry --> Find(&reply)").
+			SetErrCode(bcnmafiacommon.E001201065, bcnmafiacommon.E001201065Caus, bcnmafiacommon.E001201065Msg).
+			SetErr(err)
+		return
+	}
+	// 차단회원의 게시물은 조회 불가
+	if strings.Compare(reply.BlkMmbYn, bcnmafiacart.FlagY) == 0 {
+		encNew.SetTag("PostCommentInquiry --> Compare(reply.BlkMmbYn, bcnmafiacart.FlagY)").
+			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg).Log()
+		return
+	}
+	return
 }

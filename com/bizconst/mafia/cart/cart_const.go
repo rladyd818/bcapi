@@ -255,6 +255,8 @@ const (
 	PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry PathTail = "cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry" // VTG-03-004 카르텔 투표 선택지 상세 정보 조회
 	PathtailMembercartlvoteoptiopchoicereg                      PathTail = "membercartlvoteoptiopchoicereg"                      // VTG-03-005 회원 카르텔 투표 선택지 선택 등록
 	PathtailShrtplepostinfoinquiry                              PathTail = "shrtplepostinfoinquiry"                              // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
