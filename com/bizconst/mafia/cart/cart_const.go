@@ -125,10 +125,10 @@ const (
 	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
-	CartPostTempSave            = "CA00900001" // 변환중
-	CartPosting                 = "CA00900002" // 게시중
-	CartPostDeleted             = "CA00900003" // 삭제
-	CartPostFailConvertShortPle = "CA00900004" // 변환실패
+	CartPostConvertingMedia    = "CA00900001" // 변환중
+	CartPosting                = "CA00900002" // 게시중
+	CartPostDeleted            = "CA00900003" // 삭제
+	CartPostFailedConvertMedia = "CA00900004" // 변환실패
 
 	// 미디어컨버터 변환상태 코드
 	PostFileVideoTrnfSubmitted   PostFileVideoTrnfSt = "SUBMITTED"         // CreateJob 요청시 작업 상태

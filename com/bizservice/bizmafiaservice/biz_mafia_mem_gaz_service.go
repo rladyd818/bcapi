@@ -2407,7 +2407,7 @@ func RegShtplCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		c.cart_nm AS CartNm,
 		COUNT(CASE WHEN cp.post_st_cd = ? THEN cp.cart_post_reg_id END) AS RegShtplCnt,
 		COUNT(CASE WHEN cp.post_st_cd IN(?, ?) THEN cp.cart_post_reg_id END) AS BltnShtplCnt
-		`, bcnmafiacart.CartPosting, bcnmafiacart.CartPostTempSave, bcnmafiacart.CartPostFailConvertShortPle).
+		`, bcnmafiacart.CartPosting, bcnmafiacart.CartPostConvertingMedia, bcnmafiacart.CartPostFailedConvertMedia).
 		Table("(SELECT cart_reg_id FROM mmb_ntry_cart_info WHERE mmb_reg_id = ? AND cart_ntry_st_cd = ?) AS mnci", pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
 		Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id AND c.cart_st_cd = ?", bcnmafiacart.CartUsing).
 		Joins(`LEFT OUTER JOIN cart_img ci ON ci.cart_reg_id = c.cart_reg_id AND ci.img_resol_cd = ?`, bcnmafiacart.ImgSize60).
@@ -2440,7 +2440,7 @@ func RegShtplListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	d2 := db.Select(`
 		COUNT(CASE WHEN cp.post_st_cd = ? THEN cp.cart_post_reg_id END) AS RegShtplCnt,
 		COUNT(CASE WHEN cp.post_st_cd IN(?, ?) THEN cp.cart_post_reg_id END) AS BltnShtplCnt
-		`, bcnmafiacart.CartPosting, bcnmafiacart.CartPostTempSave, bcnmafiacart.CartPostFailConvertShortPle).
+		`, bcnmafiacart.CartPosting, bcnmafiacart.CartPostConvertingMedia, bcnmafiacart.CartPostFailedConvertMedia).
 		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = ?) AS c", pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`INNER JOIN cart_brd cb ON cb.cart_reg_id = c.cart_reg_id AND cb.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeShortPle).
 		Joins(`INNER JOIN cart_post cp ON cp.cart_brd_reg_id = cb.cart_brd_reg_id AND cp.mmb_reg_id = ? AND cp.post_st_cd != ?`, pMmbInfo.MmbRegId, bcnmafiacart.CartPostDeleted)
@@ -2475,8 +2475,8 @@ func RegShtplListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 			d1 = d1.Where("cp.post_st_cd = ?", pRequest.PostStCd)
 		}
 
-		if strings.Compare(pRequest.PostStCd, bcnmafiacart.CartPostTempSave) == 0 {
-			d1 = d1.Where("cp.post_st_cd IN(?, ?)", pRequest.PostStCd, bcnmafiacart.CartPostFailConvertShortPle)
+		if strings.Compare(pRequest.PostStCd, bcnmafiacart.CartPostConvertingMedia) == 0 {
+			d1 = d1.Where("cp.post_st_cd IN(?, ?)", pRequest.PostStCd, bcnmafiacart.CartPostFailedConvertMedia)
 		}
 
 	}

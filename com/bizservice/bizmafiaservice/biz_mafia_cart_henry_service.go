@@ -917,7 +917,7 @@ func getErrorMsgForCartPostSt(pMmbInfo bmlmafiamem.MmbInfo, pPostRegId string, p
 	}
 
 	switch pPostStCd {
-	case bcnmafiacart.CartPostTempSave:
+	case bcnmafiacart.CartPostConvertingMedia:
 		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201017, bcnmafiacommon.E001201017Caus, bcnmafiacommon.E001201017Msg, nil)
 	case bcnmafiacart.CartPostDeleted:
 		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201018, bcnmafiacommon.E001201018Caus, bcnmafiacommon.E001201018Msg, nil)
@@ -3197,11 +3197,11 @@ func getErrorMsgForCartPostStV110(pMmbInfo *bmlmafiamem.MmbInfo, pPostRegId stri
 	}
 
 	switch pPostStCd {
-	case bcnmafiacart.CartPostTempSave:
+	case bcnmafiacart.CartPostConvertingMedia:
 		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201017, bcnmafiacommon.E001201017Caus, bcnmafiacommon.E001201017Msg, nil)
 	case bcnmafiacart.CartPostDeleted:
 		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201018, bcnmafiacommon.E001201018Caus, bcnmafiacommon.E001201018Msg, nil)
-	case bcnmafiacart.CartPostFailConvertShortPle:
+	case bcnmafiacart.CartPostFailedConvertMedia:
 		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartPostSt", bcnmafiacommon.E001201184, bcnmafiacommon.E001201184Caus, bcnmafiacommon.E001201184Msg, nil)
 	}
 
