@@ -286,7 +286,7 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
 	}
 
-	if err := dbPintChagInfo.Scan(&reply.PintChagInfoList).Error; err != nil {
+	if err := dbPintChagInfo.Order("pci.chag_pint").Scan(&reply.PintChagInfoList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintChagInfoListInq->Scan", err.Error())
 		return false, bcnmafiacommon.E001900006, bcnmafiacommon.E001900006Msg, reply
 	}
