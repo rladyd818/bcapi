@@ -3406,9 +3406,21 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 		votOptoNoList []string
 
 		cartVotStCd string //투표상태코드
+		optoCnt     int64  //선택지갯수
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
+
+	// 선택지 갯수 확인
+	d3 := db.Select(`
+			COUNT(cvo.cart_vot_opto_reg_id) 		
+		`).
+		Table(`(SELECT cart_vot_reg_id FROM cart_vot WHERE cart_vot_no = ?) AS cv`, pRequest.CartVotNo).
+		Joins(`INNER JOIN cart_vot_opto cvo ON cvo.cart_vot_reg_id = cv.cart_vot_reg_id`)
+	if err := d3.Find(&optoCnt).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TmpRsvCartVotBaseInfoChg-->cartVotRegId-->Count", err.Error())
+		return false, bcnmafiacommon.E002211105, bcnmafiacommon.E002221040Msg
+	}
 
 	// 요청대상 카르텔 투표 조회
 	d1 := db.Where("cart_vot_no = ?", pRequest.CartVotNo)
@@ -3422,6 +3434,11 @@ func CartVotTmpSaveReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	// 등록의 경우 투표시작시간에 따라 예약이나 진행으로 변경
 	if strings.Compare(cartVotStCd, bcnmafiacart.CartVotStIng) == 0 {
+
+		// 등록의 경우 선택지 갯수가 2개 미만이면 등록 불가
+		if optoCnt < 2 {
+			return false, bcnmafiacommon.E002221106, bcnmafiacommon.E002221106Msg
+		}
 
 		// 투표종료시간이 현재시간보다 전이면 등록 불가
 		if cartVotInfo.VotEnddt.Time.Before(srvrTime) {
