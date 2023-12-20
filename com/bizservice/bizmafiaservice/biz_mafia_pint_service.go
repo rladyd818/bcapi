@@ -261,8 +261,13 @@ func PintChagInfoListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		pci.chag_pmt_amt,
 		pci.iap_price_id`)
 	dbPintChagInfo = dbPintChagInfo.Table("pint_chag_info pci")
-	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.use_yn = 'Y'", pint.PintRegId)
 
+	// IOS 앱 심사계정에 한해 임시 포인트 충전 상품 제공 -> 심사 완료 후 사용되지 않음
+	if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") == 0 {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.use_yn = 'N'", pint.PintRegId)
+	} else {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_reg_id = ? AND pci.use_yn = 'Y'", pint.PintRegId)
+	}
 	switch {
 	case pMmbInfo.CntnDvCd == bcnmafiamem.CntnDvWeb:
 		dbPintChagInfo = dbPintChagInfo.Where("pci.mble_os_cd IS NULL AND pci.pmt_typ_cd = ?", bcnmafiacart.PmtTypCreditCard) // 웹
@@ -580,7 +585,13 @@ func PintIosIapPchStr(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var iapPriceId string
 	dbIapPriceId := db.Select("pci.iap_price_id")
 	dbIapPriceId = dbIapPriceId.Table("pint_chag_info pci")
-	dbIapPriceId = dbIapPriceId.Where("pci.pint_reg_id = ? AND pci.pint_chag_no = ? AND pci.chag_pmt_amt = ? AND pci.chag_pint = ? AND use_yn = 'Y'", pint.PintRegId, pRequest.PintChagNo, pRequest.ChagPmtAmt, pRequest.ChagPint)
+
+	// IOS 앱 심사계정에 한해 임시 포인트 충전 상품 제공 -> 심사 완료 후 사용되지 않음
+	if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") == 0 {
+		dbIapPriceId = dbIapPriceId.Where("pci.pint_reg_id = ? AND pci.pint_chag_no = ? AND pci.chag_pmt_amt = ? AND pci.chag_pint = ? AND use_yn = 'N'", pint.PintRegId, pRequest.PintChagNo, pRequest.ChagPmtAmt, pRequest.ChagPint)
+	} else {
+		dbIapPriceId = dbIapPriceId.Where("pci.pint_reg_id = ? AND pci.pint_chag_no = ? AND pci.chag_pmt_amt = ? AND pci.chag_pint = ? AND use_yn = 'Y'", pint.PintRegId, pRequest.PintChagNo, pRequest.ChagPmtAmt, pRequest.ChagPint)
+	}
 	if err := dbIapPriceId.Take(&iapPriceId).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchStr->Take(&iapPriceId)", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
@@ -609,7 +620,13 @@ func PintIosIapPchVrfc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 요청정보로 포인트충전정보 조회
 	var pintChagInfo dbmlmafiapint.PintChagInfo
 	dbPintChagInfo := db.Table("pint_chag_info pci")
-	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'Y'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+
+	// IOS 앱 심사계정에 한해 임시 포인트 충전 상품 제공 -> 심사 완료 후 사용되지 않음
+	if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") == 0 {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'N'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+	} else {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'Y'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+	}
 	if err := dbPintChagInfo.Take(&pintChagInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfc->Take(&pintChagInfo)", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
@@ -678,7 +695,13 @@ func PintIosIapPchVrfcV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	// 요청정보로 포인트충전정보 조회
 	var pintChagInfo dbmlmafiapint.PintChagInfo
 	dbPintChagInfo := db.Table("pint_chag_info pci")
-	dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'Y'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+
+	// IOS 앱 심사계정에 한해 임시 포인트 충전 상품 제공 -> 심사 완료 후 사용되지 않음
+	if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") == 0 {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'N'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+	} else {
+		dbPintChagInfo = dbPintChagInfo.Where("pci.pint_chag_no = ? AND pci.chag_pint = ? AND pci.chag_pmt_amt = ? AND pci.use_yn = 'Y'", pRequest.PintChagNo, pRequest.ChagPint, pRequest.ChagPmtAmt)
+	}
 	if err := dbPintChagInfo.Take(&pintChagInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "PintIosIapPchVrfcV110->Take(&pintChagInfo)", err.Error())
 		return false, bcnmafiacommon.E001900001, bcnmafiacommon.E001900001Msg, reply
