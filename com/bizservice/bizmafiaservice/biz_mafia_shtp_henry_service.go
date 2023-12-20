@@ -1291,6 +1291,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	if crdValid.RowsAffected < 1 {
 		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 			SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+		encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "게시물의 상태코드 업데이트 전 해당 영상 파일 조회 실패 - 유효하지 않은 게시물 파일", string(req))
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
@@ -1431,8 +1432,6 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLogGathReq) (
 	reply bmlmafiashtp.ShtplVideoTrnfLogGathReply, yn bool, errCd string, errMsg string) {
 	var (
-		postFile dbmlmafiacart.PostFile
-
 		shtplVideoTrnfRsltVo bmlmafiashtp.ShtplVideoTrnfRsltVo
 
 		encNew   *utility.ErrNCode
@@ -1511,14 +1510,6 @@ func ShtplVideoTrnfLogGath(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfLog
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		crdValid = nil
-
-		_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
-		postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
-		postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
-
-		//// 로그
-		//vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
-		//encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfLogGath --> Find(&shtplVideoTrnfRsltVo)", "shtplVideoTrnfRsltVo", string(vo))
 	}
 
 	return reply, true, "", ""
@@ -1604,13 +1595,10 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	if crdValid.RowsAffected < 1 {
 		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 			SetErrCode(bcnmafiacommon.E002400008, bcnmafiacommon.E002400008Caus, bcnmafiacommon.E002400008Msg)
+		encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "영상 파일의 작업아이디 업데이트 전 해당 영상 파일 조회 실패 - 유효하지 않은 게시물 파일", string(req))
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
-
-	//// 로그
-	//vo, _ := json.Marshal(shtplVideoTrnfRsltVo)
-	//encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo) before Updates(&cartPost)", "shtplVideoTrnfRsltVo", string(vo))
 
 	// 카르텔 상태에 따른 오류 확인
 	enc = getErrorMsgForCartSt(pMmbInfo, shtplVideoTrnfRsltVo.CartStCd)
