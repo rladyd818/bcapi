@@ -641,6 +641,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotecommentdeclaration", cartVotComentDclReq)                            // VTG-03-009 카르텔 투표 댓글 신고
 		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
 		rgAppApiCartVot.POST("/usrcartlvoteboarddetilinquiry", usrCartVotBrdDtlsInq)                         // VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
+		rgAppApiCartVot.POST("/cartlvotecommentlistinquiry", cartVotComentListInq)                           // VTG-03-012 카르텔 투표 댓글 목록 조회
+		rgAppApiCartVot.POST("/cartlvotecommentinfoinquiry", cartVotComentInfoInq)                           // VTG-03-013	카르텔 투표 댓글 정보 조회
 	}
 
 	// 테스트용

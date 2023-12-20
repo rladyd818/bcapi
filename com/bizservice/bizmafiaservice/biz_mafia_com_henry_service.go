@@ -199,10 +199,10 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				   , cp.regdt
 				   , cp.vot_yn
 				   , cp.file_apnd_yn
-           			, '' admn_auth_yn
+           			, ? admn_auth_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
-					, '' MmbPostSscrpYn
+					, ? MmbPostSscrpYn
 					, '' SscrpPlanNo
 					, '' SscrpPlanNm
 					, 0 SscrpPlanLvl
@@ -219,6 +219,10 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			bcnmafiacart.SscrpPostNeedJoinPlanNCart,
 			// 차단회원의 게시물 안내
 			bcnmafiacart.BlkPost,
+			// 관리권한여부
+			bcnmafiacart.FlagN,
+			// 회원게시물구독여부
+			bcnmafiacart.FlagN,
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil).
 		// 카르텔 상태 운영중
@@ -299,7 +303,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
            			, cbai.admn_auth_yn
 				   , cp.sscrp_post_inq_yn
 				   , cp.sscrp_coment_inq_yn
-						, cbai.admn_auth_yn																	AdminAuthYn
+					, cbai.admn_auth_yn																	AdminAuthYn
 					, if(cb.brd_typ_cd != ?, '', if(cbai.admn_auth_yn = ?, ?, if(isnull(pp.sscrp_plan_reg_id), ?, ?))) MmbPostSscrpYn
 					, pp.sscrp_plan_no                           SscrpPlanNo
 					, pp.sscrp_plan_nm                           SscrpPlanNm
@@ -362,9 +366,9 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)		VotStCd
 					 , if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)	VotStNm
 					 , a.file_apnd_yn                                                                   FileApndYn
-				   , a.sscrp_post_inq_yn 	BdyRlseYn
-				   , a.sscrp_coment_inq_yn 	ComentRlseYn
-						, a.admn_auth_yn																	AdminAuthYn
+					, a.sscrp_post_inq_yn 	BdyRlseYn
+					, a.sscrp_coment_inq_yn 	ComentRlseYn
+					, a.admn_auth_yn																	AdminAuthYn
 					, a.MmbPostSscrpYn MmbPostSscrpYn
 					, a.SscrpPlanNo SscrpPlanNo
 					, a.SscrpPlanNm SscrpPlanNm

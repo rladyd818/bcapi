@@ -24,10 +24,26 @@ import (
 	"time"
 )
 
+/*
+숏플 동영상 등록 프로세스
+숏플 게시물 생성(게시물 등록, 파일번호 생성, 람다로부터 생성된 첨부파일주소를 프론트에 반환) -> 프론트에서 첨부파일 영상 업로드 -> 람다에서 작업아이디 및 변환완료 또는 에러 등의 이벤트로 게시물의 상태 변경
+게시물이 정상 게시중일 때 사용자에게 노출됨
+
+람다로부터 생성된 첨부파일주소 : presigned url
+프론트에서 업로드하는 버킷 : 비공개
+미디어컨버터가 컨버팅한 파일이 저장되는 버킷 : 공개
+*/
+
 var videoTrnfStCd = map[bcnmafiacart.PostFileVideoTrnfSt]string{
-	bcnmafiacart.PostFileVideoTrnfComplete: bcnmafiacart.CartPosting,
-	bcnmafiacart.PostFileVideoTrnfError:    bcnmafiacart.CartPostFailConvertShortPle,
-	bcnmafiacart.PostFileVideoTrnfCanceled: bcnmafiacart.CartPostDeleted,
+	bcnmafiacart.PostFileVideoTrnfSubmitted:   bcnmafiacart.CartPostConvertingMedia,
+	bcnmafiacart.PostFileVideoTrnfInput:       bcnmafiacart.CartPostConvertingMedia,
+	bcnmafiacart.PostFileVideoTrnfProgressing: bcnmafiacart.CartPostConvertingMedia,
+	bcnmafiacart.PostFileVideoTrnfUpdate:      bcnmafiacart.CartPostConvertingMedia,
+	bcnmafiacart.PostFileVideoTrnfComplete:    bcnmafiacart.CartPosting,
+	bcnmafiacart.PostFileVideoTrnfError:       bcnmafiacart.CartPostFailedConvertMedia,
+	bcnmafiacart.PostFileVideoTrnfCanceled:    bcnmafiacart.CartPostDeleted,
+	bcnmafiacart.PostFileVideoTrnfWarning:     bcnmafiacart.CartPostConvertingMedia,
+	bcnmafiacart.PostFileVideoTrnfHop:         bcnmafiacart.CartPostConvertingMedia,
 }
 
 // ShtplBrdReg : SHTP-01-001 숏플 게시판 등록 요청
@@ -353,7 +369,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 게시물 상태 변환중으로 변경, 첨부파일 수에 동영상 수 적용
 	cartPost.CartPostRegId = commonReply.DbmlCartPost.CartPostRegId
-	cartPost.PostStCd = bcnmafiacart.CartPostTempSave
+	cartPost.PostStCd = bcnmafiacart.CartPostConvertingMedia
 	cartPost.FileTotCnt = sql.NullInt64{Int64: cartPost.FileTotCnt.Int64 + int64(len(postFiles)), Valid: true}
 	crdValid = tx.Updates(&cartPost)
 	err = crdValid.Error
@@ -758,7 +774,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, cp.sscrp_post_inq_yn 										BdyRlseYn
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
-						, '' MmbPostSscrpYn
+						, ? MmbPostSscrpYn
 						, '' SscrpPlanNo
 						, '' SscrpPlanNm
 						, 0 SscrpPlanLvl
@@ -774,6 +790,8 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 			bcnmafiacart.VotEnded, bcnmafiacart.VotEndedNm,
 			// 차단회원
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 회원게시물구독여부
+			bcnmafiacart.FlagN,
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).
@@ -1292,7 +1310,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	}
 
 	// 게시물 변환중 상태 확인
-	if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+	if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
@@ -1609,7 +1627,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	}
 
 	//// 게시물 변환중 상태 확인
-	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostTempSave) {
+	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)

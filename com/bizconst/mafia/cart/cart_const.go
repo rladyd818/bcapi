@@ -125,10 +125,10 @@ const (
 	CartBrdBkmkStY CartBrdBkmkSt = "CA03500002" //	설정
 
 	// 게시물 상태코드
-	CartPostTempSave            = "CA00900001" // 변환중
-	CartPosting                 = "CA00900002" // 게시중
-	CartPostDeleted             = "CA00900003" // 삭제
-	CartPostFailConvertShortPle = "CA00900004" // 변환실패
+	CartPostConvertingMedia    = "CA00900001" // 변환중
+	CartPosting                = "CA00900002" // 게시중
+	CartPostDeleted            = "CA00900003" // 삭제
+	CartPostFailedConvertMedia = "CA00900004" // 변환실패
 
 	// 미디어컨버터 변환상태 코드
 	PostFileVideoTrnfSubmitted   PostFileVideoTrnfSt = "SUBMITTED"         // CreateJob 요청시 작업 상태
@@ -255,6 +255,8 @@ const (
 	PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry PathTail = "cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry" // VTG-03-004 카르텔 투표 선택지 상세 정보 조회
 	PathtailMembercartlvoteoptiopchoicereg                      PathTail = "membercartlvoteoptiopchoicereg"                      // VTG-03-005 회원 카르텔 투표 선택지 선택 등록
 	PathtailShrtplepostinfoinquiry                              PathTail = "shrtplepostinfoinquiry"                              // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
