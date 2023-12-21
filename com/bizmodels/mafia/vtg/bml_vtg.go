@@ -410,7 +410,7 @@ type CartVotDelReqInfo struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	CartVotNo    string `json:"cartl_vote_number"`                          //카르텔투표번호
+	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
 }
 
 // CartVotXpsHidSettpReqInfo : 카르텔투표노출숨김설정요청정보
