@@ -2006,8 +2006,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		dbPrevSscrpAmt := db.Select(`
 			mmb_reg_id,
 			sscrp_plan_reg_id,
-			strdt,
-			enddt,
+			sscrp_strdt,
+			sscrp_enddt,
 			sscrp_plan_chg_cd,
 			sscrp_plan_nm,
 			sscrp_plan_lvl,
