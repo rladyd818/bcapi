@@ -3283,18 +3283,34 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
-				// 비구독 일반 게시물의 첨부파일 처리
-				// 원본 파일처리
-				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
-				if encNew.ErrCode() != nil {
-					return
-				}
+				// TODO 동영상인 경우만 별도로 처리
+				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+					// 첨부파일 경로가 파일명임
+					presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, v.PostFileUrl)
+					if err != nil {
+						encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
+							SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+							SetErr(err).
+							Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "v.PostFileUrl", v.PostFileUrl, "PostFileNo", postFile.PostFileNo)
+						return
+					}
 
-				// 썸네일 처리
-				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-					param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+					destFullUrl = presignedRequestInfo.UpldUrl
+					filenameExt = v.PostFileUrl
+				} else {
+					// 비구독 일반 게시물의 첨부파일 처리
+					// 원본 파일처리
+					destUriNPath, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
 					if encNew.ErrCode() != nil {
 						return
+					}
+
+					// 썸네일 처리
+					if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+						param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+						if encNew.ErrCode() != nil {
+							return
+						}
 					}
 				}
 			}
@@ -5796,21 +5812,37 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 									param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 									param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
-									// 비구독 일반 게시물의 첨부파일 처리
-									// 원본 파일처리
-									_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
-									if encNew.ErrCode() != nil {
-										return
-									}
+									// TODO 동영상인 경우만 별도로 처리
+									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+										// 첨부파일 경로가 파일명임
+										presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
+										if err != nil {
+											encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
+												SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+												SetErr(err).
+												Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
+											return
+										}
 
-									// 썸네일 처리
-									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-										//go func() {
-										param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+										destFullUrl = presignedRequestInfo.UpldUrl
+										filenameExt = reqPostFile.PostFileUrl
+									} else {
+										// 비구독 일반 게시물의 첨부파일 처리
+										// 원본 파일처리
+										_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
 										if encNew.ErrCode() != nil {
 											return
 										}
-										//}()
+
+										// 썸네일 처리
+										if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+											//go func() {
+											param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+											if encNew.ErrCode() != nil {
+												return
+											}
+											//}()
+										}
 									}
 								}
 								postFileMergedThumns = concatTwoSlice(postFileMergedThumns, postFileThumns)
@@ -5956,21 +5988,38 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 						param.DestBucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 						param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, bmlcommon.GetConfig().AwsBucketInfoAwsRegion)
 
-						// 비구독 일반 게시물의 첨부파일 처리
-						// 원본 파일처리
-						_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
-						if encNew.ErrCode() != nil {
-							return
-						}
+						// TODO 동영상인 경우만 별도로 처리
+						if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+							// 첨부파일 경로가 파일명임
+							presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
+							if err != nil {
+								encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
+									SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+									SetErr(err).
+									Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
+								return
+							}
 
-						// 썸네일 처리
-						if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-							//go func() {
-							param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+							destFullUrl = presignedRequestInfo.UpldUrl
+							filenameExt = reqPostFile.PostFileUrl
+
+						} else {
+							// 비구독 일반 게시물의 첨부파일 처리
+							// 원본 파일처리
+							_, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
 							if encNew.ErrCode() != nil {
 								return
 							}
-							//}()
+
+							// 썸네일 처리
+							if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+								//go func() {
+								param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+								if encNew.ErrCode() != nil {
+									return
+								}
+								//}()
+							}
 						}
 					}
 					postFileMergedThumns = concatTwoSlice(postFileMergedThumns, postFileThumns)
@@ -7074,9 +7123,13 @@ func (re *ApndUrlElement) ParseTmpFileUrl(fullUrl string) (err error) {
 	// 첨부파일구분코드 유효체크
 	switch pathParts[2] {
 	case bcnmafiacart.PostApndFileImg:
+		fallthrough
 	case bcnmafiacart.PostApndFileVideo:
+		fallthrough
 	case bcnmafiacart.PostApndFileSondsc:
+		fallthrough
 	case bcnmafiacart.PostApndFile:
+		fallthrough
 	default:
 		err = errors.New("is not ApndFileTypes")
 		return
@@ -7125,15 +7178,27 @@ func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
 
 	// path
 	pathParts = strings.Split(u.Path, "/")
+	if len(pathParts) < 1 {
+		err = errors.New("Error parse url")
+		return
+	}
+
 	re.Dir = path.Join(pathParts[:len(pathParts)-1]...)
 	re.FileUploadCd = pathParts[1]
 	re.CartNo = pathParts[2]
 	re.BltnNo = pathParts[3]
 	// 첨부파일구분코드 유효체크
+	if len(pathParts) < 5 {
+		err = errors.New("is not ApndFileTypes")
+		return
+	}
 	switch pathParts[4] {
 	case bcnmafiacart.PostApndFileImg:
+		fallthrough
 	case bcnmafiacart.PostApndFileVideo:
+		fallthrough
 	case bcnmafiacart.PostApndFileSondsc:
+		fallthrough
 	case bcnmafiacart.PostApndFile:
 	default:
 		err = errors.New("is not ApndFileTypes")
@@ -7141,9 +7206,15 @@ func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
 	}
 	re.ApndFileDvCd = pathParts[4]
 	// 이미지유료구분코드 유효체크
+	if len(pathParts) < 6 {
+		err = errors.New("is not ImgSscrpDv")
+		return
+	}
 	switch pathParts[5] {
 	case string(bcnmafiacart.ImgSscrpN):
+		fallthrough
 	case string(bcnmafiacart.ImgSscrpY):
+		fallthrough
 	default:
 		// 우효하지 않으면,
 		// 마지막 인자가 아니라면 오류
