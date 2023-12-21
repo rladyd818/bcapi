@@ -882,6 +882,8 @@ type StrmVideoObjectTag struct {
 	BltnNo       string `json:"bulletin_number"`     // 게시번호
 	PostFileNo   string `json:"post_file_number"`    // 게시물파일번호
 	TrnfFilePath string `json:"transform_file_path"` // 변환파일경로
+	VideoWdth    string `json:"video_width"`         // 동영상너비
+	VideoHght    string `json:"video_height"`        // 동영상높이
 }
 
 // PresignedRequestInfo
