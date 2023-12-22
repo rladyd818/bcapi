@@ -2839,6 +2839,19 @@ type PostRegReqV120 struct {
 	VotInfo      VotInfoForPostReg        `json:"vote_info" binding:"omitempty"`       // 투표정보
 	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`       // 투표목록
 }
+
+// PostRegReqV130 "CART-17-003	게시물 등록 요청"
+type PostRegReqV130 struct {
+	MmbNo        string                   `json:"member_number" binding:"required"`    // 회원번호
+	CartNo       string                   `json:"cartl_number" binding:"required"`     // 카르텔번호
+	BrdNo        string                   `json:"board_number" binding:"required"`     // 게시판번호
+	PostCtt      string                   `json:"post_contents" binding:"required"`    // 게시물내용
+	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"` // 파일첨부여부
+	VotYn        string                   `json:"vote_fg" binding:"required"`          // 투표여부
+	PostFileList []PostFileForPostRegV130 `json:"post_file_list" binding:"omitempty"`  // 게시물파일목록
+	VotInfo      VotInfoForPostReg        `json:"vote_info" binding:"omitempty"`       // 투표정보
+	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`       // 투표목록
+}
 type PostRegReply struct {
 	BrdNo    string `json:"board_number"`    // 게시판번호
 	BrdTypCd string `json:"board_type_code"` // 게시판유형코드
@@ -2864,6 +2877,21 @@ type PostFileForPostRegV120 struct {
 	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
 	PostApndFileIdx  int64  `json:"post_appendix_file_indexnumber"`                  //게시물첨부파일순번
 	PostFileUrl      string `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
+}
+
+// PostFileForPostRegV130 게시물파일목록
+type PostFileForPostRegV130 struct {
+	PostApndFileDvCd string      `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
+	PostApndFileIdx  int64       `json:"post_appendix_file_indexnumber"`                  //게시물첨부파일순번
+	PostFileUrl      string      `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
+	CttMetaData      CttMetaData `json:"contents_meta_data" binding:"required"`           //콘텐츠메타데이터
+}
+type CttMetaData struct {
+	CttType         string `json:"contents_type" binding:"required"`                       //콘텐츠타입
+	CttOrgResolWdth int64  `json:"contents_original_resolu_width" binding:"required"`      //콘텐츠원본해상도너비
+	CttOrgResolHght int64  `json:"contents_original_resolu_height" binding:"required"`     //콘텐츠원본해상도높이
+	CttOrgRllgDrct  int64  `json:"contents_original_rolling_direction" binding:"required"` //콘텐츠원본회전방향
+	CttLenSec       int64  `json:"contents_length_seconds" binding:"required"`             //콘텐츠길이초
 }
 
 // VotInfoForPostReg 투표정보
@@ -2906,6 +2934,17 @@ type PostChgReqV120 struct {
 	PostFileList []PostFileForPostChgV120 `json:"post_file_list" binding:"omitempty"`  // 게시물파일목록
 }
 
+// PostChgReqV130 "CART-17-004	게시물 수정 요청"
+type PostChgReqV130 struct {
+	MmbNo        string                   `json:"member_number" binding:"required"`    // 회원번호
+	CartNo       string                   `json:"cartl_number" binding:"required"`     // 카르텔번호
+	BrdNo        string                   `json:"board_number" binding:"required"`     // 게시판번호
+	BltnNo       string                   `json:"bulletin_number" binding:"required"`  // 게시번호
+	PostCtt      string                   `json:"post_contents" binding:"required"`    // 게시물내용
+	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"` // 파일첨부여부
+	PostFileList []PostFileForPostChgV130 `json:"post_file_list" binding:"omitempty"`  // 게시물파일목록
+}
+
 // PostChgReplyV110 "CART-17-004	게시물 수정 요청"
 type PostChgReplyV110 struct {
 	BrdNo             string                 `json:"board_number"`                //게시판번호
@@ -2940,6 +2979,27 @@ func (p *PostFileForPostChgV120) Init() {
 	p.PostApndFileChgBefIdx = 0
 	p.PostApndFileIdx = 0
 	p.PostFileUrl = ""
+}
+
+// PostFileForPostChgV130 //게시물파일목록
+type PostFileForPostChgV130 struct {
+	PostApndFileDvCd      string      `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
+	PostApndFileChgBefIdx int64       `json:"post_appendix_file_change_before_indexnumber"`    //게시물첨부파일수정전순번
+	PostApndFileIdx       int64       `json:"post_appendix_file_indexnumber"`                  //게시물첨부파일순번
+	PostFileUrl           string      `json:"post_file_url" binding:"omitempty"`               // 게시물파일URL
+	CttMetaData           CttMetaData `json:"contents_meta_data" binding:"required"`           //콘텐츠메타데이터
+}
+
+func (p *PostFileForPostChgV130) Init() {
+	p.PostApndFileDvCd = ""
+	p.PostApndFileChgBefIdx = 0
+	p.PostApndFileIdx = 0
+	p.PostFileUrl = ""
+	p.CttMetaData.CttType = ""
+	p.CttMetaData.CttOrgResolWdth = 0
+	p.CttMetaData.CttOrgResolHght = 0
+	p.CttMetaData.CttLenSec = 0
+	p.CttMetaData.CttOrgRllgDrct = 0
 }
 
 // VotInfoForPostChg 투표정보
@@ -3553,6 +3613,21 @@ type CartNotiMttrRegReqV120 struct {
 	VotInfo      VotInfoForPostReg        `json:"vote_info" binding:"omitempty"`         // 투표정보
 	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`         // 투표목록
 }
+
+// CartNotiMttrRegReqV130 "CART-19-003	 공지사항 등록 요청"
+type CartNotiMttrRegReqV130 struct {
+	MmbNo        string                   `json:"member_number" binding:"required"`      // 회원번호
+	CartNo       string                   `json:"cartl_number" binding:"required"`       // 카르텔번호
+	BrdNo        string                   `json:"board_number" binding:"required"`       // 게시판번호
+	PostTitle    string                   `json:"post_title" binding:"required"`         // 게시물제목
+	PostCtt      string                   `json:"post_contents" binding:"required"`      // 게시물내용
+	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"`   // 파일첨부여부
+	VotYn        string                   `json:"vote_fg" binding:"required"`            // 투표여부
+	ComentWrtgYn string                   `json:"comment_writing_fg" binding:"required"` // 댓글작성여부
+	PostFileList []PostFileForPostRegV130 `json:"post_file_list" binding:"omitempty"`    // 게시물파일목록
+	VotInfo      VotInfoForPostReg        `json:"vote_info" binding:"omitempty"`         // 투표정보
+	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`         // 투표목록
+}
 type CartNotiMttrRegReply struct {
 	BltnNo string `json:"bulletin_number"` // 게시번호
 }
@@ -3606,6 +3681,19 @@ type CartNotiMttrChgReqV120 struct {
 	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"`   // 파일첨부여부
 	ComentWrtgYn string                   `json:"comment_writing_fg" binding:"required"` // 댓글작성여부
 	PostFileList []PostFileForPostChgV120 `json:"post_file_list" binding:"omitempty"`    // 게시물파일목록
+}
+
+// CartNotiMttrChgReqV130 "CART-19-004	 공지사항 수정 요청"
+type CartNotiMttrChgReqV130 struct {
+	MmbNo        string                   `json:"member_number" binding:"required"`      // 회원번호
+	CartNo       string                   `json:"cartl_number" binding:"required"`       // 카르텔번호
+	BrdNo        string                   `json:"board_number" binding:"required"`       // 게시판번호
+	BltnNo       string                   `json:"bulletin_number" binding:"required"`    // 게시번호
+	PostTitle    string                   `json:"post_title" binding:"required"`         // 게시물제목
+	PostCtt      string                   `json:"post_contents" binding:"required"`      // 게시물내용
+	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"`   // 파일첨부여부
+	ComentWrtgYn string                   `json:"comment_writing_fg" binding:"required"` // 댓글작성여부
+	PostFileList []PostFileForPostChgV130 `json:"post_file_list" binding:"omitempty"`    // 게시물파일목록
 }
 type CartNotiMttrChgReply struct {
 	BrdNo    string `json:"board_number"`    // 게시판번호

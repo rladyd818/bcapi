@@ -120,6 +120,56 @@ func shtplPostReg(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V101:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostRegReqV101)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		var (
+			pResult       bmlmafiashtp.ShtplPostRegReply
+			reply         bmlmafiacart.PostInfoInqReplyV120
+			resultFlag    bool
+			errCd, errMsg string
+		)
+		pResult, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostRegV101(db, &mmbInfo, reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101))
+
+		if resultFlag {
+			var pRequest bmlmafiacart.PostInfoInqReq
+			pRequest.MmbNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).MmbNo
+			pRequest.CartNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).CartNo
+			pRequest.BrdNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).BrdNo
+			pRequest.BltnNo = pResult.BltnNo
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostInfoInq(db, &mmbInfo, &pRequest)
+		}
+		// 등급 갱신
+		if resultFlag {
+			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).CartNo,
+			})
+		}
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

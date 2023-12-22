@@ -3,6 +3,7 @@ package cart
 import (
 	"bcapi/lib/utility/page"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -884,6 +885,23 @@ type StrmVideoObjectTag struct {
 	TrnfFilePath string `json:"transform_file_path"` // 변환파일경로
 	VideoWdth    string `json:"video_width"`         // 동영상너비
 	VideoHght    string `json:"video_height"`        // 동영상높이
+}
+
+// StrmVideoObjectTag 초기화
+func (s *StrmVideoObjectTag) Init() {
+	s.CartNo = ""
+	s.BrdNo = ""
+	s.BltnNo = ""
+	s.PostFileNo = ""
+	s.TrnfFilePath = ""
+	s.VideoWdth = ""
+	s.VideoHght = ""
+}
+func (s *StrmVideoObjectTag) SetVideoWidth(w int64) {
+	s.VideoWdth = strconv.FormatInt(w, 10)
+}
+func (s *StrmVideoObjectTag) SetVideoHeight(h int64) {
+	s.VideoHght = strconv.FormatInt(h, 10)
 }
 
 // PresignedRequestInfo

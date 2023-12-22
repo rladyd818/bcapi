@@ -2990,7 +2990,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 //
 //	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
 func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info,
-	pRequest bmlmafiassc.PostRegistrationReq) (reply bmlmafiassc.PostRegistrationReply) {
+	pRequest bmlmafiassc.PostRegistrationReqV130) (reply bmlmafiassc.PostRegistrationReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
@@ -3194,6 +3194,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			param       postFileProcessParam
 
 			presignedRequestInfo bmlmafiacart.PresignedRequestInfo
+			strmVideoObjectTag   bmlmafiacart.StrmVideoObjectTag
 
 			//filename    string
 			//ext         string
@@ -3250,14 +3251,24 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 
 				// TODO 동영상인 경우만 별도로 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-					// 첨부파일 경로가 파일명임
-					presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, v.PostFileUrl)
-					if err != nil {
-						encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-							SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-							SetErr(err).
-							Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "v.PostFileUrl", v.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-						return
+
+					{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+						// 스트리밍 비디오 객체 태그
+						strmVideoObjectTag.Init()
+						strmVideoObjectTag.CartNo = pRequest.CartNo
+						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BltnNo = cartPost.BltnNo
+						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
+						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
+						// 첨부파일 경로가 파일명임
+						presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, v.PostFileUrl, strmVideoObjectTag)
+						if err != nil {
+							encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpldV2()").
+								SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+								SetErr(err).
+								Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", v.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+						}
 					}
 
 					destFullUrl = presignedRequestInfo.UpldUrl
@@ -3285,14 +3296,24 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 
 				// TODO 동영상인 경우만 별도로 처리
 				if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-					// 첨부파일 경로가 파일명임
-					presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, v.PostFileUrl)
-					if err != nil {
-						encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-							SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-							SetErr(err).
-							Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "v.PostFileUrl", v.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-						return
+
+					{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+						// 스트리밍 비디오 객체 태그
+						strmVideoObjectTag.Init()
+						strmVideoObjectTag.CartNo = pRequest.CartNo
+						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BltnNo = cartPost.BltnNo
+						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
+						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
+						// 첨부파일 경로가 파일명임
+						presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, v.PostFileUrl, strmVideoObjectTag)
+						if err != nil {
+							encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpldV2()").
+								SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+								SetErr(err).
+								Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", v.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+						}
 					}
 
 					destFullUrl = presignedRequestInfo.UpldUrl
@@ -3759,10 +3780,11 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReq) (
 	bmlmafiassc.SscrpPostRegReply, bool, string, string) {
 	var (
-		reply       bmlmafiassc.SscrpPostRegReply
-		commonReq   bmlmafiassc.PostRegistrationReq
-		commonReply bmlmafiassc.PostRegistrationReply
-		encNew      *utility.ErrNCode
+		reply         bmlmafiassc.SscrpPostRegReply
+		commonReq     bmlmafiassc.PostRegistrationReqV130
+		commonReqV100 bmlmafiassc.PostRegistrationReq
+		commonReply   bmlmafiassc.PostRegistrationReply
+		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
 		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
@@ -3822,7 +3844,8 @@ func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 	// 게시물 첨부파일의 임시파일 삭제
 	defer func() {
-		err = DeletePostTempFile(s3Info, commonReq.PostFileList)
+		_ = utility.RecastStruct(commonReq, &commonReqV100)
+		err = DeletePostTempFile(s3Info, commonReqV100.PostFileList)
 		if err != nil {
 			encNew.Logging("DeletePostTempFile()", err)
 		}
@@ -5456,7 +5479,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 // PostEditForStreaming 게시물 수정 통합
 // Description : encNew가 nil 이면 오류 발생함에 유의. 요청파라미터 및 반환값은 게시물 등록과 동일함.  함수파라미터에 게시판 유형에 따라 처리됨.
 // pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
-func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info, pRequest bmlmafiassc.PostEditReq) (
+func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info, pRequest bmlmafiassc.PostEditReqV130) (
 	reply bmlmafiassc.PostEditReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
@@ -5663,6 +5686,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 			param postFileProcessParam
 
 			presignedRequestInfo bmlmafiacart.PresignedRequestInfo
+			strmVideoObjectTag   bmlmafiacart.StrmVideoObjectTag
+
+			reqPostFileV120 bmlmafiacart.PostFileForPostChgV120
 		)
 
 		{ // 기존 데이터에서 삭제할 수정할 데이터 정리
@@ -5672,6 +5698,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 				// 기존 첨부파일에서 병합해야하는 항목 처리
 				for _, reqPostFile := range pRequest.PostFileList {
+
+					reqPostFileV120.Init()
+					_ = utility.RecastStruct(reqPostFile, &reqPostFileV120)
 
 					// 첨부파일구분코드 검사
 					b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, reqPostFile.PostApndFileDvCd)
@@ -5754,7 +5783,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 							param.BltnNo = cartPost.BltnNo
 							param.CartPostRegId = cartPost.CartPostRegId
 							param.MmbRegId = pMmbInfo.MmbRegId
-							param.ReqPostFile = reqPostFile
+							param.ReqPostFile = reqPostFileV120
 							param.TargetUrlElement = GetSplitFileUrl(reqPostFile.PostFileUrl)
 
 							// 경로가 임시디렉토리이면 파일처리하고, 임시디렉토리가 아닌 기존 파일이면 데이터베이스만 변경
@@ -5778,14 +5807,24 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 									// TODO 동영상인 경우만 별도로 처리
 									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-										// 첨부파일 경로가 파일명임
-										presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
-										if err != nil {
-											encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-												SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-												SetErr(err).
-												Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-											return
+
+										{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+											// 스트리밍 비디오 객체 태그
+											strmVideoObjectTag.Init()
+											strmVideoObjectTag.CartNo = pRequest.CartNo
+											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BltnNo = cartPost.BltnNo
+											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
+											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
+											// 첨부파일 경로가 파일명임
+											presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, reqPostFile.PostFileUrl, strmVideoObjectTag)
+											if err != nil {
+												encNew.SetTag("PostEdit --> getPresignedUrlForCartVideoUpldV2()").
+													SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+													SetErr(err).
+													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+											}
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -5814,14 +5853,24 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 									// TODO 동영상인 경우만 별도로 처리
 									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-										// 첨부파일 경로가 파일명임
-										presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
-										if err != nil {
-											encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-												SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-												SetErr(err).
-												Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-											return
+
+										{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+											// 스트리밍 비디오 객체 태그
+											strmVideoObjectTag.Init()
+											strmVideoObjectTag.CartNo = pRequest.CartNo
+											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BltnNo = cartPost.BltnNo
+											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
+											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
+											// 첨부파일 경로가 파일명임
+											presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, reqPostFile.PostFileUrl, strmVideoObjectTag)
+											if err != nil {
+												encNew.SetTag("PostEdit --> getPresignedUrlForCartVideoUpldV2()").
+													SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+													SetErr(err).
+													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+											}
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -5901,6 +5950,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 		{ // 신규파일 확인 및 정리
 			// 요청의 첨부파일이 기존 첨부파일 목록에 없다면 추가할 신규 첨부파일임
 			for _, reqPostFile := range pRequest.PostFileList {
+
+				reqPostFileV120.Init()
+				_ = utility.RecastStruct(reqPostFile, &reqPostFileV120)
+
 				existsFile = false
 				postCreateFile.InitPostFile()
 				param.Init()
@@ -5932,7 +5985,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 					param.BltnNo = cartPost.BltnNo
 					param.CartPostRegId = cartPost.CartPostRegId
 					param.MmbRegId = pMmbInfo.MmbRegId
-					param.ReqPostFile = reqPostFile
+					param.ReqPostFile = reqPostFileV120
 					param.TargetUrlElement = GetSplitFileUrl(reqPostFile.PostFileUrl)
 
 					// 썸네일 디비모델 공통
@@ -5953,14 +6006,24 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 						// TODO 동영상인 경우만 별도로 처리
 						if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-							// 첨부파일 경로가 파일명임
-							presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
-							if err != nil {
-								encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-									SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-									SetErr(err).
-									Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-								return
+
+							{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+								// 스트리밍 비디오 객체 태그
+								strmVideoObjectTag.Init()
+								strmVideoObjectTag.CartNo = pRequest.CartNo
+								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BltnNo = cartPost.BltnNo
+								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
+								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
+								// 첨부파일 경로가 파일명임
+								presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, reqPostFile.PostFileUrl, strmVideoObjectTag)
+								if err != nil {
+									encNew.SetTag("PostEdit --> getPresignedUrlForCartVideoUpldV2()").
+										SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+										SetErr(err).
+										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+								}
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
@@ -5990,14 +6053,24 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 						// TODO 동영상인 경우만 별도로 처리
 						if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-							// 첨부파일 경로가 파일명임
-							presignedRequestInfo, err = getPresignedUrlForCartVideoUpld(pRequest.CartNo, pRequest.BrdNo, cartPost.BltnNo, postFile.PostFileNo, reqPostFile.PostFileUrl)
-							if err != nil {
-								encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpld()").
-									SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
-									SetErr(err).
-									Logfs("CartNo", pRequest.CartNo, "BltnNo", cartPost.BltnNo, "reqPostFile.PostFileUrl", reqPostFile.PostFileUrl, "PostFileNo", postFile.PostFileNo)
-								return
+
+							{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+								// 스트리밍 비디오 객체 태그
+								strmVideoObjectTag.Init()
+								strmVideoObjectTag.CartNo = pRequest.CartNo
+								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BltnNo = cartPost.BltnNo
+								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
+								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
+								// 첨부파일 경로가 파일명임
+								presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, reqPostFile.PostFileUrl, strmVideoObjectTag)
+								if err != nil {
+									encNew.SetTag("PostEdit --> getPresignedUrlForCartVideoUpldV2()").
+										SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+										SetErr(err).
+										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+								}
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
@@ -6416,7 +6489,7 @@ func SscrpPostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	reply bmlmafiassc.SscrpPostChgReply, yn bool, errCd string, errMsg string) {
 
 	var (
-		commonReq   bmlmafiassc.PostEditReq
+		commonReq   bmlmafiassc.PostEditReqV130
 		commonReply bmlmafiassc.PostEditReply
 		encNew      *utility.ErrNCode
 
@@ -7042,6 +7115,8 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 	case bcnmafiacart.PostApndFile:
 	default:
 		err = errors.New("is not ApndFileTypes")
+	}
+	if err != nil {
 		return
 	}
 	re.ApndFileDvCd = pathParts[4]
@@ -7055,6 +7130,8 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 	case bcnmafiacart.ImgSize1920:
 	default:
 		err = errors.New("is not ImgResol")
+	}
+	if err != nil {
 		return
 	}
 	re.ImgResolCd = pathParts[5]
@@ -7067,8 +7144,10 @@ func (re *ApndUrlElement) ParseApndImgUrl(fullUrl string) (err error) {
 		// 마지막 인자가 아니라면 오류
 		if len(pathParts)-1 > 6 {
 			err = errors.New("is not ImgSscrpDv")
-			return
 		}
+	}
+	if err != nil {
+		return
 	}
 	// 마지막인지 확인 - 이미지유료구분코드가 있을 수도 없을 수도 있기 때문. 없는 경우는 분할파일인 경우임
 	if len(pathParts)-1 > 6 {
@@ -7123,15 +7202,13 @@ func (re *ApndUrlElement) ParseTmpFileUrl(fullUrl string) (err error) {
 	// 첨부파일구분코드 유효체크
 	switch pathParts[2] {
 	case bcnmafiacart.PostApndFileImg:
-		fallthrough
 	case bcnmafiacart.PostApndFileVideo:
-		fallthrough
 	case bcnmafiacart.PostApndFileSondsc:
-		fallthrough
 	case bcnmafiacart.PostApndFile:
-		fallthrough
 	default:
 		err = errors.New("is not ApndFileTypes")
+	}
+	if err != nil {
 		return
 	}
 	re.ApndFileDvCd = pathParts[2]
@@ -7194,14 +7271,13 @@ func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
 	}
 	switch pathParts[4] {
 	case bcnmafiacart.PostApndFileImg:
-		fallthrough
 	case bcnmafiacart.PostApndFileVideo:
-		fallthrough
 	case bcnmafiacart.PostApndFileSondsc:
-		fallthrough
 	case bcnmafiacart.PostApndFile:
 	default:
 		err = errors.New("is not ApndFileTypes")
+	}
+	if err != nil {
 		return
 	}
 	re.ApndFileDvCd = pathParts[4]
@@ -7212,16 +7288,16 @@ func (re *ApndUrlElement) ParseApndFileUrl(fullUrl string) (err error) {
 	}
 	switch pathParts[5] {
 	case string(bcnmafiacart.ImgSscrpN):
-		fallthrough
 	case string(bcnmafiacart.ImgSscrpY):
-		fallthrough
 	default:
 		// 우효하지 않으면,
 		// 마지막 인자가 아니라면 오류
 		if len(pathParts)-1 > 5 {
 			err = errors.New("is not ImgSscrpDv")
-			return
 		}
+	}
+	if err != nil {
+		return
 	}
 	// 마지막인지 확인 - 이미지유료구분코드가 있을 수도 없을 수도 있기 때문. 없는 경우는 분할파일인 경우임
 	if len(pathParts)-1 > 5 {
