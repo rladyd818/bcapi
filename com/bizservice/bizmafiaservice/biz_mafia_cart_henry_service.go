@@ -8669,7 +8669,7 @@ func BrdListIdxChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 
 	// 게시판 목록 조회
 	crdValid = db.Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiacart.CartUsing).
-		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cart_brd on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing).
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ?) cart_brd on cart_brd.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing).
 		Order(`cart_brd.srt_seq`)
 	err = crdValid.Find(&cartBrds).Error
 	if err != nil {
@@ -8712,18 +8712,18 @@ func BrdListIdxChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		for _, w := range cartBrds {
 			if strings.Compare(w.BrdNo, v.BrdNo) == 0 {
 				cartBrd = w
+				// 게시판에 변경된 순번 적용
+				cartBrd.SrtSeq = v.SrtSeq
+				// 업데이트
+				crdValid = tx.Updates(cartBrd)
+				err = crdValid.Error
+				if err != nil {
+					enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Updates(cartBrd)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
+					return reply, false, enc.Code(), enc.Msg()
+				}
+				crdValid = nil
 			}
 		}
-		// 게시판에 변경된 순번 적용
-		cartBrd.SrtSeq = v.SrtSeq
-		// 업데이트
-		crdValid = tx.Updates(cartBrd)
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "BrdListIdxChg --> Updates(cartBrd)", bcnmafiacommon.E001201111, bcnmafiacommon.E001201111Caus, bcnmafiacommon.E001201111Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
 	}
 
 	// 게시판 목록 다시 조회하여 응답메시지 생성
