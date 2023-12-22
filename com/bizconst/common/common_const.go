@@ -41,9 +41,9 @@ const (
 	SystemLogPanic SystemLogMode = "P"
 	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
 	// 로그 모드 추가 후 config 에 해당 모드의 채널 url 등록시 팀즈 발송됨 - 단, 문자열 수가 1개인 경우 위의 로그모드로 동작하므로 발송오류 발생함에 유의
-	SystemLogHookMSTeams SystemLogMode = "TEAMS"
-	SystemLogHookTest    SystemLogMode = "test"
-	SystemLogHookJoin    SystemLogMode = "join"
+	SystemLogHookMSTeams   SystemLogMode = "TEAMS"
+	SystemLogHookStreamJob SystemLogMode = "StreamJob"
+	SystemLogHookBatch     SystemLogMode = "batch"
 
 	SessionExpireHoursPerDay int64 = 24 // 세션 만료시간
 	SessionInfoDvStr               = "||"
@@ -68,6 +68,8 @@ const (
 	V110 = "1.1.0"
 	V120 = "1.2.0"
 	V121 = "1.2.1"
+	V122 = "1.2.2"
+	V130 = "1.3.0"
 )
 
 // 관리자 API 버전

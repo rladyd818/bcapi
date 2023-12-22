@@ -147,13 +147,14 @@ type CartSscrpPosbPlanListInq struct {
 }
 
 type CartSscrpPosbPlan struct {
-	SscrpPlanNo   string `json:"subscrp_plan_number"`     //구독플랜번호
-	SscrpPlanNm   string `json:"subscrp_plan_name"`       //구독플랜명
-	SscrpPlanStCd string `json:"subscrp_plan_state_code"` //구독플랜상태코드
-	SscrpPlanStNm string `json:"subscrp_plan_state_name"` //구독플랜상태명
-	SscrpPlanLvl  int64  `json:"subscrp_plan_level"`      //구독플랜레벨
-	ImgPhycPath   string `json:"img_physl_path"`          //이미지물리경로
-	SscrpAmt      int64  `json:"subscrp_amount"`          //구독금액
+	SscrpPlanNo    string `json:"subscrp_plan_number"`     //구독플랜번호
+	SscrpPlanNm    string `json:"subscrp_plan_name"`       //구독플랜명
+	SscrpPlanStCd  string `json:"subscrp_plan_state_code"` //구독플랜상태코드
+	SscrpPlanStNm  string `json:"subscrp_plan_state_name"` //구독플랜상태명
+	SscrpPlanLvl   int64  `json:"subscrp_plan_level"`      //구독플랜레벨
+	ImgPhycPath    string `json:"img_physl_path"`          //이미지물리경로
+	SscrpPlanDestn string `json:"subscrp_plan_desctn"`     //구독플랜설명
+	SscrpAmt       int64  `json:"subscrp_amount"`          //구독금액
 }
 
 // 카르텔구독가능플랜목록조회 회신

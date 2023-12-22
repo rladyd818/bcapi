@@ -417,52 +417,39 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		title = "[" + lvlStr + "] " + pLogKey
 
 		// 팀즈 컨텐츠 설정
-		configContentsOfTeamsLog(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
-		// 메일 컨텐츠 설정
-		configContentsOfMailLog(title, mmbNo, st, reqId, fn, pc, line)
+		teamsHook.MakeContentData(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
 
-		// 로그레벨에 따른 메일로그 비활성화
-		if logModeToZeroLog[pLogMode] < MailHookLvl {
-			emailHook.SetHookYn(false)
+		// 괄호의 조건일 때, yn이 false 가 되어 후킹되지 않음
+		teamsHook.SetHookYn(!(logModeToZeroLog[pLogMode] < HookLvl &&
+			(pLogMode == bcncommon.SystemLogTrace ||
+				pLogMode == bcncommon.SystemLogDebug ||
+				pLogMode == bcncommon.SystemLogInfo ||
+				pLogMode == bcncommon.SystemLogWarn ||
+				pLogMode == bcncommon.SystemLogError ||
+				pLogMode == bcncommon.SystemLogFatal ||
+				pLogMode == bcncommon.SystemLogPanic)))
+
+		// 로그 메일 전송은 운영에서만 사용
+		if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+			// 메일 컨텐츠 설정
+			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
+
+			// 로그레벨에 따른 메일로그 비활성화
+			if logModeToZeroLog[pLogMode] < MailHookLvl {
+				emailHook.SetHookYn(false)
+			}
 		}
 	}
+
+	//// 현재 고루틴의 개수 조회
+	//num := runtime.NumGoroutine()
+	//fmt.Println("현재 실행 중인 고루틴의 수:", num)
 
 	if len(args) > 0 {
 		//argsStr = fmt.Sprint(args...)
 		argsStr = concatenateWithSeparator(" | ", args...)
 	}
 	logEvt.Msg(argsStr)
-}
-
-func configContentsOfTeamsLog(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
-	// 웹훅 주소 - 시스템모드에 따른 기본값
-	teamsHook.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
-	// 커스텀 모드인 경우
-	if len(pLogMode) > 1 {
-		// AllowsLogSystemModes == LogSystemMode 일치하여야만 url이 생성될 것임
-		teamsHook.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
-	}
-
-	h, _ := os.Hostname()
-	title = fmt.Sprintf("%s :: %s%s", h, bmlcommon.GetConfig().LogSystemMode, title)
-	teamsHook.SetTitle(title)
-	teamsHook.SetContents([]string{
-		formatLogContents(false, "Member No.", mmbNo),
-		formatLogContents(false, "Token", st),
-		formatLogContents(false, "Gin Request ID", reqId),
-		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
-	})
-}
-
-func configContentsOfMailLog(title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
-	// mailHook contents
-	emailHook.SetTitle(title)
-	emailHook.SetContents([]string{
-		formatLogContents(true, "Member No.", mmbNo),
-		formatLogContents(true, "Token", st),
-		formatLogContents(true, "Gin Request ID", reqId),
-		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
-	})
 }
 
 func concatenateWithSeparator(separator string, values ...interface{}) string {

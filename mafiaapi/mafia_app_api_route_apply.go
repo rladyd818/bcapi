@@ -2,7 +2,6 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -229,6 +228,10 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 카르텔 투표 알림
 		rgAppApiMem.POST("/cartlvotenotesettup", CartVotNotcSettpReq) // MEM-27-001 카르텔 투표 알림 설정 요청
 
+		// 숏플 등록 관리
+		rgAppApiMem.POST("/regshrtplecartllistinquiry", RegShtplCartListInqReq) // MEM-28-001 등록 숏플 카르텔 목록 조회 요청
+		rgAppApiMem.POST("/regshrtplelistinquiry", RegShtplListInqReq)          // MEM-28-002 등록 숏플 목록 조회청 요청
+
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
 		// rgAppApiMem.POST("/sendbulkemail", SendBulkEmailReq)             // 대량 이메일 전송 요청
@@ -331,15 +334,17 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlpostsearch", cartPostSrchReq)  // CART-02-003	카르텔  게시물  검색
 
 		// 카르텔 메인
-		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq)  // CART-03-001	카르텔  메인  정보  조회
-		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq) // CART-03-002	추천  카르텔  목록  조회
-		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq)         // CART-03-003	카르텔  가입  요청
+		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq)                 // CART-03-001	카르텔  메인  정보  조회
+		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq)                // CART-03-002	추천  카르텔  목록  조회
+		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq)                        // CART-03-003	카르텔  가입  요청
+		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq) // CART-03-004 숏플 게시물 목록 조회
 
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq)                // CART-04-001	카르텔  정보  조회
-		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq) // CART-04-002	게시물  목록  조회
-		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                // CART-04-003	카르텔  메뉴  조회
-		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)        // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq)                            // CART-04-001	카르텔  정보  조회
+		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq)             // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)                    // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", brdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
 
 		// 카르텔 회원 초대
 		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartIvtnMmbListInqReq) // CART-05-001	카르텔  초대  회원  목록  조회
@@ -516,6 +521,24 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
 	}
 
+	// 숏플
+	rgAppApiShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiShortPle.POST("/shrtpleboardreg", shtplBrdReg)                          // SHTP-01-001 숏플 게시판 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostreg", shtplPostReg)                          // SHTP-02-001 숏플 게시물 등록 요청
+		rgAppApiShortPle.POST("/shrtplepostchange", shtplPostChg)                       // SHTP-02-002 숏플 게시물 수정 요청
+		rgAppApiShortPle.POST("/shrtplepostdelete", shtplPostDel)                       // SHTP-02-003 숏플 게시물 삭제 요청
+		rgAppApiShortPle.POST("/shrtplepostinfoinquiry", shtplPostInfoInq)              // SHTP-02-004 숏플 게시물 정보 조회
+		rgAppApiShortPle.POST("/shrtplepostdeclarationrequest", shtplPostDclReq)        // SHTP-02-005 숏플 게시물 신고 요청
+		rgAppApiShortPle.POST("/shrtplepostcommentlistinquiry", shtplPostComentListInq) // SHTP-03-001 숏플 댓글 목록 조회
+	}
+	rgAppApiOpenShortPle := r.Group("/shtp").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformresultprocess", shtplVideoTrnfRsltProc) // SHTP-04-001 숏플 동영상 변환 결과 처리
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformloggathering", shtplVideoTrnfLogGath)   // SHTP-04-002 숏플 동영상 변환 로그 수집
+		rgAppApiOpenShortPle.POST("/shrtplevideotransformidupdate", shtplVideoTrnfIdUpdate)      // SHTP-04-003 숏플 동영상 변환 ID 업데이트
+	}
+
 	// 포인트
 	rgAppApiPint := r.Group("/pint").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
@@ -617,12 +640,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvotecommentdelete", cartVotComentDelReq)                                 // VTG-03-008 카르텔 투표 댓글 삭제
 		rgAppApiCartVot.POST("/cartlvotecommentdeclaration", cartVotComentDclReq)                            // VTG-03-009 카르텔 투표 댓글 신고
 		rgAppApiCartVot.POST("/cartlvotememberlistsortmenuinquiry", cartVotMmbListSrtMenuInq)                // VTG-03-010 카르텔 투표 회원 목록 정렬 메뉴 조회
+		rgAppApiCartVot.POST("/usrcartlvoteboarddetilinquiry", usrCartVotBrdDtlsInq)                         // VTG-03-011 사용자 카르텔 투표 게시판 상세 조회
+		rgAppApiCartVot.POST("/cartlvotecommentlistinquiry", cartVotComentListInq)                           // VTG-03-012 카르텔 투표 댓글 목록 조회
+		rgAppApiCartVot.POST("/cartlvotecommentinfoinquiry", cartVotComentInfoInq)                           // VTG-03-013	카르텔 투표 댓글 정보 조회
 	}
 
-	// // 테스트용
+	// 테스트용
 	// rgAppApiTest := r.Group("/test")
 	// {
-	//	//rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	// rgAppApiTest.POST("/pointchargprocess", PintChagProc) // 포인트 충전 처리
+	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
 	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
 	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
 	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
@@ -760,7 +787,7 @@ func TValidator() gin.HandlerFunc {
 			return
 		}
 
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], bcnmafiamem.TokenTypeT) != 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeT) != 0 {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->HeaderA", "헤더 토큰 : "+c.Request.Header.Get(bcncommon.HeaderA)[:1])
 			returnValidatorError(c, bcncommon.E000100015, bcncommon.E000100015Msg)
 			return
@@ -824,7 +851,7 @@ func Validator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			var (
 				tokenCheck, resultFlag bool
 				tokenInfo              bmlmafiacommon.WebAppTokenInfo
@@ -890,7 +917,7 @@ func Validator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -963,7 +990,7 @@ func GetValidator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			var (
 				tokenCheck, resultFlag bool
 				tokenInfo              bmlmafiacommon.WebAppTokenInfo
@@ -1018,7 +1045,7 @@ func GetValidator() gin.HandlerFunc {
 
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1072,7 +1099,7 @@ func FileValidator() gin.HandlerFunc {
 
 		// p 토큰 : 로그인 토큰으로 토큰 복호화 가능, 회원 정보 조회
 		// b 토큰 : 비로그인 토큰으로 토큰 복호화 가능, 회원정보 조회 불가
-		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "p") == 0 {
+		if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeP) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
@@ -1092,11 +1119,9 @@ func FileValidator() gin.HandlerFunc {
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->ByteBody", string(ByteBody))
-
 			c.Set("tokenInfo", tokenInfo)
 
-		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], "b") == 0 {
+		} else if strings.Compare(c.Request.Header.Get(bcncommon.HeaderA)[:1], utility.TokenTypeB) == 0 {
 			tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, c.Request.Header.Get(bcncommon.HeaderA)) // 토큰 체크
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)

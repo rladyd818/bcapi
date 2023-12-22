@@ -13,6 +13,22 @@ type SocCertFakeReq struct {
 	SocialPrvd      string `json:"social_prvd"`
 }
 
+// NonStopLoginReq
+type NonStopLoginReq struct {
+	CntnDvCd string `json:"conn_div_code" binding:"omitempty"`     // 접속구분코드
+	Udid     string `json:"uniq_device_id" binding:"omitempty"`    // UDID
+	MbleOsCd string `json:"mobile_opsys_code" binding:"omitempty"` // 모바일OS코드
+	OsVer    string `json:"opsys_version" binding:"omitempty"`     // OS버전
+	PushId   string `json:"push_id" binding:"omitempty"`           // PUSHID
+	AppVer   string `json:"app_version" binding:"omitempty"`       // 앱버전
+	CntnIp   string `json:"conn_ip" binding:"omitempty"`           // 접속IP
+
+	MmbRegID        string `json:"mmb_reg_id"`    // 회원등록아이디
+	MmbNo           string `json:"member_number"` //회원번호
+	SocialUserEmail string `json:"social_user_eml"`
+	SocialPrvd      string `json:"social_prvd"`
+}
+
 // LgnSocCertFakeReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertFakeReq struct {
 	MmbRegID        string `json:"mmb_reg_id"`    // 회원등록아이디
@@ -31,10 +47,16 @@ type CheckTokenReply struct {
 }
 
 type ChangeSessionExpireTimeReq struct {
-	ExpireTimeSecond string `json:"expire_time_hours"`
+	AppExpireTimeHours        string `json:"app_expire_time_hours"`
+	WebExpireTimeHours        string `json:"web_expire_time_hours"`
+	MblExpireTimeHours        string `json:"mobile_expire_time_hours"`
+	ExpireTimeDurationOfToken string `json:"expire_time_duration_token"`
 }
 type ChangeSessionExpireTimeReply struct {
-	ExpireTimeHours string `json:"expire_time_hours"`
+	AppExpireTimeHours        string `json:"app_expire_time_hours"`
+	WebExpireTimeHours        string `json:"web_expire_time_hours"`
+	MblExpireTimeHours        string `json:"mobile_expire_time_hours"`
+	ExpireTimeDurationOfToken string `json:"expire_time_duration_token"`
 }
 
 // JoinForceToTheMafiaOfficialReq 마피아 카르텔 미가입자 강제가입

@@ -42,7 +42,7 @@ var seededRand *rand.Rand = rand.New(rand.NewSource(time.Now().UnixNano()))
 func MakeFileLogName(pLogType string) string {
 	var byteBuff bytes.Buffer
 	var retVal string = ""
-	curTime := GetCurTime("20060102") //2006_01_21_15_04_05
+	curTime := GetCurTime("20060102") // 2006_01_21_15_04_05
 
 	switch pLogType {
 	case "SYS_LOG":
@@ -166,7 +166,7 @@ func GetSrvrTime(db *gorm.DB) (time.Time, string) {
 	var reDb dummy
 	var errMessage string = ""
 
-	//row := db.Select("NOW() srvr_time").Table("dummy")
+	// row := db.Select("NOW() srvr_time").Table("dummy")
 	// dummy 테이블로 인식되는 오류로 아래와 같이 수정함.
 	row := db.Raw("select now() srvr_time")
 
@@ -368,40 +368,40 @@ func KornAmtTrnf(pAmt string) (string, string) {
 
 	switch len(pAmt) {
 	case 1:
-		shortAmt = pAmt //1
+		shortAmt = pAmt // 1
 		kornAmtNm = "원"
 	case 2:
-		shortAmt = pAmt //10
+		shortAmt = pAmt // 10
 		kornAmtNm = "원"
 	case 3:
-		shortAmt = pAmt[:1] //100
+		shortAmt = pAmt[:1] // 100
 		kornAmtNm = "원"
 	case 4:
-		shortAmt = pAmt[:1] //1,000
+		shortAmt = pAmt[:1] // 1,000
 		kornAmtNm = "원"
 	case 5:
-		shortAmt = pAmt[:1] //10,000
+		shortAmt = pAmt[:1] // 10,000
 		kornAmtNm = "만원"
 	case 6:
-		shortAmt = pAmt[:2] //100,000
+		shortAmt = pAmt[:2] // 100,000
 		kornAmtNm = "만원"
 	case 7:
-		shortAmt = pAmt[:3] //1,000,000
+		shortAmt = pAmt[:3] // 1,000,000
 		kornAmtNm = "만원"
 	case 8:
-		shortAmt = pAmt[:4] //10,000,000
+		shortAmt = pAmt[:4] // 10,000,000
 		kornAmtNm = "만원"
 	case 9:
 		amt, _ := strconv.Atoi(pAmt[1:2])
 		if amt > 0 {
-			shortAmt = pAmt[:1] + "억" + pAmt[1:2] //10,000,000
+			shortAmt = pAmt[:1] + "억" + pAmt[1:2] // 10,000,000
 			kornAmtNm = "천만원"
 		} else {
-			shortAmt = pAmt[:1] //10,000,000
+			shortAmt = pAmt[:1] // 10,000,000
 			kornAmtNm = "억원"
 		}
 	case 10:
-		shortAmt = pAmt[:2] //1,000,000,000
+		shortAmt = pAmt[:2] // 1,000,000,000
 		kornAmtNm = "억원"
 	default:
 	}
@@ -536,7 +536,7 @@ func ContainsStringInSlice(s []string, str string) bool {
 func GetLikeSearchSrchw(pSrchw string, escStr string) string {
 	var rtnStr = "%" + escStr + pSrchw + "%"
 	// escape 문자열이 없는 경우
-	if len(escStr) < 1 {
+	if len(pSrchw) < 1 || len(escStr) < 1 {
 		rtnStr = "%" + pSrchw + "%"
 	}
 	return rtnStr
@@ -777,4 +777,25 @@ func DupleCheckForMysqlErr(err error) (re bool) {
 	}
 	fmt.Println("mysqlErr.Number", mysqlErr.Number)
 	return
+}
+
+// StructToQueryParams : Struct를 QueryString으로 변환
+func StructToQueryParams(data interface{}) string {
+	v := reflect.ValueOf(data)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	var queryParams []string
+
+	t := v.Type()
+	for i := 0; i < v.NumField(); i++ {
+		field := t.Field(i)
+		value := fmt.Sprintf("%v", v.Field(i).Interface())
+		key := url.QueryEscape(field.Name)
+		val := url.QueryEscape(value)
+		queryParams = append(queryParams, fmt.Sprintf("%s=%s", key, val))
+	}
+
+	return strings.Join(queryParams, "&")
 }

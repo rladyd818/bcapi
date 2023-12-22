@@ -1,8 +1,8 @@
 version: "3.5"
 services:
   bcapi-bnd:
-    container_name: bcapi-${SERVICE_NAME}-${IMAGE_TAG:-develop}
-    image: ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG:-develop}
+    container_name: bcapi-${SERVICE_NAME}-${IMAGE_TAG:-release}
+    image: ${IMAGE_REGISTRY}/${IMAGE_REPO}:${IMAGE_TAG:-release}
     working_dir: /app
     logging:
       driver: fluentd
@@ -14,7 +14,7 @@ services:
         fluentd-buffer-limit: '8192'
         tag: 'service.bcapi-bnd-prd'
     entrypoint: ["/app/main"]
-    command: MAFIAAPPAPI ${SERVICE_PROFILE:-DEV}
+    command: MAFIAAPPAPI ${SERVICE_PROFILE:-REL}
     restart: always
     networks:
       bcapi:

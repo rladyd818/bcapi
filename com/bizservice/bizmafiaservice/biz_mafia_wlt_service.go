@@ -43,6 +43,7 @@ import (
 	"github.com/pquerna/otp/totp"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/plugin/dbresolver"
 )
 
 var (
@@ -98,7 +99,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	var wltRegSeq []int64
 	for i := 0; i < len(comCdInfo); i++ {
 		var seq int64
-		dbWltRegSeq := db.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
+		dbWltRegSeq := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
 		if err := dbWltRegSeq.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->dbWltRegSeq.Take")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())

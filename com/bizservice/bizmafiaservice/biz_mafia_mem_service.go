@@ -597,7 +597,7 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 	}
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	token, encToken, sessHr, success, errCd, errMsg := utility.MakeToken(
+	token, encToken, tokenExpireDateTimeString, success, errCd, errMsg := utility.MakeToken(
 		db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
@@ -633,12 +633,13 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 		rClient = utility.RedisInit()
 	}
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -1680,7 +1681,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 		}
 
 		newWebAppTokenInfo := bmlmafiacommon.WebAppTokenInfo{
-			TokenType:         "p",                       // pTknType(토큰타입), --> Public(b) : 최초 접속,  Private(p) : 로그인, Security(s) : 보안 적용
+			TokenType:         utility.TokenTypeP,        // pTknType(토큰타입), --> Public(b) : 최초 접속,  Private(p) : 로그인, Security(s) : 보안 적용
 			TokenCntnDvCd:     pTokenInfo.TokenCntnDvCd,  // pCntnDvCd(접속구분코드)
 			TokenMmbSocCertCd: "",                        // 소셜인증코드
 			TokenMmbNo:        mmbInfo.MmbNo,             // pMmbNo(회원번호)
@@ -1694,7 +1695,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 			TokenTimeGap:      pTokenInfo.TokenTimeGap,
 		}
 
-		token, encToken, sessHr, resultVal, errCd, errMsg := utility.MakeToken(
+		token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(
 			db,
 			newWebAppTokenInfo.TokenType,
 			newWebAppTokenInfo.TokenCntnDvCd,
@@ -1715,12 +1716,13 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 
 		// 토큰 저장
 		newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-			TokenInfo:       token,
-			RsaPrivateKey:   "",
-			RsaPublicKey:    "",
-			AppRsaPublicKey: "",
-			SessionAesKey:   "",
-			CurCntnHr:       sessHr,
+			TokenInfo:           token,
+			RsaPrivateKey:       "",
+			RsaPublicKey:        "",
+			AppRsaPublicKey:     "",
+			SessionAesKey:       "",
+			CurCntnHr:           "",
+			TokenExpireDateTime: tokenExpireDateTimeString,
 		}
 		err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 		if err != nil {
@@ -2001,7 +2003,7 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 	}
 
 	// -------------3-6-5. [Redis] 앱세션토큰 저장 - 소셜인증세션토큰(엑세스토큰) 저장(redis)
-	token, encToken, sessHr, success, errCd, errMsg := utility.MakeToken(
+	token, encToken, tokenExpireDateTimeString, success, errCd, errMsg := utility.MakeToken(
 		db,
 		newWebAppTokenInfo.TokenType,
 		newWebAppTokenInfo.TokenCntnDvCd,
@@ -2037,12 +2039,13 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 		rClient = utility.RedisInit()
 	}
 	newRedisTokenInfo := bmlmafiacommon.RedisTokenInfo{
-		TokenInfo:       token,
-		RsaPrivateKey:   "",
-		RsaPublicKey:    "",
-		AppRsaPublicKey: "",
-		SessionAesKey:   "",
-		CurCntnHr:       sessHr,
+		TokenInfo:           token,
+		RsaPrivateKey:       "",
+		RsaPublicKey:        "",
+		AppRsaPublicKey:     "",
+		SessionAesKey:       "",
+		CurCntnHr:           "",
+		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
 	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
 	if err != nil {
@@ -2234,7 +2237,7 @@ func SocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// redis client
 	rClient = *utility.RedisInit()
@@ -2726,7 +2729,7 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// 소셜에서 수집된 이메일로 기본 설정. 요청정보의 이메일 유효성 검사 후 변경
 	eml = mmbInfo.Eml
@@ -2979,7 +2982,7 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	_ = utility.RecastStruct(mmbInfo, &pMmbInfo)
 
@@ -3151,7 +3154,7 @@ func CphoneCertNoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAp
 		enc     *utility.ErrNCode
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// -------------1. 회원조회 및 회원상태 소셜인증 완료인지 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.Step1Compl, pMmbInfo)
@@ -3277,7 +3280,7 @@ func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToke
 		enc     *utility.ErrNCode
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, *pMmbInfo)
 	if enc != nil {
@@ -3575,7 +3578,7 @@ func LgnPin_NoCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -3839,7 +3842,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
-	tokenType = bcnmafiamem.TokenTypeP
+	tokenType = utility.TokenTypeP
 
 	// DB 시간 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -4529,7 +4532,7 @@ func PinNoLostRegSocCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 		user User
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// 소셜 회원정보 조회
 	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo, pMmbInfo)
@@ -4603,7 +4606,7 @@ func PinNoLostRegGoglOtimpCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInf
 		rClient utility.RedisClient
 	)
 
-	tokenType = bcnmafiamem.TokenTypeT
+	tokenType = utility.TokenTypeT
 
 	// 회원 정보 및 소셜연동정보 조회와 회원가입완료상태 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfo(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, bcnmafiamem.StepAllCompl, pMmbInfo)

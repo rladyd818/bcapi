@@ -496,11 +496,13 @@ func (PostVotItemFile) TableName() string {
 type PostFile struct {
 	CartPostRegId string    `json:"cartl_post_reg_id" gorm:"primary_key; column:cart_post_reg_id"` // 카르텔게시물등록ID
 	RegSeq        int64     `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                    // 등록SEQ
+	PostFileNo    string    `json:"post_file_number" gorm:"column:post_file_no"`                   //게시물파일번호
 	ApndFileDvCd  string    `json:"appendix_file_div_code" gorm:"column:apnd_file_dv_cd"`          // 첨부파일구분코드
 	FilePhycPath  string    `json:"file_physl_path" gorm:"column:file_phyc_path"`                  // 파일물리경로
 	FileLogicPath string    `json:"file_logic_path" gorm:"column:file_logic_path"`                 // 파일논리경로
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               // 파일명
 	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               // 파일크기
+	TrnfId        string    `json:"transform_id" gorm:"column:trnf_id"`                            //변환ID
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                     // 등록자
 }
@@ -1291,6 +1293,9 @@ type CartNftPmtInfo struct {
 	PintUseRegId       string          `json:"point_use_reg_id" gorm:"column:pint_use_reg_id"`                              //포인트사용등록ID
 	WltPmtTrscRegId    string          `json:"wallet_payment_transaction_reg_id" gorm:"column:wlt_pmt_trsc_reg_id"`         //지갑결제거래등록ID
 	WltPmtCanTrscRegId string          `json:"wallet_payment_ccl_transaction_reg_id" gorm:"column:wlt_pmt_can_trsc_reg_id"` //지갑결제취소거래등록ID
+	// CoinKrwAmt            int64           `json:"coin_krw_amount" gorm:"column:coin_krw_amt"`                                  //코인원화금액
+	// CoinKrwPmtAmt         int64           `json:"coin_krw_payment_amount" gorm:"column:coin_krw_pmt_amt"`                      //코인원화결제금액
+	CartNftSalePriceRegId string `json:"cartl_nft_sl_price_reg_id" gorm:"column:cart_nft_sale_price_reg_id"` //카르텔NFT판매가격등록ID
 }
 
 // TableName : cart_nft_pmt_info

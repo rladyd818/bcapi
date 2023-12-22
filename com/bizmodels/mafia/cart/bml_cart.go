@@ -2,6 +2,8 @@ package cart
 
 import (
 	"bcapi/lib/utility/page"
+	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -186,7 +188,7 @@ type CartWtddtMmbGrdCd struct {
 // CartWtddtMmbInfo : 카르텔탈퇴회원정보
 type CartWtddtMmbInfo struct {
 	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       // 카르텔등록ID
-	CartStCd        string `json:"cartl_state_code" gorm:"column:cart_st_cd"`                 //카르텔상태코드
+	CartStCd        string `json:"cartl_state_code" gorm:"column:cart_st_cd"`                 // 카르텔상태코드
 	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        // 카르텔회원구분코드
 	CartNtryStCd    string `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`      // 카르텔가입상태코드
 	AdminAppottStCd string `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"` // 운영자임명상태코드                        //운영자임명상태코드
@@ -872,4 +874,38 @@ type SscrpUnfySscrpEndPtclList struct {
 // SscrpUnfySscrpEndPtclReply : 구독통합구독종료내역회신
 type SscrpUnfySscrpEndPtclReply struct {
 	SscrpUnfySscrpEndPtclList []SscrpUnfySscrpEndPtclList `json:"subscrp_unify_subscrp_end_particulars_list"` // 구독통합구독종료내역목록
+}
+
+// StrmVideoObjectTag : 스트리밍 비디오 객체 태그
+type StrmVideoObjectTag struct {
+	CartNo       string `json:"cartl_number"`        // 카르텔번호
+	BrdNo        string `json:"board_number"`        // 게시판번호
+	BltnNo       string `json:"bulletin_number"`     // 게시번호
+	PostFileNo   string `json:"post_file_number"`    // 게시물파일번호
+	TrnfFilePath string `json:"transform_file_path"` // 변환파일경로
+	VideoWdth    string `json:"video_width"`         // 동영상너비
+	VideoHght    string `json:"video_height"`        // 동영상높이
+}
+
+// StrmVideoObjectTag 초기화
+func (s *StrmVideoObjectTag) Init() {
+	s.CartNo = ""
+	s.BrdNo = ""
+	s.BltnNo = ""
+	s.PostFileNo = ""
+	s.TrnfFilePath = ""
+	s.VideoWdth = ""
+	s.VideoHght = ""
+}
+func (s *StrmVideoObjectTag) SetVideoWidth(w int64) {
+	s.VideoWdth = strconv.FormatInt(w, 10)
+}
+func (s *StrmVideoObjectTag) SetVideoHeight(h int64) {
+	s.VideoHght = strconv.FormatInt(h, 10)
+}
+
+// PresignedRequestInfo
+type PresignedRequestInfo struct {
+	UpldUrl string      `json:"upload_url"`       // 업로드URL
+	Header  http.Header `json:"presigned_header"` // 헤더
 }

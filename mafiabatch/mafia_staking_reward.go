@@ -545,14 +545,13 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 
 	if mmbInfo.step == stepPushing && mmbInfo.StkNotc {
 		msg := bmlmafiacommon.PushMsgAL00100003{RwrdQnt: mmbInfo.pushMsg}
-		resultFlag, errCd, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
+		resultFlag, _, errMsg := utility.MsgTrms(db, bcnmafiacart.NotcTyCdStkRwrdTrm, "", "", mmbInfo.MmbRegId, msg)
 		if !resultFlag {
-			utility.PrintLog(nil, bcncommon.SystemLogWarn, "stakingRewardPeriodicFunc->MsgTrms", errCd, errMsg)
 			mmbInfo.pushErrCnt++
 			if mmbInfo.pushErrCnt < pushTrialMax {
 				return errors.New(errMsg)
 			} else {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
+				utility.PrintLog(nil, bcncommon.SystemLogWarn, "stakingRewardPeriodicFunc->MsgTrms", "Failed to push to '"+mmbInfo.MmbRegId+"' "+strconv.Itoa(pushTrialMax)+" times. Ignoring...")
 			}
 		}
 	}

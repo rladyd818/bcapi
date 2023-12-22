@@ -184,9 +184,10 @@ const (
 	SrchDvWltTrscRcvMmb  = "WL00400002" // 입금자명
 
 	// 게시물 상태코드
-	CartPostTempSave = "CA00900001" // 임시저장
-	CartPosting      = "CA00900002" // 게시중
-	CartPostDeleted  = "CA00900003" // 삭제
+	CartPostConvertingMedia    = "CA00900001" // 변환중
+	CartPosting                = "CA00900002" // 게시중
+	CartPostDeleted            = "CA00900003" // 삭제
+	CartPostFailedConvertMedia = "CA00900004" // 변환실패
 
 	// 게시판 유형코드
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항

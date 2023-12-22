@@ -72,13 +72,6 @@ const (
 	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
 	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
 
-	// 토큰타입
-	TokenTypeB = "b" // 인가 전 서비스 이용을 위한 인증용 토큰임. 회원 정보는 없어야 하는 API 에서만 사용됨.
-	TokenTypeP = "p" // 서비스 이용을 위한 API 사용 인가된 토큰
-	TokenTypeS = "s" // 핀토큰
-	TokenTypeC = "c" // 핀세션토큰
-	TokenTypeT = "t" // p토큰 발급 전까지 회원가입 또는 로그인 절차 중간에 사용되는 토큰
-
 	// 회원상태코드
 	Nothing               = ""           // Nothing 비회원
 	Socialcertfccompl     = "MB00500001" // socialcertfccompl	소셜인증완료

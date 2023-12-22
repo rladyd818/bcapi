@@ -1494,9 +1494,10 @@ func MmbMgntBltnatclInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRe
 	}
 
 	// 게시물상태코드 검사
-	if !(strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostTempSave) == 0 ||
+	if !(strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostConvertingMedia) == 0 ||
 		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPosting) == 0 ||
-		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostDeleted) == 0) {
+		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostDeleted) == 0 ||
+		strings.Compare(pRequest.PostStCd, bcnmafiamngmem.CartPostFailedConvertMedia) == 0) {
 		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntBltnatclInfoSave --> Find(&post)", bcnmafiamngcommon.ME000301022, bcnmafiamngcommon.ME000301022Caus, bcnmafiamngcommon.ME000301022Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}

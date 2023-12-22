@@ -14,6 +14,12 @@ type OptoRegInfo struct {
 	MaxRegSeq    int64  //최대등록순서
 }
 
+// 카르텔투표정보
+type CartVotInfo struct {
+	CartNm   string //카르텔명
+	VotTitle string //카르텔투표제목
+}
+
 // 카르텔회원등급정보
 type CartMmbGrdInfo struct {
 	CartMmbGrdRegId string `json:"cartl_member_grade_reg_id"` //카르텔회원등급등록Id
@@ -124,7 +130,7 @@ type PrgrCartVotChgReqInfo struct {
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
-	VotImgUrl    string `json:"vote_img_url" binding:"required"`            //투표이미지url
+	VotImgUrl    string `json:"vote_img_url" binding:"omitempty"`           //투표이미지url
 	VotTitle     string `json:"vote_title" binding:"required"`              //투표제목
 	VotCtt       string `json:"vote_contents" binding:"required"`           //투표내용
 }
@@ -340,6 +346,8 @@ type CartVotMgntPrgrListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntPrgrListReply : 카르텔투표관리진행목록회신
@@ -352,6 +360,8 @@ type CartVotMgntRsvListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntRsvListReply : 카르텔투표관리예약목록회신
@@ -364,6 +374,8 @@ type CartVotMgntEndListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntEndListReply : 카르텔투표관리종료목록회신
@@ -376,6 +388,8 @@ type CartVotMgntTmpListReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
+	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
 }
 
 // CartVotMgntTmpListReply : 카르텔투표관리임시목록회신
@@ -396,7 +410,7 @@ type CartVotDelReqInfo struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	CartVotNo    string `json:"cartl_vote_number"`                          //카르텔투표번호
+	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
 }
 
 // CartVotXpsHidSettpReqInfo : 카르텔투표노출숨김설정요청정보

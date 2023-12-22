@@ -16,6 +16,7 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/plugin/dbresolver"
 )
 
 func init() {
@@ -107,7 +108,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
@@ -585,6 +586,7 @@ func StkRwrdWitdr(db *gorm.DB, pRequest *bmlmafiastk.StkRwrdWitdrReqInfo, pMmbIn
 		var smctrtAddr string
 		dbSmctrtAddr := tx.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001' AND blkchn_dv_cd = ?", bcnmafiacommon.ChainKlaytn).Take(&smctrtAddr)
 		if err := dbSmctrtAddr.Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayMafiWdrw-->dbSmctrtAddr.Take")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 			return false, bcnmafiacommon.E001000011, bcnmafiacommon.E001000011Msg
@@ -814,7 +816,7 @@ func CartNftStkReqJob(db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pM
 
 	// 이 부분 db procedures 함수 추가 필요함
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_cart_nft_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_cart_nft_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftStkReqJob-->dbSeqInfo.Scan")

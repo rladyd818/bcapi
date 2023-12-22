@@ -197,6 +197,15 @@ func (e *ErrNCode) Loggingf(tag string, args ...any) {
 	e.SetMode(bcncommon.SystemLogDebug)
 }
 
+// Loggingf enc 로그모드가 아닌 loggingMode로 출력. enc 로그모드가 변경되지 않음
+func (e *ErrNCode) CustomLogfs(loggingMode bcncommon.SystemLogMode, tag string, args ...any) {
+	if e == nil {
+		e = NewEnc(nil, bcncommon.SystemLogDebug)
+	}
+
+	PrintLog(e.info, loggingMode, tag, printKeyValuePairs(args...))
+}
+
 // Logs 파라미터 들을 로깅
 func (e *ErrNCode) Logs(args ...any) *ErrNCode {
 	if e.Err() != nil {

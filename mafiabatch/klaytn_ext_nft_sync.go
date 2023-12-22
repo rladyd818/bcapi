@@ -173,18 +173,21 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 		}
 	}
 
-	if workCtx.bcNodeCumErrNum > klaytnExtNftSyncReconThr {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnExtNftSyncTimerFunc", "Recovering connection to klaytn node server ...")
+	if workCtx.bcNodeCumErrNum >= klaytnExtNftSyncReconThr {
+		if workCtx.bcNodeCumErrNum == klaytnExtNftSyncReconThr {
+			workCtx.bcNodeCumErrNum++
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "[FATAL][KLAYTN_EXT] NO RESPONSE from node server. Recovering...")
+		}
 
 		url := w.MustGet("klaytn_url").(string)
 		newClient, err := rpc.Dial(url)
 		if err == nil && newClient != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnExtNftSyncTimerFunc", "Connection RECOVERED!")
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc", "[KLAYTN_EXT] Connection RECOVERED!")
 
 			workCtx.rClient = newClient
 			workCtx.bcNodeCumErrNum = 0
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnExtNftSyncTimerFunc->Dial", err)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc->Dial", err)
 			return 2 * klaytnExtNftSyncPeriodError, err
 		}
 	}
@@ -194,7 +197,7 @@ func klaytnExtNftSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duratio
 
 	latestBlockNum, err := klaytnsdkservice.GetLatestBlockNumber(client, ctx)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnExtNftSyncTimerFunc->GetLatestBlockNumber", err)
+		utility.PrintLog(nil, bcncommon.SystemLogWarn, "klaytnExtNftSyncTimerFunc->GetLatestBlockNumber", err)
 		workCtx.bcNodeCumErrNum++
 		return klaytnExtNftSyncPeriodError, err
 	}

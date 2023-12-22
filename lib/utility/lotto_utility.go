@@ -3,12 +3,13 @@ package utility
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
-	"github.com/goccy/go-json"
-	"gorm.io/gorm"
 	"io"
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/goccy/go-json"
+	"gorm.io/gorm"
 )
 
 // 당첨 번호 정보
@@ -83,6 +84,7 @@ func LottoWinNoReg(db *gorm.DB) (bool, string, string) {
 	// 회차별 로또 당첨 번호 조회
 	lottoPrize, err := GetLottoPrize(db)
 	if err != nil {
+		tx.Rollback()
 		PrintLog(nil, bcncommon.SystemLogInfo, "lottoPrize->GetLottoPrize(회차별)", err)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}

@@ -15,12 +15,13 @@ import (
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"fmt"
-	"github.com/disintegration/imaging"
-	"gorm.io/gorm"
 	"image"
 	"net/url"
 	"path"
 	"strings"
+
+	"github.com/disintegration/imaging"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -383,6 +384,7 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 	// 추천 카르텔 최고 등록 순번 조회
 	err := db.Select(`rc.srt_seq`).Table(`rcmd_cart rc ORDER BY rc.srt_seq DESC LIMIT 1`).Find(&maxSeq).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->MaxRcmdCartRegSeq-->Find", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800006, err.Error())
 		return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
@@ -398,6 +400,7 @@ func RcmdCartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err = d1.Find(&cartRegId).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartReg-->cartRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800004Msg
@@ -454,6 +457,7 @@ func RcmdCartDel(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlma
 		d1 := db.Select(`cart_reg_id`).Table(`cart`).Where(`cart_no = ?`, value.CartNo)
 		err := d1.Find(&cartRegId).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "RcmdCartDel-->cartRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000800003, err.Error())
 			return false, bcnmafiamngcommon.ME000800003, bcnmafiamngcommon.ME000800005Msg
@@ -796,6 +800,7 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		// 카르텔 번호 생성
 		var newCartNoInfo bmlmafiamngcart.NewCartNoInfo
 		if err := db.Select("cnft.fn_get_biz_no(99999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E001200001, err.Error())
 			return false, "", "", bmlmafiamngcart.CartRegReply{}
@@ -1461,6 +1466,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		"modifr":              pAdmnInfo.AdmnRegId,
 	}).Error
 	if err != nil {
+		tx.Rollback()
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->Update", err.Error())
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500008, err.Error())
 		return false, bcnmafiamngcommon.ME001500008, bcnmafiamngcommon.ME001500008Msg
@@ -1478,6 +1484,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		d4 = d4.Joins(`INNER JOIN mmb_info mi ON mi.mmb_reg_id = cor.mmb_reg_id AND mi.mmb_st_cd = 'MB00500005'`).Where(`cart_open_req_no = ?`, pRequest.ReqNo)
 		err = d4.Find(&cartOpenMmbRegId).Error
 		if err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartOpenReqProc-->cartOpenMmbRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500012, err.Error())
 			return false, bcnmafiamngcommon.ME001500012, bcnmafiamngcommon.ME001500012Msg
@@ -1490,6 +1497,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		// 카르텔 번호 생성
 		var newCartNoInfo bmlmafiamngcart.NewCartNoInfo
 		if err := db.Select("cnft.fn_get_biz_no(99999) as cart_no").Table("dummy").Find(&newCartNoInfo).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cart max cart_no", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500013, err.Error())
 			return false, bcnmafiamngcommon.ME001500013, bcnmafiamngcommon.ME001500013Msg
@@ -1498,6 +1506,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 		// 카르텔 개설 요청 등록 ID 조회
 		var cartOpenReqRegId string
 		if err := db.Select("cart_open_req_reg_id").Table("cart_open_req").Where("cart_open_req_no = ?", pRequest.ReqNo).Find(&cartOpenReqRegId).Error; err != nil {
+			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartReg->cartOpenReqRegId-->Find", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001500014, err.Error())
 			return false, bcnmafiamngcommon.ME001500014, bcnmafiamngcommon.ME001500014Msg
@@ -1541,6 +1550,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			// 요청 이미지 가져오기
 			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartProfImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
+				tx.Rollback()
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500032, bcnmafiamngcommon.ME001500032Msg
 			}
@@ -1619,6 +1629,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			// 요청 이미지 가져오기
 			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartCvrImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
+				tx.Rollback()
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500034, bcnmafiamngcommon.ME001500034Msg
 			}
@@ -1697,6 +1708,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 			// 요청 이미지 가져오기
 			img, _, err := utility.S3GetImgFile(cartOpenReqProcDBInfo.CartMbleCvrImg, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 			if err != nil {
+				tx.Rollback()
 				fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
 				return false, bcnmafiamngcommon.ME001500036, bcnmafiamngcommon.ME001500036Msg
 			}

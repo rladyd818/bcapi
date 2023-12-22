@@ -5,6 +5,9 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	"fmt"
 	"log"
+	"os"
+	"runtime"
+	"strconv"
 	"sync"
 	"time"
 
@@ -15,9 +18,11 @@ import (
 )
 
 type HookInterface interface {
-	SetHookYn()
-	SetTitle()
-	SetContents()
+	SetHookYn(yn bool)
+	SetTitle(title string)
+	SetContents(contents []string)
+	MakeContentData(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int)
+	Run(e *zerolog.Event, level zerolog.Level, msg string)
 }
 
 // 이메일 후크
@@ -51,6 +56,7 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	if h.hookYn && len(message) > 0 {
 		h.wg.Add(1)
 		go func() {
+			defer h.wg.Done()
 			// SMTP 전송
 			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
 
@@ -67,9 +73,19 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 				// 성공시 로그
 				//	log.Println("Email sent successfully.")
 			}
-			h.wg.Done()
 		}()
 	}
+}
+
+func (h *EmailHook) MakeContentData(_ bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
+	// mailHook contents
+	h.SetTitle(title)
+	h.SetContents([]string{
+		formatLogContents(true, "Member No.", mmbNo),
+		formatLogContents(true, "Token", st),
+		formatLogContents(true, "Gin Request ID", reqId),
+		formatLogContents(true, "Func", "'"+getTail(fn, "/")+":"+strconv.Itoa(line)+"'-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+	})
 }
 
 // 팀즈 후크
@@ -108,6 +124,7 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 	if h.hookYn && len(msg) > 0 {
 		h.wg.Add(1)
 		go func() {
+			defer h.wg.Done()
 			// 웹훅 주소가 없으면 중지
 			if len(h.targetUrl) < 1 {
 				return
@@ -120,11 +137,30 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 				err = mstClient.Send(h.targetUrl, message)
 			} else {
 				// 로컬인 경우만 오류 메시지 로깅
-				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) != 0 {
+				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
 					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
 				}
 			}
-			h.wg.Done()
 		}()
 	}
+}
+
+func (h *TeamsHook) MakeContentData(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
+	// 웹훅 주소 - 시스템모드에 따른 기본값
+	h.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
+	// 커스텀 모드인 경우
+	if len(pLogMode) > 1 {
+		// AllowsLogSystemModes == LogSystemMode 일치하여야만 url이 생성될 것임
+		h.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
+	}
+
+	hst, _ := os.Hostname()
+	title = fmt.Sprintf("%s :: %s%s", hst, bmlcommon.GetConfig().LogSystemMode, title)
+	h.SetTitle(title)
+	h.SetContents([]string{
+		formatLogContents(false, "Member No.", mmbNo),
+		formatLogContents(false, "Token", st),
+		formatLogContents(false, "Gin Request ID", reqId),
+		formatLogContents(false, "Func", "'"+getTail(fn, "/")+"'"+" : "+strconv.Itoa(line)+"-"+getTail(runtime.FuncForPC(pc).Name(), "/")+"() "),
+	})
 }

@@ -95,10 +95,8 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 	if workCtx.bcNodeCumErrNum >= polygonReconThr {
 		if workCtx.bcNodeCumErrNum == polygonReconThr {
 			workCtx.bcNodeCumErrNum++
-			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "polygonNodeSyncTimerFunc", "[FATAL] no response from polygon node server")
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "polygonNodeSyncTimerFunc", "[FATAL][POLYGON] NO RESPONSE from node server. Recovering...")
 		}
-
-		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc", "Recovering Polygon connection...")
 
 		rpcClient, err := rpc.Dial(w.MustGet("polygon_url").(string))
 		if err == nil {
@@ -111,16 +109,14 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 			var num uint64
 			num, err = polygonsdkservice.GetLatestBlockNumber(newClient, nil)
 			if err == nil && num > workCtx.blockNum {
-				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "polygonNodeSyncTimerFunc", "Connection RECOVERED! [polygon]")
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "polygonNodeSyncTimerFunc", "[POLYGON] Connection RECOVERED!")
 
 				workCtx.bcNodeCumErrNum = 0
 				w.Use("polygon", newClient)
 			} else {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", "failed to get latest blockNum. err:", err)
 				return polygonSyncPeriodRecon, err
 			}
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc->Dial", err)
 			return polygonSyncPeriodRecon, err
 		}
 	}
@@ -133,7 +129,7 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 			// ignore this error since this is known polygon issue (not real error)
 			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "polygonNodeSyncTimerFunc->GetLatestBlockNumber", err)
 			workCtx.bcNodeCumErrNum++
 		}
 		return polygonSyncPeriodError, err
