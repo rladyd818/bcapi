@@ -2163,11 +2163,11 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ? and mmb_no = ?) mi
                     on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.StepAllCompl, pRequest.MmbNo).
 		// 카르텔 회원 등급
-		Joins(`left join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) micmg
+		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) micmg
                    on micmg.cart_reg_id = cvb.cart_reg_id
                        and micmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.FlagY).
 		// 요청자의 카르텔 투표 권한
-		Joins(`inner join cart_vot_auth cva
+		Joins(`left join cart_vot_auth cva
                     on cva.cart_vot_reg_id = cv.cart_vot_reg_id
                        and cva.cart_mmb_grd_reg_id = micmg.cart_mmb_grd_reg_id`, myDbmlCartMmbGrd.CartMmbGrdRegId).
 		// 회원 카르텔 투표 참여 정보
