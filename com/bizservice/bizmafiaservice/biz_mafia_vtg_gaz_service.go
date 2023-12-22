@@ -4137,6 +4137,8 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 // @Description :
 func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg.CartVotDelReqInfo) (bool, string, string) {
 
+	var cartVotStCd string // 투표상태코드
+
 	srvrTime, _ := utility.GetSrvrTime(db)
 
 	// 트랜잭션 Start
@@ -4147,12 +4149,30 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		}
 	}()
 
+	// 해당 투표의 종료 여부 및 상태 확인
+	d2 := db.Select(`
+			cart_vot_st_cd
+				`).
+		Table("cart_vot").
+		Where("cart_vot_no = ?", pRequest.CartVotNo)
+	err := d2.Find(&cartVotStCd).Error
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotDel-->cartVotStCd-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221100, err.Error())
+		return false, bcnmafiacommon.E002221100, bcnmafiacommon.E002221099Msg
+	}
+
+	if !(strings.Compare(cartVotStCd, bcnmafiacart.CartVotStTmpSv) == 0 || strings.Compare(cartVotStCd, bcnmafiacart.CartVotStRsv) == 0) {
+		return false, bcnmafiacommon.E002221107, bcnmafiacommon.E002221107Msg
+	}
+
 	// 카르텔 투표 삭제
 	d1 := tx.Table("cart_vot").Where("cart_vot_no = ?", pRequest.CartVotNo)
-	err := d1.Updates(map[string]interface{}{
-		"vot_st_cd": bcnmafiacart.CartVotStDelete,
-		"moddt":     srvrTime,
-		"modifr":    pMmbInfo.MmbRegId,
+	err = d1.Updates(map[string]interface{}{
+		"cart_vot_st_cd": bcnmafiacart.CartVotStDelete,
+		"moddt":          srvrTime,
+		"modifr":         pMmbInfo.MmbRegId,
 	}).Error
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartVotDel-->votStCd-->Update", err.Error())
