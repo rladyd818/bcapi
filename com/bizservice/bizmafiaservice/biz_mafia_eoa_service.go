@@ -10,10 +10,12 @@ import (
 	dbmlmafiastk "bcapi/database/dbmodels/mafia/stk"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	"bcapi/lib/utility"
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
 	"strings"
 	"time"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
+	"gorm.io/plugin/dbresolver"
 )
 
 func init() {
@@ -446,7 +448,7 @@ func UninCrdMmbTrms(db *gorm.DB, pUninCrdMmbTrmsReqInfo bmlmafiaeoa.UninCrdMmbTr
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(nil, bcncommon.SystemLogError, "UninCrdMmbTrms-->fn_get_mmb_nft_crd_stk_hist_seq", err.Error())

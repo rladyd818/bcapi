@@ -27,6 +27,14 @@ type ShtplPostRegReq struct {
 	PostFileList      []bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
 	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReq                   `json:"stremg_video_file_list" binding:"required"` // 스트리밍동영상파일목록
 }
+type ShtplPostRegReqV101 struct {
+	MmbNo             string                                                `json:"member_number" binding:"required"`          // 회원번호
+	CartNo            string                                                `json:"cartl_number" binding:"required"`           // 카르텔번호
+	BrdNo             string                                                `json:"board_number" binding:"required"`           // 게시판번호
+	PostCtt           string                                                `json:"post_contents" binding:"required"`          // 게시물내용
+	PostFileList      []bmlmafiacart.PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list" binding:"omitempty"`        // 게시물파일목록
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReqV101               `json:"stremg_video_file_list" binding:"required"` // 스트리밍동영상파일목록
+}
 type ShtplPostRegReply struct {
 	BrdNo             string                                `json:"board_number"`                // 게시판번호
 	BrdTypCd          string                                `json:"board_type_code"`             // 게시판유형코드
@@ -37,6 +45,11 @@ type ShtplPostRegReply struct {
 type StrmVideoFileList4ShtplPostRegReq struct {
 	StrmVideoFileIdx int64  `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
 	StrmVideoFileNm  string `json:"stremg_video_file_name" binding:"required"`        // 스트리밍동영상파일명
+}
+type StrmVideoFileList4ShtplPostRegReqV101 struct {
+	StrmVideoFileIdx int64                    `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
+	StrmVideoFileNm  string                   `json:"stremg_video_file_name" binding:"required"`        // 스트리밍동영상파일명
+	CttMetaData      bmlmafiacart.CttMetaData `json:"contents_meta_data" binding:"required"`            //콘텐츠메타데이터
 }
 type StrmVideoFileList4ShtplPostRegReply struct {
 	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` // 스트리밍동영상파일순번

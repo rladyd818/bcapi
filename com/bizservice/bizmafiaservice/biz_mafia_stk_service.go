@@ -16,6 +16,7 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/plugin/dbresolver"
 )
 
 func init() {
@@ -107,7 +108,7 @@ func KlytStkReqJob(db *gorm.DB, pKlytStkReq *bmlmafiastk.KlytStkReq, pMmbInfo bm
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_nft_crd_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytStkReqJob-->dbSeqInfo.Scan")
@@ -815,7 +816,7 @@ func CartNftStkReqJob(db *gorm.DB, pCartNftStkReq *bmlmafiastk.CartNftStkReq, pM
 
 	// 이 부분 db procedures 함수 추가 필요함
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_mmb_cart_nft_stk_hist_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_cart_nft_stk_hist_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftStkReqJob-->dbSeqInfo.Scan")

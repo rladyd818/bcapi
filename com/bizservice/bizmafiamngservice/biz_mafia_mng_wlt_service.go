@@ -51,6 +51,7 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"gorm.io/plugin/dbresolver"
 )
 
 // MmbWltListInqReqInfo : 회원 지갑 목록 조회
@@ -2027,7 +2028,7 @@ func ReapWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (b
 	var wltRegSeq []int64
 	for i := 0; i < len(mmbWltsInfo); i++ {
 		var seq int64
-		dbWltRegSeq := db.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
+		dbWltRegSeq := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
 		if err := dbWltRegSeq.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "tempWltCreate-->dbWltRegSeq.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
@@ -2272,7 +2273,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 	var wltRegSeq []int64
 	for i := 0; i < len(mmbWltsInfo); i++ {
 		var seq int64
-		dbWltRegSeq := db.Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
+		dbWltRegSeq := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_mmb_wlt_reg_seq()").Take(&seq)
 		if err := dbWltRegSeq.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonWltBatchCreateReqJob-->dbWltRegSeq.Take")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())

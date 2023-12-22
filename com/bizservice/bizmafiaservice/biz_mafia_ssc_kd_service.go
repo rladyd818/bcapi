@@ -24,6 +24,7 @@ import (
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"gorm.io/plugin/dbresolver"
 )
 
 // CartSscrpPlanListInqReqInfo : 카르텔 구독 플랜 목록 조회
@@ -2006,8 +2007,8 @@ func CartSscrpPlanCoinTknPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		dbPrevSscrpAmt := db.Select(`
 			mmb_reg_id,
 			sscrp_plan_reg_id,
-			strdt,
-			enddt,
+			sscrp_strdt,
+			sscrp_enddt,
 			sscrp_plan_chg_cd,
 			sscrp_plan_nm,
 			sscrp_plan_lvl,
@@ -2905,7 +2906,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->regSeq")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -2974,7 +2975,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var pmtCalcRegSeqs []int64
 	for i := 0; i < 2; i++ {
 		var pmtCalcRegSeq int64
-		dbPmtCalcSeqInfo := db.Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
+		dbPmtCalcSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
 		if err := dbPmtCalcSeqInfo.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->pmtCalcRegSeq")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -3581,7 +3582,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->regSeq")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -3650,7 +3651,7 @@ func CartSscrpPlanCoinTknUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 	var pmtCalcRegSeqs []int64
 	for i := 0; i < 2; i++ {
 		var pmtCalcRegSeq int64
-		dbPmtCalcSeqInfo := db.Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
+		dbPmtCalcSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
 		if err := dbPmtCalcSeqInfo.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanCoinTknUpgrdReqInfo-->pmtCalcRegSeq")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -4167,7 +4168,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	}
 
 	var regSeq int64
-	dbSeqInfo := db.Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
+	dbSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_pmt_dc_seq()").Scan(&regSeq)
 	if err := dbSeqInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->regSeq")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -4236,7 +4237,7 @@ func CartSscrpPlanPintUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pC
 	var pmtCalcRegSeqs []int64
 	for i := 0; i < 2; i++ {
 		var pmtCalcRegSeq int64
-		dbPmtCalcSeqInfo := db.Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
+		dbPmtCalcSeqInfo := db.Clauses(dbresolver.Write).Raw("SELECT fn_get_sscrp_plan_pmt_calc_seq()").Take(&pmtCalcRegSeq)
 		if err := dbPmtCalcSeqInfo.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanPintUpgrdReqInfo-->pmtCalcRegSeq")
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
