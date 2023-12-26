@@ -1713,11 +1713,11 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
-	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingServingDomain, pCartNo, pBltnNo, base64FileNm)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
 
 	putObjectInput := &s3.PutObjectInput{
 		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
-		Bucket:      aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketStrmUpldFile]),
+		Bucket:      aws.String(bmlcommon.GetConfig().StreamingSetting[0].InputBucket),
 		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
 		ContentType: aws.String("video/*"),
 		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
@@ -1760,7 +1760,12 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 		TODO
 		 일반게시판, 구독게시판 태그정보 구현 필요
 	*/
+
 	switch pBrdTypCd {
+	case bcnmafiacart.CartBrdTypeShortPle:
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[0].InputBucket
+		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeStory:
 		// trnfFilePath = fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingServingDomain, strmVideoObjectTag.CartNo, strmVideoObjectTag.BltnNo, base64FileNm)
 		// bucketForUpld = ""
@@ -1770,11 +1775,6 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 		// trnfFilePath = fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingServingDomain, strmVideoObjectTag.CartNo, strmVideoObjectTag.BltnNo, base64FileNm)
 		// bucketForUpld = ""
 		// keyForUpld = ""
-
-	case bcnmafiacart.CartBrdTypeShortPle:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingServingDomain, strmVideoObjectTag.CartNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketStrmUpldFile]
-		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	default:
 		return bmlmafiacart.PresignedRequestInfo{}, errors.Errorf("스트리밍 지원하지 않는 게시판 유형: %v", pBrdTypCd)
