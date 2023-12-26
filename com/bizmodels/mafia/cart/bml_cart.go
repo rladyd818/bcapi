@@ -892,6 +892,7 @@ type StrmVideoObjectTag struct {
 func (s *StrmVideoObjectTag) Init() {
 	s.CartNo = ""
 	s.BrdNo = ""
+	s.BrdTypCd = ""
 	s.BltnNo = ""
 	s.PostFileNo = ""
 	s.TrnfFilePath = ""
