@@ -824,10 +824,10 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 	votStrdt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotStrdt, loc)
 	votEnddt, _ := time.ParseInLocation(bcncommon.TimeFormatHHMMSEC, pRequest.VotEnddt, loc)
 
-	// 현재시간이 시작시간보다 이후면 수정안됨
-	if srvrTime.After(votStrdt) {
-		return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg
-	}
+	//// 현재시간이 시작시간보다 이후면 수정안됨
+	//if srvrTime.After(votStrdt) {
+	//	return false, bcnmafiacommon.E002221071, bcnmafiacommon.E002221071Msg
+	//}
 
 	// 종료시간이 시작시간보다 앞서면 수정 불가
 	if votEnddt.Before(votStrdt) {
