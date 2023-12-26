@@ -4163,6 +4163,7 @@ func CartVotDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		return false, bcnmafiacommon.E002221100, bcnmafiacommon.E002221099Msg
 	}
 
+	// 임시저장, 예약이 아니면 삭제 불가
 	if !(strings.Compare(cartVotStCd, bcnmafiacart.CartVotStTmpSv) == 0 || strings.Compare(cartVotStCd, bcnmafiacart.CartVotStRsv) == 0) {
 		return false, bcnmafiacommon.E002221107, bcnmafiacommon.E002221107Msg
 	}
