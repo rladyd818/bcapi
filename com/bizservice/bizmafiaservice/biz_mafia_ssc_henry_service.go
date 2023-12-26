@@ -3259,7 +3259,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
 						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
-						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
 						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
 						// 첨부파일 경로가 파일명임
@@ -3305,7 +3305,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
 						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
-						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
 						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
 						// 첨부파일 경로가 파일명임
@@ -3365,6 +3365,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
 			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
 			postFile.FileLogicPath = destFullUrl
+			postFile.PostFileNo = strmVideoObjectTag.PostFileNo
 			postFile.FileNm = filenameExt
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -5817,7 +5818,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
 											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
-											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.PostFileNo = pf.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 											// 첨부파일 경로가 파일명임
@@ -5864,7 +5865,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
 											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
-											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.PostFileNo = pf.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 											// 첨부파일 경로가 파일명임
@@ -5906,6 +5907,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 								postMergedFile.FileLogicPath = destFullUrl
+								postMergedFile.PostFileNo = pf.PostFileNo
 								postMergedFile.FileNm = filenameExt
 								postMergedFile.Regdt = srvrTime
 								postMergedFile.Regr = pMmbInfo.MmbRegId
@@ -6018,7 +6020,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
 								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
-								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 								// 첨부파일 경로가 파일명임
@@ -6066,7 +6068,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
 								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
-								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 								// 첨부파일 경로가 파일명임
@@ -6108,6 +6110,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 					postCreateFile.RegSeq = reqPostFile.PostApndFileIdx
 					postCreateFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 					postCreateFile.FileLogicPath = destFullUrl
+					postCreateFile.PostFileNo = strmVideoObjectTag.PostFileNo
 					postCreateFile.FileNm = filenameExt
 					postCreateFile.Regdt = srvrTime
 					postCreateFile.Regr = pMmbInfo.MmbRegId

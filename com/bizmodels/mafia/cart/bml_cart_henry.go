@@ -2887,11 +2887,11 @@ type PostFileForPostRegV130 struct {
 	CttMetaData      CttMetaData `json:"contents_meta_data" binding:"required"`           //콘텐츠메타데이터
 }
 type CttMetaData struct {
-	CttType         string `json:"contents_type" binding:"required"`                       //콘텐츠타입
-	CttOrgResolWdth int64  `json:"contents_original_resolu_width" binding:"required"`      //콘텐츠원본해상도너비
-	CttOrgResolHght int64  `json:"contents_original_resolu_height" binding:"required"`     //콘텐츠원본해상도높이
-	CttOrgRllgDrct  int64  `json:"contents_original_rolling_direction" binding:"required"` //콘텐츠원본회전방향
-	CttLenSec       int64  `json:"contents_length_seconds" binding:"required"`             //콘텐츠길이초
+	CttType         string `json:"contents_type" binding:"required"`                        //콘텐츠타입
+	CttOrgResolWdth int64  `json:"contents_original_resolu_width" binding:"omitempty"`      //콘텐츠원본해상도너비
+	CttOrgResolHght int64  `json:"contents_original_resolu_height" binding:"omitempty"`     //콘텐츠원본해상도높이
+	CttOrgRllgDrct  int64  `json:"contents_original_rolling_direction" binding:"omitempty"` //콘텐츠원본회전방향
+	CttLenSec       string `json:"contents_length_seconds" binding:"omitempty"`             //콘텐츠길이초
 }
 
 // VotInfoForPostReg 투표정보
@@ -2998,7 +2998,7 @@ func (p *PostFileForPostChgV130) Init() {
 	p.CttMetaData.CttType = ""
 	p.CttMetaData.CttOrgResolWdth = 0
 	p.CttMetaData.CttOrgResolHght = 0
-	p.CttMetaData.CttLenSec = 0
+	p.CttMetaData.CttLenSec = ""
 	p.CttMetaData.CttOrgRllgDrct = 0
 }
 
