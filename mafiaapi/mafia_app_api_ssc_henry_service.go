@@ -273,14 +273,12 @@ func sscrpPostReg(c *gin.Context) {
 		}
 
 		var (
-			reply                 bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
-			postRegResult         bmlmafiassc.SscrpPostRegReplyV110
-			sscrpPostInfoInqReply bmlmafiassc.SscrpPostInfoInqReply
-			resultFlag            bool
-			errCd, errMsg         string
+			reply         bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
+			postRegResult bmlmafiassc.SscrpPostRegReplyV110
+			resultFlag    bool
+			errCd, errMsg string
 		)
 		postRegResult, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostRegV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
-		reply.StrmVideoFileList = postRegResult.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiassc.SscrpPostInfoInqReq
@@ -288,8 +286,8 @@ func sscrpPostReg(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
 			pRequest.BltnNo = postRegResult.BltnNo
-			sscrpPostInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(sscrpPostInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = postRegResult.StrmVideoFileList
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -370,15 +368,13 @@ func sscrpPostChg(c *gin.Context) {
 		}
 
 		var (
-			reply                 bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
-			sscrpPostChgReply     bmlmafiassc.SscrpPostChgReplyV110
-			sscrpPostInfoInqReply bmlmafiassc.SscrpPostInfoInqReply
-			resultFlag            bool
-			errCd, errMsg         string
+			reply             bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
+			sscrpPostChgReply bmlmafiassc.SscrpPostChgReplyV110
+			resultFlag        bool
+			errCd, errMsg     string
 		)
 
 		sscrpPostChgReply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
-		reply.StrmVideoFileList = sscrpPostChgReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiassc.SscrpPostInfoInqReq
@@ -386,8 +382,8 @@ func sscrpPostChg(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
 			pRequest.BltnNo = sscrpPostChgReply.BltnNo
-			sscrpPostInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(sscrpPostInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = sscrpPostChgReply.StrmVideoFileList
 		}
 
 		// 정상 처리 및 오류 정보 회신

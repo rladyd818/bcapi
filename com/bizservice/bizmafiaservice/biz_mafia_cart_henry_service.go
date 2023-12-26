@@ -9769,6 +9769,48 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	return reply, true, "", ""
 }
 
+// PostInfoInqV120ForRegEdit : 게시물 등록/수정 을 위한 게시물  정보  조회
+// @Summary :
+// @Description :
+func PostInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReply4PostRegV130, bool, string, string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.PostInfoInqReply4PostRegV130
+
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
 // PostRegV110 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
@@ -11630,6 +11672,48 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
 		reply bmlmafiacart.CartNotiMttrInfoInqReplyV120
+
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
+// CartNotiMttrInfoInqV120ForRegEdit : 공지사항 등록/수정을 위한	공지사항  정보  조회
+// @Summary :
+// @Description :
+func CartNotiMttrInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq) (
+	bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130, bool, string, string) {
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
 
 		post           bmlmafiacart.PostInfoForPostInfoInqV120
 		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120

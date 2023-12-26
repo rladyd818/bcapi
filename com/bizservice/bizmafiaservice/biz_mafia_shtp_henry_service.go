@@ -445,7 +445,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 // @Description : 이미지는 커버로 사용됨. 동영상은 url에 파일명만 받아서 프리사인드경로를 받을 때 사용함
 func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	pRequest *bmlmafiashtp.ShtplPostRegReqV101) (
-	reply bmlmafiacart.PostInfoInqReply4PostRegV130, yn bool, errCd string, errMsg string) {
+	reply bmlmafiashtp.ShtplPostRegReply, yn bool, errCd string, errMsg string) {
 	var (
 		cartPost  dbmlmafiacart.CartPost
 		postFile  dbmlmafiacart.PostFile

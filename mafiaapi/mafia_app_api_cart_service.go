@@ -3871,14 +3871,12 @@ func postRegReq(c *gin.Context) {
 		}
 
 		var (
-			reply            bmlmafiacart.PostInfoInqReply4PostRegV130
-			postRegReply     bmlmafiacart.PostRegReplyV130
-			postInfoInqReply bmlmafiacart.PostInfoInqReplyV120
-			resultFlag       bool
-			errCd, errMsg    string
+			reply         bmlmafiacart.PostInfoInqReply4PostRegV130
+			postRegReply  bmlmafiacart.PostRegReplyV130
+			resultFlag    bool
+			errCd, errMsg string
 		)
 		postRegReply, resultFlag, errCd, errMsg = bizmafiaservice.PostRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReqV130))
-		reply.StrmVideoFileList = postRegReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiacart.PostInfoInqReq
@@ -3886,8 +3884,8 @@ func postRegReq(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.PostRegReqV130).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.PostRegReqV130).BrdNo
 			pRequest.BltnNo = postRegReply.BltnNo
-			postInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(postInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = postRegReply.StrmVideoFileList
 		}
 		// 등급 갱신
 		if resultFlag {
@@ -4063,14 +4061,12 @@ func postChgReq(c *gin.Context) {
 		}
 
 		var (
-			reply            bmlmafiacart.PostInfoInqReply4PostRegV130
-			postChgReply     bmlmafiacart.PostChgReplyV130
-			postInfoInqReply bmlmafiacart.PostInfoInqReplyV120
-			resultFlag       bool
-			errCd, errMsg    string
+			reply         bmlmafiacart.PostInfoInqReply4PostRegV130
+			postChgReply  bmlmafiacart.PostChgReplyV130
+			resultFlag    bool
+			errCd, errMsg string
 		)
 		postChgReply, resultFlag, errCd, errMsg = bizmafiaservice.PostChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReqV130))
-		reply.StrmVideoFileList = postChgReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiacart.PostInfoInqReq
@@ -4078,8 +4074,8 @@ func postChgReq(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.PostChgReqV130).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.PostChgReqV130).BrdNo
 			pRequest.BltnNo = postChgReply.BltnNo
-			postInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(postInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = postChgReply.StrmVideoFileList
 		}
 		// 등급 갱신
 		if resultFlag {
@@ -5148,14 +5144,12 @@ func cartNotiMttrRegReq(c *gin.Context) {
 		}
 
 		var (
-			reply                    bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
-			cartNotiMttrRegReply     bmlmafiacart.CartNotiMttrRegReplyV130
-			cartNotiMttrInfoInqReply bmlmafiacart.CartNotiMttrInfoInqReplyV120
-			resultFlag               bool
-			errCd, errMsg            string
+			reply                bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
+			cartNotiMttrRegReply bmlmafiacart.CartNotiMttrRegReplyV130
+			resultFlag           bool
+			errCd, errMsg        string
 		)
 		cartNotiMttrRegReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130))
-		reply.StrmVideoFileList = cartNotiMttrRegReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiacart.CartNotiMttrInfoInqReq
@@ -5163,8 +5157,8 @@ func cartNotiMttrRegReq(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130).BrdNo
 			pRequest.BltnNo = cartNotiMttrRegReply.BltnNo
-			cartNotiMttrInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(cartNotiMttrInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = cartNotiMttrRegReply.StrmVideoFileList
 		}
 		// 등급 갱신
 		if resultFlag {
@@ -5340,14 +5334,12 @@ func cartNotiMttrChgReq(c *gin.Context) {
 		}
 
 		var (
-			reply                    bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
-			cartNotiMttrChgReply     bmlmafiacart.CartNotiMttrChgReplyV130
-			cartNotiMttrInfoInqReply bmlmafiacart.CartNotiMttrInfoInqReplyV120
-			resultFlag               bool
-			errCd, errMsg            string
+			reply                bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
+			cartNotiMttrChgReply bmlmafiacart.CartNotiMttrChgReplyV130
+			resultFlag           bool
+			errCd, errMsg        string
 		)
 		cartNotiMttrChgReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130))
-		reply.StrmVideoFileList = cartNotiMttrChgReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiacart.CartNotiMttrInfoInqReq
@@ -5355,8 +5347,8 @@ func cartNotiMttrChgReq(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130).BrdNo
 			pRequest.BltnNo = cartNotiMttrChgReply.BltnNo
-			cartNotiMttrInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120(db, &mmbInfo, &pRequest)
-			_ = utility.RecastStruct(cartNotiMttrInfoInqReply, &reply)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = cartNotiMttrChgReply.StrmVideoFileList
 		}
 		// 등급 갱신
 		if resultFlag {

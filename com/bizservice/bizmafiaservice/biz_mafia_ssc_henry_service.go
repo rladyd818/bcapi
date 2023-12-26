@@ -2199,6 +2199,70 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	return reply, true, "", ""
 }
 
+// SscrpPostInfoInqForRegEdit : 구독 게시물 등록/수정을 위한 구독 게시물 정보 조회
+// @Summary :
+// @Description :
+func SscrpPostInfoInqForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
+	reply bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110, yn bool, errCd string, errMsg string) {
+
+	var (
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	// 비회원 - 게시판 공개여부에 의해 조회 가능여부 판단 - 조회 가능하다면 본문/댓글 공개여부에 따라 내용 처리
+	// 회원 - 운영자 - 원본보기 가능
+	// 회원 - 일반 - 구독자 원본 가능
+	// 회원 - 일반 - 비구독자는 비회원과 동일
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	//postInfo.BrdNo = post.BrdNo                                     //게시판번호
+	//postInfo.BrdTypCd = post.BrdTypCd                               //게시판유형코드
+	//postInfo.BltnNo = post.BltnNo                                   //게시번호
+	//postInfo.PostCtt = post.PostCtt                                 //게시물내용
+	//postInfo.PostMmbNo = post.PostMmbNo                             //게시물회원번호
+	//postInfo.PostMmbStCd = post.PostMmbStCd                         //게시물회원상태코드
+	//postInfo.PostMmbProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
+	//postInfo.PostMmbNick = post.PostMmbNick                         //게시물회원닉네임
+	//postInfo.PostRegdt = post.PostRegdt                             //게시물등록일
+	//postInfo.FileApndYn = post.FileApndYn                           //파일첨부여부
+	//postInfo.PostListVotInfo = bmlmafiacart.PostListVotInfo{
+	//	VotYn:      post.VotYn,      //투표여부
+	//	MmbVotStCd: post.MmbVotStCd, // 회원투표상태코드
+	//	MmbVotStNm: post.MmbVotStNm, // 회원투표상태명
+	//	VotStCd:    post.VotStCd,    // 투표상태코드
+	//	VotStNm:    post.VotStNm,    // 투표상태명
+	//}
+	//postInfo.FileTotCnt = post.FileTotCnt     //파일총수
+	//postInfo.ComentTotCnt = post.ComentTotCnt //댓글총수
+	//postInfo.ComentWrtgYn = post.ComentWrtgYn //댓글작성여부
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.PostSscrpPlanList = postSscrpPlans
+
+	return reply, true, "", ""
+}
+
 // MakeThumbnailPostFileImgParam
 type MakeThumbnailPostFileImgParam struct {
 	DestBucketName       string                // 목적지 버킷명
