@@ -132,20 +132,23 @@ func shtplPostReg(c *gin.Context) {
 		}
 
 		var (
-			pResult       bmlmafiashtp.ShtplPostRegReply
-			reply         bmlmafiacart.PostInfoInqReplyV120
-			resultFlag    bool
-			errCd, errMsg string
+			reply             bmlmafiacart.PostInfoInqReply4PostRegV130
+			shtplPostRegReply bmlmafiashtp.ShtplPostRegReply
+			postInfoInqReply  bmlmafiacart.PostInfoInqReplyV120
+			resultFlag        bool
+			errCd, errMsg     string
 		)
-		pResult, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostRegV101(db, &mmbInfo, reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101))
+		shtplPostRegReply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostRegV101(db, &mmbInfo, reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101))
+		reply.StrmVideoFileList = shtplPostRegReply.StrmVideoFileList
 
 		if resultFlag {
 			var pRequest bmlmafiacart.PostInfoInqReq
 			pRequest.MmbNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).MmbNo
 			pRequest.CartNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).BrdNo
-			pRequest.BltnNo = pResult.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostInfoInq(db, &mmbInfo, &pRequest)
+			pRequest.BltnNo = shtplPostRegReply.BltnNo
+			postInfoInqReply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostInfoInqNonCheckSt(db, &mmbInfo, &pRequest)
+			_ = utility.RecastStruct(postInfoInqReply, &reply)
 		}
 		// 등급 갱신
 		if resultFlag {

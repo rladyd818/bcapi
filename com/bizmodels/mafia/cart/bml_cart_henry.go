@@ -3,6 +3,7 @@ package cart
 import (
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
+	"net/http"
 	"time"
 )
 
@@ -2651,6 +2652,12 @@ type PostInfoForPostInfoInqV110 struct {
 	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"` //투표참여인원수
 }
 
+// PostInfoInqReply4PostRegV130 통합 게시물 응답 - 스트리밍 반영됨
+type PostInfoInqReply4PostRegV130 struct {
+	PostInfoInqReplyV120
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
+}
+
 // PostInfoInqReplyV120 "CART-17-002	게시물 정보 조회"
 type PostInfoInqReplyV120 struct {
 	BrdNo                   string                       `json:"board_number"`                        // 게시판번호
@@ -2857,6 +2864,11 @@ type PostRegReply struct {
 	BrdTypCd string `json:"board_type_code"` // 게시판유형코드
 	BltnNo   string `json:"bulletin_number"` // 게시번호
 }
+type StrmVideoFileList4ShtplPostRegReply struct {
+	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` // 스트리밍동영상파일순번
+	StrmVideoFileUrl   string      `json:"stremg_video_file_url"`         // 스트리밍동영상파일url
+	StrmVideoUpldHeadr http.Header `json:"stremg_video_upload_header"`    // 스트리밍동영상업로드헤더
+}
 
 // PostRegReplyV110 "CART-17-003	게시물 등록 요청"
 type PostRegReplyV110 struct {
@@ -2864,6 +2876,15 @@ type PostRegReplyV110 struct {
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// PostRegReplyV130 "CART-17-003	게시물 등록 요청"
+type PostRegReplyV130 struct {
+	BrdNo             string                                `json:"board_number"`                //게시판번호
+	BrdTypCd          string                                `json:"board_type_code"`             //게시판유형코드
+	BltnNo            string                                `json:"bulletin_number"`             //게시번호
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // PostFileForPostReg 게시물파일목록
@@ -2951,6 +2972,15 @@ type PostChgReplyV110 struct {
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// PostChgReplyV130 "CART-17-004	게시물 수정 요청"
+type PostChgReplyV130 struct {
+	BrdNo             string                                `json:"board_number"`                //게시판번호
+	BrdTypCd          string                                `json:"board_type_code"`             //게시판유형코드
+	BltnNo            string                                `json:"bulletin_number"`             //게시번호
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // DBPostFileForPostChg s3 파일 처리를 위한 객체
@@ -3559,6 +3589,12 @@ type ComentForCartNotiMttrInfoInq struct {
 	Regdt                     string `json:"registdate"`                             // 등록일
 }
 
+// CartNotiMttrInfoInqReply4CartNotiMttrRegV130	"CART-19-003	공지사항  등록  요청
+type CartNotiMttrInfoInqReply4CartNotiMttrRegV130 struct {
+	CartNotiMttrInfoInqReplyV120
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
+}
+
 // CartNotiMttrInfoInqReplyV120 "CART-19-002	 공지사항 정보 조회"
 type CartNotiMttrInfoInqReplyV120 struct {
 	BrdNo                   string                       `json:"board_number"`                        //게시판번호
@@ -3638,6 +3674,13 @@ type CartNotiMttrRegReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
+// CartNotiMttrRegReplyV130 "CART-19-003	 공지사항 등록 요청"
+type CartNotiMttrRegReplyV130 struct {
+	BltnNo            string                                `json:"bulletin_number"`             //게시번호
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
 // PostFileForCartNotiMttrReg 게시물파일목록
 type PostFileForCartNotiMttrReg struct {
 	PostApndFileDvCd string `json:"post_appendix_file_div_code" binding:"omitempty"` // 게시물첨부파일구분코드
@@ -3707,6 +3750,15 @@ type CartNotiMttrChgReplyV110 struct {
 	BrdTypCd          string                 `json:"board_type_code"`             //게시판유형코드
 	BltnNo            string                 `json:"bulletin_number"`             //게시번호
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
+}
+
+// CartNotiMttrChgReplyV130 "CART-19-004	 공지사항 수정 요청"
+type CartNotiMttrChgReplyV130 struct {
+	BrdNo             string                                `json:"board_number"`                //게시판번호
+	BrdTypCd          string                                `json:"board_type_code"`             //게시판유형코드
+	BltnNo            string                                `json:"bulletin_number"`             //게시번호
+	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // VotInfoForCartNotiMttrChg 투표정보

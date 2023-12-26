@@ -3,7 +3,6 @@ package shtp
 import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
-	"net/http"
 	"time"
 )
 
@@ -36,11 +35,11 @@ type ShtplPostRegReqV101 struct {
 	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReqV101               `json:"stremg_video_file_list" binding:"required"` // 스트리밍동영상파일목록
 }
 type ShtplPostRegReply struct {
-	BrdNo             string                                `json:"board_number"`                // 게시판번호
-	BrdTypCd          string                                `json:"board_type_code"`             // 게시판유형코드
-	BltnNo            string                                `json:"bulletin_number"`             // 게시번호
-	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
+	BrdNo             string                                             `json:"board_number"`                // 게시판번호
+	BrdTypCd          string                                             `json:"board_type_code"`             // 게시판유형코드
+	BltnNo            string                                             `json:"bulletin_number"`             // 게시번호
+	StrmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 type StrmVideoFileList4ShtplPostRegReq struct {
 	StrmVideoFileIdx int64  `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
@@ -50,11 +49,6 @@ type StrmVideoFileList4ShtplPostRegReqV101 struct {
 	StrmVideoFileIdx int64                    `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
 	StrmVideoFileNm  string                   `json:"stremg_video_file_name" binding:"required"`        // 스트리밍동영상파일명
 	CttMetaData      bmlmafiacart.CttMetaData `json:"contents_meta_data" binding:"required"`            //콘텐츠메타데이터
-}
-type StrmVideoFileList4ShtplPostRegReply struct {
-	StrmVideoFileIdx   int64       `json:"stremg_video_file_indexnumber"` // 스트리밍동영상파일순번
-	StrmVideoFileUrl   string      `json:"stremg_video_file_url"`         // 스트리밍동영상파일url
-	StrmVideoUpldHeadr http.Header `json:"stremg_video_upload_header"`    // 스트리밍동영상업로드헤더
 }
 
 // ShtplPostChgReq SHTP-02-002 숏플 게시물 수정 요청

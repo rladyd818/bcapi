@@ -9908,13 +9908,13 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostRegV130 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
-func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV130) (bmlmafiacart.PostRegReplyV110, bool, string, string) {
+func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV130) (bmlmafiacart.PostRegReplyV130, bool, string, string) {
 
 	var (
-		reply         bmlmafiacart.PostRegReplyV110
+		reply         bmlmafiacart.PostRegReplyV130
 		commonReq     bmlmafiassc.PostRegistrationReqV130
 		commonReqV100 bmlmafiassc.PostRegistrationReq
-		commonReply   bmlmafiassc.PostRegistrationReply
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
 		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
@@ -10029,6 +10029,7 @@ func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -10125,12 +10126,12 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostChgV130 : CART-17-004	게시물  수정  요청
 // @Summary :
 // @Description :
-func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV130) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
+func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV130) (bmlmafiacart.PostChgReplyV130, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostChgReplyV110
+		reply bmlmafiacart.PostChgReplyV130
 
 		commonReq   bmlmafiassc.PostEditReqV130
-		commonReply bmlmafiassc.PostEditReply
+		commonReply bmlmafiassc.PostEditForStreamingReply
 		encNew      *utility.ErrNCode
 
 		err    error
@@ -10196,6 +10197,7 @@ func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -11805,12 +11807,12 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Summary :
 // @Description :
 func CartNotiMttrRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReqV130) (
-	bmlmafiacart.CartNotiMttrRegReplyV110, bool, string, string) {
+	bmlmafiacart.CartNotiMttrRegReplyV130, bool, string, string) {
 	var (
-		reply         bmlmafiacart.CartNotiMttrRegReplyV110
+		reply         bmlmafiacart.CartNotiMttrRegReplyV130
 		commonReq     bmlmafiassc.PostRegistrationReqV130
 		commonReqV100 bmlmafiassc.PostRegistrationReq
-		commonReply   bmlmafiassc.PostRegistrationReply
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
 		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100006
@@ -11926,6 +11928,7 @@ func CartNotiMttrRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -12019,11 +12022,11 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // CartNotiMttrChgV130 : CART-19-004	공지사항  수정  요청
 // @Summary :
 // @Description :
-func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV130) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
+func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV130) (bmlmafiacart.CartNotiMttrChgReplyV130, bool, string, string) {
 	var (
-		reply       bmlmafiacart.CartNotiMttrChgReplyV110
+		reply       bmlmafiacart.CartNotiMttrChgReplyV130
 		commonReq   bmlmafiassc.PostEditReqV130
-		commonReply bmlmafiassc.PostEditReply
+		commonReply bmlmafiassc.PostEditForStreamingReply
 		encNew      *utility.ErrNCode
 
 		err    error
@@ -12088,6 +12091,7 @@ func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
