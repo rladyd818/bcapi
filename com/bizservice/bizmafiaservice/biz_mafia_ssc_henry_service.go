@@ -1592,6 +1592,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).
+		// 이제 '변환중' 상태도 조회되어야 하므로 상태체크하지 않음
 		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 공개/비공개 확인
 		// TODO 공개 비공개 여부에서 오류가 있을 수 있음. 확인 필요.
