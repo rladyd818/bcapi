@@ -555,6 +555,7 @@ func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			strmVideoObjectTag.Init()
 			strmVideoObjectTag.CartNo = commonReply.DbmlCart.CartNo
 			strmVideoObjectTag.BrdNo = commonReply.BrdNo
+			strmVideoObjectTag.BrdTypCd = commonReply.BrdTypCd
 			strmVideoObjectTag.BltnNo = commonReply.BltnNo
 			strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 			strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)

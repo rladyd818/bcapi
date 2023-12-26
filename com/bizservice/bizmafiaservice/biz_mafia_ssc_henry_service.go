@@ -3257,6 +3257,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.Init()
 						strmVideoObjectTag.CartNo = pRequest.CartNo
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
 						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
@@ -3302,6 +3303,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.Init()
 						strmVideoObjectTag.CartNo = pRequest.CartNo
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
 						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
@@ -5813,6 +5815,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.Init()
 											strmVideoObjectTag.CartNo = pRequest.CartNo
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
 											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
@@ -5859,6 +5862,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.Init()
 											strmVideoObjectTag.CartNo = pRequest.CartNo
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
 											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
@@ -6012,6 +6016,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.Init()
 								strmVideoObjectTag.CartNo = pRequest.CartNo
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
 								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
@@ -6059,6 +6064,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.Init()
 								strmVideoObjectTag.CartNo = pRequest.CartNo
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
 								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
