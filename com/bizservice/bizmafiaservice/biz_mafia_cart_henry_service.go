@@ -9736,13 +9736,13 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	var (
 		reply bmlmafiacart.PostInfoInqReplyV120
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV120
-		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
-		sympties       []bmlmafiacart.SymptyForPostInfoInq
-		coments        []bmlmafiacart.ComentForPostInfoInq
-		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
-		vots           []bmlmafiacart.VotItemForPostInfoInq
+		post      bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties  []bmlmafiacart.SymptyForPostInfoInq
+		coments   []bmlmafiacart.ComentForPostInfoInq
+		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo bmlmafiacart.VotInfoForPostInfoInq
+		vots    []bmlmafiacart.VotItemForPostInfoInq
 
 		req bmlmafiacart.PostInfoInqReq
 
@@ -9753,8 +9753,8 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -9778,13 +9778,13 @@ func PostInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	var (
 		reply bmlmafiacart.PostInfoInqReply4PostRegV130
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV120
-		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
-		sympties       []bmlmafiacart.SymptyForPostInfoInq
-		coments        []bmlmafiacart.ComentForPostInfoInq
-		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
-		vots           []bmlmafiacart.VotItemForPostInfoInq
+		post      bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties  []bmlmafiacart.SymptyForPostInfoInq
+		coments   []bmlmafiacart.ComentForPostInfoInq
+		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo bmlmafiacart.VotInfoForPostInfoInq
+		vots    []bmlmafiacart.VotItemForPostInfoInq
 
 		req bmlmafiacart.PostInfoInqReq
 
@@ -9795,8 +9795,8 @@ func PostInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -11673,13 +11673,13 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	var (
 		reply bmlmafiacart.CartNotiMttrInfoInqReplyV120
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV120
-		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
-		sympties       []bmlmafiacart.SymptyForPostInfoInq
-		coments        []bmlmafiacart.ComentForPostInfoInq
-		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
-		vots           []bmlmafiacart.VotItemForPostInfoInq
+		post      bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties  []bmlmafiacart.SymptyForPostInfoInq
+		coments   []bmlmafiacart.ComentForPostInfoInq
+		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo bmlmafiacart.VotInfoForPostInfoInq
+		vots    []bmlmafiacart.VotItemForPostInfoInq
 
 		req bmlmafiacart.PostInfoInqReq
 
@@ -11690,8 +11690,8 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -11715,13 +11715,13 @@ func CartNotiMttrInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInf
 	var (
 		reply bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
 
-		post           bmlmafiacart.PostInfoForPostInfoInqV120
-		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
-		sympties       []bmlmafiacart.SymptyForPostInfoInq
-		coments        []bmlmafiacart.ComentForPostInfoInq
-		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
-		votInfo        bmlmafiacart.VotInfoForPostInfoInq
-		vots           []bmlmafiacart.VotItemForPostInfoInq
+		post      bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties  []bmlmafiacart.SymptyForPostInfoInq
+		coments   []bmlmafiacart.ComentForPostInfoInq
+		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo bmlmafiacart.VotInfoForPostInfoInq
+		vots    []bmlmafiacart.VotItemForPostInfoInq
 
 		req bmlmafiacart.PostInfoInqReq
 
@@ -11732,8 +11732,8 @@ func CartNotiMttrInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInf
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

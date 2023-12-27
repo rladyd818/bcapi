@@ -2745,7 +2745,7 @@ func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "err", err, "updatedPostFileThumns", updatedPostFileThumns)
 		return
 	}
-	utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
+	//utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
 	if crdValid.RowsAffected < int64(len(updatedPostFileThumns)) {
 		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "updatedPostFileThumns", updatedPostFileThumns)
 		return
