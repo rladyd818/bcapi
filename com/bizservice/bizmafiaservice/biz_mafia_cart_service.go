@@ -1358,7 +1358,7 @@ func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 				scor
 			`)
 	d1 = d1.Table(`cart_mmb_grd`)
-	d1 = d1.Where(`cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?) AND use_yn = 'Y' ORDER BY cart_mmb_dv_cd ASC, auth_seq ASC, nft_hold_qnt DESC, scor DESC`, pRequest.CartNo)
+	d1 = d1.Where(`cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?) AND use_yn = 'Y' ORDER BY cart_mmb_dv_cd ASC, auth_seq DESC, nft_hold_qnt DESC, scor DESC`, pRequest.CartNo)
 	if err := d1.Scan(&resp.CartMmbGrdList).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdListInq-->CartMmbGrdList-->Scan", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())

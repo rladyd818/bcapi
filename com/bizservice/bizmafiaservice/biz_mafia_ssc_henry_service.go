@@ -1592,7 +1592,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).
-		Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cp`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+		// 이제 '변환중' 상태도 조회되어야 하므로 상태체크하지 않음
+		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 공개/비공개 확인
 		// TODO 공개 비공개 여부에서 오류가 있을 수 있음. 확인 필요.
 		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cb
@@ -1847,13 +1848,12 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		crdValid = nil
 	}
 
-	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
-	utility.EncConverter(enc, encNew)
-	if encNew.ErrCode() != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Err().Error())
-		return
-	}
+	//// 게시물 상태에 따른 오류 처리
+	//enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
+	//utility.EncConverter(enc, encNew)
+	//if encNew.ErrCode() != nil {
+	//	return
+	//}
 	// 차단회원의 게시물은 조회 불가
 	if IsTrue(post.BlkMmbYn) {
 		encNew.SetTag("PostInquiry --> IsTrue(post.BlkMmbYn)").
@@ -2140,6 +2140,70 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 // @Description :
 func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
 	reply bmlmafiassc.SscrpPostInfoInqReply, yn bool, errCd string, errMsg string) {
+
+	var (
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	// 비회원 - 게시판 공개여부에 의해 조회 가능여부 판단 - 조회 가능하다면 본문/댓글 공개여부에 따라 내용 처리
+	// 회원 - 운영자 - 원본보기 가능
+	// 회원 - 일반 - 구독자 원본 가능
+	// 회원 - 일반 - 비구독자는 비회원과 동일
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	//postInfo.BrdNo = post.BrdNo                                     //게시판번호
+	//postInfo.BrdTypCd = post.BrdTypCd                               //게시판유형코드
+	//postInfo.BltnNo = post.BltnNo                                   //게시번호
+	//postInfo.PostCtt = post.PostCtt                                 //게시물내용
+	//postInfo.PostMmbNo = post.PostMmbNo                             //게시물회원번호
+	//postInfo.PostMmbStCd = post.PostMmbStCd                         //게시물회원상태코드
+	//postInfo.PostMmbProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl //게시물회원프로필NFT카드이미지URL
+	//postInfo.PostMmbNick = post.PostMmbNick                         //게시물회원닉네임
+	//postInfo.PostRegdt = post.PostRegdt                             //게시물등록일
+	//postInfo.FileApndYn = post.FileApndYn                           //파일첨부여부
+	//postInfo.PostListVotInfo = bmlmafiacart.PostListVotInfo{
+	//	VotYn:      post.VotYn,      //투표여부
+	//	MmbVotStCd: post.MmbVotStCd, // 회원투표상태코드
+	//	MmbVotStNm: post.MmbVotStNm, // 회원투표상태명
+	//	VotStCd:    post.VotStCd,    // 투표상태코드
+	//	VotStNm:    post.VotStNm,    // 투표상태명
+	//}
+	//postInfo.FileTotCnt = post.FileTotCnt     //파일총수
+	//postInfo.ComentTotCnt = post.ComentTotCnt //댓글총수
+	//postInfo.ComentWrtgYn = post.ComentWrtgYn //댓글작성여부
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.PostSscrpPlanList = postSscrpPlans
+
+	return reply, true, "", ""
+}
+
+// SscrpPostInfoInqForRegEdit : 구독 게시물 등록/수정을 위한 구독 게시물 정보 조회
+// @Summary :
+// @Description :
+func SscrpPostInfoInqForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostInfoInqReq) (
+	reply bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110, yn bool, errCd string, errMsg string) {
 
 	var (
 		post           bmlmafiacart.PostInfoForPostInfoInqV120
@@ -2990,7 +3054,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 //
 //	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
 func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info,
-	pRequest bmlmafiassc.PostRegistrationReqV130) (reply bmlmafiassc.PostRegistrationReply) {
+	pRequest bmlmafiassc.PostRegistrationReqV130) (reply bmlmafiassc.PostRegistrationForStreamingReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
@@ -3010,10 +3074,13 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 		dbmlPostSscrpPlan  dbmlmafiassc.PostSscrpPlan
 		dbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan
 
+		strmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply // 반환할 스트리밍 파일 목록
+
 		// 게시물 처리 완료 후 가장 최후에 aws 에서 삭제할 파일 경로 목록
 		deleteAWSTmpFiles []UrlElement
 
 		existsPlan, existsVot, existsFile bool
+		postStCdForReg                    string
 
 		srvrTime time.Time
 		err      error
@@ -3070,6 +3137,8 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	existsPlan = IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
 	// 투표 유무
 	existsVot = IsTrue(pRequest.VotYn) && !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
+	// 게시물 등록시 기본적인 상태는 게시중
+	postStCdForReg = bcnmafiacart.CartPosting
 
 	// 첨부파일 누락
 	if existsFile {
@@ -3079,6 +3148,15 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
 				Logs("pRequest.PostFileList", pRequest.PostFileList)
 			return
+		} else {
+			// 요청정보에 동영상이 하나라도 존재한다면 동영상 처리 필요
+			for _, f := range pRequest.PostFileList {
+				if IsSame(f.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+					// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+					postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+					continue
+				}
+			}
 		}
 	}
 
@@ -3149,7 +3227,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 		cartPost.Title = sql.NullString{}
 	}
 	cartPost.Ctt = pRequest.PostCtt
-	cartPost.PostStCd = bcnmafiacart.CartPosting
+	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn
 	// 구독 게시물은 투표가 없음
 	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
@@ -3195,6 +3273,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 
 			presignedRequestInfo bmlmafiacart.PresignedRequestInfo
 			strmVideoObjectTag   bmlmafiacart.StrmVideoObjectTag
+			strmVideoFile        bmlmafiacart.StrmVideoFileList4ShtplPostRegReply
 
 			//filename    string
 			//ext         string
@@ -3257,8 +3336,9 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.Init()
 						strmVideoObjectTag.CartNo = pRequest.CartNo
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
-						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
 						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
 						// 첨부파일 경로가 파일명임
@@ -3302,8 +3382,9 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 						strmVideoObjectTag.Init()
 						strmVideoObjectTag.CartNo = pRequest.CartNo
 						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
 						strmVideoObjectTag.BltnNo = cartPost.BltnNo
-						strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
 						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
 						// 첨부파일 경로가 파일명임
@@ -3363,6 +3444,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
 			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
 			postFile.FileLogicPath = destFullUrl
+			postFile.PostFileNo = strmVideoObjectTag.PostFileNo
 			postFile.FileNm = filenameExt
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -3371,6 +3453,14 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 임시디렉토리의 파일 삭제
 			// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
 			deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
+
+			// 동영상인 경우 메타데이터 생성
+			if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				strmVideoFile.StrmVideoFileIdx = postFile.RegSeq
+				strmVideoFile.StrmVideoFileUrl = postFile.FileLogicPath
+				strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
+				strmVideoFileList = append(strmVideoFileList, strmVideoFile)
+			}
 		}
 
 		// 게시물 첨부파일 등록
@@ -3778,12 +3868,12 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Summary :
 // @Description :
 func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReq) (
-	bmlmafiassc.SscrpPostRegReply, bool, string, string) {
+	bmlmafiassc.SscrpPostRegReplyV110, bool, string, string) {
 	var (
-		reply         bmlmafiassc.SscrpPostRegReply
+		reply         bmlmafiassc.SscrpPostRegReplyV110
 		commonReq     bmlmafiassc.PostRegistrationReqV130
 		commonReqV100 bmlmafiassc.PostRegistrationReq
-		commonReply   bmlmafiassc.PostRegistrationReply
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
 		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
@@ -3895,6 +3985,7 @@ func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -5480,7 +5571,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 // Description : encNew가 nil 이면 오류 발생함에 유의. 요청파라미터 및 반환값은 게시물 등록과 동일함.  함수파라미터에 게시판 유형에 따라 처리됨.
 // pBrdTypCd : 호출하는 API가 어떤 게시판 종류인지의 코드
 func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info, pRequest bmlmafiassc.PostEditReqV130) (
-	reply bmlmafiassc.PostEditReply) {
+	reply bmlmafiassc.PostEditForStreamingReply) {
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
@@ -5499,6 +5590,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 		postFile       dbmlmafiacart.PostFile
 		postFiles      []dbmlmafiacart.PostFile
 
+		strmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply // 반환할 스트리밍 파일 목록
+
 		sscrpPlansOfPost []dbmlmafiassc.SscrpPlan // 게시물의 구독 플랜
 
 		delDbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan // 삭제할 게시물구독플랜 목록
@@ -5509,6 +5602,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 		deleteAWSTmpFiles []UrlElement
 
 		existsPlan, existsFile bool
+		postStCdForReg         string
 
 		srvrTime     time.Time
 		err          error
@@ -5568,6 +5662,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 	// 첨부파일 누락
 	if existsFile {
+		// 게시물 등록시 기본적인 상태는 게시중
+		postStCdForReg = bcnmafiacart.CartPosting
 		if len(pRequest.PostFileList) < 1 {
 			encNew.SetTag("PostEdit --> len(pRequest.PostFileList)").
 				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
@@ -5687,6 +5783,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 			presignedRequestInfo bmlmafiacart.PresignedRequestInfo
 			strmVideoObjectTag   bmlmafiacart.StrmVideoObjectTag
+			strmVideoFile        bmlmafiacart.StrmVideoFileList4ShtplPostRegReply
 
 			reqPostFileV120 bmlmafiacart.PostFileForPostChgV120
 		)
@@ -5813,8 +5910,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.Init()
 											strmVideoObjectTag.CartNo = pRequest.CartNo
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
-											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.PostFileNo = pf.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 											// 첨부파일 경로가 파일명임
@@ -5825,6 +5923,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 													SetErr(err).
 													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 											}
+											// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+											postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -5859,8 +5959,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 											strmVideoObjectTag.Init()
 											strmVideoObjectTag.CartNo = pRequest.CartNo
 											strmVideoObjectTag.BrdNo = pRequest.BrdNo
+											strmVideoObjectTag.BrdTypCd = pBrdTypCd
 											strmVideoObjectTag.BltnNo = cartPost.BltnNo
-											strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+											strmVideoObjectTag.PostFileNo = pf.PostFileNo
 											strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 											strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 											// 첨부파일 경로가 파일명임
@@ -5871,6 +5972,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 													SetErr(err).
 													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 											}
+											// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+											postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -5902,6 +6005,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 								postMergedFile.FileLogicPath = destFullUrl
+								postMergedFile.PostFileNo = pf.PostFileNo
 								postMergedFile.FileNm = filenameExt
 								postMergedFile.Regdt = srvrTime
 								postMergedFile.Regr = pMmbInfo.MmbRegId
@@ -5909,6 +6013,14 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 
 								// 임시 디렉토리 파일은 차후 삭제
 								deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
+
+								// 동영상인 경우 메타데이터 생성
+								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+									strmVideoFile.StrmVideoFileIdx = postMergedFile.RegSeq
+									strmVideoFile.StrmVideoFileUrl = postMergedFile.FileLogicPath
+									strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
+									strmVideoFileList = append(strmVideoFileList, strmVideoFile)
+								}
 							} else {
 								// 임시디렉토리가 아니라면 순번만 변경해서 merge
 								_ = utility.RecastStruct(pf, &postMergedFile)
@@ -6012,8 +6124,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.Init()
 								strmVideoObjectTag.CartNo = pRequest.CartNo
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
-								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 								// 첨부파일 경로가 파일명임
@@ -6024,6 +6137,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 										SetErr(err).
 										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 								}
+								// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+								postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
@@ -6059,8 +6174,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								strmVideoObjectTag.Init()
 								strmVideoObjectTag.CartNo = pRequest.CartNo
 								strmVideoObjectTag.BrdNo = pRequest.BrdNo
+								strmVideoObjectTag.BrdTypCd = pBrdTypCd
 								strmVideoObjectTag.BltnNo = cartPost.BltnNo
-								strmVideoObjectTag.PostFileNo = postFile.PostFileNo
+								strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
 								strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
 								strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
 								// 첨부파일 경로가 파일명임
@@ -6071,6 +6187,8 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 										SetErr(err).
 										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 								}
+								// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+								postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
@@ -6102,10 +6220,19 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 					postCreateFile.RegSeq = reqPostFile.PostApndFileIdx
 					postCreateFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 					postCreateFile.FileLogicPath = destFullUrl
+					postCreateFile.PostFileNo = strmVideoObjectTag.PostFileNo
 					postCreateFile.FileNm = filenameExt
 					postCreateFile.Regdt = srvrTime
 					postCreateFile.Regr = pMmbInfo.MmbRegId
 					postCreateFiles = append(postCreateFiles, postCreateFile)
+
+					// 동영상인 경우 메타데이터 생성
+					if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+						strmVideoFile.StrmVideoFileIdx = postMergedFile.RegSeq
+						strmVideoFile.StrmVideoFileUrl = postMergedFile.FileLogicPath
+						strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
+						strmVideoFileList = append(strmVideoFileList, strmVideoFile)
+					}
 
 					// 임시 디렉토리 파일은 차후 삭제
 					deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
@@ -6333,7 +6460,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 	//cartPost.Title = &sql.NullString{}
 	cartPost.Ctt = pRequest.PostCtt
-	//cartPost.PostStCd = bcnmafiacart.CartPosting
+	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn
 	cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(pRequest.PostFileList)), Valid: true}
 	//cartPost.ComentTotCnt = 0
@@ -6388,6 +6515,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 	reply.BrdNo = myDbmlCartBrd.BrdNo
 	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
 	reply.BltnNo = cartPost.BltnNo
+	reply.StrmVideoFileList = strmVideoFileList
 
 	reply.IsMovedFiles = isMovedFiles
 
@@ -6486,11 +6614,11 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Summary :
 // @Description :
 func SscrpPostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostChgReq) (
-	reply bmlmafiassc.SscrpPostChgReply, yn bool, errCd string, errMsg string) {
+	reply bmlmafiassc.SscrpPostChgReplyV110, yn bool, errCd string, errMsg string) {
 
 	var (
 		commonReq   bmlmafiassc.PostEditReqV130
-		commonReply bmlmafiassc.PostEditReply
+		commonReply bmlmafiassc.PostEditForStreamingReply
 		encNew      *utility.ErrNCode
 
 		err    error
@@ -6555,6 +6683,7 @@ func SscrpPostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }

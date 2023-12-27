@@ -9769,6 +9769,48 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	return reply, true, "", ""
 }
 
+// PostInfoInqV120ForRegEdit : 게시물 등록/수정 을 위한 게시물  정보  조회
+// @Summary :
+// @Description :
+func PostInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostInfoInqReq) (bmlmafiacart.PostInfoInqReply4PostRegV130, bool, string, string) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.PostInfoInqReply4PostRegV130
+
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
 // PostRegV110 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
@@ -9908,13 +9950,13 @@ func PostRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostRegV130 : CART-17-003	게시물  등록  요청
 // @Summary :
 // @Description :
-func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV130) (bmlmafiacart.PostRegReplyV110, bool, string, string) {
+func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV130) (bmlmafiacart.PostRegReplyV130, bool, string, string) {
 
 	var (
-		reply         bmlmafiacart.PostRegReplyV110
+		reply         bmlmafiacart.PostRegReplyV130
 		commonReq     bmlmafiassc.PostRegistrationReqV130
 		commonReqV100 bmlmafiassc.PostRegistrationReq
-		commonReply   bmlmafiassc.PostRegistrationReply
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
 		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100002
@@ -10029,6 +10071,7 @@ func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -10125,12 +10168,12 @@ func PostChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // PostChgV130 : CART-17-004	게시물  수정  요청
 // @Summary :
 // @Description :
-func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV130) (bmlmafiacart.PostChgReplyV110, bool, string, string) {
+func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostChgReqV130) (bmlmafiacart.PostChgReplyV130, bool, string, string) {
 	var (
-		reply bmlmafiacart.PostChgReplyV110
+		reply bmlmafiacart.PostChgReplyV130
 
 		commonReq   bmlmafiassc.PostEditReqV130
-		commonReply bmlmafiassc.PostEditReply
+		commonReply bmlmafiassc.PostEditForStreamingReply
 		encNew      *utility.ErrNCode
 
 		err    error
@@ -10196,6 +10239,7 @@ func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -11662,6 +11706,48 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	return reply, true, "", ""
 }
 
+// CartNotiMttrInfoInqV120ForRegEdit : 공지사항 등록/수정을 위한	공지사항  정보  조회
+// @Summary :
+// @Description :
+func CartNotiMttrInfoInqV120ForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrInfoInqReq) (
+	bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130, bool, string, string) {
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		reply bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
+
+		post           bmlmafiacart.PostInfoForPostInfoInqV120
+		postFiles      []bmlmafiacart.PostFileForPostInfoInqV120
+		sympties       []bmlmafiacart.SymptyForPostInfoInq
+		coments        []bmlmafiacart.ComentForPostInfoInq
+		postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		votInfo        bmlmafiacart.VotInfoForPostInfoInq
+		vots           []bmlmafiacart.VotItemForPostInfoInq
+
+		req bmlmafiacart.PostInfoInqReq
+
+		encNew *utility.ErrNCode
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(post, &reply)
+	reply.PostFileList = postFiles
+	reply.SymptyList = sympties
+	reply.ComentList = coments
+	reply.VotInfo = votInfo
+	reply.VotList = vots
+
+	return reply, true, "", ""
+}
+
 // CartNotiMttrRegV110 : CART-19-003	공지사항  등록  요청
 // @Summary :
 // @Description :
@@ -11805,12 +11891,12 @@ func CartNotiMttrRegV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Summary :
 // @Description :
 func CartNotiMttrRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrRegReqV130) (
-	bmlmafiacart.CartNotiMttrRegReplyV110, bool, string, string) {
+	bmlmafiacart.CartNotiMttrRegReplyV130, bool, string, string) {
 	var (
-		reply         bmlmafiacart.CartNotiMttrRegReplyV110
+		reply         bmlmafiacart.CartNotiMttrRegReplyV130
 		commonReq     bmlmafiassc.PostRegistrationReqV130
 		commonReqV100 bmlmafiassc.PostRegistrationReq
-		commonReply   bmlmafiassc.PostRegistrationReply
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
 		encNew        *utility.ErrNCode
 
 		pushMsgData      bmlmafiacommon.PushMsgAL00100006
@@ -11926,6 +12012,7 @@ func CartNotiMttrRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	}
 
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }
@@ -12019,11 +12106,11 @@ func CartNotiMttrChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // CartNotiMttrChgV130 : CART-19-004	공지사항  수정  요청
 // @Summary :
 // @Description :
-func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV130) (bmlmafiacart.CartNotiMttrChgReplyV110, bool, string, string) {
+func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNotiMttrChgReqV130) (bmlmafiacart.CartNotiMttrChgReplyV130, bool, string, string) {
 	var (
-		reply       bmlmafiacart.CartNotiMttrChgReplyV110
+		reply       bmlmafiacart.CartNotiMttrChgReplyV130
 		commonReq   bmlmafiassc.PostEditReqV130
-		commonReply bmlmafiassc.PostEditReply
+		commonReply bmlmafiassc.PostEditForStreamingReply
 		encNew      *utility.ErrNCode
 
 		err    error
@@ -12088,6 +12175,7 @@ func CartNotiMttrChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 	reply.BrdNo = commonReply.BrdNo
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
 	return reply, true, "", ""
 }

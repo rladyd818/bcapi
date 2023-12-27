@@ -273,8 +273,8 @@ func sscrpPostReg(c *gin.Context) {
 		}
 
 		var (
-			postRegResult bmlmafiassc.SscrpPostRegReply
-			reply         bmlmafiassc.SscrpPostInfoInqReply
+			reply         bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
+			postRegResult bmlmafiassc.SscrpPostRegReplyV110
 			resultFlag    bool
 			errCd, errMsg string
 		)
@@ -286,7 +286,8 @@ func sscrpPostReg(c *gin.Context) {
 			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
 			pRequest.BltnNo = postRegResult.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, &pRequest)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = postRegResult.StrmVideoFileList
 		}
 
 		// 정상 처리 및 오류 정보 회신
@@ -367,21 +368,22 @@ func sscrpPostChg(c *gin.Context) {
 		}
 
 		var (
-			postChgResult bmlmafiassc.SscrpPostChgReply
-			reply         bmlmafiassc.SscrpPostInfoInqReply
-			resultFlag    bool
-			errCd, errMsg string
+			reply             bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
+			sscrpPostChgReply bmlmafiassc.SscrpPostChgReplyV110
+			resultFlag        bool
+			errCd, errMsg     string
 		)
 
-		postChgResult, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
+		sscrpPostChgReply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
 
 		if resultFlag {
 			var pRequest bmlmafiassc.SscrpPostInfoInqReq
 			pRequest.MmbNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).MmbNo
 			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
 			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
-			pRequest.BltnNo = postChgResult.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInq(db, &mmbInfo, &pRequest)
+			pRequest.BltnNo = sscrpPostChgReply.BltnNo
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
+			reply.StrmVideoFileList = sscrpPostChgReply.StrmVideoFileList
 		}
 
 		// 정상 처리 및 오류 정보 회신
