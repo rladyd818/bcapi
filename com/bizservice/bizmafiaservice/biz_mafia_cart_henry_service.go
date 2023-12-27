@@ -1815,6 +1815,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 가입 카르텔 목록 이미지
 			bcnmafiacart.ImgTypeCartSearchList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
 		},
+		// CART-03-004 숏플 게시물 목록 조회
+		bcnmafiacart.PathtailShrtplebulletinarticleslistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+		},
 		// CART-04-001	카르텔  정보  조회
 		bcnmafiacart.PathtailCartlinfoinquiry: {
 			// 카르텔홈	상단 배경 이미지
@@ -2051,6 +2056,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 		bcnmafiacart.PathtailRecomcartllistinquiry: {
 			// 가입 카르텔 목록 이미지
 			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
+		},
+		// CART-03-004 숏플 게시물 목록 조회
+		bcnmafiacart.PathtailShrtplebulletinarticleslistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 		},
 		// CART-04-001	카르텔  정보  조회
 		bcnmafiacart.PathtailCartlinfoinquiry: {
@@ -5259,6 +5269,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 					 , mmb_info.nick                                                                    PostMmbNick
 					 , mmb_blk.blk_mmb_reg_id
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), ?, ?)                         	BlkMmbYn
+					, nci.file_logic_path                                                               ProfNftCrdImgUrl
 					 , if(isnull(nullif(mmb_blk.blk_mmb_reg_id, '')), a.ctt, '')                        Ctt
 					 , mmb_info.mmb_no                                                                  PostMmbNo
 					 , mmb_info.mmb_st_cd                                                               PostMmbStCd
@@ -5282,6 +5293,10 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		// 게시물의 게시자 : 탈퇴하였더라도 조회되어야 함.
 		Joins(`inner join (select * from mmb_info) mmb_info
 						on mmb_info.mmb_reg_id = a.mmb_reg_id`).
+		// 이미지 사이즈
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
+					on nci.mmb_reg_id = mmb_info.mmb_reg_id`,
+			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
 		// 게시물에 대한 요청자의 공감
 		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mps
 						on mps.cart_post_reg_id = a.cart_post_reg_id`, pMmbInfo.MmbRegId).
@@ -5309,20 +5324,21 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	for _, v := range postList {
 		if strings.Compare(bltnNo, v.BltnNo) != 0 {
 			reply.PostList = append(reply.PostList, bmlmafiacart.PostList4ShtplBltnAtclListInqReply{
-				CartNo:       v.CartNo,
-				BrdNo:        v.BrdNo,
-				BrdTypCd:     v.BrdTypCd,
-				BltnNo:       v.BltnNo,
-				PostMmbNo:    v.PostMmbNo,
-				PostMmbStCd:  v.PostMmbStCd,
-				PostMmbNick:  v.PostMmbNick,
-				BlkMmbYn:     v.BlkMmbYn,
-				Ctt:          v.Ctt,
-				SymptyIconCd: v.SymptyIconCd,
-				SymptyCnt:    v.SymptyCnt,
-				ComentCnt:    v.ComentCnt,
-				Regdt:        v.Regdt,
-				PostFileList: postFileList,
+				CartNo:           v.CartNo,
+				BrdNo:            v.BrdNo,
+				BrdTypCd:         v.BrdTypCd,
+				BltnNo:           v.BltnNo,
+				PostMmbNo:        v.PostMmbNo,
+				PostMmbStCd:      v.PostMmbStCd,
+				PostMmbNick:      v.PostMmbNick,
+				BlkMmbYn:         v.BlkMmbYn,
+				ProfNftCrdImgUrl: v.ProfNftCrdImgUrl,
+				Ctt:              v.Ctt,
+				SymptyIconCd:     v.SymptyIconCd,
+				SymptyCnt:        v.SymptyCnt,
+				ComentCnt:        v.ComentCnt,
+				Regdt:            v.Regdt,
+				PostFileList:     postFileList,
 			})
 			bltnNo = v.BltnNo
 			fileNum = v.FileTotal
