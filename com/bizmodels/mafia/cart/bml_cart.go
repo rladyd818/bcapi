@@ -880,6 +880,7 @@ type SscrpUnfySscrpEndPtclReply struct {
 type StrmVideoObjectTag struct {
 	CartNo       string `json:"cartl_number"`        // 카르텔번호
 	BrdNo        string `json:"board_number"`        // 게시판번호
+	BrdTypCd     string `json:"board_type_code"`     // 게시판유형코드
 	BltnNo       string `json:"bulletin_number"`     // 게시번호
 	PostFileNo   string `json:"post_file_number"`    // 게시물파일번호
 	TrnfFilePath string `json:"transform_file_path"` // 변환파일경로
@@ -891,6 +892,7 @@ type StrmVideoObjectTag struct {
 func (s *StrmVideoObjectTag) Init() {
 	s.CartNo = ""
 	s.BrdNo = ""
+	s.BrdTypCd = ""
 	s.BltnNo = ""
 	s.PostFileNo = ""
 	s.TrnfFilePath = ""

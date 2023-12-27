@@ -139,6 +139,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMemAuth.POST("/pinnumberlostmphonecertfcnumberrequest", pinNoLostCphoneCertNoReq) // MEM-22-004	핀번호 분실 휴대폰 인증번호 요청
 	}
 
+	// IPFS
+	rgIPFSApi := r.Group("/ipfs").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgIPFSApi.POST("/accountcre", AccountCreReq)
+		rgIPFSApi.POST("/accountreg", AccountRegReq)
+		rgIPFSApi.POST("/fileupld", FileUpldReq)
+		rgIPFSApi.POST("/filednld", FileDnldReq)
+		rgIPFSApi.POST("/accountownstnsf", AccountOwnsTnsfReq)
+		rgIPFSApi.POST("/fileownsudtk", FileOwnsUdtkReq)
+	}
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
