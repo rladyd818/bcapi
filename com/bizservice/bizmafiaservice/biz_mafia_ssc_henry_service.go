@@ -638,7 +638,7 @@ func getCartNBrdNEntryNonCheckAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, e
 		enc.SetStack("getCartNBrdNEntryNonCheckAuth --> getCartNBrdNEntryV110()")
 		return
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNonCheckAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
+	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryNonCheckAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCart)
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
@@ -678,7 +678,7 @@ func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, 
 		enc.SetStack("getCartNBrdNEntryNonCheckAuth --> getCartNBrdNEntryV110()")
 		return
 	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryCheckPostAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
+	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryCheckPostAuth --> cartNBrdNEntyV110", cartNBrdNEntyV110)
 
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pCart)
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbNtryCartInfo)
@@ -824,7 +824,7 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	crdValid = nil
-	encNew.Logging("SscrpBrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
+	//encNew.Logging("SscrpBrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
 
 	// 카르텔의 게시판 마지막 번호
 	err = db.Select(`cb.srt_seq`).
@@ -2164,7 +2164,8 @@ func SscrpPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 회원 - 일반 - 구독자 원본 가능
 	// 회원 - 일반 - 비구독자는 비회원과 동일
 	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	encNew.Logging("InqPostInfo()", votInfo, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -2228,7 +2229,8 @@ func SscrpPostInfoInqForRegEdit(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReq
 	// 회원 - 일반 - 구독자 원본 가능
 	// 회원 - 일반 - 비구독자는 비회원과 동일
 	post, postFiles, sympties, coments, postSscrpPlans, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeSscrp, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, votInfo, vots)
+	encNew.Logging("InqPostInfo()", votInfo, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -2582,7 +2584,7 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			return
 		}
 		crdValid = nil
-		encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+		//encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
 	// DB 시간 조회
@@ -3207,7 +3209,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			return
 		}
 		crdValid = nil
-		encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+		//encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
 	// DB 시간 조회
@@ -4892,7 +4894,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 			return
 		}
 		crdValid = nil
-		encNew.Logging("PostEdit --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+		//encNew.Logging("PostEdit --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
 	// 기존 게시물 조회
@@ -5444,7 +5446,7 @@ func PostEdit(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCo
 				return
 			}
 			crdValid = nil
-			encNew.Logging("PostEdit --> Find(&addDbmlPostSscrpPlans)", "pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList, "addDbmlPostSscrpPlans", addDbmlPostSscrpPlans)
+			//encNew.Logging("PostEdit --> Find(&addDbmlPostSscrpPlans)", "pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList, "addDbmlPostSscrpPlans", addDbmlPostSscrpPlans)
 		}
 
 		// 플랜게시물 테이블에서 삭제할 플랜 처리
@@ -5708,7 +5710,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 			return
 		}
 		crdValid = nil
-		encNew.Logging("PostEdit --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+		//encNew.Logging("PostEdit --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
 	// 기존 게시물 조회
@@ -6409,7 +6411,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 				return
 			}
 			crdValid = nil
-			encNew.Logging("PostEdit --> Find(&addDbmlPostSscrpPlans)", "pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList, "addDbmlPostSscrpPlans", addDbmlPostSscrpPlans)
+			//encNew.Logging("PostEdit --> Find(&addDbmlPostSscrpPlans)", "pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList, "addDbmlPostSscrpPlans", addDbmlPostSscrpPlans)
 		}
 
 		// 플랜게시물 테이블에서 삭제할 플랜 처리
