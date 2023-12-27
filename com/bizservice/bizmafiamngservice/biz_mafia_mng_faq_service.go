@@ -107,7 +107,7 @@ func FaqDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bm
 	d1 := db.Select(`
 			fi.faq_no,
 			fi.faq_dv_cd,
-			CASE WHEN ISNULL(fi.prts_faq_reg_id) = 0 THEN (SELECT fi2.faq_no FROM faq_info fi2 WHERE fi2.faq_reg_id = (fi3.prts_faq_reg_id FROM faq_info fi3 WHERE fi3.faq_no = ?)) ELSE '' END AS upr_faq_no,
+			CASE WHEN ISNULL(fi.prts_faq_reg_id) = 0 THEN (SELECT fi2.faq_no FROM faq_info fi2 WHERE fi2.faq_reg_id = (SELECT fi3.prts_faq_reg_id FROM faq_info fi3 WHERE fi3.faq_no = ?)) ELSE '' END AS upr_faq_no,
 			fi.title,
 			fi.ctt,
 			fi.regdt,
