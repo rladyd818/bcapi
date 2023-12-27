@@ -3728,6 +3728,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	reply.BrdNo = myDbmlCartBrd.BrdNo
 	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
 	reply.BltnNo = cartPost.BltnNo
+	reply.StrmVideoFileList = strmVideoFileList
 
 	reply.DbmlCart = &myDbmlCart
 	reply.DbmlCartBrd = &myDbmlCartBrd
