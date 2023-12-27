@@ -557,7 +557,7 @@ func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 			strmVideoObjectTag.BrdNo = commonReply.BrdNo
 			strmVideoObjectTag.BrdTypCd = commonReply.BrdTypCd
 			strmVideoObjectTag.BltnNo = commonReply.BltnNo
-			strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
+			strmVideoObjectTag.PostFileNo = postFile.PostFileNo
 			strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
 			strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
 			presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(bcnmafiacart.CartBrdTypeShortPle, v.StrmVideoFileNm, strmVideoObjectTag)
