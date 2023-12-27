@@ -1926,6 +1926,10 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
+		//// 카르텔 투표 게시판 : 사용중
+		//// 미가입자는 공개 게시판만 조회
+		//Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ? and if(isnull(?), rlse_yn = ?, 1=1)) cvb
+		//            on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo, myDbmlMmbNtryCartInfo.MmbRegId, bcnmafiacart.FlagY).
 		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_st_cd = ? and (now() >= vot_strdt and now() <= vot_enddt)) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, bcnmafiacart.CartVotStIng).
@@ -2147,6 +2151,10 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 투표 게시판
 		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
+		//// 카르텔 투표 게시판 : 사용중
+		//// 미가입자는 공개 게시판만 조회
+		//Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ? and if(isnull(?), rlse_yn = ?, 1=1)) cvb
+		//            on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo, myDbmlMmbNtryCartInfo.MmbRegId, bcnmafiacart.FlagY).
 		// 카르텔 투표
 		Joins(`inner join (select * from cart_vot where cart_vot_st_cd = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, bcnmafiacart.CartVotStEnd).
@@ -2296,7 +2304,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		myDbmlCart dbmlmafiacart.Cart
 		//myDbmlCartVot         dbmlmafiacart.CartVot
 		//myDbmlCartVotBrd      dbmlmafiacart.CartVotBrd
-		//myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
 		//mmbInfo               dbmlmafiamem.MmbInfo
 		//myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
 
@@ -2318,7 +2326,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 기본정보 조회 - 투표 진행 중만 조회
-	myDbmlCart, _, _, _, _, _ = getVotNAuthWithCheckVotSt(
+	myDbmlCart, _, _, myDbmlMmbNtryCartInfo, _, _ = getVotNAuthWithCheckVotSt(
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
@@ -2340,8 +2348,9 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 카르텔 : 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_st_cd = ?) c`, myDbmlCart.CartRegId, bcnmafiacart.CartUsing).
 		// 카르텔 투표 게시판 : 사용중
-		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ?) cvb
-                    on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo).
+		// 미가입자는 공개 게시판만 조회
+		Joins(`inner join (select * from cart_vot_brd where cart_vot_brd_st_cd = ? and cart_vot_brd_no = ? and if(isnull(?), rlse_yn = ?, 1=1)) cvb
+                    on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo, myDbmlMmbNtryCartInfo.MmbRegId, bcnmafiacart.FlagY).
 		// 카르텔 투표 - 투표 상태코드가 어떻든 조회하면 됨
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
@@ -2378,13 +2387,13 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
 		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
-		// 카르텔 투표 권한
-		Joins(`inner join cart_vot_auth cva
-                    on cva.cart_vot_reg_id = cv.cart_vot_reg_id`).
 		// 요청자의 카르텔 가입 정보
 		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
-                    on mnci.cart_reg_id = cvb.cart_reg_id
-						and mnci.cart_mmb_grd_reg_id = cva.cart_mmb_grd_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId).
+                    on mnci.cart_reg_id = cvb.cart_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId).
+		// 카르텔 투표 권한
+		Joins(`left join cart_vot_auth cva
+                    on cva.cart_vot_reg_id = cv.cart_vot_reg_id
+						and mnci.cart_mmb_grd_reg_id = cva.cart_mmb_grd_reg_id`).
 		// 요청자 회원 정보
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ? and mmb_no = ?) mi
                     on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.StepAllCompl, pRequest.MmbNo).
