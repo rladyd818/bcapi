@@ -66,14 +66,16 @@ var (
 		bcnmafiacart.ImgResolSize1920: {Width: 1920, Height: 300},
 	}
 
-	// PostFileImgResolCds 게시물 첨부파일 이미지의 생성해야할 이미지 목록 - 해상도가 동일할 수 있으므로 중복을 피하기 위해 map 으로 구성함
+	// PostFileImgResolCds 게시물 첨부파일 이미지의 생성해야할 이미지 목록 - 해상도가 동일할 수 있으므로 중복을 피하기 위해 map 으로 구성함. 값은 슬라이스 여부
 	PostFileImgResolCds = map[bcnmafiacart.ImgResol]string{
 		// 모바일 웹, 앱 (함께 사용됨)
-		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
-		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):       bcnmafiacart.FlagY,
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]):     bcnmafiacart.FlagY,
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvWeb][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]): bcnmafiacart.FlagN,
 		// 웹
-		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):   "",
-		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]): "",
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostListFile]):       bcnmafiacart.FlagY,
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostDetailFile]):     bcnmafiacart.FlagY,
+		bcnmafiacart.ImgResol(ImgSizeMapV120[bcnmafiamem.CntnDvApp][bcnmafiacart.PathtailSubscrppostreg][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]): bcnmafiacart.FlagN,
 	}
 )
 
@@ -1335,7 +1337,6 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	mmbPostSscrpYn string, // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
 ) (rPostFiles []bmlmafiacart.PostFileForPostInfoInqV120) {
 	var (
-		dbmlPostFile      dbmlmafiacart.PostFile
 		dbmlPostFileThumn dbmlmafiacart.PostFileThumn
 
 		postFiles         []bmlmafiacart.PostApndFilesForPostInfoInq
@@ -1361,12 +1362,16 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	//}
 
 	// 게시물 파일
-	crdValid = db.Select(`apnd_file_dv_cd	PostApndFileDvCd
+	crdValid = db.Select(`pf.apnd_file_dv_cd	PostApndFileDvCd
 							, ?						PostApndFileImgResolCd
-							, reg_seq            	PostApndFileIdx
-							, file_logic_path    	PostApndFileOrgUrl`, imgSizeMap).
-		Model(&dbmlPostFile).
-		Where(`cart_post_reg_id = ?`, pCartPostRegId)
+							, pf.reg_seq            	PostApndFileIdx
+							, pf.file_logic_path    	PostApndFileOrgUrl
+							, pft.file_logic_path 	PostApndFileThumnUrl`, imgSizeMap).
+		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
+		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
+					on pft.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지 : ImgSize100
+			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]))
 	err = crdValid.Find(&postFiles).Error
 	if err != nil {
 		encNew.SetTag("PostFilesInquiry --> Find(&postFiles)").
@@ -4139,7 +4144,7 @@ func (pParam *postFileProcessParam) CreateThumbnailsPostFile(encNew *utility.Err
 	postFileBaseThumn.Regr = pParam.MmbRegId
 
 	// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
-	for x, _ := range PostFileImgResolCds {
+	for x, y := range PostFileImgResolCds {
 		postFileSliceThumns = nil
 
 		// 1. 이미지 파일 검사
@@ -4208,17 +4213,22 @@ func (pParam *postFileProcessParam) CreateThumbnailsPostFile(encNew *utility.Err
 		//// 반환된 썸네일 데이터 적재
 		//*postFileThumns = append(*postFileThumns, postFileThumn)
 
-		// 리사이즈된 파일의 슬라이스 처리
-		_, err = thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)
-		if err != nil {
-			encNew.SetTag("CreateThumbnailsPostFile --> thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)").
-				SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
-				SetErr(err)
-			return
-		}
+		if IsSame(y, bcnmafiacart.FlagY) {
+			// 리사이즈된 파일의 슬라이스 처리
+			_, err = thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)
+			if err != nil {
+				encNew.SetTag("CreateThumbnailsPostFile --> thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)").
+					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+					SetErr(err)
+				return
+			}
 
-		// 최종 모든 썸네일 정보를 합쳐서 반환
-		*postFileThumns = append(*postFileThumns, postFileSliceThumns...)
+			// 최종 모든 썸네일 정보를 합쳐서 반환
+			*postFileThumns = append(*postFileThumns, postFileSliceThumns...)
+		} else {
+			// 반환된 썸네일 데이터 적재
+			*postFileThumns = append(*postFileThumns, postFileThumn)
+		}
 	}
 
 	return
@@ -4326,7 +4336,7 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 	postFileBaseThumn.Regr = pParam.MmbRegId
 
 	// 썸네일을 저장소에서 가공하고, 데이터베이스에 저장할 모델 생성하여 슬라이스에 적재
-	for x, _ := range PostFileImgResolCds {
+	for x, y := range PostFileImgResolCds {
 		postFileSliceThumns = nil
 		imgConvertReply.Init()
 		imgConvertReplys = nil
@@ -4402,21 +4412,27 @@ func (pParam *postFileProcessParam) CreateThumbnailsSscrpPostFile(encNew *utilit
 		}
 
 		{ // 리사이즈 > 슬라이스
-			// 리사이즈된 파일의 슬라이스 처리
-			imgConvertReplys, err = thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)
-			if err != nil {
-				encNew.SetTag("CreateThumbnailsSscrpPostFile --> thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)").
-					SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
-					SetErr(err).
-					Logs(imgConvertReplys)
-				return
+			if IsSame(y, bcnmafiacart.FlagY) {
+				// 리사이즈된 파일의 슬라이스 처리
+				imgConvertReplys, err = thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)
+				if err != nil {
+					encNew.SetTag("CreateThumbnailsSscrpPostFile --> thumbnailBaseInfo.MakeSliceResizedThumbnailPostFileImg(imgConvertReply, &postFileBaseThumn, &postFileSliceThumns)").
+						SetErrCode(bcnmafiacommon.E001201169, bcnmafiacommon.E001201169Caus, bcnmafiacommon.E001201169Msg).
+						SetErr(err).
+						Logs(imgConvertReplys)
+					return
+				}
+
+				// 썸네일 정보를 합쳐서 반환
+				*postFileThumns = append(*postFileThumns, postFileSliceThumns...)
+
+				postFileSliceThumns = nil
+			} else {
+				// 반환된 썸네일 데이터 적재
+				*postFileThumns = append(*postFileThumns, postFileThumn)
 			}
 
-			// 썸네일 정보를 합쳐서 반환
-			*postFileThumns = append(*postFileThumns, postFileSliceThumns...)
-
 			imgConvertReplys = nil
-			postFileSliceThumns = nil
 		}
 
 		//// 플랜 미가입자용

@@ -2753,6 +2753,7 @@ type PostApndFilesForPostInfoInq struct {
 	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
 	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
 	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+	PostApndFileThumnUrl   string `json:"post_appendix_file_thumbnail_url"`    //게시물첨부파일썸네일url
 }
 type PostApndFileNPatListForPostInfoInq struct {
 	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드

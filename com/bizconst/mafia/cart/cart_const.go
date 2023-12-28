@@ -269,6 +269,7 @@ const (
 	ImgApplyApndAtPostListFileForPc           ImgApply = ImgSize600  // 카르텔홈	게시물 목록 등록 이미지 - PC
 	ImgApplyApndAtPostDetailFileForMobile     ImgApply = ImgSize375  // 카르텔홈	게시물 상세 페이지 등록 이미지 - Mobile
 	ImgApplyApndAtPostDetailFileForPc         ImgApply = ImgSize600  // 카르텔홈	게시물 상세 페이지 등록 이미지 - PC
+	ImgApplyApndAtPostEditThumnbFileForBoth   ImgApply = ImgSize100  // 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
 	ImgApplyCartNtryListForMobile             ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
 	ImgApplyCartNtryListForPc                 ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
 	ImgApplyProfileAtPostListForBoth          ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
@@ -293,6 +294,7 @@ const (
 	ImgTypeTopBackgroundAtCartHome    ImgType = "TopBackgroundAtCartHome"    // 카르텔홈	상단 배경 이미지
 	ImgTypeApndAtPostListFile         ImgType = "ApndAtPostListFile"         // 카르텔홈	게시물 목록 등록 이미지
 	ImgTypeApndAtPostDetailFile       ImgType = "ApndAtPostDetailFile"       // 카르텔	게시물 상세 페이지 등록 이미지
+	ImgTypeApndAtPostEditThumnbFile   ImgType = "ApndAtPostEditThumnbFile"   // 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
 	ImgTypeCartNtryList               ImgType = "CartNtryList"               // 카르텔	가입 카르텔 목록 카르텔 이미지
 	ImgTypeProfileAtPostList          ImgType = "ProfileAtPostList"          // 카르텔>게시판	게시판 목록 회원 프로필 이미지
 	ImgTypeProfileAtPostComent        ImgType = "ProfileAtPostComent"        // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지
