@@ -2132,6 +2132,40 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
 		},
+		// CART-17-003	게시물 등록 요청
+		bcnmafiacart.PathtailPostreg: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// CART-17-004	게시물 수정 요청
+		bcnmafiacart.PathtailPostchange: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
 		// CART-17-008 게시판 게시물 목록 조회
 		bcnmafiacart.PathtailBoardpostlistinquiry: {
 			// 게시물 목록 프로필 이미지
@@ -2164,6 +2198,40 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 댓글 작성 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// CART-19-003	 공지사항 등록 요청
+		bcnmafiacart.PathtailNoticemttrsreg: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// CART-19-004	 공지사항 수정 요청
+		bcnmafiacart.PathtailNoticemttrschange: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
 		},
 		// CART-19-006 공지사항 첨부파일 삭제 요청
@@ -2226,6 +2294,23 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 댓글 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
 		},
+		// SSC-02-003	구독 게시물 수정 요청
+		bcnmafiacart.PathtailSubscrppostchange: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
 		// SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		bcnmafiacart.Subscrppostappendixfiledeleterequest: {
 			// 게시물 상세 페이지 등록 이미지
@@ -2251,6 +2336,40 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 			// 게시물 상세 페이지 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// SHTP-02-001 숏플 게시물 등록 요청
+		bcnmafiacart.PathtailSshrtplepostreg: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// SHTP-02-002 숏플 게시물 수정 요청
+		bcnmafiacart.PathtailShrtplepostchange: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 			// 좋아요 목록 회원 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
 			// 댓글 작성 회원 프로필 이미지

@@ -237,9 +237,13 @@ const (
 	PathtailPostcommentinfoinquiry                              PathTail = "postcommentinfoinquiry"                              // CART-15-006	댓글 정보 조회
 	PathtailPostsympatyinquiry                                  PathTail = "postsympatyinquiry"                                  // CART-16-002	공감  목록  조회
 	PathtailPostinfoinquiry                                     PathTail = "postinfoinquiry"                                     // CART-17-002	게시물  정보  조회
+	PathtailPostreg                                             PathTail = "postreg"                                             // CART-17-003	게시물 등록 요청
+	PathtailPostchange                                          PathTail = "postchange"                                          // CART-17-004	게시물 수정 요청
 	PathtailBoardpostlistinquiry                                PathTail = "boardpostlistinquiry"                                // CART-17-008 게시판 게시물 목록 조회
 	Postappendixfiledeleterequest                               PathTail = "postappendixfiledeleterequest"                       // CART-17-010 게시물 첨부파일 삭제 요청
 	PathtailNoticemttrsinfoinquiry                              PathTail = "noticemttrsinfoinquiry"                              // CART-19-002	공지사항  정보  조회
+	PathtailNoticemttrsreg                                      PathTail = "noticemttrsreg"                                      // CART-19-003	 공지사항 등록 요청
+	PathtailNoticemttrschange                                   PathTail = "noticemttrschange"                                   // CART-19-004	 공지사항 수정 요청
 	Noticemttrslistinquiry                                      PathTail = "noticemttrslistinquiry"                              // MEM-15-001 공지사항목록조회 요청
 	Noticemttrsappendixfiledeleterequest                        PathTail = "noticemttrsappendixfiledeleterequest"                // CART-19-006 공지사항 첨부파일 삭제 요청
 	PathtailOnelincheerlistinquiry                              PathTail = "onelincheerlistinquiry"                              // CART-20-001	한줄응원  목록  조회
@@ -247,6 +251,7 @@ const (
 	PathtailMemberentrycartlpostlistinquiry                     PathTail = "memberentrycartlpostlistinquiry"                     // COM-02-007 회원 가입 카르텔 게시물 목록 조회
 	PathtailSubscrppostinfoinquiry                              PathTail = "subscrppostinfoinquiry"                              // SSC-02-001	구독 게시물 정보 조회
 	PathtailSubscrppostreg                                      PathTail = "subscrppostreg"                                      // SSC-02-002	구독 게시물 등록 요청
+	PathtailSubscrppostchange                                   PathTail = "subscrppostchange"                                   // SSC-02-003	구독 게시물 수정 요청
 	Subscrppostappendixfiledeleterequest                        PathTail = "subscrppostappendixfiledeleterequest"                // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 	PathtailSubscrppostcommentlistinquiry                       PathTail = "subscrppostcommentlistinquiry"                       // SSC-03-001	구독 게시물 댓글 목록 조회
 	PathtailSubscrppostcommentinfoinquiry                       PathTail = "subscrppostcommentinfoinquiry"                       // SSC-03-002	구독 게시물 댓글 정보 조회
@@ -255,9 +260,11 @@ const (
 	PathtailCartlvoteinfoinquiry                                PathTail = "cartlvoteinfoinquiry"                                // VTG-03-003 카르텔 투표 정보 조회
 	PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry PathTail = "cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry" // VTG-03-004 카르텔 투표 선택지 상세 정보 조회
 	PathtailMembercartlvoteoptiopchoicereg                      PathTail = "membercartlvoteoptiopchoicereg"                      // VTG-03-005 회원 카르텔 투표 선택지 선택 등록
+	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // VTG-03-012 카르텔 투표 댓글 목록 조회
+	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // VTG-03-013	카르텔 투표 댓글 정보 조회
 	PathtailShrtplepostinfoinquiry                              PathTail = "shrtplepostinfoinquiry"                              // SHTP-02-004 숏플 게시물 정보 조회
-	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
-	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailSshrtplepostreg                                     PathTail = "shrtplepostreg"                                      // SHTP-02-001 숏플 게시물 등록 요청
+	PathtailShrtplepostchange                                   PathTail = "shrtplepostchange"                                   // SHTP-02-002 숏플 게시물 수정 요청
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
