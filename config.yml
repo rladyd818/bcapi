@@ -65,10 +65,10 @@ real_service:
       streaming_domain_name: https://strm.mafinft.com
     - input_bucket: mafiastream-gen # 일반
       output_bucket: mafiastream-gen-svc
-      streaming_domain_name: https://d2b9ybuy8eoh15.cloudfront.net
+      streaming_domain_name: https://strmgen.mafinft.com
     - input_bucket: mafiastream-sub # 구독
       output_bucket: mafiastream-sub-svc
-      streaming_domain_name: https://d1fvojizgei96g.cloudfront.net
+      streaming_domain_name: https://strmsub.mafinft.com
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"
@@ -287,10 +287,10 @@ dev_service:
       streaming_domain_name: https://devstrm.mafinft.com
     - input_bucket: mafiastream-gen-d # 일반
       output_bucket: mafiastream-gen-svc-d
-      streaming_domain_name: https://d325hkmgnub8og.cloudfront.net
+      streaming_domain_name: https://devstrmgen.mafinft.com
     - input_bucket: mafiastream-sub-d # 구독
       output_bucket: mafiastream-sub-svc-d
-      streaming_domain_name: https://d28so2c3efyzvf.cloudfront.net
+      streaming_domain_name: https://devstrmsub.mafinft.com
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"
@@ -512,10 +512,10 @@ local_service:
       streaming_domain_name: https://devstrm.mafinft.com
     - input_bucket: mafiastream-gen-d # 일반
       output_bucket: mafiastream-gen-svc-d
-      streaming_domain_name: https://d325hkmgnub8og.cloudfront.net
+      streaming_domain_name: https://devstrmgen.mafinft.com
     - input_bucket: mafiastream-sub-d # 구독
       output_bucket: mafiastream-sub-svc-d
-      streaming_domain_name: https://d28so2c3efyzvf.cloudfront.net
+      streaming_domain_name: https://devstrmsub.mafinft.com
   aws_mediaconvert_info:
     aws_region: "ap-northeast-2"
     secrets_name: "secrets-mafia-mediaconvert"

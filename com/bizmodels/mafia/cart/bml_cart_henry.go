@@ -1181,19 +1181,20 @@ type ShtplBltnAtclListInqReply struct {
 }
 
 type PostList4ShtplBltnAtclListInqReply struct {
-	CartNo       string `json:"cartl_number"`           //카르텔번호
-	BrdNo        string `json:"board_number"`           //게시판번호
-	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
-	PostMmbNo    string `json:"post_member_number"`     //게시물회원번호
-	PostMmbStCd  string `json:"post_member_state_code"` //게시물회원상태코드
-	PostMmbNick  string `json:"post_member_nickname"`   //게시물회원닉네임
-	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
-	BltnNo       string `json:"bulletin_number"`        //게시번호
-	Ctt          string `json:"contents"`               //내용
-	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
-	ComentCnt    int64  `json:"comment_count"`          //댓글수
-	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
-	Regdt        string `json:"registdate"`             //등록일
+	CartNo           string `json:"cartl_number"`            //카르텔번호
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
+	PostMmbNo        string `json:"post_member_number"`      //게시물회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시물회원상태코드
+	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` // 프로필NFT카드이미지URL
+	Ctt              string `json:"contents"`                //내용
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	Regdt            string `json:"registdate"`              //등록일
 
 	PostFileList []PostFileList4ShtplBltnAtclListInqReply `json:"post_file_list"` //게시물파일목록
 }
@@ -1205,20 +1206,21 @@ type PostFileList4ShtplBltnAtclListInqReply struct {
 
 // PostNFile4ShtplBltnAtclListInqReply 게시물 목록
 type PostNFile4ShtplBltnAtclListInqReply struct {
-	PostRegId    string
-	CartNo       string `json:"cartl_number"`           //카르텔번호
-	BrdNo        string `json:"board_number"`           //게시판번호
-	BrdTypCd     string `json:"board_type_code"`        //게시판유형코드
-	BltnNo       string `json:"bulletin_number"`        //게시번호
-	PostMmbNo    string `json:"post_member_number"`     //게시회원번호
-	PostMmbStCd  string `json:"post_member_state_code"` //게시회원상태코드
-	PostMmbNick  string `json:"post_member_nickname"`   //게시물회원닉네임
-	BlkMmbYn     string `json:"blok_member_fg"`         //차단회원여부
-	Ctt          string `json:"contents"`               //내용
-	SymptyIconCd string `json:"sympaty_icon_code"`      //공감아이콘코드
-	SymptyCnt    int64  `json:"sympaty_count"`          //공감수
-	ComentCnt    int64  `json:"comment_count"`          //댓글수
-	Regdt        string `json:"registdate"`             //등록일
+	PostRegId        string
+	CartNo           string `json:"cartl_number"`            //카르텔번호
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	PostMmbNo        string `json:"post_member_number"`      //게시회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시회원상태코드
+	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` // 프로필NFT카드이미지URL
+	Ctt              string `json:"contents"`                //내용
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	Regdt            string `json:"registdate"`              //등록일
 	//PostListVotInfo        //카르텔게시물투표정보
 	//FileApndYn      string `json:"file_appendix_fg"`       //파일첨부여부
 	ApndFileDvCd string `json:"appendix_file_div_code"` //첨부파일구분코드
@@ -1842,6 +1844,7 @@ type BrdNAuthForCartMenuInqV110 struct {
 }
 type BrdNAuthForCartMenuInqV120 struct {
 	BrdNo     string                    `json:"board_number"`      //게시판번호
+	BrdSrtSeq int64                     `json:"board_sort_seqen"`  //게시판정렬순서
 	BrdTypCd  string                    `json:"board_type_code"`   //게시판유형코드
 	BrdStCd   string                    `json:"board_state_code"`  //게시판상태코드
 	BrdNm     string                    `json:"board_name"`        //게시판명
@@ -1870,6 +1873,7 @@ type BrdInfoForCartMenuInqV110 struct {
 // BrdInfoForCartMenuInqV110 게시판목록
 type BrdInfoForCartMenuInqV120 struct {
 	BrdNo        string `json:"board_number"`              //게시판번호
+	BrdSrtSeq    int64  `json:"board_sort_seqen"`          //게시판정렬순서
 	BrdTypCd     string `json:"board_type_code"`           //게시판유형코드
 	BrdStCd      string `json:"board_state_code"`          //게시판상태코드
 	BrdNm        string `json:"board_name"`                //게시판명
@@ -1916,9 +1920,9 @@ type CartMenuBkmkRegReplyV110 struct {
 
 // BrdTypCbyCartMenuInqReq CART-04-005 게시판 유형별 카르텔 메뉴 조회
 type BrdTypCbyCartMenuInqReq struct {
-	MmbNo        string       `json:"member_number" binding:"required"`        //회원번호
-	CartNo       string       `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdTypCdList []BrdTypList `json:"board_type_code_list" binding:"required"` //게시판유형코드목록
+	MmbNo        string       `json:"member_number" binding:"required"`         //회원번호
+	CartNo       string       `json:"cartl_number" binding:"required"`          //카르텔번호
+	BrdTypCdList []BrdTypList `json:"board_type_code_list" binding:"omitempty"` //게시판유형코드목록
 }
 type BrdTypCbyCartMenuInqReply struct {
 	BrdList           []BrdNAuthForCartMenuInqV120 `json:"board_list"`                  //게시판목록
@@ -2751,6 +2755,7 @@ type PostApndFilesForPostInfoInq struct {
 	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
 	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
 	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+	PostApndFileThumnUrl   string `json:"post_appendix_file_thumbnail_url"`    //게시물첨부파일썸네일url
 }
 type PostApndFileNPatListForPostInfoInq struct {
 	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드

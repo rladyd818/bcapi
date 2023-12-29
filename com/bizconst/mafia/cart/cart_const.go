@@ -228,6 +228,7 @@ const (
 	PathtailCartlpostsearch                                     PathTail = "cartlpostsearch"                                     // CART-02-003	카르텔  게시물  검색
 	PathtailCartlmaininfoinquiry                                PathTail = "cartlmaininfoinquiry"                                // CART-03-001	카르텔  메인  정보  조회
 	PathtailRecomcartllistinquiry                               PathTail = "recomcartllistinquiry"                               // CART-03-002	추천  카르텔  목록  조회
+	PathtailShrtplebulletinarticleslistinquiry                  PathTail = "shrtplebulletinarticleslistinquiry"                  // CART-03-004 숏플 게시물 목록 조회
 	PathtailCartlinfoinquiry                                    PathTail = "cartlinfoinquiry"                                    // CART-04-001	카르텔  정보  조회
 	PathtailBulletinarticleslistinquiry                         PathTail = "bulletinarticleslistinquiry"                         // CART-04-002	게시물  목록  조회
 	PathtailCartlmenuinquiry                                    PathTail = "cartlmenuinquiry"                                    // CART-04-003	카르텔  메뉴  조회
@@ -236,9 +237,13 @@ const (
 	PathtailPostcommentinfoinquiry                              PathTail = "postcommentinfoinquiry"                              // CART-15-006	댓글 정보 조회
 	PathtailPostsympatyinquiry                                  PathTail = "postsympatyinquiry"                                  // CART-16-002	공감  목록  조회
 	PathtailPostinfoinquiry                                     PathTail = "postinfoinquiry"                                     // CART-17-002	게시물  정보  조회
+	PathtailPostreg                                             PathTail = "postreg"                                             // CART-17-003	게시물 등록 요청
+	PathtailPostchange                                          PathTail = "postchange"                                          // CART-17-004	게시물 수정 요청
 	PathtailBoardpostlistinquiry                                PathTail = "boardpostlistinquiry"                                // CART-17-008 게시판 게시물 목록 조회
 	Postappendixfiledeleterequest                               PathTail = "postappendixfiledeleterequest"                       // CART-17-010 게시물 첨부파일 삭제 요청
 	PathtailNoticemttrsinfoinquiry                              PathTail = "noticemttrsinfoinquiry"                              // CART-19-002	공지사항  정보  조회
+	PathtailNoticemttrsreg                                      PathTail = "noticemttrsreg"                                      // CART-19-003	 공지사항 등록 요청
+	PathtailNoticemttrschange                                   PathTail = "noticemttrschange"                                   // CART-19-004	 공지사항 수정 요청
 	Noticemttrslistinquiry                                      PathTail = "noticemttrslistinquiry"                              // MEM-15-001 공지사항목록조회 요청
 	Noticemttrsappendixfiledeleterequest                        PathTail = "noticemttrsappendixfiledeleterequest"                // CART-19-006 공지사항 첨부파일 삭제 요청
 	PathtailOnelincheerlistinquiry                              PathTail = "onelincheerlistinquiry"                              // CART-20-001	한줄응원  목록  조회
@@ -246,6 +251,7 @@ const (
 	PathtailMemberentrycartlpostlistinquiry                     PathTail = "memberentrycartlpostlistinquiry"                     // COM-02-007 회원 가입 카르텔 게시물 목록 조회
 	PathtailSubscrppostinfoinquiry                              PathTail = "subscrppostinfoinquiry"                              // SSC-02-001	구독 게시물 정보 조회
 	PathtailSubscrppostreg                                      PathTail = "subscrppostreg"                                      // SSC-02-002	구독 게시물 등록 요청
+	PathtailSubscrppostchange                                   PathTail = "subscrppostchange"                                   // SSC-02-003	구독 게시물 수정 요청
 	Subscrppostappendixfiledeleterequest                        PathTail = "subscrppostappendixfiledeleterequest"                // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 	PathtailSubscrppostcommentlistinquiry                       PathTail = "subscrppostcommentlistinquiry"                       // SSC-03-001	구독 게시물 댓글 목록 조회
 	PathtailSubscrppostcommentinfoinquiry                       PathTail = "subscrppostcommentinfoinquiry"                       // SSC-03-002	구독 게시물 댓글 정보 조회
@@ -254,9 +260,11 @@ const (
 	PathtailCartlvoteinfoinquiry                                PathTail = "cartlvoteinfoinquiry"                                // VTG-03-003 카르텔 투표 정보 조회
 	PathtailCartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry PathTail = "cartlvotecartlvoteoptiopdetilinfoinquiryinfoinquiry" // VTG-03-004 카르텔 투표 선택지 상세 정보 조회
 	PathtailMembercartlvoteoptiopchoicereg                      PathTail = "membercartlvoteoptiopchoicereg"                      // VTG-03-005 회원 카르텔 투표 선택지 선택 등록
+	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // VTG-03-012 카르텔 투표 댓글 목록 조회
+	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // VTG-03-013	카르텔 투표 댓글 정보 조회
 	PathtailShrtplepostinfoinquiry                              PathTail = "shrtplepostinfoinquiry"                              // SHTP-02-004 숏플 게시물 정보 조회
-	PathtailCartlvotecommentlistinquiry                         PathTail = "cartlvotecommentlistinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
-	PathtailCartlvotecommentinfoinquiry                         PathTail = "cartlvotecommentinfoinquiry"                         // SHTP-02-004 숏플 게시물 정보 조회
+	PathtailSshrtplepostreg                                     PathTail = "shrtplepostreg"                                      // SHTP-02-001 숏플 게시물 등록 요청
+	PathtailShrtplepostchange                                   PathTail = "shrtplepostchange"                                   // SHTP-02-002 숏플 게시물 수정 요청
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
@@ -268,6 +276,7 @@ const (
 	ImgApplyApndAtPostListFileForPc           ImgApply = ImgSize600  // 카르텔홈	게시물 목록 등록 이미지 - PC
 	ImgApplyApndAtPostDetailFileForMobile     ImgApply = ImgSize375  // 카르텔홈	게시물 상세 페이지 등록 이미지 - Mobile
 	ImgApplyApndAtPostDetailFileForPc         ImgApply = ImgSize600  // 카르텔홈	게시물 상세 페이지 등록 이미지 - PC
+	ImgApplyApndAtPostEditThumnbFileForBoth   ImgApply = ImgSize100  // 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
 	ImgApplyCartNtryListForMobile             ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - Mobile
 	ImgApplyCartNtryListForPc                 ImgApply = ImgSize60   // 카르텔	가입 카르텔 목록 카르텔 이미지 - PC
 	ImgApplyProfileAtPostListForBoth          ImgApply = ImgSize1    // 카르텔>게시판	게시판 목록 회원 프로필 이미지 - Mobile, PC 공통
@@ -292,6 +301,7 @@ const (
 	ImgTypeTopBackgroundAtCartHome    ImgType = "TopBackgroundAtCartHome"    // 카르텔홈	상단 배경 이미지
 	ImgTypeApndAtPostListFile         ImgType = "ApndAtPostListFile"         // 카르텔홈	게시물 목록 등록 이미지
 	ImgTypeApndAtPostDetailFile       ImgType = "ApndAtPostDetailFile"       // 카르텔	게시물 상세 페이지 등록 이미지
+	ImgTypeApndAtPostEditThumnbFile   ImgType = "ApndAtPostEditThumnbFile"   // 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
 	ImgTypeCartNtryList               ImgType = "CartNtryList"               // 카르텔	가입 카르텔 목록 카르텔 이미지
 	ImgTypeProfileAtPostList          ImgType = "ProfileAtPostList"          // 카르텔>게시판	게시판 목록 회원 프로필 이미지
 	ImgTypeProfileAtPostComent        ImgType = "ProfileAtPostComent"        // 카르텔>게시판>상세정보	댓글 작성 회원 프로필 이미지
