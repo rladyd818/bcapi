@@ -7463,12 +7463,13 @@ func CartMenuInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	reply.CartMmbGrdNm = profile.CartMmbGrdNm
 
 	// 카르텔의 게시판 목록
-	err = db.Select(`cb.brd_no 		BrdNo
-						, cb.brd_typ_cd 		BrdTypCd
+	err = db.Select(`cb.brd_no 				BrdNo
+						, cb.srt_seq 				BrdSrtSeq
+						, cb.brd_typ_cd 			BrdTypCd
 						, com_cd_info.com_cd_nm 	BrdTypNm
-						, cb.brd_st_cd 		BrdStCd
-						, cb.brd_nm 			BrdNm
-						, cb.rlse_yn 			BrdRlseYn
+						, cb.brd_st_cd 				BrdStCd
+						, cb.brd_nm 				BrdNm
+						, cb.rlse_yn 				BrdRlseYn
 						, if(mmb_cart_brd_bkmk.brd_bkmk_st_cd = ?, ?, ?) 	BrdBkmkYn
 						, cbai.cart_mmb_grd_reg_id 	CartMmbGrdRegId
 						, cmg.cart_mmb_grd_no 		CartMmbGrdNo
@@ -7682,25 +7683,31 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 
 	subQ = nil
 	// 게시판 유형별 union 서브 쿼리 생성
-	for _, v := range pRequest.BrdTypCdList {
-		if v.InqLim == 0 {
-			v.InqLim = 1
+	if len(pRequest.BrdTypCdList) > 0 {
+		for _, v := range pRequest.BrdTypCdList {
+			if v.InqLim == 0 {
+				v.InqLim = 1
+			}
+			if len(v.SrtTrcn) == 0 || !(IsSame(strings.ToLower(v.SrtTrcn), "desc") || IsSame(strings.ToLower(v.SrtTrcn), "asc")) {
+				v.SrtTrcn = "desc"
+			}
+			brdQStrs = append(brdQStrs, fmt.Sprintf("(select * from cart_brd where cart_reg_id = '%s' and brd_st_cd = '%s' and brd_typ_cd = '%s' order by srt_seq %s limit %d)",
+				cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdTypCd, v.SrtTrcn, v.InqLim))
 		}
-		if len(v.SrtTrcn) == 0 || !(IsSame(strings.ToLower(v.SrtTrcn), "desc") || IsSame(strings.ToLower(v.SrtTrcn), "asc")) {
-			v.SrtTrcn = "desc"
-		}
-		brdQStrs = append(brdQStrs, fmt.Sprintf("(select * from cart_brd where cart_reg_id = '%s' and brd_st_cd = '%s' and brd_typ_cd = '%s' order by srt_seq %s limit %d)",
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, v.BrdTypCd, v.SrtTrcn, v.InqLim))
+		subQ = db.Raw(strings.Join(brdQStrs, " union "))
+	} else {
+		// 게시판 유형 코드 목록이 없으면 모두 조회
+		subQ = db.Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ?) a`, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing)
 	}
-	subQ = db.Raw(strings.Join(brdQStrs, " union "))
 
 	// 카르텔의 게시판 목록
-	err = db.Select(`cb.brd_no 		BrdNo
-						, cb.brd_typ_cd 		BrdTypCd
+	err = db.Select(`cb.brd_no 				BrdNo
+						, cb.srt_seq 				BrdSrtSeq
+						, cb.brd_typ_cd 			BrdTypCd
 						, com_cd_info.com_cd_nm 	BrdTypNm
-						, cb.brd_st_cd 		BrdStCd
-						, cb.brd_nm 			BrdNm
-						, cb.rlse_yn 			BrdRlseYn
+						, cb.brd_st_cd 				BrdStCd
+						, cb.brd_nm 				BrdNm
+						, cb.rlse_yn 				BrdRlseYn
 						, if(mmb_cart_brd_bkmk.brd_bkmk_st_cd = ?, ?, ?) 	BrdBkmkYn
 						, cbai.cart_mmb_grd_reg_id 	CartMmbGrdRegId
 						, cmg.cart_mmb_grd_no 		CartMmbGrdNo
