@@ -1030,7 +1030,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil,
 		).
-		Table(`(select * from cart_post where bltn_no = ? and post_st_cd = ?) cp`, pRequest.BltnNo, bcnmafiacart.CartPosting).
+		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 숏플
 		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and brd_typ_cd = ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
