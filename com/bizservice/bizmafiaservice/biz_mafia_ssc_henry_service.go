@@ -3155,15 +3155,16 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
 				Logs("pRequest.PostFileList", pRequest.PostFileList)
 			return
-		} else {
-			// 요청정보에 동영상이 하나라도 존재한다면 동영상 처리 필요
-			for _, f := range pRequest.PostFileList {
-				if IsSame(f.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
-					// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
-					postStCdForReg = bcnmafiacart.CartPostConvertingMedia
-					continue
-				}
-			}
+			// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+			//} else {
+			//	// 요청정보에 동영상이 하나라도 존재한다면 동영상 처리 필요
+			//	for _, f := range pRequest.PostFileList {
+			//		if IsSame(f.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+			//			// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+			//			postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+			//			continue
+			//		}
+			//	}
 		}
 	}
 
@@ -5942,8 +5943,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 													SetErr(err).
 													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 											}
-											// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
-											postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+											// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+											//// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+											//postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -5991,8 +5993,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 													SetErr(err).
 													Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 											}
-											// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
-											postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+											// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+											//// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+											//postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 										}
 
 										destFullUrl = presignedRequestInfo.UpldUrl
@@ -6156,8 +6159,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 										SetErr(err).
 										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 								}
-								// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
-								postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+								// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+								//// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+								//postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
@@ -6206,8 +6210,9 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 										SetErr(err).
 										Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
 								}
-								// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
-								postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+								// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+								//// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+								//postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 							}
 
 							destFullUrl = presignedRequestInfo.UpldUrl
