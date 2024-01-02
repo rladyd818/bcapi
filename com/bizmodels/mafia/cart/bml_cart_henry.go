@@ -1277,6 +1277,7 @@ type CartInfoInqReplyV122 struct {
 	MmbCartSscrpYn          string                       `json:"member_cartl_subscrp_fg"`                  //회원카르텔구독여부
 	MmbCartSscrpRmndDayCnt  int64                        `json:"member_cartl_subscrp_remainder_day_count"` //회원카르텔구독잔여일수
 	MySscrpPlanInfo         MmbCartSscrpPlanInfo         `json:"member_cartl_subscrp_plan_info"`           //회원카르텔구독플랜정보
+	NotiMttrActvYn          string                       `json:"notice_mttrs_actvtn_fg"`                   //공지사항활성여부
 	NewRegNotiMttrCnt       int64                        `json:"new_reg_notice_mttrs_count"`               //신규등록공지사항수
 	NotiMttrList            []NotiMttrForCartInfoInqV122 `json:"notice_mttrs_list"`                        //공지사항목록
 	NewRegPostCnt           int64                        `json:"new_reg_post_count"`                       //신규등록게시물수
