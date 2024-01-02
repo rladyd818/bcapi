@@ -402,6 +402,7 @@ type PushMsgDataAL00100009 struct {
 type PushMsgAL00100010 struct {
 	CartNo    string `json:"cartl_number"`          // 카르텔번호
 	CartNm    string `json:"cartl_name"`            // 카르텔명
+	Nick      string `json:"nickname"`              // 닉네임
 	BefAuthNm string `json:"before_authority_name"` // 전권한명
 	AfAuthNm  string `json:"after_authority_name"`  // 후권한명
 }
