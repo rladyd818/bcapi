@@ -2580,6 +2580,7 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	// 알림 : 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
 	pushMsgData.CartNo = cartNEntyV110.CartNo
 	pushMsgData.CartNm = cartNEntyV110.CartNm
+	pushMsgData.Nick = pMmbInfo.Nick
 	pushMsgData.BefAuthNm = cartNEntyV110.CartMmbGrdNm
 	pushMsgData.AfAuthNm = resultCartMmbGrdInfo.CartMmbGrdNm
 
