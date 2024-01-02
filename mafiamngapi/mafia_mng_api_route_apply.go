@@ -218,7 +218,9 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/memberwalletdeptwidalwithdrawalprocess", MmbWltDptwdlWdrwProcReq)   // W-MNG-WLT-02-003 회원 지갑 입출금 출금처리
 		rgAppApiWlt.POST("/memberwalletdeptwidalwithdrawalccl", MmbWltDptwdlWdrwCanReq)        // W-MNG-WLT-02-004 회원 지갑 입출금 출금취소
 		// rgAppApiWlt.POST("/reapwalletbatchcreate", ReapWltBatchCreateReq)                      // Reap 지갑 일괄 생성 요청
-		rgAppApiWlt.POST("/polygonwalletbatchcreate", PolygonWltBatchCreateReq) // polygon 지갑 일괄 생성 요청
+		// rgAppApiWlt.POST("/polygonwalletbatchcreate", PolygonWltBatchCreateReq)                // Polygon 지갑 일괄 생성 요청
+		// rgAppApiWlt.POST("/wltpswvrfcver", PolygonWltPswVrfcVerReq)                            // Polygon 지갑 암호 검증 버전
+		// rgAppApiWlt.POST("/wltunfy", WltUnfyReq)                                               // 지갑 통합
 	}
 
 	// 카르텔
