@@ -862,11 +862,11 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 
 	// 예약된 투표일 경우
 	if strings.Compare(cartVotInfo.CartVotStCd, bcnmafiacart.CartVotStRsv) == 0 {
-		// 현재시간보다 한시간 전
-		befOneHourNow := srvrTime.Add(-time.Hour)
+		// 예약 투표의 투표시작시간보다 1시간전
+		befOneHourVotStr := cartVotInfo.VotStrdt.Time.Add(-time.Hour)
 
-		// 요청된 투표 시작시간이 현시간의 1시간전보다 뒤일수없음
-		if votStrdt.After(befOneHourNow) {
+		// 현재시간이 예약투표의 시작시간 1시간전보다 뒤면 수정불가
+		if srvrTime.After(befOneHourVotStr) {
 			return false, bcnmafiacommon.E002221104, bcnmafiacommon.E002221104Msg
 		}
 	}
