@@ -1948,18 +1948,22 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	// 게시물 변환중 상태 확인
-	if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
-		encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
-			// 게시물이 변환중 상태에서만 하단 처리가 가능함
-			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	// 일반/공지/구독 게시물은 등록과 동시에 '게시중' 이기 때문에 상태 체크하지 않음
+	//// 게시물 변환중 상태 확인
+	//if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
+	//		// 게시물이 변환중 상태에서만 하단 처리가 가능함
+	//		SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
 
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &cartPost)
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
 	postFile.Regdt = shtplVideoTrnfRsltVo.PfRegdt
 	postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
+
+	encNew.Loggingf("변환 결과 업데이트 전 게시물의 상태 : ", "PostStCd", shtplVideoTrnfRsltVo.PostStCd, "postFile.FileLogicPath", postFile.FileLogicPath)
+	encNew.Loggingf("변환 결과 업데이트 <할> 게시물의 상태 : ", "PostStCd", videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)], "pRequest.TrnfFilePath", pRequest.TrnfFilePath)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
