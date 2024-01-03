@@ -3542,7 +3542,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartVotBrdNo, pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("? BETWEEN cv.vot_strdt AND cv.vot_enddt AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
@@ -3672,11 +3672,11 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt,
 			CASE WHEN DATE_SUB(cv.vot_strdt, INTERVAL 1 HOUR) <= ? THEN 'N' ELSE 'Y' END AS chg_posb_yn
 			FROM	
-			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
+			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
 			INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id
 			INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd
 			WHERE cv.cart_vot_st_cd = ?
-			`, srvrTime, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
+			`, srvrTime, pRequest.CartVotBrdNo, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
 
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
@@ -3806,7 +3806,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartVotBrdNo, pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("cv.cart_vot_st_cd IN(?, ?)", bcnmafiacart.CartVotStHidden, bcnmafiacart.CartVotStEnd)
@@ -3940,7 +3940,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
