@@ -2657,12 +2657,6 @@ type PostInfoForPostInfoInqV110 struct {
 	VotPtcnPpleCnt          int64  `json:"vote_participation_people_count"` //투표참여인원수
 }
 
-// PostInfoInqReply4PostRegV130 통합 게시물 응답 - 스트리밍 반영됨
-type PostInfoInqReply4PostRegV130 struct {
-	PostInfoInqReplyV120
-	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
-}
-
 // PostInfoInqReplyV120 "CART-17-002	게시물 정보 조회"
 type PostInfoInqReplyV120 struct {
 	BrdNo                   string                       `json:"board_number"`                        // 게시판번호
@@ -3595,12 +3589,6 @@ type ComentForCartNotiMttrInfoInq struct {
 	Regdt                     string `json:"registdate"`                             // 등록일
 }
 
-// CartNotiMttrInfoInqReply4CartNotiMttrRegV130	"CART-19-003	공지사항  등록  요청
-type CartNotiMttrInfoInqReply4CartNotiMttrRegV130 struct {
-	CartNotiMttrInfoInqReplyV120
-	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
-}
-
 // CartNotiMttrInfoInqReplyV120 "CART-19-002	 공지사항 정보 조회"
 type CartNotiMttrInfoInqReplyV120 struct {
 	BrdNo                   string                       `json:"board_number"`                        //게시판번호
@@ -3682,7 +3670,9 @@ type CartNotiMttrRegReplyV110 struct {
 
 // CartNotiMttrRegReplyV130 "CART-19-003	 공지사항 등록 요청"
 type CartNotiMttrRegReplyV130 struct {
-	BltnNo            string                                `json:"bulletin_number"`             //게시번호
+	BrdNo             string                                `json:"board_number"`                // 게시판번호
+	BrdTypCd          string                                `json:"board_type_code"`             // 게시판유형코드
+	BltnNo            string                                `json:"bulletin_number"`             // 게시번호
 	StrmVideoFileList []StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"`      // 스트리밍동영상파일목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply                `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }

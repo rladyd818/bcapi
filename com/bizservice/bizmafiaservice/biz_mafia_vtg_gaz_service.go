@@ -311,7 +311,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -357,7 +357,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -724,7 +724,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -770,7 +770,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -1078,7 +1078,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -1124,7 +1124,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -1335,7 +1335,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FileName,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -1382,7 +1382,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -1532,7 +1532,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FileName,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -1575,7 +1575,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.FullUrl
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -1585,7 +1585,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}
@@ -2157,7 +2157,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FilenameExt,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -2205,7 +2205,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -2429,7 +2429,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -2473,7 +2473,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -2483,7 +2483,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}
@@ -2803,7 +2803,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FilenameExt,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -2851,7 +2851,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -3090,7 +3090,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -3134,7 +3134,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -3144,7 +3144,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}
@@ -3542,7 +3542,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartVotBrdNo, pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("? BETWEEN cv.vot_strdt AND cv.vot_enddt AND cv.cart_vot_st_cd = ?", srvrTime, bcnmafiacart.CartVotStIng)
@@ -3609,7 +3609,7 @@ func CartVotMgntPrgrListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTo
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002211075, err.Error())
 				return false, bcnmafiacommon.E002211075, bcnmafiacommon.E002221072Msg, resp
 			}
-			cartVot.VotThumnImg.ImgResolCd = "아직마ㅗ름"
+			cartVot.VotThumnImg.ImgResolCd = ""
 			cartVot.VotThumnImg.ImgPatCnt = d4.RowsAffected
 
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -3672,11 +3672,11 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt,
 			CASE WHEN DATE_SUB(cv.vot_strdt, INTERVAL 1 HOUR) <= ? THEN 'N' ELSE 'Y' END AS chg_posb_yn
 			FROM	
-			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
+			(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb
 			INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id
 			INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd
 			WHERE cv.cart_vot_st_cd = ?
-			`, srvrTime, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
+			`, srvrTime, pRequest.CartVotBrdNo, pRequest.CartNo, bcnmafiacart.CartVotStRsv)
 
 	err = d1.Scan(&resp.CartVotList).Error
 	if err != nil {
@@ -3747,7 +3747,7 @@ func CartVotMgntRsvListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221079, err.Error())
 				return false, bcnmafiacommon.E002221079, bcnmafiacommon.E002221076Msg, resp
 			}
-			cartVot.VotThumnImg.ImgResolCd = "아직마ㅗ름"
+			cartVot.VotThumnImg.ImgResolCd = ""
 			cartVot.VotThumnImg.ImgPatCnt = d4.RowsAffected
 
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -3806,7 +3806,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartVotBrdNo, pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("cv.cart_vot_st_cd IN(?, ?)", bcnmafiacart.CartVotStHidden, bcnmafiacart.CartVotStEnd)
@@ -3881,7 +3881,7 @@ func CartVotMgntEndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221083, err.Error())
 				return false, bcnmafiacommon.E002221083, bcnmafiacommon.E002221080Msg, resp
 			}
-			cartVot.VotThumnImg.ImgResolCd = "아직마ㅗ름"
+			cartVot.VotThumnImg.ImgResolCd = ""
 			cartVot.VotThumnImg.ImgPatCnt = d4.RowsAffected
 
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
@@ -3940,7 +3940,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 			DATE_FORMAT(cv.vot_enddt, '%Y-%m-%d %H:%i:%s') AS vot_enddt,
 			cv.vot_ptcn_cnt AS vot_ptcn_cnt
 		`).
-		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartNo).
+		Table("(SELECT cart_vot_brd_reg_id FROM cart_vot_brd WHERE cart_vot_brd_no = ? AND cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?)) cvb", pRequest.CartVotBrdNo, pRequest.CartNo).
 		Joins("INNER JOIN cart_vot cv ON cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id").
 		Joins(`INNER JOIN (SELECT com_cd, com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'CA037' AND use_yn = 'Y') cc1 ON cc1.com_cd = cv.cart_vot_st_cd`).
 		Where("cv.cart_vot_st_cd = ?", bcnmafiacart.CartVotStTmpSv)
@@ -4007,7 +4007,7 @@ func CartVotMgntTmpListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTok
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002221087, err.Error())
 				return false, bcnmafiacommon.E002221087, bcnmafiacommon.E002221084Msg, resp
 			}
-			cartVot.VotThumnImg.ImgResolCd = "아직마ㅗ름"
+			cartVot.VotThumnImg.ImgResolCd = ""
 			cartVot.VotThumnImg.ImgPatCnt = d4.RowsAffected
 
 			// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
