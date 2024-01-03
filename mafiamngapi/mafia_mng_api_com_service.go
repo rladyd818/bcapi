@@ -437,12 +437,13 @@ func ApndFileReg(c *gin.Context) {
 			// AWS S3 Client 생성
 			s3Client := utility.AwsS3Client()
 
+			contentLength := upldFileHeadr.Size
 			uploader := manager.NewUploader(s3Client)
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
 				Bucket:        aws.String(bucketName),
 				Key:           aws.String(bucketUrl),
 				Body:          bytes.NewReader(buffer),
-				ContentLength: upldFileHeadr.Size,   // 파일 헤더에서의 사이즈
+				ContentLength: &contentLength,       // 파일 헤더에서의 사이즈
 				ContentType:   aws.String(fileType), // 파일버퍼에서 읽어온 컨텐츠 타입
 			})
 			if err != nil {

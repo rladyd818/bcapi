@@ -311,7 +311,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -357,7 +357,7 @@ func CartVotBaseInfoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -724,7 +724,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -770,7 +770,7 @@ func PrgrCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -1078,7 +1078,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 						FilePhycPath:  "",
 						FileLogicPath: tgtFullUrlElement.FullUrl,
 						FileNm:        tgtFullUrlElement.FilenameExt,
-						FileSz:        output.ContentLength,
+						FileSz:        *output.ContentLength,
 						Regdt:         srvrTime,
 						Regr:          pMmbInfo.MmbRegId,
 					}
@@ -1124,7 +1124,7 @@ func TmpRsvCartVotBaseInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pReques
 					FilePhycPath:  "",
 					FileLogicPath: tgtFullUrlElement.FullUrl,
 					FileNm:        tgtFullUrlElement.FilenameExt,
-					FileSz:        output.ContentLength,
+					FileSz:        *output.ContentLength,
 					Regdt:         srvrTime,
 					Regr:          pMmbInfo.MmbRegId,
 				}
@@ -1335,7 +1335,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FileName,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -1382,7 +1382,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -1532,7 +1532,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FileName,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -1575,7 +1575,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.FullUrl
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -1585,7 +1585,7 @@ func CartVotOptoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}
@@ -2157,7 +2157,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FilenameExt,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -2205,7 +2205,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -2429,7 +2429,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -2473,7 +2473,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -2483,7 +2483,7 @@ func PrgrCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}
@@ -2803,7 +2803,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						FilePhycPath:     "",
 						FileLogicPath:    tgtFullUrlElement.FullUrl,
 						FileNm:           tgtFullUrlElement.FilenameExt,
-						FileSz:           output.ContentLength,
+						FileSz:           *output.ContentLength,
 						Regdt:            srvrTime,
 						Regr:             pMmbInfo.MmbRegId,
 					}
@@ -2851,7 +2851,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 					FilePhycPath:     "",
 					FileLogicPath:    tgtFullUrlElement.FullUrl,
 					FileNm:           tgtFullUrlElement.FilenameExt,
-					FileSz:           output.ContentLength,
+					FileSz:           *output.ContentLength,
 					Regdt:            srvrTime,
 					Regr:             pMmbInfo.MmbRegId,
 				}
@@ -3090,7 +3090,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 								FilePhycPath:         "",
 								FileLogicPath:        tgtFullUrlElement.FullUrl,
 								FileNm:               tgtFullUrlElement.FilenameExt,
-								FileSz:               output.ContentLength,
+								FileSz:               *output.ContentLength,
 								Regdt:                srvrTime,
 								Regr:                 pMmbInfo.MmbRegId,
 							}
@@ -3134,7 +3134,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 						// 원본이미지 정보 추가
 						cartVotOptoFileReg.FileLogicPath = tgtFullUrlElement.DomainUriNDir
 						cartVotOptoFileReg.FileNm = tgtFullUrlElement.FilenameExt
-						cartVotOptoFileReg.FileSz = output.ContentLength
+						cartVotOptoFileReg.FileSz = *output.ContentLength
 
 						//선택지파일이미지썸네일 정보 생성
 						votOptoFileImgSave := dbmlmafiacart.CartVotOptoFileThumnImg{
@@ -3144,7 +3144,7 @@ func TmpRsvCartVotOptoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *b
 							FilePhycPath:         "",
 							FileLogicPath:        tgtFullUrlElement.FullUrl,
 							FileNm:               tgtFullUrlElement.FilenameExt,
-							FileSz:               output.ContentLength,
+							FileSz:               *output.ContentLength,
 							Regdt:                srvrTime,
 							Regr:                 pMmbInfo.MmbRegId,
 						}

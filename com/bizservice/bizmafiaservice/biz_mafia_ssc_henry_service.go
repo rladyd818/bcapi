@@ -2347,7 +2347,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceResizedThumbnailPostFileImg
 			return
 		}
 
-		postFileThumn.FileSz = output.ContentLength
+		postFileThumn.FileSz = *output.ContentLength
 
 		imgConvert.Img = v
 		imgConvert.ContentType = output.ContentType
@@ -2384,13 +2384,13 @@ func (pParam MakeThumbnailPostFileImgParam) MakeBlurResizedThumbnailPostFileImg(
 
 	postFileThumn.InitPostFileThumn()
 	utility.RecastStruct(postFileBaseThumn, &postFileThumn)
-	postFileThumn.FileSz = output.ContentLength
+	postFileThumn.FileSz = *output.ContentLength
 	postFileThumn.ImgResolCd = string(pParam.Resolution)
 	postFileThumn.FileLogicPath = pParam.DestDomainUriNPath + "/" + postFileThumn.FileNm
 	postFileThumn.ImgThumnSeq = 1
 
 	bluredImgConvertReply.ImgSeq = imgConvertReply.ImgSeq
-	bluredImgConvertReply.ImgSize = output.ContentLength
+	bluredImgConvertReply.ImgSize = *output.ContentLength
 	bluredImgConvertReply.ContentType = output.ContentType
 
 	return
@@ -2420,7 +2420,7 @@ func (pParam MakeThumbnailPostFileImgParam) MakeSliceBluredResizedThumbnailPostF
 		// 저장된 파일의 헤더 가져오기
 		output, err = utility.S3GetObject(pParam.DestBucketName, path.Join(pParam.DestDomainUriNPath, pParam.TargetUrlElement.FilenameExt))
 
-		postFileThumn.FileSz = output.ContentLength
+		postFileThumn.FileSz = *output.ContentLength
 		postFileThumn.ImgResolCd = string(pParam.Resolution)
 		postFileThumn.FileLogicPath = pParam.DestDomainUriNPath
 		postFileThumn.ImgThumnSeq = int64(i) + 1
