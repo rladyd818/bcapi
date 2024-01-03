@@ -2325,15 +2325,20 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 기본정보 조회 - 투표 진행 중만 조회
-	myDbmlCart, _, _, myDbmlMmbNtryCartInfo, _, _ = getVotNAuthWithCheckVotSt(
-		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
+	myDbmlCart, _, _, myDbmlMmbNtryCartInfo, _, _ = getVotNAuthWithCheckOpenVot(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo)
 	if encNew.ErrCode() != nil {
-		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
-			return reply, false, encNew.Code(), encNew.Msg()
-		}
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
+
+	//// 기본정보 조회 - 투표 진행 중만 조회
+	//myDbmlCart, _, _, myDbmlMmbNtryCartInfo, _, _ = getVotNAuthWithCheckVotSt(
+	//	db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
+	//if encNew.ErrCode() != nil {
+	//	// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
+	//	if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+	//		return reply, false, encNew.Code(), encNew.Msg()
+	//	}
+	//}
 
 	//encNew.Loggingf("CartVotInfoInq --> getVotNAuth()",
 	//	"myDbmlCart", myDbmlCart,
