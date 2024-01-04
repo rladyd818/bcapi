@@ -1609,6 +1609,42 @@ func cartMenuInqReq(c *gin.Context) {
 			})
 			return
 		}
+	case bcncommon.V121:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.CartMenuInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartMenuInqV121(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartMenuInqReq))
+		// 등급 갱신
+		if resultFlag {
+			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+				MmbNo:  mmbInfo.MmbNo,
+				CartNo: reqInfo.D.(*bmlmafiacart.CartMenuInqReq).CartNo,
+			})
+		}
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -3871,23 +3907,7 @@ func postRegReq(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply         bmlmafiacart.PostInfoInqReply4PostRegV130
-			postRegReply  bmlmafiacart.PostRegReplyV130
-			resultFlag    bool
-			errCd, errMsg string
-		)
-		postRegReply, resultFlag, errCd, errMsg = bizmafiaservice.PostRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReqV130))
-
-		if resultFlag {
-			var pRequest bmlmafiacart.PostInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiacart.PostRegReqV130).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.PostRegReqV130).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.PostRegReqV130).BrdNo
-			pRequest.BltnNo = postRegReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = postRegReply.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostRegReqV130))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
@@ -4061,23 +4081,7 @@ func postChgReq(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply         bmlmafiacart.PostInfoInqReply4PostRegV130
-			postChgReply  bmlmafiacart.PostChgReplyV130
-			resultFlag    bool
-			errCd, errMsg string
-		)
-		postChgReply, resultFlag, errCd, errMsg = bizmafiaservice.PostChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReqV130))
-
-		if resultFlag {
-			var pRequest bmlmafiacart.PostInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiacart.PostChgReqV130).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.PostChgReqV130).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.PostChgReqV130).BrdNo
-			pRequest.BltnNo = postChgReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.PostInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = postChgReply.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.PostChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.PostChgReqV130))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
@@ -5144,23 +5148,8 @@ func cartNotiMttrRegReq(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply                bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
-			cartNotiMttrRegReply bmlmafiacart.CartNotiMttrRegReplyV130
-			resultFlag           bool
-			errCd, errMsg        string
-		)
-		cartNotiMttrRegReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrRegV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130))
 
-		if resultFlag {
-			var pRequest bmlmafiacart.CartNotiMttrInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrRegReqV130).BrdNo
-			pRequest.BltnNo = cartNotiMttrRegReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = cartNotiMttrRegReply.StrmVideoFileList
-		}
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
@@ -5334,23 +5323,7 @@ func cartNotiMttrChgReq(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply                bmlmafiacart.CartNotiMttrInfoInqReply4CartNotiMttrRegV130
-			cartNotiMttrChgReply bmlmafiacart.CartNotiMttrChgReplyV130
-			resultFlag           bool
-			errCd, errMsg        string
-		)
-		cartNotiMttrChgReply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130))
-
-		if resultFlag {
-			var pRequest bmlmafiacart.CartNotiMttrInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130).BrdNo
-			pRequest.BltnNo = cartNotiMttrChgReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.CartNotiMttrInfoInqV120ForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = cartNotiMttrChgReply.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartNotiMttrChgV130(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartNotiMttrChgReqV130))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{

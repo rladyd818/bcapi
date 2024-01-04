@@ -272,23 +272,7 @@ func sscrpPostReg(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply         bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
-			postRegResult bmlmafiassc.SscrpPostRegReplyV110
-			resultFlag    bool
-			errCd, errMsg string
-		)
-		postRegResult, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostRegV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
-
-		if resultFlag {
-			var pRequest bmlmafiassc.SscrpPostInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
-			pRequest.BltnNo = postRegResult.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = postRegResult.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostRegV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -367,24 +351,7 @@ func sscrpPostChg(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply             bmlmafiassc.SscrpPostInfoInqReply4SscrpPostRegReplyV110
-			sscrpPostChgReply bmlmafiassc.SscrpPostChgReplyV110
-			resultFlag        bool
-			errCd, errMsg     string
-		)
-
-		sscrpPostChgReply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
-
-		if resultFlag {
-			var pRequest bmlmafiassc.SscrpPostInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).BrdNo
-			pRequest.BltnNo = sscrpPostChgReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.SscrpPostInfoInqForRegEdit(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = sscrpPostChgReply.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -648,7 +615,7 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
 			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
-			c.DataFromReader(200, result.ContentLength, *result.ContentType, result.Body, nil)
+			c.DataFromReader(200, *result.ContentLength, *result.ContentType, result.Body, nil)
 			defer result.Body.Close()
 			return
 		}
@@ -796,7 +763,7 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
 			c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
-			c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
+			c.DataFromReader(http.StatusOK, *result.ContentLength, *result.ContentType, result.Body, nil)
 			defer result.Body.Close()
 			return
 		}

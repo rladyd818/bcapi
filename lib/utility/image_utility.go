@@ -206,7 +206,7 @@ func ImgResize(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 	resp.Img = imaging.Resize(img, pRequest.ImgResolWidth, 0, imaging.Lanczos)
 
 	resp.ImgSeq = 1
-	resp.ImgSize = output.ContentLength
+	resp.ImgSize = *output.ContentLength
 	resp.ContentType = output.ContentType
 
 	return resp, S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, resp.Img, output.ContentType)
@@ -222,7 +222,7 @@ func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 
 	resp.Img = BlurImage(img, pRequest.BlurSigma)
 	resp.ImgSeq = 1
-	resp.ImgSize = output.ContentLength
+	resp.ImgSize = *output.ContentLength
 	resp.ContentType = output.ContentType
 
 	return resp, S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, resp.Img, output.ContentType)
@@ -243,7 +243,7 @@ func ImgSlice(pRequest ImgConvertRequest) (resp []ImgConvertReply, err error) {
 	for i, v := range slices {
 		respImg.Img = v
 		respImg.ImgSeq = i + 1
-		respImg.ImgSize = output.ContentLength
+		respImg.ImgSize = *output.ContentLength
 		respImg.ContentType = output.ContentType
 		resp = append(resp, respImg)
 
@@ -770,7 +770,7 @@ func S3GetImgFile(pOrgUrl, pBckNm string) (imgimg image.Image, size int64, err e
 	}
 
 	// 파일 크기
-	size = getObjectOutput.ContentLength
+	size = *getObjectOutput.ContentLength
 
 	byteBody, err = io.ReadAll(getObjectOutput.Body)
 	if err != nil {
@@ -899,11 +899,13 @@ func S3SaveImageObject(pBckNm, pTgtUrl string, pImage image.Image, pType *string
 		return
 	}
 
+	contentLength := int64(buf.Len())
+
 	putInput := &s3.PutObjectInput{
 		Bucket:        aws.String(pBckNm),
 		Body:          bytes.NewReader(buf.Bytes()),
 		Key:           aws.String(pTgtUrl),
-		ContentLength: int64(buf.Len()), // 컨텐츠의 길이 설정
+		ContentLength: &contentLength, // 컨텐츠의 길이 설정
 		ContentType:   pType,
 	}
 

@@ -181,36 +181,6 @@ type PostRegistrationForStreamingReply struct {
 	DbmlMmbSscrpPlan         *dbmlmafiassc.MmbSscrpPlan
 }
 
-// SscrpPostInfoInqReply4SscrpPostRegReplyV110 SSC-02-002	구독 게시물 등록 요청
-type SscrpPostInfoInqReply4SscrpPostRegReplyV110 struct {
-	BrdNo                   string `json:"board_number"`                        // 게시판번호
-	BrdTypCd                string `json:"board_type_code"`                     // 게시판유형코드
-	BltnNo                  string `json:"bulletin_number"`                     // 게시번호
-	PostCtt                 string `json:"post_contents"`                       // 게시물내용
-	PostMmbNo               string `json:"post_member_number"`                  // 게시물회원번호
-	PostMmbStCd             string `json:"post_member_state_code"`              // 게시물회원상태코드
-	PostMmbProfNftCrdImgUrl string `json:"post_member_profle_nft_card_img_url"` // 게시물회원프로필NFT카드이미지URL
-	PostMmbNick             string `json:"post_member_nickname"`                // 게시물회원닉네임
-	PostRegdt               string `json:"post_registdate"`                     // 게시물등록일
-	FileApndYn              string `json:"file_appendix_fg"`                    // 파일첨부여부
-	FileTotCnt              int64  `json:"file_tot_count"`                      // 파일총수
-	ComentTotCnt            int64  `json:"comment_tot_count"`                   // 댓글총수
-	ComentWrtgYn            string `json:"comment_writing_fg"`                  // 댓글작성여부
-
-	PostFileList      []bmlmafiacart.PostFileForPostInfoInqV120 `json:"post_file_list"`         // 게시물파일목록
-	SymptyList        []bmlmafiacart.SymptyForPostInfoInq       `json:"sympaty_list"`           // 공감목록
-	ComentList        []bmlmafiacart.ComentForPostInfoInq       `json:"comment_list"`           // 댓글목록
-	PostSscrpPlanList []PostSscrpPlanList4SscrpPostInfoInqReply `json:"post_subscrp_plan_list"` // 게시물구독플랜목록
-
-	BdyRlseYn    string `json:"bdy_release_fg"`     // 본문공개여부
-	ComentRlseYn string `json:"comment_release_fg"` // 댓글공개여부
-
-	MmbPostSscrpYn                    string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
-	bmlmafiacart.MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
-
-	StrmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
-}
-
 // SscrpPostRegReq "SSC-02-002	구독 게시물 등록 요청"
 type SscrpPostRegReq struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호

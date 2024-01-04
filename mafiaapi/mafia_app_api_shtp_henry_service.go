@@ -131,23 +131,7 @@ func shtplPostReg(c *gin.Context) {
 			return
 		}
 
-		var (
-			reply             bmlmafiacart.PostInfoInqReply4PostRegV130
-			shtplPostRegReply bmlmafiashtp.ShtplPostRegReply
-			resultFlag        bool
-			errCd, errMsg     string
-		)
-		shtplPostRegReply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostRegV101(db, &mmbInfo, reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101))
-
-		if resultFlag {
-			var pRequest bmlmafiacart.PostInfoInqReq
-			pRequest.MmbNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).MmbNo
-			pRequest.CartNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).CartNo
-			pRequest.BrdNo = reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101).BrdNo
-			pRequest.BltnNo = shtplPostRegReply.BltnNo
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.ShtplPostInfoInqNonCheckSt(db, &mmbInfo, &pRequest)
-			reply.StrmVideoFileList = shtplPostRegReply.StrmVideoFileList
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.ShtplPostRegV101(db, &mmbInfo, reqInfo.D.(*bmlmafiashtp.ShtplPostRegReqV101))
 		// 등급 갱신
 		if resultFlag {
 			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{

@@ -595,8 +595,8 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// {CARTL_NAME} 회원 정지 알림
 		// {NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
 		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1)        // 카르텔명
-		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1) // 카르텔명
 		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100009.Nick, -1)     // 닉네임
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100009.CartNm, -1) // 카르텔명
 		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{STOP_DAY_COUNT}", pushMsgAL00100009.StopDayCnt, -1)    // 정지일수
 
 		// 메시지 데이터 생성
@@ -625,26 +625,29 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// 알림 템플릿 정보 설정
 		// // PushMsgAL00100010 : 카르텔 권한 변경 알림
 		// type PushMsgAL00100010 struct {
-		// CartNm     string `json:"cartl_name"`     //카르텔명
-		// BefAuthNm string `json:"before_authority_name"` //전권한명
-		// AfAuthNm string `json:"after_authority_name"` //후권한명
+		//CartNo    string `json:"cartl_number"`          // 카르텔번호
+		//CartNm    string `json:"cartl_name"`            // 카르텔명
+		//Nick      string `json:"nickname"`              // 닉네임
+		//BefAuthNm string `json:"before_authority_name"` // 전권한명
+		//AfAuthNm  string `json:"after_authority_name"`  // 후권한명
 		// }
 		//
-		// // PushMsgDataAL00100009 : 카르텔 회원 정지 알림 메시지 데이터
+		// // PushMsgDataAL00100010 : 카르텔 권한 변경 알림 메시지 데이터
 		// type PushMsgDataAL00100010 struct {
 		//	NotcTypCd string `json:"note_type_code"`  //알림유형코드
 		//	LnkScrnCd string `json:"lnk_screen_code"` //링크화면코드
 		//  CartNo:    pushMsgAL00100009.CartNo, //카르텔번호
 		// }
-		// {CARTL_NAME} 회원 정지 알림
-		// {NICKNAME}님은 {CARTL_NAME}에 {STOP_DAY_COUNT} 일 동안 정지되었습니다
+		// {CARTL_NAME} 회원 권한 변경 알림
+		// {NICKNAME}님 {CARTL_NAME} 권한이 {BEFORE_AUTHORITY_NAME}에서 {AFTER_AUTHORITY_NAME}으로 변경되었습니다
 		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)                      // 카르텔명
+		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NICKNAME}", pushMsgAL00100010.Nick, -1)                   // 닉네임
 		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{CARTL_NAME}", pushMsgAL00100010.CartNm, -1)               // 카르텔명
 		pNotcTmpl.NotcCtt = strings.Replace(pNotcTmpl.NotcCtt, "{BEFORE_AUTHORITY_NAME}", pushMsgAL00100010.BefAuthNm, -1) // 전권한명
 		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{AFTER_AUTHORITY_NAME}", pushMsgAL00100010.AfAuthNm, -1)              // 후권한명
 
 		// 메시지 데이터 생성
-		pushMsgDataAL00100010 := bmlmafiacommon.PushMsgDataAL00100009{
+		pushMsgDataAL00100010 := bmlmafiacommon.PushMsgDataAL00100010{
 			NotcTypCd: pNotcTmpl.NotcTypCd,      // 알림유형코드
 			LnkScrnCd: pNotcTmpl.LnkScrnCd,      // 링크화면코드
 			CartNo:    pushMsgAL00100010.CartNo, // 카르텔번호
@@ -727,7 +730,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// [후원] {HART} 불렛을 후원 받았습니다
 		// {SPOS_MSG}
 		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{HART}", pushMsgAL00100012.SposPint, -1) // 포인트
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{SPOS_MSG}", pushMsgAL00100012.SposMsg, -1)  // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{SPOS_MSG}", pushMsgAL00100012.SposMsg, -1)  // 응원메시지
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100012 := bmlmafiacommon.PushMsgDataAL00100012{
@@ -766,7 +769,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// {런치패드} 판매시작
 		// {NFT_SALE_NAME}이 판매 시작하였습니다
 		msgTitle = pNotcTmpl.NotcTitle
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100013.NftSaleNm, -1) // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100013.NftSaleNm, -1) // NFT 판매명
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100013 := bmlmafiacommon.PushMsgDataAL00100013{
@@ -804,7 +807,7 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// {런치패드} 판매종료
 		// {NFT_SALE_NAME}이 판매 종료되었습니다
 		msgTitle = pNotcTmpl.NotcTitle
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100014.NftSaleNm, -1) // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100014.NftSaleNm, -1) // NFT 판매명
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100014 := bmlmafiacommon.PushMsgDataAL00100014{
@@ -843,8 +846,8 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// {런치패드} 판매예정
 		// {NFT_SALE_NAME}이 {SALE_STRDT} 판매될 예정입니다
 		msgTitle = pNotcTmpl.NotcTitle
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100015.NftSaleNm, -1) // 메시지
-		msgCtt = strings.Replace(msgCtt, "{SALE_STRDT}", pushMsgAL00100015.SaleStrdt, -1)               // 메시지
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{NFT_SALE_NAME}", pushMsgAL00100015.NftSaleNm, -1) // NFT 판매명
+		msgCtt = strings.Replace(msgCtt, "{SALE_STRDT}", pushMsgAL00100015.SaleStrdt, -1)               // 판매시작날짜
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100015 := bmlmafiacommon.PushMsgDataAL00100015{
@@ -888,16 +891,16 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// }
 		// {CARTL_NAME} 보팅 시작
 		// {VOT_TITLE}의 보팅이 시작되었습니다
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100016.CartNm, -1) // 메시지
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100016.VotTitle, -1)    // 메시지
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100016.CartNm, -1) // 카르텔명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100016.VotTitle, -1)    // 투표제목
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100016 := bmlmafiacommon.PushMsgDataAL00100016{
-			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
-			CartNo:    pushMsgAL00100016.CartNo,
-			VotBrdNo:  pushMsgAL00100016.VotBrdNo,
-			VotNo:     pushMsgAL00100016.VotNo,
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100016.CartNo,   // 카르텔번호
+			VotBrdNo:  pushMsgAL00100016.VotBrdNo, // 카르텔게시판번호
+			VotNo:     pushMsgAL00100016.VotNo,    // 투표번호
 		}
 
 		// Push Data 생성
@@ -936,16 +939,16 @@ func MsgDataTrnf(pNotcTypCd string, pNotcTmpl dbmlmafiacommon.NotcTmpl, pMarshVa
 		// }
 		// {CARTL_NAME} 보팅 종료
 		// {VOT_TITLE}의 보팅이 종료되었습니다. 보팅결과를 확인하세요
-		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100017.CartNm, -1) // 메시지
-		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100017.VotTitle, -1)    // 메시지
+		msgTitle = strings.Replace(pNotcTmpl.NotcTitle, "{CARTL_NAME}", pushMsgAL00100017.CartNm, -1) // 카르텔명
+		msgCtt = strings.Replace(pNotcTmpl.NotcCtt, "{VOT_TITLE}", pushMsgAL00100017.VotTitle, -1)    // 투표제목
 
 		// 메시지 데이터 생성
 		pushMsgDataAL00100017 := bmlmafiacommon.PushMsgDataAL00100017{
-			NotcTypCd: pNotcTmpl.NotcTypCd, // 알림유형코드
-			LnkScrnCd: pNotcTmpl.LnkScrnCd, // 링크화면코드
-			CartNo:    pushMsgAL00100017.CartNo,
-			VotBrdNo:  pushMsgAL00100017.VotBrdNo,
-			VotNo:     pushMsgAL00100017.VotNo,
+			NotcTypCd: pNotcTmpl.NotcTypCd,        // 알림유형코드
+			LnkScrnCd: pNotcTmpl.LnkScrnCd,        // 링크화면코드
+			CartNo:    pushMsgAL00100017.CartNo,   // 카르텔번호
+			VotBrdNo:  pushMsgAL00100017.VotBrdNo, // 투표게시판번호
+			VotNo:     pushMsgAL00100017.VotNo,    // 투표번호
 		}
 
 		// Push Data 생성
