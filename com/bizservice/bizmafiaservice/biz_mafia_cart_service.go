@@ -2458,6 +2458,8 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 	var (
 		cartImgDBInfo bmlmafiacart.CartImgDBInfo
+
+		nowTime string //이미지등록시분초
 	)
 
 	// 가입승인여부
@@ -2530,7 +2532,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 	}
 
 	// 시분초 string
-	nowTime := time.Now().Format("20060102150405")
+	nowTime = time.Now().Format("20060102150405")
 
 	// 카르텔프로필이미지 변경
 	if len(pCartChgInfoReq.CartProfImgUrl) > 0 {
@@ -2598,7 +2600,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
+				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
 			}).Create(&cartProfImgUdt).Error
 
 			if err != nil {
@@ -2621,7 +2623,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 		}
 	}
 
-	// 카르텔커버이미지 변경
+	// 카르텔커버이미지 변경dd
 	if len(pCartChgInfoReq.CartCvrImgUrl) > 0 {
 
 		ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
@@ -2644,6 +2646,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			{0, 0, bcnmafiacart.ImgSize1},
 			{1920, 380, bcnmafiacart.ImgSize1920},
 		}
+
 		// size를 돌면서 저장
 		for _, s := range resizList {
 
@@ -2665,7 +2668,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205045, bcnmafiacommon.E001205014Msg
 			}
 
-			u, err := url.Parse(cartImgDBInfo.CartProfImgUrl)
+			u, err := url.Parse(cartImgDBInfo.CartCvrImgUrl)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartWebCovImgUrl->Parse")
@@ -2686,7 +2689,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
+				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
 			}).Create(&cartCovImgUdt).Error
 
 			if err != nil {
@@ -2775,7 +2778,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				UpdateAll: true,
+				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
 			}).Create(&cartMblCovImgUdt).Error
 
 			if err != nil {
