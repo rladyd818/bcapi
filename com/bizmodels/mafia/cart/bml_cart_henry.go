@@ -1182,6 +1182,7 @@ type ShtplBltnAtclListInqReply struct {
 
 type PostList4ShtplBltnAtclListInqReply struct {
 	CartNo           string `json:"cartl_number"`            //카르텔번호
+	CartNm           string `json:"cartl_name"`              // 카르텔명
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	PostMmbNo        string `json:"post_member_number"`      //게시물회원번호
@@ -1208,6 +1209,7 @@ type PostFileList4ShtplBltnAtclListInqReply struct {
 type PostNFile4ShtplBltnAtclListInqReply struct {
 	PostRegId        string
 	CartNo           string `json:"cartl_number"`            //카르텔번호
+	CartNm           string `json:"cartl_name"`              // 카르텔명
 	BrdNo            string `json:"board_number"`            //게시판번호
 	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
 	BltnNo           string `json:"bulletin_number"`         //게시번호
