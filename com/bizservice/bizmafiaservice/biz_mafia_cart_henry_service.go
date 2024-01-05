@@ -2445,12 +2445,14 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	// 개설자는 등급과 무관
 	if strings.Compare(cartNEntyV110.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> CartMmbDvMaster", bcnmafiacommon.E001201149, bcnmafiacommon.E001201149Caus, bcnmafiacommon.E001201149Msg, nil)
-		return refreshCartMmbGrd, false, enc.Code(), enc.Msg()
+		// 변동이 없으므로 정상처리하고 반환
+		return refreshCartMmbGrd, true, enc.Code(), enc.Msg()
 	}
 	// 운영자는 등급과 무관
 	if strings.Compare(cartNEntyV110.CartMmbDvCd, bcnmafiacart.CartMmbDvAdmin) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> CartMmbDvMaster", bcnmafiacommon.E001201150, bcnmafiacommon.E001201150Caus, bcnmafiacommon.E001201150Msg, nil)
-		return refreshCartMmbGrd, false, enc.Code(), enc.Msg()
+		// 변동이 없으므로 정상처리하고 반환
+		return refreshCartMmbGrd, true, enc.Code(), enc.Msg()
 	}
 
 	// 카르텔의 등급 체계 조회 - 등급 기준 조회 목적
@@ -2552,7 +2554,8 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	// 이전 등급과의 비교
 	if strings.Compare(cartNEntyV110.CartMmbGrdRegId, resultCartMmbGrdInfo.CartMmbGrdRegId) == 0 {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartMmbGrdInfoInq --> compare grade", bcnmafiacommon.E001201142, bcnmafiacommon.E001201142Caus, bcnmafiacommon.E001201142Msg, nil)
-		return refreshCartMmbGrd, false, enc.Code(), enc.Msg()
+		// 변동이 없으므로 정상처리하고 반환
+		return refreshCartMmbGrd, true, enc.Code(), enc.Msg()
 	}
 
 	// 카르텔 등급 갱신
@@ -5382,6 +5385,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		Select(`cp.cart_post_reg_id
            , c.cart_reg_id
            , c.cart_no
+           , c.cart_nm
            , cp.cart_brd_reg_id
            , cb.brd_no
            , cb.brd_typ_cd
@@ -5405,6 +5409,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	crdValid = db.
 		Select(`a.cart_post_reg_id                                                               PostRegId
 					 , a.cart_no                                                                        CartNo
+					 , a.cart_nm                                                                        CartNm
 					 , a.brd_no                                                                         BrdNo
 					 , a.brd_typ_cd                                                                     BrdTypCd
 					 , a.bltn_no                                                                        BltnNo
@@ -5469,6 +5474,7 @@ func ShtplBltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		if strings.Compare(bltnNo, v.BltnNo) != 0 {
 			reply.PostList = append(reply.PostList, bmlmafiacart.PostList4ShtplBltnAtclListInqReply{
 				CartNo:           v.CartNo,
+				CartNm:           v.CartNm,
 				BrdNo:            v.BrdNo,
 				BrdTypCd:         v.BrdTypCd,
 				BltnNo:           v.BltnNo,
