@@ -1640,7 +1640,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				sizePath string
 			}
 
-			// 카르텔 웹커버인 경우 원본, 375x250
+			// 카르텔 웹커버인 경우 원본, 1920x380
 			resizList := [2]ResizeList{
 				{0, 0, bcnmafiacart.ImgSize1},
 				{1920, 380, bcnmafiacart.ImgSize1920},
