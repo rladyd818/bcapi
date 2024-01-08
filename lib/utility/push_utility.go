@@ -6,6 +6,7 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"context"
+
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/auth"
 	"firebase.google.com/go/messaging"
@@ -164,6 +165,13 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 
 // PushFirebaseBatchResponse :
 func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string, pTrmsMsgData map[string]string) (bool, string, string, int) {
+	// 푸쉬 분할 발송(전체 / 500(firebase에서 허용된 요청 1회당 최대 메시지 개수))
+	loopCnt := len(pPushIdList) / 500
+	divRemain := len(pPushIdList) % 500
+	if divRemain > 0 {
+		loopCnt += 1
+	}
+
 	var flrCnt int = 0
 
 	// Obtain a messaging.Client from the App.
@@ -185,29 +193,41 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 		return false, "", err.Error(), flrCnt
 	}
 
-	message := &messaging.MulticastMessage{
-		Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
-		Data:         pTrmsMsgData,
-		Tokens:       pPushIdList,
-	}
+	for i := 0; i < loopCnt; i++ {
+		startIdx := i * 500
+		endIdx := 0
 
-	br, err := client.SendMulticast(context.Background(), message)
-	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
-		return false, "", err.Error(), flrCnt
-	}
-
-	if br.FailureCount > 0 {
-		var failedTokens []string
-		for idx, resp := range br.Responses {
-			if !resp.Success {
-				// The order of responses corresponds to the order of the registration tokens.
-				failedTokens = append(failedTokens, pPushIdList[idx])
-			}
+		// 나머지가 있고 반복문의 마지막일 때
+		if divRemain > 0 && i == loopCnt-1 {
+			endIdx = (i * 500) + divRemain
+		} else {
+			endIdx = (i + 1) * 500
 		}
 
-		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
-		flrCnt = br.FailureCount
+		message := &messaging.MulticastMessage{
+			Notification: &messaging.Notification{Title: pTitle, Body: pCtt},
+			Data:         pTrmsMsgData,
+			Tokens:       pPushIdList[startIdx:endIdx],
+		}
+
+		br, err := client.SendMulticast(context.Background(), message)
+		if err != nil {
+			PrintLog(nil, bcncommon.SystemLogError, "PushFirebaseBatchResponse->client.SendMulticast(context.Background(), message)", err)
+			return false, "", err.Error(), flrCnt
+		}
+
+		if br.FailureCount > 0 {
+			var failedTokens []string
+			for idx, resp := range br.Responses {
+				if !resp.Success {
+					// The order of responses corresponds to the order of the registration tokens.
+					failedTokens = append(failedTokens, pPushIdList[idx])
+				}
+			}
+
+			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->failedTokens", failedTokens)
+			flrCnt = br.FailureCount
+		}
 	}
 
 	return true, "", "", flrCnt
