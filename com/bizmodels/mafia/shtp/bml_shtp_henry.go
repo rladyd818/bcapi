@@ -48,7 +48,7 @@ type StrmVideoFileList4ShtplPostRegReq struct {
 type StrmVideoFileList4ShtplPostRegReqV101 struct {
 	StrmVideoFileIdx int64                    `json:"stremg_video_file_indexnumber" binding:"required"` // 스트리밍동영상파일순번
 	StrmVideoFileNm  string                   `json:"stremg_video_file_name" binding:"required"`        // 스트리밍동영상파일명
-	CttMetaData      bmlmafiacart.CttMetaData `json:"contents_meta_data" binding:"required"`            //콘텐츠메타데이터
+	CttMetaData      bmlmafiacart.CttMetaData `json:"contents_meta_data" binding:"required"`            // 콘텐츠메타데이터
 }
 
 // ShtplPostChgReq SHTP-02-002 숏플 게시물 수정 요청
@@ -82,15 +82,39 @@ type ShtplPostComentListInqReply struct {
 
 // ShtplVideoTrnfRsltProcReq SHTP-04-001 숏플 동영상 변환 결과 처리
 type ShtplVideoTrnfRsltProcReq struct {
-	CartNo       string    `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdNo        string    `json:"board_number" binding:"required"`         //게시판번호
-	BltnNo       string    `json:"bulletin_number" binding:"required"`      //게시번호
-	PostFileNo   string    `json:"post_file_number" binding:"required"`     //게시물파일번호
-	TrnfFilePath string    `json:"transform_file_path" binding:"omitempty"` //변환파일경로
-	JobSt        string    `json:"job_state" binding:"required"`            //작업상태
-	JobId        string    `json:"job_id" binding:"omitempty"`              //작업id
-	ProcLogs     []ProcLog `json:"process_log" binding:"omitempty"`         // 처리로그
+	BaseInfo         // 기본정보
+	ErrInfo          // 오류정보
+	JobInfo  JobInfo `json:"job_info"` // 작업정보
 }
+
+type BaseInfo struct {
+	CartNo       string `json:"cartl_number" binding:"omitempty"`        // 카르텔번호
+	BrdNo        string `json:"board_number" binding:"omitempty"`        // 게시판번호
+	BrdTypCd     string `json:"board_type_code" binding:"omitempty"`     // 게시판유형코드
+	BltnNo       string `json:"bulletin_number" binding:"omitempty"`     // 게시번호
+	PostFileNo   string `json:"post_file_number" binding:"omitempty"`    // 게시물파일번호
+	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"` // 변환파일경로
+}
+
+type ErrInfo struct {
+	ErrCd   string `json:"error_code" binding:"omitempty"`    // 오류코드
+	ErrCaus string `json:"error_cause" binding:"omitempty"`   // 오류원인
+	ErrMsg  string `json:"error_message" binding:"omitempty"` // 오류메시지
+}
+
+type JobInfo struct {
+	Id       string     `json:"id" binding:"omitempty"`            // 작업ID
+	St       string     `json:"state" binding:"omitempty"`         // 작업상태
+	ErrCd    string     `json:"error_code" binding:"omitempty"`    // 오류코드
+	ErrMsg   string     `json:"error_message" binding:"omitempty"` // 오류메시지
+	WarnList []WarnInfo `json:"warning_list" binding:"omitempty"`  // 경고목록
+}
+
+type WarnInfo struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type ShtplVideoTrnfRsltProcReply struct {
 }
 

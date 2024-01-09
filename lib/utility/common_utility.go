@@ -710,12 +710,17 @@ func GetFilePathFromURL(fileURL string) (string, error) {
 	return dirPath, nil
 }
 
-// AppendD 응답 D 생성
+// AppendD 응답 D 생성 : org 의 d와 d를 병합하여 결과정보와 함께 응답메시지를 반환. org에 d가 없다면 인자의 d를 결과정보와 병합하여 응답메시지로 반환
+// org : gin.H - d 가 없는 경우는 d를 추가하여 d, resultInfo가 함께 반환됨
+// d : struct
 func AppendD(org, d interface{}) gin.H {
 	if d != nil {
-		if orgMap, isGinH := org.(gin.H); isGinH {
-			if val, ok := orgMap[bcncommon.CommonResultD]; ok {
-				if dMap, isGinH := d.(gin.H); isGinH {
+		orgMap, isGinH := org.(gin.H)
+		if isGinH {
+			val, ok := orgMap[bcncommon.CommonResultD]
+			if ok {
+				dMap, isGinH := d.(gin.H)
+				if isGinH {
 					merged := DeepMergeMaps(val.(gin.H), dMap)
 					orgMap[bcncommon.CommonResultD] = merged
 
@@ -731,7 +736,7 @@ func AppendD(org, d interface{}) gin.H {
 	return org.(gin.H)
 }
 
-// DeepMergeMaps 응답 D를 병합
+// DeepMergeMaps 응답 D를 병합. 두 인자는 d 가 없어야 함.
 func DeepMergeMaps(org, d gin.H) gin.H {
 	merged := make(gin.H)
 
@@ -740,9 +745,12 @@ func DeepMergeMaps(org, d gin.H) gin.H {
 	}
 
 	for k, v := range d {
-		if existingVal, found := merged[k]; found {
-			if val, ok := v.(gin.H); ok {
-				if existingValMap, ok := existingVal.(gin.H); ok {
+		existingVal, found := merged[k]
+		if found {
+			val, ok := v.(gin.H)
+			if ok {
+				existingValMap, ok := existingVal.(gin.H)
+				if ok {
 					merged[k] = DeepMergeMaps(existingValMap, val)
 				} else {
 					merged[k] = v
@@ -756,6 +764,111 @@ func DeepMergeMaps(org, d gin.H) gin.H {
 	}
 
 	return merged
+}
+
+// MergeNestedMaps 맵들을 병합
+func MergeNestedMaps(maps ...map[string]interface{}) map[string]interface{} {
+	result := make(map[string]interface{})
+	for _, m := range maps {
+		for k, v := range m {
+			// 키가 이미 존재하는지 확인
+			if val, exists := result[k]; exists {
+				// 중첩된 맵인지 확인하고 중첩된 경우에만 재귀적으로 병합
+				if subMap, ok := val.(map[string]interface{}); ok {
+					if subInput, ok := v.(map[string]interface{}); ok {
+						result[k] = MergeNestedMaps(subMap, subInput)
+					} else {
+						result[k] = v // 중첩된 맵이 아니면 새로운 값을 할당
+					}
+				} else {
+					result[k] = v // 중첩된 맵이 아니면 새로운 값을 할당
+				}
+			} else {
+				result[k] = v // 존재하지 않는 키는 새로운 값으로 할당
+			}
+		}
+	}
+	return result
+}
+
+// ConvtStructToMap : struct to map
+func ConvtStructToMap(data interface{}) (map[string]interface{}, error) {
+	result := make(map[string]interface{})
+
+	// struct to byte
+	bMarshVal, err := json.Marshal(&data)
+	if err != nil {
+		return nil, err
+	}
+
+	// byte to map
+	err = json.Unmarshal(bMarshVal, &result)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
+}
+
+// MergeMaps merges two maps into one
+func MergeMaps(maps ...map[string]interface{}) map[string]interface{} {
+	result := make(map[string]interface{})
+	for _, m := range maps {
+		for k, v := range m {
+			result[k] = v
+		}
+	}
+	return result
+}
+
+// MergeStructsToMap merges multiple structs into one map
+func MergeStructsToMap(structs ...interface{}) (map[string]interface{}, error) {
+	var maps []map[string]interface{}
+
+	// Convert each non-nil struct to map
+	for _, s := range structs {
+		if s == nil {
+			continue
+		}
+		m, err := ConvtStructToMap(s)
+		if err != nil {
+			return nil, err
+		}
+		maps = append(maps, m)
+	}
+
+	// Merge all maps into one
+	return MergeMaps(maps...), nil
+}
+
+// TargetStruct 여러 구조체를 병합하기 위한 인자
+type TargetStruct struct {
+	FieldName string // 병합할 때 구조체를 병합할 키
+	Struct    interface{}
+}
+
+// MergeStructsToField 여러 서로다른 구조체들을 맵으로 변환하고 target에 FieldName을 키로 병합
+func MergeStructsToField(target interface{}, structs ...*TargetStruct) (map[string]interface{}, error) {
+	// target이 구조체인 경우 맵으로 변환
+	targetMap := make(map[string]interface{})
+	targetValue := reflect.ValueOf(target)
+	if targetValue.Kind() == reflect.Struct {
+		targetMap, _ = ConvtStructToMap(target)
+	} else if targetValue.Kind() == reflect.Map {
+		targetMap = target.(map[string]interface{})
+	} else {
+		return nil, fmt.Errorf("target is not a struct or map[string]interface{}")
+	}
+
+	// structs가 nil이 아닐 경우 필드들을 추가
+	for _, s := range structs {
+		if s != nil {
+			targetMap[s.FieldName] = s.Struct
+		}
+	}
+
+	// 변환된 map 반환
+	return targetMap, nil
 }
 
 // GetKeyByValue map의 값에 해당하는 키 가져오기

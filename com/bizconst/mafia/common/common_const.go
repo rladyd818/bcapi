@@ -1,5 +1,16 @@
 package common
 
+// 컨텍스트 키
+const (
+	CtxKyDB                 = "db"                 // *gorm.DB
+	CtxKyTokenInfo          = "tokenInfo"          // bmlmafiacommon.WebAppTokenInfo
+	CtxKyMmbInfo            = "mmbInfo"            // bmlmafiamem.MmbInfo
+	CtxKyClient             = "client"             // web3.Client
+	CtxKyEthsdk             = "ethsdk"             // *ethclient.Client
+	CtxKyPolygon            = "polygon"            // web3.Client
+	CtxKyCartCommonResponse = "CartCommonResponse" // *bmlmafiacart.CartCommonResponse
+)
+
 // 암복호화키
 const (
 	AesKey = "38717390326942267629980953315117" // 서버용

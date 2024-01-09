@@ -1546,13 +1546,13 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	}
 
 	// 일반/공지/구독 게시물은 등록과 동시에 '게시중' 이기 때문에 상태 체크하지 않음
-	//// 게시물 변환중 상태 확인
-	//if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// // 게시물 변환중 상태 확인
+	// if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//		SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
+	// }
 
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &cartPost)
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
@@ -1560,7 +1560,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	postFile.Regr = shtplVideoTrnfRsltVo.PfRegr
 
 	encNew.Loggingf("변환 결과 업데이트 전 게시물의 상태 : ", "PostStCd", shtplVideoTrnfRsltVo.PostStCd, "postFile.FileLogicPath", postFile.FileLogicPath)
-	encNew.Loggingf("변환 결과 업데이트 <할> 게시물의 상태 : ", "PostStCd", videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)], "pRequest.TrnfFilePath", pRequest.TrnfFilePath)
+	encNew.Loggingf("변환 결과 업데이트 <할> 게시물의 상태 : ", "PostStCd", videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobInfo.St)], "pRequest.TrnfFilePath", pRequest.TrnfFilePath)
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -1613,8 +1613,25 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	// }
 	// crdValid = nil
 
+	// TODO - 변환상태코드 관리
+	//  1. 변환요청
+	//  2. 작업생성실패
+	//  3. 작업생성완료
+	//  4. 변환실패
+	//  5. 변환취소
+	//  6. 변환성공
+
+	if len(pRequest.ErrCd) != 0 {
+		// TODO - 작업 변환 실패 처리
+		//  1. pRequest.JobInfo.ErrCd 로깅
+		//  2. pRequest.JobInfo.ErrMsg 로깅
+	}
+
+	// TODO - 작업 변환 성공 실패 공통 처리
+	//  1. pRequest.JobInfo.WarnList 로깅
+
 	// 게시물 상태 및 변환아이디 업데이트
-	cartPost.PostStCd = videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobSt)]
+	cartPost.PostStCd = videoTrnfStCd[bcnmafiacart.PostFileVideoTrnfSt(pRequest.JobInfo.St)]
 	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 	cartPost.Modifr = sql.NullString{String: "LAMBDA", Valid: true}
 	crdValid = tx.Updates(&cartPost)
@@ -1647,7 +1664,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	// crdValid = nil
 
 	postFile.FileLogicPath = pRequest.TrnfFilePath
-	postFile.TrnfId = pRequest.JobId
+	postFile.TrnfId = pRequest.JobInfo.Id
 	crdValid = tx.Updates(&postFile)
 	err = crdValid.Error
 	if err != nil {
@@ -1853,8 +1870,8 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	//// 게시물 변환중 상태 확인
-	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// // 게시물 변환중 상태 확인
+	// if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
@@ -1913,8 +1930,23 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	// }
 	// crdValid = nil
 
+	// TODO - 변환상태코드 관리
+	//  1. 변환요청
+	//  2. 작업생성실패
+	//  3. 작업생성완료
+	//  4. 변환실패
+	//  5. 변환취소
+	//  6. 변환성공
+
+	if len(pRequest.ErrCd) != 0 {
+		// TODO - 작업 생성 실패 처리 - JobId 없음
+		//  1. pRequest.ErrCd 로깅
+		//  2. pRequest.ErrMsg 로깅
+
+	}
+
 	// 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
-	postFile.TrnfId = pRequest.JobId
+	postFile.TrnfId = pRequest.JobInfo.Id
 	crdValid = tx.Updates(&postFile)
 	err = crdValid.Error
 	if err != nil {
