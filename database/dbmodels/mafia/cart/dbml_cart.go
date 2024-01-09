@@ -503,6 +503,9 @@ type PostFile struct {
 	FileNm        string    `json:"file_name" gorm:"column:file_nm"`                               // 파일명
 	FileSz        int64     `json:"file_size" gorm:"column:file_sz"`                               // 파일크기
 	TrnfId        string    `json:"transform_id" gorm:"column:trnf_id"`                            //변환ID
+	PostFileStCd  string    `json:"post_file_state_code" gorm:"column:post_file_st_cd"`            //게시물파일상태코드
+	ErrCd         string    `json:"error_code" gorm:"column:err_cd"`                               //오류코드
+	ErrMsg        string    `json:"error_message" gorm:"column:err_msg"`                           //오류메시지
 	Regdt         time.Time `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr          string    `json:"regusr" gorm:"column:regr"`                                     // 등록자
 }
