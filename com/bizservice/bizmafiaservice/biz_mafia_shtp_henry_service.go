@@ -1546,13 +1546,13 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	}
 
 	// 일반/공지/구독 게시물은 등록과 동시에 '게시중' 이기 때문에 상태 체크하지 않음
-	//// 게시물 변환중 상태 확인
-	//if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// // 게시물 변환중 상태 확인
+	// if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//		SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
+	// }
 
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &cartPost)
 	_ = utility.RecastStruct(shtplVideoTrnfRsltVo, &postFile)
@@ -1621,7 +1621,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	//  5. 변환취소
 	//  6. 변환성공
 
-	if strings.Compare(pRequest.ScssYn, bcnmafiacart.FlagN) == 0 {
+	if len(pRequest.ErrCd) != 0 {
 		// TODO - 작업 변환 실패 처리
 		//  1. pRequest.JobInfo.ErrCd 로깅
 		//  2. pRequest.JobInfo.ErrMsg 로깅
@@ -1870,8 +1870,8 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
-	//// 게시물 변환중 상태 확인
-	//if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// // 게시물 변환중 상태 확인
+	// if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
@@ -1938,7 +1938,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	//  5. 변환취소
 	//  6. 변환성공
 
-	if strings.Compare(pRequest.ScssYn, bcnmafiacart.FlagN) == 0 {
+	if len(pRequest.ErrCd) != 0 {
 		// TODO - 작업 생성 실패 처리 - JobId 없음
 		//  1. pRequest.ErrCd 로깅
 		//  2. pRequest.ErrMsg 로깅
