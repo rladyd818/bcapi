@@ -2453,13 +2453,14 @@ func RegShtplListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 
 	d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "CASE WHEN cp.post_st_cd = 'CA00900001' THEN 2 WHEN cp.post_st_cd = 'CA00900004' THEN 1 END DESC, cp.regdt DESC")).
 		Select(`
+		c.cart_no AS CartNo,
 		cb.brd_no AS BrdNo,
 		cp.bltn_no AS BltnNo,  
 		pf.file_logic_path AS ShtplImgUrl,
 		cp.post_st_cd AS PostStCd,
 		cc1.refn_value_1 AS PostStNm
 		`).
-		Table("(SELECT cart_reg_id FROM cart WHERE cart_no = ? AND cart_st_cd = ?) AS c", pRequest.CartNo, bcnmafiacart.CartUsing).
+		Table("(SELECT cart_reg_id, cart_no FROM cart WHERE cart_no = ? AND cart_st_cd = ?) AS c", pRequest.CartNo, bcnmafiacart.CartUsing).
 		Joins(`INNER JOIN cart_brd cb ON cb.cart_reg_id = c.cart_reg_id AND cb.brd_typ_cd = ?`, bcnmafiacart.CartBrdTypeShortPle).
 		Joins(`INNER JOIN cart_post cp ON cp.cart_brd_reg_id = cb.cart_brd_reg_id AND cp.mmb_reg_id = ? AND cp.post_st_cd != ?`, pMmbInfo.MmbRegId, bcnmafiacart.CartPostDeleted).
 		Joins("INNER JOIN post_file pf ON pf.cart_post_reg_id = cp.cart_post_reg_id AND pf.apnd_file_dv_cd = ?", bcnmafiacart.PostApndFileImg).
