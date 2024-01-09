@@ -6,11 +6,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/gin-contrib/requestid"
 	"io"
 	"net/http"
 	"regexp"
 	"strings"
+
+	"github.com/gin-contrib/requestid"
 
 	//"github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
@@ -135,12 +136,24 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			if ContainsStringInSlice(IgnoreReqPaths, lastPart) && isFileDataByKey(c.Request, "appendix_file_name") {
 				form, _ := c.MultipartForm()
 				values := form.Value
-				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request",
+				formDatas := []any{
+					bmlcommon.GetConfig().AuthConfig.SvcURL + c.FullPath(),
 					c.Request.Header.Get(bcncommon.HeaderV),
-					bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(),
-					"member_number", values["member_number"][0],
-					"file_upload_code", values["file_upload_code"][0],
-					"appendix_file_div_code", values["appendix_file_div_code"][0],
+				}
+
+				for key, val := range values {
+					if len(val) == 0 {
+						continue
+					}
+
+					formDatas = append(formDatas, key, val[0])
+				}
+
+				PrintLog(
+					r,
+					ApiRequestLogBaseLvl,
+					":::::::::::::: API Request",
+					formDatas...,
 				)
 				return
 			}

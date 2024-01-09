@@ -560,6 +560,7 @@ type RegShtplListReq struct {
 
 // 등록숏플목록회신 : 등록숏플목록
 type RegShtplList struct {
+	CartNo      string `json:"cartl_number"`    //카르텔번호
 	BrdNo       string `json:"board_number"`    //게시판번호
 	BltnNo      string `json:"bulletin_number"` //게시번호
 	ShtplImgUrl string `json:"shrtple_img_url"` //숏플이미지URL

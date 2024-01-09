@@ -83,10 +83,8 @@ type ShtplPostComentListInqReply struct {
 // ShtplVideoTrnfRsltProcReq SHTP-04-001 숏플 동영상 변환 결과 처리
 type ShtplVideoTrnfRsltProcReq struct {
 	BaseInfo         // 기본정보
-	ScssYn   string  `json:"success_fg" binding:"required,oneof=y Y n N"` // 성공여부
-	JobInfo  JobInfo `json:"job_info" binding:"omitempty"`                // 작업정보
-	ErrCd    string  `json:"error_code" binding:"omitempty"`              // 오류코드
-	ErrMsg   string  `json:"error_message" binding:"omitempty"`           // 오류메시지
+	ErrInfo          // 오류정보
+	JobInfo  JobInfo `json:"job_info"` // 작업정보
 }
 
 type BaseInfo struct {
@@ -98,12 +96,18 @@ type BaseInfo struct {
 	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"` // 변환파일경로
 }
 
+type ErrInfo struct {
+	ErrCd   string `json:"error_code" binding:"omitempty"`    // 오류코드
+	ErrCaus string `json:"error_cause" binding:"omitempty"`   // 오류원인
+	ErrMsg  string `json:"error_message" binding:"omitempty"` // 오류메시지
+}
+
 type JobInfo struct {
-	Id       string     `json:"id"`            // 작업ID
-	St       string     `json:"state"`         // 작업상태
-	ErrCd    string     `json:"error_code"`    // 오류코드
-	ErrMsg   string     `json:"error_message"` // 오류메시지
-	WarnList []WarnInfo `json:"warning_list"`  // 경고목록
+	Id       string     `json:"id" binding:"omitempty"`            // 작업ID
+	St       string     `json:"state" binding:"omitempty"`         // 작업상태
+	ErrCd    string     `json:"error_code" binding:"omitempty"`    // 오류코드
+	ErrMsg   string     `json:"error_message" binding:"omitempty"` // 오류메시지
+	WarnList []WarnInfo `json:"warning_list" binding:"omitempty"`  // 경고목록
 }
 
 type WarnInfo struct {
