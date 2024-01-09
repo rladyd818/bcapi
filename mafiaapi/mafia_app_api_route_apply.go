@@ -242,6 +242,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 숏플 등록 관리
 		rgAppApiMem.POST("/regshrtplecartllistinquiry", RegShtplCartListInqReq) // MEM-28-001 등록 숏플 카르텔 목록 조회 요청
 		rgAppApiMem.POST("/regshrtplelistinquiry", RegShtplListInqReq)          // MEM-28-002 등록 숏플 목록 조회청 요청
+		rgAppApiMem.POST("/membershrtpledetillistinquiry", mmbShtplDtlsListInq) // MEM-28-003 회원 숏플 상세목록 조회
 
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청

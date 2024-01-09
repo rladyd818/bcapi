@@ -1,6 +1,7 @@
 package mem
 
 import (
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"database/sql"
 	"net/http"
 	"time"
@@ -343,3 +344,12 @@ type PinNoLostCphoneCertNoReq struct {
 type PinNoLostCphoneCertNoReply struct {
 	CertReqKy string `json:"certfc_request_key"` //인증요청키
 }
+
+// MmbShtplDtlsListInqReq MEM-28-003 회원 숏플 상세목록 조회
+type MmbShtplDtlsListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"`   //회원번호
+	CartNo     string `json:"cartl_number" binding:"required"`    //카르텔번호
+	BltnNo     string `json:"bulletin_number" binding:"required"` //게시번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
+}
+type MmbShtplDtlsListInqReply = bmlmafiacart.ShtplBltnAtclListInqReply
