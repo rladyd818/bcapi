@@ -2310,7 +2310,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			//코인토큰구분코드
-			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd,
+			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
 			//지갑주소
 			pRequest.WltAddr,
 		).
@@ -2325,7 +2325,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			//코인토큰구분코드
-			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd,
+			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
 			//지갑주소
 			pRequest.WltAddr, pRequest.WltAddr,
 		).
