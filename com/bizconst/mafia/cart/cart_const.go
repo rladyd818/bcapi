@@ -220,6 +220,7 @@ const (
 	ChatRoomPtcnStCdCmplsExt = "CT00300003"
 
 	// request path
+	PathtailMembershrtpledetillistinquiry                       PathTail = "membershrtpledetillistinquiry"                       // MEM-28-003 회원 숏플 상세목록 조회
 	PathtailCartlmainunifysearch                                PathTail = "cartlmainunifysearch"                                // CART-01-001	카르텔  메인  통합  검색
 	PathtailAllmemberlistsearch                                 PathTail = "allmemberlistsearch"                                 // CART-01-002	전체  회원  목록  검색
 	PathtailAllcartllistinquiry                                 PathTail = "allcartllistinquiry"                                 // CART-01-003	전체  카르텔  목록  조회
