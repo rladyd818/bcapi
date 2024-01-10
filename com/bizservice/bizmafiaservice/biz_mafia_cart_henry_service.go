@@ -1755,6 +1755,11 @@ func OnlneCherDel(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgType]bcnmafiacart.ImgApply{
 	// 웹
 	bcnmafiamem.CntnDvWeb: {
+		// MEM-28-003 회원 숏플 상세목록 조회
+		bcnmafiacart.PathtailMembershrtpledetillistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+		},
 		// CART-01-001	카르텔  메인  통합  검색
 		bcnmafiacart.PathtailCartlmainunifysearch: {
 			// 사용자 확인 프로필 이미지
@@ -2011,6 +2016,11 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 	},
 	// 앱
 	bcnmafiamem.CntnDvApp: {
+		// MEM-28-003 회원 숏플 상세목록 조회
+		bcnmafiacart.PathtailMembershrtpledetillistinquiry: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+		},
 		// CART-01-001	카르텔  메인  통합  검색
 		bcnmafiacart.PathtailCartlmainunifysearch: {
 			// 사용자 확인 프로필 이미지
