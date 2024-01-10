@@ -2188,12 +2188,17 @@ func MmbMgntWltDtlsInfoInqV110(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 								, mw.hold_coin_qnt 						HoldCoinQnt
 								, mw.biz_wlt_reg_id
 								, bw.wlt_addr 							BizWltAddr
-								, if(? = ?, bw.hold_coin_qnt, if(? = ?, bw.hold_tkn_qnt, '코인토큰코드오류')) BizWltHoldCoinTknQnt
+								, case mw.coin_tkn_cd
+									when 'BC00200001' then bw.hold_coin_qnt
+									when 'BC00200002' then bw.hold_coin_qnt
+									when 'BC00200003' then bwt.hold_tkn_qnt
+									when 'BC00200005' then bwt.hold_tkn_qnt
+									when 'BC00200006' then bw.hold_coin_qnt
+									else '코인토큰코드오류'
+									end 								BizWltHoldCoinTknQnt
 								, date_format(mw.regdt, '%Y-%m-%d') 	Regdt
 								, date_format(mw.moddt, '%Y-%m-%d') 	Moddt
-								`,
-		// 코인 토큰 구분에서 Klay일 경우 업무 지갑의 보유코인수량을 가져오면되고 mafi일 경우 보유토큰 수량을 가져오면됩니다
-		pRequest.CoinTknCd, bcnmafiamngmem.CoinTknKlaytn, pRequest.CoinTknCd, bcnmafiamngmem.CoinTknMafi).
+								`).
 		Table(`(select * from mmb_info where mmb_no = ?) mi`, pRequest.MmbNo).
 		Joins(`inner join (select * from mmb_wlt where wlt_addr = ? and blkchn_dv_cd = ? and coin_tkn_cd = ?) mw
 					on mi.mmb_reg_id = mw.mmb_reg_id`, pRequest.WltAddr, pRequest.BlkchnDvCd, pRequest.CoinTknCd).
@@ -2204,7 +2209,9 @@ func MmbMgntWltDtlsInfoInqV110(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, p
 		Joins(`inner join com_cd_info ccist
     				on ccist.com_cd = mw.wlt_st_cd`).
 		Joins(`inner join biz_wlt bw
-    				on mw.biz_wlt_reg_id = bw.biz_wlt_reg_id`)
+    				on mw.biz_wlt_reg_id = bw.biz_wlt_reg_id`).
+		Joins(`left outer join biz_wlt_tkn bwt
+    				on bw.biz_wlt_reg_id = bwt.biz_wlt_reg_id`)
 	err = crdValid.Limit(1).Find(&reply).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pAdmnInfo, "MmbMgntWltDtlsInfoInqV110 --> Find(&reply)", bcnmafiamngcommon.ME000301031, bcnmafiamngcommon.ME000301031Caus, bcnmafiamngcommon.ME000301031Msg, err)
@@ -2303,7 +2310,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			//코인토큰구분코드
-			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
+			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd,
 			//지갑주소
 			pRequest.WltAddr,
 		).
@@ -2318,7 +2325,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
 			//코인토큰구분코드
-			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
+			pRequest.CoinTknCd, pRequest.CoinTknCd, pRequest.CoinTknCd,
 			//지갑주소
 			pRequest.WltAddr, pRequest.WltAddr,
 		).
