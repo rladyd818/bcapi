@@ -103,11 +103,10 @@ type ErrInfo struct {
 }
 
 type JobInfo struct {
-	Id       string     `json:"id" binding:"omitempty"`            // 작업ID
-	St       string     `json:"state" binding:"omitempty"`         // 작업상태
-	ErrCd    string     `json:"error_code" binding:"omitempty"`    // 오류코드
-	ErrMsg   string     `json:"error_message" binding:"omitempty"` // 오류메시지
-	WarnList []WarnInfo `json:"warning_list" binding:"omitempty"`  // 경고목록
+	Id       string     `json:"id" binding:"omitempty"`    // 작업ID
+	St       string     `json:"state" binding:"omitempty"` // 작업상태
+	ErrInfo             // 오류정보
+	WarnList []WarnInfo `json:"warning_list" binding:"omitempty"` // 경고목록
 }
 
 type WarnInfo struct {
