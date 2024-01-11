@@ -7,6 +7,32 @@ import (
 	"time"
 )
 
+// 카르텔 전, 후처리를 위한 구조체
+type CartCommonResponse struct {
+	// 등급갱신을 위한 정보
+	CartNo string `json:"cartl_number"` // 카르텔번호
+
+	// 서비스 반환정보
+	Reply        interface{} `json:"reply"`         // 서비스에서 반환된 결과 데이터
+	ResultFlag   bool        `json:"result_flag"`   // 서비스에서의 성공여부 반환
+	ErrorCode    string      `json:"error_code"`    // 서비스에서 반환된 에러코드
+	ErrorMessage string      `json:"error_message"` // 서비스에서 반환된 에러코드의 메시지
+
+	// http response 정보
+	ResponseHttpCode int                    `json:"response_http_code"` // Response HTTP code
+	ResponseD        map[string]interface{} `json:"response_d"`         // 응답 D
+}
+
+func (r *CartCommonResponse) Init() {
+	r.CartNo = ""
+	r.Reply = nil
+	r.ResultFlag = false
+	r.ErrorCode = ""
+	r.ErrorMessage = ""
+	r.ResponseHttpCode = 0
+	r.ResponseD = nil
+}
+
 // CartNBrd 게시판 및 회원의 카르텔가입정보
 type CartNBrd struct {
 	CartRegId        string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`           // 카르텔등록ID

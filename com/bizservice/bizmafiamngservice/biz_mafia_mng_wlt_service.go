@@ -326,7 +326,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
 		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
-		if err := dbBizWltInfo.Error; err != nil {
+		if err := dbBizTknWltInfo.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbBizTknWltInfo.Take", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
@@ -340,7 +340,7 @@ func MmbWltDtlsInfoInqReqInfo(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pM
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
 		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
-		if err := dbBizWltInfo.Error; err != nil {
+		if err := dbBizTknWltInfo.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo-->dbBizTknWltInfo.Take", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply{}
@@ -423,7 +423,7 @@ func MmbWltDtlsInfoInqReqInfo_v2(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
 		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
-		if err := dbBizWltInfo.Error; err != nil {
+		if err := dbBizTknWltInfo.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo_v2-->dbBizTknWltInfo.Take", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply_v2{}
@@ -437,7 +437,7 @@ func MmbWltDtlsInfoInqReqInfo_v2(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 		dbBizTknWltInfo = dbBizTknWltInfo.Table("biz_wlt_tkn")
 		dbBizTknWltInfo = dbBizTknWltInfo.Where("use_yn = 'Y' AND biz_wlt_reg_id = ?", bizWltRegId)
 		dbBizTknWltInfo = dbBizTknWltInfo.Take(&ret.BizWltHoldCoinTknQnt)
-		if err := dbBizWltInfo.Error; err != nil {
+		if err := dbBizTknWltInfo.Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MmbWltDtlsInfoInqReqInfo_v2-->dbBizTknWltInfo.Take", err.Error())
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000500001)
 			return false, bcnmafiamngcommon.ME000500001, bcnmafiamngcommon.ME000500001Msg, bmlmafiamngwlt.MmbWltDtlsInfoInqReply_v2{}
@@ -1510,9 +1510,8 @@ func IsEnoughRealCoins(pAdmnInfo bmlmafiamnglgn.AdmnInfo, account string, sendBa
 		err     error
 	)
 
-	switch client.(type) {
+	switch client := client.(type) {
 	case web3.Client:
-		client := client.(web3.Client)
 		balance, err = client.GetBalance(context.TODO(), account, nil)
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "IsEnoughRealBalance-->GetBalance", err.Error())
@@ -1520,7 +1519,6 @@ func IsEnoughRealCoins(pAdmnInfo bmlmafiamnglgn.AdmnInfo, account string, sendBa
 		}
 
 	case *ethclient.Client:
-		client := client.(*ethclient.Client)
 		balance, err = client.BalanceAt(context.TODO(), ethcommon.HexToAddress(account), nil)
 		if err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "IsEnoughRealBalance-->GetBalance", err.Error())
@@ -1556,9 +1554,8 @@ func IsEnoughCoinTkn(pAdmnInfo bmlmafiamnglgn.AdmnInfo, holdBalance *big.Float, 
 func IsEnoughRealTokens(pAdmnInfo bmlmafiamnglgn.AdmnInfo, execTxInfo klaytnsdkbmlcommon.ExecTxInfo, smctrtAddr string, sendBalance *big.Int, client interface{}) bool {
 	var holdTkn *big.Int
 
-	switch client.(type) {
+	switch client := client.(type) {
 	case web3.Client:
-		client := client.(web3.Client)
 		balanceOfForm := klaytnsdkbmlcommon.BalanceOfForm{
 			Account: execTxInfo.Account,
 			To:      smctrtAddr,
@@ -1573,8 +1570,6 @@ func IsEnoughRealTokens(pAdmnInfo bmlmafiamnglgn.AdmnInfo, execTxInfo klaytnsdkb
 		holdTkn = &holdTknKlay
 
 	case *ethclient.Client:
-		client := client.(*ethclient.Client)
-
 		from := ethcommon.HexToAddress(execTxInfo.Account)
 		metaMafiaClient, err := metamafia.NewMetamafia(ethcommon.HexToAddress(execTxInfo.To), client)
 		if err != nil {
@@ -1855,13 +1850,11 @@ func transferEachTkn(pAdmnInfo bmlmafiamnglgn.AdmnInfo, rcvCoinQnt decimal.Decim
 	rcvWltAddr := rwa.(string)
 
 	// client 유형(블록체인)에 따른 분기처리
-	switch c.(type) {
+	switch client := c.(type) {
 	case web3.Client:
-		client := c.(web3.Client)
 		return klaytnSideTknBranch(pAdmnInfo, rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, rcvWltAddr, coinTknCd, client)
 
 	case *ethclient.Client:
-		client := c.(*ethclient.Client)
 		return ethereumSideTknBranch(pAdmnInfo, rcvCoinQnt, transferFee, bizHoldTknQnt, execTxInfo, rcvWltAddr, coinTknCd, client)
 	default:
 		// 에러
@@ -2177,12 +2170,6 @@ func WltValidCheck(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "tempWltCreate-->Scan")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
-	}
-
-	// 지갑갯수만큼 시퀀스 부여
-	var wltRegSeq []int64
-	for i := 0; i < len(mmbWltsInfo); i++ {
-		wltRegSeq = append(wltRegSeq, int64(i))
 	}
 
 	var comCdInfo dbmlcommon.ComCdInfo

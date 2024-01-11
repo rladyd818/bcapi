@@ -20,6 +20,66 @@ import (
 func init() {
 }
 
+// RefreshCartMmbGrdAndMakeResponseMap 회원의 카르텔 등급 갱신한 후 응답메시지에 추가 - 카르텔의 모든 서비스 실행 후 등급반영하여 프론트에 반환하는 함수
+// 서비스의 응답과 등급을 합치고, 맵으로 반환
+func RefreshCartMmbGrdAndMakeResponseMap(c *gin.Context) {
+	db := c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
+	mmbInfo := c.MustGet(bcnmafiacommon.CtxKyMmbInfo).(bmlmafiamem.MmbInfo)
+	cartCommonResponse := c.MustGet(bcnmafiacommon.CtxKyCartCommonResponse).(*bmlmafiacart.CartCommonResponse)
+
+	defer func() {
+		// 서비스의 응답구조체 지움
+		cartCommonResponse.Reply = nil
+	}()
+
+	if len(cartCommonResponse.CartNo) < 0 {
+		// 서비스에서 반환된 응답구조체를 gin.H로 감싸고 응답키 'd'에 담아줌
+		cartCommonResponse.ResponseD = gin.H{bcncommon.CommonResultD: cartCommonResponse.Reply}
+		// 컨텍스트에 업데이트
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, cartCommonResponse.ResponseD)
+		return
+	}
+
+	// 등급 갱신
+	cartMmbGrdChgInfo, _, _, _ := bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
+		MmbNo:  mmbInfo.MmbNo,
+		CartNo: cartCommonResponse.CartNo,
+	})
+
+	// 서비스의 응답과 등급갱신 응답을 병합
+	rtnMap, _ := utility.MergeStructsToField(cartCommonResponse.Reply, &utility.TargetStruct{
+		FieldName: "cartl_member_grade_chg_info", // d 안에 생성될 키
+		Struct:    cartMmbGrdChgInfo,             // 생성된 키에 저장될 구조체
+	})
+	// 서비스에서 반환된 응답구조체를 gin.H로 감싸고 응답키 'd'에 담아줌
+	cartCommonResponse.ResponseD = gin.H{bcncommon.CommonResultD: rtnMap}
+	// 컨텍스트에 업데이트
+	c.Set(bcnmafiacommon.CtxKyCartCommonResponse, cartCommonResponse)
+	return
+}
+
+func MakeResponse(c *gin.Context) {
+	cartCommonResponse := c.MustGet(bcnmafiacommon.CtxKyCartCommonResponse).(*bmlmafiacart.CartCommonResponse)
+
+	defer func() {
+		// 응답 구조체 지움
+		cartCommonResponse.Init()
+	}()
+
+	// 정상 처리 및 오류 정보 회신
+	if cartCommonResponse.ResultFlag {
+		_, ok := cartCommonResponse.ResponseD[bcncommon.CommonResultD]
+		if !ok {
+			c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage), cartCommonResponse.ResponseD))
+		}
+		// 정상 회신
+		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(utility.MakeHResultInfo("", ""), cartCommonResponse.ResponseD))
+	} else {
+		// 오류 회신
+		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage), cartCommonResponse.ResponseD))
+	}
+}
+
 // CartRegReq : CART-21-003 카르텔 등록 요청
 // @Summary :
 // @Description
@@ -1310,29 +1370,14 @@ func cartInfoInqReq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.CartInfoInqV122(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.CartInfoInqReqV121))
-		// 등급 갱신
-		if resultFlag {
-			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
-				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacart.CartInfoInqReqV121).CartNo,
-			})
-		}
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiacart.CartInfoInqReqV121).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

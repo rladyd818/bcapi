@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	"bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -241,6 +242,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// 숏플 등록 관리
 		rgAppApiMem.POST("/regshrtplecartllistinquiry", RegShtplCartListInqReq) // MEM-28-001 등록 숏플 카르텔 목록 조회 요청
 		rgAppApiMem.POST("/regshrtplelistinquiry", RegShtplListInqReq)          // MEM-28-002 등록 숏플 목록 조회청 요청
+		rgAppApiMem.POST("/membershrtpledetillistinquiry", mmbShtplDtlsListInq) // MEM-28-003 회원 숏플 상세목록 조회
 
 		// 이메일 발송
 		// rgAppApiMem.POST("/sendemail", SendEmailReq)                     // 이메일 전송 요청
@@ -350,11 +352,11 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq) // CART-03-004 숏플 게시물 목록 조회
 
 		// 카르텔 정보
-		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq)                            // CART-04-001	카르텔  정보  조회
-		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq)             // CART-04-002	게시물  목록  조회
-		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
-		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)                    // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
-		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", brdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
+		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq, RefreshCartMmbGrdAndMakeResponseMap, MakeResponse) // CART-04-001	카르텔  정보  조회
+		rgAppApiCart.POST("/bulletinarticleslistinquiry", bltnAtclListInqReq)                                     // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", cartMenuInqReq)                                                    // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/cartlmenubookmarkreg", cartMenuBkmkRegReq)                                            // CART-04-004	카르텔  메뉴  즐겨찾기  등록/해제 요청
+		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", brdTypCbyCartMenuInq)                         // CART-04-005 게시판 유형별 카르텔 메뉴 조회
 
 		// 카르텔 회원 초대
 		rgAppApiCart.POST("/cartlinvitationmemberlistinquiry", cartIvtnMmbListInqReq) // CART-05-001	카르텔  초대  회원  목록  조회
@@ -780,7 +782,7 @@ func TValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet("db").(*gorm.DB)
+		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -840,7 +842,7 @@ func Validator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet("db").(*gorm.DB)
+		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -890,6 +892,7 @@ func Validator() gin.HandlerFunc {
 
 			type D struct {
 				MemberNumber string `json:"member_number"`
+				CartNo       string `json:"cartl_number"`
 			}
 
 			type WrapedD struct {
@@ -979,7 +982,7 @@ func GetValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet("db").(*gorm.DB)
+		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -1103,7 +1106,7 @@ func FileValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db := c.MustGet("db").(*gorm.DB)
+		db := c.MustGet(common.CtxKyDB).(*gorm.DB)
 
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
