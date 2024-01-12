@@ -534,6 +534,20 @@ const (
 	CartVotMmbListSrtGrpCd = "CA040" // 카르텔 투표 멤버 목록 정렬 그룹 코드
 )
 
+// 람다에서 발생한 오류로
+const (
+	// 작업 생성 오류(lambda-mafia-create-mediaconvert-job)
+	ErrJobCreationFindTag   = "LE00100001" // 객체 태그 조회 오류
+	ErrJobCreationMissedTag = "LE00100002" // 객체 태그 정보 누락
+	ErrJobCreationFailed    = "LE00100003" // MediaConvert 작업 생성 실패
+
+	// 변환 오류(lambda-mafia-observe-mediaconvert-job)
+	ErrConvertingInvalidEvent = "LE00200001" // CloudWatch Event -> MediaConvert Event 컨버팅 오류
+	ErrConvertingFindJob      = "LE00200002" // MediaConvert Job 정보 조회 오류
+	ErrConvertingMissedTag    = "LE00200003" // 작업 태그 정보 누락
+	ErrConvertingFailed       = "LE00200004" // MediaConvert 변환 오류
+)
+
 type (
 	PathTail            string // request path
 	ImgApply            string // 화면별 이미지 적용
