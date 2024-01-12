@@ -400,9 +400,9 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("Key", pLogKey).
-		Str("MmbNo", mmbNo).
-		Str("T", st).
-		Str("ReqID", reqId)
+		Str("MmbNo", mmbNo)
+	//Str("T", st).
+	//Str("ReqID", reqId)
 
 	pc, fn, line, _ := runtime.Caller(1)
 
@@ -435,6 +435,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
 
 			// 로그레벨에 따른 메일로그 비활성화
+			emailHook.SetHookYn(true)
 			if logModeToZeroLog[pLogMode] < MailHookLvl {
 				emailHook.SetHookYn(false)
 			}
