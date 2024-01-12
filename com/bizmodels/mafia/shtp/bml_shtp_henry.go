@@ -83,8 +83,8 @@ type ShtplPostComentListInqReply struct {
 // ShtplVideoTrnfRsltProcReq SHTP-04-001 숏플 동영상 변환 결과 처리
 type ShtplVideoTrnfRsltProcReq struct {
 	BaseInfo         // 기본정보
-	ErrInfo          // 오류정보
-	JobInfo  JobInfo `json:"job_info"` // 작업정보
+	ErrInfo          // 람다 오류정보
+	JobInfo  JobInfo `json:"job_info"` // 미디어컨버터 작업정보
 }
 
 type BaseInfo struct {
@@ -96,16 +96,18 @@ type BaseInfo struct {
 	TrnfFilePath string `json:"transform_file_path" binding:"omitempty"` // 변환파일경로
 }
 
+// ErrInfo 람다 오류정보
 type ErrInfo struct {
-	ErrCd   string `json:"error_code" binding:"omitempty"`    // 오류코드
+	ErrCd   string `json:"error_code" binding:"omitempty"`    // 오류코드 - 람다오류 DB 저장
 	ErrCaus string `json:"error_cause" binding:"omitempty"`   // 오류원인
-	ErrMsg  string `json:"error_message" binding:"omitempty"` // 오류메시지
+	ErrMsg  string `json:"error_message" binding:"omitempty"` // 오류메시지 - 람다오류메시지 DB 저장
 }
 
+// JobInfo 미디어컨버터 작업정보
 type JobInfo struct {
 	Id       string     `json:"id" binding:"omitempty"`    // 작업ID
 	St       string     `json:"state" binding:"omitempty"` // 작업상태
-	ErrInfo             // 오류정보
+	ErrInfo             // 작업오류정보
 	WarnList []WarnInfo `json:"warning_list" binding:"omitempty"` // 경고목록
 }
 
