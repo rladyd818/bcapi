@@ -2150,6 +2150,7 @@ type BrdRegReply struct {
 type BrdRegReqV110 struct {
 	MmbNo     string                 `json:"member_number" binding:"required"`    //회원번호
 	CartNo    string                 `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdTypCd  string                 `json:"board_type_code" binding:"omitempty"` //게시판유형코드
 	BrdNm     string                 `json:"board_name" binding:"required"`       //게시판명
 	BrdRlseYn string                 `json:"board_release_fg" binding:"required"` //게시판공개여부
 	BrdAuth   []BrdAuthForBrdRegV110 `json:"board_authority" binding:"omitempty"` //게시판권한

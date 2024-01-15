@@ -8373,7 +8373,7 @@ func getCartMmbGrdFromDvCd(pCartMmbGrds []dbmlmafiacart.CartMmbGrd, pCartMmbDvCd
 
 // BrdRegV110 : CART-10-002 게시판 등록 요청
 // @Summary :
-// @Description :
+// @Description : 게시판유형코드를 요청정보로 부터 받고 있기 때문에 이제부터는 게시판기본정보만 가져올 수 있다면 모두 생성가능해짐
 func BrdRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BrdRegReqV110) (bmlmafiacart.BrdRegReplyV110, bool, string, string) {
 	var (
 		reply            bmlmafiacart.BrdRegReplyV110
@@ -8427,13 +8427,23 @@ func BrdRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> brdCount", brdCount)
 
 	// 기본 게시판 설정 정보
-	cartBaseBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal
-	err = db.Find(&cartBaseBrd, cartBaseBrd).Error
+	cartBaseBrd.BrdTypCd = pRequest.BrdTypCd
+	// 요청정보에 게시판 유형코드가 없다면 기본값을 일반게시판임
+	if len(pRequest.BrdTypCd) < 1 {
+		cartBaseBrd.BrdTypCd = bcnmafiacart.CartBrdTypeNormal
+	}
+	crdValid = db.Find(&cartBaseBrd, cartBaseBrd)
+	err = crdValid.Error
 	if err != nil {
-		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201057, bcnmafiacommon.E001201057Caus, bcnmafiacommon.E001201057Msg, err)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201185, bcnmafiacommon.E001201185Caus, bcnmafiacommon.E001201185Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBaseBrd)", bcnmafiacommon.E001201186, bcnmafiacommon.E001201186Caus, bcnmafiacommon.E001201186Msg, nil)
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
+	crdValid = nil
 
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
@@ -8682,10 +8692,14 @@ func BrdChgV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
                     on cbai.cart_brd_reg_id = cb.cart_brd_reg_id`).
 		Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
                     on cmg.cart_mmb_grd_reg_id = cbai.cart_mmb_grd_reg_id
-                        and cmg.cart_reg_id = cb.cart_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.FlagY).
-		Find(&cartBrdAuthInfoForBrdChgs)
+                        and cmg.cart_reg_id = cb.cart_reg_id`, cartNBrdNEntyV110.CartRegId, bcnmafiacart.FlagY)
+	crdValid = crdValid.Find(&cartBrdAuthInfoForBrdChgs)
 	err = crdValid.Error
 	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBrdAuthInfoForBrdChgs)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartBrdAuthInfoForBrdChgs)", bcnmafiacommon.E001201064, bcnmafiacommon.E001201064Caus, bcnmafiacommon.E001201064Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
@@ -10534,6 +10548,11 @@ func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BrdTypCd = commonReply.BrdTypCd
 	reply.BltnNo = commonReply.BltnNo
 	reply.StrmVideoFileList = commonReply.StrmVideoFileList
+
+	if true {
+		tx.Rollback()
+		return reply, false, "", ""
+	}
 
 	return reply, true, "", ""
 }
