@@ -129,6 +129,7 @@ const (
 	CartPosting                = "CA00900002" // 게시중
 	CartPostDeleted            = "CA00900003" // 삭제
 	CartPostFailedConvertMedia = "CA00900004" // 변환실패
+	CartPostReged              = "CA00900005" // 등록
 
 	// 미디어컨버터 변환상태 코드
 	PostFileVideoTrnfSubmitted   PostFileVideoTrnfSt = "SUBMITTED"         // CreateJob 요청시 작업 상태
@@ -532,20 +533,65 @@ const (
 
 	// 카르텔 투표 그룹 코드
 	CartVotMmbListSrtGrpCd = "CA040" // 카르텔 투표 멤버 목록 정렬 그룹 코드
+
+	// 카르텔 첨부파일 변환상태코드
+	PostFileStReq            PostFileSt = "CA04100001" // 요청 - 미디어컨버터에 잡 생성 요청
+	PostFileStReqFailed      PostFileSt = "CA04100002" // 요청실패 - 미디어컨버터에 잡 생성 실패
+	PostFileStConverting     PostFileSt = "CA04100003" // 변환중
+	PostFileStConvertFailed  PostFileSt = "CA04100004" // 실패 - 변환할 수 있는 조건이 되지 않는 요건이 있을 경우(사용자 또는 시스템에서의 실수)
+	PostFileStConvertError   PostFileSt = "CA04100005" // 오류 - 변환 조건이 모두 충족되었지만, 변환 도중에 오류가 발생
+	PostFileStConvertCancel  PostFileSt = "CA04100006" // 취소
+	PostFileStConvertSuccess PostFileSt = "CA04100007" // 성공
+)
+
+// 미디어 컨버터 오류
+const (
+	ErrMediaConverter1010 ErrMediaConverter = "1010" //입력 오류
+	ErrMediaConverter1020 ErrMediaConverter = "1020" //비디오 오류
+	ErrMediaConverter1021 ErrMediaConverter = "1021" //오디오 오류
+	ErrMediaConverter1030 ErrMediaConverter = "1030" //지원되지 않는 코덱
+	ErrMediaConverter1040 ErrMediaConverter = "1040" //설정 오류
+	ErrMediaConverter1041 ErrMediaConverter = "1041" //가속화 설정 오류
+	ErrMediaConverter1042 ErrMediaConverter = "1042" //작업에 가속화된 트랜스코딩을 위한 충분한 처리 능력이 필요하지 않습니다.
+	ErrMediaConverter1056 ErrMediaConverter = "1056" //파일 열기 오류
+	ErrMediaConverter1060 ErrMediaConverter = "1060" //클리핑 오류
+	ErrMediaConverter1075 ErrMediaConverter = "1075" //Demuxer 구문 분석 오류
+	ErrMediaConverter1076 ErrMediaConverter = "1076" //소스 읽기 오류
+	ErrMediaConverter1080 ErrMediaConverter = "1080" //MXF 출력 오류
+	ErrMediaConverter1091 ErrMediaConverter = "1091" //암호화 오류
+	ErrMediaConverter1092 ErrMediaConverter = "1092" //오디오 초기화 오류 디코딩
+	ErrMediaConverter1401 ErrMediaConverter = "1401" //권한 문제
+	ErrMediaConverter1404 ErrMediaConverter = "1404" //파일 열기 오류
+	ErrMediaConverter1432 ErrMediaConverter = "1432" //IAM 역할 오류
+	ErrMediaConverter1433 ErrMediaConverter = "1433" //IAM 역할 오류
+	ErrMediaConverter1434 ErrMediaConverter = "1434" //IAM 역할 오류
+	ErrMediaConverter1515 ErrMediaConverter = "1515" //IAM 역할 오류
+	ErrMediaConverter1522 ErrMediaConverter = "1522" //Terminated
+	ErrMediaConverter1550 ErrMediaConverter = "1550" //가속화 결함
+	ErrMediaConverter1999 ErrMediaConverter = "1999" //알 수 없는 오류
+	ErrMediaConverter3400 ErrMediaConverter = "3400" //HLS 입력이 요구 사항을 충족하지 않음
+	ErrMediaConverter3401 ErrMediaConverter = "3401" //HTTP 파일 액세스가 승인되지 않음
+	ErrMediaConverter3403 ErrMediaConverter = "3403" //HTTP 액세스 금지됨
+	ErrMediaConverter3404 ErrMediaConverter = "3404" //HTTP 파일을 찾을 수 없음
+	ErrMediaConverter3408 ErrMediaConverter = "3408" //HTTP 업로드 오류
+	ErrMediaConverter3450 ErrMediaConverter = "3450" //HTTP 서버 오류
+	ErrMediaConverter3451 ErrMediaConverter = "3451" //HTTP 서버 연결 오류
+	ErrMediaConverter3457 ErrMediaConverter = "3457" //정책에 따라 입력이 허용되지 않음
+	ErrMediaConverter3999 ErrMediaConverter = "3999" //HTTP 알 수 없는 오류
 )
 
 // 람다에서 발생한 오류로
 const (
 	// 작업 생성 오류(lambda-mafia-create-mediaconvert-job)
-	ErrJobCreationFindTag   = "LE00100001" // 객체 태그 조회 오류
-	ErrJobCreationMissedTag = "LE00100002" // 객체 태그 정보 누락
-	ErrJobCreationFailed    = "LE00100003" // MediaConvert 작업 생성 실패
+	ErrJobCreationFindTag   ErrStreamingLambda = "LE00100001" // 객체 태그 조회 오류
+	ErrJobCreationMissedTag ErrStreamingLambda = "LE00100002" // 객체 태그 정보 누락
+	ErrJobCreationFailed    ErrStreamingLambda = "LE00100003" // MediaConvert 작업 생성 실패
 
 	// 변환 오류(lambda-mafia-observe-mediaconvert-job)
-	ErrConvertingInvalidEvent = "LE00200001" // CloudWatch Event -> MediaConvert Event 컨버팅 오류
-	ErrConvertingFindJob      = "LE00200002" // MediaConvert Job 정보 조회 오류
-	ErrConvertingMissedTag    = "LE00200003" // 작업 태그 정보 누락
-	ErrConvertingFailed       = "LE00200004" // MediaConvert 변환 오류
+	ErrConvertingInvalidEvent ErrStreamingLambda = "LE00200001" // CloudWatch Event -> MediaConvert Event 컨버팅 오류
+	ErrConvertingFindJob      ErrStreamingLambda = "LE00200002" // MediaConvert Job 정보 조회 오류
+	ErrConvertingMissedTag    ErrStreamingLambda = "LE00200003" // 작업 태그 정보 누락
+	ErrConvertingFailed       ErrStreamingLambda = "LE00200004" // MediaConvert 변환 오류
 )
 
 type (
@@ -560,4 +606,7 @@ type (
 	CartVotSt           string // 카르텔 투표 상태
 	CartVotStIngPeriod  string // 카르텔 투표 기간
 	PostFileVideoTrnfSt string // 동영상파일비디오변환 상태
+	ErrStreamingLambda  string // 람다 에러
+	ErrMediaConverter   string // 미디어컨버터 오류
+	PostFileSt          string // 카르텔 첨부파일 변환상태
 )
