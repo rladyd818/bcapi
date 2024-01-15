@@ -127,7 +127,7 @@ real_service:
     klaytn_use_yn: "Y"
     klaytn_server:
       - "http://3.35.71.210:8551"
-      - "http://3.35.69.25:8551"
+      - "http://13.209.236.61:8551"
   polygon:
     polygon_use_yn: "Y"
     polygon_server:
