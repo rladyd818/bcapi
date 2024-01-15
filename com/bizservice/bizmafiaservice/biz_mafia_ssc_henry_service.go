@@ -5871,7 +5871,7 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								//// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
 								//postStCdForReg = bcnmafiacart.CartPostConvertingMedia
 
-								strmVideoFile.StrmVideoFileIdx = postMergedFile.RegSeq
+								strmVideoFile.StrmVideoFileIdx = reqPostFile.PostApndFileIdx
 								strmVideoFile.StrmVideoFileUrl = presignedRequestInfo.UpldUrl
 								strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
 								strmVideoFileList = append(strmVideoFileList, strmVideoFile)
