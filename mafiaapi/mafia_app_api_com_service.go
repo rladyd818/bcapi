@@ -611,6 +611,22 @@ func ApndFileReg(c *gin.Context) {
 				return
 			}
 			defer upldFile.Close()
+
+			// 이미지 파일의 매직넘버 검사로 유효성확인
+			isJPEG := utility.IsJPEG(buffer)
+			isPNG := utility.IsPNG(buffer)
+			isGIF := utility.IsGIF(buffer)
+			isWebP := utility.IsWebP(buffer)
+
+			if !(isJPEG || isPNG || isGIF || isWebP) {
+				// 오류 회신
+				c.JSON(http.StatusOK, gin.H{
+					bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, bcncommon.E000100051, bcncommon.E000100051Msg),
+					bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
+				})
+				return
+			}
+
 			// 컨텐츠 타입 확인
 			fileType := http.DetectContentType(buffer)
 
