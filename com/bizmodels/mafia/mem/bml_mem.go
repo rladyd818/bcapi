@@ -353,3 +353,4 @@ type MmbShtplDtlsListInqReq struct {
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      //페이지당출력레코드수
 }
 type MmbShtplDtlsListInqReply = bmlmafiacart.ShtplBltnAtclListInqReply
+type MmbShtplDtlsListInqReplyV110 = bmlmafiacart.ShtplBltnAtclListInqReplyV110

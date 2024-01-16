@@ -862,6 +862,7 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
+
 	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
 	if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
 		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
@@ -1121,12 +1122,15 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	preValid = nil
 
 	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
-	utility.EncConverter(enc, encNew)
-	if encNew.ErrCode() != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Msg())
-		return reply, false, encNew.Code(), encNew.Msg()
+	if IsSame(post.CartPostStCd, bcnmafiacart.CartPostDeleted) {
+		enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
+		utility.EncConverter(enc, encNew)
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Msg())
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
 	}
+
 	// 차단회원의 게시물은 조회 불가
 	if IsTrue(post.BlkMmbYn) {
 		encNew.SetTag("PostInquiry --> IsTrue(post.BlkMmbYn)").
@@ -1431,11 +1435,14 @@ func ShtplPostDclReq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
+
 	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+	if !IsSame(cartPost.PostStCd, bcnmafiacart.CartPosting) {
+		enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
+		if enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회

@@ -1257,6 +1257,55 @@ type PostNFile4ShtplBltnAtclListInqReply struct {
 	FileTotal    int    // 파일의 총 개수
 	FileSeq      int    // 파일 순번
 }
+type ShtplBltnAtclListInqReplyV110 struct {
+	PostList []PostList4ShtplBltnAtclListInqReplyV110 `json:"post_list"` //게시물목록
+}
+
+type PostList4ShtplBltnAtclListInqReplyV110 struct {
+	CartNo           string `json:"cartl_number"`            //카르텔번호
+	CartNm           string `json:"cartl_name"`              // 카르텔명
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
+	PostMmbNo        string `json:"post_member_number"`      //게시물회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시물회원상태코드
+	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` // 프로필NFT카드이미지URL
+	Ctt              string `json:"contents"`                //내용
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	Regdt            string `json:"registdate"`              //등록일
+
+	PostFileList []PostFileForPostInfoInqV120 `json:"post_file_list"` //게시물파일목록
+}
+type PostFileList4ShtplBltnAtclListInqReplyV110 struct {
+	PostApndFileDvCd string `json:"post_appendix_file_div_code"`       //게시물첨부파일구분코드
+	PostApndFileIdx  int64  `json:"post_appendix_file_indexnumber"`    // 게시물첨부파일순번
+	PostFileUrl      string `json:"post_file_url" binding:"omitempty"` // 게시물파일URL
+}
+
+// PostNFile4ShtplBltnAtclListInqReplyV110 게시물 목록
+type PostNFile4ShtplBltnAtclListInqReplyV110 struct {
+	CartPostRegId    string
+	CartNo           string `json:"cartl_number"`            //카르텔번호
+	CartNm           string `json:"cartl_name"`              // 카르텔명
+	BrdNo            string `json:"board_number"`            //게시판번호
+	BrdTypCd         string `json:"board_type_code"`         //게시판유형코드
+	PostMmbNo        string `json:"post_member_number"`      //게시물회원번호
+	PostMmbStCd      string `json:"post_member_state_code"`  //게시물회원상태코드
+	PostMmbNick      string `json:"post_member_nickname"`    //게시물회원닉네임
+	BlkMmbYn         string `json:"blok_member_fg"`          //차단회원여부
+	BltnNo           string `json:"bulletin_number"`         //게시번호
+	ProfNftCrdImgUrl string `json:"profle_nft_card_img_url"` // 프로필NFT카드이미지URL
+	Ctt              string `json:"contents"`                //내용
+	SymptyCnt        int64  `json:"sympaty_count"`           //공감수
+	ComentCnt        int64  `json:"comment_count"`           //댓글수
+	SymptyIconCd     string `json:"sympaty_icon_code"`       //공감아이콘코드
+	Regdt            string `json:"registdate"`              //등록일
+	FileApndYn       string `json:"file_appendix_fg"`        // 파일첨부여부
+}
 
 // CartInfoInqReq "CART-04-001	카르텔 정보 조회"
 type CartInfoInqReq struct {
@@ -2754,16 +2803,13 @@ func (p *PostFileForPostInfoInqV120) InitPostFileForPostInfoInqV120() {
 	p.PostApndFileDvCd = ""
 	p.PostApndFileImgResolCd = ""
 	p.PostApndFileImgPyDvCd = ""
+	p.PostApndFileTrnfInfo.TrnfStCd = ""
+	p.PostApndFileTrnfInfo.TrnfErrCd = ""
+	p.PostApndFileTrnfInfo.TrnfErrMsg = ""
 	p.PostApndFileIdx = 0
 	p.PostApndFilePatCnt = 0
 	p.PostApndFileOrgUrl = ""
 	p.PostApndFilePatList = make([]PostApndFilePatListForPostInfoInq, 0)
-}
-
-type PostApndFilePatListForPostInfoInq struct {
-	ApndFilePatIdx int64  `json:"appendix_file_partial_indexnumber"` // 첨부파일분할순번
-	ApndFileUrl    string `json:"appendix_file_url"`                 // 첨부파일URL
-	ApndFileNm     string `json:"appendix_file_name"`                // 첨부파일명
 }
 
 func (p *PostApndFilePatListForPostInfoInq) InitPostApndFilePatListForPostInfoInq() {
@@ -2772,10 +2818,36 @@ func (p *PostApndFilePatListForPostInfoInq) InitPostApndFilePatListForPostInfoIn
 	p.ApndFileNm = ""
 }
 
+type PostApndFilePatListForPostInfoInq struct {
+	ApndFilePatIdx int64  `json:"appendix_file_partial_indexnumber"` // 첨부파일분할순번
+	ApndFileUrl    string `json:"appendix_file_url"`                 // 첨부파일URL
+	ApndFileNm     string `json:"appendix_file_name"`                // 첨부파일명
+}
+
 type PostApndFilesForPostInfoInq struct {
+	PostApndFileDvCd       string               `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
+	PostApndFileImgResolCd string               `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
+	PostApndFileImgPyDvCd  string               `json:"post_appendix_file_img_pay_div_code"` // 게시물첨부파일이미지유료구분코드
+	PostApndFileTrnfInfo   PostApndFileTrnfInfo `json:"post_appendix_file_transform_info"`   //게시물첨부파일변환정보
+	PostApndFileIdx        int64                `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
+	PostApndFilePatCnt     int64                `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
+	PostApndFileOrgUrl     string               `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시
+	PostApndFileThumnUrl   string               `json:"post_appendix_file_thumbnail_url"`    //게시물첨부파일썸네일url
+}
+
+type PostApndFileTrnfInfo struct {
+	TrnfStCd   string `json:"transform_state_code"`    //변환상태코드
+	TrnfErrCd  string `json:"transform_error_code"`    //변환오류코드
+	TrnfErrMsg string `json:"transform_error_message"` //변환오류메시지
+}
+
+type PostApndFilesForPostDetailInfoInq struct {
 	PostApndFileDvCd       string `json:"post_appendix_file_div_code"`         // 게시물첨부파일구분코드
 	PostApndFileImgResolCd string `json:"post_appendix_file_img_resolu_code"`  // 게시물첨부파일이미지해상도코드
 	PostApndFileImgPyDvCd  string `json:"post_appendix_file_img_pay_div_code"` // 게시물첨부파일이미지유료구분코드
+	TrnfStCd               string `json:"transform_state_code"`                //변환상태코드
+	TrnfErrCd              string `json:"transform_error_code"`                //변환오류코드
+	TrnfErrMsg             string `json:"transform_error_message"`             //변환오류메시지
 	PostApndFileIdx        int64  `json:"post_appendix_file_indexnumber"`      // 게시물첨부파일순번
 	PostApndFilePatCnt     int64  `json:"post_appendix_file_partial_count"`    // 게시물첨부파일분할수
 	PostApndFileOrgUrl     string `json:"post_appendix_file_org_url"`          // 게시물 원본 url - 임시

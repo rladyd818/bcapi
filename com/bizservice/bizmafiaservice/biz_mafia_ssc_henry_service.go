@@ -1339,7 +1339,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	var (
 		dbmlPostFileThumn dbmlmafiacart.PostFileThumn
 
-		postFiles         []bmlmafiacart.PostApndFilesForPostInfoInq
+		postFileInfos     []bmlmafiacart.PostApndFilesForPostDetailInfoInq
 		postFileThumns    []bmlmafiacart.PostApndFilePatListForPostInfoInq
 		postFileTmpThumns []bmlmafiacart.PostApndFilePatListForPostInfoInq
 
@@ -1362,17 +1362,22 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	//}
 
 	// 게시물 파일
-	crdValid = db.Select(`pf.apnd_file_dv_cd	PostApndFileDvCd
-							, ?						PostApndFileImgResolCd
-							, pf.reg_seq            	PostApndFileIdx
-							, pf.file_logic_path    	PostApndFileOrgUrl
-							, pft.file_logic_path 	PostApndFileThumnUrl`, imgSizeMap).
+	crdValid = db.Select(`pf.apnd_file_dv_cd				PostApndFileDvCd
+							, if(pf.apnd_file_dv_cd = ?, ?, "")	PostApndFileImgResolCd
+							, pf.post_file_st_cd				TrnfStCd
+							, pf.err_cd							TrnfErrCd
+							, pf.err_msg						TrnfErrMsg
+							, pf.reg_seq            			PostApndFileIdx
+							, pf.file_logic_path    			PostApndFileOrgUrl
+							, pft.file_logic_path 				PostApndFileThumnUrl`,
+		// 이미지인 경우
+		bcnmafiacart.PostApndFileImg, imgSizeMap).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
 					on pft.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId,
 			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지 : ImgSize100
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]))
-	err = crdValid.Find(&postFiles).Error
+	err = crdValid.Find(&postFileInfos).Error
 	if err != nil {
 		encNew.SetTag("PostFilesInquiry --> Find(&postFiles)").
 			SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).SetErr(err).Log()
@@ -1380,7 +1385,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
-	_ = utility.RecastStruct(postFiles, &rPostFiles)
+	_ = utility.RecastStruct(postFileInfos, &rPostFiles)
 
 	{ // 유료구분코드 제공 기준 - 구독여부가 존재하는 경우
 		if len(mmbPostSscrpYn) > 0 {
@@ -1419,28 +1424,125 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 	// 썸네일
 	for i, v := range rPostFiles {
-		crdValid = db.Select(`img_thumn_seq	ApndFilePatIdx
+		// 이미지인 경우만 썸네일 처리
+		if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+			crdValid = db.Select(`img_thumn_seq	ApndFilePatIdx
 							, file_logic_path       ApndFileUrl
 							, file_nm               ApndFileNm`).
-			Model(&dbmlPostFileThumn).
-			Where(`cart_post_reg_id = ?`, pCartPostRegId).
-			Where(`reg_seq = ?`, v.PostApndFileIdx).
-			Where(`img_resol_cd = ?`, imgSizeMap)
-		err = crdValid.Find(&postFileThumns).Error
-		if err != nil {
-			encNew.SetTag("PostFilesInquiry --> Find(&postFileThumns)").
-				SetErrCode(bcnmafiacommon.E001701116, bcnmafiacommon.E001701116Caus, bcnmafiacommon.E001701116Msg).SetErr(err).Log()
-			return
+				Model(&dbmlPostFileThumn).
+				Where(`cart_post_reg_id = ?`, pCartPostRegId).
+				Where(`reg_seq = ?`, v.PostApndFileIdx).
+				Where(`img_resol_cd = ?`, imgSizeMap)
+			err = crdValid.Find(&postFileThumns).Error
+			if err != nil {
+				encNew.SetTag("PostFilesInquiry --> Find(&postFileThumns)").
+					SetErrCode(bcnmafiacommon.E001701116, bcnmafiacommon.E001701116Caus, bcnmafiacommon.E001701116Msg).SetErr(err).Log()
+				return
+			}
+			crdValid = nil
+
+			postFileTmpThumns = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, len(postFileThumns))
+			copy(postFileTmpThumns, postFileThumns)
+
+			rPostFiles[i].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
+			rPostFiles[i].PostApndFilePatCnt = int64(len(postFileTmpThumns))
+			if !postApndFileOrgUrlYN {
+				rPostFiles[i].PostApndFileOrgUrl = ""
+			}
 		}
-		crdValid = nil
+		if len(postFileTmpThumns) < 1 {
+			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+		} else {
+			rPostFiles[i].PostApndFilePatList = postFileTmpThumns
+		}
+	}
 
-		postFileTmpThumns = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, len(postFileThumns))
-		copy(postFileTmpThumns, postFileThumns)
+	if len(rPostFiles) == 0 {
+		rPostFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+	}
 
-		rPostFiles[i].PostApndFileImgPyDvCd = postApndFileImgPyDvCd
-		rPostFiles[i].PostApndFilePatCnt = int64(len(postFileTmpThumns))
-		if !postApndFileOrgUrlYN {
-			rPostFiles[i].PostApndFileOrgUrl = ""
+	return
+}
+
+// PostFilesInquiryForOpenCartPost 조회 권한 제한이 없는 통합 첨부파일 조회
+func PostFilesInquiryForOpenCartPost(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode,
+	pCartPostRegId string, // 게시물등록아이디
+	imgSizeMap bcnmafiacart.ImgApply, // 이미지 해상도 코드
+	blkMmbYN bool, // 차단회원여부
+) (rPostFiles []bmlmafiacart.PostFileForPostInfoInqV120) {
+	var (
+		dbmlPostFileThumn dbmlmafiacart.PostFileThumn
+
+		postFileInfos     []bmlmafiacart.PostApndFilesForPostDetailInfoInq
+		postFileThumns    []bmlmafiacart.PostApndFilePatListForPostInfoInq
+		postFileTmpThumns []bmlmafiacart.PostApndFilePatListForPostInfoInq
+
+		crdValid *gorm.DB
+		err      error
+	)
+
+	// 차단회원의 글이면 첨부파일 조회 불가
+	if IsSame(blkMmbYN, bcnmafiacart.FlagY) {
+		return
+	}
+
+	// 비공개 게시물이어도 첨부파일이 있어야 한다고 하여 수정
+	//// 구독 게시물이고 비공개 비구독이면 종료
+	//if sscrpBrdYN && (IsFalse(mmbPostSscrpYn) || len(mmbPostSscrpYn) < 1) && !sscrpPostInqYN {
+	//	rPostFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
+	//	return
+	//}
+
+	// 게시물 파일
+	crdValid = db.Select(`pf.apnd_file_dv_cd				PostApndFileDvCd
+							, if(pf.apnd_file_dv_cd = ?, ?, "")	PostApndFileImgResolCd
+							, pf.post_file_st_cd				TrnfStCd
+							, pf.err_cd							TrnfErrCd
+							, pf.err_msg						TrnfErrMsg
+							, pf.reg_seq            			PostApndFileIdx
+							, pf.file_logic_path    			PostApndFileOrgUrl
+							, pft.file_logic_path 				PostApndFileThumnUrl`,
+		// 이미지인 경우
+		bcnmafiacart.PostApndFileImg, imgSizeMap).
+		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
+		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
+					on pft.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지 : ImgSize100
+			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]))
+	err = crdValid.Find(&postFileInfos).Error
+	if err != nil {
+		encNew.SetTag("PostFilesInquiry --> Find(&postFiles)").
+			SetErrCode(bcnmafiacommon.E001201165, bcnmafiacommon.E001201165Caus, bcnmafiacommon.E001201165Msg).SetErr(err).Log()
+		return
+	}
+	crdValid = nil
+
+	_ = utility.RecastStruct(postFileInfos, &rPostFiles)
+
+	// 썸네일
+	for i, v := range rPostFiles {
+		// 이미지인 경우만 썸네일 처리
+		if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+			crdValid = db.Select(`img_thumn_seq	ApndFilePatIdx
+							, file_logic_path       ApndFileUrl
+							, file_nm               ApndFileNm`).
+				Model(&dbmlPostFileThumn).
+				Where(`cart_post_reg_id = ?`, pCartPostRegId).
+				Where(`reg_seq = ?`, v.PostApndFileIdx).
+				Where(`img_resol_cd = ?`, imgSizeMap)
+			err = crdValid.Find(&postFileThumns).Error
+			if err != nil {
+				encNew.SetTag("PostFilesInquiry --> Find(&postFileThumns)").
+					SetErrCode(bcnmafiacommon.E001701116, bcnmafiacommon.E001701116Caus, bcnmafiacommon.E001701116Msg).SetErr(err).Log()
+				return
+			}
+			crdValid = nil
+
+			postFileTmpThumns = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, len(postFileThumns))
+			copy(postFileTmpThumns, postFileThumns)
+
+			rPostFiles[i].PostApndFileImgPyDvCd = ""
+			rPostFiles[i].PostApndFilePatCnt = int64(len(postFileTmpThumns))
 		}
 		if len(postFileTmpThumns) < 1 {
 			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
