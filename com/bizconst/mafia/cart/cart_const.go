@@ -98,7 +98,7 @@ const (
 	CartMmbLvGangster = "CA00400004" //	갱스터
 	CartMmbLvCommon   = "CA00400005" //	시민
 
-	// 게시판 유형코드
+	// 게시판유형코드
 	CartBrdTypeNoticemttrs = "CA00700001" // 공지사항
 	CartBrdTypeSingleLine  = "CA00700002" // 한줄응원
 	CartBrdTypeNormal      = "CA00700003" // 일반
@@ -546,42 +546,44 @@ const (
 
 // 미디어 컨버터 오류
 const (
-	ErrMediaConverter1010 ErrMediaConverter = "1010" //입력 오류
-	ErrMediaConverter1020 ErrMediaConverter = "1020" //비디오 오류
-	ErrMediaConverter1021 ErrMediaConverter = "1021" //오디오 오류
-	ErrMediaConverter1030 ErrMediaConverter = "1030" //지원되지 않는 코덱
-	ErrMediaConverter1040 ErrMediaConverter = "1040" //설정 오류
-	ErrMediaConverter1041 ErrMediaConverter = "1041" //가속화 설정 오류
-	ErrMediaConverter1042 ErrMediaConverter = "1042" //작업에 가속화된 트랜스코딩을 위한 충분한 처리 능력이 필요하지 않습니다.
-	ErrMediaConverter1056 ErrMediaConverter = "1056" //파일 열기 오류
-	ErrMediaConverter1060 ErrMediaConverter = "1060" //클리핑 오류
-	ErrMediaConverter1075 ErrMediaConverter = "1075" //Demuxer 구문 분석 오류
-	ErrMediaConverter1076 ErrMediaConverter = "1076" //소스 읽기 오류
-	ErrMediaConverter1080 ErrMediaConverter = "1080" //MXF 출력 오류
-	ErrMediaConverter1091 ErrMediaConverter = "1091" //암호화 오류
-	ErrMediaConverter1092 ErrMediaConverter = "1092" //오디오 초기화 오류 디코딩
-	ErrMediaConverter1401 ErrMediaConverter = "1401" //권한 문제
-	ErrMediaConverter1404 ErrMediaConverter = "1404" //파일 열기 오류
-	ErrMediaConverter1432 ErrMediaConverter = "1432" //IAM 역할 오류
-	ErrMediaConverter1433 ErrMediaConverter = "1433" //IAM 역할 오류
-	ErrMediaConverter1434 ErrMediaConverter = "1434" //IAM 역할 오류
-	ErrMediaConverter1515 ErrMediaConverter = "1515" //IAM 역할 오류
-	ErrMediaConverter1522 ErrMediaConverter = "1522" //Terminated
-	ErrMediaConverter1550 ErrMediaConverter = "1550" //가속화 결함
-	ErrMediaConverter1999 ErrMediaConverter = "1999" //알 수 없는 오류
-	ErrMediaConverter3400 ErrMediaConverter = "3400" //HLS 입력이 요구 사항을 충족하지 않음
-	ErrMediaConverter3401 ErrMediaConverter = "3401" //HTTP 파일 액세스가 승인되지 않음
-	ErrMediaConverter3403 ErrMediaConverter = "3403" //HTTP 액세스 금지됨
-	ErrMediaConverter3404 ErrMediaConverter = "3404" //HTTP 파일을 찾을 수 없음
-	ErrMediaConverter3408 ErrMediaConverter = "3408" //HTTP 업로드 오류
-	ErrMediaConverter3450 ErrMediaConverter = "3450" //HTTP 서버 오류
-	ErrMediaConverter3451 ErrMediaConverter = "3451" //HTTP 서버 연결 오류
-	ErrMediaConverter3457 ErrMediaConverter = "3457" //정책에 따라 입력이 허용되지 않음
-	ErrMediaConverter3999 ErrMediaConverter = "3999" //HTTP 알 수 없는 오류
+	ErrMediaConverterNothing ErrMediaConverter = ""     //오류 없음
+	ErrMediaConverter1010    ErrMediaConverter = "1010" //입력 오류
+	ErrMediaConverter1020    ErrMediaConverter = "1020" //비디오 오류
+	ErrMediaConverter1021    ErrMediaConverter = "1021" //오디오 오류
+	ErrMediaConverter1030    ErrMediaConverter = "1030" //지원되지 않는 코덱
+	ErrMediaConverter1040    ErrMediaConverter = "1040" //설정 오류
+	ErrMediaConverter1041    ErrMediaConverter = "1041" //가속화 설정 오류
+	ErrMediaConverter1042    ErrMediaConverter = "1042" //작업에 가속화된 트랜스코딩을 위한 충분한 처리 능력이 필요하지 않습니다.
+	ErrMediaConverter1056    ErrMediaConverter = "1056" //파일 열기 오류
+	ErrMediaConverter1060    ErrMediaConverter = "1060" //클리핑 오류
+	ErrMediaConverter1075    ErrMediaConverter = "1075" //Demuxer 구문 분석 오류
+	ErrMediaConverter1076    ErrMediaConverter = "1076" //소스 읽기 오류
+	ErrMediaConverter1080    ErrMediaConverter = "1080" //MXF 출력 오류
+	ErrMediaConverter1091    ErrMediaConverter = "1091" //암호화 오류
+	ErrMediaConverter1092    ErrMediaConverter = "1092" //오디오 초기화 오류 디코딩
+	ErrMediaConverter1401    ErrMediaConverter = "1401" //권한 문제
+	ErrMediaConverter1404    ErrMediaConverter = "1404" //파일 열기 오류
+	ErrMediaConverter1432    ErrMediaConverter = "1432" //IAM 역할 오류
+	ErrMediaConverter1433    ErrMediaConverter = "1433" //IAM 역할 오류
+	ErrMediaConverter1434    ErrMediaConverter = "1434" //IAM 역할 오류
+	ErrMediaConverter1515    ErrMediaConverter = "1515" //IAM 역할 오류
+	ErrMediaConverter1522    ErrMediaConverter = "1522" //Terminated
+	ErrMediaConverter1550    ErrMediaConverter = "1550" //가속화 결함
+	ErrMediaConverter1999    ErrMediaConverter = "1999" //알 수 없는 오류
+	ErrMediaConverter3400    ErrMediaConverter = "3400" //HLS 입력이 요구 사항을 충족하지 않음
+	ErrMediaConverter3401    ErrMediaConverter = "3401" //HTTP 파일 액세스가 승인되지 않음
+	ErrMediaConverter3403    ErrMediaConverter = "3403" //HTTP 액세스 금지됨
+	ErrMediaConverter3404    ErrMediaConverter = "3404" //HTTP 파일을 찾을 수 없음
+	ErrMediaConverter3408    ErrMediaConverter = "3408" //HTTP 업로드 오류
+	ErrMediaConverter3450    ErrMediaConverter = "3450" //HTTP 서버 오류
+	ErrMediaConverter3451    ErrMediaConverter = "3451" //HTTP 서버 연결 오류
+	ErrMediaConverter3457    ErrMediaConverter = "3457" //정책에 따라 입력이 허용되지 않음
+	ErrMediaConverter3999    ErrMediaConverter = "3999" //HTTP 알 수 없는 오류
 )
 
 // 람다에서 발생한 오류로
 const (
+	ErrJobCreationSuccess ErrStreamingLambda = "" // 작업 생성 성공
 	// 작업 생성 오류(lambda-mafia-create-mediaconvert-job)
 	ErrJobCreationFindTag   ErrStreamingLambda = "LE00100001" // 객체 태그 조회 오류
 	ErrJobCreationMissedTag ErrStreamingLambda = "LE00100002" // 객체 태그 정보 누락

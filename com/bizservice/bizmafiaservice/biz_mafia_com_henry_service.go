@@ -347,7 +347,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	crdValid = db.
-		Select(`a.cart_post_reg_id                                                               PostRegId
+		Select(`a.cart_post_reg_id                                                               CartPostRegId
 					 , a.brd_no                                                                         BrdNo
 					 , a.brd_typ_cd                                                                     BrdTypCd
 					 , a.bltn_no                                                                        BltnNo
