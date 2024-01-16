@@ -2805,6 +2805,10 @@ func PostRegistration(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
 			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
 			postFile.FileLogicPath = destFullUrl
+			// 동영상 스트리밍 변환을 위해 상태값 초기화
+			if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+			}
 			postFile.FileNm = filenameExt
 			postFile.Regdt = srvrTime
 			postFile.Regr = pMmbInfo.MmbRegId
@@ -3489,6 +3493,10 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
 			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
 			postFile.FileLogicPath = destFullUrl
+			// 동영상 스트리밍 변환을 위해 상태값 초기화
+			if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+			}
 			postFile.PostFileNo = strmVideoObjectTag.PostFileNo
 			postFile.FileNm = filenameExt
 			postFile.Regdt = srvrTime
@@ -6050,6 +6058,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 								postMergedFile.FileLogicPath = destFullUrl
+								// 동영상 스트리밍 변환을 위해 상태값 초기화
+								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+									postMergedFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+								}
 								postMergedFile.PostFileNo = pf.PostFileNo
 								postMergedFile.FileNm = filenameExt
 								postMergedFile.Regdt = srvrTime
@@ -6228,6 +6240,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 					postCreateFile.RegSeq = reqPostFile.PostApndFileIdx
 					postCreateFile.ApndFileDvCd = reqPostFile.PostApndFileDvCd
 					postCreateFile.FileLogicPath = destFullUrl
+					// 동영상 스트리밍 변환을 위해 상태값 초기화
+					if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+						postCreateFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+					}
 					postCreateFile.PostFileNo = strmVideoObjectTag.PostFileNo
 					postCreateFile.FileNm = filenameExt
 					postCreateFile.Regdt = srvrTime

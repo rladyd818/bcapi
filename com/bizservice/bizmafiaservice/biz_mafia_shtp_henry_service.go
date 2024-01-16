@@ -385,6 +385,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				Logfs("CartNo", commonReply.DbmlCart.CartNo, "BltnNo", commonReply.BltnNo, "StrmVideoFileNm", v.StrmVideoFileNm, "PostFileNo", postFile.PostFileNo)
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
+		postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
 		postFile.FileLogicPath = presignedRequestInfo.UpldUrl
 		postFile.FileNm = v.StrmVideoFileNm
 		// DB 시간 조회
@@ -621,6 +622,7 @@ func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		}
 
 		postFile.FileLogicPath = presignedRequestInfo.UpldUrl
+		postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
 		postFile.FileNm = v.StrmVideoFileNm
 		// DB 시간 조회
 		postFile.Regdt, _ = utility.GetSrvrTime(db)
