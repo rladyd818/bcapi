@@ -114,6 +114,22 @@ func isImageFile(filename string) bool {
 	ext := strings.ToLower(filepath.Ext(filename))
 	return ext == ".jpg" || ext == ".jpeg" || ext == ".png"
 }
+func IsJPEG(buffer []byte) bool {
+	return len(buffer) > 1 && buffer[0] == 0xFF && buffer[1] == 0xD8
+}
+
+func IsPNG(buffer []byte) bool {
+	return len(buffer) > 7 && buffer[0] == 0x89 && buffer[1] == 0x50 && buffer[2] == 0x4E &&
+		buffer[3] == 0x47 && buffer[4] == 0x0D && buffer[5] == 0x0A && buffer[6] == 0x1A && buffer[7] == 0x0A
+}
+
+func IsGIF(buffer []byte) bool {
+	return len(buffer) > 2 && buffer[0] == 0x47 && buffer[1] == 0x49 && buffer[2] == 0x46
+}
+
+func IsWebP(buffer []byte) bool {
+	return len(buffer) > 11 && string(buffer[8:12]) == "WEBP"
+}
 
 // 이미지변환요청 : 이미지유료구분코드
 type ImgChargDvCdList struct {
