@@ -49,9 +49,10 @@ var videoTrnfStCd = map[bcnmafiacart.PostFileVideoTrnfSt]string{
 
 // PostFiltStCdMapFromLambda 람다 오류를 게시물 첨부파일 변환상태코드로 변환
 var PostFiltStCdMapFromLambda = map[bcnmafiacart.ErrStreamingLambda]bcnmafiacart.PostFileSt{
-	bcnmafiacart.ErrJobCreationFindTag:     bcnmafiacart.PostFileStReqFailed, // 작업 생성이 실패하였으므로 요청실패
-	bcnmafiacart.ErrJobCreationMissedTag:   bcnmafiacart.PostFileStReqFailed, // 작업 생성이 실패하였으므로 요청실패
-	bcnmafiacart.ErrJobCreationFailed:      bcnmafiacart.PostFileStReqFailed, //
+	bcnmafiacart.ErrJobCreationSuccess:     bcnmafiacart.PostFileStConverting, // 작업 생성 성공
+	bcnmafiacart.ErrJobCreationFindTag:     bcnmafiacart.PostFileStReqFailed,  // 작업 생성이 실패하였으므로 요청실패
+	bcnmafiacart.ErrJobCreationMissedTag:   bcnmafiacart.PostFileStReqFailed,  // 작업 생성이 실패하였으므로 요청실패
+	bcnmafiacart.ErrJobCreationFailed:      bcnmafiacart.PostFileStReqFailed,  //
 	bcnmafiacart.ErrConvertingInvalidEvent: bcnmafiacart.PostFileStConvertFailed,
 	bcnmafiacart.ErrConvertingFindJob:      "", // ErrMediaConvertMap로 미디어컨버터의 오류코드로 한번더 판단
 	bcnmafiacart.ErrConvertingMissedTag:    "", // ErrMediaConvertMap로 미디어컨버터의 오류코드로 한번더 판단
@@ -60,38 +61,39 @@ var PostFiltStCdMapFromLambda = map[bcnmafiacart.ErrStreamingLambda]bcnmafiacart
 
 // PostFiltStCdMapFromMediaConverter 미디어컨버터의 오류를 게시물 첨부파일 변환상태코드로 변환
 var PostFiltStCdMapFromMediaConverter = map[bcnmafiacart.ErrMediaConverter]bcnmafiacart.PostFileSt{
-	bcnmafiacart.ErrMediaConverter1010: bcnmafiacart.PostFileStConvertFailed, //입력	오류
-	bcnmafiacart.ErrMediaConverter1020: bcnmafiacart.PostFileStConvertFailed, //비디오	오류
-	bcnmafiacart.ErrMediaConverter1021: bcnmafiacart.PostFileStConvertFailed, //오디오	오류
-	bcnmafiacart.ErrMediaConverter1030: bcnmafiacart.PostFileStConvertFailed, //지원되지	않는	코덱
-	bcnmafiacart.ErrMediaConverter1040: bcnmafiacart.PostFileStConvertFailed, //설정	오류
-	bcnmafiacart.ErrMediaConverter1041: bcnmafiacart.PostFileStConvertFailed, //가속화	설정	오류
-	bcnmafiacart.ErrMediaConverter1042: bcnmafiacart.PostFileStConvertFailed, //작업에	가속화된	트랜스코딩을	위한	충분한	처리	능력이	필요하지	않습니다.
-	bcnmafiacart.ErrMediaConverter1056: bcnmafiacart.PostFileStConvertFailed, //파일	열기	오류
-	bcnmafiacart.ErrMediaConverter1060: bcnmafiacart.PostFileStConvertFailed, //클리핑	오류
-	bcnmafiacart.ErrMediaConverter1075: bcnmafiacart.PostFileStConvertFailed, //Demuxer	구문	분석	오류
-	bcnmafiacart.ErrMediaConverter1076: bcnmafiacart.PostFileStConvertFailed, //소스	읽기	오류
-	bcnmafiacart.ErrMediaConverter1080: bcnmafiacart.PostFileStConvertFailed, //MXF	출력	오류
-	bcnmafiacart.ErrMediaConverter1091: bcnmafiacart.PostFileStConvertFailed, //암호화	오류
-	bcnmafiacart.ErrMediaConverter1092: bcnmafiacart.PostFileStConvertError,  //오디오	초기화	오류	디코딩
-	bcnmafiacart.ErrMediaConverter1401: bcnmafiacart.PostFileStConvertFailed, //권한	문제
-	bcnmafiacart.ErrMediaConverter1404: bcnmafiacart.PostFileStConvertFailed, //파일	열기	오류
-	bcnmafiacart.ErrMediaConverter1432: bcnmafiacart.PostFileStConvertFailed, //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1433: bcnmafiacart.PostFileStConvertFailed, //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1434: bcnmafiacart.PostFileStConvertFailed, //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1515: bcnmafiacart.PostFileStConvertFailed, //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1522: bcnmafiacart.PostFileStConvertError,  //Terminated
-	bcnmafiacart.ErrMediaConverter1550: bcnmafiacart.PostFileStConvertError,  //가속화	결함
-	bcnmafiacart.ErrMediaConverter1999: bcnmafiacart.PostFileStConvertError,  //알	수	없는	오류
-	bcnmafiacart.ErrMediaConverter3400: bcnmafiacart.PostFileStConvertFailed, //HLS	입력이	요구	사항을	충족하지	않음
-	bcnmafiacart.ErrMediaConverter3401: bcnmafiacart.PostFileStConvertFailed, //HTTP	파일	액세스가	승인되지	않음
-	bcnmafiacart.ErrMediaConverter3403: bcnmafiacart.PostFileStConvertFailed, //HTTP	액세스	금지됨
-	bcnmafiacart.ErrMediaConverter3404: bcnmafiacart.PostFileStConvertFailed, //HTTP	파일을	찾을	수	없음
-	bcnmafiacart.ErrMediaConverter3408: bcnmafiacart.PostFileStConvertFailed, //HTTP	업로드	오류
-	bcnmafiacart.ErrMediaConverter3450: bcnmafiacart.PostFileStConvertFailed, //HTTP	서버	오류
-	bcnmafiacart.ErrMediaConverter3451: bcnmafiacart.PostFileStConvertFailed, //HTTP	서버	연결	오류
-	bcnmafiacart.ErrMediaConverter3457: bcnmafiacart.PostFileStConvertFailed, //정책에	따라	입력이	허용되지	않음
-	bcnmafiacart.ErrMediaConverter3999: bcnmafiacart.PostFileStConvertFailed, //HTTP	알	수	없는	오류
+	bcnmafiacart.ErrMediaConverterNothing: bcnmafiacart.PostFileStConvertSuccess, //입력	오류
+	bcnmafiacart.ErrMediaConverter1010:    bcnmafiacart.PostFileStConvertFailed,  //입력	오류
+	bcnmafiacart.ErrMediaConverter1020:    bcnmafiacart.PostFileStConvertFailed,  //비디오	오류
+	bcnmafiacart.ErrMediaConverter1021:    bcnmafiacart.PostFileStConvertFailed,  //오디오	오류
+	bcnmafiacart.ErrMediaConverter1030:    bcnmafiacart.PostFileStConvertFailed,  //지원되지	않는	코덱
+	bcnmafiacart.ErrMediaConverter1040:    bcnmafiacart.PostFileStConvertFailed,  //설정	오류
+	bcnmafiacart.ErrMediaConverter1041:    bcnmafiacart.PostFileStConvertFailed,  //가속화	설정	오류
+	bcnmafiacart.ErrMediaConverter1042:    bcnmafiacart.PostFileStConvertFailed,  //작업에	가속화된	트랜스코딩을	위한	충분한	처리	능력이	필요하지	않습니다.
+	bcnmafiacart.ErrMediaConverter1056:    bcnmafiacart.PostFileStConvertFailed,  //파일	열기	오류
+	bcnmafiacart.ErrMediaConverter1060:    bcnmafiacart.PostFileStConvertFailed,  //클리핑	오류
+	bcnmafiacart.ErrMediaConverter1075:    bcnmafiacart.PostFileStConvertFailed,  //Demuxer	구문	분석	오류
+	bcnmafiacart.ErrMediaConverter1076:    bcnmafiacart.PostFileStConvertFailed,  //소스	읽기	오류
+	bcnmafiacart.ErrMediaConverter1080:    bcnmafiacart.PostFileStConvertFailed,  //MXF	출력	오류
+	bcnmafiacart.ErrMediaConverter1091:    bcnmafiacart.PostFileStConvertFailed,  //암호화	오류
+	bcnmafiacart.ErrMediaConverter1092:    bcnmafiacart.PostFileStConvertError,   //오디오	초기화	오류	디코딩
+	bcnmafiacart.ErrMediaConverter1401:    bcnmafiacart.PostFileStConvertFailed,  //권한	문제
+	bcnmafiacart.ErrMediaConverter1404:    bcnmafiacart.PostFileStConvertFailed,  //파일	열기	오류
+	bcnmafiacart.ErrMediaConverter1432:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1433:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1434:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1515:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1522:    bcnmafiacart.PostFileStConvertError,   //Terminated
+	bcnmafiacart.ErrMediaConverter1550:    bcnmafiacart.PostFileStConvertError,   //가속화	결함
+	bcnmafiacart.ErrMediaConverter1999:    bcnmafiacart.PostFileStConvertError,   //알	수	없는	오류
+	bcnmafiacart.ErrMediaConverter3400:    bcnmafiacart.PostFileStConvertFailed,  //HLS	입력이	요구	사항을	충족하지	않음
+	bcnmafiacart.ErrMediaConverter3401:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	파일	액세스가	승인되지	않음
+	bcnmafiacart.ErrMediaConverter3403:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	액세스	금지됨
+	bcnmafiacart.ErrMediaConverter3404:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	파일을	찾을	수	없음
+	bcnmafiacart.ErrMediaConverter3408:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	업로드	오류
+	bcnmafiacart.ErrMediaConverter3450:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	서버	오류
+	bcnmafiacart.ErrMediaConverter3451:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	서버	연결	오류
+	bcnmafiacart.ErrMediaConverter3457:    bcnmafiacart.PostFileStConvertFailed,  //정책에	따라	입력이	허용되지	않음
+	bcnmafiacart.ErrMediaConverter3999:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	알	수	없는	오류
 }
 
 // ShtplBrdReg : SHTP-01-001 숏플 게시판 등록 요청
@@ -383,6 +385,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				Logfs("CartNo", commonReply.DbmlCart.CartNo, "BltnNo", commonReply.BltnNo, "StrmVideoFileNm", v.StrmVideoFileNm, "PostFileNo", postFile.PostFileNo)
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
+		postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
 		postFile.FileLogicPath = presignedRequestInfo.UpldUrl
 		postFile.FileNm = v.StrmVideoFileNm
 		// DB 시간 조회
@@ -619,6 +622,7 @@ func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		}
 
 		postFile.FileLogicPath = presignedRequestInfo.UpldUrl
+		postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
 		postFile.FileNm = v.StrmVideoFileNm
 		// DB 시간 조회
 		postFile.Regdt, _ = utility.GetSrvrTime(db)
@@ -862,6 +866,7 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
+
 	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
 	if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
 		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
@@ -1121,12 +1126,15 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	preValid = nil
 
 	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
-	utility.EncConverter(enc, encNew)
-	if encNew.ErrCode() != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Msg())
-		return reply, false, encNew.Code(), encNew.Msg()
+	if IsSame(post.CartPostStCd, bcnmafiacart.CartPostDeleted) {
+		enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
+		utility.EncConverter(enc, encNew)
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Msg())
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
 	}
+
 	// 차단회원의 게시물은 조회 불가
 	if IsTrue(post.BlkMmbYn) {
 		encNew.SetTag("PostInquiry --> IsTrue(post.BlkMmbYn)").
@@ -1431,11 +1439,14 @@ func ShtplPostDclReq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
+
 	// 게시물 상태에 따른 오류 처리
-	enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
+	if !IsSame(cartPost.PostStCd, bcnmafiacart.CartPosting) {
+		enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
+		if enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
+			return reply, false, enc.Code(), enc.Msg()
+		}
 	}
 
 	// DB 시간 조회
@@ -1710,7 +1721,8 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	// crdValid = nil
 
 	postFile.PostFileStCd = string(PostFiltStCdMapFromLambda[bcnmafiacart.ErrStreamingLambda(pRequest.ErrCd)])
-	if len(postFile.PostFileStCd) < 1 {
+	// 작업 생성 성공이면 변환오류 체크
+	if IsSame(postFile.PostFileStCd, bcnmafiacart.ErrJobCreationSuccess) {
 		postFile.PostFileStCd = string(PostFiltStCdMapFromMediaConverter[bcnmafiacart.ErrMediaConverter(pRequest.JobInfo.ErrCd)])
 	}
 	postFile.ErrCd = pRequest.ErrCd
