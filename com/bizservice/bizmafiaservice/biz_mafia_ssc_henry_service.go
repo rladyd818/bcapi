@@ -366,7 +366,7 @@ func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *uti
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
 				Logs(pBrdTypCd, pMyBrdType)
-		case bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory:
+		case bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesVideo:
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
 				Logs(pBrdTypCd, pMyBrdType)
