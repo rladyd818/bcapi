@@ -1209,6 +1209,55 @@ func shtplBltnAtclListInq(c *gin.Context) {
 	}
 }
 
+// shtplBltnAtclListInq : CART-03-005 동영상 게시물 목록 조회
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string true "회원번호"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func videoPostListInq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.VideoPostListInqReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.VideoPostListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.VideoPostListInqReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // cartInfoInqReq :  CART-04-001 카르텔 정보 조회
 // @Summary :
 // @Description

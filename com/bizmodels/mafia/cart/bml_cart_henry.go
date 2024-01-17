@@ -1200,9 +1200,19 @@ type ShtplBltnAtclListInqReq struct {
 	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
 	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
 	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
-
 }
 type ShtplBltnAtclListInqReply struct {
+	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
+}
+
+// VideoPostListInqReq CART-03-005 동영상 게시물 목록 조회
+type VideoPostListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+type VideoPostListInqReply struct {
 	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
 }
 
