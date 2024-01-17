@@ -350,38 +350,45 @@ func IsImageURL(url string) (bool, error) {
 }
 
 // IsThisBoard 올바른 게시판 기능 API 사용인지 확인. pBrdTypCd == pMyBrdType 인지 확인하고 오류 메시지 반환
-func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *utility.ErrNCode) {
-	// 일반, 스토리는 같은 것으로 간주
-	if IsSame(string(pBrdTypCd), string(bcnmafiacart.CartBrdTypesStory)) {
-		pBrdTypCd = bcnmafiacart.CartBrdTypesNormal
-	}
-	if IsSame(string(pMyBrdType), string(bcnmafiacart.CartBrdTypesStory)) {
-		pMyBrdType = string(bcnmafiacart.CartBrdTypesNormal)
+func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdTypeCd string, encNew *utility.ErrNCode) {
+	var (
+		reqBrdTypCd  = pBrdTypCd    // 요청의 게시판 종류
+		inqBrdTypeCd = pMyBrdTypeCd // 조회한 게시판 종류
+	)
+	// 일반, 스토리, 마피아TV는 같은 것으로 간주
+	if IsSame(string(pMyBrdTypeCd), string(bcnmafiacart.CartBrdTypesStory)) ||
+		IsSame(string(pMyBrdTypeCd), string(bcnmafiacart.CartBrdTypesVideo)) {
+		// 공통모듈로 호출하기 때문에 일반으로 요청하게 될텐데 일반이 맞다면 조회한 게시판의 종류와 동일하게 맞춰줌
+		if IsSame(pBrdTypCd, bcnmafiacart.CartBrdTypesNormal) {
+			reqBrdTypCd = bcnmafiacart.BrdTypes(inqBrdTypeCd)
+		}
 	}
 	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시물이 속한 게시판 종류와 다를 때 오류 처리
-	if !IsSame(string(pBrdTypCd), pMyBrdType) {
+	if !IsSame(string(reqBrdTypCd), inqBrdTypeCd) {
 		encNew.SetTag("SscrpPostMvg --> Compare(string(pBrdTypCd), pMyBrdType)")
-		switch pBrdTypCd {
+		switch bcnmafiacart.BrdTypes(pMyBrdTypeCd) {
 		case bcnmafiacart.CartBrdTypesNoticemttrs:
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
-				Logs(pBrdTypCd, pMyBrdType)
-		case bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesVideo:
+				Logs(reqBrdTypCd, inqBrdTypeCd)
+		case bcnmafiacart.CartBrdTypesNormal,
+			// 일반, 스토리, 마피아TV는 같은 것으로 간주
+			bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesVideo:
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		case bcnmafiacart.CartBrdTypesSscrp:
 			// 구독 게시판 확인
 			encNew.SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		case bcnmafiacart.CartBrdTypesShortPle:
 			// 구독 게시판 확인
 			encNew.SetErrCode(bcnmafiacommon.E001701121, bcnmafiacommon.E001701121Caus, bcnmafiacommon.E001701121Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		default:
 			// 기타 한줄응원은 올바르지 않은 요청임.
 			encNew.SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		}
 	}
 	return
