@@ -10815,11 +10815,6 @@ func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	reply.BltnNo = commonReply.BltnNo
 	reply.StrmVideoFileList = commonReply.StrmVideoFileList
 
-	if true {
-		tx.Rollback()
-		return reply, false, "", ""
-	}
-
 	return reply, true, "", ""
 }
 

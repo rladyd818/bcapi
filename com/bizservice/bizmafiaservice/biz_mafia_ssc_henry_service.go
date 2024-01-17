@@ -1609,33 +1609,10 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		return
 	}
 
-	// 호출하는 API 의 게시판종류와 요청정보의 게시판 종류가 일치하지 않는 경우 오류
-	switch pBrdTypCd {
-	case bcnmafiacart.CartBrdTypeSscrp:
-		// 구독 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)").
-				SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
-	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeStory:
-		// 일반/스토리 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) &&
-			!IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeStory) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) && !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeStory)").
-				SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
-	case bcnmafiacart.CartBrdTypeNoticemttrs:
-		// 공지사항 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs)").
-				SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
+	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시판 종류와 다를 때 오류 처리
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	if encNew.ErrCode() != nil {
+		return
 	}
 
 	// 비공개 게시판인 경우
