@@ -855,23 +855,23 @@ func (CartMingNftPrbtReg) TableName() string {
 	return "cart_ming_nft_prbt_reg"
 }
 
-// CartNftItemImg : 카르텔NFT아이템이미지 -> 미사용
-type CartNftItemImg struct {
-	CartNftItemRegId  string         `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`   //카르텔NFT아이템등록ID
-	CartNftItemImgSeq int64          `json:"cartl_nft_item_img_seq" gorm:"primary_key; column:cart_nft_item_img_seq"` //카르텔NFT아이템이미지SEQ
-	ImgNm             string         `json:"img_name" gorm:"column:img_nm"`                                           //이미지명
-	ImgLogicPath      string         `json:"img_logic_path" gorm:"column:img_logic_path"`                             //이미지논리경로
-	ImgPhycPath       string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                              //이미지물리경로
-	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                          // 등록일
-	Regr              string         `json:"regusr" gorm:"column:regr"`                                               // 등록자
-	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                             // 수정일
-	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                             // 수정자
-}
-
-// TableName : cart_nft_item_img
-func (CartNftItemImg) TableName() string {
-	return "cart_nft_item_img"
-}
+//// CartNftItemImg : 카르텔NFT아이템이미지 -> 미사용
+//type CartNftItemImg struct {
+//	CartNftItemRegId  string         `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"`   //카르텔NFT아이템등록ID
+//	CartNftItemImgSeq int64          `json:"cartl_nft_item_img_seq" gorm:"primary_key; column:cart_nft_item_img_seq"` //카르텔NFT아이템이미지SEQ
+//	ImgNm             string         `json:"img_name" gorm:"column:img_nm"`                                           //이미지명
+//	ImgLogicPath      string         `json:"img_logic_path" gorm:"column:img_logic_path"`                             //이미지논리경로
+//	ImgPhycPath       string         `json:"img_physl_path" gorm:"column:img_phyc_path"`                              //이미지물리경로
+//	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                          // 등록일
+//	Regr              string         `json:"regusr" gorm:"column:regr"`                                               // 등록자
+//	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                             // 수정일
+//	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                             // 수정자
+//}
+//
+//// TableName : cart_nft_item_img
+//func (CartNftItemImg) TableName() string {
+//	return "cart_nft_item_img"
+//}
 
 // ExtnMingNftReg : 외부민팅NFT등록 -> 미사용
 type ExtnMingNftReg struct {
