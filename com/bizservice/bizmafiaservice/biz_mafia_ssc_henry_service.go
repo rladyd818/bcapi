@@ -3268,12 +3268,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	// 공지사항인 경우만 제목이 있음
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 {
-		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
-	} else {
-		cartPost.Title = sql.NullString{}
-	}
+	cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -6473,7 +6468,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
 	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	//cartPost.Title = &sql.NullString{}
+	// 공지사항은 제목 수정 불가함
+	if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) {
+		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
+	}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn
