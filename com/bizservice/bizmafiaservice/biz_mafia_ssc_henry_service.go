@@ -1392,7 +1392,21 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
+	var rPostFile bmlmafiacart.PostFileForPostInfoInqV120
 	_ = utility.RecastStruct(postFileInfos, &rPostFiles)
+	for _, v := range postFileInfos {
+		rPostFile.InitPostFileForPostInfoInqV120()
+		rPostFile.PostApndFileDvCd = v.PostApndFileDvCd
+		rPostFile.PostApndFileImgResolCd = v.PostApndFileImgResolCd
+		rPostFile.PostApndFileImgPyDvCd = v.PostApndFileImgPyDvCd
+		rPostFile.PostApndFileTrnfInfo.TrnfStCd = v.TrnfStCd
+		rPostFile.PostApndFileTrnfInfo.TrnfErrCd = v.TrnfErrCd
+		rPostFile.PostApndFileTrnfInfo.TrnfErrMsg = v.TrnfErrMsg
+		rPostFile.PostApndFileIdx = v.PostApndFileIdx
+		rPostFile.PostApndFilePatCnt = v.PostApndFilePatCnt
+		rPostFile.PostApndFileOrgUrl = v.PostApndFileOrgUrl
+		rPostFiles = append(rPostFiles, rPostFile)
+	}
 
 	{ // 유료구분코드 제공 기준 - 구독여부가 존재하는 경우
 		if len(mmbPostSscrpYn) > 0 {
