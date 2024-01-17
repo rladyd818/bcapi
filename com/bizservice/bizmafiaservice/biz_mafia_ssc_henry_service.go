@@ -1393,7 +1393,6 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	crdValid = nil
 
 	var rPostFile bmlmafiacart.PostFileForPostInfoInqV120
-	_ = utility.RecastStruct(postFileInfos, &rPostFiles)
 	for _, v := range postFileInfos {
 		rPostFile.InitPostFileForPostInfoInqV120()
 		rPostFile.PostApndFileDvCd = v.PostApndFileDvCd
