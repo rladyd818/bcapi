@@ -2880,7 +2880,7 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 	//if err := dCartMingNftPrbtReg.Scan(&cartNftMingInfoList).Error; err != nil {
 	//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftMingInfoList", cartNftMingInfoList)
 	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	//}
+	//}가
 	//
 	//for _, cartNftMingInfo := range cartNftMingInfoList {
 	//
