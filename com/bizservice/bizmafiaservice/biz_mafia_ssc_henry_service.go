@@ -1469,11 +1469,13 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			if !postApndFileOrgUrlYN {
 				rPostFiles[i].PostApndFileOrgUrl = ""
 			}
-		}
-		if len(postFileTmpThumns) < 1 {
-			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+			if len(postFileTmpThumns) < 1 {
+				rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+			} else {
+				rPostFiles[i].PostApndFilePatList = postFileTmpThumns
+			}
 		} else {
-			rPostFiles[i].PostApndFilePatList = postFileTmpThumns
+			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
 		}
 	}
 
