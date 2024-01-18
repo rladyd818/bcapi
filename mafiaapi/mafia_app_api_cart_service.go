@@ -25,6 +25,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	db := c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 	mmbInfo := c.MustGet(bcnmafiacommon.CtxKyMmbInfo).(bmlmafiamem.MmbInfo)
 	cartCommonResponseObj, ok := c.Get(bcnmafiacommon.CtxKyCartCommonResponse)
+	// cartCommonResponseObj 정보가 없다면 서비스를 실행하지 못한 상태이므로 badRequest 일 가능성이 있으므로 이후 처리 패스함
 	if !ok {
 		return
 	}
@@ -39,9 +40,10 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	var err error
 	// 카르텔 번호가 없다면
 	if len(cartCommonResponse.CartNo) < 1 {
-		// 서비스에서 반환된 응답구조체를 gin.H로 감싸줌
+		// 서비스에서 오류가 없었다면
 		if cartCommonResponse.ResultFlag {
-			cartCommonResponse.ResponseD, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
+			// 반환할 서비스 결과를 담음
+			cartCommonResponse.ResponseData, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
 			if err != nil {
 				cartCommonResponse.ResultFlag = false
 				cartCommonResponse.ErrorCode = bcnmafiacommon.E001201999
@@ -63,7 +65,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	// 등급 갱신 처리가 안되었다면
 	if !ok {
 		// 서비스에서 반환된 응답구조체를 gin.H로 감싸줌
-		cartCommonResponse.ResponseD, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
+		cartCommonResponse.ResponseData, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
 		if err != nil {
 			cartCommonResponse.ResultFlag = false
 			cartCommonResponse.ErrorCode = bcnmafiacommon.E001201999
@@ -82,7 +84,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	})
 
 	// 서비스에서 반환된 응답구조체를 gin.H로 감싸줌
-	cartCommonResponse.ResponseD = rtnMap
+	cartCommonResponse.ResponseData = rtnMap
 	// 컨텍스트에 업데이트
 	c.Set(bcnmafiacommon.CtxKyCartCommonResponse, cartCommonResponse)
 }
@@ -90,6 +92,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 // MakeResponse cartCommonResponse의 정보를 바탕으로 http 응답을 생성
 func MakeResponse(c *gin.Context) {
 	cartCommonResponseObj, ok := c.Get(bcnmafiacommon.CtxKyCartCommonResponse)
+	// cartCommonResponseObj 정보가 없다면 서비스를 실행하지 못한 상태이므로 badRequest 일 가능성이 있으므로 이후 처리 패스함
 	if !ok {
 		return
 	}
@@ -106,9 +109,9 @@ func MakeResponse(c *gin.Context) {
 	if cartCommonResponse.ResultFlag {
 		// D 유뮤 확인
 		result = utility.MakeHResultInfo("", "")
-		if cartCommonResponse.ResponseD != nil {
+		if cartCommonResponse.ResponseData != nil {
 			// 정상처리
-			c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.ResponseD))
+			c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.ResponseData))
 			return
 		}
 	}
@@ -566,13 +569,21 @@ func shtplBltnAtclListInq(c *gin.Context) {
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.ShtplBltnAtclListInq(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.ShtplBltnAtclListInqReq))
 
-		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiacart.CartInfoInqReqV121).CartNo,
-			Reply:        reply,
-			ResultFlag:   resultFlag,
-			ErrorCode:    errCd,
-			ErrorMessage: errMsg,
-		})
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
 	case bcncommon.V110:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.ShtplBltnAtclListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {

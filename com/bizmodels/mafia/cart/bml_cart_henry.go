@@ -20,7 +20,7 @@ type CartCommonResponse struct {
 
 	// http response 정보
 	ResponseHttpCode int                    `json:"response_http_code"` // Response HTTP code
-	ResponseD        map[string]interface{} `json:"response_d"`         // 응답 D
+	ResponseData     map[string]interface{} `json:"response_d"`         // 응답 D
 }
 
 func (r *CartCommonResponse) Init() {
@@ -30,7 +30,7 @@ func (r *CartCommonResponse) Init() {
 	r.ErrorCode = ""
 	r.ErrorMessage = ""
 	r.ResponseHttpCode = 0
-	r.ResponseD = nil
+	r.ResponseData = nil
 }
 
 // CartNBrd 게시판 및 회원의 카르텔가입정보
