@@ -19,9 +19,9 @@ import (
 func init() {
 }
 
-// MakeResponseMapWithGetCartMmbGrd 회원의 카르텔 등급 갱신한 후 응답메시지에 추가 - 카르텔의 모든 서비스 실행 후 등급반영하여 프론트에 반환하는 함수
+// MakeDMapWithRefreshCartMmbGrd 회원의 카르텔 등급 갱신한 후 응답메시지에 추가 - 카르텔의 모든 서비스 실행 후 등급반영하여 프론트에 반환하는 함수
 // 서비스의 응답과 등급을 합치고, 맵으로 반환
-func MakeResponseMapWithGetCartMmbGrd(c *gin.Context) {
+func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	db := c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 	mmbInfo := c.MustGet(bcnmafiacommon.CtxKyMmbInfo).(bmlmafiamem.MmbInfo)
 	cartCommonResponseObj, ok := c.Get(bcnmafiacommon.CtxKyCartCommonResponse)
