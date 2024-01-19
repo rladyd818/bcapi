@@ -30,7 +30,10 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 		return
 	}
 
-	cartCommonResponse := cartCommonResponseObj.(*bmlmafiacart.CartCommonResponse)
+	cartCommonResponse, ok := cartCommonResponseObj.(*bmlmafiacart.CartCommonResponse)
+	if !ok {
+		return
+	}
 
 	defer func() {
 		// 서비스의 응답구조체 지움
@@ -97,7 +100,10 @@ func MakeResponse(c *gin.Context) {
 		return
 	}
 
-	cartCommonResponse := cartCommonResponseObj.(*bmlmafiacart.CartCommonResponse)
+	cartCommonResponse, ok := cartCommonResponseObj.(*bmlmafiacart.CartCommonResponse)
+	if !ok {
+		return
+	}
 
 	defer func() {
 		// 응답 구조체 지움
