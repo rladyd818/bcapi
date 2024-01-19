@@ -400,6 +400,24 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
 
+	filenameErr := multipartWriter.WriteField("filename", "여기에 사용할 파일이름 넣어주세요")
+	if filenameErr != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
+		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
+	}
+
+	pathErr := multipartWriter.WriteField("path", "여기에 사용할 경로를 넣어주세요")
+	if pathErr != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
+		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
+	}
+
+	crypYnErr := multipartWriter.WriteField("crypto_fg", "Y")
+	if crypYnErr != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
+		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
+	}
+
 	fileWriter, err := multipartWriter.CreateFormFile("file", pRequest.File.Filename)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.CreateFormFile")
@@ -478,19 +496,19 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.IPFSFileDnld, c *gin.Context) (bool, string, string) {
 
-	wltAddr := pRequest.WltAddr
-	privateKey := pRequest.Prvkey
+	wltAddr := pRequest.OwnrWltAddr
+	privateKey := pRequest.OwnrPrvkey
 
 	// 0x prefix확인
-	if !strings.HasPrefix(pRequest.WltAddr, "0x") {
+	if !strings.HasPrefix(pRequest.OwnrWltAddr, "0x") {
 		wltAddr = "0x" + wltAddr
 	} else {
-		pRequest.WltAddr = pRequest.WltAddr[2:]
+		pRequest.OwnrWltAddr = pRequest.OwnrWltAddr[2:]
 	}
-	if !strings.HasPrefix(pRequest.Prvkey, "0x") {
+	if !strings.HasPrefix(pRequest.OwnrPrvkey, "0x") {
 		privateKey = "0x" + privateKey
 	} else {
-		pRequest.Prvkey = pRequest.Prvkey[2:]
+		pRequest.OwnrPrvkey = pRequest.OwnrPrvkey[2:]
 	}
 
 	// 키 길이 확인
@@ -521,7 +539,7 @@ func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			FROM ipfs_mmb_wlt
 			WHERE wlt_addr = ? AND private_key = ? AND mmb_reg_id = ?
 		)
-	`, pRequest.Prvkey, pRequest.WltAddr, pMmbInfo.MmbRegId)
+	`, pRequest.OwnrPrvkey, pRequest.OwnrWltAddr, pMmbInfo.MmbRegId)
 	if err := dbIsExistsWltInfo.Take(&isExistsWltInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->dbIsExistsWltInfo.Take", err.Error())
 		return false, "", "파일 다운로드에 실패하였습니다."
@@ -532,7 +550,7 @@ func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, "", "IPFS에 등록되지 않은 정보입니다."
 	}
 
-	ipfsData := bmlmafiaipfs.IPFSFileDnldToIPFS{FileUrl: pRequest.FileUrl, WltAddr: wltAddr, Prvkey: privateKey}
+	ipfsData := bmlmafiaipfs.IPFSFileDnldToIPFS{FileUrl: pRequest.FileUrl, OwnrWltAddr: wltAddr, OwnrPrvkey: privateKey}
 	pbytes, _ := json.Marshal(ipfsData)
 	buff := bytes.NewBuffer(pbytes)
 
@@ -826,6 +844,98 @@ func FileOwnsUdtkReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	if err := json.Unmarshal(body, &ret); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsUdtkReqInfo->json.Unmarshal", err.Error())
 		return false, "", "파일 소유권 양수에 실패하였습니다.", bmlmafiaipfs.FileOwnsUdtkRes{}
+	}
+
+	return true, "", "", ret
+}
+
+// GrpCreReqInfo : 그룹 생성 요청 정보
+// @Summary : IPFS 그룹 생성을 요청한다.
+// @Description :
+func GrpCreReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.GrpCreReq, client web3.Client) (bool, string, string, bmlmafiaipfs.GrpCreReqRes) {
+	var ret bmlmafiaipfs.GrpCreReqRes
+
+	ipfsData := bmlmafiaipfs.GrpCreReqToIPFS{GrpNm: pRequest.GrpNm}
+	pbytes, _ := json.Marshal(ipfsData)
+	buff := bytes.NewBuffer(pbytes)
+
+	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", buff)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GrpCreReqInfo->http.NewRequest", err.Error())
+		return false, "", "그룹 생성에 실패하였습니다.", bmlmafiaipfs.GrpCreReqRes{}
+	}
+
+	// 요청 헤더 정의
+	req.Header.Add("Content-Type", "application/json")
+
+	httpClient := &http.Client{}
+	res, err := httpClient.Do(req)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GrpCreReqInfo->httpClient.Do", err.Error())
+		return false, "", "그룹 생성에 실패하였습니다.", bmlmafiaipfs.GrpCreReqRes{}
+	}
+	defer res.Body.Close()
+
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GrpCreReqInfo->io.ReadAll", err.Error())
+		return false, "", "그룹 생성에 실패하였습니다.", bmlmafiaipfs.GrpCreReqRes{}
+	}
+
+	if res.StatusCode != 200 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GrpCreReqInfo->res.StatusCode", err.Error())
+		return false, "", "그룹 생성에 실패하였습니다.", bmlmafiaipfs.GrpCreReqRes{}
+	}
+
+	if err := json.Unmarshal(body, &ret); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GrpCreReqInfo->json.Unmarshal", err.Error())
+		return false, "", "그룹 생성에 실패하였습니다.", bmlmafiaipfs.GrpCreReqRes{}
+	}
+
+	return true, "", "", ret
+}
+
+// LnkRnwReqInfo : 링크 갱신
+// @Summary : IPFS 링크를 갱신한다.
+// @Description :
+func LnkRnwReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.LnkRnw, client web3.Client) (bool, string, string, bmlmafiaipfs.LnkRnwRes) {
+	var ret bmlmafiaipfs.LnkRnwRes
+
+	ipfsData := bmlmafiaipfs.GrpCreReqToIPFS{GrpNm: pRequest.GrpNm}
+	pbytes, _ := json.Marshal(ipfsData)
+	buff := bytes.NewBuffer(pbytes)
+
+	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", buff)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LnkRnwReqInfo->http.NewRequest", err.Error())
+		return false, "", "링크 갱신에 실패하였습니다.", bmlmafiaipfs.LnkRnwRes{}
+	}
+
+	// 요청 헤더 정의
+	req.Header.Add("Content-Type", "application/json")
+
+	httpClient := &http.Client{}
+	res, err := httpClient.Do(req)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LnkRnwReqInfo->httpClient.Do", err.Error())
+		return false, "", "링크 갱신에 실패하였습니다.", bmlmafiaipfs.LnkRnwRes{}
+	}
+	defer res.Body.Close()
+
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LnkRnwReqInfo->io.ReadAll", err.Error())
+		return false, "", "링크 갱신에 실패하였습니다.", bmlmafiaipfs.LnkRnwRes{}
+	}
+
+	if res.StatusCode != 200 {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LnkRnwReqInfo->res.StatusCode", err.Error())
+		return false, "", "링크 갱신에 실패하였습니다.", bmlmafiaipfs.LnkRnwRes{}
+	}
+
+	if err := json.Unmarshal(body, &ret); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "LnkRnwReqInfo->json.Unmarshal", err.Error())
+		return false, "", "링크 갱신에 실패하였습니다.", bmlmafiaipfs.LnkRnwRes{}
 	}
 
 	return true, "", "", ret

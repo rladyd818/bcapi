@@ -350,38 +350,45 @@ func IsImageURL(url string) (bool, error) {
 }
 
 // IsThisBoard 올바른 게시판 기능 API 사용인지 확인. pBrdTypCd == pMyBrdType 인지 확인하고 오류 메시지 반환
-func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdType string, encNew *utility.ErrNCode) {
-	// 일반, 스토리는 같은 것으로 간주
-	if IsSame(string(pBrdTypCd), string(bcnmafiacart.CartBrdTypesStory)) {
-		pBrdTypCd = bcnmafiacart.CartBrdTypesNormal
-	}
-	if IsSame(string(pMyBrdType), string(bcnmafiacart.CartBrdTypesStory)) {
-		pMyBrdType = string(bcnmafiacart.CartBrdTypesNormal)
+func IsThisBoard(pBrdTypCd bcnmafiacart.BrdTypes, pMyBrdTypeCd string, encNew *utility.ErrNCode) {
+	var (
+		reqBrdTypCd  = pBrdTypCd    // 요청의 게시판 종류
+		inqBrdTypeCd = pMyBrdTypeCd // 조회한 게시판 종류
+	)
+	// 일반, 스토리, 마피아TV는 같은 것으로 간주
+	if IsSame(string(pMyBrdTypeCd), string(bcnmafiacart.CartBrdTypesStory)) ||
+		IsSame(string(pMyBrdTypeCd), string(bcnmafiacart.CartBrdTypesVideo)) {
+		// 공통모듈로 호출하기 때문에 일반으로 요청하게 될텐데 일반이 맞다면 조회한 게시판의 종류와 동일하게 맞춰줌
+		if IsSame(pBrdTypCd, bcnmafiacart.CartBrdTypesNormal) {
+			reqBrdTypCd = bcnmafiacart.BrdTypes(inqBrdTypeCd)
+		}
 	}
 	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시물이 속한 게시판 종류와 다를 때 오류 처리
-	if !IsSame(string(pBrdTypCd), pMyBrdType) {
+	if !IsSame(string(reqBrdTypCd), inqBrdTypeCd) {
 		encNew.SetTag("SscrpPostMvg --> Compare(string(pBrdTypCd), pMyBrdType)")
-		switch pBrdTypCd {
+		switch bcnmafiacart.BrdTypes(pMyBrdTypeCd) {
 		case bcnmafiacart.CartBrdTypesNoticemttrs:
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
-				Logs(pBrdTypCd, pMyBrdType)
-		case bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory:
+				Logs(reqBrdTypCd, inqBrdTypeCd)
+		case bcnmafiacart.CartBrdTypesNormal,
+			// 일반, 스토리, 마피아TV는 같은 것으로 간주
+			bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesVideo:
 			// 게시판 종류 확인
 			encNew.SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		case bcnmafiacart.CartBrdTypesSscrp:
 			// 구독 게시판 확인
 			encNew.SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		case bcnmafiacart.CartBrdTypesShortPle:
 			// 구독 게시판 확인
 			encNew.SetErrCode(bcnmafiacommon.E001701121, bcnmafiacommon.E001701121Caus, bcnmafiacommon.E001701121Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		default:
 			// 기타 한줄응원은 올바르지 않은 요청임.
 			encNew.SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
-				Logs(pBrdTypCd, pMyBrdType)
+				Logs(reqBrdTypCd, inqBrdTypeCd)
 		}
 	}
 	return
@@ -1385,7 +1392,20 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 	}
 	crdValid = nil
 
-	_ = utility.RecastStruct(postFileInfos, &rPostFiles)
+	var rPostFile bmlmafiacart.PostFileForPostInfoInqV120
+	for _, v := range postFileInfos {
+		rPostFile.InitPostFileForPostInfoInqV120()
+		rPostFile.PostApndFileDvCd = v.PostApndFileDvCd
+		rPostFile.PostApndFileImgResolCd = v.PostApndFileImgResolCd
+		rPostFile.PostApndFileImgPyDvCd = v.PostApndFileImgPyDvCd
+		rPostFile.PostApndFileTrnfInfo.TrnfStCd = v.TrnfStCd
+		rPostFile.PostApndFileTrnfInfo.TrnfErrCd = v.TrnfErrCd
+		rPostFile.PostApndFileTrnfInfo.TrnfErrMsg = v.TrnfErrMsg
+		rPostFile.PostApndFileIdx = v.PostApndFileIdx
+		rPostFile.PostApndFilePatCnt = v.PostApndFilePatCnt
+		rPostFile.PostApndFileOrgUrl = v.PostApndFileOrgUrl
+		rPostFiles = append(rPostFiles, rPostFile)
+	}
 
 	{ // 유료구분코드 제공 기준 - 구독여부가 존재하는 경우
 		if len(mmbPostSscrpYn) > 0 {
@@ -1449,11 +1469,13 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			if !postApndFileOrgUrlYN {
 				rPostFiles[i].PostApndFileOrgUrl = ""
 			}
-		}
-		if len(postFileTmpThumns) < 1 {
-			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+			if len(postFileTmpThumns) < 1 {
+				rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
+			} else {
+				rPostFiles[i].PostApndFilePatList = postFileTmpThumns
+			}
 		} else {
-			rPostFiles[i].PostApndFilePatList = postFileTmpThumns
+			rPostFiles[i].PostApndFilePatList = make([]bmlmafiacart.PostApndFilePatListForPostInfoInq, 0)
 		}
 	}
 
@@ -1602,33 +1624,10 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		return
 	}
 
-	// 호출하는 API 의 게시판종류와 요청정보의 게시판 종류가 일치하지 않는 경우 오류
-	switch pBrdTypCd {
-	case bcnmafiacart.CartBrdTypeSscrp:
-		// 구독 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)").
-				SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
-	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeStory:
-		// 일반/스토리 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) &&
-			!IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeStory) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNormal) && !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeStory)").
-				SetErrCode(bcnmafiacommon.E001201162, bcnmafiacommon.E001201162Caus, bcnmafiacommon.E001201162Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
-	case bcnmafiacart.CartBrdTypeNoticemttrs:
-		// 공지사항 게시판 확인
-		if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) {
-			encNew.SetTag("PostInquiry --> !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs)").
-				SetErrCode(bcnmafiacommon.E001201163, bcnmafiacommon.E001201163Caus, bcnmafiacommon.E001201163Msg).
-				Logs(myDbmlCartBrd.BrdTypCd)
-			return
-		}
+	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시판 종류와 다를 때 오류 처리
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	if encNew.ErrCode() != nil {
+		return
 	}
 
 	// 비공개 게시판인 경우
@@ -3269,12 +3268,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	// 공지사항인 경우만 제목이 있음
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 {
-		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
-	} else {
-		cartPost.Title = sql.NullString{}
-	}
+	cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn
@@ -6474,7 +6468,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 	//cartPost.PostLvl = 0
 	//cartPost.MmbRegId = pMmbInfo.MmbRegId
 	//cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
-	//cartPost.Title = &sql.NullString{}
+	// 공지사항은 제목 수정 불가함
+	if !IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) {
+		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
+	}
 	cartPost.Ctt = pRequest.PostCtt
 	cartPost.PostStCd = postStCdForReg
 	cartPost.FileApndYn = pRequest.FileApndYn

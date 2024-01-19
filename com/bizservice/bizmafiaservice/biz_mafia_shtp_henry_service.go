@@ -1721,8 +1721,8 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 	// crdValid = nil
 
 	postFile.PostFileStCd = string(PostFiltStCdMapFromLambda[bcnmafiacart.ErrStreamingLambda(pRequest.ErrCd)])
-	// 작업 생성 성공이면 변환오류 체크
-	if IsSame(postFile.PostFileStCd, bcnmafiacart.ErrJobCreationSuccess) {
+	// 작업 생성 성공하여 컨버팅 중이면 변환오류 체크
+	if IsSame(postFile.PostFileStCd, string(bcnmafiacart.PostFileStConverting)) {
 		postFile.PostFileStCd = string(PostFiltStCdMapFromMediaConverter[bcnmafiacart.ErrMediaConverter(pRequest.JobInfo.ErrCd)])
 	}
 	postFile.ErrCd = pRequest.ErrCd
