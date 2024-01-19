@@ -1904,6 +1904,7 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 							rlse_yn,
 							auto_reg_yn
 						FROM cnft.cart_base_brd
+						WHERE brd_mgnt_cd = 'CA04200001'
 					`, cartRegId).Error
 
 		if err != nil {
