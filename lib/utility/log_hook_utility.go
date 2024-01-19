@@ -58,10 +58,10 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		go func() {
 			defer h.wg.Done()
 			// SMTP 전송
-			//err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
+			err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
 
 			// AWS SES 대량
-			_, err := SendEmails("reappay@gmail.com", title, "", message, emails)
+			//_, err := SendEmails("reappay@gmail.com", title, "", message, emails)
 
 			// AWS SES 단일
 			//_, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
@@ -74,6 +74,7 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 				//	log.Println("Email sent successfully.")
 			}
 		}()
+		h.wg.Wait()
 	}
 }
 
@@ -142,6 +143,7 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 				}
 			}
 		}()
+		h.wg.Wait()
 	}
 }
 
