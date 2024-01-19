@@ -65,16 +65,18 @@ type IPFSFileUpldToIPFSRes struct {
 
 // 파일 다운로드 요청 web -> api서버
 type IPFSFileDnld struct {
-	FileUrl string `json:"file_url" binding:"required"`       //파일url
-	WltAddr string `json:"wallet_address" binding:"required"` //지갑주소
-	Prvkey  string `json:"private_key" binding:"required"`    //개인키
+	FileUrl     string `json:"file_url" binding:"required"`             //파일url
+	OwnrWltAddr string `json:"owner_wallet_address" binding:"required"` //소유자지갑주소
+	OwnrPrvkey  string `json:"owner_private_key" binding:"required"`    //소유자개인키
+	RecvrWlt    string `json:"receiver_wallet" binding:"required"`      //수령인지갑
 }
 
 // 파일 다운로드 요청 api -> ipfs서버
 type IPFSFileDnldToIPFS struct {
-	FileUrl string `json:"file_url"`       //파일url
-	WltAddr string `json:"wallet_address"` //지갑주소
-	Prvkey  string `json:"private_key"`    //개인키
+	FileUrl     string `json:"file_url"`             //파일url
+	OwnrWltAddr string `json:"owner_wallet_address"` //지갑주소
+	OwnrPrvkey  string `json:"owner_private_key"`    //개인키
+	RecvrWlt    string `json:"receiver_wallet"`      //수령인지갑
 }
 
 // 계정 소유권 양도 요청 web -> api서버
@@ -125,4 +127,44 @@ type FileOwnsUdtkToIPFS struct {
 // 계정 소유권 양수 회신 api -> ipfs서버
 type FileOwnsUdtkToIPFSRes struct {
 	Result bool `json:"result"` //결과
+}
+
+// 그룹 생성 요청1 web -> api서버
+type GrpCreReq struct {
+	GrpNm string `json:"group_name" binding:"required"` //그룹명
+}
+
+// 그룹 생성 요청1 회신 web -> api서버
+type GrpCreReqRes struct {
+	Result bool `json:"result"` //결과
+}
+
+// 그룹 생성 요청1 api -> ipfs서버
+type GrpCreReqToIPFS struct {
+	GrpNm string `json:"group_name"` //그룹명
+}
+
+// 그룹 생성 요청1 회신 api -> ipfs서버
+type GrpCreReqToIPFSRes struct {
+	Result bool `json:"result"` //결과
+}
+
+// 그룹 생성 요청2 web -> api서버
+type LnkRnw struct {
+	GrpNm string `json:"group_name" binding:"required"` //그룹명
+}
+
+// 그룹 생성 요청2 회신 web -> api서버
+type LnkRnwRes struct {
+	IpnsLink string `json:"ipns_link"` //ipns링크
+}
+
+// 그룹 생성 요청2 api -> ipfs서버
+type LnkRnwToIPFS struct {
+	GrpNm string `json:"group_name"` //그룹명
+}
+
+// 그룹 생성 요청2 회신 api -> ipfs서버
+type LnkRnwToIPFSRes struct {
+	IpnsLink string `json:"ipns_link"` //ipns링크
 }

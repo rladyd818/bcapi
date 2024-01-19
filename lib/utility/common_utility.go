@@ -729,6 +729,7 @@ func AppendD(org, d interface{}) gin.H {
 				}
 			} else {
 				// orgMap에 bcncommon.CommonResultD 키가 없는 경우 새로운 맵을 생성하고 d 값을 넣어준다.
+				// TODO: val("d") 암호화
 				orgMap[bcncommon.CommonResultD] = d
 			}
 		}

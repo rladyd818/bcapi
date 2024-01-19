@@ -242,7 +242,6 @@ func ImgBlur(pRequest ImgConvertRequest) (resp ImgConvertReply, err error) {
 	resp.ContentType = output.ContentType
 
 	return resp, S3SaveImageObject(pRequest.DestBckNm, pRequest.DestPathNFile, resp.Img, output.ContentType)
-	return
 }
 
 // ImgSlice : 슬라이스처리함수
