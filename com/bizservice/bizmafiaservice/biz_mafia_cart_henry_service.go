@@ -12537,7 +12537,7 @@ func PostApndFileDel(tx *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
 	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
-	PostFileDel(tx, &pMmbInfo, encNew, s3Info, *pRequest)
+	PostFileDelForOpenPost(tx, &pMmbInfo, encNew, s3Info, *pRequest)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
