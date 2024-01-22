@@ -2864,6 +2864,22 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 
 }
 
+func NumDecPlaces(v decimal.Decimal) int {
+	i := strings.IndexByte(v.String(), '.')
+	if i > -1 {
+		return len(v.String()) - i - 1
+	}
+	return 0
+}
+
+func NumDecPlacesInt64(v decimal.Decimal) int64 {
+	i := strings.IndexByte(v.String(), '.')
+	if i > -1 {
+		return int64(len(v.String()) - i - 1)
+	}
+	return 0
+}
+
 //	MafiaNftPrbtCre :  마피아 NFT 확률 정보 생성
 //
 // @Summary :
@@ -2884,100 +2900,144 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 
 	for _, cartNftMingInfo := range cartNftMingInfoList {
 
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftMingInfo", cartNftMingInfo)
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->cartNftMingInfo", cartNftMingInfo)
 
-		//var (
-		//	cartMingNftItemCmbnSettpList    []dbmlmafianft.CartMingNftItemCmbnSettp    // 카르텔민팅NFT아이템조합설정 목록
-		//	cartNftMingCtgrItemCnntInfoList []dbmlmafianft.CartNftMingCtgrItemCnntInfo // 카르텔NFT민팅카테고리아이템연결정보 목록
-		//	cartMingNftItemCmbnSettpPrbt    dbmlmafianft.CartMingNftItemCmbnSettpPrbt  // 카르텔민팅NFT아이템조합설정확률 정보
-		//	cartNftMingCtgrItemCnntPrbt     dbmlmafianft.CartNftMingCtgrItemCnntPrbt   // 카르텔NFT민팅카테고리아이템연결확률 정보
-		//)
-		//
-		//// 카르텔민팅NFT아이템조합설정 조회
-		//dCartNftItemInfo := db.Select(`
-		//
-		//	`)
-		//dCartNftItemInfo = dCartNftItemInfo.Table("")
-		//dCartNftItemInfo = dCartNftItemInfo.Where(" = ?", cartNftMingInfo.CartNftMingRegId)
-		//if err := dCartNftItemInfo.Find(&cartMingNftItemCmbnSettpList).Error; err != nil {
-		//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartMingNftItemCmbnSettpList", err.Error())
-		//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//}
-		//
-		//for _, cartMingNftItemCmbnSettpInfo := range cartMingNftItemCmbnSettpList {
-		//
-		//	for i := 1; i <= int(cartMingNftItemCmbnSettpInfo.-1);
-		//	i++
-		//	{
-		//		srvrTime, _ := utility.GetSrvrTime(db)
-		//
-		//		var cartNftMingCtgrItemCnntInfo dbmlmafianft.CartNftMingCtgrItemCnntInfo
-		//
-		//		// 카테고리 맵핑 정보 조회
-		//		dCartNftItemImg := db.Select(`
-		//	cart_nft_ming_ctgr_reg_id, cart_nft_item_reg_id, regdt, regr
-		//	`)
-		//		dCartNftItemImg = dCartNftItemImg.Table("cart_nft_ming_ctgr_item_cnnt_info")
-		//		dCartNftItemImg = dCartNftItemImg.Where("cart_nft_item_reg_id = ?", cartMingNftPrbtRegInfo.CartNftItemRegId)
-		//		if err := dCartNftItemImg.First(&cartNftMingCtgrItemCnntInfo).Error; err != nil {
-		//			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfo", err.Error())
-		//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//		}
-		//
-		//		// 등록ID 생성
-		//		cartNftItemRegId := utility.MakeBizID("KI", 4)
-		//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNftPrbtCre-->cartNftItemRegId=", cartNftItemRegId)
-		//
-		//		// 카르텔NFT아이템번호 생성
-		//		cartNftItemNo := utility.MakeBizNumber("CI", 18)
-		//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNftPrbtCre-->cartNftItemNo=", cartNftItemNo)
-		//
-		//		// 카르텔NFT아이템정보 생성
-		//		cartNftItemInfoTmp := dbmlmafianft.CartNftItemInfo{
-		//			CartNftItemRegId:     cartNftItemRegId,                     //카르텔NFT아이템등록ID
-		//			CartNftItemNo:        cartNftItemNo,                        //카르텔NFT아이템번호
-		//			CartNftItemNm:        cartNftItemInfo.CartNftItemNm,        //카르텔NFT아이템명
-		//			CartNftItemDestn:     cartNftItemInfo.CartNftItemDestn,     //카르텔NFT아이템설명
-		//			CartNftItemStCd:      cartNftItemInfo.CartNftItemStCd,      //카르텔NFT아이템상태코드
-		//			CartNftItemEngNm:     cartNftItemInfo.CartNftItemEngNm,     //카르텔NFT아이템영문명
-		//			CartNftItemRcgnValue: cartNftItemInfo.CartNftItemRcgnValue, //카르텔NFT아이템식별값
-		//			SrtSeq:               cartNftItemInfo.SrtSeq,               //정렬순서
-		//			Regdt:                srvrTime,                             // 등록일
-		//			Regr:                 "",                                   // 등록자
-		//		}
-		//		if err := db.Create(&cartNftItemInfoTmp).Error; err != nil {
-		//			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftItemInfoTmp", err.Error())
-		//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//		}
-		//
-		//		// 카르텔NFT아이템이미지 생성
-		//		cartNftItemImgTmp := dbmlmafianft.CartNftItemImg{
-		//			CartNftItemRegId:  cartNftItemRegId,            //카르텔NFT아이템등록ID
-		//			CartNftItemImgSeq: int64(i),                    //카르텔NFT아이템이미지SEQ
-		//			ImgNm:             cartNftItemImg.ImgNm,        //이미지명
-		//			ImgLogicPath:      cartNftItemImg.ImgLogicPath, //이미지논리경로
-		//			ImgPhycPath:       cartNftItemImg.ImgPhycPath,  //이미지물리경로
-		//			Regdt:             srvrTime,                    // 등록일
-		//			Regr:              "",                          // 등록자
-		//		}
-		//		if err := db.Create(&cartNftItemImgTmp).Error; err != nil {
-		//			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftItemImgTmp", err.Error())
-		//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//		}
-		//
-		//		// 카르텔NFT카테고리맵핑 정보 생성
-		//		cartNftMingCtgrItemCnntInfoTmp := dbmlmafianft.CartNftMingCtgrItemCnntInfo{
-		//			CartNftMingCtgrRegId: cartNftMingCtgrItemCnntInfo.CartNftMingCtgrRegId, //카르텔NFT아이템등록ID
-		//			CartNftItemRegId:     cartNftItemRegId,                                 //카르텔NFT아이템번호
-		//			Regdt:                srvrTime,                                         // 등록일
-		//			Regr:                 "",                                               // 등록자
-		//		}
-		//		if err := db.Create(&cartNftMingCtgrItemCnntInfoTmp).Error; err != nil {
-		//			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfoTmp", err.Error())
-		//			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		//		}
-		//	}
-		//}
+		var (
+			cartMingNftItemCmbnSettpList []dbmlmafianft.CartMingNftItemCmbnSettp // 카르텔민팅NFT아이템조합설정 목록
+			//cartNftMingCtgrItemCnntInfoList []dbmlmafianft.CartNftMingCtgrItemCnntInfo // 카르텔NFT민팅카테고리아이템연결정보 목록
+			//cartMingNftItemCmbnSettpPrbt    dbmlmafianft.CartMingNftItemCmbnSettpPrbt  // 카르텔민팅NFT아이템조합설정확률 정보
+			//cartNftMingCtgrItemCnntPrbt     dbmlmafianft.CartNftMingCtgrItemCnntPrbt   // 카르텔NFT민팅카테고리아이템연결확률 정보
+		)
+
+		// 카르텔민팅NFT아이템조합설정 조회
+		dCartNftItemInfo := db.Select("cmnics.cart_nft_item_cmbn_reg_id, cmnics.prbt")
+		dCartNftItemInfo = dCartNftItemInfo.Table("cart_nft_ming_info cnmi")
+		dCartNftItemInfo = dCartNftItemInfo.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id")
+		dCartNftItemInfo = dCartNftItemInfo.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id")
+		dCartNftItemInfo = dCartNftItemInfo.Where("cnmi.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
+		if err := dCartNftItemInfo.Find(&cartMingNftItemCmbnSettpList).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartMingNftItemCmbnSettpList", err.Error())
+			return false, bcncommon.E000100001, bcncommon.E000100001Msg
+		}
+
+		for _, CartMingNftItemCmbnSettp := range cartMingNftItemCmbnSettpList {
+
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp", CartMingNftItemCmbnSettp.CartNftItemCmbnRegId)
+
+			//var prbt int // 카르텔민팅NFT아이템조합설정 확률
+			//prbt, err := strconv.Atoi(CartMingNftItemCmbnSettp.Prbt.String())
+			//if err != nil {
+			//	prbt = 0
+			//}
+			//dpow := decimal.NewFromInt(NumDecPlacesInt64(CartMingNftItemCmbnSettp.Prbt))
+			//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->dpow", CartMingNftItemCmbnSettp.Prbt)
+			//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt", CartMingNftItemCmbnSettp.Prbt)
+			//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->dpow", dpow)
+			//utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt.Mul(dpow)", CartMingNftItemCmbnSettp.Prbt.Mul(dpow))
+
+			newPrbtPlaces := decimal.NewFromInt(int64(math.Pow10(NumDecPlaces(CartMingNftItemCmbnSettp.Prbt))))
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->newPrbtPlaces", newPrbtPlaces)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces)", CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces))
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces)", CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces))
+
+			test := CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces).String()
+
+			var calPrbt int = 0
+			var convertErr error
+
+			calPrbt, convertErr = strconv.Atoi(test)
+			if convertErr != nil {
+				calPrbt = 0
+			}
+
+			// 카르텔민팅NFT아이템조합설정 확률 생성
+			for i := 1; i <= calPrbt; i++ {
+
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->i", i)
+
+				//srvrTime, _ := utility.GetSrvrTime(db)
+				//
+				//// 카르텔민팅NFT아이템조합설정확률 생성
+				//cartMingNftItemCmbnSettpPrbt := dbmlmafianft.CartMingNftItemCmbnSettpPrbt{
+				//	CartNftMingRegId:     CartMingNftItemCmbnSettp.CartNftMingRegId,     //카르텔NFT민팅등록ID
+				//	CartNftItemCmbnRegId: CartMingNftItemCmbnSettp.CartNftItemCmbnRegId, //카르텔NFT아이템조합등록ID
+				//	RegSeq:               int64(i),                                      //등록SEQ
+				//	Regdt:                srvrTime,                                      // 등록일
+				//	Regr:                 "",                                            // 등록자
+				//}
+				//if err := db.Create(&cartMingNftItemCmbnSettpPrbt).Error; err != nil {
+				//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartMingNftItemCmbnSettpPrbt", err.Error())
+				//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//}
+
+				//
+				//	var cartNftMingCtgrItemCnntInfo dbmlmafianft.CartNftMingCtgrItemCnntInfo
+				//
+				//	// 카테고리 맵핑 정보 조회
+				//	dCartNftItemImg := db.Select(`
+				//cart_nft_ming_ctgr_reg_id, cart_nft_item_reg_id, regdt, regr
+				//`)
+				//	dCartNftItemImg = dCartNftItemImg.Table("cart_nft_ming_ctgr_item_cnnt_info")
+				//	dCartNftItemImg = dCartNftItemImg.Where("cart_nft_item_reg_id = ?", cartMingNftPrbtRegInfo.CartNftItemRegId)
+				//	if err := dCartNftItemImg.First(&cartNftMingCtgrItemCnntInfo).Error; err != nil {
+				//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfo", err.Error())
+				//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//	}
+				//
+				//	// 등록ID 생성
+				//	cartNftItemRegId := utility.MakeBizID("KI", 4)
+				//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNftPrbtCre-->cartNftItemRegId=", cartNftItemRegId)
+				//
+				//	// 카르텔NFT아이템번호 생성
+				//	cartNftItemNo := utility.MakeBizNumber("CI", 18)
+				//	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonNftPrbtCre-->cartNftItemNo=", cartNftItemNo)
+				//
+				//	// 카르텔NFT아이템정보 생성
+				//	cartNftItemInfoTmp := dbmlmafianft.CartNftItemInfo{
+				//		CartNftItemRegId:     cartNftItemRegId,                     //카르텔NFT아이템등록ID
+				//		CartNftItemNo:        cartNftItemNo,                        //카르텔NFT아이템번호
+				//		CartNftItemNm:        cartNftItemInfo.CartNftItemNm,        //카르텔NFT아이템명
+				//		CartNftItemDestn:     cartNftItemInfo.CartNftItemDestn,     //카르텔NFT아이템설명
+				//		CartNftItemStCd:      cartNftItemInfo.CartNftItemStCd,      //카르텔NFT아이템상태코드
+				//		CartNftItemEngNm:     cartNftItemInfo.CartNftItemEngNm,     //카르텔NFT아이템영문명
+				//		CartNftItemRcgnValue: cartNftItemInfo.CartNftItemRcgnValue, //카르텔NFT아이템식별값
+				//		SrtSeq:               cartNftItemInfo.SrtSeq,               //정렬순서
+				//		Regdt:                srvrTime,                             // 등록일
+				//		Regr:                 "",                                   // 등록자
+				//	}
+				//	if err := db.Create(&cartNftItemInfoTmp).Error; err != nil {
+				//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftItemInfoTmp", err.Error())
+				//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//	}
+				//
+				//	// 카르텔NFT아이템이미지 생성
+				//	cartNftItemImgTmp := dbmlmafianft.CartNftItemImg{
+				//		CartNftItemRegId:  cartNftItemRegId,            //카르텔NFT아이템등록ID
+				//		CartNftItemImgSeq: int64(i),                    //카르텔NFT아이템이미지SEQ
+				//		ImgNm:             cartNftItemImg.ImgNm,        //이미지명
+				//		ImgLogicPath:      cartNftItemImg.ImgLogicPath, //이미지논리경로
+				//		ImgPhycPath:       cartNftItemImg.ImgPhycPath,  //이미지물리경로
+				//		Regdt:             srvrTime,                    // 등록일
+				//		Regr:              "",                          // 등록자
+				//	}
+				//	if err := db.Create(&cartNftItemImgTmp).Error; err != nil {
+				//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftItemImgTmp", err.Error())
+				//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//	}
+				//
+				//	// 카르텔NFT카테고리맵핑 정보 생성
+				//	cartNftMingCtgrItemCnntInfoTmp := dbmlmafianft.CartNftMingCtgrItemCnntInfo{
+				//		CartNftMingCtgrRegId: cartNftMingCtgrItemCnntInfo.CartNftMingCtgrRegId, //카르텔NFT아이템등록ID
+				//		CartNftItemRegId:     cartNftItemRegId,                                 //카르텔NFT아이템번호
+				//		Regdt:                srvrTime,                                         // 등록일
+				//		Regr:                 "",                                               // 등록자
+				//	}
+				//	if err := db.Create(&cartNftMingCtgrItemCnntInfoTmp).Error; err != nil {
+				//		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolygonNftPrbtCre-->cartNftMingCtgrItemCnntInfoTmp", err.Error())
+				//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				//	}
+			}
+		}
 	}
 
 	return true, "", ""
