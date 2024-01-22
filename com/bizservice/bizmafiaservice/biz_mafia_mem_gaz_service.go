@@ -12,16 +12,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aws/aws-sdk-go-v2/service/sesv2"
-	"github.com/shopspring/decimal"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"bcapi/lib/utility"
-
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/gin-gonic/gin"
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
 
@@ -328,6 +326,95 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 
 		escStr = bcnmafiacart.EscStr
 	)
+
+	////cert, _ := os.ReadFile("/Users/gajae/http_ca.crt")
+	//
+	//cfg := elasticsearch.Config{
+	//	Addresses: []string{
+	//		"https://13.124.54.58:9200",
+	//	},
+	//	Username:               "elastic",
+	//	Password:               "WrsB-c1YMjFo9eTmDqvs",
+	//	CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
+	//}
+	//es, err := elasticsearch.NewClient(cfg)
+	//if err != nil {
+	//	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
+	//}
+	//
+	//// Elasticsearch에 데이터 색인화 예시
+	//indexName := "게시판_index"
+	//docID := "1"
+	//document := map[string]interface{}{
+	//	"title":   "게시글 제목",
+	//	"content": "게시글 내용",
+	//}
+	//
+	//ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	//defer cancel()
+	//
+	//jsonDocument, err := json.Marshal(document)
+	//if err != nil {
+	//	log.Fatalf("Error marshaling JSON: %s", err)
+	//}
+	//
+	//req := esapi.IndexRequest{
+	//	Index:      indexName,
+	//	DocumentID: docID,
+	//	Body:       strings.NewReader(string(jsonDocument)),
+	//	Refresh:    "true",
+	//}
+	//
+	//res, err := req.Do(ctx, es)
+	//if err != nil {
+	//	log.Fatalf("Error indexing document: %s", err)
+	//}
+	//defer res.Body.Close()
+	//
+	//if res.IsError() {
+	//	log.Printf("[%s] Error indexing document", res.Status())
+	//} else {
+	//	log.Printf("[%s] Indexed document %s", res.Status(), docID)
+	//}
+	//
+	//// Elasticsearch에서 데이터 검색 예시
+	//searchIndex := "게시판_index"
+	//searchQuery := `{
+	//	"query": {
+	//		"match": {
+	//			"title": "검색어"
+	//		}
+	//	}
+	//}`
+	//
+	//searchRes, err := es.Search(
+	//	es.Search.WithContext(ctx),
+	//	es.Search.WithIndex(searchIndex),
+	//	es.Search.WithBody(strings.NewReader(searchQuery)),
+	//	es.Search.WithTrackTotalHits(true),
+	//	es.Search.WithPretty(),
+	//)
+	//if err != nil {
+	//	log.Fatalf("Error searching for documents: %s", err)
+	//}
+	//defer searchRes.Body.Close()
+	//
+	//if searchRes.IsError() {
+	//	log.Printf("[%s] Error searching for documents", searchRes.Status())
+	//} else {
+	//	log.Printf("[%s] Search result:\n%s", searchRes.Status(), searchRes.String())
+	//}
+	////// Use the Elasticsearch client...
+	////fmt.Println("Elasticsearch client created successfully.")
+	//
+	////res, err := es.Info()
+	////if err != nil {
+	////	fmt.Println(err)
+	////	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
+	////}
+	//
+	////defer res.Body.Close()
+	////log.Println(res)
 
 	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC")).
 		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn").

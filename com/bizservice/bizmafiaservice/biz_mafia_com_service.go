@@ -9,11 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math/big"
-	"net/http"
-	"strconv"
-	"strings"
-
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -22,6 +17,10 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"math/big"
+	"net/http"
+	"strconv"
+	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -1279,6 +1278,7 @@ func FrndAdd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndAddInfoReq *bmlmafi
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700017, err.Error())
 			return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
 		}
+
 	} else {
 		return false, bcnmafiacommon.E000700017, bcnmafiacommon.E000700017Msg
 	}
@@ -1695,3 +1695,24 @@ func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 	}
 	return loginRes.Content.AccessToken, nil
 }
+
+//// EsIdxing : COM-05-012 시스템 이미지 목록 조회
+//// @Summary :
+//// @Description : 카르텔 투표의 소셜 아이콘 목록 조회 API
+//func EsIdxing(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SysImgListInqReq) (yn bool, errCd string, errMsg string) {
+//
+//	//cfg := elasticsearch.Config{
+//	//	Addresses:              []string{"http://localhost:9200"},
+//	//	Username:               "elastic",
+//	//	Password:               "WrsB-c1YMjFo9eTmDqvs",
+//	//	CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
+//	//}
+//
+//	//es, err := elasticsearch.NewClient(cfg)
+//	//if err != nil {
+//	//	fmt.Printf("Error creating the client: %s\n", err)
+//	//	return
+//	//}
+//
+//	return true, "", ""
+//}
