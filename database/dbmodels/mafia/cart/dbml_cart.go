@@ -649,6 +649,7 @@ type CartBaseBrd struct {
 	ApndVideoFileCnt int64     `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` // 첨부동영상파일수
 	SrtSeq           int64     `json:"sort_seqen" gorm:"column:srt_seq"`                            // 정렬순서
 	RlseYn           string    `json:"release_fg" gorm:"column:rlse_yn"`                            // 공개여부
+	BrdMgntCd        string    `json:"board_mangement_code" gorm:"column:brd_mgnt_cd"`              //게시판관리코드
 	Regdt            time.Time `json:"registdate" gorm:"column:regdt"`                              // 등록일
 	Regr             string    `json:"regusr" gorm:"column:regr"`                                   // 등록자
 	Moddt            time.Time `json:"moddate" gorm:"column:moddt"`                                 // 수정일
