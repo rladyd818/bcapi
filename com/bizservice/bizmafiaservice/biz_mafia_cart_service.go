@@ -1853,13 +1853,13 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 
 			mmbCartBrdBkmks = append(mmbCartBrdBkmks, mmbCartBrdBkmk)
 		}
-	}
 
-	if err := tx.Create(&mmbCartBrdBkmks).Error; err != nil {
-		utility.PrintLog("", bcncommon.SystemLogError, "CartMmbApv-->Create-->mmbCartBrdBkmk", err.Error())
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205055, err.Error())
-		tx.Rollback()
-		return false, bcnmafiacommon.E001205055, bcnmafiacommon.E001205005Msg, res
+		if err := tx.Create(&mmbCartBrdBkmks).Error; err != nil {
+			utility.PrintLog("", bcncommon.SystemLogError, "CartMmbApv-->Create-->mmbCartBrdBkmk", err.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205055, err.Error())
+			tx.Rollback()
+			return false, bcnmafiacommon.E001205055, bcnmafiacommon.E001205005Msg, res
+		}
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
@@ -2459,6 +2459,8 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 	var (
 		cartImgDBInfo bmlmafiacart.CartImgDBInfo
 
+		//cartImg dbmlmafiacart.CartImg
+
 		nowTime string //이미지등록시분초
 	)
 
@@ -2595,12 +2597,12 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				ImgResolCd:   s.sizePath,
 				ImgPhycPath:  "",
 				ImgLogicPath: cartProfImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				Regdt:        srvrTime,
+				Regr:         pMmbInfo.MmbRegId,
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
+				DoUpdates: clause.Assignments(map[string]interface{}{"img_phyc_path": "", "img_logic_path": cartProfImgURL, "moddt": sql.NullTime{Time: srvrTime, Valid: true}, "modifr": sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}}),
 			}).Create(&cartProfImgUdt).Error
 
 			if err != nil {
@@ -2612,13 +2614,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 프로필 이미지 삭제
 			if len(cartImgDBInfo.CartProfImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
-				if !rslt {
-					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartProfImgUrl->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205051)
-					return true, bcnmafiacommon.E001205051, bcnmafiacommon.E001205014Msg
-				}
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
 			}
 		}
 	}
@@ -2684,12 +2680,12 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				ImgResolCd:   s.sizePath,
 				ImgPhycPath:  "",
 				ImgLogicPath: cartWebCovImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				Regdt:        srvrTime,
+				Regr:         pMmbInfo.MmbRegId,
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
+				DoUpdates: clause.Assignments(map[string]interface{}{"img_phyc_path": "", "img_logic_path": cartWebCovImgURL, "moddt": sql.NullTime{Time: srvrTime, Valid: true}, "modifr": sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}}),
 			}).Create(&cartCovImgUdt).Error
 
 			if err != nil {
@@ -2701,13 +2697,8 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 웹커버 이미지 삭제
 			if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
-				if !rslt {
-					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartCovImgUrl->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205052)
-					return true, bcnmafiacommon.E001205052, bcnmafiacommon.E001205014Msg
-				}
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
+
 			}
 		}
 	}
@@ -2773,12 +2764,12 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				ImgResolCd:   s.sizePath,
 				ImgPhycPath:  "",
 				ImgLogicPath: cartMblCovImgURL,
-				Moddt:        sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:       sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
+				Regdt:        srvrTime,
+				Regr:         pMmbInfo.MmbRegId,
 			}
 			err = tx.Clauses(clause.OnConflict{
 				Columns:   []clause.Column{{Name: "cart_reg_id, img_resol_cd"}},
-				DoUpdates: clause.AssignmentColumns([]string{"img_phyc_path", "img_logic_path", "moddt", "modifr"}),
+				DoUpdates: clause.Assignments(map[string]interface{}{"img_phyc_path": "", "img_logic_path": cartMblCovImgURL, "moddt": sql.NullTime{Time: srvrTime, Valid: true}, "modifr": sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}}),
 			}).Create(&cartMblCovImgUdt).Error
 
 			if err != nil {
@@ -2790,13 +2781,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 웹커버 이미지 삭제
 			if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
-				rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
-				if !rslt {
-					tx.Rollback()
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->DBCartMblCovImgUrl->AwsS3DeleteFile")
-					utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205053)
-					return true, bcnmafiacommon.E001205053, bcnmafiacommon.E001205014Msg
-				}
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
 			}
 		}
 	}

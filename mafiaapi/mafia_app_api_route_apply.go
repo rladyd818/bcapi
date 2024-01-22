@@ -106,6 +106,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
 		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                        // COM-05-012 시스템 이미지 목록 조회
+		//rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
 
 	}
 
@@ -175,7 +176,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/proflemaficardsettup", ProfMafCrdSettpReq)  // MEM-07-004 프로필 마피아 카드 설정
 
 		// 친구
-		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // MEM-08-001 친구목록조회요청
+		rgAppApiMem.POST("/friendlistinquiry", FrndListInqReq) // MEM-08-001 친구 목록 조회 요청
 
 		// 공지사항 알림
 		rgAppApiMem.POST("/noticemttrsnotesettup", NotiMttrNotcSettpReq) // MEM-09-001 공지사항알림설정/해제 요청
