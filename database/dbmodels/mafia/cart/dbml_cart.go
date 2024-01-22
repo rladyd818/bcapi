@@ -612,7 +612,7 @@ type CartMmbGrdInfo struct {
 	ACrdHoldEndCnt    int64          `json:"a_card_holding_end_count" gorm:"column:a_crd_hold_end_cnt"`           // A카드보유종료수
 	GenCrdHoldStrCnt  int64          `json:"general_card_holding_start_count" gorm:"column:gen_crd_hold_str_cnt"` // 일반카드보유시작수
 	GenCrdHoldEndCnt  int64          `json:"general_card_holding_end_count" gorm:"column:gen_crd_hold_end_cnt"`   // 일반카드보유종료수
-	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                      // 등록일
+	Regdt             string         `json:"registdate" gorm:"column:regdt"`                                      // 등록일
 	Regr              string         `json:"regusr" gorm:"column:regr"`                                           // 등록자
 	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                         // 수정일
 	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                         // 수정자
@@ -649,6 +649,7 @@ type CartBaseBrd struct {
 	ApndVideoFileCnt int64          `json:"appendix_video_file_count" gorm:"column:apnd_video_file_cnt"` //첨부동영상파일수
 	SrtSeq           int64          `json:"sort_seqen" gorm:"column:srt_seq"`                            //정렬순서
 	RlseYn           string         `json:"release_fg" gorm:"column:rlse_yn"`                            //공개여부
+	BrdMgntCd        string    `json:"board_mangement_code" gorm:"column:brd_mgnt_cd"`              //게시판관리코드
 	BrdStCd          string         `json:"board_state_code" gorm:"column:brd_st_cd"`                    //게시판상태코드
 	AutoRegYn        string         `json:"automation_reg_fg" gorm:"column:auto_reg_yn"`                 //자동등록여부
 	BrdNmFixdTypCd   string         `json:"board_name_fixed_type_code" gorm:"column:brd_nm_fixd_typ_cd"` //게시판명고정유형코드
