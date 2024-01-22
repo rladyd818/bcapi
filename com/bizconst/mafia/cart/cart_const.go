@@ -105,7 +105,7 @@ const (
 	CartBrdTypeStory       = "CA00700004" // 스토리
 	CartBrdTypeSscrp       = "CA00700005" // 구독
 	CartBrdTypeShortPle    = "CA00700006" // 숏플
-	CartBrdTypeVideo       = "CA00700007" // 숏플
+	CartBrdTypeVideo       = "CA00700007" // 비디오
 	CartBrdNmTailStory     = " 스토리"
 
 	CartBrdTypesNoticemttrs BrdTypes = CartBrdTypeNoticemttrs // 공지사항
