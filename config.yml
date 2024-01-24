@@ -19,8 +19,8 @@ real_service:
     tls_server_key: ""
     port: "8081"
   rds:
-    master: "wbecureaip:euas1p!ae#ir@tcp(rds-cluster-mafia-prd.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-    slave: "wbecureaip:euas1p!ae#ir@tcp(rds-cluster-mafia-prd.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    master: "wsduraftdmi:mrfh3gso@t7ew#2d1t5r2e@tcp(rds-cluster-mafia-prd.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    slave: "wsduraftdmi:mrfh3gso@t7ew#2d1t5r2e@tcp(rds-cluster-mafia-prd.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
@@ -241,8 +241,8 @@ dev_service:
     tls_server_key: ""
     port: "8081"
   rds:
-    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    master: "sdxqeapwoyr:saljo2gnxyqy#sj6!k3c1j@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    slave: "sdxqeapwoyr:saljo2gnxyqy#sj6!k3c1j@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
     redis_mode: "S"
     server_ip:
@@ -464,8 +464,8 @@ local_service:
     tls_server_key: ""
     port: "8081"
   rds:
-    master: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
-    slave: "devuser:x2mtj1qtm8lxp@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    master: "sdxqeapwoyr:saljo2gnxyqy#sj6!k3c1j@tcp(rds-cluster-mafia-dev.cluster-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
+    slave: "sdxqeapwoyr:saljo2gnxyqy#sj6!k3c1j@tcp(rds-cluster-mafia-dev.cluster-ro-cnsiyvnsdwur.ap-northeast-2.rds.amazonaws.com:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "root:reappay@tcp(localhost:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   #    target: "devuser:x2mtj1qtm8lxp@tcp(13.209.230.181:3306)/cnft?charset=utf8mb4&parseTime=True&loc=Local"
   redis:
