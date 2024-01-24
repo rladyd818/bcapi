@@ -38,5 +38,3 @@ org3/
 ### Go Patch ###
 /vendor/
 /Godeps/
-
-.env
