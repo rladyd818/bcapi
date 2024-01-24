@@ -26,7 +26,6 @@ services:
       - fluentd
     environment:
       - TZ=Asia/Seoul
-      - AWS_DEFAULT_REGION=ap-northeast-2
 
 
   fluentd:
