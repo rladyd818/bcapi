@@ -29,7 +29,7 @@ real_service:
     server_port:
       - 6379
       - 6379
-    server_password: "rdstio#ngsgl9e"
+    server_password: "lk1s23#jdl2fkj$sjf"
   system_log:
     local_directory: "./logs"
   image_file:
@@ -251,7 +251,7 @@ dev_service:
     server_port:
       - 6379
       - 6379
-    server_password: "rdstio#ngsgl9e"
+    server_password: "udfjn2g@#oa!#nnw"
   system_log:
     local_directory: "./logs"
   image_file:
@@ -476,7 +476,7 @@ local_service:
     server_port:
       - 6379
       - 6379
-    server_password: "rdstio#ngsgl9e"
+    server_password: "udfjn2g@#oa!#nnw"
   system_log:
     local_directory: "./logs"
   image_file:
