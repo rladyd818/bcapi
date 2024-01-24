@@ -1,8 +1,6 @@
 package utility
 
 import (
-	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"context"
 	"errors"
@@ -24,9 +22,9 @@ type SesInfo struct {
 
 func NewSesInfoByKey() *SesInfo {
 	s := &SesInfo{
-		AwsRegion:    bmlcommon.GetConfig().AwsSesInfoRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsSesInfoAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsSesInfoSecretKey,
+		//AwsRegion:    app.GetConfig().AwsSesInfoRegion,
+		//AwsAccessKey: app.GetConfig().AwsSesInfoAccessKey,
+		//AwsSecretKey: app.GetConfig().AwsSesInfoSecretKey,
 	}
 
 	s.GetSesConfigByKey()
@@ -50,34 +48,36 @@ func (s *SesInfo) GetSesConfigByKey() error {
 	return nil
 }
 
-// AWS ses.Client 생성
-func NewEmailSender() *SesInfo {
-	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsSesInfoAccessKey, bmlcommon.GetConfig().AwsSesInfoSecretKey, "")
-	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
-	)
-	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
-		return nil
-	}
-
-	client := sesv2.NewFromConfig(cfg)
-
-	return &SesInfo{SesClient: client}
-}
+//
+//// AWS ses.Client 생성
+//func NewEmailSender() *SesInfo {
+//	creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsSesInfoAccessKey, app.GetConfig().AwsSesInfoSecretKey, "")
+//	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
+//		config.WithRegion(app.GetConfig().AwsBucketInfoAwsRegion),
+//	)
+//	if err != nil {
+//		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+//		return nil
+//	}
+//
+//	client := sesv2.NewFromConfig(cfg)
+//
+//	return &SesInfo{SesClient: client}
+//}
 
 // AWS SesV2Client 생성
 func AwsSesV2Client() *sesv2.Client {
-	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsSesInfoAccessKey, bmlcommon.GetConfig().AwsSesInfoSecretKey, "")
-	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(bmlcommon.GetConfig().AwsSesInfoRegion),
-	)
-	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
-		return nil
-	}
-
-	return sesv2.NewFromConfig(cfg)
+	//creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsSesInfoAccessKey, app.GetConfig().AwsSesInfoSecretKey, "")
+	//cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
+	//	config.WithRegion(app.GetConfig().AwsSesInfoRegion),
+	//)
+	//if err != nil {
+	//	PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+	//	return nil
+	//}
+	//
+	//return sesv2.NewFromConfig(cfg)
+	return nil
 }
 
 // SendingEmail

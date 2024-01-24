@@ -2,6 +2,7 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"net/http"
 	"strconv"
@@ -56,7 +57,7 @@ func socCertFakeReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertFakeReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -121,7 +122,7 @@ func lgnSocCertFakeReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertFakeReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -162,7 +163,7 @@ func lgnSocCertFakeReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertFakeReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -223,7 +224,7 @@ func nunStopLogin(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NonStopLoginReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -284,7 +285,7 @@ func checkToken(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CheckTokenReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -332,7 +333,7 @@ func changeSessionExpireTime(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.ChangeSessionExpireTimeReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -542,7 +543,7 @@ func testPanic(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PanicReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -580,7 +581,7 @@ func testHttpStatus(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.TestHttpStatusReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

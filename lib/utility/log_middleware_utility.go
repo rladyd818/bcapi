@@ -1,8 +1,8 @@
 package utility
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -75,7 +75,7 @@ func (r *RequestInfo) GinGetRequestLogMiddleware() gin.HandlerFunc {
 			lastPart := parts[len(parts)-1]
 
 			if ContainsStringInSlice(IgnoreReqPaths, lastPart) {
-				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart Form Data Ignored!")
+				PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), app.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Multipart Form Data Ignored!")
 				return
 			}
 		}
@@ -92,7 +92,7 @@ func (r *RequestInfo) GinGetRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
+		PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request (GET)", c.Request.Header.Get(bcncommon.HeaderV), app.GetConfig().AuthConfig.SvcURL+c.FullPath(), "Query Parameters:", queryString)
 	}
 }
 
@@ -117,7 +117,7 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 
 		reqBody = string(byteBody)
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch bcncommon.SystemLogMode(bmlcommon.GetConfig().SystemLogMode) {
+		switch bcncommon.SystemLogMode(app.GetConfig().SystemLogMode) {
 		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			reqBody = regexp.MustCompile(`\n`).ReplaceAllString(reqBody, "")
 			reqBody = regexp.MustCompile(`\r`).ReplaceAllString(reqBody, "")
@@ -137,7 +137,7 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 				form, _ := c.MultipartForm()
 				values := form.Value
 				formDatas := []any{
-					bmlcommon.GetConfig().AuthConfig.SvcURL + c.FullPath(),
+					app.GetConfig().AuthConfig.SvcURL + c.FullPath(),
 					c.Request.Header.Get(bcncommon.HeaderV),
 				}
 
@@ -166,7 +166,7 @@ func (r *RequestInfo) GinPostRequestLogMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), reqBody)
+		PrintLog(r, ApiRequestLogBaseLvl, ":::::::::::::: API Request", c.Request.Header.Get(bcncommon.HeaderV), app.GetConfig().AuthConfig.SvcURL+c.FullPath(), reqBody)
 	}
 }
 
@@ -188,7 +188,7 @@ func (r *RequestInfo) GinPostResponseBodyLogMiddleware() gin.HandlerFunc {
 
 		res = blw.body.String()
 		// 특정 로그레벨에서는 개행문자를 제거
-		switch bcncommon.SystemLogMode(bmlcommon.GetConfig().SystemLogMode) {
+		switch bcncommon.SystemLogMode(app.GetConfig().SystemLogMode) {
 		case bcncommon.SystemLogPanic, bcncommon.SystemLogFatal, bcncommon.SystemLogError, bcncommon.SystemLogWarn:
 			res = regexp.MustCompile(`\n`).ReplaceAllString(blw.body.String(), "")
 			res = regexp.MustCompile(`\r`).ReplaceAllString(blw.body.String(), "")
@@ -204,7 +204,7 @@ func (r *RequestInfo) GinPostResponseBodyLogMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		PrintLog(r, bcncommon.SystemLogDebug, "API Response ::::::::::::::", bmlcommon.GetConfig().AuthConfig.SvcURL+c.FullPath(), res)
+		PrintLog(r, bcncommon.SystemLogDebug, "API Response ::::::::::::::", app.GetConfig().AuthConfig.SvcURL+c.FullPath(), res)
 	}
 }
 

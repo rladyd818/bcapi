@@ -1,9 +1,9 @@
 package utility
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
 	"context"
 
@@ -75,7 +75,7 @@ func PushFirebase(db *gorm.DB, pMmbNo string, pMmbRegId string, pPushId string, 
 
 	if isPushFlag {
 		ctx := context.Background()
-		opt := option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileFirebaseServiceAuthKey)
+		opt := option.WithCredentialsFile(app.GetConfig().KeyFileFirebaseServiceAuthKey)
 		app, err := firebase.NewApp(ctx, nil, opt)
 		if err != nil {
 			PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebase->firebase.NewApp(ctx, nil, opt)", err)
@@ -127,8 +127,8 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 
 	// // OAuth 2.0 갱신 토큰 사용
 	// https://firebase.google.com/docs/admin/setup#using_an_oauth_20_refresh_token
-	opt := option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileFirebaseServiceAuthKey)
-	config := &firebase.Config{ProjectID: bmlcommon.GetConfig().FirebaseInfoProjectID}
+	opt := option.WithCredentialsFile(app.GetConfig().KeyFileFirebaseServiceAuthKey)
+	config := &firebase.Config{ProjectID: app.GetConfig().FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseTopic->firebase.NewApp(ctx, config, opt)", err)
@@ -179,8 +179,8 @@ func PushFirebaseBatchResponse(pPushIdList []string, pTitle string, pCtt string,
 
 	// // OAuth 2.0 갱신 토큰 사용
 	// https://firebase.google.com/docs/admin/setup#using_an_oauth_20_refresh_token
-	opt := option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileFirebaseServiceAuthKey)
-	config := &firebase.Config{ProjectID: bmlcommon.GetConfig().FirebaseInfoProjectID}
+	opt := option.WithCredentialsFile(app.GetConfig().KeyFileFirebaseServiceAuthKey)
+	config := &firebase.Config{ProjectID: app.GetConfig().FirebaseInfoProjectID}
 	app, err := firebase.NewApp(ctx, config, opt)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogDebug, "PushFirebaseBatchResponse->firebase.NewApp(ctx, config, opt)", err)

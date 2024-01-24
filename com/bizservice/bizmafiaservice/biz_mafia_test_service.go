@@ -1,12 +1,12 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
@@ -404,15 +404,15 @@ func BizWltCreReqInfo(db *gorm.DB, pBizWltCre *bmlmafiacommon.BizWltCre) (bool, 
 	// 생성하고자 하는 업무지갑의 체인에 따른 분기
 	switch pBizWltCre.BlkchnDvCd {
 	case "BC00100001":
-		localKeystorePath = bmlcommon.GetConfig().KeyFileEthKeyStore
+		localKeystorePath = app.GetConfig().KeyFileEthKeyStore
 		wltNm = "Klaytn"
 
 	case "BC00100002":
-		localKeystorePath = bmlcommon.GetConfig().KeyFileKlayKeyStore
+		localKeystorePath = app.GetConfig().KeyFileKlayKeyStore
 		wltNm = "Eth"
 
 	case "BC00100003":
-		localKeystorePath = bmlcommon.GetConfig().KeyFilePolygonKeyStore
+		localKeystorePath = app.GetConfig().KeyFilePolygonKeyStore
 		wltNm = "Polygon"
 
 	default:
@@ -635,7 +635,7 @@ func PintChagProc(db *gorm.DB, pRequest *bmlmafiacommon.PintChagProcReq) (bool, 
 	// 	Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
 	// 	Installment:  "0",                              // 할부개월수
 	// 	ProductType:  1,                                // 1: 디지털컨텐츠
-	// 	TestPay:      bmlcommon.GetConfig().PgTestYn,   // Y인 경우 추후 결제 취소됨
+	// 	TestPay:      app.GetConfig().PgTestYn,   // Y인 경우 추후 결제 취소됨
 	// 	TaxFlag:      "00",                             // '00': 과세
 	// 	TotalAmount:  withVatPrice.String(),            // 결제금액
 	// 	VatAmount:    vat.String(),                     // VAT 금액

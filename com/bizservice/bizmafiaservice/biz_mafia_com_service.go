@@ -1,8 +1,8 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
@@ -524,7 +524,7 @@ func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmaf
 		bucketUrl               string
 	)
 
-	bucketUrl = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
 	if !resultFlag {
@@ -1676,7 +1676,7 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+	value := utility.GetSecretValue(utility.GetSecretManagerClient(), "app.GetConfig().SecretName")
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
 		return "", err

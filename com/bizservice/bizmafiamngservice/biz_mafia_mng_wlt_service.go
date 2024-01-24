@@ -1,9 +1,9 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility/page"
@@ -2675,7 +2675,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 		copyKeyFilePath := filepath.Join("BC00100003", wltInfo.MmbRegId, "0x"+wltInfo.WltAddr+".json")
 
 		// 버킷
-		bucketName := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+		bucketName := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 		ok, _, _ := utility.AwsS3CopyFile(bucketName, keyFilePath, copyKeyFilePath)
 		if !ok {
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
@@ -2942,7 +2942,7 @@ func WltUnfyReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 	}
 
-	bucket := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+	bucket := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 	fileurl, err := url.JoinPath("https://", bucket+".s3.ap-northeast-2.amazonaws.com")
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob-->url.JoinPath")

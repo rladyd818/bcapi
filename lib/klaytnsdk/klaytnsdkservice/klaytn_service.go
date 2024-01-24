@@ -1,9 +1,9 @@
 package klaytnsdkservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkutility"
@@ -55,18 +55,18 @@ type PSFileInfo struct {
 
 func init() {
 	s3Info = klaytnmodel.S3Info{
-		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
-		BucketName:   bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+		AwsS3Region:  app.GetConfig().AwsBucketInfoAwsRegion,
+		AwsAccessKey: app.GetConfig().AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: app.GetConfig().AwsBucketInfoAwsSecretKey,
+		BucketName:   app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
 	}
 
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
-	switch bmlcommon.GetConfig().SystemMode {
+	switch app.GetConfig().SystemMode {
 	case bcncommon.SystemModeReal:
-		rClientHost = bmlcommon.GetConfig().KlaytnServer[1]
+		rClientHost = app.GetConfig().KlaytnServer[1]
 	default:
-		rClientHost = bmlcommon.GetConfig().KlaytnServer[0]
+		rClientHost = app.GetConfig().KlaytnServer[0]
 	}
 }
 

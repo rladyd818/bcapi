@@ -1,12 +1,12 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -94,7 +94,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var cartChatImgUrl string
 	if pRequest.CartChatImgUrl != "" {
 		tgtSubDirPath := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, cartChatRoomNo) // 실제 이미지가 저장될 경로(버킷명, 파일명 제외)
-		ok, s3ImgUrl, err := UpldFileFromTmpUrl(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
+		ok, s3ImgUrl, err := UpldFileFromTmpUrl(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogWarn, "CartChatRoomOpen->UpldFileFromTmpUrl", errors.Wrap(err, "채팅방 개설 실패->채팅방 이미지 S3 업로드"))
 			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg, reply
@@ -337,7 +337,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		newImgUrl := pRequest.CartChatImgUrl
 		_, fileName := path.Split(newImgUrl)
 		pTgtUrl := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, pRequest.CartChatRoomNo, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg->AwsS3CopyDeleteFile")
@@ -556,7 +556,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return bmlmafiacart.CartChatRoomPtcnReply{}, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	reply.ChatCntnUrl = bmlcommon.GetConfig().MafiChatProtocol + "://" + bmlcommon.GetConfig().MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
+	reply.ChatCntnUrl = app.GetConfig().MafiChatProtocol + "://" + app.GetConfig().MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
 	reply.ChatPtcnTkn = utility.Ase256cbcEnc(pMmbInfo.MmbRegId+pRequest.CartChatRoomNo, bcnmafiacommon.AesKey)
 	reply.ChatRoomUsrDvCd = cartChatUsr.ChatRoomUsrDvCd
 	reply.CartChatRoomDvCd = cartChat.CartChatRoomDvCd
@@ -1732,11 +1732,11 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
-	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
 
 	putObjectInput := &s3.PutObjectInput{
 		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
-		Bucket:      aws.String(bmlcommon.GetConfig().StreamingSetting[0].InputBucket),
+		Bucket:      aws.String(app.GetConfig().StreamingSetting[0].InputBucket),
 		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
 		ContentType: aws.String("video/*"),
 		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
@@ -1777,17 +1777,17 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 
 	switch pBrdTypCd {
 	case bcnmafiacart.CartBrdTypeShortPle:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[0].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[0].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeStory:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[1].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[1].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	case bcnmafiacart.CartBrdTypeSscrp:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[2].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[2].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	default:

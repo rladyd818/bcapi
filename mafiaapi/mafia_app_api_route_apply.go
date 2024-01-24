@@ -1,9 +1,9 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -38,7 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
 				// sqlDB 생성
 				var gormManager database.GormManager
-				ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
+				ok := gormManager.SetSql(app.GetConfig().Rds.Master)
 				if !ok {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 				}

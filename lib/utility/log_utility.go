@@ -1,8 +1,8 @@
 package utility
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"encoding/json"
 	"fmt"
 	"gorm.io/gorm/logger"
@@ -116,10 +116,10 @@ func InitLogger() {
 	)
 
 	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(bmlcommon.GetConfig().SystemLogMode)])
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(app.GetConfig().SystemLogMode)])
 
 	// file or console
-	if strings.Compare(bmlcommon.GetConfig().SystemLogPrintMode, "F") == 0 {
+	if strings.Compare(app.GetConfig().SystemLogPrintMode, "F") == 0 {
 		file, err = os.OpenFile(
 			"myapp.log",
 			os.O_APPEND|os.O_CREATE|os.O_WRONLY,
@@ -190,7 +190,7 @@ func InitLogger() {
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode) {
+	switch bcncommon.LogSystemMode(app.GetConfig().LogSystemMode) {
 	case bcncommon.LogSystemModeReal:
 		// new default logger
 		Logger = zerolog.New(logWriter)
@@ -208,7 +208,7 @@ func InitLogger() {
 		Caller().
 		Logger()
 	//// define log format : 시스템 모드에 따른 로그 출력방식 정의
-	//switch bmlcommon.GetConfig().LogSystemMode {
+	//switch app.GetConfig().LogSystemMode {
 	//case bcncommon.SystemModeLocal:
 	//	// simple format
 	//	Logger = zerolog.New(output)
@@ -275,7 +275,7 @@ func InitLogger() {
 		Msg("SYSTEM VERSION INFORMATION")
 
 	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
-	for _, v := range bmlcommon.GetConfig().LogConfig.TeamsChannel {
+	for _, v := range app.GetConfig().LogConfig.TeamsChannel {
 		// v.Name은 LogSystemMode 전체와, SystemLogMode의 커스텀명이 복합적으로 들어가 있음 그러므로 해당하는 키에 대해서만 설정될 것임
 		defaultHookTeamsChannels[bcncommon.LogSystemMode(v.Name)] = v.Info.Url
 		customHookTeamsChannels[bcncommon.SystemLogMode(v.Name)] = make(map[bcncommon.LogSystemMode]string)
@@ -285,7 +285,7 @@ func InitLogger() {
 		}
 	}
 
-	for _, v := range bmlcommon.GetConfig().LogConfig.Emails {
+	for _, v := range app.GetConfig().LogConfig.Emails {
 		emails = append(emails, v.Email)
 	}
 
@@ -296,7 +296,7 @@ func InitLogger() {
 	}
 	Logger = Logger.Hook(&teamsHook)
 	// 로그 메일 전송은 운영에서만 사용
-	if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+	if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		emailHook = EmailHook{
 			hookYn: true,
 			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
@@ -349,7 +349,7 @@ func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password stri
 func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey string, args ...any) {
 
 	// 로그 사용여부에 따른 분기
-	if strings.Compare(bmlcommon.GetConfig().SystemLogFlag, "Y") != 0 {
+	if strings.Compare(app.GetConfig().SystemLogFlag, "Y") != 0 {
 		return
 	}
 
@@ -428,7 +428,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 				pLogMode == bcncommon.SystemLogPanic)))
 
 		// 로그 메일 전송은 운영에서만 사용
-		if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+		if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
 			// 메일 컨텐츠 설정
 			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
 

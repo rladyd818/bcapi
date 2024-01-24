@@ -1,10 +1,10 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngnft "bcapi/com/bizmodels/mafiamng/mngnft"
 	dbmlmafiaadp "bcapi/database/dbmodels/mafia/adp"
@@ -132,12 +132,12 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 			if resultFlag {
 
 				// 이미지 업로드
-				fImage, err := os.Open(bmlcommon.GetConfig().LocalUploadFilePath + "/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
+				fImage, err := os.Open(app.GetConfig().LocalUploadFilePath + "/unioncardimage/" + curImgFileNm) // 업로드 이미지 생성
 				imageS3Client := utility.AwsS3Client()
 				imageUploader := manager.NewUploader(imageS3Client)
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 					Key:    aws.String("BC00100001/CM00700001" + "/" + newNftCrd.NftCrdNo + "/" + curImgFileNm),
 					Body:   fImage,
 				})
@@ -171,7 +171,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				var nft1155JsonFileUrl string
 				var nft1155JsonFileNm string
 				nft1155JsonFileNm = strconv.Itoa(int(newNftCrd.NftTknId)) + ".json"
-				nft1155JsonFileUrl = bmlcommon.GetConfig().LocalUploadFilePath + "/unioncardjson/" + nft1155JsonFileNm
+				nft1155JsonFileUrl = app.GetConfig().LocalUploadFilePath + "/unioncardjson/" + nft1155JsonFileNm
 
 				err = os.WriteFile(nft1155JsonFileUrl, metadataJson, 0644)
 				if err != nil {
@@ -189,7 +189,7 @@ func UninCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cl
 				jsonFile, err := os.Open(nft1155JsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftUninCrdFile]),
 					Key:    aws.String(nft1155JsonFileNm),
 					Body:   jsonFile,
 				})
@@ -427,7 +427,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					imageUploader := manager.NewUploader(imageS3Client)
 
 					uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-						Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+						Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 						Key:    aws.String("BC00100001/CM00700013/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
 						Body:   fImage,
 					})
@@ -467,7 +467,7 @@ func MafCrdMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.Cli
 					jsonUploadFile, err := os.Open(uploadJsonURL)
 
 					uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-						Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
+						Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
 						Key:    aws.String(curImgJsonFileNm),
 						Body:   jsonUploadFile,
 					})
@@ -654,7 +654,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 				imageUploader := manager.NewUploader(imageS3Client)
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
 					Key:    aws.String("BC00100001/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
 					Body:   fImage,
 				})
@@ -671,7 +671,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 				// 카르텔 NFT meta data json 파일 생성
 				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
 				var nft1155JsonFileUrl string
-				nft1155JsonFileUrl = bmlcommon.GetConfig().LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
+				nft1155JsonFileUrl = app.GetConfig().LocalUploadFilePath + "/cartnftjson/" + curImgJsonFileNm
 				var nft1155JsonProperties []bmlmafiamngnft.Nft1155JsonProperty
 				var nft1155JsonProperty bmlmafiamngnft.Nft1155JsonProperty
 				nft1155JsonProperty.Property = ""
@@ -701,7 +701,7 @@ func MafCrdImgMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient web3.
 				jsonUploadFile, err := os.Open(nft1155JsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
 					Key:    aws.String(curImgJsonFileNm),
 					Body:   jsonUploadFile,
 				})
@@ -1133,7 +1133,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 			if len(itemImg.ImgNm) > 0 {
 				baseImage = []*gim.Grid{
 					{
-						ImageFilePath: bmlcommon.GetConfig().LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
+						ImageFilePath: app.GetConfig().LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
 					},
 				}
 			} else {
@@ -1144,7 +1144,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 			}
 		} else {
 			curMergeImages := gim.Grid{
-				ImageFilePath: bmlcommon.GetConfig().LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
+				ImageFilePath: app.GetConfig().LocalUploadFilePath + "/mafiacarditemimage/" + itemImg.ImgNm,
 				OffsetX:       0,
 				OffsetY:       0,
 			}
@@ -1165,7 +1165,7 @@ func CartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pMafCrdMingIn
 
 	// save the output to jpg or png
 	var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-	curImgFileNmCreTmp = bmlcommon.GetConfig().LocalUploadFilePath + "/cartnftimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + ".png"
+	curImgFileNmCreTmp = app.GetConfig().LocalUploadFilePath + "/cartnftimage/" + pNftCrdGrdCd + strconv.Itoa(pIssQnt) + ".png"
 	file, err := os.Create(curImgFileNmCreTmp)
 
 	err = png.Encode(file, rgba)
@@ -1378,7 +1378,7 @@ func UninCrdImgChg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool, e
 			imageUploader := manager.NewUploader(imageS3Client)
 
 			uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 				Key:    aws.String(itemCrdTgtImg.ImgAwsFilePath),
 				Body:   fImage,
 			})
@@ -1437,7 +1437,7 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pN
 			if len(itemImg.FileNm) > 0 {
 				baseImage = []*gim.Grid{
 					{
-						ImageFilePath: bmlcommon.GetConfig().LocalTempFilePath + "/union/" + itemImg.FilePath,
+						ImageFilePath: app.GetConfig().LocalTempFilePath + "/union/" + itemImg.FilePath,
 					},
 				}
 			} else {
@@ -1446,7 +1446,7 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pN
 			}
 		} else {
 			curMergeImages := gim.Grid{
-				ImageFilePath: bmlcommon.GetConfig().LocalTempFilePath + "/union/" + itemImg.FilePath,
+				ImageFilePath: app.GetConfig().LocalTempFilePath + "/union/" + itemImg.FilePath,
 				OffsetX:       0,
 				OffsetY:       0,
 			}
@@ -1467,7 +1467,7 @@ func uninCrdChgImgCre(pAdmnInfo bmlmafiamnglgn.AdmnInfo, pNftCrdGrdCd string, pN
 
 	// save the output to jpg or png
 	var curImgFileNmCreTmp string = "" // 임시 생성 이미지 파일명
-	curImgFileNmCreTmp = bmlcommon.GetConfig().LocalUploadFilePath + "/unionimagechg/" + pNftCrdGrdCd + "/" + pNftCrdNo + ".png"
+	curImgFileNmCreTmp = app.GetConfig().LocalUploadFilePath + "/unionimagechg/" + pNftCrdGrdCd + "/" + pNftCrdNo + ".png"
 	file, err := os.Create(curImgFileNmCreTmp)
 
 	err = png.Encode(file, rgba)
@@ -2269,7 +2269,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 
 			for _, itemImg := range randCartNftItemImgInfoList {
 
-				var imageFilePath string = bmlcommon.GetConfig().LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath
+				var imageFilePath string = app.GetConfig().LocalTempFilePath + "/" + cartNftMingInfo.CartNftMingRegId + "/" + itemImg.ImgPhycPath
 
 				if iCnt == 0 {
 					if len(itemImg.ImgNm) > 0 {
@@ -2309,7 +2309,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 			var curImgFileNmUrl string = ""     // 이미지 경로 임시
 			var curImgFileNm string = ""        // 이미지 파일 임시
 			var curImgFileNmFullUrl string = "" // 이미지 경로 전체 임시
-			curImgFileNmUrl = bmlcommon.GetConfig().LocalTempFilePath + "/cartnft/"
+			curImgFileNmUrl = app.GetConfig().LocalTempFilePath + "/cartnft/"
 			curImgFileNm = strconv.Itoa(int(issQnt)) + ".png"
 			curImgFileNmFullUrl = curImgFileNmUrl + curImgFileNm
 			file, err := os.Create(curImgFileNmFullUrl)
@@ -2420,7 +2420,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				uploadImgFileNm := strconv.Itoa(int(cartNftTmp.NftTknId)) + ".png"
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 					Key:    aws.String(cartNftFileUpUrl + uploadImgFileNm),
 					Body:   fImage,
 				})
@@ -2513,7 +2513,7 @@ func PolygonMinttMing(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient we
 				jsonFile, err := os.Open(nftJsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
 					Body:   jsonFile,
 				})
@@ -3221,7 +3221,7 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 //					imageUploader := manager.NewUploader(imageS3Client)
 //
 //					uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-//						Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+//						Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 //						Key:    aws.String("BC00100001/CM00700013/" + newCart.CartNo + "/CM00700001/" + newCartNft.CartNftNo + "/" + curImgFileNm),
 //						Body:   fImage,
 //					})
@@ -3261,7 +3261,7 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 //					jsonUploadFile, err := os.Open(uploadJsonURL)
 //
 //					uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-//						Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
+//						Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftCrdFile]),
 //						Key:    aws.String(curImgJsonFileNm),
 //						Body:   jsonUploadFile,
 //					})
@@ -3327,7 +3327,7 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 //var (
 //	tgtImgFldr string = "" // 이미지 업로드 대상 url
 //)
-//tgtImgFldr = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
+//tgtImgFldr = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + mafCrdMingReply.NftCrdNo
 //utility.PrintLog(nil,  bcncommon.SystemLogDebug, "UninCrdMing-->tgtImgFldr", tgtImgFldr)
 //// Copy an object to another name.
 //
