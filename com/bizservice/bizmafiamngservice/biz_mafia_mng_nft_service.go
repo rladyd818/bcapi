@@ -1824,7 +1824,7 @@ func CartNftDtlsInfoInqReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pC
 	dbCartNftStInfo = dbCartNftStInfo.Table("com_cd_info")
 	dbCartNftStInfo = dbCartNftStInfo.Where("com_cd_grp_id = 'NF003'")
 	dbCartNftStInfo = dbCartNftStInfo.Scan(&ret.CartNftStList)
-	if err := dbCartCtrgInfo.Error; err != nil {
+	if err := dbCartNftStInfo.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftDtlsInfoInqReqJob-->dbCartNftInfo.Take")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400001, err.Error())
 		return false, bcnmafiamngcommon.ME000400001, bcnmafiamngcommon.ME000400001Msg, bmlmafiamngnft.CartNftDtlsInfoInqReply{}
@@ -2331,6 +2331,11 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 	defer resp.Body.Close()
 
 	f, err := excelize.OpenReader(resp.Body)
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->excelize.OpenReader")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME001600007, err.Error())
+		return false, bcnmafiamngcommon.ME001600007, bcnmafiamngcommon.ME001600007Msg
+	}
 	defer func() {
 		if err := f.Close(); err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "SaleRsvMmbExlRegReqJob-->defer func")
@@ -2384,9 +2389,7 @@ func SaleRsvMmbExlRegReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pSal
 				continue
 			}
 
-			if strings.HasPrefix(wltAddr, "0x") {
-				wltAddr = wltAddr[2:]
-			}
+			wltAddr = strings.TrimPrefix(wltAddr, "0x")
 
 			var mmbInfo dbmlmafiamem.MmbInfo
 			dbMmbInfo := db.Select("mi.mmb_reg_id, mi.mmb_st_cd")
@@ -2774,9 +2777,7 @@ func CartSmctrtNewReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *
 	}
 
 	// TrsnId가 0x로 시작하면 0x 제거
-	if strings.HasPrefix(pRequest.TrsnId, "0x") {
-		pRequest.TrsnId = pRequest.TrsnId[2:]
-	}
+	pRequest.TrsnId = strings.TrimPrefix(pRequest.TrsnId, "0x")
 
 	// SmctrtAddr 0x로 시작하지 않으면 0x 추가
 	if !strings.HasPrefix(pRequest.SmctrtAddr, "0x") {

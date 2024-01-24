@@ -50,8 +50,8 @@ real_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
@@ -75,8 +75,8 @@ real_service:
     api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-mw-key-file"
       - "mafia-r-bw-key-file"
@@ -158,8 +158,8 @@ real_service:
     host: "10.9.20.63"
   secret_manager_info:
     secret_name: "secrets-payment-system-release"
-    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
-    secret_secret_key: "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"
+    secret_access_key: "AKIARIOFCQYL37XVTCOE"
+    secret_secret_key: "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"
   pg_info:
     pg_base_url: "https://api-pg.reappay.net/api"
     pg_test_yn: "N"
@@ -272,8 +272,8 @@ dev_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -297,8 +297,8 @@ dev_service:
     api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -380,8 +380,8 @@ dev_service:
     host: "10.9.20.63"
   secret_manager_info:
     secret_name: "secrets-payment-system"
-    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
-    secret_secret_key: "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"
+    secret_access_key: "AKIARIOFCQYL37XVTCOE"
+    secret_secret_key: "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"
   pg_info:
     pg_base_url: "https://api-dev-pg.reappay.net/api"
     pg_test_yn: "Y"
@@ -497,8 +497,8 @@ local_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -522,8 +522,8 @@ local_service:
     api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYLSLIHEIHA"
-    aws_secret_key: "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"
+    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
+    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -605,8 +605,8 @@ local_service:
     host: "nlb-mafia-pinpoint-mgr-2c7ddf287a8d717a.elb.ap-northeast-2.amazonaws.com"
   secret_manager_info:
     secret_name: "secrets-payment-system"
-    secret_access_key: "AKIARIOFCQYLTBJKVSPH"
-    secret_secret_key: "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"
+    secret_access_key: "AKIARIOFCQYL37XVTCOE"
+    secret_secret_key: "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"
   pg_info:
     pg_base_url: "https://api-dev-pg.reappay.net/api"
     pg_test_yn: "Y"

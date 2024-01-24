@@ -203,7 +203,7 @@ func (c *PayCancelRes) UnmarshalJSON(data []byte) error {
 	case string:
 		parsedStatus, ok := parsedData.Status.(string)
 		if !ok {
-			return errors.New("Type assertion 'status' type string failed")
+			return errors.New("type assertion 'status' type string failed")
 		}
 
 		status, err := strconv.ParseInt(parsedStatus, 10, 0)
@@ -216,7 +216,7 @@ func (c *PayCancelRes) UnmarshalJSON(data []byte) error {
 	case float64:
 		parsedStatus, ok := parsedData.Status.(float64)
 		if !ok {
-			return errors.New("Type assertion 'status' type float64 failed")
+			return errors.New("type assertion 'status' type float64 failed")
 		}
 
 		c.Status = int64(parsedStatus)
