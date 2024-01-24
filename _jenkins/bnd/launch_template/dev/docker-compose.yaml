@@ -14,7 +14,7 @@ services:
         fluentd-buffer-limit: '8192'
         tag: 'service.bcapi-bnd-dev'
     entrypoint: ["/app/main"]
-    command: MAFIAAPPAPI ${SERVICE_PROFILE:-DEV}
+    command: -srm=MAFIAAPPAPI -sm=${SERVICE_PROFILE:-DEV} -lsm=${LOG_PROFILE:-DEV}
     restart: always
     networks:
       bcapi:
