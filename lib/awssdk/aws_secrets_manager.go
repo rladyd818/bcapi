@@ -3,7 +3,6 @@ package awssdk
 import (
 	"context"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/pkg/errors"
 )
@@ -13,7 +12,7 @@ type SecretsManagerClient struct {
 }
 
 func NewSecretsManagerClient() (SecretsManagerClient, error) {
-	cfg, err := config.LoadDefaultConfig(context.TODO())
+	cfg, err := getAwsConfig()
 	if err != nil {
 		return SecretsManagerClient{}, errors.Wrap(err, "LoadDefaultConfig error")
 	}
