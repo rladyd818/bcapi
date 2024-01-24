@@ -246,7 +246,7 @@ func (i *IvsClient) CreateParticipantToken(stageArn string, userId string, durat
 	createParticipantTokenInput := &ivsrealtime.CreateParticipantTokenInput{
 		StageArn: aws.String(stageArn),
 		UserId:   aws.String(userId),
-		Duration: aws.Int32(duration),
+		Duration: duration,
 	}
 	createParticipantTokenOutput, err := i.IrtClient.CreateParticipantToken(context.Background(), createParticipantTokenInput)
 	if err != nil {
