@@ -2903,8 +2903,8 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->cartNftMingInfo", cartNftMingInfo)
 
 		var (
-			cartMingNftItemCmbnSettpList []dbmlmafianft.CartMingNftItemCmbnSettp // 카르텔민팅NFT아이템조합설정 목록
-			cartNftMingCmbnCnntInfoList  []dbmlmafianft.CartNftMingCmbnCnntInfo  // 카르텔NFT민팅조합연결정보 목록
+			cartMingNftItemCmbnSettpList    []dbmlmafianft.CartMingNftItemCmbnSettp    // 카르텔민팅NFT아이템조합설정 목록
+			cartNftMingCtgrItemCnntInfoList []dbmlmafianft.CartNftMingCtgrItemCnntInfo // 카르텔NFT아이템정보 목록
 		)
 
 		// 카르텔민팅NFT아이템조합설정 조회
@@ -2978,26 +2978,26 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 		}
 
 		// 카르텔NFT민팅카테고리아이템연결확률 조회
-		dCartNftItemCmbnSettpInfo := db.Select("cnmcci.cart_nft_item_cmbn_reg_id, cnmcci.cart_nft_ming_ctgr_reg_id, cnmcci.prbt ")
+		dCartNftItemCmbnSettpInfo := db.Select("cnmcici.cart_nft_ming_ctgr_reg_id , cnmcici.cart_nft_item_reg_id , cnmcci.prbt ")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Table("cart_nft_ming_info cnmi")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnici.cart_nft_item_cmbn_reg_id = cnmcci.cart_nft_item_cmbn_reg_id")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Joins("inner join cart_nft_ming_ctgr_info cnmci on cnmcci.cart_nft_ming_ctgr_reg_id = cnmci.cart_nft_ming_ctgr_reg_id")
 		dCartNftItemCmbnSettpInfo = dCartNftItemCmbnSettpInfo.Where("cnmi.cart_nft_ming_reg_id = ?", cartNftMingInfo.CartNftMingRegId)
-		if err := dCartNftItemCmbnSettpInfo.Find(&cartNftMingCmbnCnntInfoList).Error; err != nil {
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftMingCmbnCnntInfoList", err.Error())
+		if err := dCartNftItemCmbnSettpInfo.Find(&cartNftMingCtgrItemCnntInfoList).Error; err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftItemInfoList", err.Error())
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg
 		}
 
-		for _, cartNftMingCmbnCnntInfo := range cartNftMingCmbnCnntInfoList {
+		for _, cartNftMingCtgrItemCnntInfo := range cartNftMingCtgrItemCnntInfoList {
 
-			newPrbtPlaces := decimal.NewFromInt(int64(math.Pow10(NumDecPlaces(cartNftMingCmbnCnntInfo.Prbt))))
+			newPrbtPlaces := decimal.NewFromInt(int64(math.Pow10(NumDecPlaces(cartNftMingCtgrItemCnntInfo.Prbt))))
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->newPrbtPlaces", newPrbtPlaces)
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->cartNftMingCmbnCnntInfo.Prbt.Mul(newPrbtPlaces)", cartNftMingCmbnCnntInfo.Prbt.Mul(newPrbtPlaces))
-			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->cartNftMingCmbnCnntInfo.Prbt.Mul(newPrbtPlaces)", cartNftMingCmbnCnntInfo.Prbt.Mul(newPrbtPlaces))
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces)", cartNftMingCtgrItemCnntInfo.Prbt.Mul(newPrbtPlaces))
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "MafiaNftPrbtCre-->CartMingNftItemCmbnSettp.Prbt.Mul(newPrbtPlaces)", cartNftMingCtgrItemCnntInfo.Prbt.Mul(newPrbtPlaces))
 
-			test := cartNftMingCmbnCnntInfo.Prbt.Mul(newPrbtPlaces).String()
+			test := cartNftMingCtgrItemCnntInfo.Prbt.Mul(newPrbtPlaces).String()
 
 			var calPrbt int = 0
 			var convertErr error
@@ -3008,7 +3008,7 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 			}
 
 			//  카르텔NFT민팅카테고리아이템연결확률 정보 삭제
-			err := db.Exec(`DELETE FROM cart_nft_ming_cmbn_cnnt_info_prbt WHERE cart_nft_item_cmbn_reg_id = ? AND cart_nft_ming_ctgr_reg_id = ?`, cartNftMingCmbnCnntInfo.CartNftItemCmbnRegId, cartNftMingCmbnCnntInfo.CartNftMingCtgrRegId).Error
+			err := db.Exec(`DELETE FROM cart_nft_ming_ctgr_item_cnnt_prbt WHERE cart_nft_ming_ctgr_reg_id = ? AND cart_nft_item_reg_id = ?`, cartNftMingCtgrItemCnntInfo.CartNftMingCtgrRegId, cartNftMingCtgrItemCnntInfo.CartNftItemRegId).Error
 			if err != nil {
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cart_nft_ming_ctgr_item_cnnt_info DELETE", err.Error())
 				return false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -3021,16 +3021,16 @@ func MafiaNftPrbtCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (rslt bool,
 
 				srvrTime, _ := utility.GetSrvrTime(db)
 
-				// 카르텔NFT민팅조합연결정보확률 생성
-				cartNftMingCmbnCnntInfoPrbt := dbmlmafianft.CartNftMingCmbnCnntInfoPrbt{
-					CartNftItemCmbnRegId: cartNftMingCmbnCnntInfo.CartNftItemCmbnRegId, //카르텔NFT아이템조합등록ID
-					CartNftMingCtgrRegId: cartNftMingCmbnCnntInfo.CartNftMingCtgrRegId, //카르텔NFT민팅카테고리등록ID
-					RegSeq:               int64(i),                                     //등록SEQ
-					Regdt:                srvrTime,                                     // 등록일
-					Regr:                 "",                                           // 등록자
+				// 카르텔NFT민팅카테고리아이템연결확률 생성
+				cartNftMingCtgrItemCnntPrbt := dbmlmafianft.CartNftMingCtgrItemCnntPrbt{
+					CartNftMingCtgrRegId: cartNftMingCtgrItemCnntInfo.CartNftMingCtgrRegId, //카르텔NFT민팅카테고리등록ID
+					CartNftItemRegId:     cartNftMingCtgrItemCnntInfo.CartNftItemRegId,     //카르텔NFT아이템등록ID
+					RegSeq:               int64(i),                                         //등록SEQ
+					Regdt:                srvrTime,                                         // 등록일
+					Regr:                 "",                                               // 등록자
 				}
-				if err := db.Create(&cartNftMingCmbnCnntInfoPrbt).Error; err != nil {
-					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftMingCmbnCnntInfoPrbt", err.Error())
+				if err := db.Create(&cartNftMingCtgrItemCnntPrbt).Error; err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "MafiaNftPrbtCre-->cartNftMingCtgrItemCnntPrbt", err.Error())
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 			}
