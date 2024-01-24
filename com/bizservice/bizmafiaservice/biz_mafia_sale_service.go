@@ -1,13 +1,13 @@
 package bizmafiaservice
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiasale "bcapi/com/bizconst/mafia/sale"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiasale "bcapi/com/bizmodels/mafia/sale"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -1412,7 +1412,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 
 		// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 		var secrets utility.Secrets
-		value := utility.GetSecretValue(utility.GetSecretManagerClient(), "app.GetConfig().SecretName")
+		value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
 		if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->Unmarshal")
@@ -1459,7 +1459,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 			Payload:      cartNftRegId,
 			ProductType:  1,
 			TaxFlag:      "00",
-			TestPay:      app.GetConfig().PgTestYn,
+			TestPay:      bmlcommon.GetConfig().PgTestYn,
 			TotalAmount:  srvrLstPmtAmtQnt.String(),
 			VatAmount:    vat.String(),
 		}

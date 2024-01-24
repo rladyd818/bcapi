@@ -1,7 +1,6 @@
 package mafiaapi
 
 import (
-	"bcapi/app"
 	"bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -42,7 +41,7 @@ import (
 func ResetDb(c *gin.Context) {
 	// sqlDB 생성
 	var gormManager database.GormManager
-	ok := gormManager.SetSql(app.GetConfig().Rds.Master)
+	ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 	if !ok {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 	}
@@ -650,7 +649,7 @@ func ApndFileReg(c *gin.Context) {
 			uploader := manager.NewUploader(s3Client)
 			contentLehgth := upldFileHeadr.Size
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket:        aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Bucket:        aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 				Key:           aws.String(bucketUrl),
 				Body:          bytes.NewReader(buffer),
 				ContentLength: &contentLehgth,       // 파일 헤더에서의 사이즈
@@ -1019,7 +1018,7 @@ func SefCertInfoRegReq(c *gin.Context) {
 //	case bcncommon.V100:
 //		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.SysImgListInqReq)}
 //		if err := c.BindJSON(&reqInfo); err != nil {
-//			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+//			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 //				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 //			} else {
 //				c.AbortWithStatus(400)

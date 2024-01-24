@@ -1,7 +1,6 @@
 package mafiamngapi
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -885,7 +884,7 @@ func AppVerListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -942,7 +941,7 @@ func AppVerDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -999,10 +998,7 @@ func AppVerCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(
-				app.GetConfig().SystemLogMode,
-				string(bcncommon.SystemLogDebug),
-			) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1058,7 +1054,7 @@ func AppVerChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1114,7 +1110,7 @@ func AppVerDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1170,7 +1166,7 @@ func PgmListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1227,7 +1223,7 @@ func PgmDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1284,7 +1280,7 @@ func PgmCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1340,7 +1336,7 @@ func PgmChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1396,7 +1392,7 @@ func PgmDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1452,7 +1448,7 @@ func MenuListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1509,7 +1505,7 @@ func MenuDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1566,7 +1562,7 @@ func MenuSrtSeqChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1622,7 +1618,7 @@ func PrtsMenuListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1679,7 +1675,7 @@ func MenuCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1735,7 +1731,7 @@ func MenuChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1791,7 +1787,7 @@ func MenuDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1847,7 +1843,7 @@ func MenuPgmListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1904,7 +1900,7 @@ func MenuPgmAddReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -1960,7 +1956,7 @@ func MenuRelnPgmListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2017,7 +2013,7 @@ func MenuPgmDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2073,7 +2069,7 @@ func AuthGrpListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2130,7 +2126,7 @@ func AuthGrpDtlsInfoInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2187,7 +2183,7 @@ func AuthGrpCreReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2243,7 +2239,7 @@ func AuthGrpChgReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2299,7 +2295,7 @@ func AuthGrpDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2355,7 +2351,7 @@ func AuthGrpMenuListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2412,7 +2408,7 @@ func AuthGrpMenuAddReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2468,7 +2464,7 @@ func AuthGrpRelnMenuListInqReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return
@@ -2525,7 +2521,7 @@ func AuthGrpMenuDelReq(c *gin.Context) {
 				c.AbortWithStatus(400)
 			}
 
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(400, utility.MakeHResultCustomInfo(bcncommon.CommonResultError, bcncommon.CommonResultValidationError, vErrToString(vErrs)))
 			}
 			return

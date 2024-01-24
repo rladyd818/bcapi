@@ -1,7 +1,6 @@
 package bizcomservice
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -186,7 +185,7 @@ func SefCertInfoReg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlcomm
 	}
 
 	// NICE 본인인증 정보 복호화
-	aesDecVal, err := SefCertDec(decodedData, []byte(app.GetConfig().SmsSvcSitePwd))
+	aesDecVal, err := SefCertDec(decodedData, []byte(bmlcommon.GetConfig().SmsSvcSitePwd))
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec->SefCertDec", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg
@@ -276,7 +275,7 @@ func SefCertInfoVrfc(pMmbInfo bmlmafiamem.MmbInfo, pSefCertInfo string) (bool, s
 	}
 
 	// NICE 본인인증 정보 복호화
-	aesDecVal, err := SefCertDec([]byte(pSefCertInfo), []byte(app.GetConfig().SmsSvcSitePwd))
+	aesDecVal, err := SefCertDec([]byte(pSefCertInfo), []byte(bmlcommon.GetConfig().SmsSvcSitePwd))
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SefCertInfoReg->Ase256cbcDec", err)
 		return false, bcncommon.E000100020, bcncommon.E000100020Msg

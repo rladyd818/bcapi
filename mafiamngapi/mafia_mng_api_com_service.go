@@ -1,7 +1,6 @@
 package mafiamngapi
 
 import (
-	"bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
@@ -106,8 +105,8 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 //			FileExtension := filepath.Ext(upldFileHeadr.Filename)
 //			apndFileRegUrlReqInfo.ApndFileNm = PhyFileName
 //
-//			// bucketUrl = app.GetConfig().AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
-//			// bucketUrl = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
+//			// bucketUrl = bmlcommon.GetConfig().AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+//			// bucketUrl = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 //			bucketUrl = apndFileRegUrlReqInfo.FileUpldCd + "/" + apndFileRegUrlReqInfo.ApndFileDvCd
 //
 //			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
@@ -122,7 +121,7 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 //
 //			uploader := manager.NewUploader(s3Client)
 //			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-//				Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+//				Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 //				Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
 //				Body:   upldFile,
 //			})
@@ -412,20 +411,20 @@ func ApndFileReg(c *gin.Context) {
 			// 컨텐츠 타입 확인
 			fileType := http.DetectContentType(buffer)
 
-			// bucketUrl = app.GetConfig().AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+			// bucketUrl = bmlcommon.GetConfig().AwsInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.AdmnNo, utility.MakeStrRandom(10), upldFileHeadr.Filename)
 
 			switch apndFileRegUrlReqInfo.FileUpldCd {
 			case "CM00700017": // 관리자용 ABI 파일
-				bucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketAbiFile]
+				bucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketAbiFile]
 			case "CM00700018": // 관리자용 채굴 지갑 키파일
-				bucketName = app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMwKeyFile]
+				bucketName = bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMwKeyFile]
 			case "CM00700019": // 관리자용 업무 지갑 키파일
-				bucketName = app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketBwKeyFile]
+				bucketName = bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketBwKeyFile]
 			case "CM00700020": // 관리자용 회원 지갑 키파일
-				bucketName = app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+				bucketName = bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 			default: // 임시 업로드 파일
-				bucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+				bucketName = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
 			}
 
 			utility.PrintLog(admnInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)

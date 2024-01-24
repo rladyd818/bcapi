@@ -1,7 +1,6 @@
 package mafiaapi
 
 import (
-	"bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"net/http"
@@ -34,7 +33,7 @@ func shtplBrdReg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplBrdRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -75,7 +74,7 @@ func shtplPostReg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -110,7 +109,7 @@ func shtplPostReg(c *gin.Context) {
 	case bcncommon.V101:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostRegReqV101)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -151,7 +150,7 @@ func shtplPostChg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -192,7 +191,7 @@ func shtplPostDel(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -233,7 +232,7 @@ func shtplPostInfoInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -274,7 +273,7 @@ func shtplPostDclReq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostDclReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -315,7 +314,7 @@ func shtplPostComentListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplPostComentListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -355,7 +354,7 @@ func shtplVideoTrnfRsltProc(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplVideoTrnfRsltProcReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -395,7 +394,7 @@ func shtplVideoTrnfLogGath(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplVideoTrnfLogGathReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -435,7 +434,7 @@ func shtplVideoTrnfIdUpdate(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiashtp.ShtplVideoTrnfIdUpdateReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

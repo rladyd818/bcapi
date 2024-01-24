@@ -1,8 +1,8 @@
 package utility
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
@@ -318,41 +318,41 @@ func DoClient(req *http.Request) ([]byte, *http.Response) {
 
 // Login: 인증 -> 로그인
 func Login(secrets Secrets) (error, LoginRes) {
-	//
-	//reqBody := ConvertStructToBuff(LoginReq{UserID: secrets.ID, Password: secrets.PW})
-	//u, err := url.Parse(app.GetConfig().PgBaseUrl)
-	//if err != nil {
-	//	PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", app.GetConfig().PgBaseUrl)
-	//	PrintLog(nil, bcncommon.SystemLogError, "PG login url.Parse failed", err.Error())
-	//	return err, LoginRes{}
-	//}
-	//u.Path = path.Join(u.Path, "v1", "auth", "login")
-	//
-	//req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
-	//if err != nil {
-	//	PrintLog(nil, bcncommon.SystemLogError, "Login-->NewRequest", "URL: ", u.String())
-	//	PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
-	//	return err, LoginRes{}
-	//}
-	//req.Header.Add("Content-Type", "application/json")
-	//resData, res := DoClient(req)
-	//defer res.Body.Close()
-	//
-	//var loginRes LoginRes
-	//if err := json.Unmarshal(resData, &loginRes); err != nil {
-	//	PrintLog(nil, bcncommon.SystemLogError, "Login-->Unmarshal")
-	//	PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
-	//	return err, LoginRes{}
-	//}
 
-	return nil, LoginRes{}
+	reqBody := ConvertStructToBuff(LoginReq{UserID: secrets.ID, Password: secrets.PW})
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PG login url.Parse failed", err.Error())
+		return err, LoginRes{}
+	}
+	u.Path = path.Join(u.Path, "v1", "auth", "login")
+
+	req, err := http.NewRequest(http.MethodPost, u.String(), reqBody)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->NewRequest", "URL: ", u.String())
+		PrintLog(nil, bcncommon.SystemLogError, "NewRequest failed", err.Error())
+		return err, LoginRes{}
+	}
+	req.Header.Add("Content-Type", "application/json")
+	resData, res := DoClient(req)
+	defer res.Body.Close()
+
+	var loginRes LoginRes
+	if err := json.Unmarshal(resData, &loginRes); err != nil {
+		PrintLog(nil, bcncommon.SystemLogError, "Login-->Unmarshal")
+		PrintLog(nil, bcncommon.SystemLogError, "response json data unmarshal failed", err.Error())
+		return err, LoginRes{}
+	}
+
+	return nil, loginRes
 }
 
 func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error, BillKeycommonRes) {
 	reqBody := ConvertStructToBuff(reqInfo)
-	u, err := url.Parse(app.GetConfig().PgBaseUrl)
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", app.GetConfig().PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "BillKeyApiRequest-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
 		PrintLog(nil, bcncommon.SystemLogError, "PG BillKeyApiRequest url.Parse failed", err.Error())
 		return err, BillKeycommonRes{}
 	}
@@ -384,9 +384,9 @@ func BillKeyApiRequest(token string, apiName string, reqInfo interface{}) (error
 // PayCancel: 카드 승인 -> 결제 취소
 func PayCancel(token string, payCancelInfo PayCancelReq) (error, PayCancelRes) {
 	reqBody := ConvertStructToBuff(payCancelInfo)
-	u, err := url.Parse(app.GetConfig().PgBaseUrl)
+	u, err := url.Parse(bmlcommon.GetConfig().PgBaseUrl)
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", app.GetConfig().PgBaseUrl)
+		PrintLog(nil, bcncommon.SystemLogError, "PayCancel-->Parse", "baseURL: ", bmlcommon.GetConfig().PgBaseUrl)
 		PrintLog(nil, bcncommon.SystemLogError, "PG PayCancel url.Parse failed", err.Error())
 		return err, PayCancelRes{}
 	}

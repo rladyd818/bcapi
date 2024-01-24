@@ -1,12 +1,12 @@
 package bizmafiamngservice
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	bmlmafiamngmem "bcapi/com/bizmodels/mafiamng/mngmem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -2383,7 +2383,7 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 // GetKlytnExplrLinkDomain : 클레이튼 트랜잭션ID의 익스플로러 링크 URL
 func GetKlytnExplrLinkDomain() string {
 	urlDomain := bcnmafiamngmem.KltnTestNetDomain
-	if !strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+	if !strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 		urlDomain = bcnmafiamngmem.KltnMainNetDomain
 	}
 	return urlDomain + bcnmafiamngmem.BlkchnExplrKltnTnPathPrefix + bcnmafiamngmem.TrnsIdPrefix

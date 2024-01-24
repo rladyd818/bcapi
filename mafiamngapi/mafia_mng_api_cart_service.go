@@ -1,7 +1,6 @@
 package mafiamngapi
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamngcart "bcapi/com/bizmodels/mafiamng/mngcart"
@@ -673,7 +672,7 @@ func CartRegReq(c *gin.Context) {
 
 		cartRegReq := bmlcommon.WrapRequestD{D: new(bmlmafiamngcart.CartRegReq)}
 		if err := c.BindJSON(&cartRegReq); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

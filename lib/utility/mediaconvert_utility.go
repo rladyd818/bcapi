@@ -1,7 +1,11 @@
 package utility
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
+	"encoding/json"
 	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/credentials"
+	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/mediaconvert"
 	"github.com/pkg/errors"
 )
@@ -24,21 +28,21 @@ type MediaconvertAccessInfo struct {
 }
 
 func NewMediaConvertClient() MediaConvertClient {
-	//var secrets MediaconvertAccessInfo
-	//value := GetSecretValue(GetSecretManagerClient(), app.GetConfig().AwsMediaconvertInfo.SecretsName)
-	//if err := json.Unmarshal([]byte(value), &secrets); err != nil {
-	//	return MediaConvertClient{}
-	//}
-	//
-	//sess := session.Must(session.NewSession(&aws.Config{
-	//	Region:      aws.String(app.GetConfig().AwsMediaconvertInfo.AwsRegion),
-	//	Endpoint:    aws.String(app.GetConfig().AwsMediaconvertInfo.ApiEndpoint),
-	//	Credentials: credentials.NewStaticCredentials(secrets.AccessKey, secrets.SecretAccessKey, ""),
-	//}))
-	//c := mediaconvert.New(sess)
-	//
+	var secrets MediaconvertAccessInfo
+	value := GetSecretValue(GetSecretManagerClient(), bmlcommon.GetConfig().AwsMediaconvertInfo.SecretsName)
+	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
+		return MediaConvertClient{}
+	}
+
+	sess := session.Must(session.NewSession(&aws.Config{
+		Region:      aws.String(bmlcommon.GetConfig().AwsMediaconvertInfo.AwsRegion),
+		Endpoint:    aws.String(bmlcommon.GetConfig().AwsMediaconvertInfo.ApiEndpoint),
+		Credentials: credentials.NewStaticCredentials(secrets.AccessKey, secrets.SecretAccessKey, ""),
+	}))
+	c := mediaconvert.New(sess)
+
 	return MediaConvertClient{
-		//client: c,
+		client: c,
 	}
 }
 

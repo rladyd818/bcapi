@@ -1,7 +1,7 @@
 package utility
 
 import (
-	"bcapi/app"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"context"
 	"errors"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -61,9 +61,9 @@ type ParticipantToken struct {
 func IvsInit() *IvsClient {
 
 	i := &IvsInfo{
-		//AwsIvsRegion: app.GetConfig().AwsIvsRegion,
-		//AwsAccessKey: app.GetConfig().AwsIvsAccessKey,
-		//AwsSecretKey: app.GetConfig().AwsIvsSecretKey,
+		AwsIvsRegion: bmlcommon.GetConfig().AwsIvsRegion,
+		AwsAccessKey: bmlcommon.GetConfig().AwsIvsAccessKey,
+		AwsSecretKey: bmlcommon.GetConfig().AwsIvsSecretKey,
 	}
 
 	cfg, err := i.GetConfigByKey()
@@ -100,8 +100,8 @@ func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
 		Name:        aws.String(channelName),
 		Authorized:  true,
 		Tags: map[string]string{
-			"Environment": app.GetConfig().SystemRunMode,
-			"Project":     app.GetConfig().SystemMode,
+			"Environment": bmlcommon.GetConfig().SystemRunMode,
+			"Project":     bmlcommon.GetConfig().SystemMode,
 			"Name":        channelName,
 		},
 	}

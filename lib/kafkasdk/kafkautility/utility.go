@@ -1,8 +1,8 @@
 package kafkautility
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	kfkbcnchat "bcapi/lib/kafkasdk/bizconst/chat"
 	"bcapi/lib/utility"
 	"errors"
@@ -79,7 +79,8 @@ func getClusterInfo() (string, int, error) {
 		address string
 		nodeCnt int
 	)
-	for _, node := range app.GetConfig().KafkaNodes {
+
+	for _, node := range bmlcommon.GetConfig().KafkaNodes {
 		c, err := kafka.Dial("tcp", node)
 		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "getControllerConn() -> Dial()", "kafka address:", node)
@@ -87,7 +88,7 @@ func getClusterInfo() (string, int, error) {
 		}
 		if address == "" {
 			broker, _ := c.Controller()
-			address = app.GetConfig().KafkaNodes[broker.ID-1]
+			address = bmlcommon.GetConfig().KafkaNodes[broker.ID-1]
 		}
 		nodeCnt += 1
 		c.Close()

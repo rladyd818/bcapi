@@ -1,10 +1,10 @@
 package bizmafiaservice
 
 import (
-	"bcapi/app"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"database/sql"
 	"fmt"
 	"image"
@@ -2541,7 +2541,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 		ext := path.Ext(pCartChgInfoReq.CartProfImgUrl)
 		ext = strings.ToLower(ext)
-		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartProfImgUrl, app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartProfImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
@@ -2573,7 +2573,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "PROF"+nowTime+ext)
-			err = utility.S3SaveImg(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
+			err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartProfImg)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImg->S3SaveImg")
@@ -2614,7 +2614,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 프로필 이미지 삭제
 			if len(cartImgDBInfo.CartProfImgUrl) > 0 {
-				utility.DeleteObject(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartProfImgUrl)
 			}
 		}
 	}
@@ -2624,7 +2624,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 		ext := path.Ext(pCartChgInfoReq.CartCvrImgUrl)
 		ext = strings.ToLower(ext)
-		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartCvrImgUrl, app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartCvrImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
@@ -2656,7 +2656,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "WebCOV"+nowTime+ext)
-			err = utility.S3SaveImg(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
+			err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartWebCovImg)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartWebCovImg->S3SaveImg")
@@ -2697,7 +2697,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 웹커버 이미지 삭제
 			if len(cartImgDBInfo.CartCvrImgUrl) > 0 {
-				utility.DeleteObject(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartCvrImgUrl)
 
 			}
 		}
@@ -2708,7 +2708,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 		ext := path.Ext(pCartChgInfoReq.CartMbleCvrImgUrl)
 		ext = strings.ToLower(ext)
-		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartMbleCvrImgUrl, app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+		img, _, err := utility.S3GetImgFile(pCartChgInfoReq.CartMbleCvrImgUrl, bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 		if err != nil {
 			tx.Rollback()
 			fmt.Printf("이미지를 다운로드하는 중 오류가 발생했습니다: %v\n", err)
@@ -2740,7 +2740,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 			}
 
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadCartImg, pCartChgInfoReq.CartNo, s.sizePath, "MblCOV"+nowTime+ext)
-			err = utility.S3SaveImg(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMblCovImg)
+			err = utility.S3SaveImg(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pTgtUrl, cartMblCovImg)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCovImg->S3SaveImg")
@@ -2781,7 +2781,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 
 			// 기존에 있던 카르텔 웹커버 이미지 삭제
 			if len(cartImgDBInfo.CartMbleCvrImgUrl) > 0 {
-				utility.DeleteObject(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
+				utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], cartImgDBInfo.CartMbleCvrImgUrl)
 			}
 		}
 	}

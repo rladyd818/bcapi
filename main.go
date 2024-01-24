@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bcapi/app"
 	"bcapi/docs"
 	"bcapi/mafiamngapi"
 	"bytes"
@@ -37,6 +36,7 @@ import (
 	"bcapi/web"
 
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	utility "bcapi/lib/utility"
 )
 
@@ -45,7 +45,7 @@ func init() {
 		// 콘솔 컬러 사용
 		gin.ForceConsoleColor()
 		// 로그 사용여부에 따른 분기 - log mode 가 Y 가 아니면 초기화하지 않음
-		if strings.Compare(app.GetConfig().SystemLogFlag, "Y") != 0 {
+		if strings.Compare(bmlcommon.GetConfig().SystemLogFlag, "Y") != 0 {
 			// 시스템로그를 출력할 경우 gin 을 릴리즈 모드로 변경
 			gin.SetMode(gin.ReleaseMode)
 			return
@@ -103,7 +103,7 @@ func main() {
 		"/mafiama/alive/check/01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01"), gin.Recovery())
 
 	// swagger
-	if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeReal) != 0 {
+	if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeReal) != 0 {
 		docs.SwaggerInfo.BasePath = "/mafiaa"
 		ginSwagger.WrapHandler(swaggerfiles.Handler,
 			ginSwagger.URL("http://localhost:8081/swagger/doc.json"),
@@ -128,7 +128,7 @@ func main() {
 	})
 
 	// 개발 모드일 경우 로그 환경 설정
-	if strings.Compare(app.GetConfig().SystemLogFlag, "Y") == 0 && strings.Compare(app.GetConfig().SystemLogPrintMode, "F") == 0 {
+	if strings.Compare(bmlcommon.GetConfig().SystemLogFlag, "Y") == 0 && strings.Compare(bmlcommon.GetConfig().SystemLogPrintMode, "F") == 0 {
 
 		var logFileName string = ""
 		var logFilePath string = ""
@@ -137,7 +137,7 @@ func main() {
 		gin.SetMode(gin.DebugMode)
 
 		if _, err := os.Stat(logFileName); err != nil {
-			logFilePath = utility.MakeFileLogPathName("SYS_LOG", app.GetConfig().SystemLogLocalDirectory, logFileName)
+			logFilePath = utility.MakeFileLogPathName("SYS_LOG", bmlcommon.GetConfig().SystemLogLocalDirectory, logFileName)
 			lfile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_APPEND|os.O_RDWR|os.O_SYNC, 0644)
 			if err != nil {
 				lfile, _ = os.Create(logFilePath)
@@ -187,11 +187,11 @@ func main() {
 	// }
 
 	// WEB/API 환경 설정
-	switch app.GetConfig().SystemRunMode {
+	switch bmlcommon.GetConfig().SystemRunMode {
 	case bcncommon.SystemRunModeWeb:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("bcapi Web System [" + app.GetConfig().SystemMode + "]")
+		log.Println("bcapi Web System [" + bmlcommon.GetConfig().SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		ginEngine.Delims("{{", "}}")
@@ -203,7 +203,7 @@ func main() {
 
 		ginEngine.Use(gorobots.New("./view/robots.txt"))
 
-		ginEngine.Run(":" + app.GetConfig().ServiceNetworkPort)
+		ginEngine.Run(":" + bmlcommon.GetConfig().ServiceNetworkPort)
 
 		// trust proxie off
 		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -211,7 +211,7 @@ func main() {
 		// }
 
 		srvWeb := &http.Server{
-			Addr:    ":" + app.GetConfig().ServiceNetworkPort,
+			Addr:    ":" + bmlcommon.GetConfig().ServiceNetworkPort,
 			Handler: ginEngine,
 		}
 
@@ -227,7 +227,7 @@ func main() {
 	case bcncommon.SystemRunModeMafiaWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI API System [" + app.GetConfig().SystemMode + "]")
+		log.Println("MAFI API System [" + bmlcommon.GetConfig().SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 초기 업무지갑용 키 설정
@@ -235,7 +235,7 @@ func main() {
 
 		// sqlDB 생성
 		var gormManager database.GormManager
-		ok := gormManager.SetSql(app.GetConfig().Rds.Master)
+		ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 		if !ok {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 		}
@@ -265,20 +265,20 @@ func main() {
 		utility.RunUpdaterForCoinPriceFromDb(db)
 
 		// ethereum sdk list 생성
-		if strings.Compare(app.GetConfig().EthUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch app.GetConfig().SystemMode {
+			switch bmlcommon.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
-				ethUrl = app.GetConfig().EthServer[1]
+				ethUrl = bmlcommon.GetConfig().EthServer[1]
 			default:
-				ethUrl = app.GetConfig().EthServer[0]
+				ethUrl = bmlcommon.GetConfig().EthServer[0]
 			}
 
-			if len(app.GetConfig().EthOrign) > 0 {
+			if len(bmlcommon.GetConfig().EthOrign) > 0 {
 				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", app.GetConfig().EthOrign)
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
 			} else {
@@ -289,23 +289,23 @@ func main() {
 
 		// klaytn sdk list 생성
 		var klaytnclient web3.Client
-		if strings.Compare(app.GetConfig().KlaytnUseYn, "Y") == 0 {
-			switch app.GetConfig().SystemMode {
+		if strings.Compare(bmlcommon.GetConfig().KlaytnUseYn, "Y") == 0 {
+			switch bmlcommon.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
-				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[1])
+				klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[1])
 			default:
-				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[0])
+				klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[0])
 			}
 			ginEngine.Use(klaytnClient(klaytnclient))
 		}
 
 		// polygon sdk list 생성
-		if strings.Compare(app.GetConfig().PolygonUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().PolygonUseYn, "Y") == 0 {
 			var client web3.Client
-			rpc, rErr := web3rpc.Dial(app.GetConfig().PolygonServer[0])
+			rpc, rErr := web3rpc.Dial(bmlcommon.GetConfig().PolygonServer[0])
 			if rErr == nil {
-				if len(app.GetConfig().PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", app.GetConfig().PolygonOrign)
+				if len(bmlcommon.GetConfig().PolygonOrign) > 0 {
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().PolygonOrign)
 				}
 
 				client = web3.NewClient(rpc)
@@ -320,7 +320,7 @@ func main() {
 		mafiaapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 
-		ginEngine.Run(":" + app.GetConfig().ServiceNetworkPort)
+		ginEngine.Run(":" + bmlcommon.GetConfig().ServiceNetworkPort)
 
 		// trust proxie off
 		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -328,7 +328,7 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:    ":" + app.GetConfig().ServiceNetworkPort,
+			Addr:    ":" + bmlcommon.GetConfig().ServiceNetworkPort,
 			Handler: ginEngine,
 		}
 
@@ -341,7 +341,7 @@ func main() {
 	case bcncommon.SystemRunModeMafiaMngWebAPI:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI Mng API System [" + app.GetConfig().SystemMode + "]")
+		log.Println("MAFI Mng API System [" + bmlcommon.GetConfig().SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 초기 업무지갑용 키 설정
@@ -349,7 +349,7 @@ func main() {
 
 		// sqlDB 생성
 		var gormManager database.GormManager
-		ok := gormManager.SetSql(app.GetConfig().Rds.Master)
+		ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 		if !ok {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 		}
@@ -379,20 +379,20 @@ func main() {
 		utility.RunUpdaterForCoinPriceFromDb(db)
 
 		// ethereum sdk list 생성
-		if strings.Compare(app.GetConfig().EthUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch app.GetConfig().SystemMode {
+			switch bmlcommon.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
-				ethUrl = app.GetConfig().EthServer[1]
+				ethUrl = bmlcommon.GetConfig().EthServer[1]
 			default:
-				ethUrl = app.GetConfig().EthServer[0]
+				ethUrl = bmlcommon.GetConfig().EthServer[0]
 			}
 
-			if len(app.GetConfig().EthOrign) > 0 {
+			if len(bmlcommon.GetConfig().EthOrign) > 0 {
 				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", app.GetConfig().EthOrign)
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
 			} else {
@@ -403,21 +403,21 @@ func main() {
 
 		var klaytnclient web3.Client
 
-		switch app.GetConfig().SystemMode {
+		switch bmlcommon.GetConfig().SystemMode {
 		case bcncommon.SystemModeReal:
-			klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[1])
+			klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[1])
 		default:
-			klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[0])
+			klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[0])
 		}
 		ginEngine.Use(klaytnClient(klaytnclient))
 
 		// polygon sdk list 생성
-		if strings.Compare(app.GetConfig().PolygonUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().PolygonUseYn, "Y") == 0 {
 			var client web3.Client
-			rpc, rErr := web3rpc.Dial(app.GetConfig().PolygonServer[0])
+			rpc, rErr := web3rpc.Dial(bmlcommon.GetConfig().PolygonServer[0])
 			if rErr == nil {
-				if len(app.GetConfig().PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", app.GetConfig().PolygonOrign)
+				if len(bmlcommon.GetConfig().PolygonOrign) > 0 {
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().PolygonOrign)
 				}
 
 				client = web3.NewClient(rpc)
@@ -431,7 +431,7 @@ func main() {
 		ginEngine.Use(database.Inject(&gormManager))
 		mafiamngapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
-		ginEngine.Run(":" + app.GetConfig().ServiceNetworkPort)
+		ginEngine.Run(":" + bmlcommon.GetConfig().ServiceNetworkPort)
 
 		// trust proxie off
 		// if err := ginEngine.SetTrustedProxies(nil); err != nil {
@@ -439,7 +439,7 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:           ":" + app.GetConfig().ServiceNetworkPort,
+			Addr:           ":" + bmlcommon.GetConfig().ServiceNetworkPort,
 			Handler:        ginEngine,
 			ReadTimeout:    10 * time.Second,
 			WriteTimeout:   10 * time.Second,
@@ -454,7 +454,7 @@ func main() {
 	case bcncommon.SystemRunModeMafiaBatch:
 
 		log.Println("----------------------------------------------------------------------")
-		log.Println("MAFI Batch System [" + app.GetConfig().SystemMode + "]")
+		log.Println("MAFI Batch System [" + bmlcommon.GetConfig().SystemMode + "]")
 		log.Println("----------------------------------------------------------------------")
 
 		// 배치 생성
@@ -463,7 +463,7 @@ func main() {
 
 		// sqlDB 생성
 		var gormManager database.GormManager
-		ok := gormManager.SetSql(app.GetConfig().Rds.Master)
+		ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
 		if !ok {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 		}
@@ -492,20 +492,20 @@ func main() {
 		}()
 
 		// ethereum sdk list 생성
-		if strings.Compare(app.GetConfig().EthUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().EthUseYn, "Y") == 0 {
 			var ethsdk *ethclient.Client
 			var ethUrl string
-			switch app.GetConfig().SystemMode {
+			switch bmlcommon.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
-				ethUrl = app.GetConfig().EthServer[1]
+				ethUrl = bmlcommon.GetConfig().EthServer[1]
 			default:
-				ethUrl = app.GetConfig().EthServer[0]
+				ethUrl = bmlcommon.GetConfig().EthServer[0]
 			}
 
-			if len(app.GetConfig().EthOrign) > 0 {
+			if len(bmlcommon.GetConfig().EthOrign) > 0 {
 				rpc, rErr := ethrpc.Dial(ethUrl)
 				if rErr == nil {
-					rpc.SetHeader("Origin", app.GetConfig().EthOrign)
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().EthOrign)
 					ethsdk = ethclient.NewClient(rpc)
 				}
 			} else {
@@ -514,7 +514,7 @@ func main() {
 
 			b.Use("eth", ethsdk)
 			b.Use("eth_url", ethUrl)
-			b.Use("eth_origin", app.GetConfig().EthOrign)
+			b.Use("eth_origin", bmlcommon.GetConfig().EthOrign)
 
 			chainID, nodeErr := ethsdk.ChainID(context.TODO())
 			if nodeErr == nil {
@@ -525,19 +525,19 @@ func main() {
 		}
 
 		// klaytn sdk list 생성
-		if strings.Compare(app.GetConfig().KlaytnUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().KlaytnUseYn, "Y") == 0 {
 			var (
 				klaytnclient web3.Client
 				klaytnUrl    string
 			)
 
-			switch app.GetConfig().SystemMode {
+			switch bmlcommon.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
-				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[1])
-				klaytnUrl = app.GetConfig().KlaytnServer[1]
+				klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[1])
+				klaytnUrl = bmlcommon.GetConfig().KlaytnServer[1]
 			default:
-				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[0])
-				klaytnUrl = app.GetConfig().KlaytnServer[0]
+				klaytnclient, err = web3.Dial(bmlcommon.GetConfig().KlaytnServer[0])
+				klaytnUrl = bmlcommon.GetConfig().KlaytnServer[0]
 			}
 
 			b.Use("klaytn_url", klaytnUrl)
@@ -545,20 +545,20 @@ func main() {
 		}
 
 		// polygon
-		if strings.Compare(app.GetConfig().PolygonUseYn, "Y") == 0 {
+		if strings.Compare(bmlcommon.GetConfig().PolygonUseYn, "Y") == 0 {
 			var client web3.Client
-			rpc, rErr := web3rpc.Dial(app.GetConfig().PolygonServer[0])
+			rpc, rErr := web3rpc.Dial(bmlcommon.GetConfig().PolygonServer[0])
 			if rErr == nil {
-				if len(app.GetConfig().PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", app.GetConfig().PolygonOrign)
+				if len(bmlcommon.GetConfig().PolygonOrign) > 0 {
+					rpc.SetHeader("Origin", bmlcommon.GetConfig().PolygonOrign)
 				}
 
 				client = web3.NewClient(rpc)
 			}
 
 			b.Use("polygon", client)
-			b.Use("polygon_url", app.GetConfig().PolygonServer[0])
-			b.Use("polygon_origin", app.GetConfig().PolygonOrign)
+			b.Use("polygon_url", bmlcommon.GetConfig().PolygonServer[0])
+			b.Use("polygon_origin", bmlcommon.GetConfig().PolygonOrign)
 		}
 
 		printSystemInfo()
@@ -579,7 +579,7 @@ func main() {
 // printSystemInfo :
 func printSystemInfo() {
 	log.Println("---------------------------------------------------------------------------")
-	log.Println("Started System - " + app.GetConfig().SystemRunMode + "(" + app.GetConfig().SystemMode + "), v." + app.GetConfig().SystemVersion + ", system_log_mode : " + app.GetConfig().SystemLogMode + ", Log(Flag:" + app.GetConfig().SystemLogFlag + ", log_system_mode:" + app.GetConfig().LogSystemMode + ")")
+	log.Println("Started System - " + bmlcommon.GetConfig().SystemRunMode + "(" + bmlcommon.GetConfig().SystemMode + "), v." + bmlcommon.GetConfig().SystemVersion + ", system_log_mode : " + bmlcommon.GetConfig().SystemLogMode + ", Log(Flag:" + bmlcommon.GetConfig().SystemLogFlag + ", log_system_mode:" + bmlcommon.GetConfig().LogSystemMode + ")")
 	log.Println("---------------------------------------------------------------------------")
 }
 

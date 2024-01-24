@@ -1,8 +1,8 @@
 package polygonsdkservice
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
@@ -43,8 +43,8 @@ type PSFileInfo struct {
 
 func init() {
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용
-	rClientHost = app.GetConfig().PolygonServer[0]
-	rClientOrign = app.GetConfig().PolygonOrign
+	rClientHost = bmlcommon.GetConfig().PolygonServer[0]
+	rClientOrign = bmlcommon.GetConfig().PolygonOrign
 }
 
 // CreateAccount : go-ethereum의 keystore를 이용하여 지갑을 생성하여 반환하는 함수

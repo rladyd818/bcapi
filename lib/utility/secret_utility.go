@@ -2,21 +2,22 @@ package utility
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"context"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 )
 
 func GetSecretManagerClient() *secretsmanager.Client {
-	//cfg, err := GetAwsConfig(app.GetConfig().SecretAccessKey, app.GetConfig().SecretSecretKey)
-	//if err != nil {
-	//	PrintLog(nil, bcncommon.SystemLogDebug, "GetSecretManagerClient->GetAwsConfig", err)
-	//	return nil
-	//}
+	cfg, err := GetAwsConfig(bmlcommon.GetConfig().SecretAccessKey, bmlcommon.GetConfig().SecretSecretKey)
+	if err != nil {
+		PrintLog(nil, bcncommon.SystemLogDebug, "GetSecretManagerClient->GetAwsConfig", err)
+		return nil
+	}
 
 	// Create Secrets Manager client
-	//return secretsmanager.NewFromConfig()
-	return nil
+	return secretsmanager.NewFromConfig(cfg)
 }
 
 func GetSecretValue(svc *secretsmanager.Client, secretName string) string {

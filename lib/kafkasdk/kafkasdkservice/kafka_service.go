@@ -1,8 +1,8 @@
 package kafkasdkservice
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	kfkbcnchat "bcapi/lib/kafkasdk/bizconst/chat"
 	kfkbmlcommon "bcapi/lib/kafkasdk/bizmodels/common"
 	"bcapi/lib/utility"
@@ -17,7 +17,7 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 
 	kw := &kfkbmlcommon.KafkaWriter{
 		Writer: &kafka.Writer{
-			Addr:                   kafka.TCP(app.GetConfig().KafkaNodes...),
+			Addr:                   kafka.TCP(bmlcommon.GetConfig().KafkaNodes...),
 			AllowAutoTopicCreation: false,
 			Topic:                  topic,
 			BatchTimeout:           kfkbcnchat.WritePeriod,
@@ -27,7 +27,7 @@ func NewKafkaReadWriter(topic string) (*kfkbmlcommon.KafkaReadWriter, error) {
 
 	kr := &kfkbmlcommon.KafkaReader{
 		Reader: kafka.NewReader(kafka.ReaderConfig{
-			Brokers:  app.GetConfig().KafkaNodes,
+			Brokers:  bmlcommon.GetConfig().KafkaNodes,
 			Topic:    topic,
 			MinBytes: 10e3, // 10KB
 			MaxBytes: 10e6, // 10MB
@@ -69,7 +69,7 @@ func Close(krw *kfkbmlcommon.KafkaReadWriter) {
 
 func ProduceOnce(topic string, msgs ...interface{}) error {
 	w := &kafka.Writer{
-		Addr:  kafka.TCP(app.GetConfig().KafkaNodes...),
+		Addr:  kafka.TCP(bmlcommon.GetConfig().KafkaNodes...),
 		Topic: topic,
 	}
 

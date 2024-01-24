@@ -1,8 +1,8 @@
 package utility
 
 import (
-	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bufio"
 	"context"
 	"fmt"
@@ -122,13 +122,13 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 			defer file.Close()
 
 			ctx := context.Background()
-			client, err := storage.NewClient(ctx, option.WithCredentialsFile(app.GetConfig().KeyFileGcloudServiceAuthKey))
+			client, err := storage.NewClient(ctx, option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey))
 			if err != nil {
-				log.Println(app.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+				log.Println(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
 				return false, iCNt, ""
 			}
 
-			sw := client.Bucket(app.GetConfig().GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + files[i].Filename).NewWriter(ctx)
+			sw := client.Bucket(bmlcommon.GetConfig().GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + files[i].Filename).NewWriter(ctx)
 			if _, err := io.Copy(sw, file); err != nil {
 				log.Println("Could not write file", err)
 				return false, iCNt, ""
@@ -148,9 +148,9 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 		}
 
 		ctx := appengine.NewContext(c.Request)
-		client, err := storage.NewClient(ctx, option.WithCredentialsFile(app.GetConfig().KeyFileGcloudServiceAuthKey))
+		client, err := storage.NewClient(ctx, option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey))
 		if err != nil {
-			log.Println(app.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+			log.Println(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
 			return false, iCNt, ""
 		}
 
@@ -175,7 +175,7 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 		ctx, cancel := context.WithTimeout(ctx, time.Second*50)
 		defer cancel()
 
-		sw := client.Bucket(app.GetConfig().GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + fileName).NewWriter(ctx)
+		sw := client.Bucket(bmlcommon.GetConfig().GcloudInfoStorageImgBucketNm).Object(pUploadPath + "/" + fileName).NewWriter(ctx)
 		if _, err := io.Copy(sw, f); err != nil {
 			log.Println("Could not write file", err)
 			return false, iCNt, ""
@@ -195,7 +195,7 @@ func UploadGcloudImg(c *gin.Context, pHTMLFormName string, pFilesFlag bool, pPhF
 			return false, iCNt, ""
 		}
 
-		u, _ := url.Parse("/" + app.GetConfig().GcloudInfoStorageImgBucketNm + "/" + sw.Attrs().Name)
+		u, _ := url.Parse("/" + bmlcommon.GetConfig().GcloudInfoStorageImgBucketNm + "/" + sw.Attrs().Name)
 		log.Println("upload path", u.EscapedPath())
 	}
 
@@ -223,12 +223,12 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 		return false, "", "", "", ""
 	}
 
-	log.Println("KeyFileGcloudServiceAuthKey path", app.GetConfig().KeyFileGcloudServiceAuthKey)
+	log.Println("KeyFileGcloudServiceAuthKey path", bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey)
 
 	ctx := appengine.NewContext(c.Request)
-	client, err := storage.NewClient(ctx, option.WithCredentialsFile(app.GetConfig().KeyFileGcloudServiceAuthKey))
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey))
 	if err != nil {
-		log.Println(app.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
+		log.Println(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey+" failed to storage.NewClient", err)
 		return false, "", "", "", ""
 	}
 
@@ -244,7 +244,7 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 	ctx, cancel := context.WithTimeout(ctx, time.Second*6000)
 	defer cancel()
 
-	sw := client.Bucket(app.GetConfig().GcloudInfoStorageFileBucketNm).Object(pUploadPath + localfileName).NewWriter(ctx)
+	sw := client.Bucket(bmlcommon.GetConfig().GcloudInfoStorageFileBucketNm).Object(pUploadPath + localfileName).NewWriter(ctx)
 	if _, err := io.Copy(sw, f); err != nil {
 		log.Println("Could not write file", err)
 		return false, "", "", "", ""
@@ -255,7 +255,7 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 		return false, "", "", "", ""
 	}
 
-	u, _ := url.Parse("/" + app.GetConfig().GcloudInfoStorageFileBucketNm + "/" + sw.Attrs().Name)
+	u, _ := url.Parse("/" + bmlcommon.GetConfig().GcloudInfoStorageFileBucketNm + "/" + sw.Attrs().Name)
 	log.Println("upload path", u.EscapedPath())
 
 	return true, pUploadPath + localfileName, localfileName, "", ""
@@ -266,7 +266,7 @@ func UploadMultipartGcloud(c *gin.Context, pHTMLFormName string, pUploadPath str
 // @Description
 func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName string) (result bool, fileurl string, errCd string, errMsg string) {
 	ctx := context.Background()
-	client, err := storage.NewClient(ctx, option.WithCredentialsFile(app.GetConfig().KeyFileGcloudServiceAuthKey))
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(bmlcommon.GetConfig().KeyFileGcloudServiceAuthKey))
 	if err != nil {
 		return false, "", "", ""
 	}
@@ -283,7 +283,7 @@ func UploadGcloudFile(pLocalFilePath string, pUploadPath string, pUploadFileName
 	defer cancel()
 
 	// Upload an object with storage.Writer.
-	wc := client.Bucket(app.GetConfig().GcloudInfoStorageFileBucketNm).Object(pUploadPath + pUploadFileName).NewWriter(ctx)
+	wc := client.Bucket(bmlcommon.GetConfig().GcloudInfoStorageFileBucketNm).Object(pUploadPath + pUploadFileName).NewWriter(ctx)
 	if _, err = io.Copy(wc, f); err != nil {
 		return false, "", "", ""
 	}
@@ -352,15 +352,15 @@ func GetAwsConfig(accessKey string, secretKey string) (aws.Config, error) {
 	creds := credentials.NewStaticCredentialsProvider(accessKey, secretKey, "")
 	return config.LoadDefaultConfig(context.TODO(),
 		config.WithCredentialsProvider(creds),
-		config.WithRegion(app.GetConfig().AwsBucketInfoAwsRegion),
+		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
 	)
 }
 
 // AWS s3.Client 생성
 func AwsS3Client() *s3.Client {
-	creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsBucketInfoAwsAccessKey, app.GetConfig().AwsBucketInfoAwsSecretKey, "")
+	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey, bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(app.GetConfig().AwsBucketInfoAwsRegion),
+		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
@@ -372,9 +372,9 @@ func AwsS3Client() *s3.Client {
 
 // AWS s3 PresignClient 생성
 func AwsS3PresignClient() *s3.PresignClient {
-	creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsBucketInfoAwsAccessKey, app.GetConfig().AwsBucketInfoAwsSecretKey, "")
+	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey, bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey, "")
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(app.GetConfig().AwsBucketInfoAwsRegion),
+		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
 	)
 	if err != nil {
 		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
@@ -531,10 +531,10 @@ func AwsS3UploadLocalFile(info interface{}, qrFileName string, bucket int, bucke
 
 	// s3 정보
 	s3Info = S3Info{
-		AwsS3Region:  app.GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: app.GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: app.GetConfig().AwsBucketInfoAwsSecretKey,
-		BucketName:   app.GetConfig().AwsBucketInfoBucketName[bucket],
+		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
+		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
+		BucketName:   bmlcommon.GetConfig().AwsBucketInfoBucketName[bucket],
 	}
 
 	// s3 설정
