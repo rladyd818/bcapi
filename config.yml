@@ -2,7 +2,7 @@
 system_run_mode: "MAFIAAPPAPI"
 system_version: 1.0.0
 # system_mode : REL, DEV, LOC
-system_mode: "REL"
+system_mode: "DEV"
 # log_system_mode : REL, STG, DEV, LOC
 log_system_mode: "LOC"
 real_service:
@@ -121,7 +121,7 @@ real_service:
     eth_use_yn: "Y"
     eth_server:
       - "https://sepolia.infura.io/v3/adc1b4570cc844178e2652fb19144369"
-      - "https://mainnet.infura.io/v3/0e30d6bbf487491d86db3387733c9ba3"
+      - "https://mainnet.infura.io/v3/0b9f9b33d5b246af9f94226e009a5e77"
     eth_orign: "3.36.143.70"
   klaytn:
     klaytn_use_yn: "Y"
@@ -131,7 +131,7 @@ real_service:
   polygon:
     polygon_use_yn: "Y"
     polygon_server:
-      - "https://polygon-mainnet.infura.io/v3/0e30d6bbf487491d86db3387733c9ba3"
+      - "https://polygon-mainnet.infura.io/v3/0b9f9b33d5b246af9f94226e009a5e77"
     polygon_orign: "3.36.143.70"
   auth_config:
     svc_url: "https://appapi.mafinft.com"
