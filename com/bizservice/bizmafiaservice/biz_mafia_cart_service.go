@@ -2581,7 +2581,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 			}
 
-			u, err := url.Parse(cartImgDBInfo.CartProfImgUrl)
+			u, err := url.Parse(pCartChgInfoReq.CartProfImgUrl)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartProfImgUrl->Parse")
@@ -2589,7 +2589,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205014, bcnmafiacommon.E001205014Msg
 			}
 
-			cartProfImgURL := strings.Replace(cartImgDBInfo.CartProfImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+			cartProfImgURL := strings.Replace(pCartChgInfoReq.CartProfImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 			// 카르텔 프로필 이미지 업데이트
 			cartProfImgUdt := dbmlmafiacart.CartImg{
@@ -2664,7 +2664,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205045, bcnmafiacommon.E001205014Msg
 			}
 
-			u, err := url.Parse(cartImgDBInfo.CartCvrImgUrl)
+			u, err := url.Parse(pCartChgInfoReq.CartCvrImgUrl)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartWebCovImgUrl->Parse")
@@ -2672,7 +2672,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205046, bcnmafiacommon.E001205014Msg
 			}
 
-			cartWebCovImgURL := strings.Replace(cartImgDBInfo.CartCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+			cartWebCovImgURL := strings.Replace(pCartChgInfoReq.CartCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 			// 카르텔 웹커버 이미지 업데이트
 			cartCovImgUdt := dbmlmafiacart.CartImg{
@@ -2748,7 +2748,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205048, bcnmafiacommon.E001205014Msg
 			}
 
-			u, err := url.Parse(cartImgDBInfo.CartMbleCvrImgUrl)
+			u, err := url.Parse(pCartChgInfoReq.CartMbleCvrImgUrl)
 			if err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChg->CartMbleCovImgUrl->Parse")
@@ -2756,7 +2756,7 @@ func CartChgV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartChgInfoReq *bml
 				return false, bcnmafiacommon.E001205048, bcnmafiacommon.E001205014Msg
 			}
 
-			cartMblCovImgURL := strings.Replace(cartImgDBInfo.CartMbleCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
+			cartMblCovImgURL := strings.Replace(pCartChgInfoReq.CartMbleCvrImgUrl, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 			// 카르텔 모바일 커버 이미지 업데이트
 			cartMblCovImgUdt := dbmlmafiacart.CartImg{
