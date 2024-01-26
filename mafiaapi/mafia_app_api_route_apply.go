@@ -106,7 +106,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
 		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                        // COM-05-012 시스템 이미지 목록 조회
-		// rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
+		//rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
 
 	}
 
@@ -662,20 +662,18 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	}
 
 	// 테스트용
-	rgAppApiTest := r.Group("/test")
-	{
-		// TODO 테스트 완료 후 주석처리 필요
-		rgAppApiTest.POST("/awsdefaultconfig", AwsDefaultConfig) // 포인트 충전 처리
-		// rgAppApiTest.POST("/pointchargprocess", PintChagProc) // 포인트 충전 처리
-		// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
-		//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
-		//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
-		//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
-		//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
-		//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
-		//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
-		//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
-	}
+	// rgAppApiTest := r.Group("/test")
+	// {
+	// rgAppApiTest.POST("/pointchargprocess", PintChagProc) // 포인트 충전 처리
+	// rgAppApiTest.POST("/creditcardpaymentcclrequest", CrdtcrdPmtCanReq) // 신용카드 결제 취소
+	//	rgAppApiTest.POST("/testappsessiontoken", TestAppSessTknCreReq) // 테스트용 앱 세션 토큰 요청
+	//	//rgAppApiTest.POST("/pushsend", PushTest)                        // 푸시테스트
+	//	//rgAppApiTest.POST("/newpushsend", PushModuleTest)               // 푸시테스트
+	//	//rgAppApiTest.POST("/bizwalletcreation", BizWltCreReq)           // 업무 지갑 생성
+	//	//rgAppApiTest.POST("/eventinquiry", EvntInq)                   // 이벤트 조회
+	//	//rgAppApiTest.POST("/eventprocessrequest", EvntProcReq)        // 이벤트 처리
+	//	//rgAppApiTest.POST("/eventvoteprocessrequest", EvntVotProcReq) // 투표 이벤트 처리
+	// }
 }
 
 // GetMmbInfo : 회원 정보 조회

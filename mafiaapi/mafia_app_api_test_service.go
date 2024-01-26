@@ -6,11 +6,6 @@ import (
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
-	"context"
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/config"
-	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -556,54 +551,6 @@ func PintChagProc(c *gin.Context) {
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
-		return
-	}
-}
-
-// AwsDefaultConfig
-// @Summary : LoadDefaultConfig 동작 테스트
-// @Description
-// @Accept  json
-// @Produce  json
-// @Param mmb_no body string  true "mafia member number"
-// @Success 200 {object} object "응답"
-// @Failure 400 {string} string "http status 400"
-func AwsDefaultConfig(c *gin.Context) {
-	var err error
-
-	defer func() {
-		if err == nil {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", err.Error()),
-				bcncommon.CommonResultD:   "",
-			})
-			return
-		}
-	}()
-
-	cfg, err := config.LoadDefaultConfig(context.Background())
-	if err != nil {
-		log.Printf("LoadDefaultConfig: %v\n", err)
-		return
-	}
-
-	smClient := secretsmanager.NewFromConfig(cfg)
-
-	getSecretValueInput := &secretsmanager.GetSecretValueInput{
-		SecretId:     aws.String(bmlcommon.GetConfig().AppStoreKeyInfo.SecretName),
-		VersionStage: aws.String("AWSCURRENT"),
-	}
-
-	_, err = smClient.GetSecretValue(context.Background(), getSecretValueInput)
-	if err != nil {
-		log.Printf("GetSecretValue: %v\n", err)
 		return
 	}
 }
