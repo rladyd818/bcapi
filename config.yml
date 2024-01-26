@@ -92,7 +92,7 @@ real_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
+    sms_svc_site_pwd: "zALpDkyjMfmqQCV7Se6BEXdcsWJH5TYn"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -314,7 +314,7 @@ dev_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
+    sms_svc_site_pwd: "zALpDkyjMfmqQCV7Se6BEXdcsWJH5TYn"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
@@ -539,7 +539,7 @@ local_service:
   sms_info:
     sms_lib_directory: ""
     sms_svc_site_code: ""
-    sms_svc_site_pwd: "g1PJgAStdBy3AGoCXpejvk4jPGoUkst2"
+    sms_svc_site_pwd: "zALpDkyjMfmqQCV7Se6BEXdcsWJH5TYn"
   sms_simple_info:
     api: https://service.theapi.co/api/sms
     key:
