@@ -442,3 +442,53 @@ func DecryptWithPrivateKey(ciphertext []byte, priv *rsa.PrivateKey) []byte {
 // } else {
 // 		fmt.Println("Success")
 // }
+
+// EncryptWithPublicKey encrypts data with public key
+func GetPrivateKeyWithPem(pemBytes []byte) (*rsa.PrivateKey, *rsa.PublicKey, error) {
+	// Parse PEM-encoded private key
+	block, _ := pem.Decode(pemBytes)
+	if block == nil {
+		return &rsa.PrivateKey{}, &rsa.PublicKey{}, errors.New("pem.Decode failed")
+	}
+
+	// Parse the private key
+	privateKeyAny, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	if err != nil {
+		return &rsa.PrivateKey{}, &rsa.PublicKey{}, err
+	}
+
+	privateKey, ok := privateKeyAny.(*rsa.PrivateKey)
+	if !ok {
+		return &rsa.PrivateKey{}, &rsa.PublicKey{}, errors.New("type assertion any to *rsa.PrivateKey failed")
+	}
+
+	// RSA 개인 키에서 공개 키 추출
+	publicKey := &privateKey.PublicKey
+
+	return privateKey, publicKey, nil
+}
+
+func GetEncryptMsgWithPKCS1v15(pub *rsa.PublicKey, msg []byte) (string, error) {
+	bytesMsg, err := rsa.EncryptPKCS1v15(rand.Reader, pub, msg)
+	if err != nil {
+		return "", err
+	}
+	encodedMessage := base64.StdEncoding.EncodeToString(bytesMsg)
+
+	return encodedMessage, nil
+}
+
+func GetDecryptMsgWithPKCS1v15(priv *rsa.PrivateKey, ciphertext string) (string, error) {
+	// 복호화할 암호문
+	decodedMessage, err := base64.StdEncoding.DecodeString(ciphertext)
+	if err != nil {
+		return "", err
+	}
+
+	bytesMsg, err := rsa.DecryptPKCS1v15(rand.Reader, priv, decodedMessage)
+	if err != nil {
+		return "", err
+	}
+
+	return string(bytesMsg), nil
+}
