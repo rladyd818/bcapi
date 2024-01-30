@@ -14,8 +14,50 @@ type VideoSersInfoListInqReq struct {
 	bmlcommon.PageInfoReq
 }
 type VideoSersInfoListInqReply struct {
-	PostList          []bmlmafiacart.PostForCartInfoInqV120 `json:"post_list"`                   //시리즈목록
-	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply   `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
+	PostList          []PostListForVideoSersInfoListInqReply `json:"post_list"`                   //시리즈목록
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
+}
+
+type PostListForVideoSersInfoListInqReply struct {
+	bmlmafiacart.PostForCartInfoInqV120
+	PostLvl int64  `json:"post_level"` //게시물레벨
+	CtgrCd  string `json:"catgy_code"` //카테고리코드
+	SrtSeq  int64  `json:"sort_seqen"` //정렬순서
+}
+
+type PostForVideoSersInfoListInqReply struct {
+	CartRegId     string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`           //카르텔등록ID
+	CartNo        string `json:"cartl_number"`                                                  //카르텔번호
+	CartNm        string `json:"cartl_name"`                                                    //카르텔명
+	CartBrdRegId  string `json:"cartl_board_reg_id" gorm:"primary_key; column:cart_brd_reg_id"` //카르텔게시판등록ID
+	BrdTypCd      string `json:"board_type_code"`                                               //게시판유형코드
+	BrdNo         string `json:"board_number"`                                                  //게시판번호
+	BrdNm         string `json:"board_name"`                                                    //게시판명
+	CartPostRegId string
+	BltnNo        string `json:"bulletin_number"` //게시번호
+	PostLvl       int64  `json:"post_level"`      //게시물레벨
+	CtgrCd        string `json:"catgy_code"`      //카테고리코드
+	SrtSeq        int64  `json:"sort_seqen"`      //정렬순서
+
+	PostMmbNo   string `json:"post_member_number"`     //게시회원번호
+	PostMmbStCd string `json:"post_member_state_code"` //게시회원상태코드
+	PostMmbNick string `json:"post_member_nickname"`   //게시물회원닉네임
+
+	BlkMmbYn                          string                                 `json:"blok_member_fg"`          //차단회원여부
+	ProfNftCrdImgUrl                  string                                 `json:"profle_nft_card_img_url"` //프로필nft카드이미지url
+	Title                             string                                 `json:"title"`                   // 제목
+	Ctt                               string                                 `json:"contents"`                //내용
+	FileApndYn                        string                                 `json:"file_appendix_fg"`        //파일첨부여부
+	SymptyIconCd                      string                                 `json:"sympaty_icon_code"`       //공감아이콘코드
+	SymptyCnt                         int64                                  `json:"sympaty_count"`           //공감수
+	ComentCnt                         int64                                  `json:"comment_count"`           //댓글수
+	Regdt                             string                                 `json:"registdate"`              //등록일
+	bmlmafiacart.PostListVotInfo                                             //카르텔게시물투표정보
+	BdyRlseYn                         string                                 `json:"bdy_release_fg"`     // 본문공개여부
+	ComentRlseYn                      string                                 `json:"comment_release_fg"` // 댓글공개여부
+	AdminAuthYn                       string                                 // 운영자여부
+	MmbPostSscrpYn                    string                                 `json:"member_post_subscrp_fg"` //회원게시물구독여부
+	bmlmafiacart.MmbPostSscrpPlanInfo `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
 }
 
 // VideoShrtEpsodListInqReq MTV-01-002 동영상 단편 에피소드 목록 조회

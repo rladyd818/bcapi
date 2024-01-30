@@ -21,14 +21,14 @@ import (
 	"time"
 )
 
-// VideoBrdSersShrtListInq : MTV-01-001 동영상 게시판 시리즈 단편 목록 조회
+// VideoSersInfoListInq : MTV-01-001 동영상 시리즈 정보 목록 조회
 // @Summary :
 // @Description :
 func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiamtv.VideoSersInfoListInqReq) (bmlmafiamtv.VideoSersInfoListInqReply, bool, string, string) {
 	var (
 		reply         bmlmafiamtv.VideoSersInfoListInqReply
 		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		postNPlans    []bmlmafiacart.NtryMmbCartNrstPostV120
+		postNPlans    []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
 
 		err error
@@ -153,6 +153,9 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, cp.coment_tot_cnt
 						, cp.regdt
 						, cp.vot_yn
+						, cp.post_lvl
+						, cp.post_rps_ctgr_cd
+						, cp.srt_seq
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -163,9 +166,9 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
-		// 게시물 상태 게시중
-		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
-						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		// 게시물 상태 게시중, 시리즈, 레빌1
+		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
+						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 1).
 		// 게시물의 게시자
 		Joins(`left join (select * from mmb_info) mi
 						on mi.mmb_reg_id = cp.mmb_reg_id`).
@@ -274,6 +277,9 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)		VotStNm
 						, a.file_apnd_yn                                                                  FileApndYn
+						, a.post_lvl																	PostLvl
+						, a.post_rps_ctgr_cd															CtgrCd
+						, a.srt_seq																		SrtSeq
 					   , a.sscrp_post_inq_yn	BdyRlseYn
 					   , a.sscrp_coment_inq_yn	ComentRlseYn
 						, ? MmbPostSscrpYn
@@ -410,6 +416,9 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)		VotStNm
 						, a.file_apnd_yn                                                                  FileApndYn
+						, a.post_lvl																	PostLvl
+						, a.post_rps_ctgr_cd															CtgrCd
+						, a.srt_seq																		SrtSeq
 					   , a.sscrp_post_inq_yn	BdyRlseYn
 					   , a.sscrp_coment_inq_yn	ComentRlseYn
 						, cbai.admn_auth_yn																	AdminAuthYn
@@ -507,7 +516,7 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiacart.PostForCartInfoInqV120, 0)
+		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
@@ -520,7 +529,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 	var (
 		reply         bmlmafiamtv.VideoShrtEpsodListInqReply
 		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		postNPlans    []bmlmafiacart.NtryMmbCartNrstPostV120
+		postNPlans    []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
 
 		err error
@@ -645,6 +654,9 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						, cp.coment_tot_cnt
 						, cp.regdt
 						, cp.vot_yn
+						, cp.post_lvl
+						, cp.post_rps_ctgr_cd
+						, cp.srt_seq
 						`).
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -655,9 +667,9 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
-		// 게시물 상태 게시중
-		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
-						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		// 게시물 상태 게시중, (시리즈, 레빌1) 또는 단편
+		Joins(`inner join (select * from cart_post where post_st_cd = ? and ((post_rps_ctgr_cd = ? and post_lvl = ?) or post_rps_ctgr_cd = ?)) cp
+						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2, bcnmafiacart.PostCatgyMTVShrt).
 		// 게시물의 게시자
 		Joins(`left join (select * from mmb_info) mi
 						on mi.mmb_reg_id = cp.mmb_reg_id`).
@@ -766,6 +778,9 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)		VotStNm
 						, a.file_apnd_yn                                                                  FileApndYn
+						, a.post_lvl																	PostLvl
+						, a.post_rps_ctgr_cd															CtgrCd
+						, a.srt_seq																		SrtSeq
 					   , a.sscrp_post_inq_yn	BdyRlseYn
 					   , a.sscrp_coment_inq_yn	ComentRlseYn
 						, ? MmbPostSscrpYn
@@ -902,6 +917,9 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, pv.vot_st_cd)			VotStCd
 						, if(date_format(pv.vot_enddt, ?) < date_format(now(), ?), ?, ccivsc.com_cd_nm)		VotStNm
 						, a.file_apnd_yn                                                                  FileApndYn
+						, a.post_lvl																	PostLvl
+						, a.post_rps_ctgr_cd															CtgrCd
+						, a.srt_seq																		SrtSeq
 					   , a.sscrp_post_inq_yn	BdyRlseYn
 					   , a.sscrp_coment_inq_yn	ComentRlseYn
 						, cbai.admn_auth_yn																	AdminAuthYn
@@ -999,7 +1017,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiacart.PostForCartInfoInqV120, 0)
+		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
@@ -1065,7 +1083,7 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	var (
 		reply         bmlmafiamtv.VideoSersEpsodShrtListInqReply
 		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		postNPlans    []bmlmafiacart.NtryMmbCartNrstPostV120
+		postNPlans    []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
 
 		err error
@@ -1535,7 +1553,7 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiacart.PostForCartInfoInqV120, 0)
+		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
@@ -1926,7 +1944,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	var (
 		reply         bmlmafiamtv.MgntVideoListInqReply
 		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		postNPlans    []bmlmafiacart.NtryMmbCartNrstPostV120
+		postNPlans    []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
 
 		err error
@@ -2405,7 +2423,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiacart.PostForCartInfoInqV120, 0)
+		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
