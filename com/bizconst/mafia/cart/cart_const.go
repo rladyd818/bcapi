@@ -614,3 +614,11 @@ type (
 	ErrMediaConverter   string // 미디어컨버터 오류
 	PostFileSt          string // 카르텔 첨부파일 변환상태
 )
+
+// 동영상
+const (
+	PostCatgyMTV     = "CA04300001" //마피아TV
+	PostCatgyMTVSers = "CA04300002" //시리즈
+	PostCatgyMTVShrt = "CA04300003" //단편
+
+)

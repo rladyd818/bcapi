@@ -1695,6 +1695,10 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cb.brd_no 												BrdNo
 						, cb.brd_typ_cd 											BrdTypCd
 						, cp.bltn_no 												BltnNo
+						, prtscp.bltn_no 											PrtsPostNo
+						, cp.post_lvl 												PostLvl
+						, cp.post_rps_ctgr_cd 										CtgrCd
+						, cp.srt_seq 												SrtSeq
 						, cp.title	 												PostTitle
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), cp.ctt, '')		PostCtt
 						, mmb_info.mmb_no 											PostMmbNo
@@ -1742,6 +1746,9 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
 			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
+		// 부모게시물
+		Joins(`left join cart_post prtscp
+					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`).
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
@@ -1871,6 +1878,10 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cb.brd_no 												BrdNo
 						, cb.brd_typ_cd 											BrdTypCd
 						, cp.bltn_no 												BltnNo
+						, prtscp.bltn_no 											PrtsPostNo
+						, cp.post_lvl 												PostLvl
+						, cp.post_rps_ctgr_cd 										CtgrCd
+						, cp.srt_seq 												SrtSeq
 						, cp.title	 												PostTitle
 						, mb.blk_mmb_reg_id
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
@@ -3152,6 +3163,7 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
 
 		cartPost           dbmlmafiacart.CartPost
+		cartPosts          []dbmlmafiacart.CartPost
 		ntryCart           dbmlmafiacart.MmbNtryCartInfo
 		sscrpPlan          dbmlmafiassc.SscrpPlan
 		postSscrpPlans     []dbmlmafiassc.SscrpPlan
@@ -3165,6 +3177,8 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 
 		existsPlan, existsVot, existsFile bool
 		postStCdForReg                    string
+		prtsPostRegID, ctgrCd             string
+		postLvl, postSeq                  int64
 
 		srvrTime time.Time
 		err      error
@@ -3295,6 +3309,123 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 		//encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
 	}
 
+	// 동영상 관련 등록할 정보들 초기화
+	prtsPostRegID = ""
+	postLvl = 0
+	ctgrCd = ""
+	postSeq = 0
+
+	// 동영상 게시물의 요청정보 검증
+	if len(pRequest.PrtsPostNo) > 0 || len(pRequest.CtgrCd) > 0 || pRequest.PostLvl > 0 {
+
+		// 부모 게시물이 있을 때
+		if len(pRequest.PrtsPostNo) > 0 {
+			// 시리즈가 아니면 오류
+			if !IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("PostRegistration --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500006, bcnmafiacommon.E002500006Caus, bcnmafiacommon.E002500006Msg).Log()
+					return
+				}
+			}
+
+			// 게시물 레벨이 없다면 오류
+			if pRequest.PostLvl < 1 {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("PostRegistration --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500007, bcnmafiacommon.E002500007Caus, bcnmafiacommon.E002500007Msg).Log()
+					return
+				}
+			}
+		}
+
+		// 게시물 레벨은 게시물 대표 카테고리 코드가 시리즈인 경우만 값이 있으므로 검사
+		if pRequest.PostLvl > 1 {
+			// 부모게시물이 없다면 오류
+			if len(pRequest.PrtsPostNo) < 1 {
+				encNew.SetTag("PostRegistration --> pRequest.PostLvl > 1").
+					SetErrCode(bcnmafiacommon.E002500004, bcnmafiacommon.E002500004Caus, bcnmafiacommon.E002500004Msg).Log()
+				return
+			}
+		} else {
+			// 게시물 레벨이 0 또는 1인 경우는 상위 게시물이 존재할 수 없음
+			if len(pRequest.PrtsPostNo) > 0 {
+				encNew.SetTag("PostRegistration --> pRequest.PostLvl < 2").
+					SetErrCode(bcnmafiacommon.E002500005, bcnmafiacommon.E002500005Caus, bcnmafiacommon.E002500005Msg).Log()
+				return
+			}
+		}
+
+		// 시리즈인 경우에만 검증
+		if IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+
+			// 부모 게시물의 등록아이디 구하기
+			if len(pRequest.PrtsPostNo) > 0 {
+				cartPost.BltnNo = pRequest.PrtsPostNo
+				cartPost.PostStCd = bcnmafiacart.CartPosting
+				crdValid = tx.Find(&cartPost, cartPost)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500001, bcnmafiacommon.E002500001Caus, bcnmafiacommon.E002500001Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+				if crdValid.RowsAffected < 1 {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+				// 부모게시물등록아이디
+				prtsPostRegID = cartPost.CartPostRegId
+				cartPost.InitCartPost()
+				crdValid = nil
+
+				// 삭제된 게시물에 하위 게시물 추가 시도
+				if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500008, bcnmafiacommon.E002500008Caus, bcnmafiacommon.E002500008Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+
+				// 부모게시물 하위의 게시물 수 구하기
+				crdValid = tx.Model(cartPost).
+					Where(`prts_cart_post_reg_id = ?`, prtsPostRegID).
+					Where(`post_st_cd != ?`, bcnmafiacart.CartPostDeleted).
+					Find(&cartPosts)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500003, bcnmafiacommon.E002500003Caus, bcnmafiacommon.E002500003Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+				// 하위 게시물 수 + 1 = 추가할 하위 게시물의 정렬번호
+				postSeq = crdValid.RowsAffected + 1
+				cartPost.InitCartPost()
+				crdValid = nil
+			}
+			postLvl = pRequest.PostLvl
+			ctgrCd = pRequest.CtgrCd
+		} else if IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVShrt) {
+			prtsPostRegID = ""
+			postLvl = 0
+			ctgrCd = pRequest.CtgrCd
+			postSeq = 0
+		} else {
+			prtsPostRegID = ""
+			postLvl = 0
+			ctgrCd = ""
+			postSeq = 0
+		}
+	}
+
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(tx)
 
@@ -3304,6 +3435,10 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	cartPost.PrtsCartPostRegId = ""
 	cartPost.PostLvl = 0
 	cartPost.MmbRegId = pMmbInfo.MmbRegId
+	cartPost.PrtsCartPostRegId = prtsPostRegID
+	cartPost.PostLvl = postLvl
+	cartPost.PostRpsCtgrCd = ctgrCd
+	cartPost.SrtSeq = postSeq
 	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
 	cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
 	cartPost.Ctt = pRequest.PostCtt
@@ -3810,6 +3945,10 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	reply.BrdNo = myDbmlCartBrd.BrdNo
 	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
 	reply.BltnNo = cartPost.BltnNo
+	reply.PrtsPostNo = pRequest.PrtsPostNo
+	reply.PostLvl = pRequest.PostLvl
+	reply.CtgrCd = pRequest.CtgrCd
+	reply.SrtSeq = postSeq
 	reply.StrmVideoFileList = strmVideoFileList
 
 	reply.DbmlCart = &myDbmlCart
@@ -6572,6 +6711,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 			}
 		}
 
+		if strmVideoFileList == nil || len(strmVideoFileList) < 1 {
+			strmVideoFileList = make([]bmlmafiacart.StrmVideoFileList4ShtplPostRegReply, 0)
+		}
+
 		if len(postDeleteFiles) > 0 {
 			// 삭제 파일의 썸네일들을 삭제
 			for _, v := range postDeleteFiles {
@@ -6836,6 +6979,36 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 		}
 	}
 
+	var (
+		prtsBltnNo   string
+		prtsCartPost dbmlmafiacart.CartPost
+	)
+	// 시리즈인 경우에만
+	if IsSame(cartPost.PostRpsCtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+		// 부모 게시물의 등록아이디 구하기
+		prtsCartPost.CartPostRegId = cartPost.PrtsCartPostRegId
+		crdValid = tx.Find(&prtsCartPost, prtsCartPost)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+				SetErrCode(bcnmafiacommon.E002500001, bcnmafiacommon.E002500001Caus, bcnmafiacommon.E002500001Msg).
+				SetErr(err).
+				Logs("cartPost", cartPost)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+				SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
+				SetErr(err).
+				Logs("cartPost", cartPost)
+			return
+		}
+		// 부모게시물등록아이디
+		prtsBltnNo = prtsCartPost.BltnNo
+		prtsCartPost.InitCartPost()
+		crdValid = nil
+	}
+
 	// 데이터베이스 테이블 부터 처리(물리 파일 처리할 정보 생성)
 	// 		기존 첨부파일의 처리
 	// 		요청정보에서 삭제된 것 처리
@@ -6850,6 +7023,10 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 	reply.BrdNo = myDbmlCartBrd.BrdNo
 	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
 	reply.BltnNo = cartPost.BltnNo
+	reply.PrtsPostNo = prtsBltnNo
+	reply.PostLvl = cartPost.PostLvl
+	reply.CtgrCd = cartPost.PostRpsCtgrCd
+	reply.SrtSeq = cartPost.SrtSeq
 	reply.StrmVideoFileList = strmVideoFileList
 
 	reply.IsMovedFiles = isMovedFiles

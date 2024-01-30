@@ -555,6 +555,23 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformidupdate", shtplVideoTrnfIdUpdate)      // SHTP-04-003 숏플 동영상 변환 ID 업데이트
 	}
 
+	// 마피아TV
+	rgAppApiMafiaTV := r.Group("/mtv").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiMafiaTV.POST("/videosersinfolistinq", videoSersInfoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // MTV-01-001 동영상 시리즈 정보 목록 조회
+		rgAppApiMafiaTV.POST("/videoshrtepsodlistinq", videoShrtEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)         // MTV-01-002 동영상 단편 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videosersinfoepsodlistinq", videoSersInfoEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videoepsodseqchg", videoEpsodSeqChg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-004 동영상 에피소드 순서변경
+		rgAppApiMafiaTV.POST("/videosersepsodshrtlistinq", videoSersEpsodShrtListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+		rgAppApiMafiaTV.POST("/videopostinfoinq", videoPostInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-006 동영상 게시물 정보 조회
+		rgAppApiMafiaTV.POST("/videopostreg", videoPostReg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-007 동영상 게시물 등록
+		rgAppApiMafiaTV.POST("/videopostchg", videoPostChg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-008 동영상 게시물 수정
+		rgAppApiMafiaTV.POST("/videoepsodsersmvg", videoEpsodSersMvg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // MTV-01-009 동영상 에피소드 시리즈 이동
+		rgAppApiMafiaTV.POST("/videopostdel", videoPostDel, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-010 동영상 게시물 삭제
+		rgAppApiMafiaTV.POST("/videopostapndfiledel", videoPostApndFileDel, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // MTV-01-011 동영상 게시물 첨부파일 삭제
+		rgAppApiMafiaTV.POST("/mgntvideolistinq", mgntVideoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-012 관리 동영상 목록 조회
+	}
+
 	// 포인트
 	rgAppApiPint := r.Group("/pint").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
