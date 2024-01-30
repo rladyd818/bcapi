@@ -170,12 +170,9 @@ type SysUseConfig struct {
 
 	Host string
 
-	SecretName      string
-	SecretAccessKey string
-	SecretSecretKey string
-
-	PgBaseUrl string
-	PgTestYn  string
+	PgSecretName string
+	PgBaseUrl    string
+	PgTestYn     string
 
 	KafkaNodes []string
 
@@ -214,7 +211,6 @@ type Service struct {
 	AuthConfig         AuthConfig         `yaml:"auth_config"`
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
-	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
@@ -352,15 +348,11 @@ type AutoNtryCart struct {
 type PinpointInfo struct {
 	Host string `yaml:"host"`
 }
-type SecretManagerInfo struct {
-	SecretName      string `yaml:"secret_name"`
-	SecretAccessKey string `yaml:"secret_access_key"`
-	SecretSecretKey string `yaml:"secret_secret_key"`
-}
 
 type PgInfo struct {
-	PgBaseUrl string `yaml:"pg_base_url"`
-	PgTestYn  string `yaml:"pg_test_yn"`
+	PgSecretName string `yaml:"secret_name"`
+	PgBaseUrl    string `yaml:"pg_base_url"`
+	PgTestYn     string `yaml:"pg_test_yn"`
 }
 
 type KafkaInfo struct {
@@ -487,10 +479,7 @@ func (c *SysUseConfig) ConvertService(service Service) {
 
 	c.Host = service.PinpointInfo.Host
 
-	c.SecretName = service.SecretManagerInfo.SecretName
-	c.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
-	c.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
-
+	c.PgSecretName = service.PgInfo.PgSecretName
 	c.PgBaseUrl = service.PgInfo.PgBaseUrl
 	c.PgTestYn = service.PgInfo.PgTestYn
 
@@ -521,22 +510,22 @@ func GetConfig() SysUseConfig {
 	SysConfig.ServiceNetworkPort = config.RealService.ServiceNetwork.Port
 	SysConfig.Rds.Master = config.RealService.Rds.Master
 
-	// 시스템 환경변수 불러오기
-	config.GetOsArgs()
-	SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
-	SysConfig.SystemMode = config.SystemMode       // 시스템 모드
-	SysConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
+	// // 시스템 환경변수 불러오기
+	// config.GetOsArgs()
+	// SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
+	// SysConfig.SystemMode = config.SystemMode       // 시스템 모드
+	// SysConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
 
 	// 시스템 모드 별 설정
 	var targetService Service
-	switch config.SystemMode {
-	case bcncommon.SystemModeReal:
-		targetService = config.RealService
-	case bcncommon.SystemModeDev:
-		targetService = config.DevService
-	case bcncommon.SystemModeLocal:
-		targetService = config.LocalService
-	}
+	// switch config.SystemMode {
+	// case bcncommon.SystemModeReal:
+	// 	targetService = config.RealService
+	// case bcncommon.SystemModeDev:
+	// 	targetService = config.DevService
+	// case bcncommon.SystemModeLocal:
+	targetService = config.LocalService
+	// }
 	SysConfig.ConvertService(targetService)
 
 	// 시스템 환경변수 다시적용 - 위 convertService()에서 로드한 값들을 덮어씌움

@@ -15,6 +15,7 @@ import (
 	dbmlmafiapmt "bcapi/database/dbmodels/mafia/pmt"
 	dbmlmafiasale "bcapi/database/dbmodels/mafia/sale"
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"database/sql"
 	"encoding/json"
@@ -1412,7 +1413,22 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 
 		// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 		var secrets utility.Secrets
-		value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+		smClient, err := awssdk.NewSecretsManagerClient()
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->NewSecretsManagerClient")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300005, err.Error())
+			return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
+		}
+
+		value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->GetSecretValue")
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300005, err.Error())
+			return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
+		}
+
 		if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->Unmarshal")

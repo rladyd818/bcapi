@@ -152,11 +152,8 @@ real_service:
       - "C20221213052329MZW5m"
   pinpoint_info:
     host: "10.9.20.63"
-  secret_manager_info:
-    secret_name: "secrets-payment-system-release"
-    secret_access_key: "AKIARIOFCQYL37XVTCOE"
-    secret_secret_key: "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"
   pg_info:
+    secret_name: "secrets-payment-system-release"
     pg_base_url: "https://api-pg.reappay.net/api"
     pg_test_yn: "N"
   kafka_info:
@@ -362,11 +359,8 @@ dev_service:
       - "C20220922060141NqVrm"
   pinpoint_info:
     host: "10.9.20.63"
-  secret_manager_info:
-    secret_name: "secrets-payment-system"
-    secret_access_key: "AKIARIOFCQYL37XVTCOE"
-    secret_secret_key: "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"
   pg_info:
+    secret_name: "secrets-payment-system"
     pg_base_url: "https://api-dev-pg.reappay.net/api"
     pg_test_yn: "Y"
   kafka_info:
@@ -575,11 +569,8 @@ local_service:
       - "C20220922060141NqVrm"
   pinpoint_info:
     host: "nlb-mafia-pinpoint-mgr-2c7ddf287a8d717a.elb.ap-northeast-2.amazonaws.com"
-  secret_manager_info:
-    secret_name: "secrets-payment-system"
-    secret_access_key: "AKIARIOFCQYL37XVTCOE"
-    secret_secret_key: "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"
   pg_info:
+    secret_name: "secrets-payment-system"
     pg_base_url: "https://api-dev-pg.reappay.net/api"
     pg_test_yn: "Y"
   kafka_info:

@@ -11,6 +11,7 @@ import (
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
 	dbmlmafiapmt "bcapi/database/dbmodels/mafia/pmt"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
@@ -1318,7 +1319,16 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 
 	// aws secrets manager에서 IAP private key 조회
 	var iapSecret bmlmafiapint.InAppPurchaseKeyInfo
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().AppStoreKeyInfo.SecretName)
+	smClient, err := awssdk.NewSecretsManagerClient()
+	if err != nil {
+		return nil, errors.Wrap(err, "NewSecretsManagerClient error")
+	}
+
+	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().AppStoreKeyInfo.SecretName)
+	if err != nil {
+		return nil, errors.Wrap(err, "GetSecretValue error")
+	}
+
 	if err := json.Unmarshal([]byte(value), &iapSecret); err != nil {
 		errCtx := errors.Errorf("err= %v, secretValue= %s", err, value)
 		return nil, errors.Wrap(errCtx, "IAP 관련 AWS Secrets Unmarshal 실패")
