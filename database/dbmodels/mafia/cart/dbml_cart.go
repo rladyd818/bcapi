@@ -375,6 +375,7 @@ type CartPost struct {
 	SscrpPostInqYn    string         `json:"subscrp_post_inquiry_fg" gorm:"column:sscrp_post_inq_yn"`       //구독게시물조회여부
 	SscrpComentInqYn  string         `json:"subscrp_comment_inquiry_fg" gorm:"column:sscrp_coment_inq_yn"`  //구독댓글조회여부
 	PostRpsCtgrCd     string         `json:"post_representation_catgy_code" gorm:"column:post_rps_ctgr_cd"` //게시물대표카테고리코드
+	SrtSeq            int64          `json:"sort_seqen" gorm:"column:srt_seq"`                              //정렬순서
 	Regdt             time.Time      `json:"registdate" gorm:"column:regdt"`                                // 등록일
 	Regr              string         `json:"regusr" gorm:"column:regr"`                                     // 등록자
 	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                   // 수정일
