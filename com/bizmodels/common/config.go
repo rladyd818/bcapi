@@ -179,10 +179,6 @@ type SysUseConfig struct {
 
 	KafkaNodes []string
 
-	AwsIvsRegion    string
-	AwsIvsAccessKey string
-	AwsIvsSecretKey string
-
 	AwsSesInfoRegion    string
 	AwsSesInfoAccessKey string
 	AwsSesInfoSecretKey string
@@ -225,7 +221,6 @@ type Service struct {
 	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
-	IvsInfo            IvsInfo            `yaml:"ivs_info"`
 	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
 	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
@@ -377,12 +372,6 @@ type KafkaInfo struct {
 	KafkaNodes []string `yaml:"kafka_nodes"`
 }
 
-type IvsInfo struct {
-	AwsRegion    string `yaml:"aws_region"`
-	AwsAccessKey string `yaml:"aws_access_key"`
-	AwsSecretKey string `yaml:"aws_secret_key"`
-}
-
 type AwsSesInfo struct {
 	AwsRegion    string `yaml:"aws_region"`
 	AwsAccessKey string `yaml:"aws_access_key"`
@@ -517,10 +506,6 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.PgTestYn = service.PgInfo.PgTestYn
 
 	c.KafkaNodes = service.KafkaInfo.KafkaNodes
-
-	c.AwsIvsRegion = service.IvsInfo.AwsRegion
-	c.AwsIvsAccessKey = service.IvsInfo.AwsAccessKey
-	c.AwsIvsSecretKey = service.IvsInfo.AwsSecretKey
 
 	c.AwsSesInfoRegion = service.AwsSesInfo.AwsRegion
 	c.AwsSesInfoAccessKey = service.AwsSesInfo.AwsAccessKey
