@@ -6,6 +6,7 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	"bcapi/lib/awssdk"
 	"fmt"
 	"net/url"
 	"path"
@@ -29,10 +30,10 @@ func init() {
 // function name :
 // @Summary :
 // @Description :
-//func memfunctionname(db *gorm.DB) (bool, string, string) {
+// func memfunctionname(db *gorm.DB) (bool, string, string) {
 //
 //	return true, "", ""
-//}
+// }
 
 // MpagMainInfoInq : 마이페이지 메인 정보 조회
 // @Summary : 회원 본인의 정보 조회 페이지 및 개인설정 Mafia_100
@@ -327,94 +328,94 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 		escStr = bcnmafiacart.EscStr
 	)
 
-	////cert, _ := os.ReadFile("/Users/gajae/http_ca.crt")
+	// //cert, _ := os.ReadFile("/Users/gajae/http_ca.crt")
 	//
-	//cfg := elasticsearch.Config{
+	// cfg := elasticsearch.Config{
 	//	Addresses: []string{
 	//		"https://13.124.54.58:9200",
 	//	},
 	//	Username:               "elastic",
 	//	Password:               "WrsB-c1YMjFo9eTmDqvs",
 	//	CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
-	//}
-	//es, err := elasticsearch.NewClient(cfg)
-	//if err != nil {
+	// }
+	// es, err := elasticsearch.NewClient(cfg)
+	// if err != nil {
 	//	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
-	//}
+	// }
 	//
-	//// Elasticsearch에 데이터 색인화 예시
-	//indexName := "게시판_index"
-	//docID := "1"
-	//document := map[string]interface{}{
+	// // Elasticsearch에 데이터 색인화 예시
+	// indexName := "게시판_index"
+	// docID := "1"
+	// document := map[string]interface{}{
 	//	"title":   "게시글 제목",
 	//	"content": "게시글 내용",
-	//}
+	// }
 	//
-	//ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	//defer cancel()
+	// ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// defer cancel()
 	//
-	//jsonDocument, err := json.Marshal(document)
-	//if err != nil {
+	// jsonDocument, err := json.Marshal(document)
+	// if err != nil {
 	//	log.Fatalf("Error marshaling JSON: %s", err)
-	//}
+	// }
 	//
-	//req := esapi.IndexRequest{
+	// req := esapi.IndexRequest{
 	//	Index:      indexName,
 	//	DocumentID: docID,
 	//	Body:       strings.NewReader(string(jsonDocument)),
 	//	Refresh:    "true",
-	//}
+	// }
 	//
-	//res, err := req.Do(ctx, es)
-	//if err != nil {
+	// res, err := req.Do(ctx, es)
+	// if err != nil {
 	//	log.Fatalf("Error indexing document: %s", err)
-	//}
-	//defer res.Body.Close()
+	// }
+	// defer res.Body.Close()
 	//
-	//if res.IsError() {
+	// if res.IsError() {
 	//	log.Printf("[%s] Error indexing document", res.Status())
-	//} else {
+	// } else {
 	//	log.Printf("[%s] Indexed document %s", res.Status(), docID)
-	//}
+	// }
 	//
-	//// Elasticsearch에서 데이터 검색 예시
-	//searchIndex := "게시판_index"
-	//searchQuery := `{
+	// // Elasticsearch에서 데이터 검색 예시
+	// searchIndex := "게시판_index"
+	// searchQuery := `{
 	//	"query": {
 	//		"match": {
 	//			"title": "검색어"
 	//		}
 	//	}
-	//}`
+	// }`
 	//
-	//searchRes, err := es.Search(
+	// searchRes, err := es.Search(
 	//	es.Search.WithContext(ctx),
 	//	es.Search.WithIndex(searchIndex),
 	//	es.Search.WithBody(strings.NewReader(searchQuery)),
 	//	es.Search.WithTrackTotalHits(true),
 	//	es.Search.WithPretty(),
-	//)
-	//if err != nil {
+	// )
+	// if err != nil {
 	//	log.Fatalf("Error searching for documents: %s", err)
-	//}
-	//defer searchRes.Body.Close()
+	// }
+	// defer searchRes.Body.Close()
 	//
-	//if searchRes.IsError() {
+	// if searchRes.IsError() {
 	//	log.Printf("[%s] Error searching for documents", searchRes.Status())
-	//} else {
+	// } else {
 	//	log.Printf("[%s] Search result:\n%s", searchRes.Status(), searchRes.String())
-	//}
-	////// Use the Elasticsearch client...
-	////fmt.Println("Elasticsearch client created successfully.")
+	// }
+	// //// Use the Elasticsearch client...
+	// //fmt.Println("Elasticsearch client created successfully.")
 	//
-	////res, err := es.Info()
-	////if err != nil {
-	////	fmt.Println(err)
-	////	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
-	////}
+	// //res, err := es.Info()
+	// //if err != nil {
+	// //	fmt.Println(err)
+	// //	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
+	// //}
 	//
-	////defer res.Body.Close()
-	////log.Println(res)
+	// //defer res.Body.Close()
+	// //log.Println(res)
 
 	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC")).
 		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn").
@@ -507,7 +508,7 @@ func NotiNotcCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNotcCar
 
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 
-	//공지글알림카르텔목록
+	// 공지글알림카르텔목록
 	dbNotiNotcCartList := db.Select(`
 	c.cart_no, c.cart_nm, mnc.noti_notc_yn
 	`)
@@ -850,21 +851,21 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 
 	var (
 		wtddtMmbNtryCartInfos []bmlmafiamem.WtddtMmbNtryCartInfos // 탈퇴회원가입카르텔정보
-		//undBosNftCrd          dbmlmafianft.NftCrd                     // 언더보스 NFT 카드 정보
-		//bosMmbWlt             dbmlmafiawlt.MmbWlt                     // 언더보스 회원 지갑 정보
-		//undbosMmbWlt          dbmlmafiawlt.MmbWlt                     // 언더보스 회원 지갑 정보
-		//cartBosInfo           bmlmafiacart.CartBosInfo                // 카르텔 보스 정보
+		// undBosNftCrd          dbmlmafianft.NftCrd                     // 언더보스 NFT 카드 정보
+		// bosMmbWlt             dbmlmafiawlt.MmbWlt                     // 언더보스 회원 지갑 정보
+		// undbosMmbWlt          dbmlmafiawlt.MmbWlt                     // 언더보스 회원 지갑 정보
+		// cartBosInfo           bmlmafiacart.CartBosInfo                // 카르텔 보스 정보
 		cntNtryCart int64  = 0 // 가입한카르텔수
 		mmbStCd     string     // 회원상태코드
 	)
 
-	//// 탈퇴하고자 하는 회원 정보 조회
-	//resultFlag, errCd, errMsg, wtddtMmbInfo := GetMmbInfo(db, "", pWtddtReqInfo.MmbNo)
-	//if !resultFlag {
+	// // 탈퇴하고자 하는 회원 정보 조회
+	// resultFlag, errCd, errMsg, wtddtMmbInfo := GetMmbInfo(db, "", pWtddtReqInfo.MmbNo)
+	// if !resultFlag {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->WtddtMmbInfo-->GetMmbInfo-->errCd", errCd)
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->WtddtMmbInfo-->GetMmbInfo-->errMsg", errMsg)
 	//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-	//}
+	// }
 
 	// 마피아 가입 상태 조회
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -966,7 +967,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					//	nc.regr,
 					//	nc.moddt,
 					//	nc.modifr
-					//`)
+					// `)
 					//	dBosNftCrd = dBosNftCrd.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", pMmbInfo.MmbRegId)
 					//	dBosNftCrd = dBosNftCrd.Joins("inner join nft_crd nc on nc.cur_ownr_mmb_reg_id = mi.mmb_reg_id and nc.nft_crd_dv_cd  = 'NF00100002' and nc.nft_crd_st_cd in ('NF00300004','NF00300005') and nc.nft_crd_reg_id = ?", wtddtMmbNtryCartInfo.UndbosNftCrdRegId)
 					//
@@ -991,7 +992,7 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					//	mw.regr,
 					//	mw.moddt,
 					//	mw.modifr
-					//`)
+					// `)
 					//	dBosMmbWlt = dBosMmbWlt.Table("(select mmb_reg_id, mmb_no from mmb_info where mmb_reg_id = ? and mmb_st_cd = 'MB00500005') mi", bosMmbInfo.MmbRegId)
 					//	dBosMmbWlt = dBosMmbWlt.Joins("inner join mmb_wlt mw on mw.mmb_reg_id = mi.mmb_reg_id and mw.blkchn_dv_cd  = ? and mw.wlt_st_cd  = 'WL00100001'", undBosNftCrd.BlkchnDvCd)
 					//	if err := dBosMmbWlt.Find(&bosMmbWlt).Error; err != nil {
@@ -1023,8 +1024,8 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					//	}
 
-					//// 언더보스 A카드가 임명으로 양도된 카드이면 보스에게 양도 처리
-					//if strings.Compare(undBosNftCrd.NftCrdHoldDvCd, "NF00900003") == 0 {
+					// // 언더보스 A카드가 임명으로 양도된 카드이면 보스에게 양도 처리
+					// if strings.Compare(undBosNftCrd.NftCrdHoldDvCd, "NF00900003") == 0 {
 					//	srvrTime, _ := utility.GetSrvrTime(db)
 					//
 					//	// nft카드 정보 변경
@@ -1068,16 +1069,16 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					//		tx.Rollback()
 					//		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 					//	}
-					//}
+					// }
 
-					//// 언더보스회원 탈퇴 후 등급 조회
-					//resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, &wtddtMmbInfo)
-					//if !resultFlag {
+					// // 언더보스회원 탈퇴 후 등급 조회
+					// resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, &wtddtMmbInfo)
+					// if !resultFlag {
 					//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->GetMmbGrdCd->errCd", errCd)
 					//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UndbosMmbWtddt-->GetMmbGrdCd->errMsg", errMsg)
 					//	tx.Rollback()
 					//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-					//}
+					// }
 
 					// 회원가입 카르텔 정보에 탈퇴 정보 업데이트
 					srvrTime, _ := utility.GetSrvrTime(db)
@@ -1130,20 +1131,20 @@ func MmbWtddt(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.WebAp
 					}
 
 					// 정책변경으로 인한 주석처리
-					//// 마피아 탈퇴자가 카포, 갱스터, 시민인 경우 카르텔탈퇴 선행
-					////} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400003") == 0 || strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400004") == 0 || strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400005") == 0 {
+					// // 마피아 탈퇴자가 카포, 갱스터, 시민인 경우 카르텔탈퇴 선행
+					// //} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400003") == 0 || strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400004") == 0 || strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400005") == 0 {
 
 					// 일반회원의 경우 탈퇴
 				} else if strings.Compare(wtddtMmbNtryCartInfo.CartMmbGrdCd, "CA00400005") == 0 {
 
-					//// 일반 회원 탈퇴 후 등급 조회
-					//resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, &wtddtMmbInfo)
-					//if !resultFlag {
+					// // 일반 회원 탈퇴 후 등급 조회
+					// resultFlag, errCd, errMsg, mmbGrdCd := GetMmbGrdCd(db, &wtddtMmbInfo)
+					// if !resultFlag {
 					//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->GetMmbGrdCd->errCd", errCd)
 					//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->GetMmbGrdCd->errMsg", errMsg)
 					//	tx.Rollback()
 					//	return false, bcncommon.E000100001, bcncommon.E000100001Msg
-					//}
+					// }
 
 					// 회원가입 카르텔 정보에 탈퇴 정보 업데이트
 					dMmbNtryCart := tx.Table("mmb_ntry_cart").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId).Where("cart_reg_id = ?", wtddtMmbNtryCartInfo.CartRegId)
@@ -1311,7 +1312,7 @@ func NotiNotcCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNotiNot
 
 	var notiNotcCartListReply bmlmafiamem.NotiNotcCartListReply
 
-	//공지글알림카르텔목록
+	// 공지글알림카르텔목록
 	dbNotiNotcCartList := db.Select(`
 	c.cart_no, c.cart_nm, mnci.noti_notc_yn
 	`)
@@ -1435,7 +1436,7 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 
 	var (
 		wtddtMmbNtryCartInfosV110 []bmlmafiamem.WtddtMmbNtryCartInfosV110     // 탈퇴회원가입카르텔정보
-		openCartRegId             string                                      //개설카르텔등록ID
+		openCartRegId             string                                      // 개설카르텔등록ID
 		cntNtryCart               int64                                   = 0 // 가입한카르텔수
 	)
 
@@ -1897,7 +1898,7 @@ func NftCrdListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq
 
 	var resp bmlmafiamem.NftCrdListReplyV110
 
-	//dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
+	// dbNftCrdList := db.Scopes(utility.MblePaginate(int(pNftCrdListReq.PageNo), int(pNftCrdListReq.Pagerecnum), "nc.nft_crd_grd_cd ASC"))
 	// 유니온 카드 정보
 	mafCrdInfoTx := db.Select(`
 		nc.nft_crd_no,
@@ -1951,31 +1952,31 @@ func NftCrdListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pNftCrdListReq
 func CartOpenReq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CartOpenReqInfo) (bool, string, string) {
 
 	var (
-		cartOpenSocInfo []dbmlmafiacart.CartOpenSocInfo //카르텔개설소셜정보
+		cartOpenSocInfo []dbmlmafiacart.CartOpenSocInfo // 카르텔개설소셜정보
 
-		//cartOpenReqCnt  int64
+		// cartOpenReqCnt  int64
 		comparCartNm    string // 카르텔명
 		comparReqCartNm string // 개설요청카르텔명
 	)
 
-	//// 개설요청 갯수 확인
-	//d1 := db.Select(`COUNT(cart_open_req_reg_id)`).Table(`cart_open_req`).Where(`mmb_reg_id = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pMmbInfo.MmbRegId)
-	//err := d1.Find(&cartOpenReqCnt).Error
-	//if err != nil {
+	// // 개설요청 갯수 확인
+	// d1 := db.Select(`COUNT(cart_open_req_reg_id)`).Table(`cart_open_req`).Where(`mmb_reg_id = ? AND cart_open_req_st_cd IN ('CA02700003', 'CA02700004', 'CA02700006')`, pMmbInfo.MmbRegId)
+	// err := d1.Find(&cartOpenReqCnt).Error
+	// if err != nil {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartOpenReqCnt-->Find", err.Error())
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700036, err.Error())
 	//	return false, bcnmafiacommon.E000700036, bcnmafiacommon.E000700037Msg
-	//}
+	// }
 	//
-	//if cartOpenReqCnt > 0 {
+	// if cartOpenReqCnt > 0 {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCan-->cartOpenReqCnt-->more than 0")
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700045)
 	//	return false, bcnmafiacommon.E000700045, bcnmafiacommon.E000700045Msg
-	//}
+	// }
 
 	// 현재 운영중인 카르텔명과 겹치는지 확인
 	d2 := db.Select(`cart_nm`).Table(`cart`).Where(`cart_nm = ? AND cart_st_cd IN ('CA00100002', 'CA00100003')`, pRequest.CartNm)
-	err := d2.Find(&comparCartNm).Error //카운트해서 갯수따져서 진행
+	err := d2.Find(&comparCartNm).Error // 카운트해서 갯수따져서 진행
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReq-->cartNmInq-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700047, err.Error())
@@ -2125,7 +2126,7 @@ func CartOpenReqChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	var (
 		cartOpenReqStCd string // 카르텔개설요청상태코드
 
-		cartOpenSocInfo   []dbmlmafiacart.CartOpenSocInfo //카르텔개설소셜정보
+		cartOpenSocInfo   []dbmlmafiacart.CartOpenSocInfo // 카르텔개설소셜정보
 		cartOpenReqDBInfo bmlmafiamem.CartOpenReqDBInfo   // 카르텔개설요청DB정보
 	)
 
@@ -2271,27 +2272,27 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 
 	var (
 		resp bmlmafiamem.CartOpenCnfmListReply
-		//cartOpenReqCnt int64
+		// cartOpenReqCnt int64
 	)
 
-	//d2 := db.Select(`
+	// d2 := db.Select(`
 	//	COUNT(cor.cart_open_req_no)
 	//	`)
-	//d2 = d2.Table(`cart_open_req cor`)
-	//d2 = d2.Where(`cor.cart_open_req_st_cd IN ('CA02700003', 'CA02700004') AND cor.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
-	//err := d2.Find(&cartOpenReqCnt).Error
-	//if err != nil {
+	// d2 = d2.Table(`cart_open_req cor`)
+	// d2 = d2.Where(`cor.cart_open_req_st_cd IN ('CA02700003', 'CA02700004') AND cor.mmb_reg_id = ?`, pMmbInfo.MmbRegId)
+	// err := d2.Find(&cartOpenReqCnt).Error
+	// if err != nil {
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartOpenReqCnfmListInq-->Scan", err.Error())
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700042, err.Error())
 	//	return false, bcnmafiacommon.E000700042, bcnmafiacommon.E000700042Msg, resp
-	//}
+	// }
 
 	// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 있을 시)
-	//if cartOpenReqCnt > 0 {
+	// if cartOpenReqCnt > 0 {
 
 	// 카르텔 개설 요청 확인 목록 조회
 
-	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cart_open_reqdt DESC"))
+	// d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cart_open_reqdt DESC"))
 	d1 := db.Select(`
 		cor.cart_open_req_no,
 		c.cart_no,
@@ -2318,7 +2319,7 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	}
 
 	//	// 카르텔 개설 요청 확인 목록 조회(요청, 검토 상태가 없을 시)
-	//} else if cartOpenReqCnt == 0 {
+	// } else if cartOpenReqCnt == 0 {
 	//
 	//	d1 := db.Select(`
 	//	cor.cart_open_req_no,
@@ -2344,7 +2345,7 @@ func CartOpenReqCnfmListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 	//	if resp.CartOpenReqList == nil {
 	//		resp.CartOpenReqList = make([]bmlmafiamem.CartOpenReqList, 0)
 	//	}
-	//}
+	// }
 
 	return true, "", "", resp
 }
@@ -2405,7 +2406,7 @@ func CartOpenReqCnfmDtlsInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest 
 func UIColrSettp(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.UIColrSettpReqInfo) (bool, string, string) {
 
 	var (
-		mmbStCd string //회원상태코드
+		mmbStCd string // 회원상태코드
 	)
 	// 회원상태코드조회
 	d1 := db.Select("mi.mmb_st_cd").Table("mmb_info mi").Where("mi.mmb_reg_id = ?", pMmbInfo.MmbRegId)
@@ -2593,7 +2594,13 @@ func SendEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.
 		resp bmlmafiamem.SendEmailReply
 	)
 
-	result, err := utility.SendingEmail(pRequest.Sender, pRequest.Recipients, pRequest.Subject, pRequest.Text, pRequest.Html)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SendEmail-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패", resp
+	}
+
+	result, err := sesClient.SendingEmail(pRequest.Sender, pRequest.Recipients, pRequest.Subject, pRequest.Text, pRequest.Html)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
@@ -2610,7 +2617,7 @@ func SendEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.
 // @Description :
 func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.SendEmailReqInfo11) (bool, string, string) {
 	var (
-		sendEmailInfo []bmlmafiamem.SendEmailInfo
+		sendEmailInfo []awssdk.SendEmailInfo
 	)
 
 	d1 := db.Select(`
@@ -2626,7 +2633,13 @@ func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
 	}
 
-	resp, err := utility.SendBulkEmail(sendEmailInfo)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SendBulkEmail-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+	}
+
+	resp, err := sesClient.SendBulkEmail(sendEmailInfo)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
@@ -2642,7 +2655,13 @@ func SendBulkEmail(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // @Description :
 func CreateEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.CreEmlTempReqInfo) (bool, string, string) {
 
-	resp, err := utility.CreateEmailTemplate(pRequest.TempNm, pRequest.Subject, pRequest.Text, pRequest.Html)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CreateEmailTemplate-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일 발송실패"
+	}
+
+	resp, err := sesClient.CreateEmailTemplate(pRequest.TempNm, pRequest.Subject, pRequest.Text, pRequest.Html)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
@@ -2658,7 +2677,13 @@ func CreateEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 func DeleteEmailTemplate(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiamem.DelEmlTempReqInfo) (bool, string, string) {
 
-	_, err := utility.DeleteEmailTemplate(pRequest.TempNm)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "DeleteEmailTemplate-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일 템플릿 삭제 실패"
+	}
+
+	_, err = sesClient.DeleteEmailTemplate(pRequest.TempNm)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
@@ -2675,7 +2700,13 @@ func EmailTemplateList(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	var resp *sesv2.ListEmailTemplatesOutput
 
-	resp, err := utility.EmailTemplateList(pRequest.NextToken, pRequest.PageSize)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EmailTemplateList-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
+	}
+
+	resp, err = sesClient.EmailTemplateList(pRequest.NextToken, pRequest.PageSize)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
@@ -2692,7 +2723,13 @@ func EmailTemplateCheck(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 	var resp *sesv2.GetEmailTemplateOutput
 
-	resp, err := utility.CheckEmailTemplate(pRequest.EmlTempNm)
+	sesClient, err := awssdk.NewSesClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EmailTemplateCheck-->NewSesClient")
+		return false, bcnmafiacommon.E000700053, "이메일템플릿 목록 조회 실패", resp
+	}
+
+	resp, err = sesClient.CheckEmailTemplate(pRequest.EmlTempNm)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "UIColrSettp-->UiDvCd--> ")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000700053)
