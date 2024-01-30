@@ -510,22 +510,22 @@ func GetConfig() SysUseConfig {
 	SysConfig.ServiceNetworkPort = config.RealService.ServiceNetwork.Port
 	SysConfig.Rds.Master = config.RealService.Rds.Master
 
-	// // 시스템 환경변수 불러오기
-	// config.GetOsArgs()
-	// SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
-	// SysConfig.SystemMode = config.SystemMode       // 시스템 모드
-	// SysConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
+	// 시스템 환경변수 불러오기
+	config.GetOsArgs()
+	SysConfig.SystemRunMode = config.SystemRunMode // 시스템 실행 모드
+	SysConfig.SystemMode = config.SystemMode       // 시스템 모드
+	SysConfig.LogSystemMode = config.LogSystemMode // 로그 시스템 모드
 
 	// 시스템 모드 별 설정
 	var targetService Service
-	// switch config.SystemMode {
-	// case bcncommon.SystemModeReal:
-	// 	targetService = config.RealService
-	// case bcncommon.SystemModeDev:
-	// 	targetService = config.DevService
-	// case bcncommon.SystemModeLocal:
-	targetService = config.LocalService
-	// }
+	switch config.SystemMode {
+	case bcncommon.SystemModeReal:
+		targetService = config.RealService
+	case bcncommon.SystemModeDev:
+		targetService = config.DevService
+	case bcncommon.SystemModeLocal:
+		targetService = config.LocalService
+	}
 	SysConfig.ConvertService(targetService)
 
 	// 시스템 환경변수 다시적용 - 위 convertService()에서 로드한 값들을 덮어씌움
