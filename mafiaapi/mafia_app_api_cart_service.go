@@ -35,6 +35,11 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 		return
 	}
 
+	// 이전 서비스에서 오류가 있었다면 패스함
+	if len(cartCommonResponse.ErrorCode) > 0 {
+		return
+	}
+
 	defer func() {
 		// 서비스의 응답구조체 지움
 		cartCommonResponse = nil
