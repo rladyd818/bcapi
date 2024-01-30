@@ -6,6 +6,7 @@ import (
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapmt "bcapi/com/bizmodels/mafia/pmt"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"database/sql"
 	"encoding/json"
@@ -87,7 +88,20 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+	smClient, err := awssdk.NewSecretsManagerClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->NewSecretsManagerClient")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002, err.Error())
+		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
+	}
+
+	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->GetSecretValue")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002, err.Error())
+		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
+	}
+
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Unmarshal")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002, err.Error())
@@ -229,7 +243,22 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+	smClient, err := awssdk.NewSecretsManagerClient()
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->NewSecretsManagerClient")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600004, err.Error())
+		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
+	}
+
+	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	if err != nil {
+		tx.Rollback()
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->GetSecretValue")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600004, err.Error())
+		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
+	}
+
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->Unmarshal")
