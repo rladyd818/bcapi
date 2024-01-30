@@ -179,6 +179,10 @@ type SysUseConfig struct {
 
 	KafkaNodes []string
 
+	AwsSesInfoRegion    string
+	AwsSesInfoAccessKey string
+	AwsSesInfoSecretKey string
+
 	MafiChatDomain   string
 	MafiChatProtocol string
 
@@ -217,6 +221,7 @@ type Service struct {
 	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
+	AwsSesInfo         AwsSesInfo         `yaml:"ses_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
 	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
 	LogConfig          LogConfig          `yaml:"log_conf"`
@@ -367,6 +372,12 @@ type KafkaInfo struct {
 	KafkaNodes []string `yaml:"kafka_nodes"`
 }
 
+type AwsSesInfo struct {
+	AwsRegion    string `yaml:"aws_region"`
+	AwsAccessKey string `yaml:"aws_access_key"`
+	AwsSecretKey string `yaml:"aws_secret_key"`
+}
+
 type MafiChat struct {
 	Domain   string `yaml:"domain"`
 	Protocol string `yaml:"protocol"`
@@ -495,6 +506,10 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.PgTestYn = service.PgInfo.PgTestYn
 
 	c.KafkaNodes = service.KafkaInfo.KafkaNodes
+
+	c.AwsSesInfoRegion = service.AwsSesInfo.AwsRegion
+	c.AwsSesInfoAccessKey = service.AwsSesInfo.AwsAccessKey
+	c.AwsSesInfoSecretKey = service.AwsSesInfo.AwsSecretKey
 
 	c.MafiChatDomain = service.MafiChat.Domain
 	c.MafiChatProtocol = service.MafiChat.Protocol

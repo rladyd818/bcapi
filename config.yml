@@ -164,6 +164,10 @@ real_service:
        - 10.10.0.141:5793
        - 10.10.0.122:5793
        - 10.10.0.231:5793
+  ses_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "chat.mafinft.com"
@@ -374,6 +378,10 @@ dev_service:
       - 10.11.0.90:9093
       - 10.11.0.90:9103
       - 10.11.0.90:9113
+  ses_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "wss"
     domain: "devchat.mafinft.com"
@@ -587,6 +595,10 @@ local_service:
       - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9093
       - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9103
       - ec2-13-124-115-241.ap-northeast-2.compute.amazonaws.com:9113
+  ses_info:
+    aws_region: "ap-northeast-2"
+    aws_access_key: "AKIARIOFCQYLX7WGLKHS"
+    aws_secret_key: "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"
   mafi_chat:
     protocol: "ws"
     domain: "localhost:8080"
