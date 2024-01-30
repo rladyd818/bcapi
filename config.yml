@@ -69,10 +69,6 @@ real_service:
     - input_bucket: mafiastream-sub # 구독
       output_bucket: mafiastream-sub-svc
       streaming_domain_name: https://strmsub.mafinft.com
-  aws_mediaconvert_info:
-    aws_region: "ap-northeast-2"
-    secrets_name: "secrets-mafia-mediaconvert"
-    api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYL3QDGP6N7"
@@ -291,10 +287,6 @@ dev_service:
     - input_bucket: mafiastream-sub-d # 구독
       output_bucket: mafiastream-sub-svc-d
       streaming_domain_name: https://devstrmsub.mafinft.com
-  aws_mediaconvert_info:
-    aws_region: "ap-northeast-2"
-    secrets_name: "secrets-mafia-mediaconvert"
-    api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYL3QDGP6N7"
@@ -516,10 +508,6 @@ local_service:
     - input_bucket: mafiastream-sub-d # 구독
       output_bucket: mafiastream-sub-svc-d
       streaming_domain_name: https://devstrmsub.mafinft.com
-  aws_mediaconvert_info:
-    aws_region: "ap-northeast-2"
-    secrets_name: "secrets-mafia-mediaconvert"
-    api_endpoint: "https://qqvfzmfac.mediaconvert.ap-northeast-2.amazonaws.com"
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
     aws_access_key: "AKIARIOFCQYL3QDGP6N7"
