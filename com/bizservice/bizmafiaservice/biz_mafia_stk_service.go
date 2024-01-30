@@ -22,14 +22,6 @@ import (
 func init() {
 }
 
-// function name :
-// @Summary :
-// @Description :
-func stkfunctionname(db *gorm.DB) (bool, string, string) {
-
-	return true, "", ""
-}
-
 // KlytStkReqJob : Klaytn 스테이킹 요청
 // @Summary : 카드번호에 해당하는 카드를 스테이킹한다.
 // @Description :

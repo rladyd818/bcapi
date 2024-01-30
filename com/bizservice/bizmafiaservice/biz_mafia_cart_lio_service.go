@@ -10,6 +10,7 @@ import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/kafkasdk/kafkasdkservice"
 	"bcapi/lib/kafkasdk/kafkautility"
 	"bcapi/lib/utility"
@@ -152,7 +153,12 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 4-1. 스트리밍 사용 시 스트리밍 관련 데이터 세팅
 	if pRequest.StrmYn == "Y" {
 
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->NewIvsClient", errors.Wrap(err, "채팅방 개설 실패->IVS 클라이언트 획득 실패"))
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg, reply
+		}
 
 		// IVS Channel 생성
 		ivsChannelInfo, err := ivsClient.CreateChannel(bcnmafiacart.PrefixIvsChannel + cartChatRoomNo)
@@ -715,7 +721,13 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 대상 회원을 채팅방 진행자로 변경하는 경우
 	if pRequest.ChatRoomUsrDvCd == bcnmafiacart.ChatUsrPrgr {
 		if cartChat.StrmYn == "Y" && redisCartChat.StrmKyRcgnId != "" {
-			ivsClient := utility.IvsInit()
+			ivsClient, err := awssdk.NewIvsClient()
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatUsrAuthChg->NewIvsClient", errors.Wrap(err, "채팅방 개설 실패->IVS 클라이언트 획득 실패"))
+				return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+			}
+
 			if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatUsrAuthChg->DeleteStreamKey", err)
@@ -892,7 +904,11 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	if cartChat.StrmYn == "Y" && redisCartChat.StrmKyRcgnId != "" && redisCartChat.StageRcgnId != "" {
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomEnd->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
 		if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomEnd->DeleteStreamKey", err, "redisCartChat.StrmKyRcgnId=", redisCartChat.StrmKyRcgnId)
 			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
@@ -1175,10 +1191,15 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", "key: ", cartChat.CartChatRoomRcgnId)
 		}
 
-		ivsClient := utility.IvsInit()
-		if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		} else {
+			if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+			}
 		}
 
 		// 스트리밍 종료 메시지 발행
@@ -1206,8 +1227,8 @@ func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 
 	var (
 		redisCartChat  bmlmafiacart.RedisCartChat
-		ivsChannelInfo utility.IvsChannelInfo
-		ivsStageInfo   utility.IvsStageInfo
+		ivsChannelInfo awssdk.IvsChannelInfo
+		ivsStageInfo   awssdk.IvsStageInfo
 		err            error
 	)
 
@@ -1218,7 +1239,11 @@ func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 		return errors.Wrap(err, "strmEnvrCre->GetKey")
 	}
 
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return errors.Wrap(err, "strmEnvrCre->NewIvsClient")
+	}
+
 	if redisCartChat.ChnlRcgnId == "" { // 스트리밍 최초 사용 -> 신규 IVS 채널
 		ivsChannelInfo, err = ivsClient.CreateChannel(bcnmafiacart.PrefixIvsChannel + cartChat.CartChatRoomNo)
 		if err != nil {
@@ -1291,7 +1316,11 @@ func strmEnvrDel(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 		return errors.Wrap(err, "strmEnvrDel->GetKey")
 	}
 
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return errors.Wrap(err, "strmEnvrDel->NewIvsClient")
+	}
+
 	if err := ivsClient.DeleteStage(redisCartChat.StageRcgnId); err != nil {
 		return errors.Wrap(err, "strmEnvrDel->DeleteStage")
 	}
@@ -1374,7 +1403,10 @@ func stagePtcnAuthWthd(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 		delete(redisCartChat.StagePtcnList, mmbNo)
 
 		if len(participantId) != 0 {
-			ivsClient := utility.IvsInit()
+			ivsClient, err := awssdk.NewIvsClient()
+			if err != nil {
+				return errors.Wrap(err, "stagePtcnAuthWthd->NewIvsClient")
+			}
 			if err := ivsClient.DisconnectParticipant(redisCartChat.StageRcgnId, participantId, ""); err != nil {
 				return err
 			}
@@ -1527,7 +1559,10 @@ func changeChatUsrDvCd(db *gorm.DB, cartChatRoomRegId string, mmbRegId string, c
 }
 
 func IsOnAirStream(channelArn string) (bool, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return false, errors.Wrap(err, "IsOnAirStream->NewIvsClient")
+	}
 	isOnAir, _, err := ivsClient.GetStream(channelArn)
 	if !isOnAir {
 		if err != nil {
@@ -1539,7 +1574,10 @@ func IsOnAirStream(channelArn string) (bool, error) {
 }
 
 func GetStreamKeyArn(channelArn string) (string, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return "", errors.Wrap(err, "GetStreamKeyArn->NewIvsClient")
+	}
 	streamKeyList, err := ivsClient.ListStreamKeys(channelArn)
 	if err != nil {
 		return "", err
@@ -1554,7 +1592,10 @@ func GetStreamKeyArn(channelArn string) (string, error) {
 }
 
 func DeleteAndCreateStreamKey(channelArn string, orgStreamKeyArn string) (string, string, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return "", "", errors.Wrap(err, "IsOnAirStream->NewIvsClient")
+	}
 	if err := ivsClient.DeleteStreamKey(orgStreamKeyArn); err != nil {
 		return "", "", err
 	}
@@ -1628,7 +1669,11 @@ func ChatPtcnMmbCmplsExt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 스트리밍 참여 중인 경우 권한 회수
 	participantId, exist := redisCartChat.StagePtcnList[extMmbInfo.MmbNo]
 	if exist {
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
 		if err := ivsClient.DisconnectParticipant(redisCartChat.StageRcgnId, participantId, "malicious user"); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", fmt.Sprintf("ivs stage arn: %s, participantId: %s", redisCartChat.StageRcgnId, participantId))

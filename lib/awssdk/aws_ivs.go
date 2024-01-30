@@ -1,31 +1,16 @@
-package utility
+package awssdk
 
 import (
-	bmlcommon "bcapi/com/bizmodels/common"
 	"context"
-	"errors"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/config"
-	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/ivs"
 	"github.com/aws/aws-sdk-go-v2/service/ivs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ivsrealtime"
 	"github.com/aws/smithy-go"
-	"log"
+	"github.com/pkg/errors"
 	"strings"
 	"time"
 )
-
-type IvsInfo struct {
-	AwsIvsRegion string
-	AwsAccessKey string
-	AwsSecretKey string
-}
-
-type IvsClient struct {
-	IClient   *ivs.Client         // ivs channel 클라이언트
-	IrtClient *ivsrealtime.Client // ivs stage 클라이언트
-}
 
 type IvsChannelInfo struct {
 	ChannelArn     string
@@ -35,7 +20,11 @@ type IvsChannelInfo struct {
 	PlaybackUrl    string
 }
 
-type Stream struct {
+type IvsStageInfo struct {
+	StageArn string
+}
+
+type IvsStream struct {
 	Health      types.StreamHealth
 	State       types.StreamState
 	PlaybackUrl string
@@ -43,54 +32,35 @@ type Stream struct {
 	StreamId    string
 }
 
-type StreamKey struct {
+type IvsStreamKey struct {
 	StreamKeyArn string
 	ChannelArn   string
 	Value        string
 }
 
-type IvsStageInfo struct {
-	StageArn string
-}
-
-type ParticipantToken struct {
+type IvsParticipantToken struct {
 	Token         string
 	ParticipantId string
 }
 
-func IvsInit() *IvsClient {
-
-	i := &IvsInfo{
-		AwsIvsRegion: bmlcommon.GetConfig().AwsIvsRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsIvsAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsIvsSecretKey,
-	}
-
-	cfg, err := i.GetConfigByKey()
-	if err != nil {
-		log.Printf("error: %v", err)
-		return nil
-	}
-
-	return &IvsClient{
-		ivs.NewFromConfig(cfg),
-		ivsrealtime.NewFromConfig(cfg)}
+type IvsClient struct {
+	iClient   *ivs.Client
+	irtClient *ivsrealtime.Client
 }
 
-// GetConfigByKey key를 활용해서 Client 생성
-func (i *IvsInfo) GetConfigByKey() (aws.Config, error) {
-	creds := credentials.NewStaticCredentialsProvider(i.AwsAccessKey, i.AwsSecretKey, "")
-	cfg, err := config.LoadDefaultConfig(context.TODO(),
-		config.WithCredentialsProvider(creds),
-		config.WithRegion(i.AwsIvsRegion),
-	)
+func NewIvsClient() (*IvsClient, error) {
+	cfg, err := getAwsConfig()
 	if err != nil {
-		log.Printf("error: %v", err)
-		// panic(err)
-		return aws.Config{}, errors.New(err.Error())
+		return nil, errors.Wrap(err, "GetAwsConfig error")
 	}
 
-	return cfg, nil
+	iclient := ivs.NewFromConfig(cfg, ivs.WithEndpointResolverV2(ivs.NewDefaultEndpointResolverV2()))
+	irtClient := ivsrealtime.NewFromConfig(cfg, ivsrealtime.WithEndpointResolverV2(ivsrealtime.NewDefaultEndpointResolverV2()))
+
+	return &IvsClient{
+		iClient:   iclient,
+		irtClient: irtClient,
+	}, nil
 }
 
 func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
@@ -99,17 +69,11 @@ func (i *IvsClient) CreateChannel(channelName string) (IvsChannelInfo, error) {
 		LatencyMode: types.ChannelLatencyModeLowLatency,
 		Name:        aws.String(channelName),
 		Authorized:  true,
-		Tags: map[string]string{
-			"Environment": bmlcommon.GetConfig().SystemRunMode,
-			"Project":     bmlcommon.GetConfig().SystemMode,
-			"Name":        channelName,
-		},
 	}
 
-	createChannelOutput, err := i.IClient.CreateChannel(context.Background(), createChannelInput)
+	createChannelOutput, err := i.iClient.CreateChannel(context.Background(), createChannelInput)
 	if err != nil {
-		log.Printf("error: %v", err)
-		return IvsChannelInfo{}, err
+		return IvsChannelInfo{}, errors.Wrap(err, "CreateChannel error")
 	}
 
 	ivsChannelInfo := IvsChannelInfo{
@@ -129,10 +93,9 @@ func (i *IvsClient) DeleteChannel(channelArn string) error {
 		Arn: aws.String(channelArn),
 	}
 
-	_, err := i.IClient.DeleteChannel(context.Background(), deleteChannelInput)
+	_, err := i.iClient.DeleteChannel(context.Background(), deleteChannelInput)
 	if err != nil {
-		log.Printf("error: %v", err)
-		return err
+		return errors.Wrap(err, "DeleteChannel error")
 	}
 
 	return nil
@@ -144,10 +107,9 @@ func (i *IvsClient) GetChannel(channelArn string) (IvsChannelInfo, error) {
 		Arn: aws.String(channelArn),
 	}
 
-	getChannelOutput, err := i.IClient.GetChannel(context.Background(), getChannelInput)
+	getChannelOutput, err := i.iClient.GetChannel(context.Background(), getChannelInput)
 	if err != nil {
-		log.Printf("error: %v", err)
-		return IvsChannelInfo{}, errors.New(err.Error())
+		return IvsChannelInfo{}, errors.Wrap(err, "GetChannel error")
 	}
 
 	ivsChannelInfo := IvsChannelInfo{
@@ -159,19 +121,18 @@ func (i *IvsClient) GetChannel(channelArn string) (IvsChannelInfo, error) {
 	return ivsChannelInfo, nil
 }
 
-func (i *IvsClient) CreateStreamKey(channelArn string) (StreamKey, error) {
+func (i *IvsClient) CreateStreamKey(channelArn string) (IvsStreamKey, error) {
 
 	createStreamKeyInput := &ivs.CreateStreamKeyInput{
 		ChannelArn: aws.String(channelArn),
 	}
 
-	createStreamKeyOutput, err := i.IClient.CreateStreamKey(context.Background(), createStreamKeyInput)
+	createStreamKeyOutput, err := i.iClient.CreateStreamKey(context.Background(), createStreamKeyInput)
 	if err != nil {
-		log.Printf("error: %v", err)
-		return StreamKey{}, err
+		return IvsStreamKey{}, errors.Wrap(err, "CreateStreamKey error")
 	}
 
-	streamKeyInfo := StreamKey{
+	streamKeyInfo := IvsStreamKey{
 		StreamKeyArn: *createStreamKeyOutput.StreamKey.Arn,
 		ChannelArn:   *createStreamKeyOutput.StreamKey.ChannelArn,
 		Value:        *createStreamKeyOutput.StreamKey.Value,
@@ -186,10 +147,9 @@ func (i *IvsClient) DeleteStreamKey(streamKeyArn string) error {
 		Arn: aws.String(streamKeyArn),
 	}
 
-	_, err := i.IClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
+	_, err := i.iClient.DeleteStreamKey(context.Background(), deleteStreamKeyInput)
 	if err != nil {
-		log.Printf("error: %v", err)
-		return err
+		return errors.Wrap(err, "DeleteStreamKey error")
 	}
 
 	return nil
@@ -201,9 +161,9 @@ func (i *IvsClient) StopStream(channelArn string) error {
 		ChannelArn: aws.String(channelArn),
 	}
 
-	_, err := i.IClient.StopStream(context.Background(), stopStreamInput)
+	_, err := i.iClient.StopStream(context.Background(), stopStreamInput)
 	if err != nil {
-		return err
+		return errors.Wrap(err, "StopStream error")
 	}
 
 	return nil
@@ -215,9 +175,9 @@ func (i *IvsClient) CreateStage(stageName string) (IvsStageInfo, error) {
 		Name: aws.String(stageName),
 	}
 
-	createStageOutput, err := i.IrtClient.CreateStage(context.Background(), createStageInput)
+	createStageOutput, err := i.irtClient.CreateStage(context.Background(), createStageInput)
 	if err != nil {
-		return IvsStageInfo{}, err
+		return IvsStageInfo{}, errors.Wrap(err, "CreateStage error")
 	}
 
 	stage := IvsStageInfo{
@@ -233,27 +193,27 @@ func (i *IvsClient) DeleteStage(stageArn string) error {
 		Arn: aws.String(stageArn),
 	}
 
-	_, err := i.IrtClient.DeleteStage(context.Background(), deleteStageInput)
+	_, err := i.irtClient.DeleteStage(context.Background(), deleteStageInput)
 	if err != nil {
-		return err
+		return errors.Wrap(err, "DeleteStage error")
 	}
 
 	return nil
 }
 
-func (i *IvsClient) CreateParticipantToken(stageArn string, userId string, duration int32) (ParticipantToken, error) {
+func (i *IvsClient) CreateParticipantToken(stageArn string, userId string, duration int32) (IvsParticipantToken, error) {
 
 	createParticipantTokenInput := &ivsrealtime.CreateParticipantTokenInput{
 		StageArn: aws.String(stageArn),
 		UserId:   aws.String(userId),
-		Duration: duration,
+		Duration: aws.Int32(duration),
 	}
-	createParticipantTokenOutput, err := i.IrtClient.CreateParticipantToken(context.Background(), createParticipantTokenInput)
+	createParticipantTokenOutput, err := i.irtClient.CreateParticipantToken(context.Background(), createParticipantTokenInput)
 	if err != nil {
-		return ParticipantToken{}, err
+		return IvsParticipantToken{}, err
 	}
 
-	participantToken := ParticipantToken{
+	participantToken := IvsParticipantToken{
 		Token:         *createParticipantTokenOutput.ParticipantToken.Token,
 		ParticipantId: *createParticipantTokenOutput.ParticipantToken.ParticipantId,
 	}
@@ -269,15 +229,15 @@ func (i *IvsClient) DisconnectParticipant(stageArn string, participantId string,
 		Reason:        aws.String(reason),
 	}
 
-	_, err := i.IrtClient.DisconnectParticipant(context.Background(), disconnectParticipantInput)
+	_, err := i.irtClient.DisconnectParticipant(context.Background(), disconnectParticipantInput)
 	if err != nil {
-		return err
+		return errors.Wrap(err, "DisconnectParticipant error")
 	}
 
 	return nil
 }
 
-func (i *IvsClient) GetStream(channelArn string) (bool, Stream, error) {
+func (i *IvsClient) GetStream(channelArn string) (bool, IvsStream, error) {
 
 	getStreamInput := &ivs.GetStreamInput{
 		ChannelArn: aws.String(channelArn),
@@ -285,17 +245,17 @@ func (i *IvsClient) GetStream(channelArn string) (bool, Stream, error) {
 
 	errChannelNotBroadcasting := types.ChannelNotBroadcasting{}
 
-	getStreamOutput, err := i.IClient.GetStream(context.Background(), getStreamInput)
+	getStreamOutput, err := i.iClient.GetStream(context.Background(), getStreamInput)
 	if err != nil {
 		if oppErr, ok := err.(*smithy.OperationError); ok {
 			if strings.Contains(oppErr.Err.Error(), errChannelNotBroadcasting.ErrorCode()) {
-				return false, Stream{}, nil
+				return false, IvsStream{}, nil
 			}
-			return false, Stream{}, oppErr
+			return false, IvsStream{}, oppErr
 		}
 	}
 
-	stream := Stream{
+	stream := IvsStream{
 		Health:      getStreamOutput.Stream.Health,
 		State:       getStreamOutput.Stream.State,
 		PlaybackUrl: *getStreamOutput.Stream.PlaybackUrl,
@@ -312,7 +272,7 @@ func (i *IvsClient) GetStreamKey(streamKeyArn string) (string, error) {
 		Arn: aws.String(streamKeyArn),
 	}
 
-	getStreamKeyOutput, err := i.IClient.GetStreamKey(context.Background(), &getStreamKeyInput)
+	getStreamKeyOutput, err := i.iClient.GetStreamKey(context.Background(), &getStreamKeyInput)
 	if err != nil {
 		return "", err
 	}
@@ -321,21 +281,21 @@ func (i *IvsClient) GetStreamKey(streamKeyArn string) (string, error) {
 
 }
 
-func (i *IvsClient) ListStreamKeys(channelArn string) ([]StreamKey, error) {
+func (i *IvsClient) ListStreamKeys(channelArn string) ([]IvsStreamKey, error) {
 
-	var streamKeyList = make([]StreamKey, 0)
+	var streamKeyList = make([]IvsStreamKey, 0)
 
 	listStreamKeysInput := ivs.ListStreamKeysInput{
 		ChannelArn: aws.String(channelArn),
 	}
 
-	listStreamKeysOutput, err := i.IClient.ListStreamKeys(context.Background(), &listStreamKeysInput)
+	listStreamKeysOutput, err := i.iClient.ListStreamKeys(context.Background(), &listStreamKeysInput)
 	if err != nil {
-		return []StreamKey{}, err
+		return []IvsStreamKey{}, err
 	}
 
 	for _, streamKey := range listStreamKeysOutput.StreamKeys {
-		streamKeyList = append(streamKeyList, StreamKey{
+		streamKeyList = append(streamKeyList, IvsStreamKey{
 			StreamKeyArn: *streamKey.Arn,
 			ChannelArn:   *streamKey.ChannelArn,
 			Value:        "", // List 조회만으로 스트림키의 Value를 알 수 없으므로 조회된 streamKeyArn으로 GetStreamKey 호출하여 획득 가능

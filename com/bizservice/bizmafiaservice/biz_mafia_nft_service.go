@@ -41,14 +41,6 @@ import (
 func init() {
 }
 
-// function name :
-// @Summary :
-// @Description :
-func nftfunctionname(db *gorm.DB) (bool, string, string) {
-
-	return true, "", ""
-}
-
 // KlytAddrInfoInqReqInfo : Klaytn 주소 정보 조회
 // @Summary : db에서 회원등록id에 해당하는 지갑주소를 가져온다.
 // @Description :
@@ -343,7 +335,7 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Where("cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Order("trddy DESC")
 	dbCartNftTrscInfo = dbCartNftTrscInfo.Scan(&ret.CartNftTrscList)
-	if err := dbCartNftInfo.Error; err != nil {
+	if err := dbCartNftTrscInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->Select", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
 		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftDtlsInfoInqReply{}
@@ -366,7 +358,7 @@ func CartNftDtlsInfoInqReqInfo(db *gorm.DB, pCartNftDtlsInfoInq *bmlmafianft.Car
 	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Where("cart_nft_no = ?", pCartNftDtlsInfoInq.CartNftNo)
 	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Order("gft_trddy DESC")
 	dbCartNftGftTrscInfo = dbCartNftGftTrscInfo.Scan(&ret.CartNftGftTrscList)
-	if err := dbCartNftInfo.Error; err != nil {
+	if err := dbCartNftGftTrscInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftDtlsInfoInqReqInfo-->dbCartNftGftTrscInfo.Scan", "cart_nft_no", pCartNftDtlsInfoInq.CartNftNo)
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800003, err.Error())
 		return false, bcnmafiacommon.E000800003, bcnmafiacommon.E000800003Msg, bmlmafianft.CartNftDtlsInfoInqReply{}

@@ -20,7 +20,7 @@ var host = "https://devstrmsub.mafinft.com/" // cloudfront 도메인
 
 func init() {
 	secretsManagerClient, _ := NewSecretsManagerClient()
-	secret, err := secretsManagerClient.GetSecret("secrets-mafia-dev-stream-url-signing-key")
+	secret, err := secretsManagerClient.GetSecretValue("secrets-mafia-dev-stream-url-signing-key")
 	if err != nil {
 		log.Println(err)
 	}
