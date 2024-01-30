@@ -14,6 +14,7 @@ import (
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"database/sql"
 	"encoding/json"
@@ -61,39 +62,39 @@ var PostFiltStCdMapFromLambda = map[bcnmafiacart.ErrStreamingLambda]bcnmafiacart
 
 // PostFiltStCdMapFromMediaConverter 미디어컨버터의 오류를 게시물 첨부파일 변환상태코드로 변환
 var PostFiltStCdMapFromMediaConverter = map[bcnmafiacart.ErrMediaConverter]bcnmafiacart.PostFileSt{
-	bcnmafiacart.ErrMediaConverterNothing: bcnmafiacart.PostFileStConvertSuccess, //입력	오류
-	bcnmafiacart.ErrMediaConverter1010:    bcnmafiacart.PostFileStConvertFailed,  //입력	오류
-	bcnmafiacart.ErrMediaConverter1020:    bcnmafiacart.PostFileStConvertFailed,  //비디오	오류
-	bcnmafiacart.ErrMediaConverter1021:    bcnmafiacart.PostFileStConvertFailed,  //오디오	오류
-	bcnmafiacart.ErrMediaConverter1030:    bcnmafiacart.PostFileStConvertFailed,  //지원되지	않는	코덱
-	bcnmafiacart.ErrMediaConverter1040:    bcnmafiacart.PostFileStConvertFailed,  //설정	오류
-	bcnmafiacart.ErrMediaConverter1041:    bcnmafiacart.PostFileStConvertFailed,  //가속화	설정	오류
-	bcnmafiacart.ErrMediaConverter1042:    bcnmafiacart.PostFileStConvertFailed,  //작업에	가속화된	트랜스코딩을	위한	충분한	처리	능력이	필요하지	않습니다.
-	bcnmafiacart.ErrMediaConverter1056:    bcnmafiacart.PostFileStConvertFailed,  //파일	열기	오류
-	bcnmafiacart.ErrMediaConverter1060:    bcnmafiacart.PostFileStConvertFailed,  //클리핑	오류
-	bcnmafiacart.ErrMediaConverter1075:    bcnmafiacart.PostFileStConvertFailed,  //Demuxer	구문	분석	오류
-	bcnmafiacart.ErrMediaConverter1076:    bcnmafiacart.PostFileStConvertFailed,  //소스	읽기	오류
-	bcnmafiacart.ErrMediaConverter1080:    bcnmafiacart.PostFileStConvertFailed,  //MXF	출력	오류
-	bcnmafiacart.ErrMediaConverter1091:    bcnmafiacart.PostFileStConvertFailed,  //암호화	오류
-	bcnmafiacart.ErrMediaConverter1092:    bcnmafiacart.PostFileStConvertError,   //오디오	초기화	오류	디코딩
-	bcnmafiacart.ErrMediaConverter1401:    bcnmafiacart.PostFileStConvertFailed,  //권한	문제
-	bcnmafiacart.ErrMediaConverter1404:    bcnmafiacart.PostFileStConvertFailed,  //파일	열기	오류
-	bcnmafiacart.ErrMediaConverter1432:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1433:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1434:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1515:    bcnmafiacart.PostFileStConvertFailed,  //IAM	역할	오류
-	bcnmafiacart.ErrMediaConverter1522:    bcnmafiacart.PostFileStConvertError,   //Terminated
-	bcnmafiacart.ErrMediaConverter1550:    bcnmafiacart.PostFileStConvertError,   //가속화	결함
-	bcnmafiacart.ErrMediaConverter1999:    bcnmafiacart.PostFileStConvertError,   //알	수	없는	오류
-	bcnmafiacart.ErrMediaConverter3400:    bcnmafiacart.PostFileStConvertFailed,  //HLS	입력이	요구	사항을	충족하지	않음
-	bcnmafiacart.ErrMediaConverter3401:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	파일	액세스가	승인되지	않음
-	bcnmafiacart.ErrMediaConverter3403:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	액세스	금지됨
-	bcnmafiacart.ErrMediaConverter3404:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	파일을	찾을	수	없음
-	bcnmafiacart.ErrMediaConverter3408:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	업로드	오류
-	bcnmafiacart.ErrMediaConverter3450:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	서버	오류
-	bcnmafiacart.ErrMediaConverter3451:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	서버	연결	오류
-	bcnmafiacart.ErrMediaConverter3457:    bcnmafiacart.PostFileStConvertFailed,  //정책에	따라	입력이	허용되지	않음
-	bcnmafiacart.ErrMediaConverter3999:    bcnmafiacart.PostFileStConvertFailed,  //HTTP	알	수	없는	오류
+	bcnmafiacart.ErrMediaConverterNothing: bcnmafiacart.PostFileStConvertSuccess, // 입력	오류
+	bcnmafiacart.ErrMediaConverter1010:    bcnmafiacart.PostFileStConvertFailed,  // 입력	오류
+	bcnmafiacart.ErrMediaConverter1020:    bcnmafiacart.PostFileStConvertFailed,  // 비디오	오류
+	bcnmafiacart.ErrMediaConverter1021:    bcnmafiacart.PostFileStConvertFailed,  // 오디오	오류
+	bcnmafiacart.ErrMediaConverter1030:    bcnmafiacart.PostFileStConvertFailed,  // 지원되지	않는	코덱
+	bcnmafiacart.ErrMediaConverter1040:    bcnmafiacart.PostFileStConvertFailed,  // 설정	오류
+	bcnmafiacart.ErrMediaConverter1041:    bcnmafiacart.PostFileStConvertFailed,  // 가속화	설정	오류
+	bcnmafiacart.ErrMediaConverter1042:    bcnmafiacart.PostFileStConvertFailed,  // 작업에	가속화된	트랜스코딩을	위한	충분한	처리	능력이	필요하지	않습니다.
+	bcnmafiacart.ErrMediaConverter1056:    bcnmafiacart.PostFileStConvertFailed,  // 파일	열기	오류
+	bcnmafiacart.ErrMediaConverter1060:    bcnmafiacart.PostFileStConvertFailed,  // 클리핑	오류
+	bcnmafiacart.ErrMediaConverter1075:    bcnmafiacart.PostFileStConvertFailed,  // Demuxer	구문	분석	오류
+	bcnmafiacart.ErrMediaConverter1076:    bcnmafiacart.PostFileStConvertFailed,  // 소스	읽기	오류
+	bcnmafiacart.ErrMediaConverter1080:    bcnmafiacart.PostFileStConvertFailed,  // MXF	출력	오류
+	bcnmafiacart.ErrMediaConverter1091:    bcnmafiacart.PostFileStConvertFailed,  // 암호화	오류
+	bcnmafiacart.ErrMediaConverter1092:    bcnmafiacart.PostFileStConvertError,   // 오디오	초기화	오류	디코딩
+	bcnmafiacart.ErrMediaConverter1401:    bcnmafiacart.PostFileStConvertFailed,  // 권한	문제
+	bcnmafiacart.ErrMediaConverter1404:    bcnmafiacart.PostFileStConvertFailed,  // 파일	열기	오류
+	bcnmafiacart.ErrMediaConverter1432:    bcnmafiacart.PostFileStConvertFailed,  // IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1433:    bcnmafiacart.PostFileStConvertFailed,  // IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1434:    bcnmafiacart.PostFileStConvertFailed,  // IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1515:    bcnmafiacart.PostFileStConvertFailed,  // IAM	역할	오류
+	bcnmafiacart.ErrMediaConverter1522:    bcnmafiacart.PostFileStConvertError,   // Terminated
+	bcnmafiacart.ErrMediaConverter1550:    bcnmafiacart.PostFileStConvertError,   // 가속화	결함
+	bcnmafiacart.ErrMediaConverter1999:    bcnmafiacart.PostFileStConvertError,   // 알	수	없는	오류
+	bcnmafiacart.ErrMediaConverter3400:    bcnmafiacart.PostFileStConvertFailed,  // HLS	입력이	요구	사항을	충족하지	않음
+	bcnmafiacart.ErrMediaConverter3401:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	파일	액세스가	승인되지	않음
+	bcnmafiacart.ErrMediaConverter3403:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	액세스	금지됨
+	bcnmafiacart.ErrMediaConverter3404:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	파일을	찾을	수	없음
+	bcnmafiacart.ErrMediaConverter3408:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	업로드	오류
+	bcnmafiacart.ErrMediaConverter3450:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	서버	오류
+	bcnmafiacart.ErrMediaConverter3451:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	서버	연결	오류
+	bcnmafiacart.ErrMediaConverter3457:    bcnmafiacart.PostFileStConvertFailed,  // 정책에	따라	입력이	허용되지	않음
+	bcnmafiacart.ErrMediaConverter3999:    bcnmafiacart.PostFileStConvertFailed,  // HTTP	알	수	없는	오류
 }
 
 // ShtplBrdReg : SHTP-01-001 숏플 게시판 등록 요청
@@ -827,8 +828,8 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		postFile          dbmlmafiacart.PostFile
 		postFiles         []dbmlmafiacart.PostFile
 
-		mediaConvertClient utility.MediaConvertClient
-		jobInfo            utility.JobInfo
+		mediaConvertClient *awssdk.MediaConvertClient
+		jobInfo            awssdk.JobInfo
 		srvrTime           time.Time
 		err, txErr         error
 		enc, encNew        *utility.ErrNCode
@@ -944,7 +945,13 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	{ // 컨버팅된 동영상 파일 삭제
 		// 미디어컨버터 생성
-		mediaConvertClient = utility.NewMediaConvertClient()
+		mediaConvertClient, err = awssdk.NewMediaConvertClient()
+		if err != nil {
+			encNew.SetTag("PostDel --> NewMediaConvertClient()").
+				SetErrCode(bcnmafiacommon.E002400017, bcnmafiacommon.E002400017Caus, bcnmafiacommon.E002400017Msg).SetErr(err).
+				Logfs("cartPost", cartPost)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
 
 		// 게시물 동영상 파일 목록 조회
 		postFile.CartPostRegId = cartPost.CartPostRegId
@@ -2012,9 +2019,9 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	// 변환OD 를 업데이트 해줘야만 취소할 때 이 변환ID 로 취소시킬 수 있음
 	postFile.PostFileStCd = string(PostFiltStCdMapFromLambda[bcnmafiacart.ErrStreamingLambda(pRequest.ErrCd)])
 	// job 생성이 안되었기 때문에 jobInfo는 없음
-	//if len(postFile.PostFileStCd) < 1 {
+	// if len(postFile.PostFileStCd) < 1 {
 	//	postFile.PostFileStCd = string(PostFiltStCdMapFromMediaConverter[bcnmafiacart.ErrMediaConverter(pRequest.JobInfo.ErrCd)])
-	//}
+	// }
 	postFile.ErrCd = pRequest.ErrCd
 	postFile.ErrMsg = pRequest.ErrMsg
 	postFile.TrnfId = pRequest.JobInfo.Id
