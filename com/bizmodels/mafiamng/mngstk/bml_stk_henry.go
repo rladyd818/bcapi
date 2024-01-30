@@ -1,6 +1,7 @@
 package mngstk
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/utility/page"
 	"database/sql"
 	"github.com/shopspring/decimal"
@@ -15,8 +16,7 @@ type StkPlcyListInqReq struct {
 	TrmSrchDvCd string `json:"term_search_div_code" binding:"omitempty"` //기간검색구분코드
 	SrchStrdt   string `json:"search_startdt" binding:"omitempty"`       //검색시작일
 	SrchEnddt   string `json:"search_enddate" binding:"omitempty"`       //검색종료일
-	PageNo      int64  `json:"page_number" binding:"required"`           //페이지번호
-	Pagerecnum  int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type StkPlcyListInqReply struct {
 	StkPlcyList []StkPlcyListForStkPlcyListInqReq `json:"stakg_policy_list"` //스테이킹정책목록
@@ -119,8 +119,7 @@ type StkRwrdPlcyListInqReq struct {
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"omitempty"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"omitempty"`     //코인토큰코드
 	SmctrtCd   string `json:"smartcontract_code" binding:"omitempty"`  //스마트컨트랙트코드
-	PageNo     int64  `json:"page_number" binding:"required"`          //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`           //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type StkRwrdPlcyListInqReply struct {
 	StkRwrdPlcyList []StkRwrdPlcyListForStkRwrdPlcyListInqReq `json:"stakg_reward_policy_list"` //스테이킹보상정책목록
@@ -223,8 +222,7 @@ type CartStkPlcyListInqReq struct {
 	StkTrmSrchDvCd string `json:"stakg_term_search_div_code" binding:"omitempty"` //스테이킹기간검색구분코드
 	SrchStrdt      string `json:"search_startdt" binding:"omitempty"`             //검색시작일
 	SrchEnddt      string `json:"search_enddate" binding:"omitempty"`             //검색종료일
-	PageNo         int64  `json:"page_number" binding:"required"`                 //페이지번호
-	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                  //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type CartStkPlcyListInqReply struct {
 	CartStkPlcyList []StkPlcyListForCartStkPlcyListInqReq `json:"cartl_stakg_policy_list"` //카르텔스테이킹정책목록
@@ -311,8 +309,7 @@ type CartStkRwrdPlcyListInqReq struct {
 	BlkchnDvCd string `json:"blockchain_div_code" binding:"required"` //블록체인구분코드
 	CoinTknCd  string `json:"coin_token_code" binding:"required"`     //코인토큰코드
 	SmctrtCd   string `json:"smartcontract_code" binding:"required"`  //스마트컨트랙트코드
-	PageNo     int64  `json:"page_number" binding:"required"`         //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`          //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type CartStkRwrdPlcyListInqReply struct {
 	StkRwrdPlcyList []StkRwrdPlcyListCartStkRwrdPlcyListInqReq `json:"stakg_reward_policy_list"` //스테이킹보상정책목록
