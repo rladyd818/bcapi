@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	_ "bcapi/app"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
@@ -11089,7 +11090,7 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties  []bmlmafiacart.SymptyForPostInfoInq
 		coments   []bmlmafiacart.ComentForPostInfoInq
-		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		// postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
 		votInfo bmlmafiacart.VotInfoForPostInfoInq
 		vots    []bmlmafiacart.VotItemForPostInfoInq
 
@@ -11103,7 +11104,7 @@ func PostInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	_ = utility.RecastStruct(pRequest, &req)
 
 	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	// encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -13058,7 +13059,7 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties  []bmlmafiacart.SymptyForPostInfoInq
 		coments   []bmlmafiacart.ComentForPostInfoInq
-		//postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
+		// postSscrpPlans []bmlmafiassc.PostSscrpPlanList4SscrpPostInfoInqReply
 		votInfo bmlmafiacart.VotInfoForPostInfoInq
 		vots    []bmlmafiacart.VotItemForPostInfoInq
 
@@ -13072,7 +13073,7 @@ func CartNotiMttrInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	_ = utility.RecastStruct(pRequest, &req)
 
 	post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNoticemttrs, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	// encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

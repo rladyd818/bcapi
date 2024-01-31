@@ -1,6 +1,7 @@
 package utility
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bufio"

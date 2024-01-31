@@ -1,6 +1,7 @@
 package bizmafiamngservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"

@@ -13,7 +13,7 @@ import (
 
 var sysUseConfig SysUseConfig
 
-func init() {
+func _init() {
 	// 1. os.Args 를 바탕으로 system 설정 초기화
 	sysUseConfig.initWithArgs()
 

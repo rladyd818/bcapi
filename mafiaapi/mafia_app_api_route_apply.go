@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -106,7 +107,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
 		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                        // COM-05-012 시스템 이미지 목록 조회
-		//rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
+		// rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
 
 	}
 

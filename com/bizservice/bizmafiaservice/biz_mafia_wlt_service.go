@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -728,7 +729,7 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 	var ret bmlmafiawlt.MmbWltDptwdlListInqReply
 
 	// 쿼리 개선
-	//SELECT DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
+	// SELECT DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,
 	//	mwti.trsn_id,
 	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = mwti.trms_st_cd) as trms_st_nm,
 	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL007' AND com_cd = mwti.wlt_trsc_dv_cd) as trms_dv_nm,
@@ -740,12 +741,12 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 	//	mwti.trms_coin as trms_coin_tkn_qnt,
 	//	mwti.wdrw_mmb_reg_id,
 	//	mwti.rcv_mmb_reg_id
-	//FROM (SELECT trsc_reg_id, inout_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_trsc_dv_cd, trms_dv_cd, trms_st_cd, wdrw_mmb_reg_id, wdrw_wlt_addr, rcv_mmb_reg_id, rcv_wlt_addr, smctrt_addr, trms_coin, trms_coin_comm, trsn_id, trms_reqdt, trmsdt, trms_cancldt, wlt_trsc_no, mmb_reg_id, wlt_reg_seq, plfrm_trms_comm
-	//from mmb_wlt_trsc_info WHERE coin_tkn_cd = 'BC00200003' and wdrw_mmb_reg_id = 'M20221222051947nwvkn' or rcv_mmb_reg_id = 'M20221222051947nwvkn') mwti
-	//ORDER BY trmsdt DESC LIMIT 100
+	// FROM (SELECT trsc_reg_id, inout_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_trsc_dv_cd, trms_dv_cd, trms_st_cd, wdrw_mmb_reg_id, wdrw_wlt_addr, rcv_mmb_reg_id, rcv_wlt_addr, smctrt_addr, trms_coin, trms_coin_comm, trsn_id, trms_reqdt, trmsdt, trms_cancldt, wlt_trsc_no, mmb_reg_id, wlt_reg_seq, plfrm_trms_comm
+	// from mmb_wlt_trsc_info WHERE coin_tkn_cd = 'BC00200003' and wdrw_mmb_reg_id = 'M20221222051947nwvkn' or rcv_mmb_reg_id = 'M20221222051947nwvkn') mwti
+	// ORDER BY trmsdt DESC LIMIT 100
 
 	// 원본
-	//dbWltTrscInfo := db.Distinct(`
+	// dbWltTrscInfo := db.Distinct(`
 	//	DATE_FORMAT(trmsdt, '%Y.%m.%d %T') as trmsdt,
 	//	trsn_id,
 	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd_grp_id = 'WL003' AND com_cd = trms_st_cd) as trms_st_nm,
@@ -756,11 +757,11 @@ func MmbWltDptwdlListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbW
 	//	rcv_wlt_addr,
 	//	(SELECT com_cd_nm FROM com_cd_info WHERE com_cd = mwti.coin_tkn_cd) as trms_coin_nm,
 	//	trms_coin as trms_coin_tkn_qnt
-	//`)
-	//dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
-	//dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.coin_tkn_cd = mwti.coin_tkn_cd and mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
-	//dbWltTrscInfo = dbWltTrscInfo.Where("mwti.coin_tkn_cd = ? and mw.mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", pMmbWltDptwdlListInq.CoinTknCd, pMmbWltDptwdlListInq.MmbNo)
-	//dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltDptwdlListInq.PageNo), int(pMmbWltDptwdlListInq.Pagerecnum), "trmsdt DESC"))
+	// `)
+	// dbWltTrscInfo = dbWltTrscInfo.Table("mmb_wlt_trsc_info mwti")
+	// dbWltTrscInfo = dbWltTrscInfo.Joins("JOIN mmb_wlt mw ON mw.coin_tkn_cd = mwti.coin_tkn_cd and mw.wlt_addr = mwti.wdrw_wlt_addr or mw.wlt_addr = mwti.rcv_wlt_addr")
+	// dbWltTrscInfo = dbWltTrscInfo.Where("mwti.coin_tkn_cd = ? and mw.mmb_reg_id = (select mmb_reg_id from mmb_info where mmb_no = ?)", pMmbWltDptwdlListInq.CoinTknCd, pMmbWltDptwdlListInq.MmbNo)
+	// dbWltTrscInfo = dbWltTrscInfo.Scopes(utility.MblePaginate(int(pMmbWltDptwdlListInq.PageNo), int(pMmbWltDptwdlListInq.Pagerecnum), "trmsdt DESC"))
 
 	dbWltTrscInfo := db.Select(`
 		DATE_FORMAT(mwti.trmsdt, '%Y.%m.%d %T') as trmsdt,

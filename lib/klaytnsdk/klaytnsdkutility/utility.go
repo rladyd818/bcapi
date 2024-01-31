@@ -1,6 +1,8 @@
 package klaytnsdkutility
 
 import (
+	_ "bcapi/app"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
 	"context"
 	"crypto/ecdsa"
@@ -15,7 +17,6 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	utility "bcapi/lib/utility"
 	"math/big"

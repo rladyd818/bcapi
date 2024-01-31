@@ -1,8 +1,10 @@
 package ethsdkutility
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"bytes"
@@ -22,8 +24,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-
-	bmlcommon "bcapi/com/bizmodels/common"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
@@ -134,11 +134,11 @@ func GetBalance(pClient *ethclient.Client, pAddress string) (decimal.Decimal, st
 	}
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetBalance->balanceAt", balanceAt)
 
-	//fbalance := new(big.Float)
-	//fbalance.SetString(balanceAt.String())
-	//ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
-	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
-	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
+	// fbalance := new(big.Float)
+	// fbalance.SetString(balanceAt.String())
+	// ethValue := new(big.Float).Quo(fbalance, big.NewFloat(math.Pow10(18)))
+	// utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetBalance->fbalance", fbalance)
+	// utility.PrintLog(nil, bcncommon.SystemLogDebug, "GetBalance->ethValue", ethValue)
 
 	pendingBalance, err := pClient.PendingBalanceAt(context.Background(), account)
 	if err != nil {
@@ -336,7 +336,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		return rtnVal, err
 	}
 
-	//fetch the last use nonce of account
+	// fetch the last use nonce of account
 	trmsAddr := ethcommon.HexToAddress(pTrmsAddr)
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->trmsAddr", trmsAddr)
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->trmsAddr.Hex()", trmsAddr.Hex())
@@ -372,7 +372,7 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		return rtnVal, err
 	}
 
-	//to := common.HexToAddress(pToAddress)
+	// to := common.HexToAddress(pToAddress)
 
 	value, err := hexutil.DecodeBig(pSendCoin)
 	if err != nil {
@@ -474,18 +474,18 @@ func TransferEth(pClient *ethclient.Client, pPrivateKey *ecdsa.PrivateKey, pTrms
 		return rtnVal, err
 	}
 
-	////
-	//receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
-	//if err != nil {
+	// //
+	// receipt, err := pClient.TransactionReceipt(context.Background(), signedTx.Hash())
+	// if err != nil {
 	//	utility.PrintLog(nil, bcncommon.SystemLogError, "TransferEth->TransactionReceipt", err)
 	//	return rtnVal, err
-	//}
-	//if receipt == nil {
+	// }
+	// if receipt == nil {
 	//	utility.PrintLog(nil, bcncommon.SystemLogError, "TransferEth->receipt null", receipt)
 	//	return rtnVal, err
-	//}
+	// }
 	//
-	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
+	// utility.PrintLog(nil, bcncommon.SystemLogDebug, "TransferEth->receipt.Status", receipt.Status)
 
 	return rtnVal, nil
 }
@@ -593,36 +593,36 @@ func SigRSV(isig interface{}) ([32]byte, [32]byte, uint8) {
 }
 
 //
-//// Create an account
-//key, err := crypto.GenerateKey()
+// // Create an account
+// key, err := crypto.GenerateKey()
 //
-//// Get the address
-//address := crypto.PubkeyToAddress(key.PublicKey).Hex()
-//// 0x8ee3333cDE801ceE9471ADf23370c48b011f82a6
+// // Get the address
+// address := crypto.PubkeyToAddress(key.PublicKey).Hex()
+// // 0x8ee3333cDE801ceE9471ADf23370c48b011f82a6
 //
-//// Get the private key
-//privateKey := hex.EncodeToString(key.D.Bytes())
-//// 05b14254a1d0c77a49eae3bdf080f926a2df17d8e2ebdf7af941ea001481e57f
+// // Get the private key
+// privateKey := hex.EncodeToString(key.D.Bytes())
+// // 05b14254a1d0c77a49eae3bdf080f926a2df17d8e2ebdf7af941ea001481e57f
 
 //
-//privateKey,_ := crypto.GenerateKey()
+// privateKey,_ := crypto.GenerateKey()
 //
-//privateKeyBytes := crypto.FromECDSA(privateKey)
-//fmt.Printf("Private key: %s\n",hexutil.Encode(privateKeyBytes)[2:])
+// privateKeyBytes := crypto.FromECDSA(privateKey)
+// fmt.Printf("Private key: %s\n",hexutil.Encode(privateKeyBytes)[2:])
 //
-//publicKey := privateKey.Public()
-//publicKeyECDSA, _ := publicKey.(*ecdsa.PublicKey)
+// publicKey := privateKey.Public()
+// publicKeyECDSA, _ := publicKey.(*ecdsa.PublicKey)
 //
 //
-//publicKeyBytes := crypto.FromECDSAPub(publicKeyECDSA)
-//fmt.Printf("Public key:\t %s\n",hexutil.Encode(publicKeyBytes)[4:])
+// publicKeyBytes := crypto.FromECDSAPub(publicKeyECDSA)
+// fmt.Printf("Public key:\t %s\n",hexutil.Encode(publicKeyBytes)[4:])
 //
-//address := crypto.PubkeyToAddress(*publicKeyECDSA).Hex()
-//fmt.Printf("Public address (from ECDSA): \t%s\n",address)
+// address := crypto.PubkeyToAddress(*publicKeyECDSA).Hex()
+// fmt.Printf("Public address (from ECDSA): \t%s\n",address)
 //
-//hash := sha3.NewLegacyKeccak256()
-//hash.Write(publicKeyBytes[1:])
-//fmt.Printf("Public address (Hash of public key):\t%s\n",hexutil.Encode(hash.Sum(nil)[12:]))
+// hash := sha3.NewLegacyKeccak256()
+// hash.Write(publicKeyBytes[1:])
+// fmt.Printf("Public address (Hash of public key):\t%s\n",hexutil.Encode(hash.Sum(nil)[12:]))
 
 // ConvertTx : *types.Transaction의 트랜젝션 데이터들을 web3.Transaction으로 변환하여 반환함
 // @Summary :

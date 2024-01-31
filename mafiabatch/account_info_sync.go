@@ -1,6 +1,7 @@
 package mafiabatch
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -50,13 +51,13 @@ func setWork4AccountSync(b *batch.Batch, workName, bachExecCd string, workArg in
 	case bcncommon.SystemRunModeMafiaBatch:
 		blkchnDvCds = []string{blkchnDvCdKlaytn, blkchnDvCdEth, blkchnDvCdPolygon}
 
-	//case bcncommon.SystemRunModeMafiaBatchKlaytn:
+	// case bcncommon.SystemRunModeMafiaBatchKlaytn:
 	//	blkchnDvCds = []string{blkchnDvCdKlaytn}
 	//
-	//case bcncommon.SystemRunModeMafiaBatchEth:
+	// case bcncommon.SystemRunModeMafiaBatchEth:
 	//	blkchnDvCds = []string{blkchnDvCdEth}
 	//
-	//case bcncommon.SystemRunModeMafiaBatchPolygon:
+	// case bcncommon.SystemRunModeMafiaBatchPolygon:
 	//	blkchnDvCds = []string{blkchnDvCdPolygon}
 
 	default:
@@ -294,14 +295,14 @@ func stringToAddress(hexAddr *blkchnAddr, s string) error {
 		s = zeroString[:blkchnAddrLen*2-len(s)] + s
 	}
 
-	//size := len(addr)
-	//p := uintptr(unsafe.Pointer(&addr))
+	// size := len(addr)
+	// p := uintptr(unsafe.Pointer(&addr))
 	//
-	//var sliceAddr []byte
-	//sh := (*reflect.SliceHeader)(unsafe.Pointer(&sliceAddr))
-	//sh.Data = p
-	//sh.Len = size
-	//sh.Cap = size
+	// var sliceAddr []byte
+	// sh := (*reflect.SliceHeader)(unsafe.Pointer(&sliceAddr))
+	// sh.Data = p
+	// sh.Len = size
+	// sh.Cap = size
 
 	sliceAddr := make([]byte, blkchnAddrLen)
 	decLen, err := hex.Decode(sliceAddr, []byte(s))

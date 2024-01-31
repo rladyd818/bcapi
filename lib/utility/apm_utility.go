@@ -1,11 +1,12 @@
 package utility
 
 import (
+	_ "bcapi/app"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"fmt"
 	"os"
 	"strings"
 
-	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/pinpoint-apm/pinpoint-go-agent"
 )
 

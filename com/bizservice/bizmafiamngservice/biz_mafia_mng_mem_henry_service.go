@@ -1,6 +1,7 @@
 package bizmafiamngservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
@@ -1364,7 +1365,7 @@ func MmbMgntBltnatclListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pReq
 			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`inner join com_cd_info ccist
 					on ccist.com_cd = cp.post_st_cd`)
-	//기간 검색조건
+	// 기간 검색조건
 	if len(pRequest.TrmSrchStrdt) > 0 {
 		// 종료일은 없는 경우 오늘날짜로 조회
 		if len(pRequest.TrmSrchEnddt) < 1 {
@@ -1721,7 +1722,7 @@ func MmbMgntBltnatclComentListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo
 		Joins(`inner join post_coment pc
     				on cp.cart_post_reg_id = pc.cart_post_reg_id
 					and pc.coment like ? escape ?`, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
-	//기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
+	// 기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
 	if len(pRequest.TrmSrchDvCd) > 0 {
 		if len(pRequest.TrmSrchEnddt) < 1 {
 			// DB 시간 조회
@@ -1875,7 +1876,7 @@ func MmbMgntCartBltnatclScorHist(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo,
 					and mi.mmb_reg_id = mcsah.mmb_reg_id`).
 		Joins(`inner join com_cd_info cciscqs
     				on cciscqs.com_cd = mcsah.scor_acqs_cd`)
-	//기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
+	// 기간 검색조건 : 종료일은 없는 경우 오늘날짜로 조회
 	if len(pRequest.AcqtdtSrchStrdt) > 0 {
 		if len(pRequest.AcqtdtSrchEnddt) < 1 {
 			// DB 시간 조회
@@ -2309,9 +2310,9 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 			bcnmafiacommon.WltStatusUse,
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
-			//코인토큰구분코드
+			// 코인토큰구분코드
 			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
-			//지갑주소
+			// 지갑주소
 			pRequest.WltAddr,
 		).
 		Joins(`inner join (select * from mmb_wlt_trsc_info
@@ -2324,9 +2325,9 @@ func MmbMgntWltTrscListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 							or mwti.rcv_wlt_addr = mw.wlt_addr`,
 			// 블록체인구분코드
 			pRequest.BlkchnDvCd, pRequest.BlkchnDvCd, pRequest.BlkchnDvCd,
-			//코인토큰구분코드
+			// 코인토큰구분코드
 			pRequest.CoinTknDvCd, pRequest.CoinTknDvCd, pRequest.CoinTknDvCd,
-			//지갑주소
+			// 지갑주소
 			pRequest.WltAddr, pRequest.WltAddr,
 		).
 		Joins(`inner join com_cd_info ccictd

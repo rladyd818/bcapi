@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	_ "bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
 	"bytes"
@@ -75,15 +76,15 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 	}
 }
 
-//// ImgUpldReq : 이미지 업로드요청
-//// @Summary
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func ImgUpldReq(c *gin.Context) {
+// // ImgUpldReq : 이미지 업로드요청
+// // @Summary
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param mmb_no body string  true "mafia member number"
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
+// func ImgUpldReq(c *gin.Context) {
 //	// db := c.MustGet("db").(*gorm.DB)
 //	admnInfo := c.MustGet("admnInfo").(bmlmafiamnglgn.AdmnInfo)
 //
@@ -156,7 +157,7 @@ func ScrnBascInfoInqReq(c *gin.Context) {
 //		c.AbortWithStatus(400)
 //		return
 //	}
-//}
+// }
 
 // AdmnMenuListInqReq : 관리자 메뉴 목록 조회 요청
 // @Summary
@@ -400,7 +401,7 @@ func ApndFileReg(c *gin.Context) {
 			}
 			FileExtension := filepath.Ext(upldFileHeadr.Filename)
 			upldFileHeadr.Filename = phyFileName + FileExtension
-			//apndFileRegUrlReqInfo.ApndFileNm = phyFileName
+			// apndFileRegUrlReqInfo.ApndFileNm = phyFileName
 
 			// 파일을 []byte 버퍼로 읽어 들임
 			buffer, err := io.ReadAll(upldFile)

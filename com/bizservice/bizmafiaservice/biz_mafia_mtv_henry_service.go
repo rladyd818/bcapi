@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -1042,24 +1043,24 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	//	req bmlmafiacart.PostInfoInqReq
 	//
 	//	encNew *utility.ErrNCode
-	//)
+	// )
 	//
-	//encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+	// encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	//
-	//_ = utility.RecastStruct(pRequest, &req)
+	// _ = utility.RecastStruct(pRequest, &req)
 	//
-	//post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	////encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
-	//if encNew.ErrCode() != nil {
+	// post, postFiles, sympties, coments, _, votInfo, vots = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	// //encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	// if encNew.ErrCode() != nil {
 	//	return reply, false, encNew.Code(), encNew.Msg()
-	//}
+	// }
 	//
-	//_ = utility.RecastStruct(post, &reply)
-	//reply.PostFileList = postFiles
-	//reply.SymptyList = sympties
-	//reply.ComentList = coments
-	//reply.VotInfo = votInfo
-	//reply.VotList = vots
+	// _ = utility.RecastStruct(post, &reply)
+	// reply.PostFileList = postFiles
+	// reply.SymptyList = sympties
+	// reply.ComentList = coments
+	// reply.VotInfo = votInfo
+	// reply.VotList = vots
 
 	return reply, true, "", ""
 }
@@ -1582,7 +1583,7 @@ func VideoPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	_ = utility.RecastStruct(pRequest, &req)
 
 	post, postFiles, sympties, coments, _, _, _ = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, _, _)
+	// encNew.Logging("InqPostInfo()", postFiles, sympties, coments, _, _)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}

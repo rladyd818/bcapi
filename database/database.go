@@ -1,6 +1,7 @@
 package database
 
 import (
+	_ "bcapi/app"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/utility"
 	"database/sql"
@@ -12,7 +13,7 @@ import (
 	_ "github.com/pinpoint-apm/pinpoint-go-agent/plugin/mysql"
 
 	// user:password@cloudsql(project:zone:instanceId)/database
-	//_ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
+	// _ "github.com/GoogleCloudPlatform/cloudsql-proxy/proxy/dialers/mysql"
 	bcncommon "bcapi/com/bizconst/common"
 
 	"gorm.io/driver/mysql"
@@ -125,7 +126,7 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 		TraceResolverMode: true,
 	}).
 		SetConnMaxIdleTime(time.Duration(3) * time.Second).
-		//SetConnMaxLifetime(24 * time.Hour).
+		// SetConnMaxLifetime(24 * time.Hour).
 		SetConnMaxLifetime(time.Duration(30) * time.Second).
 		SetMaxIdleConns(10).
 		SetMaxOpenConns(100),

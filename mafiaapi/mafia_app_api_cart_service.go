@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"net/http"
 	"strings"
@@ -4858,15 +4859,15 @@ func SscrpUnfySscrpPtclInqReq(c *gin.Context) {
 	}
 }
 
-//// ResizeImageReq : 리사이징 테스트
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string  true "mafia member number"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func ResizeImageReq(c *gin.Context) {
+// // ResizeImageReq : 리사이징 테스트
+// // @Summary :
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param mmb_no body string  true "mafia member number"
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
+// func ResizeImageReq(c *gin.Context) {
 //	db := c.MustGet("db").(*gorm.DB)
 //
 //	// API 버전 1.0.0 처리
@@ -4907,7 +4908,7 @@ func SscrpUnfySscrpPtclInqReq(c *gin.Context) {
 //		c.AbortWithStatus(400)
 //		return
 //	}
-//}
+// }
 
 // SscrpUnfySscrpEndPtclInqReq : 구독 통합 구독 종료 내역 조회 요청
 // @Summary :

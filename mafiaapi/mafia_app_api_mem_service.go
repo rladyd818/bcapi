@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
 	"net/http"
 	"strings"
