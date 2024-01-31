@@ -6,13 +6,13 @@ import (
 	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/lib/awssdk"
 	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
-	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
@@ -40,8 +40,6 @@ import (
 
 type S3Info struct {
 	AwsS3Region    string
-	AwsAccessKey   string
-	AwsSecretKey   string
 	AwsProfileName string
 	BucketName     string
 	S3Client       *s3.Client
@@ -82,10 +80,8 @@ func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 
 func NewS3InfoByKey(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
-		BucketName:   bucketName,
+		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		BucketName:  bucketName,
 	}
 
 	s.SetConfigByKey()
@@ -122,20 +118,15 @@ func (s *S3Info) SetConfigByProfile() error {
 
 // SetConfigByKey key를 활용해서 Client 생성
 func (s *S3Info) SetConfigByKey() error {
-	// AWS 액세스 키와 시크릿 키로 정적 자격 증명 공급자 생성
-	creds := credentials.NewStaticCredentialsProvider(s.AwsAccessKey, s.AwsSecretKey, "")
 	// AWS S3 클라이언트를 구성하기 위해 기본 구성 로드 및 설정
-	cfg, err := config.LoadDefaultConfig(context.Background(),
-		config.WithCredentialsProvider(creds), // 자격 증명 공급자 설정
-		config.WithRegion(s.AwsS3Region),      // AWS 리전 설정
-	)
+	s3Client, err := awssdk.NewS3Client()
 	if err != nil {
 		log.Printf("error: %v", err)
 		// panic(err)
 		return errors.New(err.Error())
 	}
 	// S3 클라이언트 생성 및 설정
-	s.S3Client = s3.NewFromConfig(cfg)
+	s.S3Client = s3Client.Client
 	return nil
 }
 

@@ -4,6 +4,7 @@ import (
 	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/lib/awssdk"
 	"bufio"
 	"context"
 	"fmt"
@@ -359,30 +360,24 @@ func GetAwsConfig(accessKey string, secretKey string) (aws.Config, error) {
 
 // AWS s3.Client 생성
 func AwsS3Client() *s3.Client {
-	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey, bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey, "")
-	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
-	)
+	s3Client, err := awssdk.NewS3Client()
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3Client->NewS3Client", err)
 		return nil
 	}
 
-	return s3.NewFromConfig(cfg)
+	return s3Client.Client
 }
 
 // AWS s3 PresignClient 생성
 func AwsS3PresignClient() *s3.PresignClient {
-	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey, bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey, "")
-	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
-	)
+	s3Client, err := awssdk.NewS3PresignClient()
 	if err != nil {
-		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
+		PrintLog(nil, bcncommon.SystemLogDebug, "AwsS3PresignClient->NewS3PresignClient", err)
 		return nil
 	}
 
-	return s3.NewPresignClient(s3.NewFromConfig(cfg))
+	return s3Client.Client
 }
 
 // AWS S3 presigned 업로드 url
@@ -532,10 +527,8 @@ func AwsS3UploadLocalFile(info interface{}, qrFileName string, bucket int, bucke
 
 	// s3 정보
 	s3Info = S3Info{
-		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
-		BucketName:   bmlcommon.GetConfig().AwsBucketInfoBucketName[bucket],
+		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		BucketName:  bmlcommon.GetConfig().AwsBucketInfoBucketName[bucket],
 	}
 
 	// s3 설정
