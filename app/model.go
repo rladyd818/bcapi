@@ -95,11 +95,9 @@ type UseConfig struct {
 
 	Host string `yaml:"host"`
 
-	PgId      string `yaml:"pg_id"`
-	PgPw      string `yaml:"pg_pw"`
-	PgUid     string `yaml:"pg_uid"`
-	PgBaseUrl string `yaml:"pg_base_url"`
-	PgTestYn  string `yaml:"pg_test_yn"`
+	PgSecretName string `yaml:"pg_secret_name"`
+	PgBaseUrl    string `yaml:"pg_base_url"`
+	PgTestYn     string `yaml:"pg_test_yn"`
 
 	KafkaNodes []string `yaml:"kafka_nodes"`
 
@@ -138,7 +136,6 @@ type Service struct {
 	AuthConfig         AuthConfig         `yaml:"auth_config"`
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
-	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
@@ -276,18 +273,11 @@ type AutoNtryCart struct {
 type PinpointInfo struct {
 	Host string `yaml:"host"`
 }
-type SecretManagerInfo struct {
-	SecretName      string `yaml:"secret_name"`
-	SecretAccessKey string `yaml:"secret_access_key"`
-	SecretSecretKey string `yaml:"secret_secret_key"`
-}
 
 type PgInfo struct {
-	Id      string `yaml:"id"`
-	Pw      string `yaml:"pw"`
-	Uid     string `yaml:"uid"`
-	BaseUrl string `yaml:"base_url"`
-	TestYn  string `yaml:"test_yn"`
+	SecretName string `yaml:"secret_name"`
+	BaseUrl    string `yaml:"base_url"`
+	TestYn     string `yaml:"test_yn"`
 }
 
 type KafkaInfo struct {

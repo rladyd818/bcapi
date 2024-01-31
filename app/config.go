@@ -235,9 +235,7 @@ func (s *SysUseConfig) setServiceInfo(service Service) {
 
 	s.Host = service.PinpointInfo.Host
 
-	s.PgId = service.PgInfo.Id
-	s.PgPw = service.PgInfo.Pw
-	s.PgUid = service.PgInfo.Uid
+	s.PgSecretName = service.PgInfo.SecretName
 	s.PgBaseUrl = service.PgInfo.BaseUrl
 	s.PgTestYn = service.PgInfo.TestYn
 
