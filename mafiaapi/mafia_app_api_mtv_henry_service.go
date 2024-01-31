@@ -441,7 +441,8 @@ func videoPostApndFileDel(c *gin.Context) {
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoPostApndFileDelReq)}
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostApndFileDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -458,7 +459,7 @@ func videoPostApndFileDel(c *gin.Context) {
 			encNew        *utility.ErrNCode
 			resultFlag    bool
 			errCd, errMsg string
-			res           bmlmafiamtv.VideoPostApndFileDelReply
+			res           bmlmafiacart.PostInfoInqReq
 		)
 
 		encNew = utility.NewEnc(mmbInfo, bcncommon.SystemLogDebug)
@@ -501,13 +502,16 @@ func videoPostApndFileDel(c *gin.Context) {
 			return
 		}
 
-		res, resultFlag, errCd, errMsg = bizmafiaservice.VideoPostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiamtv.VideoPostApndFileDelReq), encNew)
+		// CART-17-010 게시물 첨부파일 삭제 요청 API 와 완전히 일치함
+		res, resultFlag, errCd, errMsg = bizmafiaservice.PostApndFileDel(tx, mmbInfo, reqInfo.D.(*bmlmafiacart.PostApndFileDelReq), encNew)
 		if resultFlag && len(errCd) < 1 {
-			reply, resultFlag, errCd, errMsg = bizmafiaservice.VideoPostInfoInq(db, &mmbInfo, &res)
+			var req bmlmafiamtv.VideoPostInfoInqReq
+			_ = utility.RecastStruct(res, &req)
+			reply, resultFlag, errCd, errMsg = bizmafiaservice.VideoPostInfoInq(db, &mmbInfo, &req)
 		}
 
 		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiamtv.VideoPostApndFileDelReq).CartNo,
+			CartNo:       reqInfo.D.(*bmlmafiacart.PostApndFileDelReq).CartNo,
 			Reply:        reply,
 			ResultFlag:   resultFlag,
 			ErrorCode:    errCd,

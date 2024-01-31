@@ -109,12 +109,7 @@ type VideoSersEpsodShrtListInqReq struct {
 type VideoSersEpsodShrtListInqReply = VideoSersInfoListInqReply
 
 // VideoPostInfoInqReq MTV-01-006 동영상 게시물 정보 조회
-type VideoPostInfoInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"`   //회원번호
-	CartNo string `json:"cartl_number" binding:"required"`    //카르텔번호
-	BrdNo  string `json:"board_number" binding:"required"`    //게시판번호
-	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
-}
+type VideoPostInfoInqReq = bmlmafiacart.PostInfoInqReq
 type VideoPostInfoInqReply struct {
 	BrdNo                   string                                    `json:"board_number"`                        //게시판번호
 	BrdTypCd                string                                    `json:"board_type_code"`                     //게시판유형코드
@@ -204,16 +199,6 @@ type VideoPostDelReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
 }
 type VideoPostDelReply = bmlmafiacart.PostDelReplyV110
-
-// VideoPostApndFileDelReq MTV-01-011 동영상 게시물 첨부파일 삭제
-type VideoPostApndFileDelReq struct {
-	MmbNo           string `json:"member_number" binding:"required"`                  //회원번호
-	CartNo          string `json:"cartl_number" binding:"required"`                   //카르텔번호
-	BrdNo           string `json:"board_number" binding:"required"`                   //게시판번호
-	BltnNo          string `json:"bulletin_number" binding:"required"`                //게시번호
-	PostApndFileIdx int64  `json:"post_appendix_file_indexnumber" binding:"required"` //게시물첨부파일순번
-}
-type VideoPostApndFileDelReply = VideoPostInfoInqReq
 
 // MgntVideoListInqReq MTV-01-012 관리 동영상 목록 조회
 type MgntVideoListInqReq struct {
