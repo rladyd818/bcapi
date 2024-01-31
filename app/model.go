@@ -48,17 +48,13 @@ type UseConfig struct {
 	GcloudInfoStorageImgBucketNm   string `yaml:"gcloud_info_storage_img_bucket_nm"`
 	GcloudInfoStorageImgBucketURL  string `yaml:"gcloud_info_storage_img_bucket_url"`
 
-	AwsBucketInfoAwsRegion    string   `yaml:"aws_bucket_info_aws_region"`
-	AwsBucketInfoAwsAccessKey string   `yaml:"aws_bucket_info_aws_access_key"`
-	AwsBucketInfoAwsSecretKey string   `yaml:"aws_bucket_info_aws_secret_key"`
-	AwsBucketInfoBucketName   []string `yaml:"aws_bucket_info_bucket_name"`
+	AwsBucketInfoAwsRegion  string   `yaml:"aws_bucket_info_aws_region"`
+	AwsBucketInfoBucketName []string `yaml:"aws_bucket_info_bucket_name"`
 
 	StreamingSetting []StreamingSetting `yaml:"streaming_setting"`
 
-	AwsBlockBucketInfoAwsRegion    string   `yaml:"aws_block_bucket_info_aws_region"`
-	AwsBlockBucketInfoAwsAccessKey string   `yaml:"aws_block_bucket_info_aws_access_key"`
-	AwsBlockBucketInfoAwsSecretKey string   `yaml:"aws_block_bucket_info_aws_secret_key"`
-	AwsBlockBucketInfoBucketName   []string `yaml:"aws_block_bucket_info_bucket_name"`
+	AwsBlockBucketInfoAwsRegion  string   `yaml:"aws_block_bucket_info_aws_region"`
+	AwsBlockBucketInfoBucketName []string `yaml:"aws_block_bucket_info_bucket_name"`
 
 	FirebaseInfoProjectID string `yaml:"firebase_info_project_id"`
 
@@ -181,10 +177,8 @@ type GcloudInfo struct {
 	StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 }
 type AwsBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 
 type StreamingSetting struct {
@@ -194,10 +188,8 @@ type StreamingSetting struct {
 }
 
 type AwsBlockBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 type FirebaseInfo struct {
 	ProjectID string `yaml:"project_id"`
