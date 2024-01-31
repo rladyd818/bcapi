@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -517,7 +518,7 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileDnldReq
-			//fileKey string
+			// fileKey string
 			result *s3.GetObjectOutput
 			encNew *utility.ErrNCode
 		)
@@ -649,7 +650,7 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
-			//fileKey string
+			// fileKey string
 			result *s3.GetObjectOutput
 			encNew *utility.ErrNCode
 		)
@@ -697,7 +698,7 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
-			//result      *s3.GetObjectOutput
+			// result      *s3.GetObjectOutput
 			encNew      *utility.ErrNCode
 			blobData    []byte
 			filenameExt string
@@ -722,9 +723,9 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			return
 		} else {
 			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
-			//c.Writer.Header().Set("Content-Type", *result.ContentType)
+			// c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
-			//c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
+			// c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
 
 			// 응답 헤더 설정
 			c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filenameExt))
@@ -735,7 +736,7 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			c.Writer.WriteHeader(http.StatusOK)
 			c.Writer.Write(blobData)
 
-			//defer result.Body.Close()
+			// defer result.Body.Close()
 			return
 		}
 	default:

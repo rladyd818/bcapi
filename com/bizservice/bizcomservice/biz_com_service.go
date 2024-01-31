@@ -1,6 +1,7 @@
 package bizcomservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"

@@ -1,6 +1,7 @@
 package bizmafiaservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -11,12 +12,10 @@ import (
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
 	dbmlmafiapmt "bcapi/database/dbmodels/mafia/pmt"
-	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"context"
 	"database/sql"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
 
 	as "github.com/awa/go-iap/appstore"
@@ -1316,35 +1315,17 @@ func getPintUseCdForMmbHoldPint() []string {
 }
 
 func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId string) (*asapi.JWSTransaction, error) {
-
-	// aws secrets manager에서 IAP private key 조회
-	var iapSecret bmlmafiapint.InAppPurchaseKeyInfo
-	smClient, err := awssdk.NewSecretsManagerClient()
-	if err != nil {
-		return nil, errors.Wrap(err, "NewSecretsManagerClient error")
-	}
-
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().AppStoreKeyInfo.SecretName)
-	if err != nil {
-		return nil, errors.Wrap(err, "GetSecretValue error")
-	}
-
-	if err := json.Unmarshal([]byte(value), &iapSecret); err != nil {
-		errCtx := errors.Errorf("err= %v, secretValue= %s", err, value)
-		return nil, errors.Wrap(errCtx, "IAP 관련 AWS Secrets Unmarshal 실패")
-	}
-
-	decodedPk, err := base64.StdEncoding.DecodeString(iapSecret.IapPrivateKey)
+	decodedPk, err := base64.StdEncoding.DecodeString(bmlcommon.GetConfig().IosAppIapPrivateKey)
 	if err != nil {
 		return nil, errors.Wrap(err, "iap private key 디코딩 실패")
 	}
 
 	appStoreClient := asapi.NewStoreClient(&asapi.StoreConfig{
-		KeyContent: decodedPk,          // 앱스토어에서 생성한 private key
-		BundleID:   iapSecret.BundleId, // 앱 번들 ID
-		KeyID:      iapSecret.KeyId,    // private key의 식별자
-		Issuer:     iapSecret.Issuer,   // private key를 생성한 발급자 ID
-		Sandbox:    false,              // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
+		KeyContent: decodedPk,                            // 앱스토어에서 생성한 private key
+		BundleID:   bmlcommon.GetConfig().IosAppBundleId, // 앱 번들 ID
+		KeyID:      bmlcommon.GetConfig().IosAppKeyId,    // private key의 식별자
+		Issuer:     bmlcommon.GetConfig().IosAppIssuer,   // private key를 생성한 발급자 ID
+		Sandbox:    false,                                // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
 	})
 
 	var resp *asapi.TransactionInfoResponse

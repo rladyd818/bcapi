@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"

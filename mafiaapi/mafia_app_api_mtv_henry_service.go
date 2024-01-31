@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"net/http"

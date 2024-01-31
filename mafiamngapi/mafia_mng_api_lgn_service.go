@@ -1,6 +1,7 @@
 package mafiamngapi
 
 import (
+	_ "bcapi/app"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	"net/http"
 	"strings"

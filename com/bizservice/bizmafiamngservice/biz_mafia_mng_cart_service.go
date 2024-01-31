@@ -1,6 +1,7 @@
 package bizmafiamngservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -143,7 +144,7 @@ func BosHoldCrdListInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest 
 	)
 
 	// 보스 보유 카드 목록 조회
-	//d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
+	// d1 := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "nc.nft_crd_dv_cd ASC"))
 	d1 := db.Select(`
 		nc.nft_crd_no,
 		cc1.com_cd_nm AS nft_crd_dv_nm,
@@ -742,20 +743,20 @@ func ComentDclSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bml
 		return false, bcnmafiacommon.E001205020, bcnmafiacommon.E001205020Msg
 	}
 
-	//// 증여로 인한 카드상태 업데이트
-	//srvrTime, _ := utility.GetSrvrTime(db)
-	//dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd)
-	//err = dNftCrd.Updates(map[string]interface{}{
+	// // 증여로 인한 카드상태 업데이트
+	// srvrTime, _ := utility.GetSrvrTime(db)
+	// dNftCrd := db.Table("nft_crd").Where("nft_crd_no = ? AND blkchn_dv_cd = ?", pRequest.NftCrdNo, pRequest.BlkchnDvCd)
+	// err = dNftCrd.Updates(map[string]interface{}{
 	//	"cur_ownr_mmb_reg_id": donaTgtId,
 	//	"nft_crd_st_cd":       "NF00300004",
 	//	"moddt":               srvrTime,
 	//	"modifr":              pAdmnInfo.AdmnRegId,
-	//}).Error
-	//if err != nil {
+	// }).Error
+	// if err != nil {
 	//	utility.PrintLog(nil,  bcncommon.SystemLogError, "BosCrdDona-->Update", err.Error())
 	//	utility.PrintLog(nil,  bcncommon.SystemLogError, bcnmafiamngcommon.ME000700004, err.Error())
 	//	return false, bcnmafiamngcommon.ME000700004, bcnmafiamngcommon.ME000700004Msg
-	//}
+	// }
 
 	return true, "", ""
 }
@@ -808,19 +809,19 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 카르텔 생성
 		cart := dbmlmafiacart.Cart{
-			CartRegId:   cartRegId,               //카르텔등록ID
-			CartNo:      newCartNoInfo.NewCartNo, //카르텔번호
-			CartNm:      pRequest.CartNm,         //카르텔명
-			CartStCd:    "CA00100002",            //카르텔상태코드
-			CartCredt:   srvrTime,                //카르텔생성일
-			CurMmbCnt:   1,                       //현재회원수
-			CartDestn:   pRequest.CartDestn,      //카르텔설명
-			CncrnSphrCd: pRequest.CncrnSphrCd,    //관심분야코드
-			CartLvlCd:   "CA00200001",            //카르텔레벨코드
-			NtryApvYn:   pRequest.NtryApvYn,      //가입승인여부
-			//NftCrdRegId: sNftCrd.NftCrdRegId,     //NFT카드등록ID
-			Regdt: srvrTime,            //등록일
-			Regr:  pAdmnInfo.AdmnRegId, //등록자
+			CartRegId:   cartRegId,               // 카르텔등록ID
+			CartNo:      newCartNoInfo.NewCartNo, // 카르텔번호
+			CartNm:      pRequest.CartNm,         // 카르텔명
+			CartStCd:    "CA00100002",            // 카르텔상태코드
+			CartCredt:   srvrTime,                // 카르텔생성일
+			CurMmbCnt:   1,                       // 현재회원수
+			CartDestn:   pRequest.CartDestn,      // 카르텔설명
+			CncrnSphrCd: pRequest.CncrnSphrCd,    // 관심분야코드
+			CartLvlCd:   "CA00200001",            // 카르텔레벨코드
+			NtryApvYn:   pRequest.NtryApvYn,      // 가입승인여부
+			// NftCrdRegId: sNftCrd.NftCrdRegId,     //NFT카드등록ID
+			Regdt: srvrTime,            // 등록일
+			Regr:  pAdmnInfo.AdmnRegId, // 등록자
 		}
 
 		if err := tx.Create(&cart).Error; err != nil {
@@ -853,12 +854,12 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		}
 
 		cartImg := dbmlmafiacart.CartImg{
-			CartRegId:    cartRegId,           //카르텔등록ID
-			ImgResolCd:   "CM00300001",        //이미지해상도코드
-			ImgPhycPath:  "",                  //이미지물리경로
-			ImgLogicPath: cartImgURL,          //이미지논리경로
-			Regdt:        srvrTime,            //등록일
-			Regr:         pAdmnInfo.AdmnRegId, //등록자
+			CartRegId:    cartRegId,           // 카르텔등록ID
+			ImgResolCd:   "CM00300001",        // 이미지해상도코드
+			ImgPhycPath:  "",                  // 이미지물리경로
+			ImgLogicPath: cartImgURL,          // 이미지논리경로
+			Regdt:        srvrTime,            // 등록일
+			Regr:         pAdmnInfo.AdmnRegId, // 등록자
 		}
 
 		if err := tx.Create(&cartImg).Error; err != nil {
@@ -915,22 +916,22 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 		err = d1.Find(&cartRegGrdId).Error
 		if err != nil {
 			tx.Rollback()
-			//utility.PrintLog(nil,  bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
+			// utility.PrintLog(nil,  bcncommon.SystemLogError, "CartReg->INSERT INTO cnft.cart_brd", err)
 			return false, bcncommon.E000100001, bcncommon.E000100001Msg, bmlmafiamngcart.CartRegReply{}
 		}
 
 		// 회원 가입 카르텔 정보 생성
 		mmbNtryCartInfo := dbmlmafiacart.MmbNtryCartInfo{
-			CartRegId:       cartRegId,     //카르텔등록ID
-			MmbRegId:        cartOpenRegId, //회원등록ID
-			CartMmbGrdRegId: cartRegGrdId,  //카르텔회원등급등록ID - 개설자등급ID
-			CartNtryStCd:    "CA00300004",  //카르텔가입상태코드
-			NtryReqdt:       srvrTime,      //가입요청일
-			CartAcqsScor:    0,             //카르텔취득점수
-			//ActInfoRlseYn: "Y",               //활동정보공개여부
-			NotiNotcYn:   "Y", //공지글알림여부
-			ComentNotcYn: "Y", //댓글알림여부
-			VistTcnt:     0,   //방문횟수
+			CartRegId:       cartRegId,     // 카르텔등록ID
+			MmbRegId:        cartOpenRegId, // 회원등록ID
+			CartMmbGrdRegId: cartRegGrdId,  // 카르텔회원등급등록ID - 개설자등급ID
+			CartNtryStCd:    "CA00300004",  // 카르텔가입상태코드
+			NtryReqdt:       srvrTime,      // 가입요청일
+			CartAcqsScor:    0,             // 카르텔취득점수
+			// ActInfoRlseYn: "Y",               //활동정보공개여부
+			NotiNotcYn:   "Y", // 공지글알림여부
+			ComentNotcYn: "Y", // 댓글알림여부
+			VistTcnt:     0,   // 방문횟수
 		}
 
 		if err := tx.Create(&mmbNtryCartInfo).Error; err != nil {
@@ -941,18 +942,18 @@ func CartReg(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *bmlmafiam
 
 		// 회원가입카르텔운영자정보 생성
 		mmbNtryCartAdminInfo := dbmlmafiacart.MmbNtryCartAdminInfo{
-			CartRegId:         cartRegId,     //카르텔등록ID
-			MmbRegId:          cartOpenRegId, //회원등록ID
-			AdminAppottStCd:   "CA00500001",  //운영자임명상태코드
-			AdminAuthRegdt:    srvrTime,      //운영자권한등록일
-			CartAllAuthYn:     "Y",           //전체권한여부
-			CartAdminMgntYn:   "Y",           //운영자관리여부
-			CartMmbMgntYn:     "Y",           //회원관리여부
-			CartNotiMttrRegYn: "Y",           //공지사항등록여부
-			CartBrdCreYn:      "Y",           //게시판생성여부
-			CartMmbGrdMgntYn:  "Y",           //멤버등급관리여부
-			Regdt:             srvrTime,      //등록일
-			Regr:              cartOpenRegId, //등록자
+			CartRegId:         cartRegId,     // 카르텔등록ID
+			MmbRegId:          cartOpenRegId, // 회원등록ID
+			AdminAppottStCd:   "CA00500001",  // 운영자임명상태코드
+			AdminAuthRegdt:    srvrTime,      // 운영자권한등록일
+			CartAllAuthYn:     "Y",           // 전체권한여부
+			CartAdminMgntYn:   "Y",           // 운영자관리여부
+			CartMmbMgntYn:     "Y",           // 회원관리여부
+			CartNotiMttrRegYn: "Y",           // 공지사항등록여부
+			CartBrdCreYn:      "Y",           // 게시판생성여부
+			CartMmbGrdMgntYn:  "Y",           // 멤버등급관리여부
+			Regdt:             srvrTime,      // 등록일
+			Regr:              cartOpenRegId, // 등록자
 		}
 
 		if err := tx.Create(&mmbNtryCartAdminInfo).Error; err != nil {
@@ -1514,21 +1515,21 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 카르텔 생성
 		cart := dbmlmafiacart.Cart{
-			CartRegId:        cartRegId,                             //카르텔등록ID
-			CartNo:           newCartNoInfo.NewCartNo,               //카르텔번호
-			CartNm:           cartOpenReqProcDBInfo.CartNm,          //카르텔명
-			CartStCd:         "CA00100002",                          //카르텔상태코드
-			CartCredt:        srvrTime,                              //카르텔생성일
-			CurMmbCnt:        1,                                     //현재회원수
-			CartDestn:        cartOpenReqProcDBInfo.CartDestn,       //카르텔설명
-			CncrnSphrCd:      cartOpenReqProcDBInfo.CncrnSphrCd,     //관심분야코드
-			CartLvlCd:        "CA00200001",                          //카르텔레벨코드
-			NtryApvYn:        cartOpenReqProcDBInfo.NtryApvYn,       //가입승인여부
-			CartOpenReqRegId: cartOpenReqRegId,                      //카르텔개설요청등록ID
-			SscrpPlanCommRt:  cartOpenReqProcDBInfo.SscrpPlanCommRt, //구독플랜수수료율
-			PintWdrwCommRt:   cartOpenReqProcDBInfo.PintWdrwCommRt,  //포인트출금수수료율
-			Regdt:            srvrTime,                              //등록일
-			Regr:             cartOpenMmbRegId,                      //등록자
+			CartRegId:        cartRegId,                             // 카르텔등록ID
+			CartNo:           newCartNoInfo.NewCartNo,               // 카르텔번호
+			CartNm:           cartOpenReqProcDBInfo.CartNm,          // 카르텔명
+			CartStCd:         "CA00100002",                          // 카르텔상태코드
+			CartCredt:        srvrTime,                              // 카르텔생성일
+			CurMmbCnt:        1,                                     // 현재회원수
+			CartDestn:        cartOpenReqProcDBInfo.CartDestn,       // 카르텔설명
+			CncrnSphrCd:      cartOpenReqProcDBInfo.CncrnSphrCd,     // 관심분야코드
+			CartLvlCd:        "CA00200001",                          // 카르텔레벨코드
+			NtryApvYn:        cartOpenReqProcDBInfo.NtryApvYn,       // 가입승인여부
+			CartOpenReqRegId: cartOpenReqRegId,                      // 카르텔개설요청등록ID
+			SscrpPlanCommRt:  cartOpenReqProcDBInfo.SscrpPlanCommRt, // 구독플랜수수료율
+			PintWdrwCommRt:   cartOpenReqProcDBInfo.PintWdrwCommRt,  // 포인트출금수수료율
+			Regdt:            srvrTime,                              // 등록일
+			Regr:             cartOpenMmbRegId,                      // 등록자
 		}
 
 		if err := tx.Create(&cart).Error; err != nil {
@@ -1599,12 +1600,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cartProfImgURL = strings.Replace(cartOpenReqProcDBInfo.CartProfImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				cartProfImgSave := dbmlmafiacart.CartImg{
-					CartRegId:    cartRegId,           //카르텔등록ID
-					ImgResolCd:   s.sizePath,          //이미지해상도코드
-					ImgPhycPath:  "",                  //이미지물리경로
-					ImgLogicPath: cartProfImgURL,      //이미지논리경로
-					Regdt:        srvrTime,            //등록일
-					Regr:         pAdmnInfo.AdmnRegId, //등록자
+					CartRegId:    cartRegId,           // 카르텔등록ID
+					ImgResolCd:   s.sizePath,          // 이미지해상도코드
+					ImgPhycPath:  "",                  // 이미지물리경로
+					ImgLogicPath: cartProfImgURL,      // 이미지논리경로
+					Regdt:        srvrTime,            // 등록일
+					Regr:         pAdmnInfo.AdmnRegId, // 등록자
 				}
 				if s.sizePath != bcnmafiacart.ImgSize1 {
 					cartProfImgs = append(cartProfImgs, cartProfImgSave)
@@ -1677,12 +1678,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cartWebCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				cartWebCovImgSave := dbmlmafiacart.CartImg{
-					CartRegId:    cartRegId,           //카르텔등록ID
-					ImgResolCd:   s.sizePath,          //이미지해상도코드
-					ImgPhycPath:  "",                  //이미지물리경로
-					ImgLogicPath: cartWebCvrImgURL,    //이미지논리경로
-					Regdt:        srvrTime,            //등록일
-					Regr:         pAdmnInfo.AdmnRegId, //등록자
+					CartRegId:    cartRegId,           // 카르텔등록ID
+					ImgResolCd:   s.sizePath,          // 이미지해상도코드
+					ImgPhycPath:  "",                  // 이미지물리경로
+					ImgLogicPath: cartWebCvrImgURL,    // 이미지논리경로
+					Regdt:        srvrTime,            // 등록일
+					Regr:         pAdmnInfo.AdmnRegId, // 등록자
 				}
 
 				if s.sizePath != bcnmafiacart.ImgSize1 {
@@ -1756,12 +1757,12 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 				cartMbleCvrImgURL = strings.Replace(cartOpenReqProcDBInfo.CartMbleCvrImg, u.EscapedPath(), "/"+pTgtUrl, -1)
 
 				cartMbleCovImgSave := dbmlmafiacart.CartImg{
-					CartRegId:    cartRegId,           //카르텔등록ID
-					ImgResolCd:   s.sizePath,          //이미지해상도코드
-					ImgPhycPath:  "",                  //이미지물리경로
-					ImgLogicPath: cartMbleCvrImgURL,   //이미지논리경로
-					Regdt:        srvrTime,            //등록일
-					Regr:         pAdmnInfo.AdmnRegId, //등록자
+					CartRegId:    cartRegId,           // 카르텔등록ID
+					ImgResolCd:   s.sizePath,          // 이미지해상도코드
+					ImgPhycPath:  "",                  // 이미지물리경로
+					ImgLogicPath: cartMbleCvrImgURL,   // 이미지논리경로
+					Regdt:        srvrTime,            // 등록일
+					Regr:         pAdmnInfo.AdmnRegId, // 등록자
 				}
 
 				if s.sizePath != bcnmafiacart.ImgSize1 {
@@ -1833,16 +1834,16 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 회원 가입 카르텔 정보 생성
 		mmbNtryCartInfo := dbmlmafiacart.MmbNtryCartInfo{
-			CartRegId:       cartRegId,        //카르텔등록ID
-			MmbRegId:        cartOpenMmbRegId, //회원등록ID
-			CartMmbGrdRegId: cartRegGrdId,     //카르텔회원등급등록ID - 개설자등급ID
-			CartNtryStCd:    "CA00300004",     //카르텔가입상태코드
-			NtryReqdt:       srvrTime,         //가입요청일
-			CartAcqsScor:    0,                //카르텔취득점수
-			//ActInfoRlseYn: "Y",               //활동정보공개여부
-			NotiNotcYn:   "Y", //공지글알림여부
-			ComentNotcYn: "Y", //댓글알림여부
-			VistTcnt:     0,   //방문횟수
+			CartRegId:       cartRegId,        // 카르텔등록ID
+			MmbRegId:        cartOpenMmbRegId, // 회원등록ID
+			CartMmbGrdRegId: cartRegGrdId,     // 카르텔회원등급등록ID - 개설자등급ID
+			CartNtryStCd:    "CA00300004",     // 카르텔가입상태코드
+			NtryReqdt:       srvrTime,         // 가입요청일
+			CartAcqsScor:    0,                // 카르텔취득점수
+			// ActInfoRlseYn: "Y",               //활동정보공개여부
+			NotiNotcYn:   "Y", // 공지글알림여부
+			ComentNotcYn: "Y", // 댓글알림여부
+			VistTcnt:     0,   // 방문횟수
 		}
 
 		if err := tx.Create(&mmbNtryCartInfo).Error; err != nil {
@@ -1854,19 +1855,19 @@ func CartOpenReqProc(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequest *b
 
 		// 회원가입카르텔운영자정보 생성
 		mmbNtryCartAdminInfo := dbmlmafiacart.MmbNtryCartAdminInfo{
-			CartRegId:         cartRegId,        //카르텔등록ID
-			MmbRegId:          cartOpenMmbRegId, //회원등록ID
-			AdminAppottStCd:   "CA00500001",     //운영자임명상태코드
-			AdminAuthRegdt:    srvrTime,         //운영자권한등록일
-			CartAllAuthYn:     "Y",              //전체권한여부
-			CartAdminMgntYn:   "Y",              //운영자관리여부
-			CartMmbMgntYn:     "Y",              //회원관리여부
-			CartNotiMttrRegYn: "Y",              //공지사항등록여부
-			CartBrdCreYn:      "Y",              //게시판생성여부
-			CartMmbGrdMgntYn:  "Y",              //멤버등급관리여부
-			CartSscrpBrdCreYn: "Y",              //구독게시판생성여부
-			Regdt:             srvrTime,         //등록일
-			Regr:              cartOpenMmbRegId, //등록자
+			CartRegId:         cartRegId,        // 카르텔등록ID
+			MmbRegId:          cartOpenMmbRegId, // 회원등록ID
+			AdminAppottStCd:   "CA00500001",     // 운영자임명상태코드
+			AdminAuthRegdt:    srvrTime,         // 운영자권한등록일
+			CartAllAuthYn:     "Y",              // 전체권한여부
+			CartAdminMgntYn:   "Y",              // 운영자관리여부
+			CartMmbMgntYn:     "Y",              // 회원관리여부
+			CartNotiMttrRegYn: "Y",              // 공지사항등록여부
+			CartBrdCreYn:      "Y",              // 게시판생성여부
+			CartMmbGrdMgntYn:  "Y",              // 멤버등급관리여부
+			CartSscrpBrdCreYn: "Y",              // 구독게시판생성여부
+			Regdt:             srvrTime,         // 등록일
+			Regr:              cartOpenMmbRegId, // 등록자
 		}
 
 		if err := tx.Create(&mmbNtryCartAdminInfo).Error; err != nil {

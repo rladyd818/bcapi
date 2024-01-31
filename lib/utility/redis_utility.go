@@ -1,11 +1,11 @@
 package utility
 
 import (
+	_ "bcapi/app"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"encoding/json"
 	"strings"
 	"time"
-
-	bmlcommon "bcapi/com/bizmodels/common"
 
 	"github.com/go-redis/redis"
 )

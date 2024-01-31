@@ -1,6 +1,8 @@
 package main
 
 import (
+	_ "bcapi/app"
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/docs"
 	"bcapi/mafiamngapi"
 	"bytes"
@@ -36,7 +38,6 @@ import (
 	"bcapi/web"
 
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	utility "bcapi/lib/utility"
 )
 

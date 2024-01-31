@@ -179,7 +179,11 @@ type SysUseConfig struct {
 	MafiChatDomain   string
 	MafiChatProtocol string
 
-	AppStoreKeyInfo AppStoreKeyInfo
+	IosAppIapPrivateKey string
+	IosAppKeyId         string
+	IosAppBundleId      string
+	IosAppIssuer        string
+	IosAppTestYn        bool
 
 	LogConfig LogConfig
 }
@@ -214,7 +218,7 @@ type Service struct {
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
-	AppStoreKeyInfo    AppStoreKeyInfo    `yaml:"app_store_key_info"`
+	IosAppInfo         IosAppInfo         `yaml:"ios_app_info"`
 	LogConfig          LogConfig          `yaml:"log_conf"`
 }
 
@@ -364,9 +368,12 @@ type MafiChat struct {
 	Protocol string `yaml:"protocol"`
 }
 
-type AppStoreKeyInfo struct {
-	SecretName string `yaml:"secret_name"`
-	TestYn     bool   `yaml:"test_yn"`
+type IosAppInfo struct {
+	IapPrivateKey string `yaml:"iap_private_key"`
+	KeyId         string `yaml:"key_id"`
+	BundleId      string `yaml:"bundle_id"`
+	Issuer        string `yaml:"issuer"`
+	TestYn        bool   `yaml:"test_yn"`
 }
 
 type TeamsChannel struct {
@@ -488,8 +495,11 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.MafiChatDomain = service.MafiChat.Domain
 	c.MafiChatProtocol = service.MafiChat.Protocol
 
-	c.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
-	c.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
+	c.IosAppIapPrivateKey = service.IosAppInfo.IapPrivateKey
+	c.IosAppKeyId = service.IosAppInfo.KeyId
+	c.IosAppBundleId = service.IosAppInfo.BundleId
+	c.IosAppIssuer = service.IosAppInfo.Issuer
+	c.IosAppTestYn = service.IosAppInfo.TestYn
 
 	c.LogConfig = service.LogConfig
 }

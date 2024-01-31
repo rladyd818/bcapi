@@ -1,6 +1,7 @@
 package polygonsdkservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	klaytnmodel "bcapi/lib/klaytnsdk/bizmodels/common"

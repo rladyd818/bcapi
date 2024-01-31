@@ -1,6 +1,7 @@
 package mafiabatch
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/batch"
@@ -37,7 +38,7 @@ const (
 
 	cartSmctrtCdERC20  = "BC01000001"
 	cartSmctrtCdERC721 = "BC01000002"
-	//cartSmctrtCdERC1155 = "BC01000003"
+	// cartSmctrtCdERC1155 = "BC01000003"
 	cartSmctrtCdKIP7 = "BC01000004"
 
 	trmsDvCdCoin  = "WL00200001"
@@ -87,12 +88,12 @@ const (
 )
 
 type bachJob struct {
-	BachExecCd      string    `json:"batch_execu_code" gorm:"primary_key; column:bach_exec_cd"` //배치실행코드
-	BachExecInsttCd string    `json:"batch_execu_instrt_code" gorm:"column:bach_exec_instt_cd"` //배치실행지시코드
-	BachExecCycCd   string    `json:"batch_execu_cycle_code" gorm:"column:bach_exec_cyc_cd"`    //배치실행주기코드
-	ExecStrHr       string    `json:"execu_start_hour" gorm:"column:exec_str_hr"`               //실행시작시간
-	Execdt          time.Time `json:"exedate" gorm:"column:execdt"`                             //실행일
-	BachExecStCd    string    `json:"batch_execu_state_code" gorm:"column:bach_exec_st_cd"`     //배치실행상태코드
+	BachExecCd      string    `json:"batch_execu_code" gorm:"primary_key; column:bach_exec_cd"` // 배치실행코드
+	BachExecInsttCd string    `json:"batch_execu_instrt_code" gorm:"column:bach_exec_instt_cd"` // 배치실행지시코드
+	BachExecCycCd   string    `json:"batch_execu_cycle_code" gorm:"column:bach_exec_cyc_cd"`    // 배치실행주기코드
+	ExecStrHr       string    `json:"execu_start_hour" gorm:"column:exec_str_hr"`               // 실행시작시간
+	Execdt          time.Time `json:"exedate" gorm:"column:execdt"`                             // 실행일
+	BachExecStCd    string    `json:"batch_execu_state_code" gorm:"column:bach_exec_st_cd"`     // 배치실행상태코드
 	BachValue       string    `json:"bathc_value" gorm:"column:bach_value"`                     // 배치값
 }
 
@@ -142,7 +143,7 @@ func SetWorks(b *batch.Batch) (err error) {
 			{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
 		}
 
-	//case bcncommon.SystemRunModeMafiaBatchKlaytn:
+	// case bcncommon.SystemRunModeMafiaBatchKlaytn:
 	//	workList = []workContext{
 	//		{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
 	//		{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
@@ -154,7 +155,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	//		{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
 	//	}
 	//
-	//case bcncommon.SystemRunModeMafiaBatchEth:
+	// case bcncommon.SystemRunModeMafiaBatchEth:
 	//	workList = []workContext{
 	//		{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
 	//		{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
@@ -308,7 +309,7 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 	}
 
 	// for test only
-	//bachJobs[1].BachExecInsttCd = "BT00200001"
+	// bachJobs[1].BachExecInsttCd = "BT00200001"
 
 	now, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {

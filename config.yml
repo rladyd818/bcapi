@@ -164,8 +164,11 @@ real_service:
   mafi_chat:
     protocol: "wss"
     domain: "chat.mafinft.com"
-  app_store_key_info:
-    secret_name: "secrets-mafia-ios-iap"
+  ios_app_info:
+    iap_private_key: "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JR1RBZ0VBTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEJIa3dkd0lCQVFRZ2tOSnBOZU93aVo2SWwzQU4KK1E4VVZrM3lRQ09aOXJHbHJtWHhQLzZ1ZytXZ0NnWUlLb1pJemowREFRZWhSQU5DQUFSenlOTDUvSW4vQ0VUZAplNnVDUDBJenlqVDg5aXJEUnZmQS8xR1ZIWStrRitDRDJBc3FKQm9xMXZEZEFjdmpKd2gvZlhEQ0Jvd2dnQkVsClZKN0FvZDlLCi0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0="
+    key_id: "ZSD6DLRXA2"
+    bundle_id: "com.metacoop.mafinft"
+    issuer: "24f68db0-c6cd-4c4d-9cb3-731bbfaabc2c"
     test_yn: false
   log_conf:
     teams_channel:
@@ -371,8 +374,11 @@ dev_service:
   mafi_chat:
     protocol: "wss"
     domain: "devchat.mafinft.com"
-  app_store_key_info:
-    secret_name: "secrets-mafia-ios-iap"
+  ios_app_info:
+    iap_private_key: "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JR1RBZ0VBTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEJIa3dkd0lCQVFRZ2tOSnBOZU93aVo2SWwzQU4KK1E4VVZrM3lRQ09aOXJHbHJtWHhQLzZ1ZytXZ0NnWUlLb1pJemowREFRZWhSQU5DQUFSenlOTDUvSW4vQ0VUZAplNnVDUDBJenlqVDg5aXJEUnZmQS8xR1ZIWStrRitDRDJBc3FKQm9xMXZEZEFjdmpKd2gvZlhEQ0Jvd2dnQkVsClZKN0FvZDlLCi0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0="
+    key_id: "ZSD6DLRXA2"
+    bundle_id: "com.metacoop.mafinft"
+    issuer: "24f68db0-c6cd-4c4d-9cb3-731bbfaabc2c"
     test_yn: true
   log_conf:
     teams_channel:
@@ -581,8 +587,11 @@ local_service:
   mafi_chat:
     protocol: "ws"
     domain: "localhost:8080"
-  app_store_key_info:
-    secret_name: "secrets-mafia-ios-iap"
+  ios_app_info:
+    iap_private_key: "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JR1RBZ0VBTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEJIa3dkd0lCQVFRZ2tOSnBOZU93aVo2SWwzQU4KK1E4VVZrM3lRQ09aOXJHbHJtWHhQLzZ1ZytXZ0NnWUlLb1pJemowREFRZWhSQU5DQUFSenlOTDUvSW4vQ0VUZAplNnVDUDBJenlqVDg5aXJEUnZmQS8xR1ZIWStrRitDRDJBc3FKQm9xMXZEZEFjdmpKd2gvZlhEQ0Jvd2dnQkVsClZKN0FvZDlLCi0tLS0tRU5EIFBSSVZBVEUgS0VZLS0tLS0="
+    key_id: "ZSD6DLRXA2"
+    bundle_id: "com.metacoop.mafinft"
+    issuer: "24f68db0-c6cd-4c4d-9cb3-731bbfaabc2c"
     test_yn: true
   log_conf:
     teams_channel:

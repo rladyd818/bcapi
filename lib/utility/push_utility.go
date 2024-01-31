@@ -1,6 +1,7 @@
 package utility
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -145,8 +146,8 @@ func PushFirebaseTopic(pTitle string, pMessage string, pActionCd string) (bool, 
 	message := &messaging.Message{
 		Notification: &messaging.Notification{Title: pTitle, Body: pMessage},
 		Data: map[string]string{
-			//"title":     pTitle,
-			//"contents":  pMessage,
+			// "title":     pTitle,
+			// "contents":  pMessage,
 			"action_cd": pActionCd,
 		},
 		Topic: topic,

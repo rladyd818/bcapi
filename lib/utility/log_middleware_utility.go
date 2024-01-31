@@ -1,6 +1,7 @@
 package utility
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
@@ -13,7 +14,7 @@ import (
 
 	"github.com/gin-contrib/requestid"
 
-	//"github.com/UnnoTed/horizontal"
+	// "github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
 )
 
@@ -51,10 +52,10 @@ func PrettyString(str string) (string, error) {
 type RequestInfo struct {
 	ReqId        string `json:"request_id"`                                          // gin request id
 	SessionToken string `json:"session_token"`                                       // session token
-	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` //회원등록ID
-	MmbNo        string `json:"member_number" gorm:"column:mmb_no"`                  //회원번호
-	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` //관리자등록ID
-	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  //관리자번호
+	MmbRegId     string `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"` // 회원등록ID
+	MmbNo        string `json:"member_number" gorm:"column:mmb_no"`                  // 회원번호
+	AdmnRegId    string `json:"admin_reg_id" gorm:"primary_key; column:admn_reg_id"` // 관리자등록ID
+	AdmnNo       string `json:"admin_number" gorm:"column:admn_no"`                  // 관리자번호
 }
 
 // GinGetRequestLogMiddleware gin GET 요청 로깅 미들웨어
@@ -64,7 +65,7 @@ func (r *RequestInfo) GinGetRequestLogMiddleware() gin.HandlerFunc {
 		r.ReqId = requestid.Get(c)
 		r.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 
-		{ //첨부파일은 요청 경로만 출력 후 리턴
+		{ // 첨부파일은 요청 경로만 출력 후 리턴
 			// Request 객체의 URL.Path를 가져옴
 			path := c.Request.URL.Path
 

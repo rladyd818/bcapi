@@ -13,7 +13,7 @@ import (
 
 var sysUseConfig SysUseConfig
 
-func init() {
+func _init() {
 	// 1. os.Args 를 바탕으로 system 설정 초기화
 	sysUseConfig.initWithArgs()
 
@@ -176,14 +176,10 @@ func (s *SysUseConfig) setServiceInfo(service Service) {
 	s.GcloudInfoStorageImgBucketURL = service.GcloudInfo.StorageImgBucketURL
 
 	s.AwsBucketInfoAwsRegion = service.AwsBucketInfo.AwsRegion
-	s.AwsBucketInfoAwsAccessKey = service.AwsBucketInfo.AwsAccessKey
-	s.AwsBucketInfoAwsSecretKey = service.AwsBucketInfo.AwsSecretKey
 	s.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
 	s.StreamingSetting = service.StreamingSettings
 
 	s.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
-	s.AwsBlockBucketInfoAwsAccessKey = service.AwsBlockBucketInfo.AwsAccessKey
-	s.AwsBlockBucketInfoAwsSecretKey = service.AwsBlockBucketInfo.AwsSecretKey
 	s.AwsBlockBucketInfoBucketName = service.AwsBlockBucketInfo.BucketName
 
 	s.FirebaseInfoProjectID = service.FirebaseInfo.ProjectID
@@ -235,9 +231,7 @@ func (s *SysUseConfig) setServiceInfo(service Service) {
 
 	s.Host = service.PinpointInfo.Host
 
-	s.PgId = service.PgInfo.Id
-	s.PgPw = service.PgInfo.Pw
-	s.PgUid = service.PgInfo.Uid
+	s.PgSecretName = service.PgInfo.SecretName
 	s.PgBaseUrl = service.PgInfo.BaseUrl
 	s.PgTestYn = service.PgInfo.TestYn
 

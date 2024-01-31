@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	_ "bcapi/app"
 	"bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -638,7 +639,7 @@ func ApndFileReg(c *gin.Context) {
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", phyFileName)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", fileExtension)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
@@ -1001,15 +1002,15 @@ func SefCertInfoRegReq(c *gin.Context) {
 	}
 }
 
-//// EsIdxing : COM-06-001 엘라스틱 서치 인덱싱
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string true "회원번호"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func EsIdxing(c *gin.Context) {
+// // EsIdxing : COM-06-001 엘라스틱 서치 인덱싱
+// // @Summary :
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param mmb_no body string true "회원번호"
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
+// func EsIdxing(c *gin.Context) {
 //	db := c.MustGet("db").(*gorm.DB)
 //	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 //
@@ -1049,4 +1050,4 @@ func SefCertInfoRegReq(c *gin.Context) {
 //		c.AbortWithStatus(400)
 //		return
 //	}
-//}
+// }

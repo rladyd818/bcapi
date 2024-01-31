@@ -103,7 +103,7 @@ var (
 
 // ReqAuth 인증 첫페이지
 func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
-	//gothic.StoreInSession(gothic.SessionName, "", nil, res)
+	// gothic.StoreInSession(gothic.SessionName, "", nil, res)
 	t, _ := template.New("foo").Parse(indexTemplate)
 	err := t.Execute(res, providerIndex)
 	if err != nil {
@@ -227,13 +227,13 @@ func CmpltUsrAuthtctn(c *gin.Context) (bool, string, string) {
 	q.Add("provider", c.Param("provider"))
 	c.Set("provider", c.Param("provider"))
 	c.Request.URL.Query().Set("state", c.Param("state"))
-	//c.Request.Form.Set(c.Param("provider"), req)
+	// c.Request.Form.Set(c.Param("provider"), req)
 	c.Request.URL.RawQuery = q.Encode()
 
-	//sess := faux.Session{Name: "Homer Simpson", Email: "homer@example.com"}
-	//session, _ := gothic.Store.Get(req, gothic.SessionName)
-	//session.Values["faux"] = gzipString(sess.Marshal())
-	//err := session.Save(req, res)
+	// sess := faux.Session{Name: "Homer Simpson", Email: "homer@example.com"}
+	// session, _ := gothic.Store.Get(req, gothic.SessionName)
+	// session.Values["faux"] = gzipString(sess.Marshal())
+	// err := session.Save(req, res)
 
 	gothUser, err := gothic.CompleteUserAuth(res, req)
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "AUTH User Info", "provider : ", gothUser.Provider,
@@ -345,15 +345,15 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 		crdValid *gorm.DB
 
 		reply bmlmafiamem.SocCertReply
-		//mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
+		// mmbInfoNSocial bmlmafiamem.MmbInfoNSocial
 
 		comCdInfo dbmlcommon.ComCdInfo
 		mmbInfo   dbmlmafiamem.MmbInfo
 		msgi      dbmlmafiamem.MmbSocGearInfo
 		mmbDvic   dbmlmafiamem.MmbDvic
-		//mmbStplAgrm  dbmlmafiamem.MmbStplAgrm
-		//mmbStplAgrms []dbmlmafiamem.MmbStplAgrm
-		//stpls        []dbmlmafiamem.StplInfo
+		// mmbStplAgrm  dbmlmafiamem.MmbStplAgrm
+		// mmbStplAgrms []dbmlmafiamem.MmbStplAgrm
+		// stpls        []dbmlmafiamem.StplInfo
 
 		rClient utility.RedisClient
 		enc     *utility.ErrNCode
@@ -363,10 +363,10 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	)
 
 	// 동의항목 확인 - 필수
-	//if len(pRequest.AgrmStplList) < 1 {
+	// if len(pRequest.AgrmStplList) < 1 {
 	//	enc = enc.NewTxSuccess(nil, "SocCert --> user.GetSocFetchUsr()", bcnmafiacommon.E000400006, bcnmafiacommon.E000400006Caus, bcnmafiacommon.E000400006Msg)
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
 	// 가입단계에서의 토큰은 b토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
 	tokenType = utility.TokenTypeT
@@ -395,12 +395,12 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 
 	// 임의로 소셜인증을 건너뛸 때
 	// TODO : 개발용 소스코드. 로그모드가 디버그 일 때만
-	//if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
+	// if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, bcncommon.SystemLogDebug) && strings.Compare(pRequest.SocialFake, "Y") == 0 {
 	user.Email = pRequest.SocialUserEmail
-	//user.AccessToken = pRequest.SocCertCd
+	// user.AccessToken = pRequest.SocCertCd
 	user.Provider = pRequest.SocialPrvd
 	user.UserID = uuid.New().String()
-	//} else {
+	// } else {
 	//	// 소셜인증
 	//	enc = user.GetSocFetchUsr(pRequest.MmbSocCertCd, pRequest.SocCertCd, pWebAppTokenInfo)
 	//	if enc != nil {
@@ -510,7 +510,7 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//			}
 	//		}
 	//	}
-	//}
+	// }
 
 	// -------------3-6. 회원 등록절차
 	// -------------3-6-1. [DB] 회원등록 - 회원 정보 저장(*회원등록ID, *회원상태코드 :  MB00500001, *회원번호, 한글성명, 생년월일, 성별코드, 이메일)
@@ -566,15 +566,15 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	crdValid = nil
 
 	// 약관 목록 조회
-	//err = tx.Model(&stpls).Scan(&stpls).Error
-	//if err != nil {
+	// err = tx.Model(&stpls).Scan(&stpls).Error
+	// if err != nil {
 	//	tx.Rollback()
 	//	enc = enc.NewTxSuccess(nil, "MmbStplList --> Find(&dbmlStplInfos, &dbmlStplInfos)", bcnmafiacommon.E000400047, bcnmafiacommon.E000400047Caus, bcnmafiacommon.E000400047Msg, err)
 	//	return reply, false, enc.Code(), err.Error()
-	//}
+	// }
 
 	// 약관 동의항목 저장
-	//for _, v := range pRequest.AgrmStplList {
+	// for _, v := range pRequest.AgrmStplList {
 	//	mmbStplAgrm.InitMmbStplAgrm()
 	//	mmbStplAgrm.MmbRegId = mmbInfo.MmbRegId
 	//	for i := 0; i < len(stpls); i++ {
@@ -593,22 +593,22 @@ func SocCertFk(pTokenKey string, pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo
 	//	mmbStplAgrm.AgrmYn = bcnmafiacart.FlagY
 	//	mmbStplAgrm.AgrmDtm = srvrTime
 	//	mmbStplAgrms = append(mmbStplAgrms, mmbStplAgrm)
-	//}
+	// }
 	//
-	//crdValid = tx.Create(&mmbStplAgrms)
-	//err = crdValid.Error
-	//if err != nil {
+	// crdValid = tx.Create(&mmbStplAgrms)
+	// err = crdValid.Error
+	// if err != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "SocCert --> Create(&mmbStplAgrms) mmbStplAgrms", mmbStplAgrms)
 	//	enc = enc.NewTxSuccess(nil, "SocCert --> Create(&msgi)", bcnmafiacommon.E000400007, bcnmafiacommon.E000400007Caus, bcnmafiacommon.E000400007Msg, err)
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	//if crdValid.RowsAffected < 1 {
+	// }
+	// if crdValid.RowsAffected < 1 {
 	//	tx.Rollback()
 	//	enc = enc.NewTxSuccess(nil, "SocCert --> Create(&msgi)", bcnmafiacommon.E000400008, bcnmafiacommon.E000400008Caus, bcnmafiacommon.E000400008Msg, nil)
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
-	//crdValid = nil
+	// }
+	// crdValid = nil
 
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
@@ -691,7 +691,7 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		tokenType string
 
 		err error
-		//user     User
+		// user     User
 		tx       *gorm.DB
 		crdValid *gorm.DB
 		srvrTime time.Time
@@ -852,13 +852,13 @@ func LgnSocCertFk(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey str
 		crdValid = nil
 	}
 
-	//// -------------3-6. [DB] 로그인 이력 저장
-	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, )
-	//if enc != nil {
+	// // -------------3-6. [DB] 로그인 이력 저장
+	// enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, )
+	// if enc != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
 	// 상태코드 메시지
 	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
@@ -904,7 +904,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		tokenType string
 
 		err error
-		//user     User
+		// user     User
 		tx       *gorm.DB
 		crdValid *gorm.DB
 		srvrTime time.Time
@@ -1061,23 +1061,23 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 		crdValid = nil
 	}
 
-	//// -------------3-6. [DB] 로그인 이력 저장
-	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
-	//if enc != nil {
+	// // -------------3-6. [DB] 로그인 이력 저장
+	// enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo)
+	// if enc != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
-	//// 상태코드 메시지
-	//err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
+	// // 상태코드 메시지
+	// err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
 	//	Limit(1).Find(&comCdInfo).Error
-	//if err != nil {
+	// if err != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "mmbInfo.MmbStCd", mmbInfo.MmbStCd)
 	//	enc = enc.NewTxSuccess(nil, "LgnSocCert --> Find(&comCdInfo)", bcnmafiacommon.E000400025, bcnmafiacommon.E000400025Caus, bcnmafiacommon.E000400025Msg, err)
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
 	// -------------3-8. [Redis] 기존 앱세션토큰 삭제
 	// -------------3-9. [Redis] 앱세션토큰 저장
@@ -1091,7 +1091,7 @@ func LgnSocCertFkV110(pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey
 
 	reply.SessTkn = sessTkn
 	reply.MmbStCd = mmbInfo.MmbStCd
-	//reply.MmbNtryStMsg = comCdInfo.RefnValue1
+	// reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
 	// 트랜잭션 COMMIT and 오류시 Rollback
 	txErr := tx.Commit().Error
@@ -1115,7 +1115,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 		tokenType string
 
-		//user     User
+		// user     User
 		tx       *gorm.DB
 		srvrTime time.Time
 
@@ -1293,13 +1293,13 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 				return reply, yn, encNew.Code(), encNew.Msg()
 			}
 
-			//// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-			//// -------------3-9. [Redis] 앱세션토큰 저장
-			//sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
-			//utility.EncConverter(enc, encNew)
-			//if enc != nil {
+			// // -------------3-8. [Redis] 기존 앱세션토큰 삭제
+			// // -------------3-9. [Redis] 앱세션토큰 저장
+			// sessTkn, enc = deleteAndMakeAppSessionToken(db, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+			// utility.EncConverter(enc, encNew)
+			// if enc != nil {
 			//	return reply, yn, encNew.Code(), encNew.Msg()
-			//}
+			// }
 
 			token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(db, utility.TokenTypeB, pRequest.CntnDvCd, "", "", "", pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, "")
 			utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
@@ -1374,7 +1374,7 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 
 	// 유저가 사용중인 디바이스의 os 코드가 디비에 등록된 os 코드가 다를 경우 다음 요청시 토큰 체크할 때 os에 해당하는 디바이스가 조회되지 않아 오류가 발생하기 때문에
 	// os 코드가 다릴 경우 강제로 업데이트
-	//if strings.Compare(mmbDvic.MbleOsCd, pRequest.MbleOsCd) != 0 {
+	// if strings.Compare(mmbDvic.MbleOsCd, pRequest.MbleOsCd) != 0 {
 	appVer.MbleOsCd = pRequest.MbleOsCd
 	crdValid = tx.Select(`app_ver`).Limit(1).Order(`inet_aton(app_ver) desc`).
 		Model(&appVer).Find(&mmbDvic.AppVer, appVer)
@@ -1404,17 +1404,17 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 			Logfs("mmbDvic", mmbDvic)
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
-	//if crdValid.RowsAffected < 1 {
+	// if crdValid.RowsAffected < 1 {
 	//	encNew.SetTag("NunStopLogin --> Updates(&newMmbDvic)").
 	//		SetErrCode(bcncommon.E000100001, "", bcncommon.E000100001Msg).
 	//		Logfs("mmbDvic", mmbDvic)
 	//	return reply, yn, encNew.Code(), encNew.Msg()
-	//}
+	// }
 	crdValid = nil
-	//}
+	// }
 
-	//pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
-	//utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
+	// pWebAppTokenInfo.TokenMmbRegID = mmbInfo.MmbRegId
+	// utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> pWebAppTokenInfo.TokenCntnDvCd", pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp)
 
 	// -------------3-6-3. [DB] 디바이스정보등록 또는 수정 - 디바이스 정보 저장(세션토큰->UDID, 회원등록ID)
 	if strings.Compare(pRequest.CntnDvCd, bcnmafiamem.CntnDvApp) == 0 {
@@ -1454,13 +1454,13 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 		crdValid = nil
 	}
 
-	//// -------------3-6. [DB] 로그인 이력 저장
-	//enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, )
-	//if enc != nil {
+	// // -------------3-6. [DB] 로그인 이력 저장
+	// enc = saveMmbLgnHist(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi, pMmbInfo, )
+	// if enc != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(nil, bcncommon.SystemLogDebug, "LgnSocCert --> saveMmbLgnHist", enc.Error())
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
 	// 상태코드 메시지
 	err = tx.Model(&comCdInfo).Where("com_cd=?", mmbInfo.MmbStCd).
@@ -1473,14 +1473,14 @@ func NunStopLogin( /*pWebAppTokenInfo bmlmafiacommon.WebAppTokenInfo, pTokenKey 
 		return reply, yn, encNew.Code(), encNew.Msg()
 	}
 
-	//// -------------3-8. [Redis] 기존 앱세션토큰 삭제
-	//// -------------3-9. [Redis] 앱세션토큰 저장
-	//// 핀번호 확인 요청에서 최종 p토큰이 생성됨
-	//sessTkn, enc = deleteAndMakeAppSessionToken(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
-	//utility.EncConverter(enc, encNew)
-	//if enc != nil {
+	// // -------------3-8. [Redis] 기존 앱세션토큰 삭제
+	// // -------------3-9. [Redis] 앱세션토큰 저장
+	// // 핀번호 확인 요청에서 최종 p토큰이 생성됨
+	// sessTkn, enc = deleteAndMakeAppSessionToken(tx, pTokenKey, &rClient, err, tokenType, pWebAppTokenInfo, &mmbInfo, &msgi, pMmbInfo)
+	// utility.EncConverter(enc, encNew)
+	// if enc != nil {
 	//	return reply, yn, encNew.Code(), encNew.Msg()
-	//}
+	// }
 
 	token, encToken, tokenExpireDateTimeString, resultVal, errCd, errMsg := utility.MakeToken(db, tokenType, pRequest.CntnDvCd, msgi.MmbSocCertCd, mmbInfo.MmbNo, mmbInfo.MmbRegId, pRequest.CntnIp, pRequest.Udid, pRequest.MbleOsCd, mmbInfo.CphoneNo)
 	utility.PrintLog(nil, bcncommon.SystemLogInfo, "IssTkn-->token", token)
@@ -1846,24 +1846,24 @@ func DelMbrReq(db *gorm.DB, pTokenKey string, pHttp bmlmafiamem.HttpReqNRes, pRe
 						}
 
 						// nft카드 거래 내역 생성
-						ncti.NftTrscRegId = utility.MakeBizID("N", 5)              //NFT거래등록ID
-						ncti.NftCrdRegId = undBosNftCrd.NftCrdRegId                //NFT카드등록ID
-						ncti.InoutDvCd = bcnmafiamem.TxIn                          //내외부구분코드
-						ncti.TrscDvCd = bcnmafiamem.TxDvUndbossDismissal           //거래구분코드
-						ncti.TnsfMmbRegId = w.MmbRegId                             //양도회원등록ID
-						ncti.TnsfWltAddr = undbosMmbWlt.WltAddr                    //양도지갑주소
-						ncti.UdtkMmbRegId = bosMmbInfo.MmbRegId                    //양수회원등록ID
-						ncti.UdtkWltAddr = bosMmbWlt.WltAddr                       //양수지갑주소
-						ncti.Trddy = srvrTime                                      //거래일
-						ncti.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} //거래완료일
-						ncti.NftTrscStCd = bcnmafiamem.NftTxStTransOwnerCompleted  //NFT거래상태코드
-						ncti.TrscBlkchnDvCd = undBosNftCrd.BlkchnDvCd              //거래블록체인구분코드
-						ncti.TrscCoinTknCd = ""                                    //거래코인토큰코드
-						ncti.TrscCoinQnt = decimal.NewFromFloat(0.0)               //거래코인수량
-						ncti.TrscCommCoinQnt = decimal.NewFromFloat(0.0)           //거래수수료코인수량
-						ncti.TrscAmt = 0                                           //거래금액
-						ncti.NftTknId = undBosNftCrd.NftTknId                      //NFT토큰ID
-						ncti.PchTrsnId = ""                                        //구매트랜잭션ID
+						ncti.NftTrscRegId = utility.MakeBizID("N", 5)              // NFT거래등록ID
+						ncti.NftCrdRegId = undBosNftCrd.NftCrdRegId                // NFT카드등록ID
+						ncti.InoutDvCd = bcnmafiamem.TxIn                          // 내외부구분코드
+						ncti.TrscDvCd = bcnmafiamem.TxDvUndbossDismissal           // 거래구분코드
+						ncti.TnsfMmbRegId = w.MmbRegId                             // 양도회원등록ID
+						ncti.TnsfWltAddr = undbosMmbWlt.WltAddr                    // 양도지갑주소
+						ncti.UdtkMmbRegId = bosMmbInfo.MmbRegId                    // 양수회원등록ID
+						ncti.UdtkWltAddr = bosMmbWlt.WltAddr                       // 양수지갑주소
+						ncti.Trddy = srvrTime                                      // 거래일
+						ncti.TrscCpldt = sql.NullTime{Time: srvrTime, Valid: true} // 거래완료일
+						ncti.NftTrscStCd = bcnmafiamem.NftTxStTransOwnerCompleted  // NFT거래상태코드
+						ncti.TrscBlkchnDvCd = undBosNftCrd.BlkchnDvCd              // 거래블록체인구분코드
+						ncti.TrscCoinTknCd = ""                                    // 거래코인토큰코드
+						ncti.TrscCoinQnt = decimal.NewFromFloat(0.0)               // 거래코인수량
+						ncti.TrscCommCoinQnt = decimal.NewFromFloat(0.0)           // 거래수수료코인수량
+						ncti.TrscAmt = 0                                           // 거래금액
+						ncti.NftTknId = undBosNftCrd.NftTknId                      // NFT토큰ID
+						ncti.PchTrsnId = ""                                        // 구매트랜잭션ID
 						testDb = tx.Create(&ncti)
 						err = testDb.Error
 						if err != nil {
@@ -1991,13 +1991,13 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 		crdValid *gorm.DB
 		srvrTime time.Time
 
-		//cart              dbmlmafiacart.Cart
+		// cart              dbmlmafiacart.Cart
 		carts             []dbmlmafiacart.Cart
 		cartPost          dbmlmafiacart.CartPost
 		cartPosts         []dbmlmafiacart.CartPost
 		cartPostsByComent []dbmlmafiacart.CartPost
 		postComent        dbmlmafiacart.PostComent
-		//postComents       []dbmlmafiacart.PostComent
+		// postComents       []dbmlmafiacart.PostComent
 	)
 
 	if len(pMmbInfo.MmbRegId) < 0 {
@@ -2113,7 +2113,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 		postComent.Regdt = v.CRegdt
 		postComent.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
-		//postComents = append(postComents, postComent)
+		// postComents = append(postComents, postComent)
 
 		// 댓글 정보 업데이트
 		crdValid = db.Model(&postComent).Clauses(clause.Returning{})
@@ -2165,7 +2165,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 		// 게시물 목록에 게시물이 없다면 추가
 		if !isUpdate {
 			// 댓글에 해당하는 게시물 목록 만들기 - 아래에서 해당 게시물의 댓글 수 갱신
-			//cartPostsByComent = append(cartPostsByComent, cartPost)
+			// cartPostsByComent = append(cartPostsByComent, cartPost)
 
 			// 게시글 정보 업데이트
 			crdValid = db.Model(&cartPost).Clauses(clause.Returning{})
@@ -2225,7 +2225,7 @@ func CleanCartByMmbRegId(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfoForDel) (bmlma
 			return reply, false, "", "카르텔 게시글 상태 업데이트 실패"
 		}
 	}
-	//cartPosts = append(cartPosts, cartPostsByComent...)
+	// cartPosts = append(cartPosts, cartPostsByComent...)
 
 	return reply, true, "", ""
 }
@@ -2555,16 +2555,16 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 		reply   bmlmafiamem.CheckTokenReply
 	)
 
-	//tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, pRequest.Token) // 토큰 체크
-	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
-	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
-	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
-	//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
+	// tokenInfo, tokenCheck, errCd, errMsg := utility.WebAppTokenCheck(db, pRequest.Token) // 토큰 체크
+	// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenInfo", tokenInfo)
+	// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "tokenCheck", tokenCheck)
+	// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errCd", errCd)
+	// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 	//
-	//if !tokenCheck {
+	// if !tokenCheck {
 	//	utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "CheckToken()-->WebAppTokenCheck", "토큰 검증 오류")
 	//	return reply, false, errCd, errMsg
-	//}
+	// }
 
 	// 값이 존재하면 복호화
 	aesDecVal, aesErr := utility.Ase256cbcDec(pRequest.Token[1:], bcnmafiacommon.AesKey)
@@ -2600,7 +2600,7 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck-->GetKey(pRequest.Token, reply.RedisTokenInfo)", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", pRequest.Token)
 		utility.PrintLog(nil, bcncommon.SystemLogDebug, "WebAppTokenCheck->GetKey(pRequest.Token, reply.RedisTokenInfo) : ", reply.RedisTokenInfo)
-		//return reply, false, err.Error(), ""
+		// return reply, false, err.Error(), ""
 	}
 
 	return reply, true, "", ""
@@ -2608,10 +2608,10 @@ func CheckToken(db *gorm.DB, pRequest *bmlmafiamem.CheckTokenReq) (bmlmafiamem.C
 
 // ChangeSessionExpireTime 세션 만료 시간 변경
 func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (bmlmafiamem.ChangeSessionExpireTimeReply, bool, string, string) {
-	//utility.SessionExpireSecondTime, _ = time.ParseDuration(pRequest.ExpireTimeSecond + "s")
-	//return bmlmafiamem.ChangeSessionExpireTimeReply{
+	// utility.SessionExpireSecondTime, _ = time.ParseDuration(pRequest.ExpireTimeSecond + "s")
+	// return bmlmafiamem.ChangeSessionExpireTimeReply{
 	//	ExpireTimeSecond: utility.SessionExpireSecondTime.String(),
-	//}, true, "", ""
+	// }, true, "", ""
 	var (
 		err                  error
 		appSessionExpireTime int64
@@ -2663,8 +2663,8 @@ func ChangeSessionExpireTime(pRequest *bmlmafiamem.ChangeSessionExpireTimeReq) (
 // MigratePostFileThumn 게시물 첨부파일 썸네일 로직경로 마이그레이션
 func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 	var (
-		//posts []dbmlmafiacart.CartPost
-		//postFiles      []dbmlmafiacart.PostFile
+		// posts []dbmlmafiacart.CartPost
+		// postFiles      []dbmlmafiacart.PostFile
 		postFileThumn         *dbmlmafiacart.PostFileThumn
 		postFileThumns        []dbmlmafiacart.PostFileThumn
 		updatedPostFileThumns []dbmlmafiacart.PostFileThumn
@@ -2745,7 +2745,7 @@ func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "err", err, "updatedPostFileThumns", updatedPostFileThumns)
 		return
 	}
-	//utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
+	// utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "crdValid.RowsAffected", crdValid.RowsAffected, "len(updatedPostFileThumns)", len(updatedPostFileThumns))
 	if crdValid.RowsAffected < int64(len(updatedPostFileThumns)) {
 		utility.NewEnc(nil, bcncommon.SystemLogDebug).Loggingf("MigratePostFileThumn", "updatedPostFileThumns", updatedPostFileThumns)
 		return

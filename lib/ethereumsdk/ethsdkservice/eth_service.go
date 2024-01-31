@@ -1,6 +1,7 @@
 package ethsdkservice
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"

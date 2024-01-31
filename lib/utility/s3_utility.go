@@ -3,6 +3,7 @@ package utility
 // reference https://github.com/tae2089/goAws/blob/main/s3/s3.go
 
 import (
+	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	"bytes"
@@ -130,7 +131,7 @@ func (s *S3Info) SetConfigByKey() error {
 	)
 	if err != nil {
 		log.Printf("error: %v", err)
-		//panic(err)
+		// panic(err)
 		return errors.New(err.Error())
 	}
 	// S3 클라이언트 생성 및 설정
@@ -197,7 +198,7 @@ func (s *S3Info) UploadFileByFileName(targetFilename, destFileName, destDir stri
 	file, err := os.ReadFile(targetFilename)
 	if err != nil {
 		return nil, err
-		//panic(err)
+		// panic(err)
 	}
 	uploader := manager.NewUploader(s.S3Client)
 	return uploader.Upload(context.Background(), &s3.PutObjectInput{
@@ -286,9 +287,9 @@ func (s *S3Info) GetBucketList() (buckets []types.Bucket, err error) {
 	if err != nil {
 		return buckets, err
 	}
-	//for _, bucket := range output.Buckets {
+	// for _, bucket := range output.Buckets {
 	// fmt.Println(*bucket.Name)
-	//}
+	// }
 	return output.Buckets, err
 }
 
@@ -662,27 +663,27 @@ func (s *S3Info) GetContentType(pTargetUrl string) (string, error) {
 func NftCardMove(pNftCrdDvCd string, pOrgFldr string, pTgtFldr string) (result bool, imgUrl string, errCd string, errMsg string) {
 
 	// AWS S3 Client 생성
-	//s3Client := AwsS3Client()
-	//s3Client.CopyObject()
+	// s3Client := AwsS3Client()
+	// s3Client.CopyObject()
 
-	//uploader := manager.NewUploader(s3Client)
-	//uploadOutput, err := uploader.Upload(context.Background(), &s3.PutObjectInput{
+	// uploader := manager.NewUploader(s3Client)
+	// uploadOutput, err := uploader.Upload(context.Background(), &s3.PutObjectInput{
 	// Bucket: aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 	// Key:    aws.String(bucketUrl + "/" + upldFileHeadr.Filename),
 	// Body:   upldFile,
-	//})
-	//if err != nil {
+	// })
+	// if err != nil {
 	// // 오류 회신
 	// c.JSON(http.StatusOK, gin.H{
 	// 	bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
 	// 	bcncommon.CommonResultD:   apndFileRegUrlReplyInfo,
 	// })
 	// return
-	//}
+	// }
 	//
-	//utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
+	// utility.PrintLog(bcncommon.SystemLogDebug, "ApndFileReg->uploadOutput", uploadOutput)
 	//
-	//apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
+	// apndFileRegUrlReplyInfo.FileUrl = uploadOutput.Location
 
 	return true, "", "", ""
 }
