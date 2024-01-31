@@ -8,12 +8,12 @@ import (
 )
 
 type S3Client struct {
-	client *s3.Client
+	Client *s3.Client
 	region string
 }
 
 type S3PresignClient struct {
-	client *s3.PresignClient
+	Client *s3.PresignClient
 	region string
 }
 
@@ -45,11 +45,10 @@ func (s *S3Client) GetObject(bucket string, key string) (*s3.GetObjectOutput, er
 		Key:    aws.String(key),
 	}
 
-	getObjectOutput, err := s.client.GetObject(context.Background(), getObjcetInput)
+	getObjectOutput, err := s.Client.GetObject(context.Background(), getObjcetInput)
 	if err != nil {
 		return nil, err
 	}
-	defer getObjectOutput.Body.Close()
 
 	return getObjectOutput, nil
 }
