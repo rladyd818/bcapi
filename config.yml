@@ -50,8 +50,6 @@ real_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-real-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-abi-file"
       - "mafia-r-file"
@@ -71,8 +69,6 @@ real_service:
       streaming_domain_name: https://strmsub.mafinft.com
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-r-mw-key-file"
       - "mafia-r-bw-key-file"
@@ -260,8 +256,6 @@ dev_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -281,8 +275,6 @@ dev_service:
       streaming_domain_name: https://devstrmsub.mafinft.com
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"
@@ -473,8 +465,6 @@ local_service:
     storage_img_bucket_url: "https://storage.googleapis.com/bcapi-dev-images/"
   aws_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-abi-file"
       - "mafia-d-file"
@@ -494,8 +484,6 @@ local_service:
       streaming_domain_name: https://devstrmsub.mafinft.com
   aws_block_bucket_info:
     aws_region: "ap-northeast-2"
-    aws_access_key: "AKIARIOFCQYL3QDGP6N7"
-    aws_secret_key: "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"
     bucket_name:
       - "mafia-d-mw-key-file"
       - "mafia-d-bw-key-file"

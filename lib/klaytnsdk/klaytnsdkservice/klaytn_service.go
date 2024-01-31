@@ -56,10 +56,8 @@ type PSFileInfo struct {
 
 func init() {
 	s3Info = klaytnmodel.S3Info{
-		AwsS3Region:  bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
-		AwsAccessKey: bmlcommon.GetConfig().AwsBucketInfoAwsAccessKey,
-		AwsSecretKey: bmlcommon.GetConfig().AwsBucketInfoAwsSecretKey,
-		BucketName:   bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
+		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		BucketName:  bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile],
 	}
 
 	// web3의 rpc클라이언트로 직접 연결이 필요할 때 사용

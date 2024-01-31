@@ -123,17 +123,13 @@ type SysUseConfig struct {
 	GcloudInfoStorageImgBucketNm   string
 	GcloudInfoStorageImgBucketURL  string
 
-	AwsBucketInfoAwsRegion    string
-	AwsBucketInfoAwsAccessKey string
-	AwsBucketInfoAwsSecretKey string
-	AwsBucketInfoBucketName   []string
+	AwsBucketInfoAwsRegion  string
+	AwsBucketInfoBucketName []string
 
 	StreamingSetting []StreamingSetting
 
-	AwsBlockBucketInfoAwsRegion    string
-	AwsBlockBucketInfoAwsAccessKey string
-	AwsBlockBucketInfoAwsSecretKey string
-	AwsBlockBucketInfoBucketName   []string
+	AwsBlockBucketInfoAwsRegion  string
+	AwsBlockBucketInfoBucketName []string
 
 	FirebaseInfoProjectID string
 
@@ -260,10 +256,8 @@ type GcloudInfo struct {
 	StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 }
 type AwsBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 
 type StreamingSetting struct {
@@ -273,10 +267,8 @@ type StreamingSetting struct {
 }
 
 type AwsBlockBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 type FirebaseInfo struct {
 	ProjectID string `yaml:"project_id"`
@@ -427,14 +419,10 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.GcloudInfoStorageImgBucketURL = service.GcloudInfo.StorageImgBucketURL
 
 	c.AwsBucketInfoAwsRegion = service.AwsBucketInfo.AwsRegion
-	c.AwsBucketInfoAwsAccessKey = service.AwsBucketInfo.AwsAccessKey
-	c.AwsBucketInfoAwsSecretKey = service.AwsBucketInfo.AwsSecretKey
 	c.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
 	c.StreamingSetting = service.StreamingSettings
 
 	c.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
-	c.AwsBlockBucketInfoAwsAccessKey = service.AwsBlockBucketInfo.AwsAccessKey
-	c.AwsBlockBucketInfoAwsSecretKey = service.AwsBlockBucketInfo.AwsSecretKey
 	c.AwsBlockBucketInfoBucketName = service.AwsBlockBucketInfo.BucketName
 
 	c.FirebaseInfoProjectID = service.FirebaseInfo.ProjectID
