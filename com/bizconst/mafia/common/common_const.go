@@ -59,6 +59,7 @@ const (
 	CardUt = "NF00100004" // 유틸리티카드
 	CardUn = "NF00100005" // 유니온카드
 	CardNf = "NF00100006" // NFT카드
+	CardMf = "NF00100007" // 카르텔마피아카드
 
 	/* 전송상태 */
 	TxStatusP = "WL00300001" // 전송중
