@@ -195,10 +195,14 @@ type VideoEpsodSersMvgReq struct {
 	ChgPrtsPostNo string `json:"chg_parents_post_number" binding:"required"`     //변경부모게시물번호
 }
 type VideoEpsodSersMvgReply struct {
-	bmlmafiacart.PostChgReplyV130
-	PrtsPostNo string `json:"parents_post_number"` //부모게시물번호
-	PostLvl    int64  `json:"post_level"`          //게시물레벨
-	CtgrCd     string `json:"catgy_code"`          //카테고리코드
+	BrdNo             string                              `json:"board_number"`                //게시판번호
+	BrdTypCd          string                              `json:"board_type_code"`             //게시판유형코드
+	BltnNo            string                              `json:"bulletin_number"`             //게시번호
+	PrtsPostNo        string                              `json:"parents_post_number"`         //부모게시물번호
+	PostLvl           int64                               `json:"post_level"`                  //게시물레벨
+	CtgrCd            string                              `json:"catgy_code"`                  //카테고리코드
+	SrtSeq            int64                               `json:"sort_seqen"`                  //정렬순서
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
 // VideoPostDelReq MTV-01-010 동영상 게시물 삭제
