@@ -20,9 +20,10 @@ type VideoSersInfoListInqReply struct {
 
 type PostListForVideoSersInfoListInqReply struct {
 	bmlmafiacart.PostForCartInfoInqV120
-	PostLvl int64  `json:"post_level"` //게시물레벨
-	CtgrCd  string `json:"catgy_code"` //카테고리코드
-	SrtSeq  int64  `json:"sort_seqen"` //정렬순서
+	PostLvl int64  `json:"post_level"`    //게시물레벨
+	CtgrCd  string `json:"catgy_code"`    //카테고리코드
+	SrtSeq  int64  `json:"sort_seqen"`    //정렬순서
+	InqCnt  int64  `json:"inquiry_count"` //조회수
 }
 
 type PostForVideoSersInfoListInqReply struct {
@@ -47,6 +48,7 @@ type PostForVideoSersInfoListInqReply struct {
 	ProfNftCrdImgUrl                  string                                 `json:"profle_nft_card_img_url"` //프로필nft카드이미지url
 	Title                             string                                 `json:"title"`                   // 제목
 	Ctt                               string                                 `json:"contents"`                //내용
+	InqCnt                            int64                                  `json:"inquiry_count"`           //조회수
 	FileApndYn                        string                                 `json:"file_appendix_fg"`        //파일첨부여부
 	SymptyIconCd                      string                                 `json:"sympaty_icon_code"`       //공감아이콘코드
 	SymptyCnt                         int64                                  `json:"sympaty_count"`           //공감수
@@ -149,7 +151,7 @@ type VideoPostRegReq struct {
 	CartNo       string                                `json:"cartl_number" binding:"required"`         //카르텔번호
 	BrdNo        string                                `json:"board_number" binding:"required"`         //게시판번호
 	PrtsPostNo   string                                `json:"parents_post_number" binding:"omitempty"` //부모게시물번호
-	PostLvl      int64                                 `json:"post_level" binding:"required"`           //게시물레벨
+	PostLvl      int64                                 `json:"post_level" binding:"omitempty"`          //게시물레벨
 	CtgrCd       string                                `json:"catgy_code" binding:"required"`           //카테고리코드
 	PostTitle    string                                `json:"post_title" binding:"omitempty"`          //게시물제목
 	PostCtt      string                                `json:"post_contents" binding:"required"`        //게시물내용
