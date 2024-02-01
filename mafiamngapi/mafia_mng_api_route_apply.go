@@ -181,7 +181,8 @@ func MafiaMngAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiNft.POST("/ticketnftcreation", StartYTiktNftCre) // 윤지성 티켓 NFT 생성
 		// rgAppApiNft.POST("/cartynftprobabilitycreation", PolygonYNftMinttMingPrbtCre) // 윤지성 NFT 확률 정보 생성
 		// rgAppApiNft.POST("/cartynftcreation", PolygonYNftMinttMingCre) // 윤지성 NFT 생성
-		rgAppApiNft.POST("/mafianftPrbt", MafiaNftPrbt) // 마피아 NFT 확률 정보 생성
+		rgAppApiNft.POST("/mafianftPrbt", MafiaNftPrbt)          // 마피아 NFT 확률 정보 생성
+		rgAppApiNft.POST("/newmafianftminting", NewMafiaNftMint) // 신 마피아 NFT 민팅
 
 		rgAppApiNft.POST("/cartnftmaininfoinq", CartNftListInqReq)                 // W-MNG-NFT-02-001	카르텔 NFT 메인 정보 조회
 		rgAppApiNft.POST("/cartnftdtlsinfoinq", CartNftDtlsInfoInqReq)             // W-MNG-NFT-02-002	카르텔 NFT 상세 정보 조회
