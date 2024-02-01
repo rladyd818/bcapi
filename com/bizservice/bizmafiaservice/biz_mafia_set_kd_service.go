@@ -2,6 +2,7 @@ package bizmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiaset "bcapi/com/bizconst/mafia/set"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -262,7 +263,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 		MmbRegId:            pMmbInfo.MmbRegId,
 		SttlRcvApcNo:        utility.MakeBizNumber("SN", 18),
 		SttlTgtCd:           sttlTgtCd,
-		RcvStCd:             "SE00600001",
+		RcvStCd:             bcnmafiaset.RcvStCdDepositRequesting,
 		RcvApcdt:            srvrTime,
 		UsttlPmtAmt:         cartMmbSttlStat.UsttlPmtAmt,
 		SttlApcPmtAmt:       pSscrpSttlApc.SttlApcAmt,
@@ -327,7 +328,7 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 		rcv_sche_amt
 	`)
 	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Table("cart_mmb_sttl_rcv_apc")
-	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Where("sttl_rcv_apc_no = ? AND rcv_st_cd = 'SE00600001' AND cart_reg_id = ? AND mmb_reg_id = ?", pSscrpSttlApcCan.SttlRcvApcNo, cartInfo.CartRegId, pMmbInfo.MmbRegId)
+	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Where("sttl_rcv_apc_no = ? AND rcv_st_cd = ? AND cart_reg_id = ? AND mmb_reg_id = ?", pSscrpSttlApcCan.SttlRcvApcNo, bcnmafiaset.RcvStCdDepositRequesting, cartInfo.CartRegId, pMmbInfo.MmbRegId)
 	dbSttlRcvApcInfo = dbSttlRcvApcInfo.Take(&sttlRcvApcInfo)
 	if err := dbSttlRcvApcInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->dbSttlRcvApcInfo.Take")
@@ -348,9 +349,9 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 	// 회원 정산 입금 신청 데이터를 취소상태로 업데이트
 	dbSttlRcvApcUpdate := tx.Exec(`
 		UPDATE cart_mmb_sttl_rcv_apc
-		SET rcv_st_cd = 'SE00600004', rcv_rejdt = ?, rcv_rej_rsn = '구독 정산 신청 취소 요청', moddt = ?
-		WHERE rcv_st_cd = 'SE00600001' AND cart_sttl_rcv_apc_reg_id = ?
-	`, srvrTime, srvrTime, sttlRcvApcInfo.CartSttlRcvApcRegId)
+		SET rcv_st_cd = ?, rcv_rejdt = ?, rcv_rej_rsn = '구독 정산 신청 취소 요청', moddt = ?
+		WHERE rcv_st_cd = ? AND cart_sttl_rcv_apc_reg_id = ?
+	`, bcnmafiaset.RcvStCdDepositRejected, srvrTime, srvrTime, bcnmafiaset.RcvStCdDepositRequesting, sttlRcvApcInfo.CartSttlRcvApcRegId)
 	if err := dbSttlRcvApcUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec")
@@ -489,9 +490,9 @@ func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 		SELECT EXISTS(
 			SELECT 1
 			FROM mmb_sttl_fin_info
-			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+			WHERE mmb_reg_id = ? AND fin_dv_cd = ?
 		)
-	`, pMmbInfo.MmbRegId)
+	`, pMmbInfo.MmbRegId, bcnmafiaset.FinDvCdBank)
 	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
 	if err := dbIsExistsFinInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoRegReqInfo-->dbIsExistsFinInfo.Take")
@@ -509,7 +510,7 @@ func SttlFinInfoRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 
 	mmbSttlFinInfo := dbmlmafiaset.MmbSttlFinInfo{
 		MmbRegId:  pMmbInfo.MmbRegId,
-		FinDvCd:   "FI00200001", // 은행
+		FinDvCd:   bcnmafiaset.FinDvCdBank, // 은행
 		FincoCd:   pSttlFinInfoReg.FincoCd,
 		UseYn:     "Y",
 		FinInfo:   pSttlFinInfoReg.FinInfo,
@@ -537,9 +538,9 @@ func SttlFinInfoChgReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 		SELECT EXISTS(
 			SELECT 1
 			FROM mmb_sttl_fin_info
-			WHERE mmb_reg_id = ? AND fin_dv_cd = 'FI00200001'
+			WHERE mmb_reg_id = ? AND fin_dv_cd = ?
 		)
-	`, pMmbInfo.MmbRegId)
+	`, pMmbInfo.MmbRegId, bcnmafiaset.FinDvCdBank)
 	dbIsExistsFinInfo = dbIsExistsFinInfo.Take(&isExistsFinInfo)
 	if err := dbIsExistsFinInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbIsExistsFinInfo.Take")
@@ -563,7 +564,7 @@ func SttlFinInfoChgReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlFinIn
 	}
 
 	dbSttlFinInfoUpdate := db.Table("mmb_sttl_fin_info")
-	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Where("mmb_reg_id = ? AND fin_dv_cd = 'FI00200001' AND use_yn = 'Y'", pMmbInfo.MmbRegId)
+	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Where("mmb_reg_id = ? AND fin_dv_cd = ? AND use_yn = 'Y'", pMmbInfo.MmbRegId, bcnmafiaset.FinDvCdBank)
 	dbSttlFinInfoUpdate = dbSttlFinInfoUpdate.Updates(&mmbSttlFinInfo)
 	if err := dbSttlFinInfoUpdate.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlFinInfoChgReqInfo-->dbSttlFinInfoUpdate.Updates")
@@ -597,7 +598,7 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 	dbCartOwnerInfo := db.Select("mmb_reg_id")
 	dbCartOwnerInfo = dbCartOwnerInfo.Table("mmb_ntry_cart_info mnci")
 	dbCartOwnerInfo = dbCartOwnerInfo.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id")
-	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = 'CA02500001'", cartInfo.CartRegId)
+	dbCartOwnerInfo = dbCartOwnerInfo.Where("cmg.cart_reg_id = ? AND cart_mmb_dv_cd = ?", cartInfo.CartRegId, bcnmafiacart.CartMmbDvMaster)
 	dbCartOwnerInfo = dbCartOwnerInfo.Take(&cartOwnerMmbRegID)
 	if err := dbCartOwnerInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbCartOwnerInfo.Take")
