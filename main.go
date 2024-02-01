@@ -328,10 +328,8 @@ func main() {
 		// }
 
 		srvAPI := &http.Server{
-			Addr:         ":" + app.GetConfig().ServiceNetworkPort,
-			Handler:      ginEngine,
-			ReadTimeout:  300 * time.Second,
-			WriteTimeout: 300 * time.Second,
+			Addr:    ":" + app.GetConfig().ServiceNetworkPort,
+			Handler: ginEngine,
 		}
 
 		go func() {
