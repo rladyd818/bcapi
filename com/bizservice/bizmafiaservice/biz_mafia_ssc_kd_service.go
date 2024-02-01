@@ -1,14 +1,13 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiassc "bcapi/com/bizconst/mafia/ssc"
 	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -366,7 +365,7 @@ func CartSscrpPlanSaveReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartSs
 	if strings.Compare(pCartSscrpPlanSave.ImgFilePath, "") != 0 {
 		_, fileName := path.Split(pCartSscrpPlanSave.ImgFilePath)
 		pTgtUrl := path.Join(bcnmafiassc.FileUploadCdSscrpPlanIconImg, pCartSscrpPlanSave.CartNo, pCartSscrpPlanSave.SscrpPlanNo, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pCartSscrpPlanSave.ImgFilePath, pTgtUrl)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSaveReqInfo->AwsS3CopyDeleteFile")
@@ -1142,7 +1141,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyPchReply{}
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyPchReqInfo-->GetSecretValue")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -1485,7 +1484,7 @@ func CartSscrpPlanSttrMnyPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, p
 		Payload:      sscrpPlanInfo.SscrpPlanRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      bmlcommon.GetConfig().PgTestYn,
+		TestPay:      app.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}
@@ -2830,7 +2829,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		return false, bcnmafiacommon.E001800009, bcnmafiacommon.E001800009Msg, bmlmafiassc.CartSscrpPlanSttrMnyUpgrdReply{}
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartSscrpPlanSttrMnyUpgrdReqInfo-->GetSecretValue")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001800009, err.Error())
@@ -3218,7 +3217,7 @@ func CartSscrpPlanSttrMnyUpgrdReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo,
 		Payload:      sscrpPlanInfo.SscrpPlanRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      bmlcommon.GetConfig().PgTestYn,
+		TestPay:      app.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}

@@ -1,13 +1,12 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngmem "bcapi/com/bizconst/mafiamng/mngmem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -318,7 +317,7 @@ func ShtplPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -541,7 +540,7 @@ func ShtplPostRegV101(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()
@@ -759,7 +758,7 @@ func ShtplPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
-	s3Info = utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
 	// DB 트랜잭션 시작
 	tx = db.Begin()

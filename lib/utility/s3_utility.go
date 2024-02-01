@@ -3,9 +3,8 @@ package utility
 // reference https://github.com/tae2089/goAws/blob/main/s3/s3.go
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/awssdk"
 	"bytes"
 	"context"
@@ -59,7 +58,7 @@ func (s *S3Info) GetFullUrlOfPath(path string) string {
 
 func NewS3InfoByDefault(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsS3Region: app.GetConfig().AwsBucketInfoAwsRegion,
 		BucketName:  bucketName,
 	}
 
@@ -69,7 +68,7 @@ func NewS3InfoByDefault(bucketName string) *S3Info {
 
 func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region:    bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsS3Region:    app.GetConfig().AwsBucketInfoAwsRegion,
 		AwsProfileName: awsProfileName,
 		BucketName:     bucketName,
 	}
@@ -80,7 +79,7 @@ func NewS3InfoByProfile(awsProfileName, bucketName string) *S3Info {
 
 func NewS3InfoByKey(bucketName string) *S3Info {
 	s := &S3Info{
-		AwsS3Region: bmlcommon.GetConfig().AwsBucketInfoAwsRegion,
+		AwsS3Region: app.GetConfig().AwsBucketInfoAwsRegion,
 		BucketName:  bucketName,
 	}
 

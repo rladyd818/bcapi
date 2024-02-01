@@ -1,8 +1,7 @@
 package database
 
 import (
-	_ "bcapi/app"
-	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/app"
 	"bcapi/lib/utility"
 	"database/sql"
 	"log" // "github.com/sirupsen/logrus"
@@ -118,8 +117,8 @@ func (g *GormManager) Initialize(lvl logger.LogLevel) error {
 
 	db.Use(dbresolver.Register(dbresolver.Config{
 		// use `db2` as sources, `db3`, `db4` as replicas
-		Sources:  []gorm.Dialector{mysql.Open(bmlcommon.GetConfig().Rds.Master)},
-		Replicas: []gorm.Dialector{mysql.Open(bmlcommon.GetConfig().Rds.Slave)},
+		Sources:  []gorm.Dialector{mysql.Open(app.GetConfig().Rds.Master)},
+		Replicas: []gorm.Dialector{mysql.Open(app.GetConfig().Rds.Slave)},
 		// sources/replicas load balancing policy
 		Policy: dbresolver.RandomPolicy{},
 		// print sources/replicas mode in logger

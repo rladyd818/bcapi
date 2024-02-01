@@ -1,9 +1,8 @@
 package bizmafiamngservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
@@ -557,7 +556,7 @@ func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 		return "", err
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "GetPGAcsTkn->GetSecretValue")
 		return "", err

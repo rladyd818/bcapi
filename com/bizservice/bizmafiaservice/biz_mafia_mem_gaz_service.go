@@ -1,10 +1,9 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/awssdk"
@@ -1637,7 +1636,7 @@ func ProfInfoSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 		// 업로드한 프로필이미지 S3 Copy and Delete
 
 		// upload file
-		profImgURL, err := utility.NewS3InfoByKey(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
+		profImgURL, err := utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]).
 			MoveObjectName(pProfInfoSaveReq.ImgUrl, pMmbInfo.MmbNo, "CM00700014", pMmbInfo.MmbNo)
 		if err != nil {
 			tx.Rollback()
@@ -1766,7 +1765,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 		if strings.Compare(pProfInfoSaveReq.ProfImgUpldDvCd, "CM01000001") == 0 {
 			ext := path.Ext(pProfInfoSaveReq.ImgUrl)
 			pTgtUrl := path.Join(bcnmafiamem.FileUploadMmbProfImg, pMmbInfo.MmbNo, pMmbInfo.MmbNo+nowTime+ext)
-			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
+			rslt, _, errMsg := utility.AwsS3CopyDeleteFile(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], pProfInfoSaveReq.ImgUrl, pTgtUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3CopyDeleteFile")
@@ -1822,7 +1821,7 @@ func ProfInfoSaveV120(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pProfInfoSaveRe
 
 		// 기존프로필이미지 삭제
 		if strings.Compare(profImgDvCd, "CM00700014") == 0 {
-			rslt, _, _ := utility.DeleteObject(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
+			rslt, _, _ := utility.DeleteObject(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], profImgDBinfo.MmbProfImgUrl)
 			if !rslt {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ProfInfoSave->ImgUrl->AwsS3DeleteFile")

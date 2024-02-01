@@ -1,7 +1,7 @@
 package mafiaapi
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
 	"net/http"
 	"strings"
@@ -104,7 +104,7 @@ func socCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -154,7 +154,7 @@ func socCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.SocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -265,7 +265,7 @@ func goglOtimpCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -325,7 +325,7 @@ func cncrnSphrSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CncrnSphrSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -371,7 +371,7 @@ func cncrnSphrSaveReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CncrnSphrSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -431,7 +431,7 @@ func nickSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -477,7 +477,7 @@ func nickSaveReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.NickSaveReqV110)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -541,7 +541,7 @@ func pin_NoSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -593,7 +593,7 @@ func pin_NoSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -641,7 +641,7 @@ func pin_NoSaveReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -703,7 +703,7 @@ func cphoneCertNoReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -750,7 +750,7 @@ func cphoneCertNoReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -811,7 +811,7 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -859,7 +859,7 @@ func cphoneCertNoCnfmReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.CphoneCertNoCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -921,7 +921,7 @@ func lgnSocCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -976,7 +976,7 @@ func lgnSocCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1038,7 +1038,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPin_NoCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1086,7 +1086,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPin_NoCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1134,7 +1134,7 @@ func lgnPin_NoCnfmReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPin_NoCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1249,7 +1249,7 @@ func lgnPinNoPinTknCnfmReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnPinNoPinTknCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1285,7 +1285,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1333,7 +1333,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1381,7 +1381,7 @@ func pinNoChgPinCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgPinCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1443,7 +1443,7 @@ func pinNoChgSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1491,7 +1491,7 @@ func pinNoChgSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1539,7 +1539,7 @@ func pinNoChgSaveReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoChgSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1601,7 +1601,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgSocCertCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1649,7 +1649,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgSocCertCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1697,7 +1697,7 @@ func goglOtimpChgSocCertCnfmReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgSocCertCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1759,7 +1759,7 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglPtimpChgPinNoCnfmReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1805,7 +1805,7 @@ func goglPtimpChgPinNoCnfmReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglPtimpChgPinNoCnfmReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1865,7 +1865,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgKyInqReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -1911,7 +1911,7 @@ func goglOtimpChgKyInqReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgKyInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -1971,7 +1971,7 @@ func goglOtimpChgCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2017,7 +2017,7 @@ func goglOtimpChgCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.GoglOtimpChgCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2094,7 +2094,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegSocCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2142,7 +2142,7 @@ func pinNoLostRegSocCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegSocCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2204,7 +2204,7 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegGoglOtimpCertReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2252,7 +2252,7 @@ func pinNoLostRegGoglOtimpCertReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostRegGoglOtimpCertReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2314,7 +2314,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2362,7 +2362,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostSaveReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2410,7 +2410,7 @@ func pinNoLostSaveReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostSaveReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2472,7 +2472,7 @@ func pinNoLostCphoneCertNoReq(c *gin.Context) {
 		if false {
 			reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostCphoneCertNoReq)}
 			if err := c.BindJSON(&reqInfo); err != nil {
-				if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 					c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 				} else {
 					c.AbortWithStatus(400)
@@ -2520,7 +2520,7 @@ func pinNoLostCphoneCertNoReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.PinNoLostCphoneCertNoReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2581,7 +2581,7 @@ func mmbShtplDtlsListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbShtplDtlsListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -2609,7 +2609,7 @@ func mmbShtplDtlsListInq(c *gin.Context) {
 	case bcncommon.V110:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.MmbShtplDtlsListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

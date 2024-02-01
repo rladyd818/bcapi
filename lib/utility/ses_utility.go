@@ -25,9 +25,9 @@ package utility
 //
 // func NewSesInfoByKey() *SesInfo {
 // 	s := &SesInfo{
-// 		AwsRegion:    bmlcommon.GetConfig().AwsSesInfoRegion,
-// 		AwsAccessKey: bmlcommon.GetConfig().AwsSesInfoAccessKey,
-// 		AwsSecretKey: bmlcommon.GetConfig().AwsSesInfoSecretKey,
+// 		AwsRegion:    app.GetConfig().AwsSesInfoRegion,
+// 		AwsAccessKey: app.GetConfig().AwsSesInfoAccessKey,
+// 		AwsSecretKey: app.GetConfig().AwsSesInfoSecretKey,
 // 	}
 //
 // 	s.GetSesConfigByKey()
@@ -53,9 +53,9 @@ package utility
 //
 // // AWS ses.Client 생성
 // func NewEmailSender() *SesInfo {
-// 	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsSesInfoAccessKey, bmlcommon.GetConfig().AwsSesInfoSecretKey, "")
+// 	creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsSesInfoAccessKey, app.GetConfig().AwsSesInfoSecretKey, "")
 // 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-// 		config.WithRegion(bmlcommon.GetConfig().AwsBucketInfoAwsRegion),
+// 		config.WithRegion(app.GetConfig().AwsBucketInfoAwsRegion),
 // 	)
 // 	if err != nil {
 // 		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)
@@ -69,9 +69,9 @@ package utility
 //
 // // AWS SesV2Client 생성
 // func AwsSesV2Client() *sesv2.Client {
-// 	creds := credentials.NewStaticCredentialsProvider(bmlcommon.GetConfig().AwsSesInfoAccessKey, bmlcommon.GetConfig().AwsSesInfoSecretKey, "")
+// 	creds := credentials.NewStaticCredentialsProvider(app.GetConfig().AwsSesInfoAccessKey, app.GetConfig().AwsSesInfoSecretKey, "")
 // 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithCredentialsProvider(creds),
-// 		config.WithRegion(bmlcommon.GetConfig().AwsSesInfoRegion),
+// 		config.WithRegion(app.GetConfig().AwsSesInfoRegion),
 // 	)
 // 	if err != nil {
 // 		PrintLog(nil, bcncommon.SystemLogDebug, "PSUpLoadFile->LoadDefaultConfig", err)

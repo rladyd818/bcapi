@@ -1,12 +1,11 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiasmctrt "bcapi/com/bizconst/mafia/smctrt"
 	bcnmafiawlt "bcapi/com/bizconst/mafia/wlt"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiawlt "bcapi/com/bizmodels/mafia/wlt"
@@ -55,9 +54,9 @@ var (
 
 func init() {
 	localKeystorePathMap = map[string]string{
-		bcnmafiacommon.ChainEthereum: bmlcommon.GetConfig().KeyFileEthKeyStore,
-		bcnmafiacommon.ChainKlaytn:   bmlcommon.GetConfig().KeyFileKlayKeyStore,
-		bcnmafiacommon.ChainPolygon:  bmlcommon.GetConfig().KeyFilePolygonKeyStore,
+		bcnmafiacommon.ChainEthereum: app.GetConfig().KeyFileEthKeyStore,
+		bcnmafiacommon.ChainKlaytn:   app.GetConfig().KeyFileKlayKeyStore,
+		bcnmafiacommon.ChainPolygon:  app.GetConfig().KeyFilePolygonKeyStore,
 	}
 }
 
@@ -146,7 +145,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 	}
 
 	// 실제 생성된 로컬경로의 폴더 이하 삭제
-	LocalRemoveTarget := filepath.Join(basePath, bmlcommon.GetConfig().KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
+	LocalRemoveTarget := filepath.Join(basePath, app.GetConfig().KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
 
 	LocalkeyPath := account.URL.Path
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)
@@ -354,7 +353,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 // 		}
 
 // 		seqStr = strconv.FormatInt(klaynWltInfo.WltRegSeq, 10)
-// 		bucket := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+// 		bucket := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 // 		fileurl, err := url.JoinPath("https://", bucket+".s3.ap-northeast-2.amazonaws.com")
 // 		if err != nil {
 // 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->url.JoinPath")
@@ -513,7 +512,7 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 // 		}
 
 // 		// 실제 생성된 로컬경로의 폴더 이하 삭제
-// 		LocalRemoveTarget := filepath.Join(basePath, bmlcommon.GetConfig().KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
+// 		LocalRemoveTarget := filepath.Join(basePath, app.GetConfig().KeyFileKlayKeyStore, pMmbInfo.MmbRegId)
 
 // 		LocalkeyPath := account.URL.Path
 // 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CreateAccount->account.URL.Path", LocalkeyPath)

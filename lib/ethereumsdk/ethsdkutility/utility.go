@@ -1,10 +1,9 @@
 package ethsdkutility
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"bytes"
@@ -744,7 +743,7 @@ func GetCommonTxData(keyPath string, bucket int, password string, client *ethcli
 // @Description :
 func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
 	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
+	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
 	if !resultFlag {
 		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)

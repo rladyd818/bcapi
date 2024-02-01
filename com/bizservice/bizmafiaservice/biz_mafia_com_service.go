@@ -1,9 +1,8 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/awssdk"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
@@ -526,7 +525,7 @@ func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmaf
 		bucketUrl               string
 	)
 
-	bucketUrl = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
 	if !resultFlag {
@@ -1684,7 +1683,7 @@ func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 		return "", err
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->GetSecretValue")
 		return "", err

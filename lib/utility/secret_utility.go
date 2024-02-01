@@ -12,7 +12,7 @@ package utility
 // )
 //
 // func GetSecretManagerClient() *secretsmanager.Client {
-// 	cfg, err := GetAwsConfig(bmlcommon.GetConfig().SecretAccessKey, bmlcommon.GetConfig().SecretSecretKey)
+// 	cfg, err := GetAwsConfig(app.GetConfig().SecretAccessKey, app.GetConfig().SecretSecretKey)
 // 	if err != nil {
 // 		PrintLog(nil, bcncommon.SystemLogDebug, "GetSecretManagerClient->GetAwsConfig", err)
 // 		return nil

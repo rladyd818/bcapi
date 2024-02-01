@@ -1,10 +1,9 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiadrp "bcapi/com/bizmodels/mafia/drp"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -1020,7 +1019,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdLegtPchReply{}
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdLegtPchReqJob-->GetSecretValue")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -1230,7 +1229,7 @@ func MafNftCrdLegtPchReqJob(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNftCr
 		Payload:      nftCrdRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      bmlcommon.GetConfig().PgTestYn,
+		TestPay:      app.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}
@@ -2045,7 +2044,7 @@ func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNf
 		return false, bcnmafiacommon.E001100001, bcnmafiacommon.E001100001Msg, bmlmafiadrp.MafNftCrdLegtPchReply_v2{}
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MafNftCrdLegtPchReqJob_v2-->GetSecretValue")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001100001, err.Error())
@@ -2255,7 +2254,7 @@ func MafNftCrdLegtPchReqJob_v2(db *gorm.DB, pMafNftCrdLegtPch *bmlmafiadrp.MafNf
 		Payload:      nftCrdRegId,
 		ProductType:  1,
 		TaxFlag:      "00",
-		TestPay:      bmlcommon.GetConfig().PgTestYn,
+		TestPay:      app.GetConfig().PgTestYn,
 		TotalAmount:  withVatPrice.String(),
 		VatAmount:    vat.String(),
 	}

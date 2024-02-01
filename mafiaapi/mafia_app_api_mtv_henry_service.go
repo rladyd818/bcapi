@@ -1,7 +1,7 @@
 package mafiaapi
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"net/http"
@@ -34,7 +34,7 @@ func videoSersInfoListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoSersInfoListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -75,7 +75,7 @@ func videoShrtEpsodListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoShrtEpsodListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -116,7 +116,7 @@ func videoSersInfoEpsodListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoSersInfoEpsodListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -157,7 +157,7 @@ func videoEpsodSeqChg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoEpsodSeqChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -198,7 +198,7 @@ func videoSersEpsodShrtListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoSersEpsodShrtListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -239,7 +239,7 @@ func videoPostInfoInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoPostInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -280,7 +280,7 @@ func videoPostReg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoPostRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -321,7 +321,7 @@ func videoPostChg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoPostChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -362,7 +362,7 @@ func videoEpsodSersMvg(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoEpsodSersMvgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -403,7 +403,7 @@ func videoPostDel(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.VideoPostDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -445,7 +445,7 @@ func videoPostApndFileDel(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.PostApndFileDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -542,7 +542,7 @@ func mgntVideoListInq(c *gin.Context) {
 	case bcncommon.V100:
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamtv.MgntVideoListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

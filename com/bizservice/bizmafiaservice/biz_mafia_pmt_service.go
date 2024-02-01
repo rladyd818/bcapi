@@ -1,11 +1,10 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiapmt "bcapi/com/bizconst/mafia/pmt"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapmt "bcapi/com/bizmodels/mafia/pmt"
 	"bcapi/lib/awssdk"
@@ -97,7 +96,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		return false, bcnmafiacommon.E001600002, bcnmafiacommon.E001600002Msg
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->GetSecretValue")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001600002, err.Error())
@@ -253,7 +252,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 		return false, bcnmafiacommon.E001600004, bcnmafiacommon.E001600004Msg
 	}
 
-	value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 	if err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CrdtcrdRegReqJob-->GetSecretValue")

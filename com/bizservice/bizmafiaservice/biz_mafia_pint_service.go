@@ -1,13 +1,12 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapint "bcapi/com/bizmodels/mafia/pint"
 	dbmlmafiapint "bcapi/database/dbmodels/mafia/pint"
@@ -418,7 +417,7 @@ func PintLegtPch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiapi
 		Payload:      pintChagPmtInfo.PintChagPmtRegId, // 가맹점데이터 ex) PC20230102010203aBc1
 		Installment:  "0",                              // 할부개월수
 		ProductType:  1,                                // 1: 디지털컨텐츠
-		TestPay:      bmlcommon.GetConfig().PgTestYn,   // Y인 경우 추후 결제 취소됨
+		TestPay:      app.GetConfig().PgTestYn,         // Y인 경우 추후 결제 취소됨
 		TaxFlag:      "00",                             // '00': 과세
 		TotalAmount:  withVatPrice.String(),            // 결제금액
 		VatAmount:    vat.String(),                     // VAT 금액
@@ -1315,17 +1314,17 @@ func getPintUseCdForMmbHoldPint() []string {
 }
 
 func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId string) (*asapi.JWSTransaction, error) {
-	decodedPk, err := base64.StdEncoding.DecodeString(bmlcommon.GetConfig().IosAppIapPrivateKey)
+	decodedPk, err := base64.StdEncoding.DecodeString(app.GetConfig().IosAppIapPrivateKey)
 	if err != nil {
 		return nil, errors.Wrap(err, "iap private key 디코딩 실패")
 	}
 
 	appStoreClient := asapi.NewStoreClient(&asapi.StoreConfig{
-		KeyContent: decodedPk,                            // 앱스토어에서 생성한 private key
-		BundleID:   bmlcommon.GetConfig().IosAppBundleId, // 앱 번들 ID
-		KeyID:      bmlcommon.GetConfig().IosAppKeyId,    // private key의 식별자
-		Issuer:     bmlcommon.GetConfig().IosAppIssuer,   // private key를 생성한 발급자 ID
-		Sandbox:    false,                                // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
+		KeyContent: decodedPk,                      // 앱스토어에서 생성한 private key
+		BundleID:   app.GetConfig().IosAppBundleId, // 앱 번들 ID
+		KeyID:      app.GetConfig().IosAppKeyId,    // private key의 식별자
+		Issuer:     app.GetConfig().IosAppIssuer,   // private key를 생성한 발급자 ID
+		Sandbox:    false,                          // true 인 경우 Sandbox 엔드포인트로 요청 -> 실제 결제가 이루어지지 않음
 	})
 
 	var resp *asapi.TransactionInfoResponse
@@ -1337,7 +1336,7 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "VrfcIapTrsc->GetTransactionInfo", errors.Wrap(errCtx, "iOS IAP Production 트랜잭션 조회 실패"))
 
 		// 운영 환경에서 Production 트랜잭션 조회 실패 시 리턴
-		if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeReal) == 0 {
+		if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeReal) == 0 {
 			return nil, errors.New("iOS IAP 트랜잭션 조회 실패")
 		}
 
@@ -1371,8 +1370,8 @@ func VrfcIapTrsc(pMmbInfo bmlmafiamem.MmbInfo, pPurchaseId string, pProductId st
 		return nil, errors.Wrap(errCtx, "productId 불일치")
 	}
 
-	if transactionInfo.Environment != systemModeToAppStoreApiEnv[bmlcommon.GetConfig().SystemMode] {
-		errCtx := errors.Errorf("environment from tx: %s, environment from system mode: %s", transactionInfo.Environment, systemModeToAppStoreApiEnv[bmlcommon.GetConfig().SystemMode])
+	if transactionInfo.Environment != systemModeToAppStoreApiEnv[app.GetConfig().SystemMode] {
+		errCtx := errors.Errorf("environment from tx: %s, environment from system mode: %s", transactionInfo.Environment, systemModeToAppStoreApiEnv[app.GetConfig().SystemMode])
 		return nil, errors.Wrap(errCtx, "environment 불일치")
 	}
 
@@ -1405,8 +1404,8 @@ func VrfcRcpt(pMmbInfo bmlmafiamem.MmbInfo, pEncRcptData string, pIapPriceId str
 
 	// // IOS 앱 심사용 계정은 환경 검증(Production, Sandbox) 생략
 	// if strings.Compare(pMmbInfo.MmbNo, "M6707404029393204117") != 0 {
-	// 	if resp.Environment != systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode] {
-	// 		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[bmlcommon.GetConfig().SystemMode], resp.Environment)
+	// 	if resp.Environment != systemModeToAppStoreEnv[app.GetConfig().SystemMode] {
+	// 		errCtx := errors.Errorf("[2/4] expected: %v, resp.Environment: %v", systemModeToAppStoreEnv[app.GetConfig().SystemMode], resp.Environment)
 	// 		return "", errors.Wrap(errCtx, "App 환경 불일치")
 	// 	}
 	// }

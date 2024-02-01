@@ -1,14 +1,13 @@
 package bizmafiaservice
 
 import (
-	_ "bcapi/app"
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiasale "bcapi/com/bizconst/mafia/sale"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiasale "bcapi/com/bizmodels/mafia/sale"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
@@ -1422,7 +1421,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 			return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
 		}
 
-		value, err := smClient.GetSecretValue(bmlcommon.GetConfig().PgSecretName)
+		value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
 		if err != nil {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchReqInfo-->GetSecretValue")
@@ -1476,7 +1475,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 			Payload:      cartNftRegId,
 			ProductType:  1,
 			TaxFlag:      "00",
-			TestPay:      bmlcommon.GetConfig().PgTestYn,
+			TestPay:      app.GetConfig().PgTestYn,
 			TotalAmount:  srvrLstPmtAmtQnt.String(),
 			VatAmount:    vat.String(),
 		}
