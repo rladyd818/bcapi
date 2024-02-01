@@ -7,7 +7,13 @@ import (
 	"github.com/pkg/errors"
 )
 
+var myCfg *aws.Config
+
 func getAwsConfig() (aws.Config, error) {
+	if myCfg != nil {
+		return *myCfg, nil
+	}
+
 	cfg, err := config.LoadDefaultConfig(context.TODO(), config.WithRegion("ap-northeast-2"))
 	if err != nil {
 		return aws.Config{}, errors.Wrap(err, "GetAwsConfig error")
@@ -16,6 +22,8 @@ func getAwsConfig() (aws.Config, error) {
 	if isAssumeRoleMode() {
 		cfg.Credentials = getRoleProvider()
 	}
+
+	myCfg = &cfg
 
 	return cfg, nil
 }
