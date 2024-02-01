@@ -1,6 +1,7 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcommon "bcapi/com/bizconst/mafiamng/mngcommon"
@@ -65,12 +66,12 @@ func sendSmsForInitPwd(cPhoneNo string, authKey string, newPwd string) (bool, st
 	data.Set("message", smsReq.Message)
 
 	// 요청생성
-	request, err = http.NewRequest(http.MethodPost, bmlcommon.GetConfig().SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	request, err = http.NewRequest(http.MethodPost, app.GetConfig().SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
 		return false, bcnmafiamngcommon.ME001800005, bcnmafiamngcommon.ME001800005Msg
 	}
 
-	fmt.Println("api : ", bmlcommon.GetConfig().SmsSimpleInfo.Api)
+	fmt.Println("api : ", app.GetConfig().SmsSimpleInfo.Api)
 
 	client := &http.Client{}
 
@@ -266,9 +267,9 @@ func AdmnPwdInitSmsCertReq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 
 	// 관리자에게 신규 비밀번호 전송
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-	resultFlag, errCd, errMsg := sendSmsForInitPwd(pRequest.CphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.App, newPwd)
+	resultFlag, errCd, errMsg := sendSmsForInitPwd(pRequest.CphoneNo, app.GetConfig().SmsSimpleInfo.Key.App, newPwd)
 	if !resultFlag {
-		resultFlag, errCd, errMsg = sendSmsForInitPwd(pRequest.CphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.Mng, newPwd)
+		resultFlag, errCd, errMsg = sendSmsForInitPwd(pRequest.CphoneNo, app.GetConfig().SmsSimpleInfo.Key.Mng, newPwd)
 		if !resultFlag {
 			return false, errCd, errMsg
 		}

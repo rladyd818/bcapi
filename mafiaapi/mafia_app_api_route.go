@@ -1,8 +1,8 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"github.com/gin-gonic/gin"
 	"strings"
 )
@@ -20,9 +20,9 @@ func ApplyRoutes(r *gin.Engine) {
 	{
 		MafiaAppAPIApplyRoutes(arMafiaAppAPI)
 
-		//회원인증 관련 디버깅용 코드
-		if strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeDev) == 0 ||
-			strings.Compare(bmlcommon.GetConfig().SystemMode, bcncommon.SystemModeLocal) == 0 {
+		// 회원인증 관련 디버깅용 코드
+		if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeDev) == 0 ||
+			strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeLocal) == 0 {
 			MafiaAppAPIApplyRoutesTmp(arMafiaAppAPI)
 		}
 

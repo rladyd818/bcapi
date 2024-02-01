@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	"bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
@@ -41,7 +42,7 @@ import (
 func ResetDb(c *gin.Context) {
 	// sqlDB 생성
 	var gormManager database.GormManager
-	ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
+	ok := gormManager.SetSql(app.GetConfig().Rds.Master)
 	if !ok {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 	}
@@ -638,7 +639,7 @@ func ApndFileReg(c *gin.Context) {
 			bucketUrl = path.Join(apndFileRegUrlReqInfo.FileUpldCd, apndFileRegUrlReqInfo.ApndFileDvCd, apndFileRegUrlReqInfo.MmbNo, apndFileRegUrlReqInfo.RandChrNum, upldFileHeadr.Filename)
 
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFile", upldFile)
-			//utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
+			// utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr", upldFileHeadr)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->PhyFileName", phyFileName)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->FileExtension", fileExtension)
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "ApndFileReg->upldFileHeadr.Filename", upldFileHeadr.Filename)
@@ -649,7 +650,7 @@ func ApndFileReg(c *gin.Context) {
 			uploader := manager.NewUploader(s3Client)
 			contentLehgth := upldFileHeadr.Size
 			uploadOutput, err := uploader.Upload(context.TODO(), &s3.PutObjectInput{
-				Bucket:        aws.String(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+				Bucket:        aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
 				Key:           aws.String(bucketUrl),
 				Body:          bytes.NewReader(buffer),
 				ContentLength: &contentLehgth,       // 파일 헤더에서의 사이즈
@@ -1001,15 +1002,15 @@ func SefCertInfoRegReq(c *gin.Context) {
 	}
 }
 
-//// EsIdxing : COM-06-001 엘라스틱 서치 인덱싱
-//// @Summary :
-//// @Description
-//// @Accept  json
-//// @Produce  json
-//// @Param mmb_no body string true "회원번호"
-//// @Success 200 {object} object "응답"
-//// @Failure 400 {string} string "http status 400"
-//func EsIdxing(c *gin.Context) {
+// // EsIdxing : COM-06-001 엘라스틱 서치 인덱싱
+// // @Summary :
+// // @Description
+// // @Accept  json
+// // @Produce  json
+// // @Param mmb_no body string true "회원번호"
+// // @Success 200 {object} object "응답"
+// // @Failure 400 {string} string "http status 400"
+// func EsIdxing(c *gin.Context) {
 //	db := c.MustGet("db").(*gorm.DB)
 //	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 //
@@ -1018,7 +1019,7 @@ func SefCertInfoRegReq(c *gin.Context) {
 //	case bcncommon.V100:
 //		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacommon.SysImgListInqReq)}
 //		if err := c.BindJSON(&reqInfo); err != nil {
-//			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+//			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 //				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 //			} else {
 //				c.AbortWithStatus(400)
@@ -1049,4 +1050,4 @@ func SefCertInfoRegReq(c *gin.Context) {
 //		c.AbortWithStatus(400)
 //		return
 //	}
-//}
+// }

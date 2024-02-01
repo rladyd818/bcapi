@@ -4,7 +4,7 @@ services:
     container_name: bcapi-batch
     image: 086849521175.dkr.ecr.ap-northeast-2.amazonaws.com/ecr-mafia-batch-mgr:develop
     working_dir: /app
-    command: ./main MAFIABATCH DEV
+    command: ./main -srm=MAFIABATCH -sm=DEV -lsm=DEV
     ports:
       - "8081:8081"
       - "3306:3306"

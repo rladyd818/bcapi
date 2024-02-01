@@ -123,17 +123,13 @@ type SysUseConfig struct {
 	GcloudInfoStorageImgBucketNm   string
 	GcloudInfoStorageImgBucketURL  string
 
-	AwsBucketInfoAwsRegion    string
-	AwsBucketInfoAwsAccessKey string
-	AwsBucketInfoAwsSecretKey string
-	AwsBucketInfoBucketName   []string
+	AwsBucketInfoAwsRegion  string
+	AwsBucketInfoBucketName []string
 
 	StreamingSetting []StreamingSetting
 
-	AwsBlockBucketInfoAwsRegion    string
-	AwsBlockBucketInfoAwsAccessKey string
-	AwsBlockBucketInfoAwsSecretKey string
-	AwsBlockBucketInfoBucketName   []string
+	AwsBlockBucketInfoAwsRegion  string
+	AwsBlockBucketInfoBucketName []string
 
 	FirebaseInfoProjectID string
 
@@ -170,69 +166,56 @@ type SysUseConfig struct {
 
 	Host string
 
-	SecretName      string
-	SecretAccessKey string
-	SecretSecretKey string
-
-	PgBaseUrl string
-	PgTestYn  string
+	PgSecretName string
+	PgBaseUrl    string
+	PgTestYn     string
 
 	KafkaNodes []string
-
-	AwsIvsRegion    string
-	AwsIvsAccessKey string
-	AwsIvsSecretKey string
-
-	AwsSesInfoRegion    string
-	AwsSesInfoAccessKey string
-	AwsSesInfoSecretKey string
-
-	AwsMediaconvertInfo AwsMediaconvertInfo
 
 	MafiChatDomain   string
 	MafiChatProtocol string
 
-	AppStoreKeyInfo AppStoreKeyInfo
+	IosAppIapPrivateKey string
+	IosAppKeyId         string
+	IosAppBundleId      string
+	IosAppIssuer        string
+	IosAppTestYn        bool
 
 	LogConfig LogConfig
 }
 
 type Service struct {
-	SystemLogFlag       string              `yaml:"system_log_flag"`
-	SystemLogMode       string              `yaml:"system_log_mode"`
-	SystemLogPrintMode  string              `yaml:"system_log_print_mode"`
-	ServiceName         string              `yaml:"service_name"`
-	ServiceNetwork      ServiceNetwork      `yaml:"service_network"`
-	Rds                 Rds                 `yaml:"rds"`
-	Redis               Redis               `yaml:"redis"`
-	SystemLog           SystemLog           `yaml:"system_log"`
-	ImageFile           ImageFile           `yaml:"image_file"`
-	UploadFile          UploadFile          `yaml:"upload_file"`
-	TempFile            TempFile            `yaml:"temp_file"`
-	GcloudInfo          GcloudInfo          `yaml:"gcloud_info"`
-	AwsBucketInfo       AwsBucketInfo       `yaml:"aws_bucket_info"`
-	StreamingSettings   []StreamingSetting  `yaml:"streaming_settings"`
-	AwsBlockBucketInfo  AwsBlockBucketInfo  `yaml:"aws_block_bucket_info"`
-	FirebaseInfo        FirebaseInfo        `yaml:"firebase_info"`
-	KeyFile             KeyFile             `yaml:"key_file"`
-	SmsInfo             SmsInfo             `yaml:"sms_info"`
-	SmsSimpleInfo       SmsSimpleInfo       `yaml:"sms_simple_info"`
-	Hlf                 Hlf                 `yaml:"hlf"`
-	Eth                 Eth                 `yaml:"eth"`
-	Klaytn              Klaytn              `yaml:"klaytn"`
-	Polygon             Polygon             `yaml:"polygon"`
-	AuthConfig          AuthConfig          `yaml:"auth_config"`
-	AutoNtryCart        AutoNtryCart        `yaml:"auto_ntry_cart"`
-	PinpointInfo        PinpointInfo        `yaml:"pinpoint_info"`
-	SecretManagerInfo   SecretManagerInfo   `yaml:"secret_manager_info"`
-	PgInfo              PgInfo              `yaml:"pg_info"`
-	KafkaInfo           KafkaInfo           `yaml:"kafka_info"`
-	IvsInfo             IvsInfo             `yaml:"ivs_info"`
-	AwsSesInfo          AwsSesInfo          `yaml:"ses_info"`
-	MafiChat            MafiChat            `yaml:"mafi_chat"`
-	AppStoreKeyInfo     AppStoreKeyInfo     `yaml:"app_store_key_info"`
-	LogConfig           LogConfig           `yaml:"log_conf"`
-	AwsMediaconvertInfo AwsMediaconvertInfo `yaml:"aws_mediaconvert_info"`
+	SystemLogFlag      string             `yaml:"system_log_flag"`
+	SystemLogMode      string             `yaml:"system_log_mode"`
+	SystemLogPrintMode string             `yaml:"system_log_print_mode"`
+	ServiceName        string             `yaml:"service_name"`
+	ServiceNetwork     ServiceNetwork     `yaml:"service_network"`
+	Rds                Rds                `yaml:"rds"`
+	Redis              Redis              `yaml:"redis"`
+	SystemLog          SystemLog          `yaml:"system_log"`
+	ImageFile          ImageFile          `yaml:"image_file"`
+	UploadFile         UploadFile         `yaml:"upload_file"`
+	TempFile           TempFile           `yaml:"temp_file"`
+	GcloudInfo         GcloudInfo         `yaml:"gcloud_info"`
+	AwsBucketInfo      AwsBucketInfo      `yaml:"aws_bucket_info"`
+	StreamingSettings  []StreamingSetting `yaml:"streaming_settings"`
+	AwsBlockBucketInfo AwsBlockBucketInfo `yaml:"aws_block_bucket_info"`
+	FirebaseInfo       FirebaseInfo       `yaml:"firebase_info"`
+	KeyFile            KeyFile            `yaml:"key_file"`
+	SmsInfo            SmsInfo            `yaml:"sms_info"`
+	SmsSimpleInfo      SmsSimpleInfo      `yaml:"sms_simple_info"`
+	Hlf                Hlf                `yaml:"hlf"`
+	Eth                Eth                `yaml:"eth"`
+	Klaytn             Klaytn             `yaml:"klaytn"`
+	Polygon            Polygon            `yaml:"polygon"`
+	AuthConfig         AuthConfig         `yaml:"auth_config"`
+	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
+	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
+	PgInfo             PgInfo             `yaml:"pg_info"`
+	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
+	MafiChat           MafiChat           `yaml:"mafi_chat"`
+	IosAppInfo         IosAppInfo         `yaml:"ios_app_info"`
+	LogConfig          LogConfig          `yaml:"log_conf"`
 }
 
 type ServiceNetwork struct {
@@ -273,10 +256,8 @@ type GcloudInfo struct {
 	StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 }
 type AwsBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 
 type StreamingSetting struct {
@@ -286,10 +267,8 @@ type StreamingSetting struct {
 }
 
 type AwsBlockBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 type FirebaseInfo struct {
 	ProjectID string `yaml:"project_id"`
@@ -365,31 +344,15 @@ type AutoNtryCart struct {
 type PinpointInfo struct {
 	Host string `yaml:"host"`
 }
-type SecretManagerInfo struct {
-	SecretName      string `yaml:"secret_name"`
-	SecretAccessKey string `yaml:"secret_access_key"`
-	SecretSecretKey string `yaml:"secret_secret_key"`
-}
 
 type PgInfo struct {
-	PgBaseUrl string `yaml:"pg_base_url"`
-	PgTestYn  string `yaml:"pg_test_yn"`
+	PgSecretName string `yaml:"secret_name"`
+	PgBaseUrl    string `yaml:"pg_base_url"`
+	PgTestYn     string `yaml:"pg_test_yn"`
 }
 
 type KafkaInfo struct {
 	KafkaNodes []string `yaml:"kafka_nodes"`
-}
-
-type IvsInfo struct {
-	AwsRegion    string `yaml:"aws_region"`
-	AwsAccessKey string `yaml:"aws_access_key"`
-	AwsSecretKey string `yaml:"aws_secret_key"`
-}
-
-type AwsSesInfo struct {
-	AwsRegion    string `yaml:"aws_region"`
-	AwsAccessKey string `yaml:"aws_access_key"`
-	AwsSecretKey string `yaml:"aws_secret_key"`
 }
 
 type MafiChat struct {
@@ -397,9 +360,12 @@ type MafiChat struct {
 	Protocol string `yaml:"protocol"`
 }
 
-type AppStoreKeyInfo struct {
-	SecretName string `yaml:"secret_name"`
-	TestYn     bool   `yaml:"test_yn"`
+type IosAppInfo struct {
+	IapPrivateKey string `yaml:"iap_private_key"`
+	KeyId         string `yaml:"key_id"`
+	BundleId      string `yaml:"bundle_id"`
+	Issuer        string `yaml:"issuer"`
+	TestYn        bool   `yaml:"test_yn"`
 }
 
 type TeamsChannel struct {
@@ -420,12 +386,6 @@ type EmailAddress struct {
 type LogConfig struct {
 	TeamsChannel []TeamsChannel `yaml:"teams_channel"`
 	Emails       []EmailAddress `yaml:"emails"`
-}
-
-type AwsMediaconvertInfo struct {
-	AwsRegion   string `yaml:"aws_region"`
-	SecretsName string `yaml:"secrets_name"`
-	ApiEndpoint string `yaml:"api_endpoint"`
 }
 
 func (c *SysUseConfig) ConvertService(service Service) {
@@ -459,14 +419,10 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.GcloudInfoStorageImgBucketURL = service.GcloudInfo.StorageImgBucketURL
 
 	c.AwsBucketInfoAwsRegion = service.AwsBucketInfo.AwsRegion
-	c.AwsBucketInfoAwsAccessKey = service.AwsBucketInfo.AwsAccessKey
-	c.AwsBucketInfoAwsSecretKey = service.AwsBucketInfo.AwsSecretKey
 	c.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
 	c.StreamingSetting = service.StreamingSettings
 
 	c.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
-	c.AwsBlockBucketInfoAwsAccessKey = service.AwsBlockBucketInfo.AwsAccessKey
-	c.AwsBlockBucketInfoAwsSecretKey = service.AwsBlockBucketInfo.AwsSecretKey
 	c.AwsBlockBucketInfoBucketName = service.AwsBlockBucketInfo.BucketName
 
 	c.FirebaseInfoProjectID = service.FirebaseInfo.ProjectID
@@ -518,32 +474,20 @@ func (c *SysUseConfig) ConvertService(service Service) {
 
 	c.Host = service.PinpointInfo.Host
 
-	c.SecretName = service.SecretManagerInfo.SecretName
-	c.SecretAccessKey = service.SecretManagerInfo.SecretAccessKey
-	c.SecretSecretKey = service.SecretManagerInfo.SecretSecretKey
-
+	c.PgSecretName = service.PgInfo.PgSecretName
 	c.PgBaseUrl = service.PgInfo.PgBaseUrl
 	c.PgTestYn = service.PgInfo.PgTestYn
 
 	c.KafkaNodes = service.KafkaInfo.KafkaNodes
 
-	c.AwsIvsRegion = service.IvsInfo.AwsRegion
-	c.AwsIvsAccessKey = service.IvsInfo.AwsAccessKey
-	c.AwsIvsSecretKey = service.IvsInfo.AwsSecretKey
-
-	c.AwsSesInfoRegion = service.AwsSesInfo.AwsRegion
-	c.AwsSesInfoAccessKey = service.AwsSesInfo.AwsAccessKey
-	c.AwsSesInfoSecretKey = service.AwsSesInfo.AwsSecretKey
-
 	c.MafiChatDomain = service.MafiChat.Domain
 	c.MafiChatProtocol = service.MafiChat.Protocol
 
-	c.AppStoreKeyInfo.SecretName = service.AppStoreKeyInfo.SecretName
-	c.AppStoreKeyInfo.TestYn = service.AppStoreKeyInfo.TestYn
-
-	c.AwsMediaconvertInfo.AwsRegion = service.AwsMediaconvertInfo.AwsRegion
-	c.AwsMediaconvertInfo.SecretsName = service.AwsMediaconvertInfo.SecretsName
-	c.AwsMediaconvertInfo.ApiEndpoint = service.AwsMediaconvertInfo.ApiEndpoint
+	c.IosAppIapPrivateKey = service.IosAppInfo.IapPrivateKey
+	c.IosAppKeyId = service.IosAppInfo.KeyId
+	c.IosAppBundleId = service.IosAppInfo.BundleId
+	c.IosAppIssuer = service.IosAppInfo.Issuer
+	c.IosAppTestYn = service.IosAppInfo.TestYn
 
 	c.LogConfig = service.LogConfig
 }

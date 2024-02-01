@@ -1,10 +1,11 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility/page"
 	"bytes"
@@ -2675,7 +2676,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 		copyKeyFilePath := filepath.Join("BC00100003", wltInfo.MmbRegId, "0x"+wltInfo.WltAddr+".json")
 
 		// 버킷
-		bucketName := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+		bucketName := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 		ok, _, _ := utility.AwsS3CopyFile(bucketName, keyFilePath, copyKeyFilePath)
 		if !ok {
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
@@ -2942,7 +2943,7 @@ func WltUnfyReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 	}
 
-	bucket := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+	bucket := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 	fileurl, err := url.JoinPath("https://", bucket+".s3.ap-northeast-2.amazonaws.com")
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob-->url.JoinPath")
@@ -2985,15 +2986,59 @@ func WltUnfyReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 
 	// 지갑의 prvkey_file_path 입력, 기존 wlt_addr을 클레이튼 wlt_addr로 변경
 	for _, wltInfo := range mmbWltsInfo {
+		// prvkeyFilePath 암호화
+		smClient, err := awssdk.NewSecretsManagerClient()
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->utility.GetPrivateKeyWithPem", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		wltPrvKey, err := smClient.GetSecretValue("secrets-mafia-wallet_path_rsa_key")
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->GetSecretValue", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		_, publicKey, err := utility.GetPrivateKeyWithPem([]byte(wltPrvKey))
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->utility.GetPrivateKeyWithPem", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		// 키파일 위치 암호화
+		prvkeyFilePath, err := utility.GetEncryptMsgWithPKCS1v15(publicKey, []byte(wltInfo.PrvkeyFilePath))
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->rsa.GetEncryptMsgWithPKCS1v15", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		// decryptedMessage, err := utility.GetDecryptMsgWithPKCS1v15(privateKey, prvkeyFilePath)
+		// if err != nil {
+		// 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->rsa.GetDecryptMsgWithPKCS1v15", err)
+		// 	return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		// }
+		// fmt.Println(decryptedMessage)
+
 		dbWltUpdates := tx.Table("mmb_wlt")
 		dbWltUpdates = dbWltUpdates.Where("mmb_reg_id = ? AND blkchn_dv_cd = ?", wltInfo.MmbRegId, wltInfo.BlkchnDvCd)
 		dbWltUpdates = dbWltUpdates.Updates(map[string]interface{}{
-			"prvkey_file_path": wltInfo.PrvkeyFilePath,
+			"prvkey_file_path": prvkeyFilePath,
 			"wlt_addr":         wltInfo.WltAddr,
 			"moddt":            srvrTime,
 			"modifr":           "KD",
 		})
 		if err := dbWltUpdates.Error; err != nil {
+			tx.Rollback()
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob-->dbWltUpdates.Updates")
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		// 회원 지갑 중앙화 정보 테이블 업데이트
+		dbWltCntzUpdate := tx.Table("mmb_wlt_cntz_info")
+		dbWltCntzUpdate = dbWltCntzUpdate.Where("mmb_reg_id = ? AND wlt_reg_seq = ?", wltInfo.MmbRegId, wltInfo.WltRegSeq)
+		dbWltCntzUpdate = dbWltCntzUpdate.Update("cntz_apv_yn", "N")
+		if err := dbWltCntzUpdate.Error; err != nil {
 			tx.Rollback()
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob-->dbWltUpdates.Updates")
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())

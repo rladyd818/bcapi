@@ -1,8 +1,8 @@
 package utility
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"encoding/json"
 	"fmt"
 	"gorm.io/gorm/logger"
@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"time"
 
-	//"github.com/UnnoTed/horizontal"
+	// "github.com/UnnoTed/horizontal"
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/pkgerrors"
@@ -112,14 +112,14 @@ func InitLogger() {
 		err             error
 		output          zerolog.ConsoleWriter
 		multi           zerolog.LevelWriter
-		//partsOrder []string
+		// partsOrder []string
 	)
 
 	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(bmlcommon.GetConfig().SystemLogMode)])
+	setLogLvls(logsLvl[bcncommon.SystemLogMode(app.GetConfig().SystemLogMode)])
 
 	// file or console
-	if strings.Compare(bmlcommon.GetConfig().SystemLogPrintMode, "F") == 0 {
+	if strings.Compare(app.GetConfig().SystemLogPrintMode, "F") == 0 {
 		file, err = os.OpenFile(
 			"myapp.log",
 			os.O_APPEND|os.O_CREATE|os.O_WRONLY,
@@ -138,36 +138,36 @@ func InitLogger() {
 	// 콜러 스택 출력을 위한 설정
 	zerolog.ErrorStackMarshaler = pkgerrors.MarshalStack
 	zerolog.CallerSkipFrameCount = 3
-	//zerolog.TimeFieldFormat = zerolog.TimeFormatUnix 		// unix time
+	// zerolog.TimeFieldFormat = zerolog.TimeFormatUnix 		// unix time
 	zerolog.TimeFieldFormat = "2006-01-02 15:04:05"
 
 	// set log level from config
 	zerolog.SetGlobalLevel(ZeroLogLvl)
 
 	// custom field name
-	//zerolog.TimestampFieldName = "t"
-	//zerolog.LevelFieldName = "l"
-	//zerolog.MessageFieldName = "msg"
+	// zerolog.TimestampFieldName = "t"
+	// zerolog.LevelFieldName = "l"
+	// zerolog.MessageFieldName = "msg"
 
 	// log parts order
-	//partsOrder = []string{"time", "level", "caller"}
-	//partsOrder = append(partsOrder, "div")
-	//partsOrder = append(partsOrder, "mmb")
-	//partsOrder = append(partsOrder, "trx")
-	//partsOrder = append(partsOrder, "logKey")
-	//partsOrder = append(partsOrder, "message")
-	//partsOrder = append(partsOrder, "callFile")
-	//partsOrder = append(partsOrder, "callFunc")
+	// partsOrder = []string{"time", "level", "caller"}
+	// partsOrder = append(partsOrder, "div")
+	// partsOrder = append(partsOrder, "mmb")
+	// partsOrder = append(partsOrder, "trx")
+	// partsOrder = append(partsOrder, "logKey")
+	// partsOrder = append(partsOrder, "message")
+	// partsOrder = append(partsOrder, "callFile")
+	// partsOrder = append(partsOrder, "callFunc")
 
 	// default log format
-	//output := horizontal.ConsoleWriter{Out: os.Stderr}
-	//output := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
+	// output := horizontal.ConsoleWriter{Out: os.Stderr}
+	// output := zerolog.ConsoleWriter{Out: logWriter, TimeFormat: time.RFC3339}
 	output = zerolog.ConsoleWriter{
 		Out:        logWriter,
 		TimeFormat: zerolog.TimeFieldFormat,
-		//FormatLevel: func(i interface{}) string {
+		// FormatLevel: func(i interface{}) string {
 		//	return strings.ToUpper(fmt.Sprintf("[%s]", i))
-		//},
+		// },
 		FormatMessage: func(i interface{}) string {
 			if i == nil {
 				return "|"
@@ -177,20 +177,20 @@ func InitLogger() {
 		FormatCaller: func(i interface{}) string {
 			return filepath.Base(fmt.Sprintf("%s", i))
 		},
-		//FormatFieldName: func(i interface{}) string {
+		// FormatFieldName: func(i interface{}) string {
 		//	return fmt.Sprintf("%s:", i)
-		//},
-		//FormatFieldValue: func(i interface{}) string {
+		// },
+		// FormatFieldValue: func(i interface{}) string {
 		//	return strings.ToUpper(fmt.Sprintf("%s", i))
-		//},
-		//PartsExclude: []string{
+		// },
+		// PartsExclude: []string{
 		//	zerolog.TimestampFieldName,
-		//},
-		//PartsOrder: partsOrder,
+		// },
+		// PartsOrder: partsOrder,
 	}
 
 	// 로그 모드에 따른 io 설정 - simple or json format
-	switch bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode) {
+	switch bcncommon.LogSystemMode(app.GetConfig().LogSystemMode) {
 	case bcncommon.LogSystemModeReal:
 		// new default logger
 		Logger = zerolog.New(logWriter)
@@ -207,52 +207,52 @@ func InitLogger() {
 		Stack().
 		Caller().
 		Logger()
-	//// define log format : 시스템 모드에 따른 로그 출력방식 정의
-	//switch bmlcommon.GetConfig().LogSystemMode {
-	//case bcncommon.SystemModeLocal:
+	// // define log format : 시스템 모드에 따른 로그 출력방식 정의
+	// switch app.GetConfig().LogSystemMode {
+	// case bcncommon.SystemModeLocal:
 	//	// simple format
 	//	Logger = zerolog.New(output)
-	//case bcncommon.SystemModeDev:
+	// case bcncommon.SystemModeDev:
 	//	// multiple format log output : both simple and json
 	//	multi = zerolog.MultiLevelWriter(output, logWriter)
 	//	Logger = zerolog.New(multi)
-	//default:
+	// default:
 	//	// new default logger
 	//	Logger = zerolog.New(logWriter).Level(zerolog.ErrorLevel)
-	//}
+	// }
 	//
-	//// 공통 항목 추가
-	//Logger = Logger.With().
+	// // 공통 항목 추가
+	// Logger = Logger.With().
 	//	Timestamp().
 	//	Caller().
 	//	Logger()
 
 	// sampler - 메시지 중복 로그 처리
-	//infoSampler := &zerolog.BurstSampler{
+	// infoSampler := &zerolog.BurstSampler{
 	//	Burst:  3,
 	//	Period: 1 * time.Second,
-	//}
-	//warnSampler := &zerolog.BurstSampler{
+	// }
+	// warnSampler := &zerolog.BurstSampler{
 	//	Burst:  3,
 	//	Period: 1 * time.Second,
 	//	// Log every 5th message after exceeding the burst rate of 3 messages per
 	//	// second
 	//	NextSampler: &zerolog.BasicSampler{N: 5},
-	//}
-	//errorSampler := &zerolog.BasicSampler{N: 2}
+	// }
+	// errorSampler := &zerolog.BasicSampler{N: 2}
 	//
-	//Logger = Logger.
+	// Logger = Logger.
 	//	Sample(zerolog.LevelSampler{
 	//		WarnSampler:  warnSampler,
 	//		InfoSampler:  infoSampler,
 	//		ErrorSampler: errorSampler,
 	//	})
 
-	//for i := 1; i <= 10; i++ {
+	// for i := 1; i <= 10; i++ {
 	//	Logger.Info().Msgf("a message from the gods: %d", i)
 	//	Logger.Warn().Msgf("warn message: %d", i)
 	//	Logger.Error().Msgf("error message: %d", i)
-	//}
+	// }
 
 	// get git Revision
 	var gitRevision string
@@ -275,7 +275,7 @@ func InitLogger() {
 		Msg("SYSTEM VERSION INFORMATION")
 
 	// PrintLog() 에서 동일 파라미터로 사용하려다 보니 복합적으로 쓰임새가 생김
-	for _, v := range bmlcommon.GetConfig().LogConfig.TeamsChannel {
+	for _, v := range app.GetConfig().LogConfig.TeamsChannel {
 		// v.Name은 LogSystemMode 전체와, SystemLogMode의 커스텀명이 복합적으로 들어가 있음 그러므로 해당하는 키에 대해서만 설정될 것임
 		defaultHookTeamsChannels[bcncommon.LogSystemMode(v.Name)] = v.Info.Url
 		customHookTeamsChannels[bcncommon.SystemLogMode(v.Name)] = make(map[bcncommon.LogSystemMode]string)
@@ -285,7 +285,7 @@ func InitLogger() {
 		}
 	}
 
-	for _, v := range bmlcommon.GetConfig().LogConfig.Emails {
+	for _, v := range app.GetConfig().LogConfig.Emails {
 		emails = append(emails, v.Email)
 	}
 
@@ -296,7 +296,7 @@ func InitLogger() {
 	}
 	Logger = Logger.Hook(&teamsHook)
 	// 로그 메일 전송은 운영에서만 사용
-	if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+	if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
 		emailHook = EmailHook{
 			hookYn: true,
 			title:  string(zeroLvlToLogMode[ZeroLogLvl]),
@@ -311,7 +311,7 @@ func InitLogger() {
 
 var (
 	mstClient = goteamsnotify.NewTeamsClient()
-	//targetUrl string
+	// targetUrl string
 
 	// 팀즈 '서비스 개발' 팀의 'incomming webhook' 앱으로 생성한 웹훅 주소
 	defaultHookTeamsChannels = make(map[bcncommon.LogSystemMode]string)
@@ -349,7 +349,7 @@ func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password stri
 func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey string, args ...any) {
 
 	// 로그 사용여부에 따른 분기
-	if strings.Compare(bmlcommon.GetConfig().SystemLogFlag, "Y") != 0 {
+	if strings.Compare(app.GetConfig().SystemLogFlag, "Y") != 0 {
 		return
 	}
 
@@ -399,8 +399,8 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("Key", pLogKey).
 		Str("MmbNo", mmbNo)
-	//Str("T", st).
-	//Str("ReqID", reqId)
+	// Str("T", st).
+	// Str("ReqID", reqId)
 
 	pc, fn, line, _ := runtime.Caller(1)
 
@@ -428,7 +428,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 				pLogMode == bcncommon.SystemLogPanic)))
 
 		// 로그 메일 전송은 운영에서만 사용
-		if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+		if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
 			// 메일 컨텐츠 설정
 			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
 
@@ -440,12 +440,12 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		}
 	}
 
-	//// 현재 고루틴의 개수 조회
-	//num := runtime.NumGoroutine()
-	//fmt.Println("현재 실행 중인 고루틴의 수:", num)
+	// // 현재 고루틴의 개수 조회
+	// num := runtime.NumGoroutine()
+	// fmt.Println("현재 실행 중인 고루틴의 수:", num)
 
 	if len(args) > 0 {
-		//argsStr = fmt.Sprint(args...)
+		// argsStr = fmt.Sprint(args...)
 		argsStr = concatenateWithSeparator(" | ", args...)
 	}
 	logEvt.Msg(argsStr)

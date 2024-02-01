@@ -1,6 +1,7 @@
 package vtg
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	"database/sql"
 	"github.com/shopspring/decimal"
@@ -287,8 +288,7 @@ type CartVotBrdPrgrListInqReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type CartVotBrdPrgrListInqReply struct {
 	CartVotBrdMgntPosbYn string           `json:"cartl_vote_board_mangement_possible_fg"` //카르텔투표게시판관리가능여부
@@ -380,8 +380,7 @@ type CartVotBrdEndListInqReq struct {
 	MmbNo        string `json:"member_number" binding:"required"`           //회원번호
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
-	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type CartVotBrdEndListInqReply struct {
 	CartVotBrdMgntPosbYn string           `json:"cartl_vote_board_mangement_possible_fg"` //카르텔투표게시판관리가능여부
@@ -818,8 +817,7 @@ type CartVotComentListInqReq struct {
 	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
 	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
 	CartVotNo    string `json:"cartl_vote_number" binding:"required"`       //카르텔투표번호
-	PageNo       int64  `json:"page_number" binding:"required"`             //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`              //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type CartVotComentListInqReply struct {
 	ComentList []ComentList `json:"comment_list"` //댓글목록

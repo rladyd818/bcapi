@@ -8,6 +8,7 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcnmafiaevt "bcapi/com/bizconst/mafia/evt"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiaevt "bcapi/com/bizmodels/mafia/evt"
@@ -37,7 +38,6 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlcommon "bcapi/database/dbmodels/common"
@@ -91,22 +91,22 @@ var (
 
 func init() {
 	var (
-		//appleRedirectPath  string
+		// appleRedirectPath  string
 		googleRedirectPath string
 		kakaoRedirectPath  string
 	)
 
 	// redirect_uri
-	//appleRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.RdrtPath
-	googleRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath
-	kakaoRedirectPath = bmlcommon.GetConfig().AuthConfig.SvcURL + bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.RdrtPath
-	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", bmlcommon.GetConfig().AuthConfig.SvcURL)
-	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
+	// appleRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Apple.RdrtPath
+	googleRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath
+	kakaoRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Kakao.RdrtPath
+	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", app.GetConfig().AuthConfig.SvcURL)
+	// utility.PrintLog(pMmbInfo, bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		//apple.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
-		google.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
-		kakao.New(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.Ky, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
+		// apple.New(app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky, app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
+		google.New(app.GetConfig().AuthConfig.AuthPrvds.Google.Ky, app.GetConfig().AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
+		kakao.New(app.GetConfig().AuthConfig.AuthPrvds.Kakao.Ky, app.GetConfig().AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
 }
 
@@ -174,7 +174,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 	// 공급자 코드로부터 공급자명 얻기
 	usr.Provider = providersName[pPrvdrCd]
 
-	//-- 소셜 사용자 정보 조회
+	// -- 소셜 사용자 정보 조회
 	switch {
 	// 애플 - ssl 도메인을 등록 후 사용가능
 	case strings.Compare(usr.Provider, "apple") == 0:
@@ -192,23 +192,23 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 			client = apple.New() // Generate a new validation client
 		)
 
-		bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
+		bid = app.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
 		// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
 		if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
-			bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
+			bid = app.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
 		}
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "GetSocFetchUsr --> bid", bid)
 
 		// Generate the client secret used to authenticate with Apple's validation servers
 		// Refer to the example files to see where to get secret, teamID, clientID, keyID
 
-		//signingKey - Private key from Apple obtained by going to the keys section of the developer section
-		//teamID - Your 10-character Team ID
-		//clientID - Your Services ID, e.g. com.aaronparecki.services
-		//keyID - Find the 10-char Key ID value from the portal
-		secret, err = apple.GenerateClientSecret(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
+		// signingKey - Private key from Apple obtained by going to the keys section of the developer section
+		// teamID - Your 10-character Team ID
+		// clientID - Your Services ID, e.g. com.aaronparecki.services
+		// keyID - Find the 10-char Key ID value from the portal
+		secret, err = apple.GenerateClientSecret(app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, app.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 		if err != nil {
-			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogError).Logging("GetSocFetchUsr --> apple.GenerateClientSecret()", err, app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, app.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 			return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 		}
 
@@ -642,7 +642,7 @@ func deleteAndMakeAppSessionToken(db *gorm.DB, pTokenKey string, rClient *utilit
 		CurCntnHr:           "",
 		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
-	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
 		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "deleteAndMakeAppSessionToken --> SetKey() newRedisTokenInfo", newRedisTokenInfo)
 		return encToken, enc.NewTxSuccess(pBmlMmbInfo, "deleteAndMakeAppSessionToken --> SetKey() newRedisTokenInfo", bcnmafiacommon.E000400005, bcnmafiacommon.E000400005Caus, bcnmafiacommon.E000400005Msg, err)
@@ -674,10 +674,10 @@ func saveMmbLgnHist(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebAppToke
 	case len(mmbLgnHist.LgnStCd) < 1:
 		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHist", bcnmafiacommon.E000500009, bcnmafiacommon.E000500009Caus, bcnmafiacommon.E000500009Msg, nil)
 	case len(mmbLgnHist.LgnIp) < 1:
-		//utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
+		// utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
 		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "saveMmbLgnHist --> mmbLgnHist.LgnIp", bcnmafiacommon.E000500010Caus+", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디["+pMmbInfo.MmbRegId+"]")
 		// 세션토큰 생성시 IP가 옵션으로 변경됨에 따라서 IP가 없어도 정상수행 되도록 수정
-		//return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHist", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
+		// return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHist", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
 	}
 	tx1 := tx.Model(&mmbLgnHist).Create(&mmbLgnHist)
 	err = tx1.Error
@@ -983,17 +983,17 @@ func sendSmsForJoin(pMmbInfo bmlmafiamem.MmbInfo, cphoneNo string, authKey strin
 	data.Set("message", smsReq.Message)
 
 	// 요청생성
-	request, err = http.NewRequest(http.MethodPost, bmlcommon.GetConfig().SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
+	request, err = http.NewRequest(http.MethodPost, app.GetConfig().SmsSimpleInfo.Api, strings.NewReader(data.Encode()))
 	if err != nil {
 		return enc.NewTxSuccess(pMmbInfo, "CphoneCertNo() --> http.NewRequestWithContext()", bcnmafiacommon.E000400069, bcnmafiacommon.E000400069Caus, bcnmafiacommon.E000400069Msg, err)
 	}
 
 	// 요청경로
-	client := NewWithURL(bmlcommon.GetConfig().SmsSimpleInfo.Api)
+	client := NewWithURL(app.GetConfig().SmsSimpleInfo.Api)
 
 	// 요청정보
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> request.RequestURI:", request.URL)
-	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> bmlcommon.GetConfig().SmsSimpleInfo.Key.App", bmlcommon.GetConfig().SmsSimpleInfo.Key.App)
+	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> app.GetConfig().SmsSimpleInfo.Key.App", app.GetConfig().SmsSimpleInfo.Key.App)
 	request.Header.Add("Authorization", authKey)
 	request.Header.Add("Content-Type", bcnmafiamem.ContentType)
 
@@ -1281,21 +1281,21 @@ func SendSocAplRevoke(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacomm
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke --> Compare(user.UserID, msgi.SocGearKy)", bcnmafiacommon.E000400011, bcnmafiacommon.E000400011Caus, bcnmafiacommon.E000400011Msg, nil)
 	}
 
-	bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
+	bid = app.GetConfig().AuthConfig.AuthPrvds.Apple.BidApp
 	// 애플 클라이언트 아이디는 iOS App이 아닌 경우 모두 웹으로 처리
 	if !(strings.Compare(pWebAppTokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) == 0 && strings.Compare(pWebAppTokenInfo.TokenMbleOsCd, bcnmafiamem.MblOsApl) == 0) {
-		bid = bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
+		bid = app.GetConfig().AuthConfig.AuthPrvds.Apple.BidWeb
 	}
 	utility.SprintfLog(bcncommon.SystemLogDebug, "SendSocAplRevoke --> bid", bid)
 
 	// Generate the client secret used to authenticate with Apple's validation servers
 	// Refer to the example files to see where to get secret, teamID, clientID, keyID
 
-	//signingKey - Private key from Apple obtained by going to the keys section of the developer section
-	//teamID - Your 10-character Team ID
-	//clientID - Your Services ID, e.g. com.aaronparecki.services
-	//keyID - Find the 10-char Key ID value from the portal
-	secret, err = apple.GenerateClientSecret(bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, bmlcommon.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
+	// signingKey - Private key from Apple obtained by going to the keys section of the developer section
+	// teamID - Your 10-character Team ID
+	// clientID - Your Services ID, e.g. com.aaronparecki.services
+	// keyID - Find the 10-char Key ID value from the portal
+	secret, err = apple.GenerateClientSecret(app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, app.GetConfig().AuthConfig.AuthPrvds.Apple.Tid, bid, app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky)
 	if err != nil {
 		return enc.NewTxSuccess(pMmbInfo, "SendSocAplRevoke() --> apple.GenerateClientSecret()", bcnmafiacommon.E001400011, bcnmafiacommon.E001400011Caus, bcnmafiacommon.E001400011Msg, err)
 	}
@@ -1419,9 +1419,9 @@ func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo strin
 
 	// 회원에게 인증번호 전송
 	// 게이트웨이가 이중화되어 있어 매번 다른 IP로 나갈 수 있음. SMS 인증서버에서는 각 IP별 인증키를 1:1로 매핑되어 있는데, 이중화된 IP 중 어느것으로 나갈지 모르기 때문에 두개의 IP 모두를 시도함
-	enc = sendSmsForJoin(pMmbInfo, pCphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.App, authNumStr)
+	enc = sendSmsForJoin(pMmbInfo, pCphoneNo, app.GetConfig().SmsSimpleInfo.Key.App, authNumStr)
 	if enc != nil {
-		enc = sendSmsForJoin(pMmbInfo, pCphoneNo, bmlcommon.GetConfig().SmsSimpleInfo.Key.Mng, authNumStr)
+		enc = sendSmsForJoin(pMmbInfo, pCphoneNo, app.GetConfig().SmsSimpleInfo.Key.Mng, authNumStr)
 		if enc != nil {
 			authHashKeyStr = ""
 			return
@@ -1438,7 +1438,7 @@ func sendSMSSimpleCert(db *gorm.DB, pTokenKey string, pMmbRegId, pCphoneNo strin
 	defer rClient.Close()
 
 	// Redis 저장 = 인증키 해시 문자열 : 3분 후의 시간 + 인증번호
-	err = rClient.SetKey(authHashKeyStr, timeStr+authNumStr, 0) //time.Minute*1
+	err = rClient.SetKey(authHashKeyStr, timeStr+authNumStr, 0) // time.Minute*1
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "sendSMSSimpleCert --> SetKey(authHashKeyStr, authNumStr, 0)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
 		authHashKeyStr = ""
@@ -1725,7 +1725,7 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 			CurCntnHr:           "",
 			TokenExpireDateTime: tokenExpireDateTimeString,
 		}
-		err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+		err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 		if err != nil {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "IdPwdLogn-->RedisTokenInfo", newRedisTokenInfo)
 			return lgnReplyReply, false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -2048,7 +2048,7 @@ func deleteAndMakeAppSessionTokenV110(db *gorm.DB, pTokenKey string, rClient *ut
 		CurCntnHr:           "",
 		TokenExpireDateTime: tokenExpireDateTimeString,
 	}
-	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) //time.Minute*1
+	err = rClient.SetKey(encToken, &newRedisTokenInfo, 0) // time.Minute*1
 	if err != nil {
 		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "deleteAndMakeAppSessionTokenV110 --> SetKey() newRedisTokenInfo", newRedisTokenInfo)
 		return encToken, enc.NewTxSuccess(pBmlMmbInfo, "deleteAndMakeAppSessionTokenV110 --> SetKey() newRedisTokenInfo", bcnmafiacommon.E000400005, bcnmafiacommon.E000400005Caus, bcnmafiacommon.E000400005Msg, err)
@@ -2083,10 +2083,10 @@ func saveMmbLgnHistV110(tx *gorm.DB, err error, pTokenInfo bmlmafiacommon.WebApp
 	case len(mmbLgnHist.LgnStCd) < 1:
 		return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500009, bcnmafiacommon.E000500009Caus, bcnmafiacommon.E000500009Msg, nil)
 	case len(mmbLgnHist.LgnIp) < 1:
-		//utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
+		// utility.Logger.Warn().Msg(bcnmafiacommon.E000500010Caus + ", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디[" + pMmbInfo.MmbRegId + "]")
 		utility.PrintLog(pBmlMmbInfo, bcncommon.SystemLogDebug, "saveMmbLgnHistV110 --> mmbLgnHist.LgnIp", bcnmafiacommon.E000500010Caus+", 로그인 히스토리 저장시 접속 IP가 누락되었습니다. 회원등록아이디["+pMmbInfo.MmbRegId+"]")
 		// 세션토큰 생성시 IP가 옵션으로 변경됨에 따라서 IP가 없어도 정상수행 되도록 수정
-		//return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
+		// return enc.NewTxSuccess(pBmlMmbInfo, "saveMmbLgnHistV110", bcnmafiacommon.E000500010, bcnmafiacommon.E000500010Caus, bcnmafiacommon.E000500010Msg, nil)
 	}
 	tx1 := tx.Model(&mmbLgnHist).Create(&mmbLgnHist)
 	err = tx1.Error
@@ -2742,12 +2742,12 @@ func NickSaveV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 			return reply, pMmbInfo, false, enc.Code(), enc.Msg()
 		}
 		eml = emlAdd.Address
-		//var emailRegexp = regexp.MustCompile("^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
-		//if !emailRegexp.MatchString(pRequest.Eml) {
+		// var emailRegexp = regexp.MustCompile("^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
+		// if !emailRegexp.MatchString(pRequest.Eml) {
 		//	enc = enc.NewTxSuccess(pMmbInfo, "NickSave --> utility.MatchRegexString", bcnmafiacommon.E000400072, bcnmafiacommon.E000400072Caus, bcnmafiacommon.E000400072Msg, errors.New("불허이메일 : "+pRequest.Eml))
 		//	return reply, pMmbInfo, false, "", ""
-		//}
-		//eml = pRequest.Eml
+		// }
+		// eml = pRequest.Eml
 	}
 
 	// DB 시간 조회
@@ -3042,12 +3042,12 @@ func Pin_NoSaveV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 
 	// 핀번호 저장 후 다시 로그인화면으로 넘어가기 때문에 로그인 이력 저장하지 않음
 	// -------------5. 로그인 이력 저장
-	//enc = saveMmbLgnHistV110(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
-	//if enc != nil {
+	// enc = saveMmbLgnHistV110(tx, err, pWebAppTokenInfo, srvrTime, &mmbInfo, &msgi)
+	// if enc != nil {
 	//	tx.Rollback()
 	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Pin_NoSave --> saveMmbLgnHistV110", enc.Error(), "pWebAppTokenInfo", pWebAppTokenInfo)
 	//	return reply, false, enc.Code(), enc.Msg()
-	//}
+	// }
 
 	// -------------6. 앱세션토큰 삭제
 	// -------------6-1. 앱세션토큰 갱신 및 저장
@@ -3243,7 +3243,7 @@ func CphoneCertNoCnfmV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAp
 
 	// 인증키를 삭제하는 시점은 모든 처리가 정상적으로 처리된 후 삭제함. 처리도중 오류발생시 다시 인증하도록 함.
 	// 인증키를 삭제할 때 오류가 발생하는 경우 보안상 오류로 처리하여 재인증하도록 유도
-	err = rClient.DelKey(authHashKeyStr) //time.Minute*1
+	err = rClient.DelKey(authHashKeyStr) // time.Minute*1
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CphoneCertNoCnfm --> DelKey(authHashKeyStr)", bcnmafiacommon.E000400060, bcnmafiacommon.E000400060Caus, bcnmafiacommon.E000400060Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
@@ -4038,15 +4038,15 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 			SetErr(err).Log()
 	}
 	// 핀인증세션토큰은 다시 생성하지 않음
-	//rMakePinCertSessTknRtn, encNew = DeleteNMakePinCertSessTkn(tx, pRequest.PinCertSessTkn, &rClient, bmlmafiacommon.MakePinCertSessTknParam{
+	// rMakePinCertSessTknRtn, encNew = DeleteNMakePinCertSessTkn(tx, pRequest.PinCertSessTkn, &rClient, bmlmafiacommon.MakePinCertSessTknParam{
 	//	MmbNo:    mmbInfo.MmbNo,
 	//	MmbRegId: mmbInfo.MmbRegId,
 	//	PinTkn:   pRequest.PinTkn,
 	//	ErrTcnt:  mmbInfo.LgnErrTcnt,
-	//})
-	//if encNew.ErrCode() != nil {
+	// })
+	// if encNew.ErrCode() != nil {
 	//	return utility.MakeHResultCustomInfo(encNew.Code(), encNew.Msg())
-	//}
+	// }
 
 	// 성공시 회원번호, 핀토큰, 세션토큰 반환
 	reply.GoglOtimpRegYn = mmbInfo.GoglOtimpRegYn
@@ -4285,7 +4285,7 @@ func GoglOtimpChgSocCertCnfmV120(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo,
 
 		enc *utility.ErrNCode
 
-		//user goth.User
+		// user goth.User
 		user User
 	)
 
@@ -4529,7 +4529,7 @@ func PinNoLostRegSocCertV110(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWe
 		enc     *utility.ErrNCode
 		err     error
 
-		//user goth.User
+		// user goth.User
 		user User
 	)
 

@@ -1,15 +1,16 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bcnmafiamngcart "bcapi/com/bizconst/mafiamng/mngcart"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/kafkasdk/kafkasdkservice"
 	"bcapi/lib/kafkasdk/kafkautility"
 	"bcapi/lib/utility"
@@ -94,7 +95,7 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	var cartChatImgUrl string
 	if pRequest.CartChatImgUrl != "" {
 		tgtSubDirPath := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, cartChatRoomNo) // 실제 이미지가 저장될 경로(버킷명, 파일명 제외)
-		ok, s3ImgUrl, err := UpldFileFromTmpUrl(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
+		ok, s3ImgUrl, err := UpldFileFromTmpUrl(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], tgtSubDirPath, pRequest.CartChatImgUrl)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogWarn, "CartChatRoomOpen->UpldFileFromTmpUrl", errors.Wrap(err, "채팅방 개설 실패->채팅방 이미지 S3 업로드"))
 			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg, reply
@@ -152,7 +153,12 @@ func CartChatRoomOpen(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 	// 4-1. 스트리밍 사용 시 스트리밍 관련 데이터 세팅
 	if pRequest.StrmYn == "Y" {
 
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomOpen->NewIvsClient", errors.Wrap(err, "채팅방 개설 실패->IVS 클라이언트 획득 실패"))
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg, reply
+		}
 
 		// IVS Channel 생성
 		ivsChannelInfo, err := ivsClient.CreateChannel(bcnmafiacart.PrefixIvsChannel + cartChatRoomNo)
@@ -337,7 +343,7 @@ func CartChatRoomInfoChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		newImgUrl := pRequest.CartChatImgUrl
 		_, fileName := path.Split(newImgUrl)
 		pTgtUrl := path.Join(bcnmafiamem.FileUploadCartChatRoomImg, pRequest.CartNo, pRequest.CartChatRoomNo, fileName)
-		ok, _, errMsg := utility.AwsS3CopyDeleteFile(bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
+		ok, _, errMsg := utility.AwsS3CopyDeleteFile(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile], newImgUrl, pTgtUrl)
 		if !ok {
 			tx.Rollback()
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomInfoChg->AwsS3CopyDeleteFile")
@@ -556,7 +562,7 @@ func CartChatRoomPtcn(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlma
 		return bmlmafiacart.CartChatRoomPtcnReply{}, false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
 	}
 
-	reply.ChatCntnUrl = bmlcommon.GetConfig().MafiChatProtocol + "://" + bmlcommon.GetConfig().MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
+	reply.ChatCntnUrl = app.GetConfig().MafiChatProtocol + "://" + app.GetConfig().MafiChatDomain + "/chat/" + pRequest.MmbNo + "/" + pRequest.CartChatRoomNo
 	reply.ChatPtcnTkn = utility.Ase256cbcEnc(pMmbInfo.MmbRegId+pRequest.CartChatRoomNo, bcnmafiacommon.AesKey)
 	reply.ChatRoomUsrDvCd = cartChatUsr.ChatRoomUsrDvCd
 	reply.CartChatRoomDvCd = cartChat.CartChatRoomDvCd
@@ -715,7 +721,13 @@ func ChatUsrAuthChg(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 대상 회원을 채팅방 진행자로 변경하는 경우
 	if pRequest.ChatRoomUsrDvCd == bcnmafiacart.ChatUsrPrgr {
 		if cartChat.StrmYn == "Y" && redisCartChat.StrmKyRcgnId != "" {
-			ivsClient := utility.IvsInit()
+			ivsClient, err := awssdk.NewIvsClient()
+			if err != nil {
+				tx.Rollback()
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatUsrAuthChg->NewIvsClient", errors.Wrap(err, "채팅방 개설 실패->IVS 클라이언트 획득 실패"))
+				return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+			}
+
 			if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
 				tx.Rollback()
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatUsrAuthChg->DeleteStreamKey", err)
@@ -892,7 +904,11 @@ func CartChatRoomEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmaf
 	}
 
 	if cartChat.StrmYn == "Y" && redisCartChat.StrmKyRcgnId != "" && redisCartChat.StageRcgnId != "" {
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomEnd->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
 		if err := ivsClient.DeleteStreamKey(redisCartChat.StrmKyRcgnId); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartChatRoomEnd->DeleteStreamKey", err, "redisCartChat.StrmKyRcgnId=", redisCartChat.StrmKyRcgnId)
 			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
@@ -1175,10 +1191,15 @@ func StrmEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.S
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->SetKey", "key: ", cartChat.CartChatRoomRcgnId)
 		}
 
-		ivsClient := utility.IvsInit()
-		if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		} else {
+			if err := ivsClient.StopStream(redisCartChat.ChnlRcgnId); err != nil {
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", err)
+				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "StrmEnd->StopStream", "redisCartChat.ChnlRcgnId: ", redisCartChat.ChnlRcgnId)
+			}
 		}
 
 		// 스트리밍 종료 메시지 발행
@@ -1206,8 +1227,8 @@ func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 
 	var (
 		redisCartChat  bmlmafiacart.RedisCartChat
-		ivsChannelInfo utility.IvsChannelInfo
-		ivsStageInfo   utility.IvsStageInfo
+		ivsChannelInfo awssdk.IvsChannelInfo
+		ivsStageInfo   awssdk.IvsStageInfo
 		err            error
 	)
 
@@ -1218,7 +1239,11 @@ func strmEnvrCre(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 		return errors.Wrap(err, "strmEnvrCre->GetKey")
 	}
 
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return errors.Wrap(err, "strmEnvrCre->NewIvsClient")
+	}
+
 	if redisCartChat.ChnlRcgnId == "" { // 스트리밍 최초 사용 -> 신규 IVS 채널
 		ivsChannelInfo, err = ivsClient.CreateChannel(bcnmafiacart.PrefixIvsChannel + cartChat.CartChatRoomNo)
 		if err != nil {
@@ -1291,7 +1316,11 @@ func strmEnvrDel(db *gorm.DB, cartChat dbmlmafiacart.CartChat) error {
 		return errors.Wrap(err, "strmEnvrDel->GetKey")
 	}
 
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return errors.Wrap(err, "strmEnvrDel->NewIvsClient")
+	}
+
 	if err := ivsClient.DeleteStage(redisCartChat.StageRcgnId); err != nil {
 		return errors.Wrap(err, "strmEnvrDel->DeleteStage")
 	}
@@ -1374,7 +1403,10 @@ func stagePtcnAuthWthd(cartChat dbmlmafiacart.CartChat, mmbNo string) error {
 		delete(redisCartChat.StagePtcnList, mmbNo)
 
 		if len(participantId) != 0 {
-			ivsClient := utility.IvsInit()
+			ivsClient, err := awssdk.NewIvsClient()
+			if err != nil {
+				return errors.Wrap(err, "stagePtcnAuthWthd->NewIvsClient")
+			}
 			if err := ivsClient.DisconnectParticipant(redisCartChat.StageRcgnId, participantId, ""); err != nil {
 				return err
 			}
@@ -1527,7 +1559,10 @@ func changeChatUsrDvCd(db *gorm.DB, cartChatRoomRegId string, mmbRegId string, c
 }
 
 func IsOnAirStream(channelArn string) (bool, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return false, errors.Wrap(err, "IsOnAirStream->NewIvsClient")
+	}
 	isOnAir, _, err := ivsClient.GetStream(channelArn)
 	if !isOnAir {
 		if err != nil {
@@ -1539,7 +1574,10 @@ func IsOnAirStream(channelArn string) (bool, error) {
 }
 
 func GetStreamKeyArn(channelArn string) (string, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return "", errors.Wrap(err, "GetStreamKeyArn->NewIvsClient")
+	}
 	streamKeyList, err := ivsClient.ListStreamKeys(channelArn)
 	if err != nil {
 		return "", err
@@ -1554,7 +1592,10 @@ func GetStreamKeyArn(channelArn string) (string, error) {
 }
 
 func DeleteAndCreateStreamKey(channelArn string, orgStreamKeyArn string) (string, string, error) {
-	ivsClient := utility.IvsInit()
+	ivsClient, err := awssdk.NewIvsClient()
+	if err != nil {
+		return "", "", errors.Wrap(err, "IsOnAirStream->NewIvsClient")
+	}
 	if err := ivsClient.DeleteStreamKey(orgStreamKeyArn); err != nil {
 		return "", "", err
 	}
@@ -1628,7 +1669,11 @@ func ChatPtcnMmbCmplsExt(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 스트리밍 참여 중인 경우 권한 회수
 	participantId, exist := redisCartChat.StagePtcnList[extMmbInfo.MmbNo]
 	if exist {
-		ivsClient := utility.IvsInit()
+		ivsClient, err := awssdk.NewIvsClient()
+		if err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->NewIvsClient", err.Error())
+			return false, bcnmafiacommon.E001203000, bcnmafiacommon.E001203000Msg
+		}
 		if err := ivsClient.DisconnectParticipant(redisCartChat.StageRcgnId, participantId, "malicious user"); err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", err.Error())
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "ChatPtcnMmbCmplsExt->DisconnectParticipant", fmt.Sprintf("ivs stage arn: %s, participantId: %s", redisCartChat.StageRcgnId, participantId))
@@ -1732,11 +1777,11 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
-	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
 
 	putObjectInput := &s3.PutObjectInput{
 		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
-		Bucket:      aws.String(bmlcommon.GetConfig().StreamingSetting[0].InputBucket),
+		Bucket:      aws.String(app.GetConfig().StreamingSetting[0].InputBucket),
 		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
 		ContentType: aws.String("video/*"),
 		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
@@ -1777,17 +1822,17 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 
 	switch pBrdTypCd {
 	case bcnmafiacart.CartBrdTypeShortPle:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[0].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[0].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeStory:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[1].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[1].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	case bcnmafiacart.CartBrdTypeSscrp:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", bmlcommon.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = bmlcommon.GetConfig().StreamingSetting[2].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().StreamingSetting[2].InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	default:
