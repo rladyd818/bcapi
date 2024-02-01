@@ -1,6 +1,7 @@
 package mngmem
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/utility/page"
 )
 
@@ -16,8 +17,7 @@ type MmbMgntListInqReq struct {
 	Eml           string `json:"email" binding:"omitempty"`                       //이메일
 	CphoneNo      string `json:"mphone_number" binding:"omitempty"`               //휴대폰번호
 	WltAddr       string `json:"wallet_address" binding:"omitempty"`              //지갑주소
-	PageNo        int64  `json:"page_number" binding:"required"`                  //페이지번호
-	Pagerecnum    int64  `json:"pagerecnum" binding:"required"`                   //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntListInqReply struct {
 	MmbList  []MmbListForMmbMgntListInq `json:"member_list"` //회원목록
@@ -144,8 +144,7 @@ type MmbMgntUninCrdTrscListInqReq struct {
 	NftCrdNo     string `json:"nft_card_number" binding:"required"`           //NFT카드번호
 	CrdTrscStrdt string `json:"card_transaction_startdt" binding:"omitempty"` //카드거래시작일
 	CrdTrscEnddt string `json:"card_transaction_enddate" binding:"omitempty"` //카드거래종료일
-	PageNo       int64  `json:"page_number" binding:"required"`               //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntUninMafCrdTrscListInqReply struct {
 	MmbUninCrdTrscList []MmbMafCrdTrscListForMmbMgntUninMafCrdTrscListInq `json:"member_union_card_transaction_list"` //회원유니온카드거래목록
@@ -171,8 +170,7 @@ type MmbUninCrdGftTrscListInqReq struct {
 	NftCrdNo     string `json:"nft_card_number" binding:"required"`           //NFT카드번호
 	GftTrscStrdt string `json:"gift_transaction_startdt" binding:"omitempty"` //선물거래시작일
 	GftTrscEnddt string `json:"gift_transaction_enddate" binding:"omitempty"` //선물거래종료일
-	PageNo       int64  `json:"page_number" binding:"required"`               //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbUninCrdGftTrscListInqReply struct {
 	MmbUninCrdGftTrscList []MmbMafCrdGftTrscListForMmbUninCrdGftTrscListInq `json:"member_union_card_gift_transaction_list"` //회원유니온카드선물거래목록
@@ -195,8 +193,7 @@ type MmbUninCrdStkHistListInqReq struct {
 	StkTrmSrchDvCd string `json:"stakg_term_search_div_code" binding:"omitempty"` //스테이킹기간검색구분코드
 	StkTrmStrdt    string `json:"stakg_term_startdt" binding:"omitempty"`         //스테이킹기간시작일
 	StkTrmEnddt    string `json:"stakg_term_enddate" binding:"omitempty"`         //스테이킹기간종료일
-	PageNo         int64  `json:"page_number" binding:"required"`                 //페이지번호
-	Pagerecnum     int64  `json:"pagerecnum" binding:"required"`                  //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbUninCrdStkHistListInqReply struct {
 	MmbUninCrdStkPtclList []MmbMafCrdStkHistListForMmbUninCrdStkHistListInq `json:"member_union_card_stakg_particulars_list"` //회원유니온카드스테이킹내역목록
@@ -215,8 +212,7 @@ type MmbUninCrdStkRwrdListInqReq struct {
 	NftCrdNo        string `json:"nft_card_number" binding:"required"`            //NFT카드번호
 	StkRwrdTrmStrdt string `json:"stakg_reward_term_startdt" binding:"omitempty"` //스테이킹보상기간시작일
 	StkRwrdTrmEnddt string `json:"stakg_reward_term_enddate" binding:"omitempty"` //스테이킹보상기간종료일
-	PageNo          int64  `json:"page_number" binding:"required"`                //페이지번호
-	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                 //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbUninCrdStkRwrdListInqReply struct {
 	StkRwrdPtclList []StkRwrdHistListForMmbUninCrdStkRwrdListInq `json:"stakg_reward_particulars_list"` //스테이킹보상내역목록
@@ -317,8 +313,7 @@ type MmbMgntBltnatclListInqReq struct {
 	TrmSrchDvCd  string `json:"term_search_div_code" binding:"omitempty"` //기간검색구분코드
 	TrmSrchStrdt string `json:"term_search_startdt" binding:"omitempty"`  //기간검색시작일
 	TrmSrchEnddt string `json:"term_search_enddate" binding:"omitempty"`  //기간검색종료일
-	PageNo       int64  `json:"page_number" binding:"required"`           //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntBltnatclListInqReply struct {
 	BltnList []BltnForMmbMgntBltnatclListInq `json:"bulletin_list"` //게시목록
@@ -429,8 +424,7 @@ type MmbMgntBltnatclComentListInqReq struct {
 	TrmSrchDvCd  string `json:"term_search_div_code" binding:"omitempty"` //기간검색구분코드
 	TrmSrchStrdt string `json:"term_search_startdt" binding:"omitempty"`  //기간검색시작일
 	TrmSrchEnddt string `json:"term_search_enddate" binding:"omitempty"`  //기간검색종료일
-	PageNo       int64  `json:"page_number" binding:"required"`           //페이지번호
-	Pagerecnum   int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntBltnatclComentListInqReply struct {
 	ComentList []ComentForMmbMgntBltnatclComentListInq `json:"comment_list"` //댓글목록
@@ -499,8 +493,7 @@ type MmbMgntCartBltnatclScorHistReq struct {
 	CartNo          string `json:"cartl_number" binding:"required"`              //카르텔번호
 	AcqtdtSrchStrdt string `json:"acqstdate_search_startdt" binding:"omitempty"` //취득일검색시작일
 	AcqtdtSrchEnddt string `json:"acqstdate_search_enddate" binding:"omitempty"` //취득일검색종료일
-	PageNo          int64  `json:"page_number" binding:"required"`               //페이지번호
-	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntCartBltnatclScorHistReply struct {
 	TotAcqsScor      string                                       `json:"tot_acquisition_score"`              //총취득점수
@@ -656,8 +649,7 @@ type MmbMgntWltTrscListInqReq struct {
 	Srchw           string `json:"srchtext" binding:"omitempty"`                           //검색어
 	TrmsdtSrchStrdt string `json:"tranmsndt_search_startdt" binding:"omitempty"`           //전송일검색시작일
 	TrmsdtSrchEnddt string `json:"tranmsndt_search_enddate" binding:"omitempty"`           //전송일검색종료일
-	PageNo          int64  `json:"page_number" binding:"required"`                         //페이지번호
-	Pagerecnum      int64  `json:"pagerecnum" binding:"required"`                          //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 type MmbMgntWltTrscListInqReply struct {
 	WltTrscList []WltTrscForMmbMgntWltTrscListInq `json:"wallet_transaction_list"` //지갑거래목록
@@ -686,8 +678,7 @@ type MmbMgntExtnWdrwWltListInq struct {
 	CoinTknCd        string `json:"coin_token_code" binding:"required"`                         //코인토큰코드
 	ExtnWdrwWltAddr  string `json:"external_withdrawal_wallet_address" binding:"omitempty"`     //외부출금지갑주소
 	ExtnWdrwProcStCd string `json:"external_withdrawal_process_state_code" binding:"omitempty"` //외부출금처리상태코드
-	PageNo           int64  `json:"page_number" binding:"required"`                             //페이지번호
-	Pagerecnum       int64  `json:"pagerecnum" binding:"required"`                              //페이지당출력레코드수
+	bmlcommon.PageInfoReq
 }
 
 type ExtnWdrwWlt struct {

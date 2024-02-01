@@ -1,6 +1,7 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
@@ -35,7 +36,7 @@ func sscrpBrdReg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpBrdRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -77,7 +78,7 @@ func sscrpBrdChg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpBrdChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -119,7 +120,7 @@ func sscrpBrdDel(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpBrdDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -161,7 +162,7 @@ func sscrpPostInfoInq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -203,7 +204,7 @@ func sscrpPostReg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -232,7 +233,7 @@ func sscrpPostReg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostRegReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -274,7 +275,7 @@ func sscrpPostChg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -303,7 +304,7 @@ func sscrpPostChg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostChgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -345,7 +346,7 @@ func sscrpPostDel(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -387,7 +388,7 @@ func sscrpPostMvg(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostMvgReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -429,7 +430,7 @@ func sscrpPostApndFileDelReq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostApndFileDelReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -517,7 +518,7 @@ func sscrpPostApndFileDnld(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileDnldReq
-			//fileKey string
+			// fileKey string
 			result *s3.GetObjectOutput
 			encNew *utility.ErrNCode
 		)
@@ -572,7 +573,7 @@ func sscrpBltnatclMvgSscrpBrdListInq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpBltnatclMvgSscrpBrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -614,7 +615,7 @@ func sscrpPostCpySscrpBrdListInq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostCpySscrpBrdListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -649,7 +650,7 @@ func sscrpPostApndFileUrlDnld(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
-			//fileKey string
+			// fileKey string
 			result *s3.GetObjectOutput
 			encNew *utility.ErrNCode
 		)
@@ -697,7 +698,7 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 	case bcncommon.V100:
 		var (
 			req *bmlmafiassc.SscrpPostApndFileUrlDnldReq
-			//result      *s3.GetObjectOutput
+			// result      *s3.GetObjectOutput
 			encNew      *utility.ErrNCode
 			blobData    []byte
 			filenameExt string
@@ -722,9 +723,9 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			return
 		} else {
 			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
-			//c.Writer.Header().Set("Content-Type", *result.ContentType)
+			// c.Writer.Header().Set("Content-Type", *result.ContentType)
 			// 파일 다운로드 응답 설정
-			//c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
+			// c.DataFromReader(http.StatusOK, result.ContentLength, *result.ContentType, result.Body, nil)
 
 			// 응답 헤더 설정
 			c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filenameExt))
@@ -735,7 +736,7 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			c.Writer.WriteHeader(http.StatusOK)
 			c.Writer.Write(blobData)
 
-			//defer result.Body.Close()
+			// defer result.Body.Close()
 			return
 		}
 	default:
@@ -763,7 +764,7 @@ func sscrpPostComentListInq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostComentListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)
@@ -810,7 +811,7 @@ func sscrpPostComentInfoInq(c *gin.Context) {
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostComentInfoInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(bmlcommon.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
 				c.AbortWithStatus(400)

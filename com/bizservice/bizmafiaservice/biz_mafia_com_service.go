@@ -1,8 +1,9 @@
 package bizmafiaservice
 
 import (
+	"bcapi/app"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
-	bmlcommon "bcapi/com/bizmodels/common"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"context"
 	"database/sql"
@@ -524,7 +525,7 @@ func ApndFileRegUrl(pMmbInfo bmlmafiamem.MmbInfo, pApndFileRegUrlReqInfo *bmlmaf
 		bucketUrl               string
 	)
 
-	bucketUrl = bmlcommon.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
+	bucketUrl = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile] + "/" + pApndFileRegUrlReqInfo.FileUpldCd + "/" + pApndFileRegUrlReqInfo.ApndFileDvCd
 
 	resultFlag, uploadUrl := utility.AwsS3PresingnUpLoadFile(bucketUrl, pApndFileRegUrlReqInfo.ApndFileNm)
 	if !resultFlag {
@@ -1628,8 +1629,8 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 
 	}
 
-	//// 조회대상의 활동정보공개가 Y일때
-	//if strings.Compare(InqMmbInfo.ActInfoRlseYn, "Y") == 0 {
+	// // 조회대상의 활동정보공개가 Y일때
+	// if strings.Compare(InqMmbInfo.ActInfoRlseYn, "Y") == 0 {
 	//
 	//	// 회원의 가입한 카르텔 목록조회
 	//	d2 := db.Scopes(utility.MblePaginate(int(pMmbNtryCartListReq.PageNo), int(pMmbNtryCartListReq.Pagerecnum), "mnci.ntry_aprdt ASC"))
@@ -1648,7 +1649,7 @@ func MmbNtryCartListInqV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbNtryC
 	//		mmbNtryCartListReply.CartSrchRslt = make([]bmlmafiacommon.CartSrchRslt, 0)
 	//	}
 	//
-	//}
+	// }
 	return true, "", "", mmbNtryCartListReply
 }
 
@@ -1676,7 +1677,18 @@ func LgnMainPoupInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pLgnMainPoupI
 func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+	smClient, err := awssdk.NewSecretsManagerClient()
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->NewSecretsManagerClient")
+		return "", err
+	}
+
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn-->GetSecretValue")
+		return "", err
+	}
+
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
 		return "", err
@@ -1696,10 +1708,10 @@ func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 	return loginRes.Content.AccessToken, nil
 }
 
-//// EsIdxing : COM-05-012 시스템 이미지 목록 조회
-//// @Summary :
-//// @Description : 카르텔 투표의 소셜 아이콘 목록 조회 API
-//func EsIdxing(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SysImgListInqReq) (yn bool, errCd string, errMsg string) {
+// // EsIdxing : COM-05-012 시스템 이미지 목록 조회
+// // @Summary :
+// // @Description : 카르텔 투표의 소셜 아이콘 목록 조회 API
+// func EsIdxing(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacommon.SysImgListInqReq) (yn bool, errCd string, errMsg string) {
 //
 //	//cfg := elasticsearch.Config{
 //	//	Addresses:              []string{"http://localhost:9200"},
@@ -1715,4 +1727,4 @@ func GetPGAcsTkn(pMmbInfo bmlmafiamem.MmbInfo) (string, error) {
 //	//}
 //
 //	return true, "", ""
-//}
+// }

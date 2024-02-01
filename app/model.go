@@ -48,17 +48,13 @@ type UseConfig struct {
 	GcloudInfoStorageImgBucketNm   string `yaml:"gcloud_info_storage_img_bucket_nm"`
 	GcloudInfoStorageImgBucketURL  string `yaml:"gcloud_info_storage_img_bucket_url"`
 
-	AwsBucketInfoAwsRegion    string   `yaml:"aws_bucket_info_aws_region"`
-	AwsBucketInfoAwsAccessKey string   `yaml:"aws_bucket_info_aws_access_key"`
-	AwsBucketInfoAwsSecretKey string   `yaml:"aws_bucket_info_aws_secret_key"`
-	AwsBucketInfoBucketName   []string `yaml:"aws_bucket_info_bucket_name"`
+	AwsBucketInfoAwsRegion  string   `yaml:"aws_bucket_info_aws_region"`
+	AwsBucketInfoBucketName []string `yaml:"aws_bucket_info_bucket_name"`
 
 	StreamingSetting []StreamingSetting `yaml:"streaming_setting"`
 
-	AwsBlockBucketInfoAwsRegion    string   `yaml:"aws_block_bucket_info_aws_region"`
-	AwsBlockBucketInfoAwsAccessKey string   `yaml:"aws_block_bucket_info_aws_access_key"`
-	AwsBlockBucketInfoAwsSecretKey string   `yaml:"aws_block_bucket_info_aws_secret_key"`
-	AwsBlockBucketInfoBucketName   []string `yaml:"aws_block_bucket_info_bucket_name"`
+	AwsBlockBucketInfoAwsRegion  string   `yaml:"aws_block_bucket_info_aws_region"`
+	AwsBlockBucketInfoBucketName []string `yaml:"aws_block_bucket_info_bucket_name"`
 
 	FirebaseInfoProjectID string `yaml:"firebase_info_project_id"`
 
@@ -95,11 +91,9 @@ type UseConfig struct {
 
 	Host string `yaml:"host"`
 
-	PgId      string `yaml:"pg_id"`
-	PgPw      string `yaml:"pg_pw"`
-	PgUid     string `yaml:"pg_uid"`
-	PgBaseUrl string `yaml:"pg_base_url"`
-	PgTestYn  string `yaml:"pg_test_yn"`
+	PgSecretName string `yaml:"pg_secret_name"`
+	PgBaseUrl    string `yaml:"pg_base_url"`
+	PgTestYn     string `yaml:"pg_test_yn"`
 
 	KafkaNodes []string `yaml:"kafka_nodes"`
 
@@ -138,7 +132,6 @@ type Service struct {
 	AuthConfig         AuthConfig         `yaml:"auth_config"`
 	AutoNtryCart       AutoNtryCart       `yaml:"auto_ntry_cart"`
 	PinpointInfo       PinpointInfo       `yaml:"pinpoint_info"`
-	SecretManagerInfo  SecretManagerInfo  `yaml:"secret_manager_info"`
 	PgInfo             PgInfo             `yaml:"pg_info"`
 	KafkaInfo          KafkaInfo          `yaml:"kafka_info"`
 	MafiChat           MafiChat           `yaml:"mafi_chat"`
@@ -184,10 +177,8 @@ type GcloudInfo struct {
 	StorageImgBucketURL  string `yaml:"storage_img_bucket_url"`
 }
 type AwsBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 
 type StreamingSetting struct {
@@ -197,10 +188,8 @@ type StreamingSetting struct {
 }
 
 type AwsBlockBucketInfo struct {
-	AwsRegion    string   `yaml:"aws_region"`
-	AwsAccessKey string   `yaml:"aws_access_key"`
-	AwsSecretKey string   `yaml:"aws_secret_key"`
-	BucketName   []string `yaml:"bucket_name"`
+	AwsRegion  string   `yaml:"aws_region"`
+	BucketName []string `yaml:"bucket_name"`
 }
 type FirebaseInfo struct {
 	ProjectID string `yaml:"project_id"`
@@ -276,18 +265,11 @@ type AutoNtryCart struct {
 type PinpointInfo struct {
 	Host string `yaml:"host"`
 }
-type SecretManagerInfo struct {
-	SecretName      string `yaml:"secret_name"`
-	SecretAccessKey string `yaml:"secret_access_key"`
-	SecretSecretKey string `yaml:"secret_secret_key"`
-}
 
 type PgInfo struct {
-	Id      string `yaml:"id"`
-	Pw      string `yaml:"pw"`
-	Uid     string `yaml:"uid"`
-	BaseUrl string `yaml:"base_url"`
-	TestYn  string `yaml:"test_yn"`
+	SecretName string `yaml:"secret_name"`
+	BaseUrl    string `yaml:"base_url"`
+	TestYn     string `yaml:"test_yn"`
 }
 
 type KafkaInfo struct {

@@ -1,9 +1,9 @@
 package mafiaapi
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	"bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -38,7 +38,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 			if strings.Compare(pToken, "01rxMzNoOh93IXClzLEZR9R9PNDcVexK9sfqML4OvA01") == 0 {
 				// sqlDB 생성
 				var gormManager database.GormManager
-				ok := gormManager.SetSql(bmlcommon.GetConfig().Rds.Master)
+				ok := gormManager.SetSql(app.GetConfig().Rds.Master)
 				if !ok {
 					utility.PrintLog(nil, bcncommon.SystemLogError, "database.SetSql")
 				}
@@ -106,7 +106,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
 		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                        // COM-05-012 시스템 이미지 목록 조회
-		//rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
+		// rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
 
 	}
 
@@ -553,6 +553,23 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformresultprocess", shtplVideoTrnfRsltProc) // SHTP-04-001 숏플 동영상 변환 결과 처리
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformloggathering", shtplVideoTrnfLogGath)   // SHTP-04-002 숏플 동영상 변환 로그 수집
 		rgAppApiOpenShortPle.POST("/shrtplevideotransformidupdate", shtplVideoTrnfIdUpdate)      // SHTP-04-003 숏플 동영상 변환 ID 업데이트
+	}
+
+	// 마피아TV
+	rgAppApiMafiaTV := r.Group("/mtv").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgAppApiMafiaTV.POST("/videosersinfolistinq", videoSersInfoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // MTV-01-001 동영상 시리즈 정보 목록 조회
+		rgAppApiMafiaTV.POST("/videoshrtepsodlistinq", videoShrtEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)         // MTV-01-002 동영상 단편 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videosersinfoepsodlistinq", videoSersInfoEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videoepsodseqchg", videoEpsodSeqChg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-004 동영상 에피소드 순서변경
+		rgAppApiMafiaTV.POST("/videosersepsodshrtlistinq", videoSersEpsodShrtListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+		rgAppApiMafiaTV.POST("/videopostinfoinq", videoPostInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-006 동영상 게시물 정보 조회
+		rgAppApiMafiaTV.POST("/videopostreg", videoPostReg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-007 동영상 게시물 등록
+		rgAppApiMafiaTV.POST("/videopostchg", videoPostChg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-008 동영상 게시물 수정
+		rgAppApiMafiaTV.POST("/videoepsodsersmvg", videoEpsodSersMvg, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // MTV-01-009 동영상 에피소드 시리즈 이동
+		rgAppApiMafiaTV.POST("/videopostdel", videoPostDel, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                           // MTV-01-010 동영상 게시물 삭제
+		rgAppApiMafiaTV.POST("/videopostapndfiledel", videoPostApndFileDel, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // MTV-01-011 동영상 게시물 첨부파일 삭제
+		rgAppApiMafiaTV.POST("/mgntvideolistinq", mgntVideoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // MTV-01-012 관리 동영상 목록 조회
 	}
 
 	// 포인트

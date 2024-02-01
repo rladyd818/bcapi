@@ -1,8 +1,8 @@
 package utility
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	"bcapi/lib/awssdk"
 	"fmt"
 	"log"
@@ -143,7 +143,7 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 				err = mstClient.Send(h.targetUrl, message)
 			} else {
 				// 로컬인 경우만 오류 메시지 로깅
-				if strings.Compare(bmlcommon.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
+				if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
 					fmt.Println(time.Now().Format(time.RFC3339) + " ..... WEBHOOK FAILED ..... : " + err.Error())
 				}
 			}
@@ -153,15 +153,15 @@ func (h *TeamsHook) Run(e *zerolog.Event, level zerolog.Level, msg string) {
 
 func (h *TeamsHook) MakeContentData(pLogMode bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
 	// 웹훅 주소 - 시스템모드에 따른 기본값
-	h.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
+	h.targetUrl = defaultHookTeamsChannels[bcncommon.LogSystemMode(app.GetConfig().LogSystemMode)]
 	// 커스텀 모드인 경우
 	if len(pLogMode) > 1 {
 		// AllowsLogSystemModes == LogSystemMode 일치하여야만 url이 생성될 것임
-		h.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(bmlcommon.GetConfig().LogSystemMode)]
+		h.targetUrl = customHookTeamsChannels[pLogMode][bcncommon.LogSystemMode(app.GetConfig().LogSystemMode)]
 	}
 
 	hst, _ := os.Hostname()
-	title = fmt.Sprintf("%s :: %s%s", hst, bmlcommon.GetConfig().LogSystemMode, title)
+	title = fmt.Sprintf("%s :: %s%s", hst, app.GetConfig().LogSystemMode, title)
 	h.SetTitle(title)
 	h.SetContents([]string{
 		formatLogContents(false, "Member No.", mmbNo),

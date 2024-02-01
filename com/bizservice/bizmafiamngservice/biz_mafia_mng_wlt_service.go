@@ -1,10 +1,11 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlcommon "bcapi/database/dbmodels/common"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/polygonsdk/polygonsdkservice"
 	"bcapi/lib/utility/page"
 	"bytes"
@@ -2675,7 +2676,7 @@ func PolygonWltBatchCreateReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo)
 		copyKeyFilePath := filepath.Join("BC00100003", wltInfo.MmbRegId, "0x"+wltInfo.WltAddr+".json")
 
 		// 버킷
-		bucketName := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+		bucketName := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 		ok, _, _ := utility.AwsS3CopyFile(bucketName, keyFilePath, copyKeyFilePath)
 		if !ok {
 			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
@@ -2942,7 +2943,7 @@ func WltUnfyReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 		return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
 	}
 
-	bucket := bmlcommon.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
+	bucket := app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]
 	fileurl, err := url.JoinPath("https://", bucket+".s3.ap-northeast-2.amazonaws.com")
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob-->url.JoinPath")
@@ -2986,7 +2987,17 @@ func WltUnfyReqJob(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo) (bool, string
 	// 지갑의 prvkey_file_path 입력, 기존 wlt_addr을 클레이튼 wlt_addr로 변경
 	for _, wltInfo := range mmbWltsInfo {
 		// prvkeyFilePath 암호화
-		wltPrvKey := utility.GetSecretValue(utility.GetSecretManagerClient(), "secrets-mafia-wallet_path_rsa_key")
+		smClient, err := awssdk.NewSecretsManagerClient()
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->utility.GetPrivateKeyWithPem", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
+
+		wltPrvKey, err := smClient.GetSecretValue("secrets-mafia-wallet_path_rsa_key")
+		if err != nil {
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "WltUnfyReqJob->GetSecretValue", err)
+			return false, bcnmafiacommon.E000900006, bcnmafiacommon.E000900006Msg
+		}
 
 		_, publicKey, err := utility.GetPrivateKeyWithPem([]byte(wltPrvKey))
 		if err != nil {

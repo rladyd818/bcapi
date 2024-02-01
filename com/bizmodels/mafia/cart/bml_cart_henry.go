@@ -1,6 +1,7 @@
 package cart
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"database/sql"
 	"net/http"
@@ -327,10 +328,7 @@ type CartNEntyV110 struct {
 	SscrpPlanChgCd string    `json:"subscrp_plan_chg_code" gorm:"column:sscrp_plan_chg_cd"`   //구독플랜변경코드
 }
 
-type PageReq struct {
-	PageNo     int64 `json:"page_number" binding:"required"` //페이지번호
-	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  //페이지당출력레코드수
-}
+type PageReq = bmlcommon.PageInfoReq
 
 type BrdAuthForReply struct {
 	CartMmbGrdNo string `json:"cartl_member_grade_number"` //카르텔회원등급번호
@@ -456,10 +454,9 @@ type CartsForCartMainUnfySrchV120 struct {
 
 // AllMmbListSrchReq "CART-01-002	전체 회원 목록 검색"
 type AllMmbListSrchReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
+	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type AllMmbListSrchReply struct {
 	MmbList []MmbForAllMmbListSrch `json:"member_list"` // 회원목록
@@ -474,10 +471,9 @@ type MmbForAllMmbListSrch struct {
 
 // AllCartListInqReq "CART-01-003	전체 카르텔 목록 조회"
 type AllCartListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
+	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type AllCartListInqReply struct {
 	CartList []CartForAllCartListInq `json:"cartl_list"` // 카르텔목록
@@ -712,11 +708,10 @@ type CartPostNFileForCartUnfySrchV120 struct {
 
 // CartMmbSrchReq "CART-02-002	카르텔 회원 검색"
 type CartMmbSrchReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type CartMmbSrchReply struct {
 	MmbList []MmbForCartMmbSrch `json:"member_list"` // 회원목록
@@ -748,11 +743,10 @@ type MmbForCartMmbSrchV110 struct {
 
 // CartPostSrchReq "CART-02-003	카르텔 게시물 검색"
 type CartPostSrchReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type CartPostSrchReply struct {
 	PostList []PostForCartPostSrch `json:"post_list"` // 게시물목록
@@ -910,9 +904,8 @@ type PostNFileForCartPostSrchV120 struct {
 
 // CartMainInfoInqReq "CART-03-001	카르텔 메인 정보 조회"
 type CartMainInfoInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
+	bmlcommon.PageInfoReq
 }
 type CartMainInfoInqReply struct {
 	RcmdCartList   []RcmdCartForCartMainInfoInq `json:"recom_cartl_list"`       // 추천카르텔목록
@@ -1161,9 +1154,8 @@ type NtryMmbCartNrstPostV122 struct {
 
 // RcmdCartListInqReq "CART-03-002	추천 카르텔 목록 조회"
 type RcmdCartListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo string `json:"member_number" binding:"required"` // 회원번호
+	bmlcommon.PageInfoReq
 }
 type RcmdCartListInqReply struct {
 	RcmdCartList []RcmdCartForRcmdCartListInq `json:"recom_cartl_list"` // 추천카르텔목록
@@ -1197,10 +1189,9 @@ type CartNtryReqReply struct {
 
 // ShtplBltnAtclListInqReq CART-03-004 숏플 게시물 목록 조회
 type ShtplBltnAtclListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+	bmlcommon.PageInfoReq
 }
 type ShtplBltnAtclListInqReply struct {
 	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
@@ -1208,10 +1199,9 @@ type ShtplBltnAtclListInqReply struct {
 
 // VideoPostListInqReq CART-03-005 동영상 게시물 목록 조회
 type VideoPostListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` //회원번호
-	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
-	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` //회원번호
+	CartNo string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+	bmlcommon.PageInfoReq
 }
 type VideoPostListInqReply struct {
 	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
@@ -1699,10 +1689,9 @@ type CartChatRoom struct {
 
 // BltnAtclListInqReq "CART-04-002	게시물 목록 조회"
 type BltnAtclListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	bmlcommon.PageInfoReq
 }
 type BltnAtclListInqReply struct {
 	PostList []PostForBltnAtclListInq `json:"post_list"` // 게시물목록
@@ -2030,11 +2019,10 @@ type BrdTypList struct {
 
 // CartIvtnMmbListInqReq "CART-05-001	 카르텔 초대 회원 목록 조회"
 type CartIvtnMmbListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type CartIvtnMmbListInqReply struct {
 	AllListCnt  string                     `json:"all_list_count"`    // 전체목록수
@@ -2078,10 +2066,9 @@ type CartIvtnReqReplyV110 struct {
 
 // BrdListInqReq "CART-10-001	게시판 목록 조회"
 type BrdListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	bmlcommon.PageInfoReq
 }
 type BrdListInqReply struct {
 	BrdList []BrdNAuthForBrdListInq `json:"board_list"` // 게시판목록
@@ -2407,12 +2394,11 @@ type BrdActvStSettpReqInfo struct {
 
 // PostComentListInqReq "CART-15-001	댓글 목록 조회"
 type PostComentListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`   // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`    // 카르텔번호
-	BrdNo      string `json:"board_number" binding:"required"`    // 게시판번호
-	BltnNo     string `json:"bulletin_number" binding:"required"` // 게시번호
-	PageNo     int64  `json:"page_number" binding:"required"`     // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`      // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"`   // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`    // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    // 게시판번호
+	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
+	bmlcommon.PageInfoReq
 }
 type PostComentListInqReply struct {
 	ComentList []ComentForPostComentListInq `json:"comment_list"` // 댓글목록
@@ -2782,6 +2768,10 @@ type PostInfoForPostInfoInqV120 struct {
 	BrdNo                   string                                 `json:"board_number"`                        // 게시판번호
 	BrdTypCd                string                                 `json:"board_type_code"`                     // 게시판유형코드
 	BltnNo                  string                                 `json:"bulletin_number"`                     // 게시번호
+	PrtsPostNo              string                                 `json:"parents_post_number"`                 //부모게시물번호
+	PostLvl                 int64                                  `json:"post_level"`                          //게시물레벨
+	CtgrCd                  string                                 `json:"catgy_code"`                          //카테고리코드
+	SrtSeq                  int64                                  `json:"sort_seqen"`                          //정렬순서
 	PostTitle               string                                 `json:"post_title"`                          //게시물제목
 	PostCtt                 string                                 `json:"post_contents"`                       // 게시물내용
 	PostMmbNo               string                                 `json:"post_member_number"`                  // 게시물회원번호
@@ -3256,12 +3246,11 @@ type BrdAuthForBrdInfoInqV110 = BrdAuthForReply
 
 // BrdPostListInqReq CART-17-008 게시판 게시물 목록 조회
 type BrdPostListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	BrdNo      string `json:"board_number" binding:"required"`  // 게시판번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`  // 게시판번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type BrdPostListInqReply struct {
 	PostList []PostForBrdPostListInq `json:"post_list"` // 게시물목록
@@ -3400,11 +3389,10 @@ type PostApndFileDelReply = PostInfoInqReply
 
 // CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
 type CartNotiMttrListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type CartNotiMttrListInqReply struct {
 	PostList []PostForCartNotiMttrListInq `json:"post_list"` // 게시물목록
@@ -3901,11 +3889,10 @@ type NotiMttrApndFileDelReply = CartNotiMttrInfoInqReply
 
 // OnlneCherListInqReq "CART-20-001	한줄응원 목록 조회"
 type OnlneCherListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"` // 회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw      string `json:"srchtext" binding:"omitempty"`     // 검색어
-	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
+	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
+	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
+	bmlcommon.PageInfoReq
 }
 type OnlneCherListInqReply struct {
 	PostList []PostForOnlneCherListInq `json:"post_list"` // 게시물목록

@@ -1,6 +1,7 @@
 package common
 
 import (
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	dbmlmafiacommon "bcapi/database/dbmodels/mafia/common"
 	"database/sql"
@@ -9,11 +10,10 @@ import (
 
 // MmbNtryCartPostListInqReq COM-02-007	회원 가입 카르텔 게시물 목록 조회
 type MmbNtryCartPostListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`         //회원번호
-	InqMmbNo   string `json:"inquiry_member_number" binding:"required"` //조회회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`          //카르텔번호
-	PageNo     int64  `json:"page_number" binding:"required"`           //페이지번호
-	Pagerecnum int64  `json:"pagerecnum" binding:"required"`            //페이지당출력레코드수
+	MmbNo    string `json:"member_number" binding:"required"`         //회원번호
+	InqMmbNo string `json:"inquiry_member_number" binding:"required"` //조회회원번호
+	CartNo   string `json:"cartl_number" binding:"required"`          //카르텔번호
+	bmlcommon.PageInfoReq
 }
 type MmbNtryCartPostListInqReply struct {
 	PostList []PostListForMmbNtryCartPostListInqReq `json:"post_list"` //게시물목록

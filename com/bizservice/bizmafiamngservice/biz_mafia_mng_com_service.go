@@ -1,11 +1,12 @@
 package bizmafiamngservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiamngcommon "bcapi/com/bizmodels/mafiamng/mngcommon"
 	bmlmafiamnglgn "bcapi/com/bizmodels/mafiamng/mnglgn"
+	"bcapi/lib/awssdk"
 	"bcapi/lib/utility"
 	"bcapi/lib/utility/page"
 	"encoding/json"
@@ -549,7 +550,18 @@ func GetMmbInfo(db *gorm.DB, pTokenMmbRegID string, pMmbNo string) (bool, string
 func GetPGAcsTkn(pAdminInfo bmlmafiamnglgn.AdmnInfo) (string, error) {
 	// aws secrets manager에서 저장된 key-value쌍 데이터들을 가져옴
 	var secrets utility.Secrets
-	value := utility.GetSecretValue(utility.GetSecretManagerClient(), bmlcommon.GetConfig().SecretName)
+	smClient, err := awssdk.NewSecretsManagerClient()
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "GetPGAcsTkn->NewSecretsManagerClient")
+		return "", err
+	}
+
+	value, err := smClient.GetSecretValue(app.GetConfig().PgSecretName)
+	if err != nil {
+		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "GetPGAcsTkn->GetSecretValue")
+		return "", err
+	}
+
 	if err := json.Unmarshal([]byte(value), &secrets); err != nil {
 		utility.PrintLog(pAdminInfo, bcncommon.SystemLogError, "GetPGAcsTkn->Unmarshal", "src: ", value)
 		return "", err

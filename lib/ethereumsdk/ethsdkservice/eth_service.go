@@ -1,8 +1,8 @@
 package ethsdkservice
 
 import (
+	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	bmlcommon "bcapi/com/bizmodels/common"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkutility"
 	Price "bcapi/lib/ethereumsdk/smartcontract"
@@ -29,7 +29,7 @@ import (
 // EthCreKeyStore :
 func EthCreKeyStore(pClient *ethclient.Client) (string, bool, string, string) {
 
-	rtnValue := ethsdkutility.CreKeyStore(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore, bcncommon.SystemEthKeyStorePwd)
+	rtnValue := ethsdkutility.CreKeyStore(pClient, app.GetConfig().KeyFileEthKeyStore, bcncommon.SystemEthKeyStorePwd)
 	utility.PrintLog(nil, bcncommon.SystemLogDebug, "EthBalance->rtnValue", rtnValue)
 
 	if len(rtnValue) <= 0 {
@@ -65,7 +65,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 
 		// keystore 키 복호화
-		key, errCd, errMsg = ethsdkutility.KyStoreKeyDcrpt(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pTrmsAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		key, errCd, errMsg = ethsdkutility.KyStoreKeyDcrpt(pClient, app.GetConfig().KeyFileEthKeyStore+pTrmsAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthCoinSend->KyStoreKeyDcrpt", errMsg)
 			return rtnInfo, false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -140,7 +140,7 @@ func EthCoinSend(pClient *ethclient.Client, pKyDv string, pPrvtKy string, pTrmsA
 func EthSmctrtPriceDeploy(pClient *ethclient.Client, pAddr string) (string, string, bool, string, string) {
 
 	// transactOpts 생성
-	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 	if len(errCd) > 0 {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcDeploy->CreKeyStoreTransactOpts", "")
 		return "", "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -171,7 +171,7 @@ func EthSmctrtPriceDeploy(pClient *ethclient.Client, pAddr string) (string, stri
 func EthSmctrtTest1155Deploy(pClient *ethclient.Client, pAddr string) (string, string, bool, string, string) {
 
 	// transactOpts 생성
-	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+	transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 	if len(errCd) > 0 {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtTest1155Deploy->CreKeyStoreTransactOpts", "")
 		return "", "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -249,7 +249,7 @@ func EthSmctrtTest1155Inq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr s
 	// keystore 복호화 처리
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 		// keystore 키 복호화
-		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcInq->KyStoreKeyDcrpt", "")
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -291,7 +291,7 @@ func EthSmctrtPriceInq(pClient *ethclient.Client, pKyDv string, pSmctrtAddr stri
 	// keystore 복호화 처리
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 		// keystore 키 복호화
-		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcInq->KyStoreKeyDcrpt", "")
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -335,7 +335,7 @@ func EthSmctrtMint(pClient *ethclient.Client, pKyDv string, pSmctrtAddr string, 
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 
 		// transactOpts 생성
-		transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcSave->CreKeyStoreTransactOpts", "")
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -379,7 +379,7 @@ func EthSmctrtPriceSave(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 
 		// transactOpts 생성
-		transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		transactOpts, errCd, errMsg := ethsdkutility.CreKeyStoreTransactOpts(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcSave->CreKeyStoreTransactOpts", "")
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg
@@ -422,7 +422,7 @@ func EthSmctrtBalanceOf(pClient *ethclient.Client, pKyDv string, pSmctrtAddr str
 	if strings.Compare("BC00200001", pKyDv) == 0 {
 
 		// transactOpts 생성
-		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, bmlcommon.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
+		key, errCd, errMsg := ethsdkutility.KyStoreKeyDcrpt(pClient, app.GetConfig().KeyFileEthKeyStore+pAddr+".json", bcncommon.SystemEthKeyStorePwd)
 		if len(errCd) > 0 {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "EthSmctrtPrcInq->KyStoreKeyDcrpt", "")
 			return "", false, bcncommon.E000100001, bcncommon.E000100001Msg

@@ -82,8 +82,6 @@ type CallMsgData struct {
 
 type S3Info struct {
 	AwsS3Region       string
-	AwsAccessKey      string
-	AwsSecretKey      string
 	AwsSetProfileName string
 	BucketName        string
 	S3Client          *s3.Client

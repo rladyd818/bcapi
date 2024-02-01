@@ -137,6 +137,9 @@ type PostRegistrationReqV130 struct {
 	MmbNo             string                                    `json:"member_number" binding:"required"`          // 회원번호
 	CartNo            string                                    `json:"cartl_number" binding:"required"`           // 카르텔번호
 	BrdNo             string                                    `json:"board_number" binding:"required"`           // 게시판번호
+	PrtsPostNo        string                                    `json:"parents_post_number" binding:"omitempty"`   //부모게시물번호
+	PostLvl           int64                                     `json:"post_level" binding:"required"`             //게시물레벨
+	CtgrCd            string                                    `json:"catgy_code" binding:"required"`             //카테고리코드
 	PostTitle         string                                    `json:"post_title" binding:"required"`             // 게시물제목
 	PostCtt           string                                    `json:"post_contents" binding:"required"`          // 게시물내용
 	FileApndYn        string                                    `json:"file_appendix_fg" binding:"required"`       // 파일첨부여부
@@ -168,6 +171,10 @@ type PostRegistrationForStreamingReply struct {
 	BrdNo             string                                             `json:"board_number"`           // 게시판번호
 	BrdTypCd          string                                             `json:"board_type_code"`        // 게시판유형코드
 	BltnNo            string                                             `json:"bulletin_number"`        // 게시번호
+	PrtsPostNo        string                                             `json:"parents_post_number"`    //부모게시물번호
+	PostLvl           int64                                              `json:"post_level"`             //게시물레벨
+	CtgrCd            string                                             `json:"catgy_code"`             //카테고리코드
+	SrtSeq            int64                                              `json:"sort_seqen"`             //정렬순서
 	StrmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
 
 	DbmlCart                 *dbmlmafiacart.Cart
@@ -260,6 +267,10 @@ type PostEditForStreamingReply struct {
 	BrdNo             string                                             `json:"board_number"`           // 게시판번호
 	BrdTypCd          string                                             `json:"board_type_code"`        // 게시판유형코드
 	BltnNo            string                                             `json:"bulletin_number"`        // 게시번호
+	PrtsPostNo        string                                             `json:"parents_post_number"`    //부모게시물번호
+	PostLvl           int64                                              `json:"post_level"`             //게시물레벨
+	CtgrCd            string                                             `json:"catgy_code"`             //카테고리코드
+	SrtSeq            int64                                              `json:"sort_seqen"`             //정렬순서
 	StrmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply `json:"stremg_video_file_list"` // 스트리밍동영상파일목록
 
 	IsMovedFiles bool
