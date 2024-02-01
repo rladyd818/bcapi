@@ -1076,7 +1076,6 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	}
 
 	_ = utility.RecastStruct(post, &reply.PrtsPostInfo)
-	reply.PrtsPostInfo.PostFileList = postFiles
 
 	{ // 요청정보 체크
 		// 기본 페이지정보
@@ -1160,7 +1159,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	                       and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
+	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.srt_seq asc")).
 		Select(`cb.brd_typ_cd
 							, c.cart_reg_id
 							, c.cart_no
