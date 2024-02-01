@@ -4,6 +4,7 @@ import (
 	_ "bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiapmt "bcapi/com/bizconst/mafia/pmt"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiapmt "bcapi/com/bizmodels/mafia/pmt"
@@ -29,7 +30,7 @@ func PmtMetdListInqReqInfo(db *gorm.DB, pPmtMetdListInq *bmlmafiapmt.PmtMetdList
 	// 결제 수단 상태코드가 '사용'으로 되어있는 것만 조회
 	dbMmbLegtPmtMetdInfo := db.Select("pmt_metd_no, pmt_metd_nm, pmt_metd_reg_no, rps_pmt_metd_yn as rps_pmt_yn, srt_seq")
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Table("mmb_legt_pmt_metd_info")
-	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId)
+	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Where("mmb_reg_id = ? AND pmt_metd_st_cd = ?", pMmbInfo.MmbRegId, bcnmafiapmt.PmtMetdStCdUse)
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Scopes(utility.MblePaginate(int(pPmtMetdListInq.PageNo), int(pPmtMetdListInq.Pagerecnum), "srt_seq ASC"))
 	dbMmbLegtPmtMetdInfo = dbMmbLegtPmtMetdInfo.Scan(&ret.PmtMetdList)
 	if err := dbMmbLegtPmtMetdInfo.Error; err != nil {
@@ -75,7 +76,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 		MmbRegId:     pMmbInfo.MmbRegId,
 		PmtMetdNo:    utility.MakeBizNumber("CM", 18),
 		PmtMetdDvCd:  pCrdtcrdReg.PmtMetdDvCd,
-		PmtMetdStCd:  "PM00200001",
+		PmtMetdStCd:  bcnmafiapmt.PmtMetdStCdRegistered,
 		PmtMetdRegNo: "",
 		RpsPmtMetdYn: rpsPmtMetd,
 		SrtSeq:       srtSeq + 1,
@@ -163,7 +164,7 @@ func CrdtcrdRegReqJob(db *gorm.DB, pCrdtcrdReg *bmlmafiapmt.CrdtcrdReg, pMmbInfo
 
 	legtPmtMetdInfo.PmtMetdNm = *registRes.Content.IssuerCardType
 	legtPmtMetdInfo.PmtTkn = *registRes.Content.BillingToken
-	legtPmtMetdInfo.PmtMetdStCd = "PM00200002"
+	legtPmtMetdInfo.PmtMetdStCd = bcnmafiapmt.PmtMetdStCdUse
 	legtPmtMetdInfo.PmtMetdRegNo = *registRes.Content.MaskedCardNumber
 	legtPmtMetdInfo.Moddt = sql.NullTime{Valid: true, Time: srvrTime}
 
@@ -206,7 +207,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 	dbBillkeyDelete := tx.Table("mmb_legt_pmt_metd_info")
 	dbBillkeyDelete = dbBillkeyDelete.Where("mmb_reg_id = ? AND pmt_metd_no = ?", pMmbInfo.MmbRegId, pCrdtcrdDel.PmtMetdNo)
 	dbBillkeyDelete = dbBillkeyDelete.Updates(map[string]interface{}{
-		"pmt_metd_st_cd":  "PM00200004",
+		"pmt_metd_st_cd":  bcnmafiapmt.PmtMetdStCdDeleted,
 		"rps_pmt_metd_yn": "N",
 		"moddt":           srvrTime,
 	})
@@ -220,7 +221,7 @@ func CrdtcrdDelReqJob(db *gorm.DB, pCrdtcrdDel *bmlmafiapmt.CrdtcrdDel, pMmbInfo
 	// '사용'상태로 등록되어있는 다른 신용카드가 있는지 확인
 	var pmtMetdRemainInfo dbmlmafiapmt.MmbLegtPmtMetdInfo
 	dbRemainInfo := tx.Table("mmb_legt_pmt_metd_info")
-	dbRemainInfo = dbRemainInfo.Where("mmb_reg_id = ? AND pmt_metd_no != ? AND pmt_metd_st_cd = 'PM00200002'", pMmbInfo.MmbRegId, pCrdtcrdDel.PmtMetdNo)
+	dbRemainInfo = dbRemainInfo.Where("mmb_reg_id = ? AND pmt_metd_no != ? AND pmt_metd_st_cd = ?", pMmbInfo.MmbRegId, pCrdtcrdDel.PmtMetdNo, bcnmafiapmt.PmtMetdStCdUse)
 	dbRemainInfo = dbRemainInfo.Order("srt_seq ASC").Limit(1).Find(&pmtMetdRemainInfo)
 	if err := dbRemainInfo.Error; err != nil {
 		tx.Rollback()

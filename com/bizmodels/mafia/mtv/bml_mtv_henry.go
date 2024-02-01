@@ -14,7 +14,7 @@ type VideoSersInfoListInqReq struct {
 	bmlcommon.PageInfoReq
 }
 type VideoSersInfoListInqReply struct {
-	PostList          []PostListForVideoSersInfoListInqReply `json:"post_list"`                   //시리즈목록
+	PostList          []PostListForVideoSersInfoListInqReply `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply    `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
@@ -76,11 +76,10 @@ type VideoSersInfoEpsodListInqReq struct {
 	CartNo     string `json:"cartl_number" binding:"required"`        //카르텔번호
 	BrdNo      string `json:"board_number" binding:"required"`        //게시판번호
 	PrtsPostNo string `json:"parents_post_number" binding:"required"` //부모게시물번호
-	PostLvl    int64  `json:"post_level" binding:"required"`          //게시물레벨
 	bmlcommon.PageInfoReq
 }
 type VideoSersInfoEpsodListInqReply struct {
-	PrtsPostInfo []bmlmafiacart.PostForCartInfoInqV120 `json:"parents_post_info"` //부모게시물정보
+	PrtsPostInfo bmlmafiacart.PostForCartInfoInqV120 `json:"parents_post_info"` //부모게시물정보
 	VideoSersInfoListInqReply
 }
 
@@ -91,22 +90,31 @@ type VideoEpsodSeqChgReq struct {
 	BrdNo      string `json:"board_number" binding:"required"`        //게시판번호
 	PrtsPostNo string `json:"parents_post_number" binding:"required"` //부모게시물번호
 	BltnNo     string `json:"bulletin_number" binding:"required"`     //게시번호
-	CurEpsodNo string `json:"current_epsd_number" binding:"required"` //현재에피소드번호
-	ChgEpsodNo string `json:"chg_epsd_number" binding:"required"`     //변경에피소드번호
+	CurSrtSeq  int64  `json:"current_sort_seqen" binding:"required"`  //현재정렬순서
+	ChgSrtSeq  int64  `json:"chg_sort_seqen" binding:"required"`      //변경정렬순서
 	bmlcommon.PageInfoReq
 }
 type VideoEpsodSeqChgReply = VideoSersInfoListInqReply
 
 // VideoSersEpsodShrtListInqReq MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
 type VideoSersEpsodShrtListInqReq struct {
-	MmbNo      string `json:"member_number" binding:"required"`        //회원번호
-	CartNo     string `json:"cartl_number" binding:"required"`         //카르텔번호
-	BrdNo      string `json:"board_number" binding:"required"`         //게시판번호
-	PrtsPostNo string `json:"parents_post_number" binding:"omitempty"` //부모게시물번호
-	CtgrCd     string `json:"catgy_code" binding:"required"`           //카테고리코드
+	MmbNo   string `json:"member_number" binding:"required"`    //회원번호
+	CartNo  string `json:"cartl_number" binding:"required"`     //카르텔번호
+	BrdNo   string `json:"board_number" binding:"required"`     //게시판번호
+	BltnNo  string `json:"bulletin_number" binding:"omitempty"` //게시번호
+	CtgrCd  string `json:"catgy_code" binding:"omitempty"`      //카테고리코드
+	PostLvl int64  `json:"post_level" binding:"omitempty"`      //게시물레벨
+	Srchw   string `json:"srchtext" binding:"omitempty"`        //검색어
 	bmlcommon.PageInfoReq
 }
-type VideoSersEpsodShrtListInqReply = VideoSersInfoListInqReply
+type VideoSersEpsodShrtListInqReply = struct {
+	PrtsPostInfo      []PrtsPostNPost                     `json:"parents_post_info"`           //부모게시물정보
+	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
+}
+type PrtsPostNPost struct {
+	PrtsPostInfo PostListForVideoSersInfoListInqReply   `json:"parents_post_info"` //부모게시물정보
+	PostList     []PostListForVideoSersInfoListInqReply `json:"post_list"`         //게시물목록
+}
 
 // VideoPostInfoInqReq MTV-01-006 동영상 게시물 정보 조회
 type VideoPostInfoInqReq = bmlmafiacart.PostInfoInqReq
