@@ -110,12 +110,12 @@ type VideoSersEpsodShrtListInqReq struct {
 	bmlcommon.PageInfoReq
 }
 type VideoSersEpsodShrtListInqReply = struct {
-	PrtsPostInfo      []PrtsPostNPost                     `json:"parents_post_info"`           //부모게시물정보
+	PostList          []PrtsPostNPost                     `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 type PrtsPostNPost struct {
-	PrtsPostInfo PostListForVideoSersInfoListInqReply   `json:"parents_post_info"` //부모게시물정보
-	PostList     []PostListForVideoSersInfoListInqReply `json:"post_list"`         //게시물목록
+	PostListForVideoSersInfoListInqReply
+	PostList []PostListForVideoSersInfoListInqReply `json:"post_list"` //게시물목록
 }
 
 // VideoPostInfoInqReq MTV-01-006 동영상 게시물 정보 조회
