@@ -1661,6 +1661,7 @@ func VideoEpsodSeqChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	var (
 		targetPost               dbmlmafiacart.CartPost   // 변경하고자 하는 게시물
 		chgSrtSeqBiggerThanPosts []dbmlmafiacart.CartPost // 변경하고자 하는 게시물을 제거한 목록에서 변경될 순번을 포함하여 큰 순번의 게시물 목록
+		updatePosts              []dbmlmafiacart.CartPost // 최종 순번 적용된 모든 게시물
 	)
 
 	// 순번 변경 대상 게시물을 구하고, 대상 게시물을 제외한 목록 구하기
@@ -1685,28 +1686,23 @@ func VideoEpsodSeqChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		}
 	}
 
-	// 대상 게시물의 변경된 순번 업데이트
-	crdValid = tx.Updates(targetPost)
-	err = crdValid.Error
-	if err != nil {
-		encNew.SetTag("VideoEpsodSeqChg --> Updates(targetPost)").
-			SetErrCode(bcnmafiacommon.E002500014, bcnmafiacommon.E002500014Caus, bcnmafiacommon.E002500014Msg).
-			SetErr(err).
-			Logs("targetPost", targetPost)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-	if crdValid.RowsAffected < 1 {
-		encNew.SetTag("VideoEpsodSeqChg --> Updates(targetPost)").
-			SetErrCode(bcnmafiacommon.E002500015, bcnmafiacommon.E002500015Caus, bcnmafiacommon.E002500015Msg).
-			Logs("targetPost", targetPost)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-	crdValid = nil
-
+	// 현재순번이 변경하고자 하는 순번보다 작을 경우 - 3 -> 1로 변경할 때 1부터 하위로 정렬
 	// 순번 변경할 게시물 목록에 대상 게시물을 앞에 추가하고, 그 뒤로 순번 정렬
-	for _, p := range chgSrtSeqBiggerThanPosts {
-		// 변경된 순번 업데이트
-		p.SrtSeq = p.SrtSeq + 1
+	var offset int64 = 0 // 대상 게시물로 인해 증가될 순번
+	for i := 1; i <= len(chgSrtSeqBiggerThanPosts); i++ {
+		// 대상 게시물
+		if targetPost.SrtSeq == int64(i) {
+			updatePosts = append(updatePosts, targetPost)
+			// 대상 게시물 추가로 인한 offset 설정
+			offset = 1
+		}
+		// 대상 게시물 추가로 인한 offset 반영
+		chgSrtSeqBiggerThanPosts[i].SrtSeq = int64(i) + offset
+		updatePosts = append(updatePosts, chgSrtSeqBiggerThanPosts[i])
+	}
+
+	for _, p := range updatePosts {
+		// 순번 갱신된 모든 게시물 업데이트
 		crdValid = tx.Updates(p)
 		err = crdValid.Error
 		if err != nil {
@@ -1725,7 +1721,18 @@ func VideoEpsodSeqChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		crdValid = nil
 	}
 
-	// TODO 조회해서 결과
+	// 게시물 목록 조회해서 결과 반환
+	var req bmlmafiamtv.VideoSersEpsodShrtListInqReq
+	req.MmbNo = pRequest.MmbNo
+	req.CartNo = pRequest.CartNo
+	req.BrdNo = pRequest.BrdNo
+	req.BltnNo = pRequest.PrtsPostNo
+	req.CtgrCd = cartPost.PostRpsCtgrCd
+	req.PostLvl = 2
+	postInfos, _, _, _ := VideoSersEpsodShrtListInq(tx, pMmbInfo, &req)
+
+	// 응답정보에 바인딩
+	_ = utility.RecastStruct(postInfos, reply.PostList)
 
 	return reply, true, "", ""
 }
@@ -2755,8 +2762,10 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		postNPlans    []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
 
-		err error
-		enc *utility.ErrNCode
+		cartPost dbmlmafiacart.CartPost
+
+		err         error
+		enc, encNew *utility.ErrNCode
 
 		mmbSscrpPlan dbmlmafiassc.MmbSscrpPlan
 
@@ -2766,6 +2775,8 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		rlseYn = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
 		escStr = bcnmafiacart.EscStr
 	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	{ // 요청정보 체크
 		// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
@@ -2789,6 +2800,80 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
 	if !isJoinedCart(cartNEntyV110.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
+	}
+
+	// 동영상 게시물의 요청정보 검증
+	if len(pRequest.PrtsPostNo) > 0 || pRequest.PostLvl > 0 {
+
+		// 부모 게시물이 있을 때
+		if len(pRequest.PrtsPostNo) > 0 {
+			// 시리즈가 아니면 오류
+			if !IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("MgntVideoListInq --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500006, bcnmafiacommon.E002500006Caus, bcnmafiacommon.E002500006Msg).Log()
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+			}
+
+			// 게시물 레벨이 없다면 오류
+			if pRequest.PostLvl < 1 {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("MgntVideoListInq --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500007, bcnmafiacommon.E002500007Caus, bcnmafiacommon.E002500007Msg).Log()
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+			}
+		}
+
+		// 게시물 레벨은 게시물 대표 카테고리 코드가 시리즈인 경우만 값이 있으므로 검사
+		if pRequest.PostLvl > 1 {
+			// 부모게시물이 없다면 오류
+			if len(pRequest.PrtsPostNo) < 1 {
+				encNew.SetTag("MgntVideoListInq --> pRequest.PostLvl > 1").
+					SetErrCode(bcnmafiacommon.E002500004, bcnmafiacommon.E002500004Caus, bcnmafiacommon.E002500004Msg).Log()
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+		} else {
+			// 게시물 레벨이 0 또는 1인 경우는 상위 게시물이 존재할 수 없음
+			if len(pRequest.PrtsPostNo) > 0 {
+				encNew.SetTag("MgntVideoListInq --> pRequest.PostLvl < 2").
+					SetErrCode(bcnmafiacommon.E002500005, bcnmafiacommon.E002500005Caus, bcnmafiacommon.E002500005Msg).Log()
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+		}
+
+		// 시리즈인 경우에만 검증
+		if IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+			// 부모 게시물의 등록아이디 구하기
+			if len(pRequest.PrtsPostNo) > 0 {
+				cartPost.BltnNo = pRequest.PrtsPostNo
+				crdValid = db.Find(&cartPost, cartPost)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("MgntVideoListInq --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500001, bcnmafiacommon.E002500001Caus, bcnmafiacommon.E002500001Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+				if crdValid.RowsAffected < 1 {
+					encNew.SetTag("MgntVideoListInq --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
+						Logs("cartPost", cartPost)
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+				crdValid = nil
+
+				// 삭제된 게시물에 하위 게시물 추가 시도
+				if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+					encNew.SetTag("MgntVideoListInq --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500008, bcnmafiacommon.E002500008Caus, bcnmafiacommon.E002500008Msg).
+						Logs("cartPost", cartPost)
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+			}
+		}
 	}
 
 	// 회원구독플랜목록
@@ -2865,9 +2950,6 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, cb.brd_no
 						, cp.bltn_no
 						, prtscp.bltn_no		PrtsPostNo
-						, cp.post_lvl
-						, cp.post_rps_ctgr_cd
-						, cp.srt_seq
 						, nci.file_logic_path
 						, mi.mmb_reg_id
 						, mi.mmb_no
@@ -2895,9 +2977,9 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
-		// 게시물 상태 게시중, 시리즈, 레빌1, 작성자 본인
-		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ? and regr = ?) cp
-						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 1, pMmbInfo.MmbRegId).
+		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
+		Joins(`inner join (select * from cart_post where if(? = '' or ? is null, 1=1, prts_cart_post_reg_id = ?) and post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ? and regr = ?) cp
+						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, pRequest.PrtsPostNo, pRequest.PrtsPostNo, cartPost.CartPostRegId, bcnmafiacart.CartPosting, pRequest.CtgrCd, pRequest.PostLvl, pMmbInfo.MmbRegId).
 		// 부모게시물
 		Joins(`left join cart_post prtscp
 					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`).
@@ -2953,9 +3035,6 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, a.brd_no                                                                         BrdNo
 						, a.bltn_no                                                                       BltnNo
 						, a.PrtsPostNo 											PrtsPostNo
-						, a.post_lvl 												PostLvl
-						, a.post_rps_ctgr_cd 										CtgrCd
-						, a.srt_seq 												SrtSeq
 						, a.title	 												PostTitle
 						, a.file_logic_path                                                               ProfNftCrdImgUrl
 						, a.mmb_no                                                                        PostMmbNo
@@ -3068,9 +3147,6 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, a.brd_no                                                                         BrdNo
 						, a.bltn_no                                                                       BltnNo
 						, a.PrtsPostNo 											PrtsPostNo
-						, a.post_lvl 												PostLvl
-						, a.post_rps_ctgr_cd 										CtgrCd
-						, a.srt_seq 												SrtSeq
 						, a.title	 												PostTitle
 						, a.file_logic_path                                                               ProfNftCrdImgUrl
 						, a.mmb_no                                                                        PostMmbNo
@@ -3229,7 +3305,6 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	_ = utility.RecastStruct(postNPlans, &reply.PostList)
 
 	// 게시물 첨부파일
-	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postNPlans {
 		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음

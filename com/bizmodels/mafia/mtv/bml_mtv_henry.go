@@ -216,7 +216,7 @@ type MgntVideoListInqReq struct {
 	CartNo     string `json:"cartl_number" binding:"required"`         //카르텔번호
 	BrdNo      string `json:"board_number" binding:"required"`         //게시판번호
 	PrtsPostNo string `json:"parents_post_number" binding:"omitempty"` //부모게시물번호
-	PostLvl    int64  `json:"post_level" binding:"required"`           //게시물레벨
+	PostLvl    int64  `json:"post_level" binding:"omitempty"`          //게시물레벨
 	CtgrCd     string `json:"catgy_code" binding:"required"`           //카테고리코드
 	Srchw      string `json:"srchtext" binding:"omitempty"`            //검색어
 	bmlcommon.PageInfoReq
