@@ -146,6 +146,7 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, mi.nick
 						, cp.title
 						, cp.ctt
+						, cp.inq_cnt
 						, cp.file_apnd_yn
 					   , cp.sscrp_post_inq_yn
 					   , cp.sscrp_coment_inq_yn
@@ -266,6 +267,7 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						-- 차단회원의 게시물 안내
 						, ?
 					)																					Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -405,6 +407,7 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 							-- 차단회원이면 차단된 게시물 안내
 							,?
 						)                                                                                   Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -648,6 +651,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						, mi.nick
 						, cp.title
 						, cp.ctt
+						, cp.inq_cnt
 						, cp.file_apnd_yn
 					   , cp.sscrp_post_inq_yn
 					   , cp.sscrp_coment_inq_yn
@@ -772,6 +776,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 						-- 차단회원의 게시물 안내
 						, ?
 					)																					Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -912,6 +917,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 							-- 차단회원이면 차단된 게시물 안내
 							,?
 						)                                                                                   Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -1172,6 +1178,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 							, mi.nick
 							, cp.title
 							, cp.ctt
+							, cp.inq_cnt
 							, cp.file_apnd_yn
 						   , cp.sscrp_post_inq_yn
 						   , cp.sscrp_coment_inq_yn
@@ -1293,6 +1300,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 							-- 차단회원의 게시물 안내
 							, ?
 						)																					Ctt
+						, a.inq_cnt																			InqCnt
 							, mps.sympty_icon_cd                                                               SymptyIconCd
 							, mps_post.cnt                                                                     SymptyCnt
 							, a.coment_tot_cnt                                                                ComentCnt
@@ -1433,6 +1441,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 								-- 차단회원이면 차단된 게시물 안내
 								,?
 							)                                                                                   Ctt
+						, a.inq_cnt																			InqCnt
 							, mps.sympty_icon_cd                                                               SymptyIconCd
 							, mps_post.cnt                                                                     SymptyCnt
 							, a.coment_tot_cnt                                                                ComentCnt
@@ -2225,6 +2234,8 @@ func VideoPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	var (
 		reply bmlmafiamtv.VideoPostInfoInqReply
 
+		cartPost dbmlmafiacart.CartPost
+
 		post      bmlmafiacart.PostInfoForPostInfoInqV120
 		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
 		sympties  []bmlmafiacart.SymptyForPostInfoInq
@@ -2233,13 +2244,95 @@ func VideoPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		req bmlmafiacart.PostInfoInqReq
 
 		encNew *utility.ErrNCode
+
+		srvrTime     time.Time
+		err          error
+		crdValid, tx *gorm.DB
+		txErr        error
 	)
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, _, _, _ = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeVideo, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	// 게시물 조회
+	cartPost.BltnNo = pRequest.BltnNo
+	crdValid = tx.Find(cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg).
+			SetErr(err).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(db)
+
+	// 조회수 증가
+	cartPost.InqCnt = cartPost.InqCnt + 1
+	cartPost.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	cartPost.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Updates(&cartPost)", cartPost)
+	crdValid = tx.Updates(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201086, bcnmafiacommon.E001201086Caus, bcnmafiacommon.E001201086Msg).
+			SetErr(err).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostDel --> Updates(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201087, bcnmafiacommon.E001201087Caus, bcnmafiacommon.E001201087Msg).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	post, postFiles, sympties, coments, _, _, _ = PostInquiry(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeVideo, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
 	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, _, _)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -2783,6 +2876,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						, mi.nick
 						, cp.title
 						, cp.ctt
+						, cp.inq_cnt
 						, cp.file_apnd_yn
 					   , cp.sscrp_post_inq_yn
 					   , cp.sscrp_coment_inq_yn
@@ -2911,6 +3005,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 						-- 차단회원의 게시물 안내
 						, ?
 					)																					Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
@@ -3055,6 +3150,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 							-- 차단회원이면 차단된 게시물 안내
 							,?
 						)                                                                                   Ctt
+						, a.inq_cnt																			InqCnt
 						, mps.sympty_icon_cd                                                               SymptyIconCd
 						, mps_post.cnt                                                                     SymptyCnt
 						, a.coment_tot_cnt                                                                ComentCnt
