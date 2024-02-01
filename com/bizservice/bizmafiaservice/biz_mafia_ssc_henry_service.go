@@ -3362,7 +3362,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 부모 게시물의 등록아이디 구하기
 			if len(pRequest.PrtsPostNo) > 0 {
 				cartPost.BltnNo = pRequest.PrtsPostNo
-				cartPost.PostStCd = bcnmafiacart.CartPosting
 				crdValid = tx.Find(&cartPost, cartPost)
 				err = crdValid.Error
 				if err != nil {
@@ -3375,7 +3374,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				if crdValid.RowsAffected < 1 {
 					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
 						SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
-						SetErr(err).
 						Logs("cartPost", cartPost)
 					return
 				}
@@ -3388,7 +3386,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
 					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
 						SetErrCode(bcnmafiacommon.E002500008, bcnmafiacommon.E002500008Caus, bcnmafiacommon.E002500008Msg).
-						SetErr(err).
 						Logs("cartPost", cartPost)
 					return
 				}
