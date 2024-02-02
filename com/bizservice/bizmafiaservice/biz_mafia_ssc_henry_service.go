@@ -872,6 +872,9 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	crdValid = nil
 	// encNew.Logging("SscrpBrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
 
+	// 기본값 설정
+	_ = utility.RecastStruct(cartBaseBrd, &cartBrd)
+
 	// 카르텔의 게시판 마지막 번호
 	err = db.Select(`cb.srt_seq`).
 		// 카르텔 : 카르텔 번호, 카르텔 사용중
@@ -3362,7 +3365,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 			// 부모 게시물의 등록아이디 구하기
 			if len(pRequest.PrtsPostNo) > 0 {
 				cartPost.BltnNo = pRequest.PrtsPostNo
-				cartPost.PostStCd = bcnmafiacart.CartPosting
 				crdValid = tx.Find(&cartPost, cartPost)
 				err = crdValid.Error
 				if err != nil {
@@ -3375,7 +3377,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				if crdValid.RowsAffected < 1 {
 					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
 						SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
-						SetErr(err).
 						Logs("cartPost", cartPost)
 					return
 				}
@@ -3388,7 +3389,6 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 				if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
 					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
 						SetErrCode(bcnmafiacommon.E002500008, bcnmafiacommon.E002500008Caus, bcnmafiacommon.E002500008Msg).
-						SetErr(err).
 						Logs("cartPost", cartPost)
 					return
 				}
