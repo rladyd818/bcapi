@@ -640,25 +640,24 @@ func TValidator() gin.HandlerFunc {
 
 			switch errCd {
 			case bcncommon.E000100002,
+				bcncommon.E000100004,
 				bcncommon.E000100005,
 				bcncommon.E000100006,
-				bcncommon.E000100017,
-				bcncommon.E000100057,
-				bcncommon.E000100058:
-				c.AbortWithStatus(http.StatusUnauthorized)
-			case bcncommon.E000100004,
 				bcncommon.E000100012,
 				bcncommon.E000100013,
 				bcncommon.E000100014,
 				bcncommon.E000100016,
+				bcncommon.E000100017,
 				bcncommon.E000100018,
 				bcncommon.E000100019,
 				bcncommon.E000100052,
 				bcncommon.E000100053,
 				bcncommon.E000100054,
 				bcncommon.E000100055,
-				bcncommon.E000100056:
-				c.AbortWithStatus(http.StatusBadRequest)
+				bcncommon.E000100056,
+				bcncommon.E000100057,
+				bcncommon.E000100058:
+				c.AbortWithStatus(http.StatusUnauthorized)
 			default:
 				returnValidatorError(c, errCd, errMsg)
 			}
