@@ -18,7 +18,7 @@ func init() {
 	sysUseConfig.initWithArgs()
 
 	// 2. systemMode 에 따른 secret config 조회
-	secretConfig := getConfigFromSecretsManager(convertSystemModeForSecretName(sysUseConfig.SystemMode))
+	secretConfig := getConfigFromSecretsManager(sysUseConfig.SystemMode)
 
 	// 3. secretConfig 를 바탕으로 system, service 설정 초기화
 	sysUseConfig.initWithSeceret(secretConfig)
@@ -48,7 +48,7 @@ func getConfigFromSecretsManager(systemMode string) SecretConfig {
 		log.Panicf("failed to get aws secrets manager client, %s", err.Error())
 	}
 
-	secretName := fmt.Sprintf("secrets-mafia-%s-config", systemMode)
+	secretName := fmt.Sprintf("secrets-mafia-%s-config", convertSystemModeForSecretName(systemMode))
 	strConfig, err := smClient.GetSecretValue(secretName)
 	if err != nil {
 		log.Panicf("failed to get config in secrets manager, %s", err.Error())
@@ -153,13 +153,13 @@ func convertSystemNameForRoleName(systemRunMode string, systemMode string) (stri
 func convertSystemModeForSecretName(systemMode string) string {
 	switch systemMode {
 	case systemModeReal:
-		return roleNameSystemModeRel
+		return "prd"
 	case systemModeStage:
-		return roleNameSystemModeRel
+		return "prd"
 	case systemModeDev:
-		return roleNameSystemModeDev
+		return "dev"
 	case systemModeLocal:
-		return roleNameSystemModeDev
+		return "loc"
 	default:
 		panic(fmt.Sprintf("unsupported system, systemMode: %v", systemMode))
 	}
