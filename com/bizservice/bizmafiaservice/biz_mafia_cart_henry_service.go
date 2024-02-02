@@ -2017,6 +2017,105 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 댓글 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
 		},
+		// SHTP-02-001 숏플 게시물 등록 요청
+		bcnmafiacart.PathtailSshrtplepostreg: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
+		},
+		// SHTP-02-002 숏플 게시물 수정 요청
+		bcnmafiacart.PathtailShrtplepostchange: {
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
+		},
+		// MTV-01-001 동영상 시리즈 정보 목록 조회
+		bcnmafiacart.PathtailVideosersinfolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// MTV-01-002 동영상 단편 에피소드 목록 조회
+		bcnmafiacart.PathtailVideoshrtepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+		bcnmafiacart.PathtailVideosersinfoepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+		bcnmafiacart.PathtailVideosersepsodshrtlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// MTV-01-006 동영상 게시물 정보 조회
+		bcnmafiacart.PathtailVideopostinfoinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForPc,
+		},
+		// MTV-01-011 동영상 게시물 첨부파일 삭제
+		bcnmafiacart.PathtailVideopostapndfiledel: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForPc,
+		},
+		// MTV-01-012 관리 동영상 목록 조회
+		bcnmafiacart.PathtailMgntvideolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
 	},
 	// 앱
 	bcnmafiamem.CntnDvApp: {
@@ -2394,6 +2493,71 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
 			// 댓글 이미지
 			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// MTV-01-001 동영상 시리즈 정보 목록 조회
+		bcnmafiacart.PathtailVideosersinfolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// MTV-01-002 동영상 단편 에피소드 목록 조회
+		bcnmafiacart.PathtailVideoshrtepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+		bcnmafiacart.PathtailVideosersinfoepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+		bcnmafiacart.PathtailVideosersepsodshrtlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// MTV-01-006 동영상 게시물 정보 조회
+		bcnmafiacart.PathtailVideopostinfoinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지
+			bcnmafiacart.ImgTypeApndAtPostEditThumnbFile: bcnmafiacart.ImgApplyApndAtPostEditThumnbFileForBoth,
+			// 좋아요 목록 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostSympaty: bcnmafiacart.ImgApplyProfileAtPostSympatyForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComent: bcnmafiacart.ImgApplyProfileAtPostComentForBoth,
+			// 댓글 작성 회원 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostComentImg: bcnmafiacart.ImgApplyProfileAtPostComentForMobile,
+		},
+		// MTV-01-011 동영상 게시물 첨부파일 삭제
+		bcnmafiacart.PathtailVideopostapndfiledel: {
+			// 게시물 상세 페이지 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostDetailFile: bcnmafiacart.ImgApplyApndAtPostDetailFileForMobile,
+		},
+		// MTV-01-012 관리 동영상 목록 조회
+		bcnmafiacart.PathtailMgntvideolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 	},
 }

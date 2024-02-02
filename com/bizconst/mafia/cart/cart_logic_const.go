@@ -173,6 +173,13 @@ const (
 	PathtailShrtplepostinfoinquiry                              PathTail = "shrtplepostinfoinquiry"                              // SHTP-02-004 숏플 게시물 정보 조회
 	PathtailSshrtplepostreg                                     PathTail = "shrtplepostreg"                                      // SHTP-02-001 숏플 게시물 등록 요청
 	PathtailShrtplepostchange                                   PathTail = "shrtplepostchange"                                   // SHTP-02-002 숏플 게시물 수정 요청
+	PathtailVideosersinfolistinq                                PathTail = "/videosersinfolistinq"                               // MTV-01-001 동영상 시리즈 정보 목록 조회
+	PathtailVideoshrtepsodlistinq                               PathTail = "/videoshrtepsodlistinq"                              // MTV-01-002 동영상 단편 에피소드 목록 조회
+	PathtailVideosersinfoepsodlistinq                           PathTail = "/videosersinfoepsodlistinq"                          // MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+	PathtailVideosersepsodshrtlistinq                           PathTail = "/videosersepsodshrtlistinq"                          // MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+	PathtailVideopostinfoinq                                    PathTail = "/videopostinfoinq"                                   // MTV-01-006 동영상 게시물 정보 조회
+	PathtailVideopostapndfiledel                                PathTail = "/videopostapndfiledel"                               // MTV-01-011 동영상 게시물 첨부파일 삭제
+	PathtailMgntvideolistinq                                    PathTail = "/mgntvideolistinq"                                   // MTV-01-012 관리 동영상 목록 조회
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통
