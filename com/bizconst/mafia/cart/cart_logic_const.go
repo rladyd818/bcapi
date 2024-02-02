@@ -116,6 +116,12 @@ const (
 	TmFmtDivStr            = ":"    // RFC3339 의 시간 포맷에 따른 시간, 분, 초의 구분자
 	DtFmtSpaceStr          = " "    // 클라이언트에서 보내주는 일시 포맷의 공백 구분자
 	TmLocation             = "Asia/Seoul"
+
+	// 첨부파일구분코드
+	ApndFileTypesImg    ApndFileTypes = PostApndFileImg    // 사진
+	ApndFileTypesVideo  ApndFileTypes = PostApndFileVideo  // 동영상
+	ApndFileTypesSondsc ApndFileTypes = PostApndFileSondsc // 사운드
+	ApndFileTypesFile   ApndFileTypes = PostApndFile       // 파일
 )
 
 // ImgSizeMap용 상수 정의
@@ -305,6 +311,7 @@ type (
 	ImgDv               string // 이미지 유료 구분
 	ImgResol            string // 이미지 유료 구분
 	BrdTypes            string // 게시판 유형
+	ApndFileTypes       string // 첨부파일 유형
 	CartBrdBkmkSt       string // 카르텔 게시판 북마크 상태
 	CartVotSt           string // 카르텔 투표 상태
 	CartVotStIngPeriod  string // 카르텔 투표 기간
