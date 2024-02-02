@@ -9608,6 +9608,9 @@ func BrdRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiaca
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
 	crdValid = nil
 
+	// 기본값 설정
+	_ = utility.RecastStruct(cartBaseBrd, &cartBrd)
+
 	// 게시판 및 권한 등록
 	// DB 트랜잭션 시작
 	tx = db.Begin()

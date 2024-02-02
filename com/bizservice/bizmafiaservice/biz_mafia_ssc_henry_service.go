@@ -872,6 +872,9 @@ func SscrpBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafias
 	crdValid = nil
 	// encNew.Logging("SscrpBrdReg --> Find(&cartBaseBrd)", cartBaseBrd)
 
+	// 기본값 설정
+	_ = utility.RecastStruct(cartBaseBrd, &cartBrd)
+
 	// 카르텔의 게시판 마지막 번호
 	err = db.Select(`cb.srt_seq`).
 		// 카르텔 : 카르텔 번호, 카르텔 사용중
