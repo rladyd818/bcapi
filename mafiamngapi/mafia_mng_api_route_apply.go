@@ -638,29 +638,32 @@ func TValidator() gin.HandlerFunc {
 		if !tokenCheck {
 			utility.PrintLog(admnInfo, bcncommon.SystemLogInfo, "Mng TValidator()-->MngTokenCheck", "토큰이 유효하지 않습니다.")
 
-			switch errCd {
-			case bcncommon.E000100002,
-				bcncommon.E000100004,
-				bcncommon.E000100005,
-				bcncommon.E000100006,
-				bcncommon.E000100012,
-				bcncommon.E000100013,
-				bcncommon.E000100014,
-				bcncommon.E000100016,
-				bcncommon.E000100017,
-				bcncommon.E000100018,
-				bcncommon.E000100019,
-				bcncommon.E000100052,
-				bcncommon.E000100053,
-				bcncommon.E000100054,
-				bcncommon.E000100055,
-				bcncommon.E000100056,
-				bcncommon.E000100057,
-				bcncommon.E000100058:
-				c.AbortWithStatus(http.StatusUnauthorized)
-			default:
-				returnValidatorError(c, errCd, errMsg)
-			}
+			// TODO 추후 변경해야함. 인증 만료에 대한 명시적인 반환
+			//switch errCd {
+			//case bcncommon.E000100002,
+			//	bcncommon.E000100004,
+			//	bcncommon.E000100005,
+			//	bcncommon.E000100006,
+			//	bcncommon.E000100012,
+			//	bcncommon.E000100013,
+			//	bcncommon.E000100014,
+			//	bcncommon.E000100016,
+			//	bcncommon.E000100017,
+			//	bcncommon.E000100018,
+			//	bcncommon.E000100019,
+			//	bcncommon.E000100052,
+			//	bcncommon.E000100053,
+			//	bcncommon.E000100054,
+			//	bcncommon.E000100055,
+			//	bcncommon.E000100056,
+			//	bcncommon.E000100057,
+			//	bcncommon.E000100058:
+			//	c.AbortWithStatus(http.StatusUnauthorized)
+			//default:
+			//	returnValidatorError(c, errCd, errMsg)
+			//}
+
+			returnValidatorError(c, errCd, errMsg)
 
 			return
 		}
