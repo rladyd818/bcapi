@@ -2783,6 +2783,9 @@ type PostInfoForPostInfoInqV120 struct {
 	PostListVotInfo                                                // 카르텔게시물투표정보
 	FileTotCnt              int64                                  `json:"file_tot_count"`                  // 파일총수
 	ComentTotCnt            int64                                  `json:"comment_tot_count"`               // 댓글총수
+	SymptyIconCd            string                                 `json:"sympaty_icon_code"`               //공감아이콘코드
+	SymptyCnt               int64                                  `json:"sympaty_count"`                   //공감수
+	Regdt                   string                                 `json:"registdate"`                      //등록일
 	ComentWrtgYn            string                                 `json:"comment_writing_fg"`              // 댓글작성여부
 	BlkMmbYn                string                                 `json:"blok_member_fg"`                  // 차단회원여부
 	VotPtcnPpleCnt          int64                                  `json:"vote_participation_people_count"` // 투표참여인원수
