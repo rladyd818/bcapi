@@ -426,8 +426,8 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물

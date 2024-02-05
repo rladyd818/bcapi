@@ -1158,13 +1158,13 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// 이미지는 이미지 크기에 따라 분할 될 수 있음
 	if IsTrue(post.FileApndYn) {
 		postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
-			post.CartPostRegId,    // 게시물등록아이디
-			bcnmafiacart.ImgSize1, // 이미지 해상도 코드
-			IsTrue(post.BlkMmbYn), // 차단회원여부
-			IsSame(post.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
-			IsTrue(post.BdyRlseYn),                               // 게시물 내용 공개 여부 - 미구현
-			IsTrue(post.AdminAuthYn),                             // 운영자 여부
-			post.MmbPostSscrpYn,                                  // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+			post.CartPostRegId,       // 게시물등록아이디
+			bcnmafiacart.ImgSize1,    // 이미지 해상도 코드
+			IsTrue(post.BlkMmbYn),    // 차단회원여부
+			post.BrdTypCd,            // 게시판구분코드
+			IsTrue(post.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+			IsTrue(post.AdminAuthYn), // 운영자 여부
+			post.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
 		)
 	}
 
