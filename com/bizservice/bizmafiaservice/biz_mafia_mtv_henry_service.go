@@ -1063,20 +1063,6 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	_ = utility.RecastStruct(pRequest, &req)
-
-	// 조회할 시나리오
-	req.BltnNo = pRequest.PrtsPostNo
-
-	// 시리즈 정보 조회
-	post, reply.PrtsPostInfo.PostFileList, _, _, _, _, _ = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeVideo, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
-	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	_ = utility.RecastStruct(post, &reply.PrtsPostInfo)
-
 	{ // 요청정보 체크
 		// 기본 페이지정보
 		if pRequest.PageNo == 0 || pRequest.Pagerecnum == 0 {
@@ -1095,6 +1081,20 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	if !isJoinedCart(cartNEntyV110.CartNtryStCd) {
 		rlseYn = bcnmafiacart.FlagY
 	}
+
+	_ = utility.RecastStruct(pRequest, &req)
+
+	// 조회할 시나리오
+	req.BltnNo = pRequest.PrtsPostNo
+
+	// 시리즈 정보 조회
+	post, reply.PrtsPostInfo.PostFileList, _, _, _, _, _ = PostInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeVideo, req, ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	//encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(post, &reply.PrtsPostInfo)
 
 	// 회원구독플랜목록
 	mmspQ = db.Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
@@ -1201,8 +1201,8 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
 							on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2).
 		// 부모게시물
-		Joins(`left join cart_post prtscp
-					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`).
+		Joins(`left join (select * from cart_post where bltn_no = ?) prtscp
+					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`, pRequest.PrtsPostNo).
 		// 게시물의 게시자
 		Joins(`left join (select * from mmb_info) mi
 							on mi.mmb_reg_id = cp.mmb_reg_id`).
@@ -2813,6 +2813,48 @@ func VideoPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
+	// 동영상 게시물의 요청정보 검증 (동일검증 로직 : MTV-01-012 관리 동영상 목록 조회)
+	if len(pRequest.PrtsPostNo) > 0 || pRequest.PostLvl > 0 {
+
+		// 부모 게시물이 있을 때
+		if len(pRequest.PrtsPostNo) > 0 {
+			// 시리즈가 아니면 오류
+			if !IsSame(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("MgntVideoListInq --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500006, bcnmafiacommon.E002500006Caus, bcnmafiacommon.E002500006Msg).Log()
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+			}
+
+			// 게시물 레벨이 없다면 오류
+			if pRequest.PostLvl < 1 {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("MgntVideoListInq --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500007, bcnmafiacommon.E002500007Caus, bcnmafiacommon.E002500007Msg).Log()
+					return reply, false, encNew.Code(), encNew.Msg()
+				}
+			}
+		}
+
+		// 게시물 레벨은 게시물 대표 카테고리 코드가 시리즈인 경우만 값이 있으므로 검사
+		if pRequest.PostLvl > 1 {
+			// 부모게시물이 없다면 오류
+			if len(pRequest.PrtsPostNo) < 1 {
+				encNew.SetTag("MgntVideoListInq --> pRequest.PostLvl > 1").
+					SetErrCode(bcnmafiacommon.E002500004, bcnmafiacommon.E002500004Caus, bcnmafiacommon.E002500004Msg).Log()
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+		} else {
+			// 게시물 레벨이 0 또는 1인 경우는 상위 게시물이 존재할 수 없음
+			if len(pRequest.PrtsPostNo) > 0 {
+				encNew.SetTag("MgntVideoListInq --> pRequest.PostLvl < 2").
+					SetErrCode(bcnmafiacommon.E002500005, bcnmafiacommon.E002500005Caus, bcnmafiacommon.E002500005Msg).Log()
+				return reply, false, encNew.Code(), encNew.Msg()
+			}
+		}
+	}
+
 	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
 	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
 
@@ -3351,7 +3393,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		rlseYn = bcnmafiacart.FlagY
 	}
 
-	// 동영상 게시물의 요청정보 검증
+	// 동영상 게시물의 요청정보 검증 (동일검증 로직 : MTV-01-007 동영상 게시물 등록)
 	if len(pRequest.PrtsPostNo) > 0 || pRequest.PostLvl > 0 {
 
 		// 부모 게시물이 있을 때
