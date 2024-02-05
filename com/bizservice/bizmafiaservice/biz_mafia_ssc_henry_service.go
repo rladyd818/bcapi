@@ -1718,6 +1718,9 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 						, cp.file_tot_cnt 											FileTotCnt
 						, cp.coment_tot_cnt 										ComentTotCnt
 						, cp.coment_wrtg_yn 										ComentWrtgYn
+						, mymps.sympty_icon_cd	 									SymptyIconCd
+						, mps.sympaty_count	 										SymptyCnt
+						, cp.regdt 												Regdt
 						, cp.sscrp_post_inq_yn 										BdyRlseYn
 						, cp.sscrp_coment_inq_yn 									ComentRlseYn
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?) 			BlkMmbYn
@@ -1755,6 +1758,15 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		// 카르텔 상태 운영중
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) c
 					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing).
+		// 공감수
+		Joins(`left join (select count(*) sympaty_count, cp.cart_post_reg_id
+								from mmb_post_sympty mps
+									inner join (select * from cart_post where bltn_no = ?) cp
+										on cp.cart_post_reg_id = mps.cart_post_reg_id) mps
+					on mps.cart_post_reg_id = cp.cart_post_reg_id`, pRequest.BltnNo).
+		// 나의공감
+		Joins(`left join (select * from mmb_post_sympty where mmb_reg_id = ?) mymps
+					on mymps.cart_post_reg_id = cp.cart_post_reg_id`, pMmbInfo.MmbRegId).
 		// 게시물 투표 : vot_st_cd 로 판단하여야 하지만, 현재로써는 완료상태로 바꿔주는 트리거가 없어 완료상태가 안되기 때문에 종료일로 판단
 		Joins(`left join (select * from post_vot) pv
 					on pv.cart_post_reg_id = cp.cart_post_reg_id`).
@@ -1771,11 +1783,14 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		// 회원의 상태는 필터링 하지 않음
 		Joins(`inner join mmb_info
 					on mmb_info.mmb_reg_id = cp.mmb_reg_id`).
+		// 차단회원
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          			on mb.blk_mmb_reg_id = mmb_info.mmb_reg_id`, pMmbInfo.MmbRegId).
+		// 프로필이미지
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mpi
                 		on mpi.mmb_reg_id = mmb_info.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
+		// 게시물투표
 		Joins(`left join post_vot
 					on pv.cart_post_reg_id = cp.cart_post_reg_id`)
 	preValid = crdValid.Find(&post)

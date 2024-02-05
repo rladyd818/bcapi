@@ -1098,7 +1098,6 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	reply.PrtsPostInfo.Ctt = post.PostCtt
 	reply.PrtsPostInfo.Title = post.PostTitle
 	reply.PrtsPostInfo.ProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl
-	reply.PrtsPostInfo.ProfNftCrdImgUrl = post.PostMmbProfNftCrdImgUrl
 
 	// 회원구독플랜목록
 	mmspQ = db.Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
