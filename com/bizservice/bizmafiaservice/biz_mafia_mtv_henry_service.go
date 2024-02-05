@@ -2733,7 +2733,7 @@ func VideoPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	// 게시물 조회
 	cartPost.BltnNo = pRequest.BltnNo
-	crdValid = tx.Find(cartPost)
+	crdValid = tx.Find(&cartPost)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("PostDel --> Updates(&cartPost)").
