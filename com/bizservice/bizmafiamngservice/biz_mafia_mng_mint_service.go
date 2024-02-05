@@ -3558,7 +3558,7 @@ func KlayCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 
 	// 플랫폼에서 사용하는 업무지갑을 모두 가져옴
 	var bizWlts []dbmlmafiacommon.BizWlt
-	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Where("blkchn_dv_cd = 'BC00100003'").Order("regdt").Scan(&bizWlts)
+	dbBizWlts := db.Table("biz_wlt").Where("utlz_dv_cd = 'BC00700003'").Where("blkchn_dv_cd = ?", pCartNftMintReq.BlkchnDvCd).Order("regdt").Scan(&bizWlts)
 	if err := dbBizWlts.Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlayCartNftCre-->dbBizWlts.Scan")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
