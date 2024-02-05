@@ -1801,6 +1801,7 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	// 사용하지 않는 Host 헤더 제거 후 응답
 	putObjectOutput.SignedHeader.Del("Host")
 	reply.UpldUrl = putObjectOutput.URL
+	// TODO AWS SDK 버전변경시 헤더 정보 변경이 없는지 확인 필요.
 	reply.Header = putObjectOutput.SignedHeader
 
 	return reply, nil

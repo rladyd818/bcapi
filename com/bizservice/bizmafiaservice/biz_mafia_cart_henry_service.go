@@ -4357,8 +4357,8 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -4832,8 +4832,8 @@ func CartPostSrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -5339,8 +5339,8 @@ func CartMainInfoInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -5910,8 +5910,8 @@ func CartMainInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -7223,8 +7223,8 @@ func CartInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -8018,8 +8018,8 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -8579,8 +8579,8 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -12577,8 +12577,8 @@ func BrdPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
-					IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
+					IsTrue(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,            // 게시판구분코드
 					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
 					IsTrue(v.AdminAuthYn), // 운영자 여부
 					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
@@ -13157,11 +13157,11 @@ func CartNotiMttrListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 			postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 				v.CartPostRegId, // 게시물등록아이디
 				ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-				false, // 차단회원여부
-				IsSame(v.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp), // 구독게시판 여부
-				true,  // 게시물 내용 공개 여부 - 미구현
-				false, // 운영자 여부
-				"",    // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+				false,      // 차단회원여부
+				v.BrdTypCd, // 게시판구분코드
+				true,       // 게시물 내용 공개 여부 - 미구현
+				false,      // 운영자 여부
+				"",         // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
 			)
 
 			if len(postFiles) < 1 || postFiles == nil {

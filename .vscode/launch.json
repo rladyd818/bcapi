@@ -9,9 +9,9 @@
             "type": "go",
             "request": "launch",
             "mode": "auto",
-            // "program": "${fileDirname}",
             "program":"${workspaceFolder}/main.go",
-            "env":{"CGO_ENABLED":"0"}
+            "env":{"CGO_ENABLED":"0"},
+            "args":["-srm=MAFIAAPPAPI", "-sm=LOC", "-lsm=LOC", "-ar=true"] //MAFIAMNGAPI, MAFIAAPPAPI
         }
     ]
 }
