@@ -2806,7 +2806,8 @@ type PostFileForPostInfoInq struct {
 // PostFileForPostInfoInqV120 게시물파일목록
 type PostFileForPostInfoInqV120 struct {
 	PostApndFilesForPostInfoInq
-	PostApndFilePatList []PostApndFilePatListForPostInfoInq `json:"post_appendix_file_partial_list"` //게시물첨부파일분할목록
+	CttMetaData         CttMetaData                         `json:"contents_meta_data" binding:"required"` //콘텐츠메타데이터
+	PostApndFilePatList []PostApndFilePatListForPostInfoInq `json:"post_appendix_file_partial_list"`       //게시물첨부파일분할목록
 }
 
 func (p *PostFileForPostInfoInqV120) InitPostFileForPostInfoInqV120() {
@@ -2819,6 +2820,7 @@ func (p *PostFileForPostInfoInqV120) InitPostFileForPostInfoInqV120() {
 	p.PostApndFileIdx = 0
 	p.PostApndFilePatCnt = 0
 	p.PostApndFileOrgUrl = ""
+	p.CttMetaData.Init()
 	p.PostApndFilePatList = make([]PostApndFilePatListForPostInfoInq, 0)
 }
 
@@ -3013,6 +3015,39 @@ type CttMetaData struct {
 	CttOrgResolHght int64  `json:"contents_original_resolu_height" binding:"omitempty"`     //콘텐츠원본해상도높이
 	CttOrgRllgDrct  int64  `json:"contents_original_rolling_direction" binding:"omitempty"` //콘텐츠원본회전방향
 	CttLenSec       string `json:"contents_length_seconds" binding:"omitempty"`             //콘텐츠길이초
+}
+
+func (c *CttMetaData) Init() {
+	c.CttType = ""
+	c.CttOrgResolWdth = 0
+	c.CttOrgResolHght = 0
+	c.CttOrgRllgDrct = 0
+	c.CttLenSec = ""
+}
+
+// 스트리밍 영상의 AWS 태그 정보
+/*
+CartNo	1906842581557046f63a
+BrdNo	191224c37d0000000000
+TrnfFilePath	https://devstrm.mafinft.com/1906842581557046f63a/191224c37d0000000000/09358460877078163740/ZHViYWlkb3dudG93bl80ay5tcDQ=20231226233325.m3u8
+BrdTypCd	CA00700006
+VideoHght	2160
+VideoWdth	3840
+PostFileNo	PFN56647751015232405
+BltnNo	09358460877078163740
+*/
+type VideoObjectTagsOutput struct {
+	CartNo          string `json:"CartNo"`
+	BrdNo           string `json:"BrdNo"`
+	TrnfFilePath    string `json:"TrnfFilePath"`
+	BrdTypCd        string `json:"BrdTypCd"`
+	CttType         string `json:"contents_type" binding:"required"`                        //콘텐츠타입
+	CttOrgResolWdth int64  `json:"VideoHght" binding:"omitempty"`                           //콘텐츠원본해상도너비
+	CttOrgResolHght int64  `json:"VideoWdth" binding:"omitempty"`                           //콘텐츠원본해상도높이
+	CttOrgRllgDrct  int64  `json:"contents_original_rolling_direction" binding:"omitempty"` //콘텐츠원본회전방향
+	CttLenSec       string `json:"contents_length_seconds" binding:"omitempty"`             //콘텐츠길이초
+	PostFileNo      string `json:"PostFileNo"`
+	BltnNo          string `json:"BltnNo"`
 }
 
 // VotInfoForPostReg 투표정보
