@@ -1787,6 +1787,48 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	}
 	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
 	if preValid.RowsAffected < 1 {
+		// 게시물의 게시판, 카르텔이 올바른지 확인하기 위해 게시물/게시판/카르텔 번호를 조회
+		type cartNBrdBPostNo struct {
+			CartNo, BrdNo, BltnNo string
+		}
+		var cartNBrdBPost cartNBrdBPostNo
+		crdValid = db.Select(`c.cart_no	CartNo
+									cb.brd_no BrdNo
+									cp.bltn_no BltnNo`).
+			Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+			Joins(`inner join cart_brd cb
+						on cb.cart_brd_reg_id = cp.cart_brd_reg_id`).
+			Joins(`inner join cart c
+						on c.cart_reg_id = cb.cart_reg_id`)
+		crdValid = crdValid.Find(&cartNBrdBPost)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
+				SetErrCode(bcnmafiacommon.E001201188, bcnmafiacommon.E001201188Caus, bcnmafiacommon.E001201188Msg).
+				SetErr(err).
+				Logs("cartNBrdBPost", cartNBrdBPost)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
+				SetErrCode(bcnmafiacommon.E001201189, bcnmafiacommon.E001201189Caus, bcnmafiacommon.E001201189Msg).
+				Logs("cartNBrdBPost", cartNBrdBPost)
+			return
+		}
+		crdValid = nil
+		if !IsSame(pRequest.CartNo, cartNBrdBPost.CartNo) {
+			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
+				SetErrCode(bcnmafiacommon.E001201190, bcnmafiacommon.E001201190Caus, bcnmafiacommon.E001201190Msg).
+				Logs("cartNBrdBPost", cartNBrdBPost)
+			return
+		}
+		if !IsSame(pRequest.CartNo, cartNBrdBPost.CartNo) {
+			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
+				SetErrCode(bcnmafiacommon.E001201191, bcnmafiacommon.E001201191Caus, bcnmafiacommon.E001201191Msg).
+				Logs("cartNBrdBPost", cartNBrdBPost)
+			return
+		}
+
 		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
 		if IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) &&
 			IsFalse(myDbmlCartBrd.RlseYn) {
