@@ -3113,6 +3113,9 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 
 			var (
 				tmpCartMingNftItemCmbnSettpPrbt dbmlmafianft.CartMingNftItemCmbnSettpPrbt // 카르텔민팅NFT아이템조합설정확률 임시 저장
+				curImgFileNmCre                 string                                    = ""
+				cartNftImgHash                  string                                    = ""
+				tmpImgCreCartNftItemImgInfolist []tmpImgCreCartNftItemImgInfo
 			)
 
 			// 카르텔민팅NFT아이템조합설정확률 랜덤 조회
@@ -3133,7 +3136,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 			// 랜덤 이미지 조합
 			for i := 0; i < 100; i++ {
 
-				resultFlag, errCd, errMsg, curImgFileNmCreTmp, cartNftImgHashTmp := KlaytnNewCartNftImgCre(db, pAdmnInfo, issQnt, cartNftMingInfo.CartNftMingRegId, tmpCartMingNftItemCmbnSettpPrbt.CartNftItemCmbnRegId) // 이미지 랜덤 조합 생성
+				resultFlag, errCd, errMsg, curImgFileNmCreTmp, cartNftImgHashTmp, curImgCreCartNftItemImgInfoList := KlaytnNewCartNftImgCre(db, pAdmnInfo, issQnt, cartNftMingInfo.CartNftMingRegId, tmpCartMingNftItemCmbnSettpPrbt.CartNftItemCmbnRegId) // 이미지 랜덤 조합 생성
 
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "===============>KlaytnNewCartNftCre-->resultFlag", resultFlag)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "===============>KlaytnNewCartNftCre-->errCd", errCd)
@@ -3144,12 +3147,207 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 				if !resultFlag {
 					continue
 				} else {
+					curImgFileNmCre = curImgFileNmCreTmp
+					cartNftImgHash = cartNftImgHashTmp
+					tmpImgCreCartNftItemImgInfolist = curImgCreCartNftItemImgInfoList
 					break
 				}
 			}
 
 			// 민팅 시작
+			// smart contract 정보 조회  ====================================================================================================
+			var smctrtInfo dbmlmafiacart.CartSmctrtInfo
 
+			dSmctrtInfo := db.Select(`
+						cart_reg_id, smctrt_reg_id, smctrt_no, blkchn_dv_cd, cart_smctrt_cd, smctrt_nm, smctrt_st_cd, trsn_id, smctrt_addr, abi_file_path, regdt, regr, moddt, modifr
+			`)
+			dSmctrtInfo = dSmctrtInfo.Table("cart_smctrt_info")
+			dSmctrtInfo = dSmctrtInfo.Where("cart_reg_id = ?", cartNftMingInfo.CartRegId)
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_reg_id = ?", cartNftMingInfo.SmctrtRegId)
+			dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", cartNftMingInfo.BlkchnDvCd)
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
+			err = dSmctrtInfo.Find(&smctrtInfo).Error
+			if err != nil {
+				utility.PrintLog("", bcncommon.SystemLogError, "KlaytnNewCartNftCre-->smctrtInfo", err.Error())
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
+
+			// 카르텔 NFT 민팅  ====================================================================================================
+			cartNftMintReq := PolyCartNftMintReq{
+				CartMingNftRegId: cartNftMingInfo.CartNftMingRegId, // 카르텔NFT민팅등록ID
+				BlkchnDvCd:       cartNftMingInfo.BlkchnDvCd,       //블록체인구분코드
+				SmctrtAddr:       smctrtInfo.SmctrtAddr,            //스마트컨트랙트주소
+				CartRegId:        cartNftMingInfo.CartRegId,        //카르텔등록ID
+				CartNftKindRegId: cartNftMingInfo.CartNftKindRegId, //카르텔NFT종류등록ID
+				CartNftCtgrRegId: cartNftMingInfo.CartNftCtgrRegId, //카르텔nft카테고리등록id
+				CartNftNm:        cartNftMingInfo.CartNftMingNm,    //카르텔NFT명 mafCrdMingInfo.NftNm -> 위 조회된 이미지의 카드명 사용
+				CartNftDestn:     cartNftMingInfo.CartNftMingDestn, //카르텔NFT설명 mafCrdMingInfo.NftDestn -> 위 조회된 이미지의 카드 설명 사용
+				CmbnRcgnValue:    cartNftImgHash,                   //조합식별값 cartNftImgHash-> 위 조회된 이미지의 해시 생성
+				DupCunt:          0,
+				TknId:            issQnt,
+			}
+
+			resultFlag, errCd, errMsg, cartNftNo := PolyCartNftCre(db, pAdmnInfo, cartNftMintReq, pClient)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre-->resultFlag", resultFlag)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre-->resultFlag", errCd)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre-->resultFlag", errMsg)
+			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre-->mafCrdMingReply", cartNftNo)
+
+			//var resultFlag bool = false
+
+			// 민팅 성공
+			if resultFlag {
+
+				// 카르텔 NFT 정보 조회  ====================================================================================================
+				var cartNftTmp dbmlmafiacart.CartNft
+				err = db.Where("cart_nft_no = ?", cartNftNo).First(&cartNftTmp).Error
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartNftTmp", cartNftTmp)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartNftTmp", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 정보 조회  ====================================================================================================
+				var cartTmp dbmlmafiacart.Cart
+				err = db.Where("cart_reg_id = ?", cartNftTmp.CartRegId).First(&cartTmp).Error
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartTmp", cartTmp)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartTmp", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 NFT 파일 업로드 URL 설정  ====================================================================================================
+				var cartNftFileUpUrl string = cartNftTmp.BlkchnDvCd + "/CM00700013/" + cartTmp.CartNo + "/BC01000002/"
+
+				// 카르텔 NFT 이미지 업로드  ====================================================================================================
+				fImage, err := os.Open(curImgFileNmCre) // 업로드 이미지 생성
+				imageS3Client := utility.AwsS3Client()
+				imageUploader := manager.NewUploader(imageS3Client)
+				uploadImgFileNm := strconv.Itoa(int(cartNftTmp.NftTknId)) + ".png"
+
+				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Key:    aws.String(cartNftFileUpUrl + uploadImgFileNm),
+					Body:   fImage,
+				})
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartNftImg create err cartNftImg", cartNftFileUpUrl+uploadImgFileNm)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->imageUploader", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				curImgUrl := uploadOutput.Location
+
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre->uploadOutput", uploadOutput)
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "KlaytnNewCartNftCre->curImgUrl", curImgUrl)
+
+				// 카르텔 NFT 이미지 정보 생성  ====================================================================================================
+				// DB 시간 조회
+				srvrTime, _ := utility.GetSrvrTime(db)
+
+				// 카르텔 NFT 이미지 정보 생성
+				cartNftImg := dbmlmafiacart.CartNftImg{
+					CartNftRegId:  cartNftTmp.CartNftRegId, //카르텔NFT등록ID
+					ImgResolCd:    "CM00300001",            //이미지해상도코드
+					FilePhycPath:  "",                      //파일물리경로
+					FileLogicPath: curImgUrl,               //파일논리경로
+					Regdt:         srvrTime,                //등록일
+					Regr:          "",                      //등록자
+				}
+				if err := db.Create(&cartNftImg).Error; err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftCre-->cartNftImg create err cartNftImg", cartNftImg)
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 NFT Json 파일 생성  ====================================================================================================
+				// 참조템플릿 : https://github.com/ethereum/EIPs/blob/master/EIPS/eip-1155.md#erc-1155-metadata-uri-json-schema
+				// Attribute : Json Attribute
+				type Attribute struct {
+					TraitType string `json:"trait_type"`
+					AttValue  string `json:"value"`
+				}
+
+				// NftJsonInfo : Json
+				type NftJsonInfo struct {
+					NftName              string      `json:"name"`
+					Description          string      `json:"description"`
+					FeeRecipient         string      `json:"fee_recipient"`
+					SellerFeeBasisPoints int         `json:"seller_fee_basis_points"`
+					ImageURL             string      `json:"image"`
+					ExternalURL          string      `json:"external_url"`
+					Attributes           []Attribute `json:"attributes"`
+				}
+
+				var attributes []Attribute
+
+				// Json propertys 정보 생성
+				for _, jsonItemImg := range tmpImgCreCartNftItemImgInfolist {
+					var jsonAttributeTmp Attribute
+					jsonAttributeTmp.TraitType = jsonItemImg.MingCtgrEngNm
+					jsonAttributeTmp.AttValue = jsonItemImg.CartNftItemEngNm
+					attributes = append(attributes, jsonAttributeTmp)
+				}
+
+				nftJsonName := strings.Replace(cartNftMingInfo.CartNftMingNm, "$CHG_STRING1$", strconv.Itoa(int(cartNftTmp.NftTknId)), -1) // nft명
+
+				nftJson := NftJsonInfo{
+					NftName:     nftJsonName,
+					Description: cartNftMingInfo.CartNftMingDestn,
+					ImageURL:    curImgUrl,
+					Attributes:  attributes,
+				}
+
+				metadataJson, err := json.MarshalIndent(nftJson, "", " ")
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->json.MarshalIndent nft1155Json", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				var nftJsonFileUrl string
+				var nftJsonFileNm string
+				var curImgFileNmUrl string = "" // 이미지 경로 임시
+				curImgFileNmUrl = app.GetConfig().LocalTempFilePath + "/cartnft/"
+
+				nftJsonFileNm = strconv.Itoa(int(cartNftTmp.NftTknId)) + ".json"
+				nftJsonFileUrl = curImgFileNmUrl + nftJsonFileNm
+
+				err = os.WriteFile(nftJsonFileUrl, metadataJson, 0644)
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->JsonFile WriteFile", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 NFT Json 업로드  ====================================================================================================
+				jsons3Client := utility.AwsS3Client()
+				jsonUploader := manager.NewUploader(jsons3Client)
+
+				jsonFile, err := os.Open(nftJsonFileUrl)
+
+				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
+					Body:   jsonFile,
+				})
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->jsonUploader.Upload", err.Error())
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->uploadOutput", uploadOutput)
+
+				// 카르텔 NFT 민팅 정보 업데이트  ====================================================================================================
+				err = db.Exec(`
+					UPDATE cart_nft_ming_info SET
+					ming_cplt_cunt = ming_cplt_cunt + 1
+					WHERE cart_nft_ming_reg_id = ?`, cartNftMingInfo.CartNftMingRegId).Error
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->cart_nft_ming_info update")
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+			} else {
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg
+			}
 		}
 	}
 
@@ -3157,18 +3355,38 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 
 }
 
+// tmpImgCreCartNftItemImgInfo : 카르텔NFT아이템이미지정보
+type tmpImgCreCartNftItemImgInfo struct {
+	MingCtgrEngNm    string `json:"mintg_catgy_eng_name" gorm:"column:ming_ctgr_eng_nm"`                   //민팅카테고리영문명
+	CartNftItemRegId string `json:"cartl_nft_item_reg_id" gorm:"primary_key; column:cart_nft_item_reg_id"` //카르텔NFT아이템등록ID
+	ImgResolCd       string `json:"img_resolu_code" gorm:"column:img_resol_cd"`                            //이미지해상도코드
+	ImgNm            string `json:"img_name" gorm:"column:img_nm"`                                         //이미지명
+	ImgLogicPath     string `json:"img_logic_path" gorm:"column:img_logic_path"`                           //이미지논리경로
+	ImgPhycPath      string `json:"img_physl_path" gorm:"column:img_phyc_path"`                            //이미지물리경로
+	CartNftItemEngNm string `json:"cartl_nft_item_eng_name" gorm:"column:cart_nft_item_eng_nm"`            //카르텔NFT아이템영문명
+}
+
 // KlaytnNewCartNftImgCre : 클레이튼 신규 카르텔 NFT 이미지 생성
 // @Summary :
 // @Description :
-func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIssQnt int64, pCartNftMingRegId string, pCartNftItemCmbnRegId string) (bool, string, string, string, string) {
+func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIssQnt int64, pCartNftMingRegId string, pCartNftItemCmbnRegId string) (bool, string, string, string, string, []tmpImgCreCartNftItemImgInfo) {
 
 	var (
 		tmpCartNftMingCtgrInfoList []dbmlmafianft.CartNftMingCtgrInfo // 카르텔NFT민팅카테고리정보 임시 저장
-		tmpCartNftItemImgInfoList  []dbmlmafianft.CartNftItemImgInfo  // 카르텔NFT아이템이미지정보 목록 임시 저장
+		tmpCartNftItemImgInfoList  []tmpImgCreCartNftItemImgInfo      // 카르텔NFT아이템이미지정보 목록 임시 저장
 	)
 
 	// 카르텔민팅NFT아이템조합설정확률 + 카르텔NFT아이템조합정보 + 카르텔NFT민팅조합연결정보 + 카르텔NFT민팅카테고리정보 조인된 목록 조회
-	dmtest := db.Select("cnmci.cart_nft_ming_ctgr_reg_id, cnmci.cart_nft_ming_reg_id, cnmci.ming_ctgr_no, cnmci.ming_ctgr_nm, cnmci.ming_ctgr_st_cd, cnmci.ming_ctgr_eng_nm, cnmci.ming_ctgr_rcgn_value, cnmci.srt_seq")
+	dmtest := db.Select(`
+	cnmci.cart_nft_ming_ctgr_reg_id, 
+	cnmci.cart_nft_ming_reg_id, 
+	cnmci.ming_ctgr_no, 
+	cnmci.ming_ctgr_nm, 
+	cnmci.ming_ctgr_st_cd, 
+	cnmci.ming_ctgr_eng_nm,
+	cnmci.ming_ctgr_rcgn_value, 
+	cnmci.srt_seq
+	`)
 	dmtest = dmtest.Table("cart_nft_ming_info cnmi")
 	dmtest = dmtest.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id and cnmi.cart_nft_ming_st_cd  = 'NF02400002'")
 	dmtest = dmtest.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id and cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id and cnici.cart_nft_item_cmbn_st_cd = 'NF02800002'")
@@ -3178,7 +3396,7 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 	dmtest = dmtest.Order("cnmci.srt_seq")
 	if err := dmtest.Scan(&tmpCartNftMingCtgrInfoList).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftImgCre-->tmpCartNftMingCtgrInfoList", err.Error())
-		return false, "", "", "", ""
+		return false, "", "", "", "", nil
 	}
 
 	utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "===============>KlaytnNewCartNftImgCre-->tmpCartNftMingCtgrInfoList", tmpCartNftMingCtgrInfoList)
@@ -3186,18 +3404,20 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 	for _, cartNftMingCtgrInfo := range tmpCartNftMingCtgrInfoList {
 
 		var (
-			tmpCartNftItemImgInfo dbmlmafianft.CartNftItemImgInfo // 카르텔NFT아이템이미지정보 목록 임시 저장
+			tmpCartNftItemImgInfo tmpImgCreCartNftItemImgInfo // 카르텔NFT아이템이미지정보 목록 임시 저장
 		)
 
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "===============>KlaytnNewCartNftImgCre-->cartNftMingCtgrInfo", cartNftMingCtgrInfo)
 
 		// 카르텔민팅NFT아이템조합설정확률 + 카르텔NFT아이템조합정보 + 카르텔NFT민팅조합연결정보 + 카르텔NFT민팅카테고리정보 + 카르텔NFT민팅카테고리아이템연결정보 + 카르텔NFT아이템정보 + 카르텔NFT아이템이미지정보 조회
 		dmcniii := db.Select(`
+			cnmci.ming_ctgr_eng_nm
 			cniii.cart_nft_item_reg_id, 
 			cniii.img_resol_cd, 
 			cniii.img_nm, 
 			cniii.img_logic_path, 
-			cniii.img_phyc_path
+			cniii.img_phyc_path,
+			cnii.cart_nft_item_eng_nm
 			`)
 		dmcniii = dmcniii.Table("cart_nft_ming_info cnmi")
 		dmcniii = dmcniii.Joins("inner join cart_ming_nft_item_cmbn_settp cmnics on cnmi.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id and cnmi.cart_nft_ming_st_cd  = 'NF02400002'")
@@ -3213,7 +3433,7 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 		dmcniii = dmcniii.Order("RAND()").Limit(1)
 		if err := dmcniii.Take(&tmpCartNftItemImgInfo).Error; err != nil {
 			utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftImgCre-->tmpCartNftItemImgInfo", tmpCartNftItemImgInfo)
-			return false, "", "", "", ""
+			return false, "", "", "", "", nil
 		}
 
 		tmpCartNftItemImgInfoList = append(tmpCartNftItemImgInfoList, tmpCartNftItemImgInfo)
@@ -3239,7 +3459,7 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->baseImage", baseImage)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->mergeImages", mergeImages)
 				utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->len(itemImg.ImgNm)", itemImg.ImgLogicPath)
-				return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+				return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", "", nil
 			}
 		} else {
 			curMergeImages := gim.Grid{
@@ -3259,7 +3479,7 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 	rgba, err := gim.New(baseImage, 1, 1).Merge()
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", "", nil
 	}
 
 	// save the output to jpg or png
@@ -3270,14 +3490,14 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 	err = png.Encode(file, rgba)
 	if err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->pMafCrdItemImgList->gim->png.Encode", err.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", "", nil
 	}
 
 	// 병합 이미지 Hash 생성
 	curImgFile, fileErr := os.ReadFile(curImgFileNmCreTmp)
 	if fileErr != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->ReadFile", fileErr.Error())
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", "", nil
 	}
 
 	fileHasher := sha512.New()
@@ -3295,10 +3515,10 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pIss
 	// 기 등록된 조합식별값(hash) 체크
 	if hashCnt > 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftImgCre-->hashCnt", hashCnt)
-		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", ""
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg, "", "", nil
 	}
 
-	return true, "", "", "", ""
+	return true, "", "", curImgFileNmCreTmp, imgHash, tmpCartNftItemImgInfoList
 }
 
 //
