@@ -192,7 +192,10 @@ func (s *SysUseConfig) setServiceInfo(service Service) {
 
 	s.AwsBucketInfoAwsRegion = service.AwsBucketInfo.AwsRegion
 	s.AwsBucketInfoBucketName = service.AwsBucketInfo.BucketName
-	s.StreamingSetting = service.StreamingSettings
+
+	s.ShtplPostStreamingSetting = service.StreamingSettings[0]
+	s.GenPostStreamingSetting = service.StreamingSettings[1]
+	s.SubPostStreamingSetting = service.StreamingSettings[2]
 
 	s.AwsBlockBucketInfoAwsRegion = service.AwsBlockBucketInfo.AwsRegion
 	s.AwsBlockBucketInfoBucketName = service.AwsBlockBucketInfo.BucketName

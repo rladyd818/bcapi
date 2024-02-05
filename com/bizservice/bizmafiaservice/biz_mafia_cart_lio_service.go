@@ -1768,7 +1768,7 @@ func UpldFileFromTmpUrl(pS3BucketName string, pS3SubDirPath string, pTmpImgUrl s
 	return true, ret, nil
 }
 
-// getPresignedUrlForCartVideoUpld
+// getPresignedUrlForCartVideoUpld (미사용)
 // @Summary : 카르텔 게시물 비디오 업로드 전용 Presigned Request 정보를 반환
 // @Description :
 func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo string, pPostFileNo string, pFileNm string) (bmlmafiacart.PresignedRequestInfo, error) {
@@ -1777,11 +1777,11 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
-	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().ShtplPostStreamingSetting.StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
 
 	putObjectInput := &s3.PutObjectInput{
 		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
-		Bucket:      aws.String(app.GetConfig().StreamingSetting[0].InputBucket),
+		Bucket:      aws.String(app.GetConfig().ShtplPostStreamingSetting.InputBucket),
 		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
 		ContentType: aws.String("video/*"),
 		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
@@ -1822,17 +1822,18 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 
 	switch pBrdTypCd {
 	case bcnmafiacart.CartBrdTypeShortPle:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[0].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().ShtplPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().ShtplPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+
 	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeStory:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[1].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().GenPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().GenPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	case bcnmafiacart.CartBrdTypeSscrp:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[2].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().SubPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().SubPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	default:
