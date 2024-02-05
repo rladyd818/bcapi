@@ -946,6 +946,11 @@ func Validator() gin.HandlerFunc {
 				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
+			// 인가를 위해서는 요청정보에 회원번호가 있어야만 함.
+			if len(wrapedD.D.MemberNumber) < 1 {
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
 
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, wrapedD.D.MemberNumber, &mmbInfo)
@@ -980,6 +985,35 @@ func Validator() gin.HandlerFunc {
 			if !tokenCheck {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
 				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 요청정보에 회원번호가 있는 경우 토큰이 b토큰일 수 없기 때문에 인가되지 않은 토큰으로 처리해야 함
+
+			// c.Request.Body 복사
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+
+			type D struct {
+				MemberNumber string `json:"member_number"`
+				CartNo       string `json:"cartl_number"`
+			}
+
+			type WrapedD struct {
+				D D `json:"d"`
+			}
+
+			var wrapedD WrapedD
+			err := json.Unmarshal(ByteBody, &wrapedD)
+			if err != nil {
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
+				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+			// 요청정보에 회원번호가 있다는 것은 인가를 받아야만 사용할 수 있는 API 임
+			if len(wrapedD.D.MemberNumber) > 0 {
+				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
 
@@ -1075,6 +1109,11 @@ func GetValidator() gin.HandlerFunc {
 				})
 				return
 			}
+			// 인가를 위해서는 요청정보에 회원번호가 있어야만 함.
+			if len(mmb.MmbNo) < 1 {
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
 
 			// 회원 정보 조회
 			resultFlag, errCd, errMsg = GetMmbInfo(db, tokenInfo.TokenMmbRegID, mmb.MmbNo, &mmbInfo)
@@ -1109,6 +1148,21 @@ func GetValidator() gin.HandlerFunc {
 			if !tokenCheck {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
 				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 요청정보에 회원번호가 있는 경우 토큰이 b토큰일 수 없기 때문에 인가되지 않은 토큰으로 처리해야 함
+			var mmb bmlmafiacommon.QueryBindMmb
+
+			// 요청 파라미터를 구조체에 매핑
+			if err := c.ShouldBindQuery(&mmb); err != nil {
+				c.JSON(400, gin.H{
+					"error": err.Error(),
+				})
+				return
+			}
+			if len(mmb.MmbNo) > 0 {
+				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
 
@@ -1171,6 +1225,29 @@ func FileValidator() gin.HandlerFunc {
 			ByteBody, _ := io.ReadAll(c.Request.Body)
 			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
 
+			type D struct {
+				MemberNumber string `json:"member_number"`
+				CartNo       string `json:"cartl_number"`
+			}
+
+			type WrapedD struct {
+				D D `json:"d"`
+			}
+
+			var wrapedD WrapedD
+			err := json.Unmarshal(ByteBody, &wrapedD)
+			if err != nil {
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
+				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+			// 인가를 위해서는 요청정보에 회원번호가 있어야만 함.
+			if len(wrapedD.D.MemberNumber) < 1 {
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
 
@@ -1186,6 +1263,35 @@ func FileValidator() gin.HandlerFunc {
 			if !tokenCheck {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
 				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 요청정보에 회원번호가 있는 경우 토큰이 b토큰일 수 없기 때문에 인가되지 않은 토큰으로 처리해야 함
+
+			// c.Request.Body 복사
+			ByteBody, _ := io.ReadAll(c.Request.Body)
+			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
+
+			type D struct {
+				MemberNumber string `json:"member_number"`
+				CartNo       string `json:"cartl_number"`
+			}
+
+			type WrapedD struct {
+				D D `json:"d"`
+			}
+
+			var wrapedD WrapedD
+			err := json.Unmarshal(ByteBody, &wrapedD)
+			if err != nil {
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
+				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
+				c.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+			// 요청정보에 회원번호가 있다는 것은 인가를 받아야만 사용할 수 있는 API 임
+			if len(wrapedD.D.MemberNumber) > 0 {
+				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
 
