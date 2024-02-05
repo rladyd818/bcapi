@@ -6532,27 +6532,60 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 								postMergedFile.RegSeq = reqPostFile.PostApndFileIdx
 								postMergedFiles = append(postMergedFiles, postMergedFile)
 
-								{ // 썸네일 처리
-									if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
-										postFileThumn.InitPostFileThumn()
-										postFileThumn.CartPostRegId = pf.CartPostRegId
-										postFileThumn.RegSeq = pf.RegSeq
-										// 썸네일 조회
-										postFileThumns = []dbmlmafiacart.PostFileThumn{}
-										crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
-										crdValid = nil
-										// 썸네일의 파일 순번 변경
-										if len(postFileThumns) > 0 {
-											for _, pft := range postFileThumns {
-												postFileTmpMergedThumns = append(postFileTmpMergedThumns, pft)
-												postFileThumn = pft
-												postFileThumn.RegSeq = postMergedFile.RegSeq
-												postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
-											}
+								// 썸네일 처리
+								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+									postFileThumn.InitPostFileThumn()
+									postFileThumn.CartPostRegId = pf.CartPostRegId
+									postFileThumn.RegSeq = pf.RegSeq
+									// 썸네일 조회
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
+									crdValid = tx.Find(&postFileThumns, postFileThumn).Order("img_thumn_seq")
+									crdValid = nil
+									// 썸네일의 파일 순번 변경
+									if len(postFileThumns) > 0 {
+										for _, pft := range postFileThumns {
+											postFileTmpMergedThumns = append(postFileTmpMergedThumns, pft)
+											postFileThumn = pft
+											postFileThumn.RegSeq = postMergedFile.RegSeq
+											postFileMergedThumns = append(postFileMergedThumns, postFileThumn)
 										}
-										postFileThumns = []dbmlmafiacart.PostFileThumn{}
-										postFileThumn.InitPostFileThumn()
 									}
+									postFileThumns = []dbmlmafiacart.PostFileThumn{}
+									postFileThumn.InitPostFileThumn()
+								}
+
+								// 동영상인 경우 구독/비구독 동일하게 처리됨
+								if IsSame(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) &&
+									// 변환중, 변환완료가 아닌 경우 업로드할 url을 반환
+									!(IsSame(pf.PostFileStCd, bcnmafiacart.PostFileStConverting) || IsSame(pf.PostFileStCd, bcnmafiacart.PostFileStConvertSuccess)) {
+
+									{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+										// 스트리밍 비디오 객체 태그
+										strmVideoObjectTag.Init()
+										strmVideoObjectTag.CartNo = pRequest.CartNo
+										strmVideoObjectTag.BrdNo = pRequest.BrdNo
+										strmVideoObjectTag.BrdTypCd = pBrdTypCd
+										strmVideoObjectTag.BltnNo = cartPost.BltnNo
+										strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
+										strmVideoObjectTag.SetVideoWidth(reqPostFile.CttMetaData.CttOrgResolWdth)
+										strmVideoObjectTag.SetVideoHeight(reqPostFile.CttMetaData.CttOrgResolHght)
+										// 첨부파일 경로가 파일명임
+										presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, reqPostFile.PostFileUrl, strmVideoObjectTag)
+										if err != nil {
+											encNew.SetTag("PostEdit --> getPresignedUrlForCartVideoUpldV2()").
+												SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+												SetErr(err).
+												Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", reqPostFile.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+										}
+										// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+										// // 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+										// postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+									}
+
+									strmVideoFile.StrmVideoFileIdx = reqPostFile.PostApndFileIdx
+									strmVideoFile.StrmVideoFileUrl = presignedRequestInfo.UpldUrl
+									strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
+									strmVideoFileList = append(strmVideoFileList, strmVideoFile)
 								}
 							}
 						} else
@@ -6971,13 +7004,14 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 					Logs("postFileMergedThumns", postFileMergedThumns)
 				return
 			}
-			if len(postFileMergedThumns) != int(crdValid.RowsAffected) {
-				encNew.SetTag("PostEdit --> Create(&postFileMergedThumns)").
-					SetErrCode(bcnmafiacommon.E001701120, bcnmafiacommon.E001701120Caus, bcnmafiacommon.E001701120Msg).
-					SetErr(err).
-					Logs("sscrpPlansOfPost", sscrpPlansOfPost)
-				return
-			}
+			// 충돌 무시되기에 업데이트수가 다를 수 있음
+			//if len(postFileMergedThumns) != int(crdValid.RowsAffected) {
+			//	encNew.SetTag("PostEdit --> Create(&postFileMergedThumns)").
+			//		SetErrCode(bcnmafiacommon.E001701120, bcnmafiacommon.E001701120Caus, bcnmafiacommon.E001701120Msg).
+			//		SetErr(err).
+			//		Logs("sscrpPlansOfPost", sscrpPlansOfPost)
+			//	return
+			//}
 			crdValid = nil
 		}
 	}

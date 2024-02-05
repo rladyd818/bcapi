@@ -913,3 +913,23 @@ func StructToQueryParams(data interface{}) string {
 
 	return strings.Join(queryParams, "&")
 }
+
+// RemoveDuplicate 인터페이스 슬라이스에서 중복을 제거
+func RemoveDuplicate(inputSlice interface{}) interface{} {
+	resultMap := make(map[interface{}]struct{})
+	resultSlice := reflect.MakeSlice(reflect.TypeOf(inputSlice), 0, 0)
+
+	sliceValue := reflect.ValueOf(inputSlice)
+
+	for i := 0; i < sliceValue.Len(); i++ {
+		item := sliceValue.Index(i).Interface()
+
+		// 중복된 값이 아니면 슬라이스에 추가
+		if _, exists := resultMap[item]; !exists {
+			resultMap[item] = struct{}{}
+			resultSlice = reflect.Append(resultSlice, reflect.ValueOf(item))
+		}
+	}
+
+	return resultSlice.Interface()
+}
