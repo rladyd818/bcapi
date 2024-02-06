@@ -25,6 +25,7 @@ import (
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"net/http"
 	"net/url"
 	"path"
 	"path/filepath"
@@ -1863,4 +1864,56 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 	reply.Header = putObjectOutput.SignedHeader
 
 	return reply, nil
+}
+
+// GetPresignedCookieForSubPost
+// @Summary : 구독게시물의 첨부파일 중 동영상 스트리밍 조회에 필요한 서명된 쿠키를 반환함
+// @Description : 컨트롤러에서 사용 예시, 서비스에서 호출 시 컨트롤러까지 []*http.Cookie 타입으로 반환 필요
+//
+//	cookies, err := bizmafiaservice.GetPresignedCookieForSubPost("https://devstrmsub.mafinft.com/abcdeabcde1234512345/fimename.m3u8", time.Hour)
+//	if err != nil {
+//		...
+//			error handling
+//		...
+//	}
+//
+//	for _, cookie := range cookies {
+//		// c - gin.Context
+//		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
+//	}
+func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duration) ([]*http.Cookie, error) {
+	var (
+		base64EncPk      = app.GetConfig().SubPostStreamingSetting.PrvtKy
+		cloudfrontKeyId  = app.GetConfig().SubPostStreamingSetting.KyId                // ex) K3F71XLR7PX9P1
+		cloudfrontDomain = app.GetConfig().SubPostStreamingSetting.StreamingDomainName // ex) devstrmsub.mafinft.com
+		allowedDomain    = app.GetConfig().ServiceNetworkDomain                        // ex) dev.mafinft.com
+	)
+
+	u, err := url.Parse(sscrpStrmFileUrl)
+	if strings.Compare(u.Scheme+"://"+u.Host, cloudfrontDomain) != 0 { // dev, prd 방어
+		return nil, fmt.Errorf("invalid url for presigning cookie, host of param: %s, expected: %s", u.Scheme+"://"+u.Host, cloudfrontDomain)
+	}
+
+	// private bucket 에 연결된  cloudfront 액세스용 개인키 decode
+	decodedPk, err := base64.RawStdEncoding.DecodeString(base64EncPk)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to decode pk for cloudfront")
+	}
+
+	signingKey := awssdk.SigningKey{
+		KeyId:      cloudfrontKeyId,
+		PrivateKey: string(decodedPk),
+	}
+
+	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, allowedDomain)
+	if err != nil {
+		return nil, errors.Wrap(err, "NewCloudFrontCookieSigner error")
+	}
+
+	signedCookies, err := cfs.GetSignedCookies(sscrpStrmFileUrl, duration)
+	if err != nil {
+		return nil, fmt.Errorf("GetSignedCookies error: %s, url: %s", err.Error(), sscrpStrmFileUrl)
+	}
+
+	return signedCookies, nil
 }
