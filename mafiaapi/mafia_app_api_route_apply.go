@@ -898,27 +898,9 @@ func Validator() gin.HandlerFunc {
 			if !tokenCheck {
 				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
 
-				switch errCd {
-				case bcncommon.E000100002,
-					bcncommon.E000100004,
-					bcncommon.E000100005,
-					bcncommon.E000100006,
-					bcncommon.E000100012,
-					bcncommon.E000100013,
-					bcncommon.E000100014,
-					bcncommon.E000100016,
-					bcncommon.E000100017,
-					bcncommon.E000100018,
-					bcncommon.E000100019,
-					bcncommon.E000100052,
-					bcncommon.E000100053,
-					bcncommon.E000100054,
-					bcncommon.E000100055,
-					bcncommon.E000100056,
-					bcncommon.E000100057,
-					bcncommon.E000100058:
+				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
 					c.AbortWithStatus(http.StatusUnauthorized)
-				default:
+				} else {
 					returnValidatorError(c, errCd, errMsg)
 				}
 
@@ -1036,7 +1018,7 @@ func Validator() gin.HandlerFunc {
 		} else {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
 			returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
-			c.AbortWithStatus(http.StatusUnauthorized)
+			c.AbortWithStatus(http.StatusBadRequest)
 			return
 		}
 
@@ -1185,7 +1167,7 @@ func GetValidator() gin.HandlerFunc {
 		} else {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "헤더 토큰 기타 오류")
 			returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
-			c.AbortWithStatus(http.StatusUnauthorized)
+			c.AbortWithStatus(http.StatusBadRequest)
 			return
 		}
 
@@ -1221,29 +1203,8 @@ func FileValidator() gin.HandlerFunc {
 				return
 			}
 
-			// c.Request.Body 복사
-			ByteBody, _ := io.ReadAll(c.Request.Body)
-			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
-
-			type D struct {
-				MemberNumber string `json:"member_number"`
-				CartNo       string `json:"cartl_number"`
-			}
-
-			type WrapedD struct {
-				D D `json:"d"`
-			}
-
-			var wrapedD WrapedD
-			err := json.Unmarshal(ByteBody, &wrapedD)
-			if err != nil {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
-				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
-				c.AbortWithStatus(http.StatusBadRequest)
-				return
-			}
 			// 인가를 위해서는 요청정보에 회원번호가 있어야만 함.
-			if len(wrapedD.D.MemberNumber) < 1 {
+			if len(c.PostForm("member_number")) < 1 {
 				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
@@ -1267,30 +1228,8 @@ func FileValidator() gin.HandlerFunc {
 			}
 
 			// 요청정보에 회원번호가 있는 경우 토큰이 b토큰일 수 없기 때문에 인가되지 않은 토큰으로 처리해야 함
-
-			// c.Request.Body 복사
-			ByteBody, _ := io.ReadAll(c.Request.Body)
-			c.Request.Body = io.NopCloser(bytes.NewBuffer(ByteBody))
-
-			type D struct {
-				MemberNumber string `json:"member_number"`
-				CartNo       string `json:"cartl_number"`
-			}
-
-			type WrapedD struct {
-				D D `json:"d"`
-			}
-
-			var wrapedD WrapedD
-			err := json.Unmarshal(ByteBody, &wrapedD)
-			if err != nil {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->Unmarshal", err.Error())
-				returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
-				c.AbortWithStatus(http.StatusBadRequest)
-				return
-			}
 			// 요청정보에 회원번호가 있다는 것은 인가를 받아야만 사용할 수 있는 API 임
-			if len(wrapedD.D.MemberNumber) > 0 {
+			if len(c.PostForm("member_number")) > 0 {
 				c.AbortWithStatus(http.StatusBadRequest)
 				return
 			}
@@ -1316,7 +1255,7 @@ func FileValidator() gin.HandlerFunc {
 		} else {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->HeaderA", "토큰이 유효하지 않습니다. 토큰 확인이 안되는 오류.")
 			returnValidatorError(c, bcncommon.E000100001, bcncommon.E000100001Msg)
-			c.AbortWithStatus(http.StatusUnauthorized)
+			c.AbortWithStatus(http.StatusBadRequest)
 			return
 		}
 

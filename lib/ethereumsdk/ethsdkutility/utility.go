@@ -4,6 +4,7 @@ import (
 	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	"bcapi/lib/awssdk"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/utility"
 	"bytes"
@@ -11,12 +12,10 @@ import (
 	"crypto/ecdsa"
 	"crypto/sha512"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"io"
 	"math"
 	"math/big"
-	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -738,31 +737,17 @@ func GetCommonTxData(keyPath string, bucket int, password string, client *ethcli
 	return ethmodel.CommonTxData{Key: key, PrivateKey: privateKey, ChainID: chainID}, ""
 }
 
-// GetKeyDownLoadURL : 지갑 개인키를 보관중인 경로와 저장소 버킷으로 presigned download url을 생성하여 반환하는 함수
-// @Summary :
-// @Description :
-func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
-	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
-	if !resultFlag {
-		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
-		return false, err, ""
-	}
-
-	return true, err, downloadUrl
-}
-
 // GetKey : 지갑키가 위치한 경로와 저장된 버킷, 복호화된 비밀번호를 넣으면 지갑키를 반환하는 함수
 // @Summary :
 // @Description :
 func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
-	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
-	if !resultFlag {
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->awssdk.NewS3Client", err.Error())
 		return &keystore.Key{}, err
 	}
 
-	resp, err := http.Get(keyFilePath)
+	resp, err := s3Client.GetObject(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyPath)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->Get", err.Error())
 		return &keystore.Key{}, err

@@ -16,6 +16,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	"bcapi/lib/awssdk"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	utility "bcapi/lib/utility"
 	"math/big"
@@ -161,14 +162,15 @@ func GetPassword(encStr string, key string) (string, string) {
 // @Summary :
 // @Description :
 func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
-	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
-	if !resultFlag {
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->awssdk.NewS3Client", err.Error())
 		return &keystore.Key{}, err
 	}
 
-	resp, err := http.Get(keyFilePath)
+	resp, err := s3Client.GetObject(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyPath)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->Get", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->s3Client.GetObject", err.Error())
 		return &keystore.Key{}, err
 	}
 	defer resp.Body.Close()
@@ -548,21 +550,6 @@ func GetKeyUploadURL(keyFilePath string, bucket int) (bool, error, string) {
 	return true, err, uploadUrl
 }
 
-// GetKeyDownLoadURL : 지갑 개인키를 보관중인 경로와 저장소 버킷으로 presigned download url을 생성하여 반환하는 함수
-// @Summary :
-// @Description :
-func GetKeyDownLoadURL(keyFilePath string, bucket int) (bool, error, string) {
-	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyFilePath)
-	if !resultFlag {
-		err = errors.New("지갑키 파일 다운로드 URL생성 실패")
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKeyDownLoadURL->AwsS3PresingnDownLoadFile", err)
-		return false, err, ""
-	}
-
-	return true, err, downloadUrl
-}
-
 // DeleteRemoteKeyFile : 지갑 개인키를 보관중인 경로와 저장소 버킷에 있는 지갑 개인키를 삭제하는 함수
 // @Summary :
 // @Description :
@@ -623,31 +610,17 @@ func UploadKeyFile(keyFilePath string, uploadURL string) (bool, string) {
 	return true, ""
 }
 
-// GetAbiURL : 버킷에 저장된 abi파일을 다운로드할 수 있는 presigned download url을 반환하는 함수
-// @Summary :
-// @Description :
-func GetAbiURL(abiPath string) (bool, error, string) {
-	var err error
-	resultFlag, downloadUrl := utility.AwsS3PresingnDownLoadFile(app.GetConfig().AwsBucketInfoBucketName[0], abiPath)
-	if !resultFlag {
-		err = errors.New("abi 파일 다운로드 URL생성 실패")
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAbiURL->AwsS3PresingnDownLoadFile", err.Error())
-		return false, err, ""
-	}
-
-	return true, err, downloadUrl
-}
-
 // GetAbi : 버킷에 있는 abi파일 데이터를 읽어서 반환하는 함수
 // @Summary :
 // @Description :
 func GetAbi(abiPath string) (string, error) {
-	resultFlag, err, abiURL := GetAbiURL(abiPath)
-	if !resultFlag {
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->awssdk.NewS3Client", err.Error())
 		return "", err
 	}
 
-	resp, err := http.Get(abiURL)
+	resp, err := s3Client.GetObject(app.GetConfig().AwsBucketInfoBucketName[0], abiPath)
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetAbi-->Get", err.Error())
 		return "", err

@@ -25,6 +25,7 @@ import (
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"net/http"
 	"net/url"
 	"path"
 	"path/filepath"
@@ -1768,7 +1769,7 @@ func UpldFileFromTmpUrl(pS3BucketName string, pS3SubDirPath string, pTmpImgUrl s
 	return true, ret, nil
 }
 
-// getPresignedUrlForCartVideoUpld
+// getPresignedUrlForCartVideoUpld (미사용)
 // @Summary : 카르텔 게시물 비디오 업로드 전용 Presigned Request 정보를 반환
 // @Description :
 func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo string, pPostFileNo string, pFileNm string) (bmlmafiacart.PresignedRequestInfo, error) {
@@ -1777,11 +1778,11 @@ func getPresignedUrlForCartVideoUpld(pCartNo string, pBrdNo string, pBltnNo stri
 	base64FileNm := base64.URLEncoding.EncodeToString([]byte(filepath.Base(pFileNm))) + time.Now().Format("20060102150405") // 파일명 base64 인코딩+타임스탬프
 
 	// 변환파일경로 = (스트리밍서비스도메인/카르텔번호/게시번호/동영상파일.m3u8)
-	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
+	trnfFilePath := fmt.Sprintf("%s/%s/%s/%s.m3u8", app.GetConfig().ShtplPostStreamingSetting.StreamingDomainName, pCartNo, pBltnNo, base64FileNm)
 
 	putObjectInput := &s3.PutObjectInput{
 		// 원본 파일 경로 = (s3://mafiastream/카르텔번호/게시번호/동영상파일)
-		Bucket:      aws.String(app.GetConfig().StreamingSetting[0].InputBucket),
+		Bucket:      aws.String(app.GetConfig().ShtplPostStreamingSetting.InputBucket),
 		Key:         aws.String(path.Join(pCartNo, pBltnNo, base64FileNm)),
 		ContentType: aws.String("video/*"),
 		Tagging: aws.String(utility.StructToQueryParams(bmlmafiacart.StrmVideoObjectTag{
@@ -1823,17 +1824,18 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 
 	switch pBrdTypCd {
 	case bcnmafiacart.CartBrdTypeShortPle:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[0].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[0].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().ShtplPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().ShtplPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+
 	case bcnmafiacart.CartBrdTypeNormal, bcnmafiacart.CartBrdTypeNoticemttrs, bcnmafiacart.CartBrdTypeStory:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[1].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[1].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().GenPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		bucketForUpld = app.GetConfig().GenPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	case bcnmafiacart.CartBrdTypeSscrp:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().StreamingSetting[2].StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
-		bucketForUpld = app.GetConfig().StreamingSetting[2].InputBucket
+		trnfFilePath = fmt.Sprintf("%s/%s/%s.m3u8", app.GetConfig().SubPostStreamingSetting.StreamingDomainName, utility.RandomString(2, 20), base64FileNm)
+		bucketForUpld = app.GetConfig().SubPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	default:
@@ -1862,4 +1864,56 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 	reply.Header = putObjectOutput.SignedHeader
 
 	return reply, nil
+}
+
+// GetPresignedCookieForSubPost
+// @Summary : 구독게시물의 첨부파일 중 동영상 스트리밍 조회에 필요한 서명된 쿠키를 반환함
+// @Description : 컨트롤러에서 사용 예시, 서비스에서 호출 시 컨트롤러까지 []*http.Cookie 타입으로 반환 필요
+//
+//	cookies, err := bizmafiaservice.GetPresignedCookieForSubPost("https://devstrmsub.mafinft.com/abcdeabcde1234512345/fimename.m3u8", time.Hour)
+//	if err != nil {
+//		...
+//			error handling
+//		...
+//	}
+//
+//	for _, cookie := range cookies {
+//		// c - gin.Context
+//		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
+//	}
+func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duration) ([]*http.Cookie, error) {
+	var (
+		base64EncPk      = app.GetConfig().SubPostStreamingSetting.PrvtKy
+		cloudfrontKeyId  = app.GetConfig().SubPostStreamingSetting.KyId                // ex) K3F71XLR7PX9P1
+		cloudfrontDomain = app.GetConfig().SubPostStreamingSetting.StreamingDomainName // ex) devstrmsub.mafinft.com
+		allowedDomain    = app.GetConfig().ServiceNetworkDomain                        // ex) dev.mafinft.com
+	)
+
+	u, err := url.Parse(sscrpStrmFileUrl)
+	if strings.Compare(u.Scheme+"://"+u.Host, cloudfrontDomain) != 0 { // dev, prd 방어
+		return nil, fmt.Errorf("invalid url for presigning cookie, host of param: %s, expected: %s", u.Scheme+"://"+u.Host, cloudfrontDomain)
+	}
+
+	// private bucket 에 연결된  cloudfront 액세스용 개인키 decode
+	decodedPk, err := base64.RawStdEncoding.DecodeString(base64EncPk)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to decode pk for cloudfront")
+	}
+
+	signingKey := awssdk.SigningKey{
+		KeyId:      cloudfrontKeyId,
+		PrivateKey: string(decodedPk),
+	}
+
+	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, allowedDomain)
+	if err != nil {
+		return nil, errors.Wrap(err, "NewCloudFrontCookieSigner error")
+	}
+
+	signedCookies, err := cfs.GetSignedCookies(sscrpStrmFileUrl, duration)
+	if err != nil {
+		return nil, fmt.Errorf("GetSignedCookies error: %s, url: %s", err.Error(), sscrpStrmFileUrl)
+	}
+
+	return signedCookies, nil
 }

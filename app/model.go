@@ -51,7 +51,9 @@ type UseConfig struct {
 	AwsBucketInfoAwsRegion  string   `yaml:"aws_bucket_info_aws_region"`
 	AwsBucketInfoBucketName []string `yaml:"aws_bucket_info_bucket_name"`
 
-	StreamingSetting []StreamingSetting `yaml:"streaming_setting"`
+	ShtplPostStreamingSetting StreamingSetting
+	GenPostStreamingSetting   StreamingSetting
+	SubPostStreamingSetting   StreamingSetting
 
 	AwsBlockBucketInfoAwsRegion  string   `yaml:"aws_block_bucket_info_aws_region"`
 	AwsBlockBucketInfoBucketName []string `yaml:"aws_block_bucket_info_bucket_name"`
@@ -185,6 +187,8 @@ type StreamingSetting struct {
 	InputBucket         string `yaml:"input_bucket"`
 	OutputBucket        string `yaml:"output_bucket"`
 	StreamingDomainName string `yaml:"streaming_domain_name"`
+	KyId                string `yaml:"key_id"`
+	PrvtKy              string `yaml:"private_key"`
 }
 
 type AwsBlockBucketInfo struct {
