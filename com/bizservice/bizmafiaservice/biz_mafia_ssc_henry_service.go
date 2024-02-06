@@ -1521,7 +1521,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 영상이 정상 업로드 되었을 때만 값이 있으므로
 			if tagsMap != nil {
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
-				if videoWidthPtr, ok := tagsMap["VideoWidth"]; ok && videoWidthPtr != nil {
+				if videoWidthPtr, ok := tagsMap["VideoWdth"]; ok && videoWidthPtr != nil {
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolWdth, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
@@ -1538,7 +1538,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				}
 				// rPostFile.CttMetaData.CttOrgResolWdth, _ = strconv.ParseInt(*tagsMap["VideoWidth"], 10, 64)
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
-				if videoWidthPtr, ok := tagsMap["VideoHeight"]; ok && videoWidthPtr != nil {
+				if videoWidthPtr, ok := tagsMap["VideoHght"]; ok && videoWidthPtr != nil {
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolHght, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
