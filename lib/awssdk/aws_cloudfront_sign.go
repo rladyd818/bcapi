@@ -14,12 +14,15 @@ type SigningKey struct {
 	PrivateKey string
 }
 
-type CloudFrontSigner struct {
-	urlSigner    *sign.URLSigner
+type CloudFrontUrlSigner struct {
+	urlSigner *sign.URLSigner
+}
+
+type CloudFrontCookieSigner struct {
 	cookieSigner *sign.CookieSigner
 }
 
-func NewCloudFrontSigner(signingKey SigningKey) (*CloudFrontSigner, error) {
+func NewCloudFrontUrlSigner(signingKey SigningKey) (*CloudFrontUrlSigner, error) {
 	if len(signingKey.KeyId) <= 1 || len(signingKey.PrivateKey) <= 1 {
 		return nil, fmt.Errorf("wrong sigining key: %s", signingKey.KeyId)
 	}
@@ -29,14 +32,29 @@ func NewCloudFrontSigner(signingKey SigningKey) (*CloudFrontSigner, error) {
 		return nil, errors.Wrap(err, "LoadPEMPrivKey error")
 	}
 
-	return &CloudFrontSigner{
-		urlSigner:    sign.NewURLSigner(signingKey.KeyId, pk),
-		cookieSigner: sign.NewCookieSigner(signingKey.KeyId, pk),
+	return &CloudFrontUrlSigner{
+		sign.NewURLSigner(signingKey.KeyId, pk),
 	}, nil
 }
 
-func (cfs *CloudFrontSigner) GetSignedCookies(url string, duration time.Duration) ([]*http.Cookie, error) {
-	signedCookies, err := cfs.cookieSigner.Sign(url, time.Now().Add(duration))
+func NewCloudFrontCookieSigner(signingKey SigningKey, domain string) (*CloudFrontCookieSigner, error) {
+	if len(signingKey.KeyId) <= 1 || len(signingKey.PrivateKey) <= 1 {
+		return nil, fmt.Errorf("wrong sigining key: %s", signingKey.KeyId)
+	}
+
+	pk, err := sign.LoadPEMPrivKey(strings.NewReader(signingKey.PrivateKey))
+	if err != nil {
+		return nil, errors.Wrap(err, "LoadPEMPrivKey error")
+	}
+
+	return &CloudFrontCookieSigner{
+		sign.NewCookieSigner(signingKey.KeyId, pk,
+			withDomain(domain), withPath("/"), withSecure(true)),
+	}, nil
+}
+
+func (cf *CloudFrontCookieSigner) GetSignedCookies(url string, duration time.Duration) ([]*http.Cookie, error) {
+	signedCookies, err := cf.cookieSigner.Sign(url, time.Now().Add(duration))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to sign cookies")
 	}
@@ -44,17 +62,20 @@ func (cfs *CloudFrontSigner) GetSignedCookies(url string, duration time.Duration
 	return signedCookies, nil
 }
 
-//
-// func (cfs CloudFrontSigner) GetSignedUrl(url string, duration time.Duration) (string, error) {
-// 	if cfs.urlSigner == nil {
-// 		return "", errors.New("invalid urlSigner")
-// 	}
-//
-// 	signedUrl, err := cfs.urlSigner.Sign(url, time.Now().Add(duration))
-// 	if err != nil {
-// 		log.Println(err)
-// 		return "", errors.New("failed to sign url")
-// 	}
-//
-// 	return signedUrl, nil
-// }
+func withPath(path string) func(options *sign.CookieOptions) {
+	return func(options *sign.CookieOptions) {
+		options.Path = path
+	}
+}
+
+func withDomain(domain string) func(options *sign.CookieOptions) {
+	return func(options *sign.CookieOptions) {
+		options.Domain = domain
+	}
+}
+
+func withSecure(flag bool) func(options *sign.CookieOptions) {
+	return func(options *sign.CookieOptions) {
+		options.Secure = flag
+	}
+}
