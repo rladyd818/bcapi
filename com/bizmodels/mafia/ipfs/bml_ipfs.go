@@ -2,6 +2,12 @@ package ipfs
 
 import "mime/multipart"
 
+type rsltInfo struct {
+	ResultDivCd string `json:"result_div_cd"` // 결과구분코드: "정상:ok, 오류:err"
+	ResultMsg   string `json:"result_msg"`    // 결과메시지
+	ResultCd    string `json:"result_cd"`     // 결과코드
+}
+
 // 계정 생성 요청 web -> api서버
 type IPFSAccountCre struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
@@ -9,8 +15,9 @@ type IPFSAccountCre struct {
 
 // 계정 생성 회신 web -> api서버
 type IPFSAccountCreRes struct {
-	WltAddr string `json:"wallet_address"` //지갑주소
-	Prvkey  string `json:"private_key"`    //개인키
+	RsltInfo rsltInfo `json:"result_info"`
+	WltAddr  string   `json:"wlt_addr"` //지갑주소
+	Prvkey   string   `json:"prv_key"`  //개인키
 }
 
 // 계정 생성 회신 api -> ipfs서버
@@ -28,19 +35,13 @@ type IPFSAccountReg struct {
 
 // 계정 등록 회신 web -> api서버
 type IPFSAccountRegRes struct {
-	Result bool `json:"result"` //결과
+	RsltInfo rsltInfo `json:"result_info"`
 }
 
 // 계정 등록 요청 api -> ipfs서버
 type IPFSAccountRegToIPFS struct {
-	WltAddr string `json:"wallet_address" binding:"required"` //지갑주소
-	Prvkey  string `json:"private_key" binding:"required"`    //개인키
-}
-
-// 계정 등록 회신 api -> ipfs서버
-type IPFSAccountRegToIPFSRes struct {
-	WltAddr string `json:"wallet_address"` //지갑주소
-	Prvkey  string `json:"private_key"`    //개인키
+	WltAddr string `json:"wlt_addr" binding:"required"` //지갑주소
+	Prvkey  string `json:"prv_key" binding:"required"`  //개인키
 }
 
 // 파일 업로드 요청 web -> api서버

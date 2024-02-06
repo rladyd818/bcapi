@@ -22,10 +22,10 @@ import (
 	"gorm.io/gorm"
 )
 
-const (
-	ipfsAbi    = `[{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getFileInfoWithCID","outputs":[{"internalType":"string","name":"","type":"string"},{"internalType":"address","name":"","type":"address"},{"internalType":"address","name":"","type":"address"},{"internalType":"bool","name":"","type":"bool"},{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getOwnerUKeyWithCID","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getReceiverUKeyWithCID","outputs":[{"internalType":"string","name":"","type":"string"},{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"getUKey","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"receiveFileOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"registerFile","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"uKey","type":"string"}],"name":"registerUser","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"},{"internalType":"address","name":"receiver","type":"address"},{"internalType":"string","name":"fileKey","type":"string"}],"name":"transferFileOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}]`
-	smctrtAddr = "0x9531Dc1BE33DC9d3B03d3f8dFBd2B0623547FA41"
-)
+// const (
+// 	ipfsAbi    = `[{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getFileInfoWithCID","outputs":[{"internalType":"string","name":"","type":"string"},{"internalType":"address","name":"","type":"address"},{"internalType":"address","name":"","type":"address"},{"internalType":"bool","name":"","type":"bool"},{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getOwnerUKeyWithCID","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"getReceiverUKeyWithCID","outputs":[{"internalType":"string","name":"","type":"string"},{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"getUKey","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"receiveFileOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"}],"name":"registerFile","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"uKey","type":"string"}],"name":"registerUser","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"string","name":"cid","type":"string"},{"internalType":"address","name":"receiver","type":"address"},{"internalType":"string","name":"fileKey","type":"string"}],"name":"transferFileOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"}]`
+// 	smctrtAddr = "0x9531Dc1BE33DC9d3B03d3f8dFBd2B0623547FA41"
+// )
 
 // IPFSAccountCreReqInfo : IPFS 계정 생성
 // @Summary : IPFS에 계정을 생성한다
@@ -33,7 +33,7 @@ const (
 func IPFSAccountCreReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.IPFSAccountCre, client web3.Client) (bool, string, string, bmlmafiaipfs.IPFSAccountCreRes) {
 	var ret bmlmafiaipfs.IPFSAccountCreRes
 
-	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", nil)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost:8082/rsipfs/add_user", nil)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->http.NewRequest", err.Error())
 		return false, "", "IPFS 계정 생성에 실패하였습니다.", bmlmafiaipfs.IPFSAccountCreRes{}
@@ -57,7 +57,7 @@ func IPFSAccountCreReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	}
 
 	if res.StatusCode != 200 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->res.StatusCode", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->res.StatusCode", res.StatusCode)
 		return false, "", "IPFS 계정 생성에 실패하였습니다.", bmlmafiaipfs.IPFSAccountCreRes{}
 	}
 
@@ -66,7 +66,7 @@ func IPFSAccountCreReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		return false, "", "IPFS 계정 생성에 실패하였습니다.", bmlmafiaipfs.IPFSAccountCreRes{}
 	}
 
-	if len(ret.Prvkey) > 0 && len(ret.WltAddr) > 0 {
+	if strings.Compare(ret.RsltInfo.ResultDivCd, "ok") == 0 {
 		// 새로 생성된 IPFS 계정 정보
 		ipfsMmbWltInfo := dbmlmafiaipfs.IpfsMmbWlt{
 			MmbRegId: pMmbInfo.MmbRegId,
@@ -81,131 +81,6 @@ func IPFSAccountCreReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	} else {
 		return false, "", "IPFS 계정 생성에 실패하였습니다.", bmlmafiaipfs.IPFSAccountCreRes{}
 	}
-
-	// callMsgData := klaytnmodel.CallMsgData{
-	// 	Client:   client,
-	// 	FromAddr: common.HexToAddress(wltAddr),
-	// 	ToAddr:   common.HexToAddress(smctrtAddr),
-	// 	Value:    big.NewInt(0),
-	// }
-
-	// getUKeyOut, errMsg, _ := CallMsg(callMsgData, ipfsAbi, "getUKey", client)
-	// if strings.Compare(errMsg, "") != 0 {
-	// 	return false, "", "", bmlmafiaipfs.IPFSAccountCreRes{}
-	// }
-
-	// length := new(big.Int).SetBytes(getUKeyOut[32:64])
-
-	// // 길이가 0이면 빈 문자열
-	// if length.Sign() != 0 {
-	// 	return false, "", "", bmlmafiaipfs.IPFSAccountCreRes{}
-	// }
-
-	// password, errMsg := klaytnsdkutility.GetPassword(wltInfo.WltPsw, bcnmafiacommon.MWk)
-	// if strings.Compare(errMsg, "") != 0 {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogWarn, "AccountCreReqInfo->klaytnsdkutility.GetPassword", errMsg)
-	// 	return false, "", "", bmlmafiaipfs.IPFSAccountCreRes{}
-	// }
-
-	// KeyFilePath := filepath.Join(wltInfo.BlkchnDvCd, pMmbInfo.MmbRegId, wltAddr+".json")
-
-	// execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-	// 	Account:      wltAddr,
-	// 	To:           smctrtAddr,
-	// 	RegID:        pMmbInfo.MmbRegId,
-	// 	FuncName:     "registerUser",
-	// 	Path:         KeyFilePath,
-	// 	ContractType: ipfsAbi,
-	// 	Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
-	// 	Password:     password,
-	// }
-
-	// tx, errMsg := ExecNewTx(execTxInfo, client, pMmbInfo.MmbNo)
-	// if strings.Compare(errMsg, "") != 0 {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NftTrscReqJob-->ExecNewTx", "execTxInfo", execTxInfo)
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000800014, errMsg)
-	// 	return false, "", "", bmlmafiaipfs.IPFSAccountCreRes{}
-	// }
-
-	// // 트랜잭션 상태 확인
-	// var txStatus = bcnmafiacommon.TxStatusP
-	// for i := 0; i < 3; i++ {
-	// 	time.Sleep(1 * time.Second)
-
-	// 	isChecked, _ := klaytnsdkservice.CheckTxHash(tx, client)
-	// 	if isChecked {
-	// 		receipt, err := klaytnsdkservice.GetTransactionReceiptNew(tx.Hash)
-	// 		txStatus = klaytnsdkservice.CheckReceiptStatus(tx.Hash.String(), receipt, err)
-	// 	}
-
-	// 	if strings.Compare(txStatus, bcnmafiacommon.TxStatusF) == 0 {
-	// 		return false, "", "", bmlmafiaipfs.IPFSAccountCreRes{}
-	// 	} else if strings.Compare(txStatus, bcnmafiacommon.TxStatusS) == 0 {
-	// 		break
-	// 	}
-	// }
-
-	// /*
-	// 	가스비 측정 프로세스
-	// */
-	// var (
-	// 	value = hexutil.EncodeUint64(0)
-	// 	data  = string(make([]byte, 0))
-	// 	to    common.Address
-	// )
-
-	// // from
-	// from := common.HexToAddress(wltAddr)
-
-	// input, errMsg = klaytnsdkutility.GetInputData(IpfsAbi, "registerUser", pMmbInfo.MmbNo)
-	// if strings.Compare(errMsg, "") != 0 {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo-->GetInputData", "uKey: ", pMmbInfo.MmbNo)
-	// 	return false, "", ""
-	// }
-
-	// data = hexutil.Encode(input)
-
-	// // 컨트랙트의 함수를 호출해야하므로 to는 스마트 컨트랙트 주소로 설정
-	// to = common.HexToAddress("0x9531Dc1BE33DC9d3B03d3f8dFBd2B0623547FA41")
-
-	// msg := map[string]interface{}{
-	// 	"From":  from,
-	// 	"To":    to,
-	// 	"Value": value,
-	// 	"Data":  data,
-	// }
-
-	// out, _, _, err := klaytnsdkservice.GetEstimateGas(msg, client)
-	// if err != nil {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo-->GetEstimateGas", "from", from.String(), "to", to.String(), "value", value, "data", data)
-	// 	return false, "", ""
-	// }
-
-	// cartNftSaleComInfo, err := getCartNftSaleComInfo(db, pMmbInfo.CntnDvCd, pRequest.CartNftSaleNo)
-	// if err != nil {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NonPrgrNftSaleInq->getCartNftSaleComInfo", err.Error())
-	// 	return false, bcnmafiacommon.E002300001, bcnmafiacommon.E002300001Msg, reply
-	// }
-
-	// // '판매중' 카르텔 NFT 판매인 경우 다른 API를 호출해야하므로 재시도 안내
-	// if strings.Compare(cartNftSaleComInfo.SaleStCd, bcnmafiasale.SaleStCdInProgress) == 0 {
-	// 	errCtx := errors.Errorf("CartNftSaleNo: %s, SaleStNm: %s", pRequest.CartNftSaleNo, cartNftSaleComInfo.SaleStNm)
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NonPrgrNftSaleInq", errors.Wrap(errCtx, "해당 판매코드상태 미지원 API"))
-	// 	return false, bcnmafiacommon.E002300002, bcnmafiacommon.E002300002Msg, reply
-	// }
-
-	// // '삭제' 카르텔 NFT 판매인 경우 오류 반환
-	// if strings.Compare(cartNftSaleComInfo.SaleStCd, bcnmafiasale.SaleStCdDel) == 0 {
-	// 	errCtx := errors.Errorf("CartNftSaleNo: %s, SaleStNm: %s", pRequest.CartNftSaleNo, cartNftSaleComInfo.SaleStNm)
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "NonPrgrNftSaleInq", errors.Wrap(errCtx, "해당 판매코드상태 미지원 API"))
-	// 	return false, bcnmafiacommon.E002300001, bcnmafiacommon.E002300001Msg, reply
-	// }
-
-	// //
-	// if err := utility.RecastStruct(cartNftSaleComInfo, &reply); err != nil {
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "NonPrgrNftSaleInq->RecastStruct", err.Error())
-	// 	return false, bcnmafiacommon.E002300001, bcnmafiacommon.E002300001Msg, reply
-	// }
 
 	return true, "", "", ret
 }
@@ -242,11 +117,11 @@ func IPFSAccountRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	}
 
 	// 키의 형식이 16진수로 되어 있는지 확인
-	if _, err := hex.DecodeString(wltAddr); err != nil {
+	if _, err := hex.DecodeString(wltAddr[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSAccountRegReqInfo->hex.DecodeString", err.Error())
 		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.IPFSAccountRegRes{}
 	}
-	if _, err := hex.DecodeString(privateKey); err != nil {
+	if _, err := hex.DecodeString(privateKey[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSAccountRegReqInfo->hex.DecodeString", err.Error())
 		return false, "", "개인키를 다시 확인해주세요.", bmlmafiaipfs.IPFSAccountRegRes{}
 	}
@@ -274,7 +149,7 @@ func IPFSAccountRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	pbytes, _ := json.Marshal(ipfsData)
 	buff := bytes.NewBuffer(pbytes)
 
-	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", buff)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost:8082/rsipfs/reg_user", buff)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->http.NewRequest", err.Error())
 		return false, "", "IPFS 계정 등록에 실패하였습니다.", bmlmafiaipfs.IPFSAccountRegRes{}
@@ -298,7 +173,7 @@ func IPFSAccountRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 	}
 
 	if res.StatusCode != 200 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->res.StatusCode", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "AccountCreReqInfo->res.StatusCode", res.StatusCode)
 		return false, "", "IPFS 계정 등록에 실패하였습니다.", bmlmafiaipfs.IPFSAccountRegRes{}
 	}
 
@@ -307,7 +182,7 @@ func IPFSAccountRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 		return false, "", "IPFS 계정 등록에 실패하였습니다.", bmlmafiaipfs.IPFSAccountRegRes{}
 	}
 
-	if ret.Result {
+	if strings.Compare(ret.RsltInfo.ResultDivCd, "ok") == 0 {
 		// 새로 생성된 IPFS 계정 정보
 		ipfsMmbWltInfo := dbmlmafiaipfs.IpfsMmbWlt{
 			MmbRegId: pMmbInfo.MmbRegId,
