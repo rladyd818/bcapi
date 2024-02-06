@@ -16,6 +16,7 @@ import (
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	"bcapi/lib/awssdk"
 	klaytn_model "bcapi/lib/klaytnsdk/bizmodels/common"
 	utility "bcapi/lib/utility"
 	"math/big"
@@ -161,14 +162,15 @@ func GetPassword(encStr string, key string) (string, string) {
 // @Summary :
 // @Description :
 func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
-	resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
-	if !resultFlag {
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->awssdk.NewS3Client", err.Error())
 		return &keystore.Key{}, err
 	}
 
-	resp, err := http.Get(keyFilePath)
+	resp, err := s3Client.GetObject(app.GetConfig().AwsBlockBucketInfoBucketName[bucket], keyPath)
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->Get", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->s3Client.GetObject", err.Error())
 		return &keystore.Key{}, err
 	}
 	defer resp.Body.Close()
