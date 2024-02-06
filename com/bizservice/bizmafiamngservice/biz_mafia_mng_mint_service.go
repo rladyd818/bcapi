@@ -2657,7 +2657,7 @@ func PolyCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	//}
 
 	// 윤지성 nft
-	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
+	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr))
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "PolyCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)
@@ -3649,8 +3649,7 @@ func KlayCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 	if 0 <= cartNftCtgrRefnValue && cartNftCtgrRefnValue <= math.MaxUint8 {
 		grade = uint8(cartNftCtgrRefnValue)
 	} else {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", pCartNftMintReq.CartNftCtgrRefnValue)
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, parseIntErr.Error())
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "CartNftCre-->type cast int64 to uint8 failed", "grade", cartNftCtgrRefnValue)
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
