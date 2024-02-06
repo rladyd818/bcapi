@@ -2710,7 +2710,7 @@ func MigratePostFileThumn(db *gorm.DB) (yn bool, errCd string, errMsg string) {
 			updatedPostFileThumns = append(updatedPostFileThumns, *postFileThumn)
 			continue
 		} else {
-			fileSplit = strings.Split(urlSlipt[lastIdx], ".")
+			fileSplit = strings.Split(urlSlipt[lastIdx], bcnmafiacart.DotSeparator)
 			// 경로에 파일명이 없는 경우 = 파일명에 "." 이 존재하면 파일명이라고 치부
 			if len(fileSplit) < 2 {
 				// 파일명이 있는지 확인 후 파일명 합치기

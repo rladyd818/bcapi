@@ -17,6 +17,12 @@ const (
 	FlagY = "Y"
 	FlagN = "N"
 
+	// url에 파라미터 구분자
+	QueryStringDelimiter = "?"
+	UrlSegmentSeparator  = "/"
+	DotSeparator         = "."
+	InitString           = ""
+
 	// 게시물 수정시 백업 디렉토리명
 	BackupDirName = "backup"
 	DeleteDirName = "deltarget"

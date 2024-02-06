@@ -52,3 +52,23 @@ func (s *S3Client) GetObject(bucket string, key string) (*s3.GetObjectOutput, er
 
 	return getObjectOutput, nil
 }
+
+func (s *S3Client) GetObjectTags(pBucket string, pKey string) (map[string]*string, error) {
+
+	getObjectTaggingInput := &s3.GetObjectTaggingInput{
+		Bucket: aws.String(pBucket),
+		Key:    aws.String(pKey),
+	}
+
+	getObjectTaggingOutput, err := s.Client.GetObjectTagging(context.Background(), getObjectTaggingInput)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get object tag")
+	}
+
+	objectTag := map[string]*string{}
+	for _, tag := range getObjectTaggingOutput.TagSet {
+		objectTag[*tag.Key] = tag.Value
+	}
+
+	return objectTag, nil
+}
