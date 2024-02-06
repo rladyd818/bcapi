@@ -162,22 +162,6 @@ func GetPassword(encStr string, key string) (string, string) {
 // @Summary :
 // @Description :
 func GetKey(keyPath string, bucket int, password string) (*keystore.Key, error) {
-	// resultFlag, err, keyFilePath := GetKeyDownLoadURL(keyPath, bucket)
-	// if !resultFlag {
-	// 	return &keystore.Key{}, err
-	// }
-
-	// resp, err := http.Get(keyFilePath)
-	// if err != nil {
-	// 	utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->Get", err.Error())
-	// 	return &keystore.Key{}, err
-	// }
-	// defer resp.Body.Close()
-
-	// // 결과 출력
-	// keyData, err := io.ReadAll(resp.Body)
-	// utility.PrintLog(nil, bcncommon.SystemLogInfo, "GetKey-->ReadAll KeyData", string(keyData))
-
 	s3Client, err := awssdk.NewS3Client()
 	if err != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "GetKey-->awssdk.NewS3Client", err.Error())
