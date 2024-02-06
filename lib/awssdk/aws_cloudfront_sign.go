@@ -1,43 +1,41 @@
 package awssdk
 
 import (
-	"bytes"
-	"encoding/base64"
+	"fmt"
 	"github.com/aws/aws-sdk-go-v2/feature/cloudfront/sign"
 	"github.com/pkg/errors"
 	"net/http"
+	"strings"
 	"time"
 )
 
-type SigningKeyInfo struct {
-	KeyId      string `json:"key_id"`
-	PublicKey  string `json:"public_key"`
-	PrivateKey string `json:"private_key"`
+type SigningKey struct {
+	KeyId      string
+	PrivateKey string
 }
 
 type CloudFrontSigner struct {
-	urlSigner    sign.URLSigner
-	cookieSigner sign.CookieSigner
+	urlSigner    *sign.URLSigner
+	cookieSigner *sign.CookieSigner
 }
 
-func NewCloudFrontSigner(signingKeyInfo SigningKeyInfo) (CloudFrontSigner, error) {
-	bytePrivateKey, err := base64.StdEncoding.DecodeString(signingKeyInfo.PrivateKey)
-	if err != nil {
-		return CloudFrontSigner{}, errors.Wrap(err, "NewCloudFrontSigner error")
+func NewCloudFrontSigner(signingKey SigningKey) (*CloudFrontSigner, error) {
+	if len(signingKey.KeyId) <= 1 || len(signingKey.PrivateKey) <= 1 {
+		return nil, fmt.Errorf("wrong sigining key: %s", signingKey.KeyId)
 	}
 
-	privateKey, err := sign.LoadPEMPrivKey(bytes.NewReader(bytePrivateKey))
+	pk, err := sign.LoadPEMPrivKey(strings.NewReader(signingKey.PrivateKey))
 	if err != nil {
-		return CloudFrontSigner{}, errors.Wrap(err, "NewCloudFrontSigner error")
+		return nil, errors.Wrap(err, "LoadPEMPrivKey error")
 	}
 
-	return CloudFrontSigner{
-		urlSigner:    *sign.NewURLSigner(signingKeyInfo.KeyId, privateKey),
-		cookieSigner: *sign.NewCookieSigner(signingKeyInfo.KeyId, privateKey),
+	return &CloudFrontSigner{
+		urlSigner:    sign.NewURLSigner(signingKey.KeyId, pk),
+		cookieSigner: sign.NewCookieSigner(signingKey.KeyId, pk),
 	}, nil
 }
 
-func (cfs CloudFrontSigner) GetSignedCookies(url string, duration time.Duration) ([]*http.Cookie, error) {
+func (cfs *CloudFrontSigner) GetSignedCookies(url string, duration time.Duration) ([]*http.Cookie, error) {
 	signedCookies, err := cfs.cookieSigner.Sign(url, time.Now().Add(duration))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to sign cookies")
