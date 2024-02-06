@@ -1833,7 +1833,7 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
 	case bcnmafiacart.CartBrdTypeSscrp:
-		trnfFilePath = fmt.Sprintf("%s/%s/%s/%s/%s.m3u8", app.GetConfig().SubPostStreamingSetting.StreamingDomainName, strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
+		trnfFilePath = fmt.Sprintf("%s/%s/%s.m3u8", app.GetConfig().SubPostStreamingSetting.StreamingDomainName, utility.RandomString(2, 20), base64FileNm)
 		bucketForUpld = app.GetConfig().SubPostStreamingSetting.InputBucket
 		keyForUpld = path.Join(strmVideoObjectTag.CartNo, strmVideoObjectTag.BrdNo, strmVideoObjectTag.BltnNo, base64FileNm)
 
