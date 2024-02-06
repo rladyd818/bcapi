@@ -7778,8 +7778,8 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
          			on mb.blk_mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId).
 		// 이미지 사이즈
-		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
-					on nci.mmb_reg_id = mi.mmb_reg_id`,
+		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mpi
+					on mpi.mmb_reg_id = mi.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
 		// 게시판 권한 : 시민 - 가입하지 않은 사용자도 조회할 수 있기 때문
 		//Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cba
@@ -7802,7 +7802,7 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cb.brd_no                                                                         BrdNo
 						, cp.bltn_no                                                                       BltnNo
 						, ?																					NewBltnYn
-						, nci.file_logic_path                                                               ProfNftCrdImgUrl
+						, mpi.file_logic_path                                                               ProfNftCrdImgUrl
 						, mi.mmb_no                                                                        PostMmbNo
 						, mi.mmb_st_cd                                                                     PostMmbStCd
 						, mi.nick                                                                          PostMmbNick
@@ -7885,7 +7885,7 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cb.brd_no                                                                         BrdNo
 						, cp.bltn_no                                                                       BltnNo
 						, if(cp.regdt > a.nrst_vistdt, ?, ?)												NewBltnYn
-						, nci.file_logic_path                                                               ProfNftCrdImgUrl
+						, mpi.file_logic_path                                                               ProfNftCrdImgUrl
 						, mi.mmb_no                                                                        PostMmbNo
 						, mi.mmb_st_cd                                                                     PostMmbStCd
 						, mi.nick                                                                          PostMmbNick
@@ -7974,8 +7974,10 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			// 게시판이 관리권한이 있다면 개설자 또는 운영자임.
 			bcnmafiacart.FlagY, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 		).
+			// 카르텔 가입 정보
 			Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 					on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
+			// 카르텔 회원 등급
 			Joins(`inner join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) cmg
 					on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
 					and cmg.cart_reg_id = mnci.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.FlagY).
@@ -7983,6 +7985,7 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 			Joins(`inner join (select * from cart_brd_auth_info where inq = ?) cbai
 					on cbai.cart_brd_reg_id = cb.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
+			// 회원 최근 방문일시
 			Joins(`left join (select mnci.mmb_reg_id, mnci.nrst_vistdt, mnci.cart_reg_id
 								from mmb_ntry_cart_info mnci
 										 inner join (select * from mmb_info where mmb_no = ?) mi
@@ -8244,6 +8247,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				   , cb.brd_no
 				   , cb.brd_typ_cd
 				   , cp.bltn_no
+						, ?																					NewBltnYn
 					 , mb.blk_mmb_reg_id
 					 , if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                  					BlkMmbYn
 					 , mb.blkfrddt                                                          				BlockDate
@@ -8307,6 +8311,9 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, '' MmbSscrpStCd
 					, ? MmbSscrpStrdt
 					, ? MmbSscrpEnddt`,
+			// 신규등록여부 - 카르텔 미가입자이므로 항상 N
+			bcnmafiacart.FlagN,
+			// 차단회원여부
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 구독게시판
 			bcnmafiacart.CartBrdTypeSscrp,
@@ -8360,6 +8367,7 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 				   , cb.brd_no
 				   , cb.brd_typ_cd
 				   , cp.bltn_no
+						, if(cp.regdt > a.nrst_vistdt, ?, ?)												NewBltnYn
 						, mb.blk_mmb_reg_id
 						, if(isnull(nullif(mb.blk_mmb_reg_id, '')), ?, ?)                         	   BlkMmbYn
 					 , mb.blkfrddt                                                          				BlockDate
@@ -8453,6 +8461,9 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					, pp.mmb_sscrp_st_cd                         MmbSscrpStCd
 					, pp.strdt                                   MmbSscrpStrdt
 					, pp.enddt                                   MmbSscrpEnddt`,
+			// 신규등록여부 - 요청회원의 마지막 접속일로부터 신규 등록된 게시물인지의 여부
+			bcnmafiacart.FlagY, bcnmafiacart.FlagN,
+			// 차단회원여부
 			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
 			// 구독게시판
 			bcnmafiacart.CartBrdTypeSscrp,
@@ -8495,7 +8506,13 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			// 게시물에 대한 나의 구독
 			Joins(`left join (?) pp
 					on pp.cart_reg_id = c.cart_reg_id
-						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ)
+						and pp.cart_post_reg_id = cp.cart_post_reg_id`, sscrpQ).
+			// 회원 최근 방문일시
+			Joins(`left join (select mnci.mmb_reg_id, mnci.nrst_vistdt, mnci.cart_reg_id
+								from mmb_ntry_cart_info mnci
+										 inner join (select * from mmb_info where mmb_no = ?) mi
+													on mi.mmb_reg_id = mnci.mmb_reg_id) a
+                   on a.cart_reg_id = c.cart_reg_id`, pRequest.MmbNo)
 	}
 
 	crdValid = db.
@@ -8503,6 +8520,8 @@ func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					 , a.brd_no                                                                         BrdNo
 					 , a.brd_typ_cd                                                                     BrdTypCd
 					 , a.bltn_no                                                                        BltnNo
+					 , a.NewBltnYn                                                                		NewBltnYn
+					 , a.file_logic_path                                                                ProfNftCrdImgUrl
 					 , a.BlkMmbYn
 					 , a.Title
 					 , a.Ctt

@@ -1498,11 +1498,11 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			var bucketName string
 			switch brdDvCd {
 			case bcnmafiacart.CartBrdTypeShortPle:
-				bucketName = app.GetConfig().StreamingSetting[0].InputBucket
+				bucketName = app.GetConfig().ShtplPostStreamingSetting.InputBucket
 			case bcnmafiacart.CartBrdTypeSscrp:
-				bucketName = app.GetConfig().StreamingSetting[2].InputBucket
+				bucketName = app.GetConfig().SubPostStreamingSetting.InputBucket
 			default:
-				bucketName = app.GetConfig().StreamingSetting[1].InputBucket
+				bucketName = app.GetConfig().GenPostStreamingSetting.InputBucket
 			}
 
 			tagsMap, err := s3Client.GetObjectTags(bucketName, objectKey)
@@ -1521,7 +1521,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 영상이 정상 업로드 되었을 때만 값이 있으므로
 			if tagsMap != nil {
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
-				if videoWidthPtr, ok := tagsMap["VideoWidth"]; ok && videoWidthPtr != nil {
+				if videoWidthPtr, ok := tagsMap["VideoWdth"]; ok && videoWidthPtr != nil {
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolWdth, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
@@ -1536,9 +1536,9 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 						SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
 						SetErr(err).Log()
 				}
-				//rPostFile.CttMetaData.CttOrgResolWdth, _ = strconv.ParseInt(*tagsMap["VideoWidth"], 10, 64)
+				// rPostFile.CttMetaData.CttOrgResolWdth, _ = strconv.ParseInt(*tagsMap["VideoWidth"], 10, 64)
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
-				if videoWidthPtr, ok := tagsMap["VideoHeight"]; ok && videoWidthPtr != nil {
+				if videoWidthPtr, ok := tagsMap["VideoHght"]; ok && videoWidthPtr != nil {
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolHght, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
@@ -1553,7 +1553,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 						SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
 						SetErr(err).Log()
 				}
-				//rPostFile.CttMetaData.CttOrgResolHght, _ = strconv.ParseInt(*tagsMap["VideoHeight"], 10, 64)
+				// rPostFile.CttMetaData.CttOrgResolHght, _ = strconv.ParseInt(*tagsMap["VideoHeight"], 10, 64)
 				rPostFile.CttMetaData.CttOrgRllgDrct = 0
 				rPostFile.CttMetaData.CttLenSec = ""
 			}
@@ -7005,13 +7005,13 @@ func PostEditForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *ut
 				return
 			}
 			// 충돌 무시되기에 업데이트수가 다를 수 있음
-			//if len(postFileMergedThumns) != int(crdValid.RowsAffected) {
+			// if len(postFileMergedThumns) != int(crdValid.RowsAffected) {
 			//	encNew.SetTag("PostEdit --> Create(&postFileMergedThumns)").
 			//		SetErrCode(bcnmafiacommon.E001701120, bcnmafiacommon.E001701120Caus, bcnmafiacommon.E001701120Msg).
 			//		SetErr(err).
 			//		Logs("sscrpPlansOfPost", sscrpPlansOfPost)
 			//	return
-			//}
+			// }
 			crdValid = nil
 		}
 	}

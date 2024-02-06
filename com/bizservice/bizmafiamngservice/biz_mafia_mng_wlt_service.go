@@ -17,7 +17,6 @@ import (
 	"io"
 	"math/big"
 	"math/rand"
-	"net/http"
 	"net/url"
 	"path/filepath"
 	"strconv"
@@ -33,7 +32,6 @@ import (
 	dbmlmafiawlt "bcapi/database/dbmodels/mafia/wlt"
 	ethmodel "bcapi/lib/ethereumsdk/bizmodels/common"
 	"bcapi/lib/ethereumsdk/ethsdkservice"
-	"bcapi/lib/ethereumsdk/ethsdkutility"
 	"bcapi/lib/ethereumsdk/smartcontract/metamafia"
 	"bcapi/lib/ethereumsdk/smartcontract/reapchain"
 	klaytnsdkbmlcommon "bcapi/lib/klaytnsdk/bizmodels/common"
@@ -1928,16 +1926,16 @@ func transferEthReap(pAdmnInfo bmlmafiamnglgn.AdmnInfo, rcvCoinQnt decimal.Decim
 		return ok, errCd, errMsg, nil, decimal.Decimal{}
 	}
 
-	resultFlag, err, keyFilePath := ethsdkutility.GetKeyDownLoadURL(execTxInfo.Path, bcnmafiacommon.MafiaBucketBwKeyFile)
-	if !resultFlag {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "transferEthReap-->GetKeyDownLoadURL")
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "transferEthReap-->awssdk.NewS3Client")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err)
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, nil, decimal.Decimal{}
 	}
 
-	resp, err := http.Get(keyFilePath)
+	resp, err := s3Client.GetObject(app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketBwKeyFile], execTxInfo.Path)
 	if err != nil {
-		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "transferEthReap-->Get")
+		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "transferEthReap-->s3Client.GetObject")
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900002, err)
 		return false, bcnmafiacommon.E000900002, bcnmafiacommon.E000900002Msg, nil, decimal.Decimal{}
 	}
