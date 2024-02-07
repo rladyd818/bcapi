@@ -87,25 +87,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                  // COM-02-001 회원 정보 조회
-		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                // COM-02-002 회원 가입 카르텔 목록 조회
-		rgAppApiCom.POST("/friendadd", FrndAddReq)                                      // COM-02-003 친구 추가
-		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                   // COM-02-004 친구 삭제
-		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                      // COM-02-005 회원 차단
-		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)               // COM-02-006 친구 새글 알림 설정
-		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq) // COM-02-007 회원 가입 카르텔 게시물 목록 조회
-		rgAppApiCom.POST("/membernrtnoteinquiry", MmbNrstNotcInqReq)                    // COM-02-008 회원 최근 알림 조회
-		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq)   // COM-02-009 본인 인증 요청 번호 발급 요청
-		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)                // COM-02-010 본인 인증 정보 등록 요청
-		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                             // COM-05-001 공통코드조회 요청
-		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)        // COM-05-002 트랜잭션 전송 수수료 조회
-		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                    // COM-05-006 앱버전 정보조회 요청
-		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                           // COM-05-007 이벤트 정보 조회
-		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                    // COM-05-008 이벤트 투표 처리 요청
-		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)           // COM-05-009 로그인 메인 팝업 정보 조회
-		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)               // COM-05-010 외부 이벤트 정보 조회 onus용
-		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)        // COM-05-011 외부 이벤트 투표 처리 요청 onus용
-		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                        // COM-05-012 시스템 이미지 목록 조회
+		rgAppApiCom.POST("/memberinfo", MmbInfoInqReq)                                                                               // COM-02-001 회원 정보 조회
+		rgAppApiCom.POST("/memberentrycartllist", MmbNtryCartListInqReq)                                                             // COM-02-002 회원 가입 카르텔 목록 조회
+		rgAppApiCom.POST("/friendadd", FrndAddReq)                                                                                   // COM-02-003 친구 추가
+		rgAppApiCom.POST("/frienddelete", FrndDelReq)                                                                                // COM-02-004 친구 삭제
+		rgAppApiCom.POST("/memberblok", MmbBlkReq)                                                                                   // COM-02-005 회원 차단
+		rgAppApiCom.POST("/friendnwpostnotesettup", FrndNpotNotcSettpReq)                                                            // COM-02-006 친구 새글 알림 설정
+		rgAppApiCom.POST("/memberentrycartlpostlistinquiry", mmbNtryCartPostListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // COM-02-007 회원 가입 카르텔 게시물 목록 조회
+		rgAppApiCom.POST("/membernrtnoteinquiry", MmbNrstNotcInqReq)                                                                 // COM-02-008 회원 최근 알림 조회
+		rgAppApiCom.POST("/selfcertfcrequestnumberissuerequest", SefCertReqNoIssuReq)                                                // COM-02-009 본인 인증 요청 번호 발급 요청
+		rgAppApiCom.POST("/selfcertfcinforegrequest", SefCertInfoRegReq)                                                             // COM-02-010 본인 인증 정보 등록 요청
+		rgAppApiCom.POST("/commoncodeinquiry", ComCdInqReq)                                                                          // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/transactiontranmsncommisinquiry", TrsnTrmsCommInqReq)                                                     // COM-05-002 트랜잭션 전송 수수료 조회
+		rgAppApiCom.POST("/appversioninfoinquiry", AppVerInfoInqReq)                                                                 // COM-05-006 앱버전 정보조회 요청
+		rgAppApiCom.POST("/eventinfoinquiry", EvntInfoInqReq)                                                                        // COM-05-007 이벤트 정보 조회
+		rgAppApiCom.POST("/eventvoteprocessrequest", EvntVotProcReq)                                                                 // COM-05-008 이벤트 투표 처리 요청
+		rgAppApiCom.POST("/loginmainpopupinfoinquiry", LgnMainPoupInfoInqReq)                                                        // COM-05-009 로그인 메인 팝업 정보 조회
+		rgAppApiCom.POST("/externaleventinfoinquiry", ExtnEvntInfoInqReq)                                                            // COM-05-010 외부 이벤트 정보 조회 onus용
+		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)                                                     // COM-05-011 외부 이벤트 투표 처리 요청 onus용
+		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                                                                     // COM-05-012 시스템 이미지 목록 조회
 		// rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
 
 	}
@@ -368,27 +368,27 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 카르텔 설정
 		// rgAppApiCart.POST("/commentnotesettup", CartComentNotcSettpReq) // CART-06-001	카르텔 댓글  알림 설정/해제 요청 // 다른곳에서 사용할듯
-		rgAppApiCart.POST("/cartlwithddt", CartWtddtReq) // CART-07-001	카르텔  탈퇴  요청
-		rgAppApiCart.POST("/cartlclose", CartClseReq)    // CART-08-001	카르텔  폐쇄  요청
+		rgAppApiCart.POST("/cartlwithddt", CartWtddtReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-07-001	카르텔  탈퇴  요청
+		rgAppApiCart.POST("/cartlclose", CartClseReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)    // CART-08-001	카르텔  폐쇄  요청
 
 		// 카르텔 언더보스 관리
-		rgAppApiCart.POST("/cartlundrbostargeterinquiry", CartUndbosTgtrInqReq)            // CART-09-001	카르텔  언더보스  대상자  조회 요청
-		rgAppApiCart.POST("/cartlundrbosreg", CartUndbosRegReq)                            // CART-09-002	카르텔 언더보스 등록 요청
-		rgAppApiCart.POST("/cartlundrbosdismsal", CartUndbosDisslReq)                      // CART-09-003	카르텔 언더보스 해임 요청
-		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq) // CART-09-004	카르텔 언더보스 권한 정책 조회
-		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq)             // CART-09-005	카르텔 언더보스 권한 저장
+		rgAppApiCart.POST("/cartlundrbostargeterinquiry", CartUndbosTgtrInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)            // CART-09-001	카르텔  언더보스  대상자  조회 요청
+		rgAppApiCart.POST("/cartlundrbosreg", CartUndbosRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-09-002	카르텔 언더보스 등록 요청
+		rgAppApiCart.POST("/cartlundrbosdismsal", CartUndbosDisslReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                      // CART-09-003	카르텔 언더보스 해임 요청
+		rgAppApiCart.POST("/cartlundrbosauthoritypolicyinquiry", CartUndbosAuthPlcyInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-09-004	카르텔 언더보스 권한 정책 조회
+		rgAppApiCart.POST("/cartlundrbosauthoritysave", CartUndbosAuthSaveReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)             // CART-09-005	카르텔 언더보스 권한 저장
 
 		// 카르텔 운영자 관리
-		rgAppApiCart.POST("/cartloperatingtargeterinquiry", CartOprTgtrInqReq)          // CART-09-009 카르텔 운영 대상자 조회
-		rgAppApiCart.POST("/cartladminreg", CartAdminRegReq)                            // CART-09-010 카르텔 운영자 등록 요청
-		rgAppApiCart.POST("/cartladmindismsal", CartAdminDisslReq)                      // CART-09-011 카르텔 운영자 해임 요청
-		rgAppApiCart.POST("/cartladminauthoritypolicyinquiry", CartAdminAuthPlcyInqReq) // CART-09-012 카르텔 운영자 권한 정책 조회
-		rgAppApiCart.POST("/cartladminauthoritysave", CartAdminAuthSaveReq)             // CART-09-013 카르텔 운영자 권한 저장
+		rgAppApiCart.POST("/cartloperatingtargeterinquiry", CartOprTgtrInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-09-009 카르텔 운영 대상자 조회
+		rgAppApiCart.POST("/cartladminreg", CartAdminRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-09-010 카르텔 운영자 등록 요청
+		rgAppApiCart.POST("/cartladmindismsal", CartAdminDisslReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                      // CART-09-011 카르텔 운영자 해임 요청
+		rgAppApiCart.POST("/cartladminauthoritypolicyinquiry", CartAdminAuthPlcyInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-09-012 카르텔 운영자 권한 정책 조회
+		rgAppApiCart.POST("/cartladminauthoritysave", CartAdminAuthSaveReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)             // CART-09-013 카르텔 운영자 권한 저장
 
 		// 카르텔 회원 등급 관리
-		rgAppApiCart.POST("/cartlmembergradelistinquiry", CartMmbGrdListInqReq) // CART-09-006	카르텔 회원 등급 목록 조회 요청
-		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq)           // CART-09-007	카르텔 회원 등급 저장 요청
-		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq)          // CART-09-008	카르텔 회원 등급 삭제 요청
+		rgAppApiCart.POST("/cartlmembergradelistinquiry", CartMmbGrdListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-09-006	카르텔 회원 등급 목록 조회 요청
+		rgAppApiCart.POST("/cartlmembergradesave", CartMmbGrdSaveReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // CART-09-007	카르텔 회원 등급 저장 요청
+		rgAppApiCart.POST("/cartlmembergradedelete", CartMmbGrdDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-09-008	카르텔 회원 등급 삭제 요청
 
 		// rgAppApiCart.POST("/imageresize", ResizeImageReq) // 테스트 이미지 리사이징
 
@@ -403,16 +403,16 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 회원관리
 		// 회원 승인
-		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq) // CART-11-001 승인 대기 회원 목록 조회 요청
-		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq)          // CART-11-002 카르텔 회원 목록 조회 요청
-		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq)                 // CART-11-003 카르텔 회원 승인 요청
-		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq)        // CART-11-004 카르텔 회원 승인 삭제 요청
-		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq)                    // CART-11-005 카르텔 회원 정지 요청
-		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq) // CART-11-006 카르텔회원 강제탈퇴 요청
+		rgAppApiCart.POST("/approvalwaitingmemberinquiry", ApvWatgMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-11-001 승인 대기 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberlistinquiry", CartMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-11-002 카르텔 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlmemberapproval", CartMmbApvReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // CART-11-003 카르텔 회원 승인 요청
+		rgAppApiCart.POST("/cartlmemberapprovaldelete", CartMmbApvDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)        // CART-11-004 카르텔 회원 승인 삭제 요청
+		rgAppApiCart.POST("/cartlmemberstop", CartMmbStopReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                    // CART-11-005 카르텔 회원 정지 요청
+		rgAppApiCart.POST("/cartlmembercompulsorywithddt", CartMmbCmplsWtddtReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-11-006 카르텔회원 강제탈퇴 요청
 
 		// 회원 정지
-		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq) // CART-12-001 카르텔 정지 회원 목록 조회 요청
-		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq)                // CART-12-002 카르텔 정지 회원 해제 요청
+		rgAppApiCart.POST("/cartlstopmemberinquiry", CartStopMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-12-001 카르텔 정지 회원 목록 조회 요청
+		rgAppApiCart.POST("/stoprelease", CartStopMmbRlsReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                // CART-12-002 카르텔 정지 회원 해제 요청
 
 		// 게시판  공통
 		// 댓글
@@ -456,28 +456,28 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/onelincheerdelete", onlneCherDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-20-005	한줄응원  삭제  요청
 
 		// 카르텔 수정
-		rgAppApiCart.POST("/cartlchange", CartChgReq)                            // CART-23-001	카르텔 수정 요청
-		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq) // CART-23-002 카르텔 가입 승인 확인 요청
+		rgAppApiCart.POST("/cartlchange", CartChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-23-001	카르텔 수정 요청
+		rgAppApiCart.POST("/cartlentryapprovalconfirmation", CartNtryApvCnfmReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-23-002 카르텔 가입 승인 확인 요청
 
-		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq)       // CART-24-001	카르텔 설정 정보 조회
-		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq)           // CART-25-001	카르텔 전체 회원 검색 요청
-		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq) // CART-25-002	카르텔 회원 등급정보 조회
-		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq)                  // CART-26-001	카르텔 알림 조회 요청
+		rgAppApiCart.POST("/cartlsettupinfoinquiry", CartSettpInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // CART-24-001	카르텔 설정 정보 조회
+		rgAppApiCart.POST("/cartlallmembersearch", CartAllMmbSrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // CART-25-001	카르텔 전체 회원 검색 요청
+		rgAppApiCart.POST("/cartlmembergradeinfoinquiry", CartMmbGrdInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-25-002	카르텔 회원 등급정보 조회
+		rgAppApiCart.POST("/cartlnoteinquiry", CartNotcInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                  // CART-26-001	카르텔 알림 조회 요청
 
-		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq)                        // CART-28-001 카르텔 채팅 방 개설 요청
-		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq)              // CART-28-002 카르텔 채팅 방 정보 조회 요청
-		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq)               // CART-28-003 카르텔 채팅 방 정보 수정 요청
-		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq)              // CART-28-004 카르텔 채팅 방 목록 조회 요청
-		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq)               // CART-28-005 카르텔 채팅 방 참여 요청
-		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq)                             // CART-28-006 스트리밍 권한 변경 요청
-		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq)              // CART-28-007 채팅 사용자 권한 변경 요청
-		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq)                  // CART-28-008 카르텔 채팅 방 초대 요청
-		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq)                          // CART-28-009 카르텔 채팅 방 종료 요청
-		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq)                        // CART-28-010 카르텔 채팅 방 퇴장 요청
-		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq)                                        // CART-28-011 스트리밍 시작 요청
-		rgAppApiCart.POST("/stremgendrequest", StrmEndReq)                                          // CART-28-012 스트리밍 종료 요청
-		rgAppApiCart.POST("/chttgparticipationmembercompulsoryexitrequest", ChatPtcnMmbCmplsExtReq) // CART-28-013 채팅 참여 회원 강제 퇴장 요청
-		rgAppApiCart.POST("/chttgparticipationmemberlistinquiryrequest", ChatPtcnMmbListInqReq)     // CART-28-014 채팅 참여 회원 목록 조회 요청
+		rgAppApiCart.POST("/cartlchttgroomopenrequest", CartChatRoomOpenReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                        // CART-28-001 카르텔 채팅 방 개설 요청
+		rgAppApiCart.POST("/cartlchttgroominfoinquiryrequest", CartChatRoomInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)              // CART-28-002 카르텔 채팅 방 정보 조회 요청
+		rgAppApiCart.POST("/cartlchttgroominfochangerequest", CartChatRoomInfoChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)               // CART-28-003 카르텔 채팅 방 정보 수정 요청
+		rgAppApiCart.POST("/cartlchttgroomlistinquiryrequest", CartChatRoomListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)              // CART-28-004 카르텔 채팅 방 목록 조회 요청
+		rgAppApiCart.POST("/cartlchttgroomparticipationrequest", CartChatRoomPtcnReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)               // CART-28-005 카르텔 채팅 방 참여 요청
+		rgAppApiCart.POST("/stremgauthoritychgrequest", StrmAuthChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                             // CART-28-006 스트리밍 권한 변경 요청
+		rgAppApiCart.POST("/chttgparticipationauthoritychgrequest", ChatUsrAuthChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)              // CART-28-007 채팅 사용자 권한 변경 요청
+		rgAppApiCart.POST("/cartlchttgroominvitationrequest", CartChatRoomIvtnReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                  // CART-28-008 카르텔 채팅 방 초대 요청
+		rgAppApiCart.POST("/cartlchttgroomendrequest", CartChatRoomEndReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                          // CART-28-009 카르텔 채팅 방 종료 요청
+		rgAppApiCart.POST("/cartlchttgroomexitrequest", CartChatRoomExitReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                        // CART-28-010 카르텔 채팅 방 퇴장 요청
+		rgAppApiCart.POST("/stremgstartrequest", StrmStrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                        // CART-28-011 스트리밍 시작 요청
+		rgAppApiCart.POST("/stremgendrequest", StrmEndReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                          // CART-28-012 스트리밍 종료 요청
+		rgAppApiCart.POST("/chttgparticipationmembercompulsoryexitrequest", ChatPtcnMmbCmplsExtReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-28-013 채팅 참여 회원 강제 퇴장 요청
+		rgAppApiCart.POST("/chttgparticipationmemberlistinquiryrequest", ChatPtcnMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-28-014 채팅 참여 회원 목록 조회 요청
 	}
 
 	// 카르텔 구독
@@ -495,46 +495,47 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
+		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
 
 		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-001	구독 게시물 댓글 목록 조회
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-002	구독 게시물 댓글 정보 조회
 
 		// 구독 관리
-		rgAppApiSsc.POST("/subscrpplansubscrpmemberlistinquiry", SscrpPlanSscrpMmbListInqReq)        // SSC-05-001 구독 플랜 구독 멤버 목록 조회
-		rgAppApiSsc.POST("/subscrpplansubscrpendmemberlistinquiry", SscrpPlanSscrpEndMmbListInqReq)  // SSC-05-002 구독 플랜 구독 종료 멤버 목록 조회
-		rgAppApiSsc.POST("/subscrpplanpaymentparticularslistinquiry", SscrpPlanPmtPtclListInqReq)    // SSC-05-003 구독 플랜 결제 내역 목록 조회
-		rgAppApiSsc.POST("/subscrpplanpaymentdetilparticularsinquiry", SscrpPlanPmtDtlsPtclInqReq)   // SSC-05-004 구독 플랜 결제 상세 내역 조회
-		rgAppApiSsc.POST("/cartlsubscrpstatisticsinquiry", CartSscrpSttcInqReq)                      // SSC-05-005 카르텔 구독 통계 조회
-		rgAppApiSsc.POST("/cartlsubscrpparticularsinquiry", CartSscrpPtclInqReq)                     // SSC-06-001 카르텔 구독 내역 조회
-		rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
-		rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)         // SSC-07-001 구독 통합 구독 내역 조회
-		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)   // SSC-07-002 구독 통합 구독 종료 내역 조회
+		rgAppApiSsc.POST("/subscrpplansubscrpmemberlistinquiry", SscrpPlanSscrpMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)        // SSC-05-001 구독 플랜 구독 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplansubscrpendmemberlistinquiry", SscrpPlanSscrpEndMmbListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)  // SSC-05-002 구독 플랜 구독 종료 멤버 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentparticularslistinquiry", SscrpPlanPmtPtclListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)    // SSC-05-003 구독 플랜 결제 내역 목록 조회
+		rgAppApiSsc.POST("/subscrpplanpaymentdetilparticularsinquiry", SscrpPlanPmtDtlsPtclInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // SSC-05-004 구독 플랜 결제 상세 내역 조회
+		rgAppApiSsc.POST("/cartlsubscrpstatisticsinquiry", CartSscrpSttcInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                      // SSC-05-005 카르텔 구독 통계 조회
+		rgAppApiSsc.POST("/cartlsubscrpparticularsinquiry", CartSscrpPtclInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                     // SSC-06-001 카르텔 구독 내역 조회
+		rgAppApiSsc.POST("/cartlsubscrpplansubscrpparticularsinquiry", CartSscrpPlanSscrpPtclInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-06-002 카르텔 구독 플랜 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpparticularsinquiry", SscrpUnfySscrpPtclInqReq)                                                      // SSC-07-001 구독 통합 구독 내역 조회
+		rgAppApiSsc.POST("/subscrpunifysubscrpendparticularsinquiry", SscrpUnfySscrpEndPtclInqReq)                                                // SSC-07-002 구독 통합 구독 종료 내역 조회
 
 		// 구독 플랜 관리
-		rgAppApiSsc.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq)
-		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq)
-		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq)
-		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq)
-		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq)         // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
-		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq)           // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
-		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq)   // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
-		rgAppApiSsc.POST("/sscrpplancointknpriceinfoinq", SscrpPlanCoinTknPriceInfoInqReq) // SSC-06-006 구독 플랜 코인 토큰 가격 정보 조회
-		rgAppApiSsc.POST("/sscrpplanpintpriceinfoinq", SscrpPlanPintPriceInfoInqReq)       // SSC-06-007 구독 플랜 포인트 가격 정보 조회
-		rgAppApiSsc.POST("/cartsscrpplansttrmnypch", CartSscrpPlanSttrMnyPchReq)           // SSC-06-008 카르텔 구독 플랜 법정 화폐 구매
-		rgAppApiSsc.POST("/cartsscrpplancointknpch", CartSscrpPlanCoinTknPchReq)           // SSC-06-009 카르텔 구독 플랜 코인 토큰 구매
-		rgAppApiSsc.POST("/cartsscrpplanpintpch", CartSscrpPlanPintPchReq)                 // SSC-06-010 카르텔 구독 플랜 포인트 구매
-		rgAppApiSsc.POST("/cartsscrpplanupgrdinfoinq", CartSscrpPlanUpgrdInfoInqReq)       // SSC-06-011 카르텔 구독 플랜 업그레이드 정보 조회
-		rgAppApiSsc.POST("/cartsscrpplansttrmnyupgrd", CartSscrpPlanSttrMnyUpgrdReq)       // SSC-06-012 카르텔 구독 플랜 법정 화폐 업그레이드
-		rgAppApiSsc.POST("/cartsscrpplancointknupgrd", CartSscrpPlanCoinTknUpgrdReq)       // SSC-06-013 카르텔 구독 플랜 코인 토큰 업그레이드
-		rgAppApiSsc.POST("/cartsscrpplanpintupgrd", CartSscrpPlanPintUpgrdReq)             // SSC-06-014 카르텔 구독 플랜 포인트 업그레이드
+		rgAppApiSsc.POST("/cartsscrpplanlistinq", CartSscrpPlanListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)
+		rgAppApiSsc.POST("/cartsscrpplandtlsinfoinq", CartSscrpPlanDtlsInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)
+		rgAppApiSsc.POST("/cartsscrpplancrebascinfoinq", CartSscrpPlanCreBascInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)
+		rgAppApiSsc.POST("/cartsscrpplansave", CartSscrpPlanSaveReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", CartSscrpPosbPlanListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)         // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpplanpchinfoinq", CartSscrpPlanPchInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SSC-06-004 카르텔 구독 플랜 구매 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplanpmtmetdlistinq", CartSscrpPlanPmtMetdListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // SSC-06-005 카르텔 구독 플랜 결제 수단 목록 조회
+		rgAppApiSsc.POST("/sscrpplancointknpriceinfoinq", SscrpPlanCoinTknPriceInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-06-006 구독 플랜 코인 토큰 가격 정보 조회
+		rgAppApiSsc.POST("/sscrpplanpintpriceinfoinq", SscrpPlanPintPriceInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // SSC-06-007 구독 플랜 포인트 가격 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplansttrmnypch", CartSscrpPlanSttrMnyPchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SSC-06-008 카르텔 구독 플랜 법정 화폐 구매
+		rgAppApiSsc.POST("/cartsscrpplancointknpch", CartSscrpPlanCoinTknPchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SSC-06-009 카르텔 구독 플랜 코인 토큰 구매
+		rgAppApiSsc.POST("/cartsscrpplanpintpch", CartSscrpPlanPintPchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // SSC-06-010 카르텔 구독 플랜 포인트 구매
+		rgAppApiSsc.POST("/cartsscrpplanupgrdinfoinq", CartSscrpPlanUpgrdInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // SSC-06-011 카르텔 구독 플랜 업그레이드 정보 조회
+		rgAppApiSsc.POST("/cartsscrpplansttrmnyupgrd", CartSscrpPlanSttrMnyUpgrdReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // SSC-06-012 카르텔 구독 플랜 법정 화폐 업그레이드
+		rgAppApiSsc.POST("/cartsscrpplancointknupgrd", CartSscrpPlanCoinTknUpgrdReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // SSC-06-013 카르텔 구독 플랜 코인 토큰 업그레이드
+		rgAppApiSsc.POST("/cartsscrpplanpintupgrd", CartSscrpPlanPintUpgrdReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)             // SSC-06-014 카르텔 구독 플랜 포인트 업그레이드
 	}
 
 	// 구독 - Get 함수
 	rgAppApiGetFunc := r.Group("/ssc").Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
-		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-011	구독 게시물 첨부파일 다운로드 - 파일 스트림
 	}
 
 	// 숏플
@@ -592,34 +593,34 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 후원
 	rgAppApiSpo := r.Group("/spo").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSpo.POST("/spnshrequest", SposReq)                                  // SPO-01-001 후원 요청
-		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq) // SPO-01-002 후원 내역 목록 조회 요청
-		rgAppApiSpo.POST("/spnshstatisticsinquiryrequest", SposSttcInqReq)          // SPO-01-003 후원 통계 조회 요청
+		rgAppApiSpo.POST("/spnshrequest", SposReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                  // SPO-01-001 후원 요청
+		rgAppApiSpo.POST("/spnshparticularslistinquiryrequest", SposPtclListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SPO-01-002 후원 내역 목록 조회 요청
+		rgAppApiSpo.POST("/spnshstatisticsinquiryrequest", SposSttcInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // SPO-01-003 후원 통계 조회 요청
 	}
 
 	// 정산
 	rgAppApiSetKD := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq) // SET-02-001 구독 정산 내역 목록
-		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq) // SET-02-002 구독 정산 상세 정보 조회
-		rgAppApiSetKD.POST("/sscrpsttlapc", SscrpSttlApcReq)                 // SET-02-003 구독 정산 신청
-		rgAppApiSetKD.POST("/sscrpsttlapccan", SscrpSttlApcCanReq)           // SET-02-004 구독 정산 신청 취소
+		rgAppApiSetKD.POST("/sscrpsttlptcllistinq", SscrpSttlPtclListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-02-001 구독 정산 내역 목록
+		rgAppApiSetKD.POST("/sscrpsttldtlsinfoinq", SscrpSttlDtlsInfoInqReq)                                              // SET-02-002 구독 정산 상세 정보 조회
+		rgAppApiSetKD.POST("/sscrpsttlapc", SscrpSttlApcReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // SET-02-003 구독 정산 신청
+		rgAppApiSetKD.POST("/sscrpsttlapccan", SscrpSttlApcCanReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SET-02-004 구독 정산 신청 취소
 
 		// 공통
-		rgAppApiSetKD.POST("/sttlfininfoinq", SttlFinInfoInqReq)           // SET-01-001 정산 금융 정보 조회
-		rgAppApiSetKD.POST("/sttlfincolistinq", SttlFincoListInqReq)       // SET-01-002 정산 금융사 목록 조회
-		rgAppApiSetKD.POST("/sttlfininforeg", SttlFinInfoRegReq)           // SET-01-003 정산 금융 정보 등록
-		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)           // SET-01-004 정산 금융 정보 수정
-		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq)   // SET-01-005 정산 예상 수익 정보 조회
-		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq) // SET-01-006 정산 수수료 기준 정보 조회
+		rgAppApiSetKD.POST("/sttlfininfoinq", SttlFinInfoInqReq)                                                        // SET-01-001 정산 금융 정보 조회
+		rgAppApiSetKD.POST("/sttlfincolistinq", SttlFincoListInqReq)                                                    // SET-01-002 정산 금융사 목록 조회
+		rgAppApiSetKD.POST("/sttlfininforeg", SttlFinInfoRegReq)                                                        // SET-01-003 정산 금융 정보 등록
+		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)                                                        // SET-01-004 정산 금융 정보 수정
+		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // SET-01-005 정산 예상 수익 정보 조회
+		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-01-006 정산 수수료 기준 정보 조회
 	}
 
 	rgAppApiSetLio := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		rgAppApiSetLio.POST("/spossttlptcllistinq", SposSttlPtclListInqReq) // SET-03-001 후원 정산 내역 목록
-		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq) // SET-03-002 후원 정산 상세 정보 조회
-		rgAppApiSetLio.POST("/spossttlapc", SposSttlApcReq)                 // SET-03-003 후원 정산 신청
-		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq)           // SET-03-004 후원 정산 신청 취소
+		rgAppApiSetLio.POST("/spossttlptcllistinq", SposSttlPtclListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-03-001 후원 정산 내역 목록
+		rgAppApiSetLio.POST("/spossttldtlsinfoinq", SposSttlDtlsInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-03-002 후원 정산 상세 정보 조회
+		rgAppApiSetLio.POST("/spossttlapc", SposSttlApcReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // SET-03-003 후원 정산 신청
+		rgAppApiSetLio.POST("/spossttlapccan", SposSttlApcCanReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SET-03-004 후원 정산 신청 취소
 	}
 
 	rgAppApiSetSale := r.Group("/sale").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
@@ -642,25 +643,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCartVot.POST("/cartlvoteboardlistchg", cartVotBrdListChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // VTG-01-005 카르텔 투표 게시판 목록 변경
 		rgAppApiCartVot.POST("/cartlvoteboarddetilinquiry", cartVotBrdDtlsInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // VTG-01-006 카르텔 투표 게시판 상세 조회
 		// 카르텔 투표 게시물 관리
-		rgAppApiCartVot.POST("/cartlvotebaseinforeg", CartVotBaseInfoRegReq)                          // VTG-02-001 카르텔 투표 기본 정보 등록 요청
-		rgAppApiCartVot.POST("/cartlvotebaseinfoinquiry", CartVotBaseInfoInqReq)                      // VTG-02-002 카르텔 투표 기본 정보 조회 요청
-		rgAppApiCartVot.POST("/temporaryreservecartlvotebaseinfochange", TmpRsvCartVotBaseInfoChgReq) // VTG-02-003 임시 예약 카르텔 투표 기본 정보 수정 요청
-		rgAppApiCartVot.POST("/progresscartlvotebaseinfochange", PrgrCartVotBaseInfoChgReq)           // VTG-02-004 진행 카르텔 투표 기본 정보 수정 요청
-		rgAppApiCartVot.POST("/cartlvoteoptiopreg", CartVotOptoRegReq)                                // VTG-02-005 카르텔 투표 선택지 등록 요청
-		rgAppApiCartVot.POST("/cartlvoteoptioplistinquiry", CartVotOptoListInqReq)                    // VTG-02-006 카르텔 투표 선택지 목록 조회 요청
-		rgAppApiCartVot.POST("/cartlvoteoptiopinfoinquiry", CartVotOptoInfoInqReq)                    // VTG-02-007 카르텔 투표 선택지 정보 조회 요청
-		rgAppApiCartVot.POST("/temporaryreservecartlvoteoptiopchange", TmpRsvCartVotOptoChgReq)       // VTG-02-008 임시 예약 카르텔 투표 선택지 수정 요청
-		rgAppApiCartVot.POST("/progresscartlvoteoptiopchange", PrgrCartVotOptoChgReq)                 // VTG-02-009 진행 카르텔 투표 선택지 수정 요청
-		rgAppApiCartVot.POST("/cartlvoteoptiopdelete", CartVotOptoDelReq)                             // VTG-02-010 카르텔 투표 선택지 삭제 요청
-		rgAppApiCartVot.POST("/cartlvotetemporarysavereg", CartVotTmpSaveRegReq)                      // VTG-02-011 카르텔 투표 임시 저장 등록 요청
-		rgAppApiCartVot.POST("/cartlvotemangementprogresslistinquiry", CartVotMgntPrgrListInqReq)     // VTG-02-012 카르텔 투표 관리 진행 목록 조회
-		rgAppApiCartVot.POST("/cartlvotemangementreservelistinquiry", CartVotMgntRsvListInqReq)       // VTG-02-013 카르텔 투표 관리 예약 목록 조회
-		rgAppApiCartVot.POST("/cartlvotemangementendlistinquiry", CartVotMgntEndListInqReq)           // VTG-02-014 카르텔 투표 관리 종료 목록 조회
-		rgAppApiCartVot.POST("/cartlvotemangementtemporarylistinquiry", CartVotMgntTmpListInqReq)     // VTG-02-015 카르텔 투표 관리 임시 목록 조회
-		rgAppApiCartVot.POST("/cartlvoteend", CartVotEndReq)                                          // VTG-02-016 카르텔 투표 종료 요청
-		rgAppApiCartVot.POST("/cartlvotedelete", CartVotDelReq)                                       // VTG-02-017 카르텔 투표 삭제 요청
-		rgAppApiCartVot.POST("/cartlvoteexposurehiddensettup", CartVotXpsHidSettpReq)                 // VTG-02-018 카르텔 투표 노출 숨김 설정 요청
-		rgAppApiCartVot.POST("/cartlvoteoptiopindexnumberchange", CartVotOptoIdxChgReq)               // VTG-02-019 카르텔 투표 선택지 순번 수정 요청
+		rgAppApiCartVot.POST("/cartlvotebaseinforeg", CartVotBaseInfoRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                          // VTG-02-001 카르텔 투표 기본 정보 등록 요청
+		rgAppApiCartVot.POST("/cartlvotebaseinfoinquiry", CartVotBaseInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                      // VTG-02-002 카르텔 투표 기본 정보 조회 요청
+		rgAppApiCartVot.POST("/temporaryreservecartlvotebaseinfochange", TmpRsvCartVotBaseInfoChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // VTG-02-003 임시 예약 카르텔 투표 기본 정보 수정 요청
+		rgAppApiCartVot.POST("/progresscartlvotebaseinfochange", PrgrCartVotBaseInfoChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // VTG-02-004 진행 카르텔 투표 기본 정보 수정 요청
+		rgAppApiCartVot.POST("/cartlvoteoptiopreg", CartVotOptoRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                // VTG-02-005 카르텔 투표 선택지 등록 요청
+		rgAppApiCartVot.POST("/cartlvoteoptioplistinquiry", CartVotOptoListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                    // VTG-02-006 카르텔 투표 선택지 목록 조회 요청
+		rgAppApiCartVot.POST("/cartlvoteoptiopinfoinquiry", CartVotOptoInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                    // VTG-02-007 카르텔 투표 선택지 정보 조회 요청
+		rgAppApiCartVot.POST("/temporaryreservecartlvoteoptiopchange", TmpRsvCartVotOptoChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // VTG-02-008 임시 예약 카르텔 투표 선택지 수정 요청
+		rgAppApiCartVot.POST("/progresscartlvoteoptiopchange", PrgrCartVotOptoChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // VTG-02-009 진행 카르텔 투표 선택지 수정 요청
+		rgAppApiCartVot.POST("/cartlvoteoptiopdelete", CartVotOptoDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                             // VTG-02-010 카르텔 투표 선택지 삭제 요청
+		rgAppApiCartVot.POST("/cartlvotetemporarysavereg", CartVotTmpSaveRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                      // VTG-02-011 카르텔 투표 임시 저장 등록 요청
+		rgAppApiCartVot.POST("/cartlvotemangementprogresslistinquiry", CartVotMgntPrgrListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // VTG-02-012 카르텔 투표 관리 진행 목록 조회
+		rgAppApiCartVot.POST("/cartlvotemangementreservelistinquiry", CartVotMgntRsvListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // VTG-02-013 카르텔 투표 관리 예약 목록 조회
+		rgAppApiCartVot.POST("/cartlvotemangementendlistinquiry", CartVotMgntEndListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // VTG-02-014 카르텔 투표 관리 종료 목록 조회
+		rgAppApiCartVot.POST("/cartlvotemangementtemporarylistinquiry", CartVotMgntTmpListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // VTG-02-015 카르텔 투표 관리 임시 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteend", CartVotEndReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                          // VTG-02-016 카르텔 투표 종료 요청
+		rgAppApiCartVot.POST("/cartlvotedelete", CartVotDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                       // VTG-02-017 카르텔 투표 삭제 요청
+		rgAppApiCartVot.POST("/cartlvoteexposurehiddensettup", CartVotXpsHidSettpReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // VTG-02-018 카르텔 투표 노출 숨김 설정 요청
+		rgAppApiCartVot.POST("/cartlvoteoptiopindexnumberchange", CartVotOptoIdxChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)               // VTG-02-019 카르텔 투표 선택지 순번 수정 요청
 
 		// 카르텔 투표 조회 및 진행
 		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", cartVotBrdPrgrListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                    // VTG-03-001 카르텔 투표 게시판 진행 목록 조회

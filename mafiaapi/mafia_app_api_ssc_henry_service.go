@@ -507,54 +507,6 @@ func sscrpPostApndFileDelReq(c *gin.Context) {
 	}
 }
 
-// sscrpPostApndFileDnld : "SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림"
-// @Summary :
-// @Description
-func sscrpPostApndFileDnld(c *gin.Context) {
-	db := c.MustGet("db").(*gorm.DB)
-
-	// API 버전 1.0.0 처리
-	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-		var (
-			req *bmlmafiassc.SscrpPostApndFileDnldReq
-			// fileKey string
-			result *s3.GetObjectOutput
-			encNew *utility.ErrNCode
-		)
-
-		// 요청 파라미터를 구조체에 매핑
-		if err := c.ShouldBindQuery(&req); err != nil {
-			c.JSON(400, gin.H{
-				"error": err.Error(),
-			})
-			return
-		}
-
-		result, _, encNew = bizmafiaservice.SscrpPostApndFileDnld(db, req)
-
-		// 정상 처리 및 오류 정보 회신
-		if encNew.ErrCode() != nil {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, encNew.Code(), encNew.Msg()),
-			})
-			return
-		} else {
-			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
-			c.Writer.Header().Set("Content-Type", *result.ContentType)
-			// 파일 다운로드 응답 설정
-			c.DataFromReader(200, *result.ContentLength, *result.ContentType, result.Body, nil)
-			defer result.Body.Close()
-			return
-		}
-	default:
-		// 오류 회신 : 400 오류
-		c.AbortWithStatus(400)
-		return
-	}
-}
-
 // sscrpBltnatclMvgSscrpBrdListInq : SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 // @Summary :
 // @Description
@@ -739,6 +691,91 @@ func sscrpPostApndFileUrlDnldBlb(c *gin.Context) {
 			// defer result.Body.Close()
 			return
 		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// sscrpPostApndFileDnld : "SSC-02-011	구독 게시물 첨부파일 다운로드 - 파일 스트림"
+// @Summary :
+// @Description
+func sscrpPostApndFileDnld(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+		var (
+			req *bmlmafiassc.SscrpPostApndFileDnldReq
+			// fileKey string
+			result *s3.GetObjectOutput
+			encNew *utility.ErrNCode
+		)
+
+		// 요청 파라미터를 구조체에 매핑
+		if err := c.ShouldBindQuery(&req); err != nil {
+			c.JSON(400, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		result, _, encNew = bizmafiaservice.SscrpPostApndFileDnld(db, req)
+
+		// 정상 처리 및 오류 정보 회신
+		if encNew.ErrCode() != nil {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, encNew.Code(), encNew.Msg()),
+			})
+			return
+		} else {
+			// DataFromReader() 에서 누락되고 있어서 추가함. 버그??
+			c.Writer.Header().Set("Content-Type", *result.ContentType)
+			// 파일 다운로드 응답 설정
+			c.DataFromReader(200, *result.ContentLength, *result.ContentType, result.Body, nil)
+			defer result.Body.Close()
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
+// sscrpPostVideoStrmHeadrReq : SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
+// @Summary :
+// @Description
+func sscrpPostVideoStrmHeadrReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostVideoStrmHeadrReq)}
+		if err := c.BindJSON(&reqInfo); err != nil {
+			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
+				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
+			} else {
+				c.AbortWithStatus(400)
+			}
+			return
+		}
+
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostVideoStrmHeadr(c, db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostVideoStrmHeadrReq))
+
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiassc.SscrpPostVideoStrmHeadrReq).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
