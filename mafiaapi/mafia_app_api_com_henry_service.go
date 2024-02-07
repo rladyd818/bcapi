@@ -2,6 +2,7 @@ package mafiaapi
 
 import (
 	"bcapi/app"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	"net/http"
 	"strings"
 
@@ -122,29 +123,14 @@ func mmbNtryCartPostListInqReq(c *gin.Context) {
 		}
 
 		reply, resultFlag, errCd, errMsg := bizmafiaservice.MmbNtryCartPostListInqV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq))
-		// 등급 갱신
-		if resultFlag {
-			reply.CartMmbGrdChgInfo, _, _, _ = bizmafiaservice.CartMmbGrdInfoInq(db, &mmbInfo, &bmlmafiacart.CartMmbGrdInfoInqReq{
-				MmbNo:  mmbInfo.MmbNo,
-				CartNo: reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq).CartNo,
-			})
-		}
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   reply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiacommon.MmbNtryCartPostListInqReq).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)

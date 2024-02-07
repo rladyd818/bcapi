@@ -2,7 +2,9 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiaset "bcapi/com/bizmodels/mafia/set"
 	"bcapi/com/bizservice/bizmafiaservice"
@@ -36,23 +38,15 @@ func SscrpSttlPtclListInqReq(c *gin.Context) {
 		}
 
 		// 카르텔  언더보스  대상자  조회
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.SscrpSttlPtclListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SscrpSttlPtclListInq))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.SscrpSttlPtclListInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SscrpSttlPtclListInq))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiaset.SscrpSttlPtclListInq).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -129,24 +123,15 @@ func SscrpSttlApcReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.SscrpSttlApcReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SscrpSttlApc))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.SscrpSttlApcReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SscrpSttlApc))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiaset.SscrpSttlApc).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -178,20 +163,13 @@ func SscrpSttlApcCanReq(c *gin.Context) {
 
 		resultFlag, errCd, errMsg := bizmafiaservice.SscrpSttlApcCanReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SscrpSttlApcCan))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiaset.SscrpSttlApcCan).CartNo,
+			Reply:        nil,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -405,24 +383,15 @@ func SttlEpctRvnInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.SttlEpctRvnInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SttlEpctRvnInfoInq))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.SttlEpctRvnInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SttlEpctRvnInfoInq))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiaset.SttlEpctRvnInfoInq).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
@@ -452,24 +421,15 @@ func SttlCommBascInfoInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, ret := bizmafiaservice.SttlCommBascInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SttlCommBascInfoInq))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.SttlCommBascInfoInqReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaset.SttlCommBascInfoInq))
 
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-				bcncommon.CommonResultD:   ret,
-			})
-			return
-		}
+		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
+			CartNo:       reqInfo.D.(*bmlmafiaset.SttlCommBascInfoInq).CartNo,
+			Reply:        reply,
+			ResultFlag:   resultFlag,
+			ErrorCode:    errCd,
+			ErrorMessage: errMsg,
+		})
 	default:
 		// 오류 회신 : 400 오류
 		c.AbortWithStatus(400)
