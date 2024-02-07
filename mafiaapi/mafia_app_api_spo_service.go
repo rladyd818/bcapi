@@ -8,8 +8,6 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiaspo "bcapi/com/bizmodels/mafia/spo"
 	"bcapi/com/bizservice/bizmafiaservice"
-	"bcapi/lib/utility"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
