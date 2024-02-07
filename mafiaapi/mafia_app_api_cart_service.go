@@ -37,7 +37,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	}
 
 	// 이전 서비스에서 오류가 있었다면 패스함
-	if len(cartCommonResponse.ErrorCode) > 0 {
+	if len(cartCommonResponse.ErrorCode) > 0 || !cartCommonResponse.ResultFlag {
 		return
 	}
 
