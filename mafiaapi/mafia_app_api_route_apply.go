@@ -495,6 +495,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
+		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
 
 		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-001	구독 게시물 댓글 목록 조회
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-002	구독 게시물 댓글 정보 조회
@@ -532,9 +533,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 구독 - Get 함수
 	rgAppApiGetFunc := r.Group("/ssc").Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
-		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-006	구독 게시물 첨부파일 다운로드 - 파일 스트림
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownload", sscrpPostApndFileUrlDnld)       // SSC-02-009	구독 게시물 첨부파일 Url 다운로드 - contentType
 		rgAppApiGetFunc.GET("/subscrppostappendixfileurldownloadblb", sscrpPostApndFileUrlDnldBlb) // SSC-02-010	구독 게시물 첨부파일 Url 다운로드 - blob
+		rgAppApiGetFunc.GET("/subscrppostappendixfiledownload", sscrpPostApndFileDnld)             // SSC-02-011	구독 게시물 첨부파일 다운로드 - 파일 스트림
 	}
 
 	// 숏플

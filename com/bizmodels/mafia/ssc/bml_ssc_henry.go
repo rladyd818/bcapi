@@ -390,6 +390,17 @@ type SscrpPostApndFileUrlDnldReq struct {
 	ImgPyDvCd    string `form:"img_pay_div_code" binding:"required"`       // 이미지유료구분코드
 }
 
+// SscrpPostVideoStrmHeadrReq SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
+type SscrpPostVideoStrmHeadrReq struct {
+	MmbNo           string `json:"member_number" binding:"required"`                  //회원번호
+	CartNo          string `json:"cartl_number" binding:"required"`                   //카르텔번호
+	BrdNo           string `json:"board_number" binding:"required"`                   //게시판번호
+	BltnNo          string `json:"bulletin_number" binding:"required"`                //게시번호
+	PostApndFileIdx int64  `json:"post_appendix_file_indexnumber" binding:"required"` //게시물첨부파일순번
+}
+type SscrpPostVideoStrmHeadrReply struct {
+}
+
 // SscrpPostComentListInqReq "SSC-03-001	구독 게시물 댓글 목록 조회"
 type SscrpPostComentListInqReq = bmlmafiacart.PostComentListInqReq
 type SscrpPostComentListInqReply struct {
