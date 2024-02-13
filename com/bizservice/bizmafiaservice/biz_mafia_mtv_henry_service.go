@@ -1740,6 +1740,191 @@ func VideoEpsodSeqChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	return reply, true, "", ""
 }
 
+// VideoEpsodSeqChg : MTV-01-004 동영상 에피소드 순서변경
+// @Summary :
+// @Description :
+func VideoEpsodSeqChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiamtv.VideoEpsodSeqChgReqV110) (bmlmafiamtv.VideoEpsodSeqChgReply, bool, string, string) {
+	var (
+		reply bmlmafiamtv.VideoEpsodSeqChgReply
+
+		cartPost        dbmlmafiacart.CartPost
+		cartPosts       []dbmlmafiacart.CartPost
+		updateCartPosts []dbmlmafiacart.CartPost
+
+		crdValid, tx *gorm.DB
+		err, txErr   error
+		encNew       *utility.ErrNCode
+	)
+
+	// 기본 페이지정보
+	if pRequest.PageNo == 0 || pRequest.Pagerecnum == 0 {
+		pRequest.PageNo = 1
+		pRequest.Pagerecnum = 10
+	}
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 부모게시물 조회
+	crdValid = db.
+		Model(&cartPost).
+		// 부모게시물 번호
+		Where(`bltn_no = ?`, pRequest.PrtsPostNo).
+		// 삭제 게시물을 제외하고 조회
+		Where(`post_st_cd != ?`, bcnmafiacart.CartPostDeleted).
+		Find(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("VideoEpsodSeqChg --> Find(&cartPosts)").
+			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).
+			SetErr(err).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("VideoEpsodSeqChg --> Find(&cartPosts)").
+			SetErrCode(bcnmafiacommon.E001201016, bcnmafiacommon.E001201016Caus, bcnmafiacommon.E001201016Msg).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 하위 게시물 모두 조회
+	crdValid = db.Model(&cartPost).
+		Where(`prts_cart_post_reg_id = ?`, cartPost.CartPostRegId). // 부모게시물이 같은 게시물들 조회
+		// 삭제 게시물을 제외하고 조회
+		Where(`post_st_cd != ?`, bcnmafiacart.CartPostDeleted).
+		Find(&cartPosts).
+		Order(`post_lvl asc`) // 레벨순으로 정렬
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("VideoEpsodSeqChg --> Find(&cartPosts)").
+			SetErrCode(bcnmafiacommon.E002500009, bcnmafiacommon.E002500009Caus, bcnmafiacommon.E002500009Msg).
+			SetErr(err).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("VideoEpsodSeqChg --> Find(&cartPosts)").
+			SetErrCode(bcnmafiacommon.E002500010, bcnmafiacommon.E002500010Caus, bcnmafiacommon.E002500010Msg).
+			Logs("cartPost", cartPost)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 요청정보의 순번 적용
+	var (
+		ok bool // 순번이 정상처리되었는지의 여부 - 변경할 순번이 기존에 존재하는지 확인하고, 그 게시물이 요청정보에 존재하는지 확인하기 위한 용도
+	)
+	for _, pl := range pRequest.PostList {
+		ok = false
+		// 에피소드 목록에서 일치하는 게시물의 순번 확인
+		for _, cp := range cartPosts {
+			// 변경할 대상 게시물
+			if IsSame(pl.BltnNo, cp.BltnNo) {
+				if pl.SrtSeq != cp.SrtSeq {
+					// 변경할 순번이 기존 게시물 중 어떤 게시물인지 찾기
+					for _, cpTmp := range cartPosts {
+						// 순번에 해당하는 게시물 번호
+						if IsSame(pl.SrtSeq, cpTmp.SrtSeq) {
+							// 이 게시물 번호가 요청정보에 있어야만하는데, 있는지 확인
+							for _, plTmp := range pRequest.PostList {
+								if IsSame(cpTmp.BltnNo, plTmp.BltnNo) {
+									ok = true
+								}
+							}
+						}
+					}
+
+					// ok 여부와 관계 없이 수행
+					// 요청 순번으로 변경
+					cp.SrtSeq = pl.SrtSeq
+					// 업데이트할 게시물 목록에 추가
+					updateCartPosts = append(updateCartPosts, cp)
+				} else {
+					// 순번 변경이 없으므로 처리 내용 없
+					ok = true
+				}
+			}
+		}
+		if !ok {
+			encNew.SetTag("VideoEpsodSeqChg --> Find(&cartPosts)").
+				SetErrCode(bcnmafiacommon.E002500019, bcnmafiacommon.E002500019Caus, bcnmafiacommon.E002500019Msg).
+				Logs("pl", pl, "updateCartPosts", updateCartPosts)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+	}
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	for _, p := range updateCartPosts {
+		// 순번 갱신된 모든 게시물 업데이트
+		crdValid = tx.Updates(p)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("VideoEpsodSeqChg --> Updates(p)").
+				SetErrCode(bcnmafiacommon.E002500014, bcnmafiacommon.E002500014Caus, bcnmafiacommon.E002500014Msg).
+				SetErr(err).
+				Logs("updateCartPosts", updateCartPosts)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("VideoEpsodSeqChg --> Updates(p)").
+				SetErrCode(bcnmafiacommon.E002500015, bcnmafiacommon.E002500015Caus, bcnmafiacommon.E002500015Msg).
+				Logs("updateCartPosts", updateCartPosts)
+			return reply, false, encNew.Code(), encNew.Msg()
+		}
+		crdValid = nil
+	}
+
+	// 게시물 목록 조회해서 결과 반환
+	var req bmlmafiamtv.VideoSersEpsodShrtListInqReq
+	req.MmbNo = pRequest.MmbNo
+	req.CartNo = pRequest.CartNo
+	req.BrdNo = pRequest.BrdNo
+	req.BltnNo = pRequest.PrtsPostNo
+	req.CtgrCd = cartPosts[0].PostRpsCtgrCd
+	req.PostLvl = cartPosts[0].PostLvl
+	req.PageNo = pRequest.PageNo
+	req.Pagerecnum = pRequest.Pagerecnum
+	postInfos, _, _, _ := VideoSersEpsodShrtListInq(tx, pMmbInfo, &req)
+
+	// 응답정보에 바인딩
+	_ = utility.RecastStruct(postInfos, reply.PostList)
+
+	return reply, true, "", ""
+}
+
 // VideoSersEpsodShrtListInq : MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
 // @Summary :
 // @Description :
@@ -1890,9 +2075,9 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
-		Joins(`inner join (select * from cart_post where if(? = '' or ? is null, 1=1, bltn_no = ?) and post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?) and regr = ?) cp
+		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?) and regr = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
-			pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo,
+			//if(? = '' or ? is null, 1=1, bltn_no = ?) and  pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo,
 			bcnmafiacart.CartPosting,
 			pRequest.CtgrCd,
 			pRequest.PostLvl, pRequest.PostLvl, pRequest.PostLvl,
