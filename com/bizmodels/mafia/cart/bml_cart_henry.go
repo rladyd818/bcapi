@@ -1377,6 +1377,16 @@ type MmbCartSscrpPlanInfo struct {
 	MmbSscrpEnddt time.Time `json:"member_subscrp_enddate"`    //회원구독종료일
 }
 
+func (m *MmbCartSscrpPlanInfo) Init() {
+	m.SscrpPlanNo = ""
+	m.SscrpPlanNm = ""
+	m.SscrpPlanLvl = 0
+	m.SscrpPlanStCd = ""
+	m.MmbSscrpStCd = ""
+	m.MmbSscrpStrdt = time.Time{}
+	m.MmbSscrpEnddt = time.Time{}
+}
+
 // MmbPostSscrpPlanInfo 회원게시물구독플랜정보
 type MmbPostSscrpPlanInfo = MmbCartSscrpPlanInfo
 
@@ -1563,6 +1573,33 @@ type PostForCartInfoInqV120 struct {
 	PostFileList     []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
 	MmbPostSscrpYn   string                       `json:"member_post_subscrp_fg"`        //회원게시물구독여부
 	MySscrpPlanInfo  MmbPostSscrpPlanInfo         `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
+}
+
+func (p *PostForCartInfoInqV120) Init() {
+	p.BrdTypCd = ""
+	p.BrdNo = ""
+	p.BltnNo = ""
+	p.PostMmbNo = ""
+	p.PostMmbStCd = ""
+	p.PostMmbNick = ""
+	p.BlkMmbYn = ""
+	p.ProfNftCrdImgUrl = ""
+	p.Title = ""
+	p.Ctt = ""
+	p.SymptyIconCd = ""
+	p.SymptyCnt = 0
+	p.ComentCnt = 0
+	p.BdyRlseYn = ""
+	p.ComentRlseYn = ""
+	p.Regdt = ""
+	p.VotYn = ""
+	p.MmbVotStCd = ""
+	p.MmbVotStNm = ""
+	p.VotStCd = ""
+	p.VotStNm = ""
+	p.PostFileList = make([]PostFileForPostInfoInqV120, 0)
+	p.MmbPostSscrpYn = ""
+	p.MySscrpPlanInfo.Init()
 }
 
 // PostForCartInfoInqV122 게시물목록

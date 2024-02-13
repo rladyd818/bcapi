@@ -26,6 +26,14 @@ type PostListForVideoSersInfoListInqReply struct {
 	InqCnt  int64  `json:"inquiry_count"` //조회수
 }
 
+func (p *PostListForVideoSersInfoListInqReply) Init() {
+	p.PostForCartInfoInqV120.Init()
+	p.PostLvl = 0
+	p.CtgrCd = ""
+	p.SrtSeq = 0
+	p.InqCnt = 0
+}
+
 type PostForVideoSersInfoListInqReply struct {
 	CartRegId     string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`           //카르텔등록ID
 	CartNo        string `json:"cartl_number"`                                                  //카르텔번호
@@ -121,7 +129,7 @@ type VideoSersEpsodShrtListInqReq struct {
 	Srchw   string `json:"srchtext" binding:"omitempty"`        //검색어
 	bmlcommon.PageInfoReq
 }
-type VideoSersEpsodShrtListInqReply = struct {
+type VideoSersEpsodShrtListInqReply struct {
 	PostList          []PrtsPostNPost                     `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }

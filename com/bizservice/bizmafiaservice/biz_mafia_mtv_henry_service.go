@@ -1914,13 +1914,13 @@ func VideoEpsodSeqChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	req.BrdNo = pRequest.BrdNo
 	req.BltnNo = pRequest.PrtsPostNo
 	req.CtgrCd = cartPosts[0].PostRpsCtgrCd
-	req.PostLvl = cartPosts[0].PostLvl
+	req.PostLvl = 1
 	req.PageNo = pRequest.PageNo
 	req.Pagerecnum = pRequest.Pagerecnum
-	postInfos, _, _, _ := VideoSersEpsodShrtListInq(tx, pMmbInfo, &req)
+	videoSersEpsodShrtListInqReply, _, _, _ := VideoSersEpsodShrtListInq(tx, pMmbInfo, &req)
 
 	// 응답정보에 바인딩
-	_ = utility.RecastStruct(postInfos, reply.PostList)
+	reply.PostList = videoSersEpsodShrtListInqReply.PostList[0].PostList
 
 	return reply, true, "", ""
 }
@@ -2075,9 +2075,9 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
-		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?) and regr = ?) cp
+		Joins(`inner join (select * from cart_post where if(? = '' or ? is null, 1=1, bltn_no = ?) and post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?) and regr = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
-			//if(? = '' or ? is null, 1=1, bltn_no = ?) and  pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo,
+			pRequest.BltnNo, pRequest.BltnNo, pRequest.BltnNo,
 			bcnmafiacart.CartPosting,
 			pRequest.CtgrCd,
 			pRequest.PostLvl, pRequest.PostLvl, pRequest.PostLvl,
