@@ -1204,7 +1204,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
 							on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2).
 		// 부모게시물
-		Joins(`left join (select * from cart_post where bltn_no = ?) prtscp
+		Joins(`inner join (select * from cart_post where bltn_no = ?) prtscp
 					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`, pRequest.PrtsPostNo).
 		// 게시물의 게시자
 		Joins(`left join (select * from mmb_info) mi
