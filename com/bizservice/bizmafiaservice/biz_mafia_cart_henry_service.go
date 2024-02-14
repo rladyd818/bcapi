@@ -1830,6 +1830,27 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 게시물 첨부파일의 해상도
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
 		},
+		// CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		bcnmafiacart.PathtailMainvideosersinfolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		bcnmafiacart.PathtailMainvideoshrtepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
+		// CART-03-007 메인 동영상 에피소드 단편 목록 조회
+		bcnmafiacart.PathtailMainvideoepsodshrtlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
 		// CART-04-001	카르텔  정보  조회
 		bcnmafiacart.PathtailCartlinfoinquiry: {
 			// 카르텔홈	상단 배경 이미지
@@ -2186,6 +2207,27 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 게시물 목록 프로필 이미지
 			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
 			// 게시물 첨부파일의 해상도
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		bcnmafiacart.PathtailMainvideosersinfolistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		bcnmafiacart.PathtailMainvideoshrtepsodlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
+		},
+		// CART-03-007 메인 동영상 에피소드 단편 목록 조회
+		bcnmafiacart.PathtailMainvideoepsodshrtlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 목록 등록 이미지
 			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// CART-04-001	카르텔  정보  조회
