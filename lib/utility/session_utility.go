@@ -376,15 +376,15 @@ func MakeToken(
 
 	{ // 토큰타입에 따른 사전검사
 		// 공통
-		if strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvApp) != 0 ||
-			strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 ||
+		if strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvApp) != 0 &&
+			strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 &&
 			strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvWeb) != 0 {
 			PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pCntnDvCd", pCntnDvCd, bcncommon.E000100059Caus)
 		}
 		if strings.Compare(pTknType, TokenTypeP) == 0 || strings.Compare(pTknType, TokenTypeT) == 0 {
 			//회원소셜인증코드
-			if strings.Compare(pMmbSocCertCd, bcnmafiamem.Kko) != 0 ||
-				strings.Compare(pMmbSocCertCd, bcnmafiamem.Ggl) != 0 ||
+			if strings.Compare(pMmbSocCertCd, bcnmafiamem.Kko) != 0 &&
+				strings.Compare(pMmbSocCertCd, bcnmafiamem.Ggl) != 0 &&
 				strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) != 0 {
 				PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pMmbSocCertCd", pMmbSocCertCd, bcncommon.E000100060Caus)
 			}
@@ -555,8 +555,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 	{ // 토큰 유효성 체크
 		// 공통
-		if strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) != 0 ||
-			strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 ||
+		if strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) != 0 &&
+			strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 &&
 			strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvWeb) != 0 {
 			errLogEnc.SetTag("WebAppTokenCheck --> tokenInfo.TokenCntnDvCd").
 				SetErrCode(bcncommon.E000100059, bcncommon.E000100059Caus, bcncommon.E000100059Msg).
@@ -567,8 +567,8 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			strings.Compare(tokenInfo.TokenType, TokenTypeC) == 0 ||
 			strings.Compare(tokenInfo.TokenType, TokenTypeT) == 0 {
 			//회원소셜인증코드
-			if strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Kko) != 0 ||
-				strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Ggl) != 0 ||
+			if strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Kko) != 0 &&
+				strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Ggl) != 0 &&
 				strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Apl) != 0 {
 				errLogEnc.SetTag("WebAppTokenCheck --> ").
 					SetErrCode(bcncommon.E000100060, bcncommon.E000100060Caus, bcncommon.E000100060Msg).
