@@ -561,7 +561,6 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 			errLogEnc.SetTag("WebAppTokenCheck --> tokenInfo.TokenCntnDvCd").
 				SetErrCode(bcncommon.E000100059, bcncommon.E000100059Caus, bcncommon.E000100059Msg).
 				ErrorModeLogs(nil, "tokenInfo", tokenInfo)
-			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 		}
 		if strings.Compare(tokenInfo.TokenType, TokenTypeP) == 0 ||
 			strings.Compare(tokenInfo.TokenType, TokenTypeS) == 0 ||
@@ -574,28 +573,24 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				errLogEnc.SetTag("WebAppTokenCheck --> ").
 					SetErrCode(bcncommon.E000100060, bcncommon.E000100060Caus, bcncommon.E000100060Msg).
 					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
-				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 			//회원번호
 			if len(tokenInfo.TokenMmbNo) < 1 {
 				errLogEnc.SetTag("WebAppTokenCheck --> ").
 					SetErrCode(bcncommon.E000100061, bcncommon.E000100061Caus, bcncommon.E000100061Msg).
 					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
-				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 			//회원등록ID
 			if len(tokenInfo.TokenMmbRegID) < 1 {
 				errLogEnc.SetTag("WebAppTokenCheck --> ").
 					SetErrCode(bcncommon.E000100062, bcncommon.E000100062Caus, bcncommon.E000100062Msg).
 					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
-				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 			//회원등록ID
 			if len(tokenInfo.TokenUDID) < 1 {
 				errLogEnc.SetTag("WebAppTokenCheck --> ").
 					SetErrCode(bcncommon.E000100063, bcncommon.E000100063Caus, bcncommon.E000100063Msg).
 					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
-				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
 			}
 		}
 	}
