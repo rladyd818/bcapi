@@ -353,7 +353,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                // CART-03-002	추천  카르텔  목록  조회
 		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                        // CART-03-003	카르텔  가입  요청
 		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-03-004 숏플 게시물 목록 조회
-		rgAppApiCart.POST("/videopostlistinq", videoPostListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                       // CART-03-005 동영상 게시물 목록 조회
+		rgAppApiCart.POST("/mainvideosersinfolistinq", mainVideoSersInfoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", mainVideoShrtEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", mainVideoEpsodShrtListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-007 메인 동영상 에피소드 단편 목록 조회
 
 		// 카르텔 정보
 		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-04-001	카르텔  정보  조회

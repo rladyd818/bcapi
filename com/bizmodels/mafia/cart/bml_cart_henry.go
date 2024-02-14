@@ -1197,14 +1197,20 @@ type ShtplBltnAtclListInqReply struct {
 	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
 }
 
-// VideoPostListInqReq CART-03-005 동영상 게시물 목록 조회
-type VideoPostListInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+// MainVideoSersInfoListInqReq CART-03-005 메인 동영상 시리즈 정보 목록 조회, CART-03-006 메인 동영상 단편 에피소드 목록 조회
+type MainVideoSersInfoListInqReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	Srchw string `json:"srchtext" binding:"omitempty"`     //검색어
 	bmlcommon.PageInfoReq
 }
-type VideoPostListInqReply struct {
-	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
+
+// MainVideoEpsodShrtListInqReq CART-03-007 메인 동영상 에피소드 단편 목록 조회
+type MainVideoEpsodShrtListInqReq struct {
+	MmbNo   string `json:"member_number" binding:"required"` //회원번호
+	CtgrCd  string `json:"catgy_code" binding:"omitempty"`   //카테고리코드
+	PostLvl int64  `json:"post_level" binding:"omitempty"`   //게시물레벨
+	Srchw   string `json:"srchtext" binding:"omitempty"`     //검색어
+	bmlcommon.PageInfoReq
 }
 
 type PostList4ShtplBltnAtclListInqReply struct {
