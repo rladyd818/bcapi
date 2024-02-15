@@ -6549,8 +6549,8 @@ func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 
 		mmbSscrpPlan dbmlmafiassc.MmbSscrpPlan
 
-		crdValid, subQ, sscrpQ *gorm.DB
-		mspQ, mmspQ, pspQ      *gorm.DB
+		crdValid, subQ, sscrpQ       *gorm.DB
+		mspQ, mmspQ, pspQ, sersPostQ *gorm.DB
 
 		rlseYn = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
 		escStr = bcnmafiacart.EscStr
@@ -6634,6 +6634,45 @@ func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
                     on psp.cart_reg_id = msp.cart_reg_id
                         and msp.sscrp_plan_lvl <= psp.sscrp_plan_lvl`, pspQ)
 
+	sersPostQ = db.Select(`cp.bltn_no
+								, cp.cart_brd_reg_id
+								, cp.cart_post_reg_id
+								, cp.coment_tot_cnt
+								, cp.coment_wrtg_yn
+								, cp.ctt
+								, cp.file_apnd_yn
+								, cp.file_tot_cnt
+								, cp.inq_cnt
+								, cp.mmb_reg_id
+								, cp.moddt
+								, cp.modifr
+								, cp.post_lvl
+								, cp.post_rps_ctgr_cd
+								, cp.post_st_cd
+								, cp.prts_cart_post_reg_id
+								, cp.regdt
+								, cp.regr
+								, cp.srt_seq
+								, cp.sscrp_coment_inq_yn
+								, cp.sscrp_post_inq_yn
+								, cp.title
+								, cp.vot_yn
+								`).
+		// 카르텔 상태 운영중
+		Table(`(select * from cart where cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+		// 게시판 종류 공지사항이 아닌 게시판
+		Joins(`inner join (select * from cart_brd where brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+						on cb.cart_reg_id = c.cart_reg_id`,
+			// 동영상
+			bcnmafiacart.CartBrdTypesVideo,
+			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
+						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 1).
+		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cps
+						on cps.prts_cart_post_reg_id = cp.cart_post_reg_id
+							and cps.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2).
+		Limit(1)
+
 	// 공지사항 이외의 게시물 목록 조회. 게시판 상태 : 사용중, 게시물 상태 : 게시중, 공지사항 외의 게시물
 	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), "cp.regdt desc")).
 		Select(`cb.brd_typ_cd
@@ -6672,8 +6711,8 @@ func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 상태 게시중, 시리즈, 레빌1
-		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
-						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 1).
+		Joins(`inner join (?) cp
+						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, sersPostQ).
 		// 게시물의 게시자
 		Joins(`left join (select * from mmb_info) mi
 						on mi.mmb_reg_id = cp.mmb_reg_id`).
