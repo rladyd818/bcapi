@@ -368,16 +368,19 @@ func getCartNBrdNEntry(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string
 		return cartNBrdNEnty, enc
 	}
 
-	// 카르텔 회원여부 확인
-	if len(cartNBrdNEnty.CartNtryStCd) < 1 {
-		return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-	}
+	// 공개 게시판은 가입상태 확인하지 않음
+	if IsFalse(cartNBrdNEnty.RlseYn) {
+		// 카르텔 회원여부 확인
+		if len(cartNBrdNEnty.CartNtryStCd) < 1 {
+			return cartNBrdNEnty, enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtrySt", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+		}
 
-	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNBrdNEnty.Wtddt, cartNBrdNEnty.CartNtryStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
-		return cartNBrdNEnty, enc
+		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
+		enc = getErrorMsgForCartNtrySt(db, pMmbInfo, cartNBrdNEnty.Wtddt, cartNBrdNEnty.CartNtryStCd)
+		if enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuth --> getErrorMsgForCartNtrySt()", enc.Error())
+			return cartNBrdNEnty, enc
+		}
 	}
 
 	// 게시판 상태에 따른 오류 확인
@@ -3098,16 +3101,19 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 		return cartNBrdNEntyV110, enc
 	}
 
-	// 카르텔 회원여부 확인
-	if len(cartNBrdNEntyV110.CartNtryStCd) < 1 {
-		return cartNBrdNEntyV110, enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtryStV110", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
-	}
+	// 공개 게시판은 가입상태 확인하지 않음
+	if IsSame(cartNBrdNEntyV110.RlseYn, bcnmafiacart.FlagN) {
+		// 카르텔 회원여부 확인
+		if len(cartNBrdNEntyV110.CartNtryStCd) < 1 {
+			return cartNBrdNEntyV110, enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtryStV110", bcnmafiacommon.E001201006, bcnmafiacommon.E001201006Caus, bcnmafiacommon.E001201006Msg, nil)
+		}
 
-	// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtryStV110(db, pMmbInfo, cartNBrdNEntyV110.Wtddt, cartNBrdNEntyV110.CartNtryStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> getErrorMsgForCartNtryStV110()", enc.Error())
-		return cartNBrdNEntyV110, enc
+		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
+		enc = getErrorMsgForCartNtryStV110(db, pMmbInfo, cartNBrdNEntyV110.Wtddt, cartNBrdNEntyV110.CartNtryStCd)
+		if enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> getErrorMsgForCartNtryStV110()", enc.Error())
+			return cartNBrdNEntyV110, enc
+		}
 	}
 
 	// 게시판 상태에 따른 오류 확인
