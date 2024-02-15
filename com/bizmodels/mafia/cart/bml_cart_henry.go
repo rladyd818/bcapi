@@ -1203,6 +1203,19 @@ type MainVideoSersInfoListInqReq struct {
 	Srchw string `json:"srchtext" binding:"omitempty"`     //검색어
 	bmlcommon.PageInfoReq
 }
+type MainVideoSersInfoListInqReply struct {
+	PostList []PostListForMainVideoSersInfoListInqReply `json:"post_list"` //게시물목록
+}
+
+type PostListForMainVideoSersInfoListInqReply struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   // 카르텔명
+	PostForCartInfoInqV120
+	PostLvl int64  `json:"post_level"`    //게시물레벨
+	CtgrCd  string `json:"catgy_code"`    //카테고리코드
+	SrtSeq  int64  `json:"sort_seqen"`    //정렬순서
+	InqCnt  int64  `json:"inquiry_count"` //조회수
+}
 
 // MainVideoEpsodShrtListInqReq CART-03-007 메인 동영상 에피소드 단편 목록 조회
 type MainVideoEpsodShrtListInqReq struct {
@@ -1211,6 +1224,13 @@ type MainVideoEpsodShrtListInqReq struct {
 	PostLvl int64  `json:"post_level" binding:"omitempty"`   //게시물레벨
 	Srchw   string `json:"srchtext" binding:"omitempty"`     //검색어
 	bmlcommon.PageInfoReq
+}
+type MainVideoEpsodShrtListInqReply struct {
+	PostList []PrtsPostNPost `json:"post_list"` //게시물목록
+}
+type PrtsPostNPost struct {
+	PostListForMainVideoSersInfoListInqReply
+	PostList []PostListForMainVideoSersInfoListInqReply `json:"post_list"` //게시물목록
 }
 
 type PostList4ShtplBltnAtclListInqReply struct {

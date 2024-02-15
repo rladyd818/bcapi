@@ -6537,9 +6537,10 @@ func ShtplBltnAtclListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 // MainVideoSersInfoListInq : CART-03-005 메인 동영상 시리즈 정보 목록 조회
 // @Summary :
 // @Description :
-func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoSersInfoListInqReq) (bmlmafiamtv.VideoSersInfoListInqReply, bool, string, string) {
+func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoSersInfoListInqReq) (
+	bmlmafiacart.MainVideoSersInfoListInqReply, bool, string, string) {
 	var (
-		reply      bmlmafiamtv.VideoSersInfoListInqReply
+		reply      bmlmafiacart.MainVideoSersInfoListInqReply
 		postNPlans []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles  []bmlmafiacart.PostFileForPostInfoInqV120
 
@@ -6865,7 +6866,7 @@ func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
+		reply.PostList = make([]bmlmafiacart.PostListForMainVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
@@ -6874,9 +6875,10 @@ func MainVideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 // MainVideoShrtEpsodListInq : CART-03-006 메인 동영상 단편 에피소드 목록 조회
 // @Summary :
 // @Description :
-func MainVideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoSersInfoListInqReq) (bmlmafiamtv.VideoShrtEpsodListInqReply, bool, string, string) {
+func MainVideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoSersInfoListInqReq) (
+	bmlmafiacart.MainVideoSersInfoListInqReply, bool, string, string) {
 	var (
-		reply      bmlmafiamtv.VideoShrtEpsodListInqReply
+		reply      bmlmafiacart.MainVideoSersInfoListInqReply
 		postNPlans []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles  []bmlmafiacart.PostFileForPostInfoInqV120
 
@@ -7207,7 +7209,7 @@ func MainVideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
+		reply.PostList = make([]bmlmafiacart.PostListForMainVideoSersInfoListInqReply, 0)
 	}
 
 	return reply, true, "", ""
@@ -7216,9 +7218,10 @@ func MainVideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 // MainVideoEpsodShrtListInq : CART-03-007 메인 동영상 에피소드 단편 목록 조회
 // @Summary :
 // @Description :
-func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoEpsodShrtListInqReq) (bmlmafiamtv.VideoSersEpsodShrtListInqReply, bool, string, string) {
+func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MainVideoEpsodShrtListInqReq) (
+	bmlmafiacart.MainVideoEpsodShrtListInqReply, bool, string, string) {
 	var (
-		reply      bmlmafiamtv.VideoSersEpsodShrtListInqReply
+		reply      bmlmafiacart.MainVideoEpsodShrtListInqReply
 		postNPlans []bmlmafiamtv.PostForVideoSersInfoListInqReply
 		postFiles  []bmlmafiacart.PostFileForPostInfoInqV120
 
@@ -7554,7 +7557,7 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	}
 
 	if len(reply.PostList) < 1 || reply.PostList == nil {
-		reply.PostList = make([]bmlmafiamtv.PrtsPostNPost, 0)
+		reply.PostList = make([]bmlmafiacart.PrtsPostNPost, 0)
 	}
 
 	subQ = nil
@@ -7802,7 +7805,7 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 			}
 
 			if len(reply.PostList[j].PostList) < 1 || reply.PostList[j].PostList == nil {
-				reply.PostList[j].PostList = make([]bmlmafiamtv.PostListForVideoSersInfoListInqReply, 0)
+				reply.PostList[j].PostList = make([]bmlmafiacart.PostListForMainVideoSersInfoListInqReply, 0)
 			}
 		}
 	}
