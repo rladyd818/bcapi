@@ -143,6 +143,9 @@ const (
 	PathtailCartlmaininfoinquiry                                PathTail = "cartlmaininfoinquiry"                                // CART-03-001	카르텔  메인  정보  조회
 	PathtailRecomcartllistinquiry                               PathTail = "recomcartllistinquiry"                               // CART-03-002	추천  카르텔  목록  조회
 	PathtailShrtplebulletinarticleslistinquiry                  PathTail = "shrtplebulletinarticleslistinquiry"                  // CART-03-004 숏플 게시물 목록 조회
+	PathtailMainvideosersinfolistinq                            PathTail = "mainvideosersinfolistinq"                            // CART-03-005 메인 동영상 시리즈 정보 목록 조회
+	PathtailMainvideoshrtepsodlistinq                           PathTail = "mainvideoshrtepsodlistinq"                           // CART-03-006 메인 동영상 단편 에피소드 목록 조회
+	PathtailMainvideoepsodshrtlistinq                           PathTail = "mainvideoepsodshrtlistinq"                           // CART-03-007 메인 동영상 에피소드 단편 목록 조회
 	PathtailCartlinfoinquiry                                    PathTail = "cartlinfoinquiry"                                    // CART-04-001	카르텔  정보  조회
 	PathtailBulletinarticleslistinquiry                         PathTail = "bulletinarticleslistinquiry"                         // CART-04-002	게시물  목록  조회
 	PathtailCartlmenuinquiry                                    PathTail = "cartlmenuinquiry"                                    // CART-04-003	카르텔  메뉴  조회

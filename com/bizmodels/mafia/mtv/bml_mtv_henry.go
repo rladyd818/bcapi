@@ -26,6 +26,14 @@ type PostListForVideoSersInfoListInqReply struct {
 	InqCnt  int64  `json:"inquiry_count"` //조회수
 }
 
+func (p *PostListForVideoSersInfoListInqReply) Init() {
+	p.PostForCartInfoInqV120.Init()
+	p.PostLvl = 0
+	p.CtgrCd = ""
+	p.SrtSeq = 0
+	p.InqCnt = 0
+}
+
 type PostForVideoSersInfoListInqReply struct {
 	CartRegId     string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`           //카르텔등록ID
 	CartNo        string `json:"cartl_number"`                                                  //카르텔번호
@@ -96,7 +104,19 @@ type VideoEpsodSeqChgReq struct {
 	ChgSrtSeq  int64  `json:"chg_sort_seqen" binding:"required"`      //변경정렬순서
 	bmlcommon.PageInfoReq
 }
+type VideoEpsodSeqChgReqV110 struct {
+	MmbNo      string                             `json:"member_number" binding:"required"`       //회원번호
+	CartNo     string                             `json:"cartl_number" binding:"required"`        //카르텔번호
+	BrdNo      string                             `json:"board_number" binding:"required"`        //게시판번호
+	PrtsPostNo string                             `json:"parents_post_number" binding:"required"` //부모게시물번호
+	PostList   []PostList4VideoEpsodSeqChgReqV110 `json:"post_list" binding:"required"`           //게시물목록
+	bmlcommon.PageInfoReq
+}
 type VideoEpsodSeqChgReply = VideoSersInfoListInqReply
+type PostList4VideoEpsodSeqChgReqV110 struct {
+	BltnNo string `json:"bulletin_number" binding:"required"` //게시번호
+	SrtSeq int64  `json:"sort_seqen" binding:"required"`      //정렬순서
+}
 
 // VideoSersEpsodShrtListInqReq MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
 type VideoSersEpsodShrtListInqReq struct {
@@ -109,7 +129,7 @@ type VideoSersEpsodShrtListInqReq struct {
 	Srchw   string `json:"srchtext" binding:"omitempty"`        //검색어
 	bmlcommon.PageInfoReq
 }
-type VideoSersEpsodShrtListInqReply = struct {
+type VideoSersEpsodShrtListInqReply struct {
 	PostList          []PrtsPostNPost                     `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo bmlmafiacart.CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }

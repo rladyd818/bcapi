@@ -3653,7 +3653,7 @@ func KlayCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pCartNftMint
 		return false, bcncommon.E000100001, bcncommon.E000100001Msg, ""
 	}
 
-	txInfo, errMsg := klaytnsdkservice.ExecTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
+	txInfo, errMsg := klaytnsdkservice.ExecNewTx(execTxInfo, pWeb3client, common.HexToAddress(bizWltAddr), big.NewInt(1), grade)
 	if strings.Compare(errMsg, "") != 0 {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlayCartNftCre-->ExecTx", "execTxInfo", execTxInfo, "to", bizWltAddr)
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, bcnmafiamngcommon.ME000400008, errMsg)

@@ -3,7 +3,7 @@ package mafiaapi
 import (
 	"bcapi/app"
 	bcncommon "bcapi/com/bizconst/common"
-	"bcapi/com/bizconst/mafia/common"
+	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
@@ -353,7 +353,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                // CART-03-002	추천  카르텔  목록  조회
 		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                        // CART-03-003	카르텔  가입  요청
 		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-03-004 숏플 게시물 목록 조회
-		rgAppApiCart.POST("/videopostlistinq", videoPostListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                       // CART-03-005 동영상 게시물 목록 조회
+		rgAppApiCart.POST("/mainvideosersinfolistinq", mainVideoSersInfoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", mainVideoShrtEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", mainVideoEpsodShrtListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-007 메인 동영상 에피소드 단편 목록 조회
 
 		// 카르텔 정보
 		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-04-001	카르텔  정보  조회
@@ -804,7 +806,7 @@ func TValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
+		db = c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -834,8 +836,40 @@ func TValidator() gin.HandlerFunc {
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 		if !tokenCheck {
-			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "TValidator()-->WebAppTokenCheck", "b토큰 검증 오류")
-			returnValidatorError(c, errCd, errMsg)
+			switch errCd {
+			case bcncommon.E000100002, // 인증만료
+				bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
+				c.AbortWithStatus(http.StatusUnauthorized)
+			case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+				bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+				bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+				bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+				bcncommon.E000100065: // 회원조회 실패
+				c.AbortWithStatus(http.StatusBadRequest)
+			case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+				bcncommon.E000100015, // redis 토큰 가져오기 오류
+				bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+				bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+				bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+				bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+				bcncommon.E000100013, // 토큰키복호화 오류
+				bcncommon.E000100016, // redis 토큰 가져오기 오류
+				bcncommon.E000100019, // 보안토큰의 만료시간 오류
+				bcncommon.E000100054, // 토큰 발행시간 처리 오류
+				bcncommon.E000100055, // 만료시간 계산 오류
+				bcncommon.E000100056, // 만료시간 변환 오류
+				bcncommon.E000100064: // 회원조회시 오류
+				c.AbortWithStatus(http.StatusInternalServerError)
+			case bcncommon.E000100017,
+				bcncommon.E000100057,
+				bcncommon.E000100005,
+				bcncommon.E000100006,
+				bcncommon.E000100058:
+				// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+			default:
+				returnValidatorError(c, errCd, errMsg)
+			}
+
 			return
 		}
 
@@ -864,7 +898,7 @@ func Validator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
+		db = c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -897,11 +931,37 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
-
-				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
 					c.AbortWithStatus(http.StatusUnauthorized)
-				} else {
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
 					returnValidatorError(c, errCd, errMsg)
 				}
 
@@ -966,8 +1026,40 @@ func Validator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
-				returnValidatorError(c, errCd, errMsg)
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
+					c.AbortWithStatus(http.StatusUnauthorized)
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
+					returnValidatorError(c, errCd, errMsg)
+				}
+
 				return
 			}
 
@@ -1040,7 +1132,7 @@ func GetValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db = c.MustGet(common.CtxKyDB).(*gorm.DB)
+		db = c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 
 		srvrTime, timeErr := utility.GetSrvrTime(db)
 		if len(timeErr) > 0 {
@@ -1074,11 +1166,37 @@ func GetValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
-
-				if strings.Compare(errCd, bcncommon.E000100002) == 0 {
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
 					c.AbortWithStatus(http.StatusUnauthorized)
-				} else {
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
 					returnValidatorError(c, errCd, errMsg)
 				}
 
@@ -1129,8 +1247,40 @@ func GetValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰 검증 오류")
-				returnValidatorError(c, errCd, errMsg)
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
+					c.AbortWithStatus(http.StatusUnauthorized)
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
+					returnValidatorError(c, errCd, errMsg)
+				}
+
 				return
 			}
 
@@ -1185,7 +1335,7 @@ func FileValidator() gin.HandlerFunc {
 		mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
 		mmbInfo.ReqPathTail = utility.GetTail(c.FullPath(), "/")
 
-		db := c.MustGet(common.CtxKyDB).(*gorm.DB)
+		db := c.MustGet(bcnmafiacommon.CtxKyDB).(*gorm.DB)
 
 		utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()->c.Request.Header.Get(bcncommon.HeaderA)[:1]", c.Request.Header.Get(bcncommon.HeaderA)[:1])
 
@@ -1199,8 +1349,40 @@ func FileValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "p토큰이 유효하지 않습니다.")
-				returnValidatorError(c, errCd, errMsg)
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
+					c.AbortWithStatus(http.StatusUnauthorized)
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
+					returnValidatorError(c, errCd, errMsg)
+				}
+
 				return
 			}
 
@@ -1223,8 +1405,40 @@ func FileValidator() gin.HandlerFunc {
 			utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "errMsg", errMsg)
 
 			if !tokenCheck {
-				utility.PrintLog(mmbInfo, bcncommon.SystemLogDebug, "Validator()-->WebAppTokenCheck", "b토큰이 유효하지 않습니다.")
-				returnValidatorError(c, errCd, errMsg)
+				switch errCd {
+				case bcncommon.E000100002, // 인증만료
+					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
+					c.AbortWithStatus(http.StatusUnauthorized)
+				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
+					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
+					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
+					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
+					bcncommon.E000100065: // 회원조회 실패
+					c.AbortWithStatus(http.StatusBadRequest)
+				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
+					bcncommon.E000100015, // redis 토큰 가져오기 오류
+					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
+					bcncommon.E000100052, // 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
+					bcncommon.E000100053, // 복호화된 토큰의 파싱 오류
+					bcncommon.E000100004, // 토큰만료 검사 및 처리시 현재시간 오류
+					bcncommon.E000100013, // 토큰키복호화 오류
+					bcncommon.E000100016, // redis 토큰 가져오기 오류
+					bcncommon.E000100019, // 보안토큰의 만료시간 오류
+					bcncommon.E000100054, // 토큰 발행시간 처리 오류
+					bcncommon.E000100055, // 만료시간 계산 오류
+					bcncommon.E000100056, // 만료시간 변환 오류
+					bcncommon.E000100064: // 회원조회시 오류
+					c.AbortWithStatus(http.StatusInternalServerError)
+				case bcncommon.E000100017,
+					bcncommon.E000100057,
+					bcncommon.E000100005,
+					bcncommon.E000100006,
+					bcncommon.E000100058:
+					// 토큰만료시간내일 경우 만료시간 연장의 오류는 정상처리 - 다음 요청에서 연장될 것임
+				default:
+					returnValidatorError(c, errCd, errMsg)
+				}
+
 				return
 			}
 

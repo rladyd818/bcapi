@@ -29,7 +29,7 @@ services:
 
 
   fluentd:
-    image: fluentd:v1.14-1
+    image: fluentd:v1.16-1
     container_name: fluentd
     user: root # TODO Create fluentd s3 output plugin image. After that, delete this phase for using fluentd user makes more secure.
     ports:
