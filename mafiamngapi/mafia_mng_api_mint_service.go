@@ -352,7 +352,7 @@ func NewMafiaNftMint(c *gin.Context) {
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		client := c.MustGet("polygon").(web3.Client)
+		client := c.MustGet("client").(web3.Client)
 
 		resultFlag, errCd, errMsg := bizmafiamngservice.KlaytnNewCartNftCre(db, admnInfo, client)
 
