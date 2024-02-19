@@ -839,13 +839,13 @@ func TValidator() gin.HandlerFunc {
 			switch errCd {
 			case bcncommon.E000100002, // 인증만료
 				bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-				c.AbortWithStatus(http.StatusUnauthorized)
+				c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 			case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 				bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 				bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 				bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 				bcncommon.E000100065: // 회원조회 실패
-				c.AbortWithStatus(http.StatusBadRequest)
+				c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 			case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 				bcncommon.E000100015, // redis 토큰 가져오기 오류
 				bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -859,7 +859,7 @@ func TValidator() gin.HandlerFunc {
 				bcncommon.E000100055, // 만료시간 계산 오류
 				bcncommon.E000100056, // 만료시간 변환 오류
 				bcncommon.E000100064: // 회원조회시 오류
-				c.AbortWithStatus(http.StatusInternalServerError)
+				c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 			case bcncommon.E000100017,
 				bcncommon.E000100057,
 				bcncommon.E000100005,
@@ -934,13 +934,13 @@ func Validator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -954,7 +954,7 @@ func Validator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
@@ -1029,13 +1029,13 @@ func Validator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -1049,7 +1049,7 @@ func Validator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
@@ -1169,13 +1169,13 @@ func GetValidator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -1189,7 +1189,7 @@ func GetValidator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
@@ -1250,13 +1250,13 @@ func GetValidator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -1270,7 +1270,7 @@ func GetValidator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
@@ -1352,13 +1352,13 @@ func FileValidator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -1372,7 +1372,7 @@ func FileValidator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
@@ -1408,13 +1408,13 @@ func FileValidator() gin.HandlerFunc {
 				switch errCd {
 				case bcncommon.E000100002, // 인증만료
 					bcncommon.E000100014: // redis 에 토큰이 없는 경우 멀티브라우저인 경우 다른 탭에서 로그아웃으로 삭제된 경우 이므로, 토큰만료로 처리
-					c.AbortWithStatus(http.StatusUnauthorized)
+					c.AbortWithStatusJSON(http.StatusUnauthorized, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100059, // 유효하지 않은 토큰 - 접속구분코드 누락
 					bcncommon.E000100061, // 유효하지 않은 토큰 - 회원번호 누락
 					bcncommon.E000100062, // 유효하지 않은 토큰 - 회원등록아이디 누락
 					bcncommon.E000100063, // 유효하지 않은 토큰 - udid 누락
 					bcncommon.E000100065: // 회원조회 실패
-					c.AbortWithStatus(http.StatusBadRequest)
+					c.AbortWithStatusJSON(http.StatusBadRequest, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100012, // 레디스에서 가져온 토큰 내에 토큰정보가 없는 경우 - 토큰발급시의 오류
 					bcncommon.E000100015, // redis 토큰 가져오기 오류
 					bcncommon.E000100018, // 복호화 후 값이 없음 - 암호화가 규약대로 안되었거나 하는 등의 오류
@@ -1428,7 +1428,7 @@ func FileValidator() gin.HandlerFunc {
 					bcncommon.E000100055, // 만료시간 계산 오류
 					bcncommon.E000100056, // 만료시간 변환 오류
 					bcncommon.E000100064: // 회원조회시 오류
-					c.AbortWithStatus(http.StatusInternalServerError)
+					c.AbortWithStatusJSON(http.StatusInternalServerError, utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, ""))
 				case bcncommon.E000100017,
 					bcncommon.E000100057,
 					bcncommon.E000100005,
