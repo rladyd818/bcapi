@@ -155,12 +155,12 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 1).
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cps
@@ -200,12 +200,12 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		// 게시물 상태 게시중, 시리즈, 레빌1
 		Joins(`inner join (?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, sersPostQ).
@@ -705,12 +705,12 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		// 게시물 상태 게시중, (시리즈, 레빌2) 또는 단편
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and ((post_rps_ctgr_cd = ? and post_lvl = ?) or post_rps_ctgr_cd = ?)) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2, bcnmafiacart.PostCatgyMTVShrt).
@@ -1234,12 +1234,12 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 							on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		// 게시물 상태 게시중, 시리즈, 레빌2
 		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
 							on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, bcnmafiacart.PostCatgyMTVSers, 2).
@@ -2108,12 +2108,12 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
 		Joins(`inner join (select * from cart_post where if(? = '' or ? is null, 1=1, bltn_no = ?) and post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?)) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
@@ -2519,12 +2519,12 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 				// 카르텔 상태 운영중
 				Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 				// 게시판 종류 공지사항이 아닌 게시판
-				Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+				Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 					pRequest.BrdNo, cartNEntyV110.CartRegId,
 					// 동영상
 					bcnmafiacart.CartBrdTypesVideo,
-					bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+					bcnmafiacart.CartBrdUsing, rlseYn).
 				// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
 				Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting, p.CtgrCd, p.PostLvl+1).
@@ -3789,12 +3789,12 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and cart_reg_id = ? and brd_typ_cd = ? and brd_st_cd = ? and rlse_yn = ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
 			pRequest.BrdNo, cartNEntyV110.CartRegId,
 			// 동영상
 			bcnmafiacart.CartBrdTypesVideo,
-			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
+			bcnmafiacart.CartBrdUsing, rlseYn).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
 		Joins(`inner join (select * from cart_post where if(? = '' or ? is null, 1=1, prts_cart_post_reg_id = ?) and post_st_cd = ? and post_rps_ctgr_cd = ? and post_lvl = ? and regr = ?) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, pRequest.PrtsPostNo, pRequest.PrtsPostNo, cartPost.CartPostRegId, bcnmafiacart.CartPosting, pRequest.CtgrCd, pRequest.PostLvl, pMmbInfo.MmbRegId).
