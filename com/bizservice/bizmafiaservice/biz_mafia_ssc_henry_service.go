@@ -1419,7 +1419,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 
 	// 게시물 파일
 	crdValid = db.Select(`pf.apnd_file_dv_cd				PostApndFileDvCd
-							, if(pf.apnd_file_dv_cd = ?, ?, "")	PostApndFileImgResolCd
+							, if(pf.apnd_file_dv_cd = ?, ?, '')	PostApndFileImgResolCd
 							, pf.post_file_st_cd				TrnfStCd
 							, pf.err_cd							TrnfErrCd
 							, pf.err_msg						TrnfErrMsg
@@ -8669,8 +8669,6 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
 		postFile  bmlmafiacart.PostFileForPostInfoInqV120
 
-		postFileUrl string
-
 		enc, encNew               *utility.ErrNCode
 		err                       error
 		crdValid, preValid        *gorm.DB
@@ -8685,7 +8683,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	getCartNBrdNEntryCheckPostAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
 	if encNew.ErrCode() != nil {
-		return
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 비공개 게시판인 경우
@@ -8697,7 +8695,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 				SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
 				SetErr(err).
 				Logs(myDbmlMmbNtryCartInfo, myDbmlCartBrd)
-			return
+			return reply, false, encNew.Code(), encNew.Msg()
 		} else {
 			// TODO 구독여부 체크는 InqPostInfo() 함수에서 함
 
@@ -8705,7 +8703,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
 			utility.EncConverter(enc, encNew)
 			if encNew.ErrCode() != nil {
-				return
+				return reply, false, encNew.Code(), encNew.Msg()
 			}
 		}
 	}
@@ -8816,7 +8814,8 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	if err != nil {
 		encNew.SetTag("PostInquiry --> Find(&post)").
 			SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
-		return
+
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 	// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
 	if preValid.RowsAffected < 1 {
@@ -8840,26 +8839,30 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 				SetErrCode(bcnmafiacommon.E001201188, bcnmafiacommon.E001201188Caus, bcnmafiacommon.E001201188Msg).
 				SetErr(err).
 				Logs("cartNBrdBPost", cartNBrdBPost)
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		if crdValid.RowsAffected < 1 {
 			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
 				SetErrCode(bcnmafiacommon.E001201189, bcnmafiacommon.E001201189Caus, bcnmafiacommon.E001201189Msg).
 				Logs("cartNBrdBPost", cartNBrdBPost)
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		crdValid = nil
 		if !IsSame(pRequest.CartNo, cartNBrdBPost.CartNo) {
 			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
 				SetErrCode(bcnmafiacommon.E001201190, bcnmafiacommon.E001201190Caus, bcnmafiacommon.E001201190Msg).
 				Logs("cartNBrdBPost", cartNBrdBPost)
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		if !IsSame(pRequest.CartNo, cartNBrdBPost.CartNo) {
 			encNew.SetTag("PostInquiry --> Find(&cartNBrdBPost)").
 				SetErrCode(bcnmafiacommon.E001201191, bcnmafiacommon.E001201191Caus, bcnmafiacommon.E001201191Msg).
 				Logs("cartNBrdBPost", cartNBrdBPost)
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 
 		// 구독게시판인지 여부 확인 후 구독플랜 구매유도
@@ -8867,12 +8870,14 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			IsFalse(myDbmlCartBrd.RlseYn) {
 			encNew.SetTag("PostInquiry --> Find(&post) IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) && IsFalse(myDbmlCartBrd.RlseYn)").
 				SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		} else {
 			// 구독게시판이 아니라면 권한 문제임
 			encNew.SetTag("PostInquiry --> Find(&post) else").
 				SetErrCode(bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg).Log()
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
 	preValid = nil
@@ -9060,7 +9065,8 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		if err != nil {
 			encNew.SetTag("PostInquiry --> Find(&post)").
 				SetErrCode(bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg).SetErr(err)
-			return
+
+			return reply, false, encNew.Code(), encNew.Msg()
 		}
 		// 게시물이 조회가 안되었다면 플랜 또는 권한이 없음
 		if crdValid.RowsAffected < 1 {
@@ -9069,12 +9075,14 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 				IsFalse(myDbmlCartBrd.RlseYn) {
 				encNew.SetTag("PostInquiry --> Find(&post) IsSame(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) && IsFalse(myDbmlCartBrd.RlseYn)").
 					SetErrCode(bcnmafiacommon.E001701109, bcnmafiacommon.E001701109Caus, bcnmafiacommon.E001701109Msg).Log()
-				return
+
+				return reply, false, encNew.Code(), encNew.Msg()
 			} else {
 				// 구독게시판이 아니라면 권한 문제임
 				encNew.SetTag("PostInquiry --> Find(&post) else").
 					SetErrCode(bcnmafiacommon.E001201021, bcnmafiacommon.E001201021Caus, bcnmafiacommon.E001201021Msg).Log()
-				return
+
+				return reply, false, encNew.Code(), encNew.Msg()
 			}
 		}
 		crdValid = nil
@@ -9084,13 +9092,15 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	// enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
 	// utility.EncConverter(enc, encNew)
 	// if encNew.ErrCode() != nil {
-	//	return
+	//
+	//		return reply, false, encNew.Code(), encNew.Msg()
 	// }
 	// 차단회원의 게시물은 조회 불가
 	if IsTrue(post.BlkMmbYn) {
 		encNew.SetTag("PostInquiry --> IsTrue(post.BlkMmbYn)").
 			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg).Log()
-		return
+
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 게시물 첨부파일목록
@@ -9113,7 +9123,8 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	if len(postFiles) < 1 || postFiles == nil {
 		encNew.SetTag("PostInquiry --> len(postFiles) < 1").
 			SetErrCode(bcnmafiacommon.E001201197, bcnmafiacommon.E001201197Caus, bcnmafiacommon.E001201197Msg).Log()
-		return
+
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 요청 첨부파일순번의 첨부파일 구하기
@@ -9126,18 +9137,20 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 
 	// 파일이 없음
-	if len(postFileUrl) < 1 {
-		encNew.SetTag("PostInquiry --> len(postFileUrl) < 1").
+	if len(postFile.PostApndFileOrgUrl) < 1 {
+		encNew.SetTag("PostInquiry --> len(postFile.PostApndFileOrgUrl) < 1").
 			SetErrCode(bcnmafiacommon.E001201198, bcnmafiacommon.E001201198Caus, bcnmafiacommon.E001201198Msg).Log()
-		return
+
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// 변환이 완료된 영상인지 확인
 	if !IsSame(postFile.PostApndFileTrnfInfo.TrnfStCd, bcnmafiacart.PostFileStConvertSuccess) {
-		encNew.SetTag("PostInquiry --> len(postFileUrl) < 1").
+		encNew.SetTag("PostInquiry --> !IsSame(postFile.PostApndFileTrnfInfo.TrnfStCd, bcnmafiacart.PostFileStConvertSuccess)").
 			SetErrCode(bcnmafiacommon.E001201200, bcnmafiacommon.E001201200Caus, bcnmafiacommon.E001201200Msg).
 			Logfs("postFile", postFile)
-		return
+
+		return reply, false, encNew.Code(), encNew.Msg()
 	}
 
 	// GetPresignedCookieForSubPost 쿠키 요청
@@ -9156,7 +9169,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
 	}
 
-	return
+	return reply, true, "", ""
 }
 
 // SscrpPostComentListInq : "SSC-03-001	구독 게시물 댓글 목록 조회"
