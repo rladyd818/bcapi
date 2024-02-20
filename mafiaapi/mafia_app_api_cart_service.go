@@ -51,7 +51,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	// 카르텔 번호가 없다면
 	if len(cartCommonResponse.CartNo) < 1 {
 		// 서비스에서 오류가 없었다면
-		if cartCommonResponse.ResultFlag {
+		if cartCommonResponse.ResultFlag && cartCommonResponse.Reply != nil {
 			// 반환할 서비스 결과를 담음
 			cartCommonResponse.ResponseData, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
 			if err != nil {
@@ -73,7 +73,7 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 	})
 
 	// 등급 갱신 처리가 안되었다면
-	if !ok {
+	if !ok && cartCommonResponse.Reply != nil {
 		// 서비스에서 반환된 응답구조체를 gin.H로 감싸줌
 		cartCommonResponse.ResponseData, err = utility.ConvtStructToMap(cartCommonResponse.Reply)
 		if err != nil {
@@ -87,11 +87,19 @@ func MakeDMapWithRefreshCartMmbGrd(c *gin.Context) {
 		return
 	}
 
+	var rtnMap map[string]interface{}
 	// 서비스의 응답과 등급갱신 응답을 병합
-	rtnMap, _ := utility.MergeStructsToField(cartCommonResponse.Reply, &utility.TargetStruct{
-		FieldName: "cartl_member_grade_chg_info", // d 안에 생성될 키
-		Struct:    cartMmbGrdChgInfo,             // 생성된 키에 저장될 구조체
-	})
+	if cartCommonResponse.Reply != nil {
+		rtnMap, _ = utility.MergeStructsToField(cartCommonResponse.Reply, &utility.TargetStruct{
+			FieldName: "cartl_member_grade_chg_info", // d 안에 생성될 키
+			Struct:    cartMmbGrdChgInfo,             // 생성된 키에 저장될 구조체
+		})
+	} else {
+		rtnMap, _ = utility.ConvtStructToMap(&utility.TargetStruct{
+			FieldName: "cartl_member_grade_chg_info", // d 안에 생성될 키
+			Struct:    cartMmbGrdChgInfo,             // 생성된 키에 저장될 구조체
+		})
+	}
 
 	// 서비스에서 반환된 응답구조체를 gin.H로 감싸줌
 	cartCommonResponse.ResponseData = rtnMap
