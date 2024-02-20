@@ -9145,7 +9145,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 
 	// 변환이 완료된 영상인지 확인
-	if !IsSame(postFile.PostApndFileTrnfInfo.TrnfStCd, bcnmafiacart.PostFileStConvertSuccess) {
+	if !IsSame(postFile.PostApndFileTrnfInfo.TrnfStCd, string(bcnmafiacart.PostFileStConvertSuccess)) {
 		encNew.SetTag("PostInquiry --> !IsSame(postFile.PostApndFileTrnfInfo.TrnfStCd, bcnmafiacart.PostFileStConvertSuccess)").
 			SetErrCode(bcnmafiacommon.E001201200, bcnmafiacommon.E001201200Caus, bcnmafiacommon.E001201200Msg).
 			Logfs("postFile", postFile)
