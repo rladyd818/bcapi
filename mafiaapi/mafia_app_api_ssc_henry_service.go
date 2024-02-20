@@ -231,7 +231,7 @@ func sscrpPostReg(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostRegReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostRegReqV110)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -241,10 +241,10 @@ func sscrpPostReg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostRegV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostRegV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostRegReqV110))
 
 		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiassc.SscrpPostRegReq).CartNo,
+			CartNo:       reqInfo.D.(*bmlmafiassc.SscrpPostRegReqV110).CartNo,
 			Reply:        reply,
 			ResultFlag:   resultFlag,
 			ErrorCode:    errCd,
@@ -302,7 +302,7 @@ func sscrpPostChg(c *gin.Context) {
 		}
 	case bcncommon.V110:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostChgReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiassc.SscrpPostChgReqV110)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -312,10 +312,10 @@ func sscrpPostChg(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.SscrpPostChgV110(db, &mmbInfo, reqInfo.D.(*bmlmafiassc.SscrpPostChgReqV110))
 
 		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiassc.SscrpPostChgReq).CartNo,
+			CartNo:       reqInfo.D.(*bmlmafiassc.SscrpPostChgReqV110).CartNo,
 			Reply:        reply,
 			ResultFlag:   resultFlag,
 			ErrorCode:    errCd,

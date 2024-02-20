@@ -4297,7 +4297,7 @@ func SscrpPostReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpPostRegV110 : "SSC-02-002	구독 게시물 등록 요청"
 // @Summary :
 // @Description :
-func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReq) (
+func SscrpPostRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostRegReqV110) (
 	bmlmafiassc.SscrpPostRegReplyV110, bool, string, string) {
 	var (
 		reply         bmlmafiassc.SscrpPostRegReplyV110
@@ -7365,7 +7365,7 @@ func SscrpPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 // SscrpPostChgV110 : "SSC-02-003	구독 게시물 수정 요청"
 // @Summary :
 // @Description :
-func SscrpPostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostChgReq) (
+func SscrpPostChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiassc.SscrpPostChgReqV110) (
 	reply bmlmafiassc.SscrpPostChgReplyV110, yn bool, errCd string, errMsg string) {
 
 	var (
