@@ -1898,9 +1898,9 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 공개/비공개 확인
 		// TODO 공개 비공개 여부에서 오류가 있을 수 있음. 확인 필요.
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn = ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
-			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, myDbmlCartBrd.RlseYn).
+			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
 		// 부모게시물
 		Joins(`left join cart_post prtscp
 					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`).
@@ -8765,9 +8765,9 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 		// 게시판 상태 : 사용중, 공개/비공개 확인
 		// TODO 공개 비공개 여부에서 오류가 있을 수 있음. 확인 필요.
-		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn = ?) cb
+		Joins(`inner join (select * from cart_brd where brd_no = ? and brd_st_cd = ? and rlse_yn like ?) cb
 					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`,
-			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, myDbmlCartBrd.RlseYn).
+			pRequest.BrdNo, bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(myDbmlCartBrd.RlseYn, "")).
 		// 부모게시물
 		Joins(`left join cart_post prtscp
 					on prtscp.cart_post_reg_id = cp.prts_cart_post_reg_id`).
