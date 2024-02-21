@@ -343,7 +343,7 @@ func getCartNNtryNMmbGrdWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbIn
 	}
 
 	// 개설자 여부 확인
-	if !IsSame(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) {
+	if !IsSameString(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) {
 		encNew.SetTag("getCartNNtryNMmbGrdWithCheckMaster --> !IsSame(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster)").
 			SetErrCode(bcnmafiacommon.E002210006, bcnmafiacommon.E002210006Caus, bcnmafiacommon.E002210006Msg).
 			Logfs("cartMmbGrd.CartMmbDvCd", cartMmbGrd.CartMmbDvCd)
@@ -553,7 +553,7 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem
 	}
 
 	// 카르텔 투표 게시판 상태 확인
-	if !IsSame(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
+	if !IsSameString(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
 		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)").
 			SetErrCode(bcnmafiacommon.E002210002, bcnmafiacommon.E002210002Caus, bcnmafiacommon.E002210002Msg).
 			Logs(cart)
@@ -605,7 +605,7 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiam
 	}
 
 	// 개설자 여부 확인
-	if !IsSame(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) {
+	if !IsSameString(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster) {
 		encNew.SetTag("getCartNVotBrdNNtryNBrdAuthWithCheckMaster --> !IsSame(cartMmbGrd.CartMmbDvCd, bcnmafiacart.CartMmbDvMaster)").
 			SetErrCode(bcnmafiacommon.E002210006, bcnmafiacommon.E002210006Caus, bcnmafiacommon.E002210006Msg).
 			Logfs("cartMmbGrd.CartMmbDvCd", cartMmbGrd.CartMmbDvCd)
@@ -613,7 +613,7 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiam
 	}
 
 	// 카르텔 투표 게시판 상태 확인
-	if !IsSame(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
+	if !IsSameString(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
 		encNew.SetTag("getCartNVotBrdNNtryNBrdAuthWithCheckMaster --> !IsSame(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse)").
 			SetErrCode(bcnmafiacommon.E002210002, bcnmafiacommon.E002210002Caus, bcnmafiacommon.E002210002Msg).
 			Logs(cart)
@@ -813,7 +813,7 @@ func getVotNAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		return
 	}
 
-	if IsSame(cartVot.CartVotStCd, "삭제코드") {
+	if IsSameString(cartVot.CartVotStCd, "삭제코드") {
 		encNew.SetTag("SscrpBrdChg --> Find(&cartBrdAdminGrdAuthInfo)").
 			SetErrCode(bcnmafiacommon.E002210028, bcnmafiacommon.E002210028Caus, bcnmafiacommon.E002210028Msg).
 			SetErr(err).
@@ -881,7 +881,7 @@ func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	}
 
 	// 카르텔 투표 게시판 상태 확인
-	if !IsSame(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
+	if !IsSameString(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse) {
 		encNew.SetTag("getCartNVotBrdNNtryNBrdAuthWithCheckMaster --> !IsSame(cartVotBrd.CartVotBrdStCd, bcnmafiacart.CartVotBrdStUse)").
 			SetErrCode(bcnmafiacommon.E002210002, bcnmafiacommon.E002210002Caus, bcnmafiacommon.E002210002Msg).
 			Logs(cart)
@@ -905,7 +905,7 @@ func getVotNAuthWithCheckOpenVot(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	}
 
 	// 비공개 게시판인 경우 비회원은 오류
-	if IsSame(cartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(mmbNtryCartInfo.MmbRegId) < 1 {
+	if IsSameString(cartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(mmbNtryCartInfo.MmbRegId) < 1 {
 		encNew.SetTag("getVotNAuthWithCheckVotSt --> IsSame(cartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(mmbNtryCartInfo.MmbRegId) < 1").
 			SetErrCode(bcnmafiacommon.E002230018, bcnmafiacommon.E002230018Caus, bcnmafiacommon.E002230018Msg).
 			Logfs("cartVotBrd", cartVotBrd, "mmbNtryCartInfo", mmbNtryCartInfo)
@@ -1153,7 +1153,7 @@ func CartVotBrdReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	cartVotBrdAuth.Regr = pMmbInfo.MmbRegId
 	cartVotBrdAuths = append(cartVotBrdAuths, cartVotBrdAuth)
 	// 투표 게시판 운영자 권한
-	if IsSame(pRequest.AdminAuthSettpYn, bcnmafiacart.FlagY) {
+	if IsSameString(pRequest.AdminAuthSettpYn, bcnmafiacart.FlagY) {
 		cartVotBrdAuth.CartMmbDvCd = bcnmafiacart.CartMmbDvAdmin
 		cartVotBrdAuths = append(cartVotBrdAuths, cartVotBrdAuth)
 	}
@@ -1291,7 +1291,7 @@ func CartVotBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	// 카르텔 투표 게시판 정보 변경 여부 확인 - 동일하면 더이상 처리하지 않고 오류 반환
-	if IsSame(cartVotBrd.BrdNm, pRequest.CartVotBrdNm) && IsSame(cartVotBrd.RlseYn, pRequest.VotRlseSettpYn) {
+	if IsSameString(cartVotBrd.BrdNm, pRequest.CartVotBrdNm) && IsSameString(cartVotBrd.RlseYn, pRequest.VotRlseSettpYn) {
 		encNew.SetTag("CartVotBrdChg --> Find(&cartVotBrdAuth)").
 			SetErrCode(bcnmafiacommon.E002210021, bcnmafiacommon.E002210021Caus, bcnmafiacommon.E002210021Msg).
 			Logfs("cartVotBrd", cartVotBrd, "pRequest", pRequest)
@@ -1357,7 +1357,7 @@ func CartVotBrdChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	crdValid = nil
 
 	// 요청정보에 운영자 관리 권한 허용일 경우
-	if IsSame(pRequest.AdminAuthSettpYn, bcnmafiacart.FlagY) {
+	if IsSameString(pRequest.AdminAuthSettpYn, bcnmafiacart.FlagY) {
 		// 현재 운영자 관리 권한이 없는 경우에 관리 권한 추가
 		if !isAuthAdmin {
 			// 투표 게시판 개설자 권한
@@ -1531,7 +1531,7 @@ func CartVotBrdDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 게시판 정렬 순번 변경
 	for _, brd := range cartVotBrds {
-		if !IsSame(pRequest.CartVotBrdNo, brd.CartVotBrdNo) {
+		if !IsSameString(pRequest.CartVotBrdNo, brd.CartVotBrdNo) {
 			brd.SrtSeq = seq
 			brd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 			brd.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
@@ -1630,7 +1630,7 @@ func CartVotBrdListChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 요청정보의 삭제 게시판 목록에 따라
 		for _, brdNo := range pRequest.CartVotDelBrdNoList {
 			// 게시판 번호가 동일할 경우 삭제 목록에 추가
-			if IsSame(brd.CartVotBrdNo, brdNo) {
+			if IsSameString(brd.CartVotBrdNo, brdNo) {
 				brd.SrtSeq = -1
 				brd.CartVotBrdStCd = bcnmafiacart.CartVotBrdStUnused
 				cartVotBrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
@@ -1641,7 +1641,7 @@ func CartVotBrdListChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		// 요청정보의 수정할 게시판 목록에 따라
 		for _, updateBrd := range pRequest.CartVotBrdList {
 			// 게시판 번호가 동일할 경우 수정 목록에 추가
-			if IsSame(brd.CartVotBrdNo, updateBrd.BrdNo) {
+			if IsSameString(brd.CartVotBrdNo, updateBrd.BrdNo) {
 				brd.SrtSeq = updateBrd.BrdSrtSeq
 				cartVotBrd.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 				cartVotBrd.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
@@ -1884,7 +1884,7 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	//	"myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 비공개 게시판인 경우 비회원은 조회 불가
-	if IsSame(myDbmlCartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(myDbmlMmbNtryCartInfo.MmbRegId) < 1 {
+	if IsSameString(myDbmlCartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(myDbmlMmbNtryCartInfo.MmbRegId) < 1 {
 		encNew.SetTag("CartVotBrdPrgrListInq --> Find(&cartVotBaseVos)").
 			SetErrCode(bcnmafiacommon.E002230018, bcnmafiacommon.E002230018Caus, bcnmafiacommon.E002230018Msg)
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -2109,7 +2109,7 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	//	"myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
 	// 비공개 게시판인 경우 비회원은 조회 불가
-	if IsSame(myDbmlCartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(myDbmlMmbNtryCartInfo.MmbRegId) < 1 {
+	if IsSameString(myDbmlCartVotBrd.RlseYn, bcnmafiacart.FlagN) && len(myDbmlMmbNtryCartInfo.MmbRegId) < 1 {
 		encNew.SetTag("CartVotBrdPrgrListInq --> Find(&cartVotBaseVos)").
 			SetErrCode(bcnmafiacommon.E002230018, bcnmafiacommon.E002230018Caus, bcnmafiacommon.E002230018Msg)
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -2335,7 +2335,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	//	db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	//if encNew.ErrCode() != nil {
 	//	// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-	//	if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+	//	if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 	//		return reply, false, encNew.Code(), encNew.Msg()
 	//	}
 	//}
@@ -2807,7 +2807,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -2938,7 +2938,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 	// 선택지내용사용여부에 따른 별도의 처리는 하지 않음. 내용을 체크할지 어떤 것을 체크할지의 명확한 기준이 없음
 	//// 선택지내용사용여부가 Y 인 경우 세보내용이 조회되지 않았으면 오류
-	//if IsSame(cartVotOptoDtlsInfo.OptoCttUseYn, bcnmafiacart.FlagY) && IsEmptyString(cartVotOptoDtlsInfo.OptoCtt) {
+	//if IsSameString(cartVotOptoDtlsInfo.OptoCttUseYn, bcnmafiacart.FlagY) && IsEmptyString(cartVotOptoDtlsInfo.OptoCtt) {
 	//	encNew.SetTag("CartVotInfoInq --> Find(&cartVotOptoDtlsInfo)").
 	//		SetErrCode(bcnmafiacommon.E002230021, bcnmafiacommon.E002230021Caus, bcnmafiacommon.E002230021Msg).
 	//		Logfs("cartVotOptoDtlsInfo", cartVotOptoDtlsInfo)
@@ -2977,9 +2977,9 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	reply.OptoThumnImg.ImgPatCnt = int64(len(reply.OptoThumnImg.OptoThumnImgPatList))
 
 	// 선택지내용사용여부가 Y 인 경우 첨부파일 및 소셜목록 조회
-	if IsSame(cartVotOptoDtlsInfo.OptoCttUseYn, bcnmafiacart.FlagY) {
+	if IsSameString(cartVotOptoDtlsInfo.OptoCttUseYn, bcnmafiacart.FlagY) {
 		// 선택지첨부파일코드가 이미지인 경우
-		if IsSame(cartVotOptoDtlsInfo.OptoApndFileCd, bcnmafiacart.OptoApndFilePoto) {
+		if IsSameString(cartVotOptoDtlsInfo.OptoApndFileCd, bcnmafiacart.OptoApndFilePoto) {
 
 			// 투표 선택지 첨부 썸네일 이미지 목록
 			crdValid = votOptoInfo.Session(&gorm.Session{})
@@ -3087,7 +3087,7 @@ func CartVotOptoDtlsInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`)
 
 	// 정렬
-	if IsSame(pRequest.OptoPtcnMmbListSrtCd, bcnmafiacart.CartVotSrtHr) {
+	if IsSameString(pRequest.OptoPtcnMmbListSrtCd, bcnmafiacart.CartVotSrtHr) {
 		// 보팅 시간순
 		crdValid = crdValid.Order(`mcvi.votday asc`)
 	} else {
@@ -3150,7 +3150,7 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -3405,7 +3405,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		} else {
 			encNew.SetErr(nil).SetErrCode("", "", "")
@@ -3531,7 +3531,7 @@ func CartVotComentReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 댓글 등록 비활성화 확인
-	if IsSame(cartVotBaseInfoVo.ComentWrtgYn, bcnmafiacart.FlagN) {
+	if IsSameString(cartVotBaseInfoVo.ComentWrtgYn, bcnmafiacart.FlagN) {
 		encNew.SetTag("CartVotInfoInq --> IsSame(cartVotBaseInfoVo.ComentWrtgYn, bcnmafiacart.FlagN)").
 			SetErrCode(bcnmafiacommon.E001201095, bcnmafiacommon.E001201095Caus, bcnmafiacommon.E001201095Msg).
 			Logfs("uprComment", uprComment)
@@ -3642,7 +3642,7 @@ func CartVotComentChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -3837,7 +3837,7 @@ func CartVotComentDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -4028,7 +4028,7 @@ func CartVotComentDcl(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo)
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -4341,7 +4341,7 @@ func CartVotComentListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			//encNew.Loggingf("!IsSame(encNew.Code(), bcnmafiacommon.E002230006)", myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd)
 			return reply, false, encNew.Code(), encNew.Msg()
 		} else {
@@ -4507,7 +4507,7 @@ func CartVotComentInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo, pRequest.CartVotNo, []string{bcnmafiacart.CartVotStIng, bcnmafiacart.CartVotStEnd})
 	if encNew.ErrCode() != nil {
 		// 투표 종료도 조회 가능하기 때문에 종료가 아닌 경우에만 오류
-		if !IsSame(encNew.Code(), bcnmafiacommon.E002230006) {
+		if !IsSameString(encNew.Code(), bcnmafiacommon.E002230006) {
 			//encNew.Loggingf("!IsSame(encNew.Code(), bcnmafiacommon.E002230006)", myDbmlCart, myDbmlCartVotBrd, myDbmlCartVot, myDbmlMmbNtryCartInfo, mmbInfo, myDbmlCartMmbGrd)
 			return reply, false, encNew.Code(), encNew.Msg()
 		} else {

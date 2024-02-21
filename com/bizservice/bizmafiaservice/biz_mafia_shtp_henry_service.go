@@ -752,7 +752,7 @@ func ShtplPostChg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 동영상 수정은 불가능하므로 첨부파일 코드 검사하여 동영상이 존재하면 오류 반환
 	for _, v := range pRequest.PostFileList {
-		if IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+		if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
 			encNew.SetTag("ShtplPostChg --> IsSame(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo)").
 				SetErrCode(bcnmafiacommon.E002400001, bcnmafiacommon.E002400001Caus, bcnmafiacommon.E002400001Msg).
 				Log()
@@ -872,7 +872,7 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
 
 	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
-	if IsSame(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+	if IsSameString(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
 		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
@@ -984,9 +984,9 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 					encNew.Loggingf("mediaConvertClient.GetJob(v.TrnfId)", "v.TrnfId", v.TrnfId)
 				} else {
 					// 변환완료, 변환중지, 변환오류가 아닐 때 변환작업 중지 요청
-					if !(IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfComplete) ||
-						IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfCanceled) ||
-						IsSame(jobInfo.JobSt, bcnmafiacart.PostFileVideoTrnfError)) {
+					if !(IsSameString(jobInfo.JobSt, string(bcnmafiacart.PostFileVideoTrnfComplete)) ||
+						IsSameString(jobInfo.JobSt, string(bcnmafiacart.PostFileVideoTrnfCanceled)) ||
+						IsSameString(jobInfo.JobSt, string(bcnmafiacart.PostFileVideoTrnfError))) {
 						err = mediaConvertClient.CancelJob(v.TrnfId)
 						if err != nil {
 							encNew.CustomLogfs(bcncommon.SystemLogHookStreamJob, "ShtplPostDel --> mediaConvertClient.CancelJob(v.TrnfId)", "v.TrnfId", v.TrnfId)
@@ -1136,7 +1136,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	preValid = nil
 
 	// 게시물 상태에 따른 오류 처리
-	if IsSame(post.CartPostStCd, bcnmafiacart.CartPostDeleted) {
+	if IsSameString(post.CartPostStCd, bcnmafiacart.CartPostDeleted) {
 		enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
 		utility.EncConverter(enc, encNew)
 		if encNew.ErrCode() != nil {
@@ -1146,8 +1146,8 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	}
 
 	// 차단회원의 게시물은 조회 불가
-	if IsTrue(post.BlkMmbYn) {
-		encNew.SetTag("PostInquiry --> IsTrue(post.BlkMmbYn)").
+	if IsTrueString(post.BlkMmbYn) {
+		encNew.SetTag("PostInquiry --> IsTrueString(post.BlkMmbYn)").
 			SetErrCode(bcnmafiacommon.E001201112, bcnmafiacommon.E001201112Caus, bcnmafiacommon.E001201112Msg).Log()
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
@@ -1156,15 +1156,15 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 	// ApndFileUrl : 구독게시물이 아닌 첨부파일인 경우에만 값이 있음.
 	// 구독이미지는 조합에 의해 'SSC-02-006	구독 게시글 첨부파일 다운로드' API 를 통해 이미지를 조회함.
 	// 이미지는 이미지 크기에 따라 분할 될 수 있음
-	if IsTrue(post.FileApndYn) {
+	if IsTrueString(post.FileApndYn) {
 		postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
-			post.CartPostRegId,       // 게시물등록아이디
-			bcnmafiacart.ImgSize1,    // 이미지 해상도 코드
-			IsTrue(post.BlkMmbYn),    // 차단회원여부
-			post.BrdTypCd,            // 게시판구분코드
-			IsTrue(post.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
-			IsTrue(post.AdminAuthYn), // 운영자 여부
-			post.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+			post.CartPostRegId,             // 게시물등록아이디
+			bcnmafiacart.ImgSize1,          // 이미지 해상도 코드
+			IsTrueString(post.BlkMmbYn),    // 차단회원여부
+			post.BrdTypCd,                  // 게시판구분코드
+			IsTrueString(post.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+			IsTrueString(post.AdminAuthYn), // 운영자 여부
+			post.MmbPostSscrpYn,            // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
 		)
 	}
 
@@ -1172,7 +1172,7 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		postFiles = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 	}
 
-	if IsTrue(post.VotYn) {
+	if IsTrueString(post.VotYn) {
 		var votsNItems []bmlmafiacart.VotNItemForPostInfoInq
 		// 투표정보와 항목목록 조회
 		err = db.Select(`pv.post_vot_no 							PostVotNo
@@ -1451,7 +1451,7 @@ func ShtplPostDclReq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> Find(&cartPost)", cartPost)
 
 	// 게시물 상태에 따른 오류 처리
-	if !IsSame(cartPost.PostStCd, bcnmafiacart.CartPosting) {
+	if !IsSameString(cartPost.PostStCd, bcnmafiacart.CartPosting) {
 		enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
 		if enc != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
@@ -1616,7 +1616,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 
 	// 일반/공지/구독 게시물은 등록과 동시에 '게시중' 이기 때문에 상태 체크하지 않음
 	// // 게시물 변환중 상태 확인
-	// if !IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// if !IsSameString(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//	encNew.SetTag("ShtplVideoTrnfRsltProc --> Find(&shtplVideoTrnfRsltVo)").
 	//		// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//		SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
@@ -1732,7 +1732,7 @@ func ShtplVideoTrnfRsltProc(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfRs
 
 	postFile.PostFileStCd = string(PostFiltStCdMapFromLambda[bcnmafiacart.ErrStreamingLambda(pRequest.ErrCd)])
 	// 작업 생성 성공하여 컨버팅 중이면 변환오류 체크
-	if IsSame(postFile.PostFileStCd, string(bcnmafiacart.PostFileStConverting)) {
+	if IsSameString(postFile.PostFileStCd, string(bcnmafiacart.PostFileStConverting)) {
 		postFile.PostFileStCd = string(PostFiltStCdMapFromMediaConverter[bcnmafiacart.ErrMediaConverter(pRequest.JobInfo.ErrCd)])
 	}
 	postFile.ErrCd = pRequest.ErrCd
@@ -1945,7 +1945,7 @@ func ShtplVideoTrnfIdUpdate(db *gorm.DB, pRequest *bmlmafiashtp.ShtplVideoTrnfId
 	}
 
 	// // 게시물 변환중 상태 확인
-	// if IsSame(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
+	// if IsSameString(shtplVideoTrnfRsltVo.PostStCd, bcnmafiacart.CartPostConvertingMedia) {
 	//		encNew.SetTag("ShtplVideoTrnfIdUpdate --> Find(&shtplVideoTrnfRsltVo)").
 	//			// 게시물이 변환중 상태에서만 하단 처리가 가능함
 	//			SetErrCode(bcnmafiacommon.E002400009, bcnmafiacommon.E002400009Caus+shtplVideoTrnfRsltVo.PostStNm, bcnmafiacommon.E002400009Msg)
