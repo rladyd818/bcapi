@@ -1468,7 +1468,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		rPostFile.PostApndFileOrgUrl = v.PostApndFileOrgUrl
 
 		// 영상인 경우 메타데이터 조회
-		if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) && len(v.PostApndFileOrgUrl) > 0 {
+		if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) &&
+			len(v.PostApndFileOrgUrl) > 0 &&
+			// 영상변환이 정상적으로 완료된 경우에만 메타데이터 존재함
+			IsSameString(v.TrnfStCd, string(bcnmafiacart.PostFileStConvertSuccess)) {
 			/*
 				메타데이터는 클라이언트에서 업로드한 s3 파일의 태그에 저장되어 있음
 				s3 업로드는 클라이언트에서 직접 서버를 거치지 않고 업로드하기 때문에 경로를 별도로 저장해 놓지 않았기에 람다에서의 저장 규칙에 따라 경로를 파싱하여 사용
@@ -1494,14 +1497,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			pathSegments := strings.Split(urlNQueryStrings[0], bcnmafiacart.UrlSegmentSeparator)
 			// path 로 조합
 			objectKey = path.Join(pathSegments[3:]...)
-			if !IsSameString(v.TrnfStCd, string(bcnmafiacart.PostFileStConvertSuccess)) {
-				// 확장자 확인을 위한 분리
-				splitDots := strings.Split(urlNQueryStrings[0], bcnmafiacart.DotSeparator)
-				// 확장자
-				extention := bcnmafiacart.DotSeparator + splitDots[len(splitDots)-1]
-				// 확장자 제거
-				objectKey = strings.ReplaceAll(objectKey, extention, bcnmafiacart.InitString)
-			}
+
 			var bucketName string
 			switch brdDvCd {
 			case bcnmafiacart.CartBrdTypeShortPle:
@@ -1512,27 +1508,20 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 				bucketName = app.GetConfig().GenPostStreamingSetting.InputBucket
 			}
 
+			// 태그 가져오기
 			tagsMap, err := s3Client.GetObjectTags(bucketName, objectKey)
 			if err != nil {
-				// 변환성공하지 않은 경우는 파일이 업로드 되지 않아 조회하지 못했을 수 있음
-				if !IsSameString(v.TrnfStCd, string(bcnmafiacart.PostFileStConvertSuccess)) {
-					encNew.Loggingf("s3Client.GetObjectTags()", "v.TrnfStCd", v.TrnfStCd, "bucketName", bucketName, "objectKey", objectKey)
-				} else {
-					encNew.SetTag("PostFilesInquiry --> awssdk.NewS3Client()").
-						SetErrCode(bcnmafiacommon.E001201193, bcnmafiacommon.E001201193Caus, bcnmafiacommon.E001201193Msg).
-						SetErr(err).Log()
-					return
-				}
+				encNew.SetTag("PostFilesInquiry --> awssdk.NewS3Client()").
+					SetErrCode(bcnmafiacommon.E001201193, bcnmafiacommon.E001201193Caus, bcnmafiacommon.E001201193Msg).
+					SetErr(err).Log()
+				return
 			}
 
 			{ // 구독게시물의 경우 파일상태코드가 변환완료 상태일 때, 조회한 url에서 파일명부분을 제외한 도메인+경로를 인자로하여 쿠키를 얻어냄
 				// 구독게시물 여부 확인
 				if sscrpBrdYN {
-					// 파일상태코드 CA04100007(PostFileStConvertSuccess) 확인
-					if IsSameString(v.TrnfStCd, string(bcnmafiacart.PostFileStConvertSuccess)) {
-						// 덮어씌워져도 무관 - 왜냐면 같은 디렉토리에 첨부파일이 있기 때문. 디렉토리에 인가를 받을 것이기에...
-						targetCookieData = v.PostApndFileOrgUrl
-					}
+					// 덮어씌워져도 무관 - 왜냐면 같은 디렉토리에 첨부파일이 있기 때문. 디렉토리에 인가를 받을 것이기에...
+					targetCookieData = v.PostApndFileOrgUrl
 				}
 			}
 
@@ -1550,11 +1539,11 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
-					encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoWidth\"]").
-						SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
-						SetErr(err).Log()
+					//encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoWidth\"]").
+					//	SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
+					//	SetErr(err).Log()
+					encNew.Loggingf("PostFilesInquiry --> tagsMap[\"VideoWidth\"]", bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg)
 				}
-				// rPostFile.CttMetaData.CttOrgResolWdth, _ = strconv.ParseInt(*tagsMap["VideoWidth"], 10, 64)
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
 				if videoWidthPtr, ok := tagsMap["VideoHght"]; ok && videoWidthPtr != nil {
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
@@ -1567,11 +1556,11 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
-					encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoHeight\"]").
-						SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
-						SetErr(err).Log()
+					//encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoHeight\"]").
+					//	SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
+					//	SetErr(err).Log()
+					encNew.Loggingf("PostFilesInquiry --> tagsMap[\"VideoHeight\"]", bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg)
 				}
-				// rPostFile.CttMetaData.CttOrgResolHght, _ = strconv.ParseInt(*tagsMap["VideoHeight"], 10, 64)
 				rPostFile.CttMetaData.CttOrgRllgDrct = 0
 				rPostFile.CttMetaData.CttLenSec = ""
 			}
@@ -1961,8 +1950,8 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 		}
 		var cartNBrdBPost cartNBrdBPostNo
 		crdValid = db.Select(`c.cart_no	CartNo
-									cb.brd_no BrdNo
-									cp.bltn_no BltnNo`).
+									, cb.brd_no BrdNo
+									, cp.bltn_no BltnNo`).
 			Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
 			Joins(`inner join cart_brd cb
 						on cb.cart_brd_reg_id = cp.cart_brd_reg_id`).
