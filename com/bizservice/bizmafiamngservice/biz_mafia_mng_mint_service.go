@@ -3271,7 +3271,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 				uploadImgFileNm := strconv.Itoa(int(cartNftTmp.NftTknId)) + ".png"
 
 				uploadOutput, err := imageUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftNewCrdFile]),
 					Key:    aws.String(cartNftFileUpUrl + uploadImgFileNm),
 					Body:   fImage,
 				})
@@ -3370,7 +3370,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 				jsonFile, err := os.Open(nftJsonFileUrl)
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
-					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]),
+					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftNewCrdFile]),
 					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
 					Body:   jsonFile,
 				})
