@@ -419,24 +419,24 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postList {
-		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+		if IsSameString(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
-				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
+			if !(IsSameString(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
+				IsSameString(v.Ctt, bcnmafiacart.BlkPost)) {
 				postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn),    // 차단회원여부
-					v.BrdTypCd,            // 게시판구분코드
-					IsTrue(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
-					IsTrue(v.AdminAuthYn), // 운영자 여부
-					v.MmbPostSscrpYn,      // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+					IsTrueString(v.BlkMmbYn),    // 차단회원여부
+					v.BrdTypCd,                  // 게시판구분코드
+					IsTrueString(v.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
+					IsTrueString(v.AdminAuthYn), // 운영자 여부
+					v.MmbPostSscrpYn,            // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
 				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 					}
-					if IsSame(v.BltnNo, w.BltnNo) {
+					if IsSameString(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
 						continue
 					}
