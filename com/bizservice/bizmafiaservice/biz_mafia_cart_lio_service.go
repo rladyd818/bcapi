@@ -1883,37 +1883,59 @@ func getPresignedUrlForCartVideoUpldV2(pBrdTypCd string, pFileNm string, strmVid
 //	}
 func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duration) ([]*http.Cookie, error) {
 	var (
-		base64EncPk      = app.GetConfig().SubPostStreamingSetting.PrvtKy
-		cloudfrontKeyId  = app.GetConfig().SubPostStreamingSetting.KyId                // ex) K3F71XLR7PX9P1
-		cloudfrontDomain = app.GetConfig().SubPostStreamingSetting.StreamingDomainName // ex) devstrmsub.mafinft.com
-		allowedDomain    = app.GetConfig().ServiceNetworkDomain                        // ex) dev.mafinft.com
+		strmVideoDomain = app.GetConfig().SubPostStreamingSetting.StreamingDomainName // ex) https://devstrmsub.mafinft.com
+		strmVideoPath   string                                                        // ex) d75bxhj512adp09bfgh5 -> "랜덤문자열20자", 환경구성참고
+
+		allowedResources string // ex) https://devstrmsub.mafinft.com/d75bxhj512adp09bfgh5/*
 	)
 
-	u, err := url.Parse(sscrpStrmFileUrl)
-	if strings.Compare(u.Scheme+"://"+u.Host, cloudfrontDomain) != 0 { // dev, prd 방어
-		return nil, fmt.Errorf("invalid url for presigning cookie, host of param: %s, expected: %s", u.Scheme+"://"+u.Host, cloudfrontDomain)
-	}
-
-	// private bucket 에 연결된  cloudfront 액세스용 개인키 decode
-	decodedPk, err := base64.RawStdEncoding.DecodeString(base64EncPk)
+	// cookie 서명 키 획득
+	signingKey, err := getCloudFrontSigningKey()
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode pk for cloudfront")
+		return nil, err
 	}
 
-	signingKey := awssdk.SigningKey{
-		KeyId:      cloudfrontKeyId,
-		PrivateKey: string(decodedPk),
+	u, err := url.Parse(sscrpStrmFileUrl)
+
+	// dev, prd 방어 및 도메인을 통한 변환완료 검증
+	if strings.Compare(u.Scheme+"://"+u.Host, strmVideoDomain) != 0 {
+		return nil, fmt.Errorf("invalid url for presigning cookie, host of param: %s, expected: %s", u.Scheme+"://"+u.Host, strmVideoDomain)
 	}
 
-	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, allowedDomain)
+	lastIndex := strings.LastIndex(u.Path, "/")
+	if lastIndex == -1 || lastIndex == len(u.Path) {
+		return nil, fmt.Errorf("invalid video path, lastIndex of '/': %d, path: %s", lastIndex, u.Path)
+	}
+	strmVideoPath = u.Path[:lastIndex]
+
+	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, strmVideoDomain, strmVideoPath)
 	if err != nil {
 		return nil, errors.Wrap(err, "NewCloudFrontCookieSigner error")
 	}
 
-	signedCookies, err := cfs.GetSignedCookies(sscrpStrmFileUrl, duration)
+	allowedResources = strmVideoDomain + strmVideoPath + "/*"              // 하위 모든 파일에 대해 접근 허용(.m3u8, .ts)
+	signedCookies, err := cfs.GetSignedCookies(allowedResources, duration) // allowedResources 에 대한 접근권한을 가진 쿠키 생성
 	if err != nil {
 		return nil, fmt.Errorf("GetSignedCookies error: %s, url: %s", err.Error(), sscrpStrmFileUrl)
 	}
 
 	return signedCookies, nil
+}
+
+// getCloudFrontSigningKey 구독 게시물 스트리밍 파일 수신용
+func getCloudFrontSigningKey() (awssdk.SigningKey, error) {
+	var (
+		keyId        = app.GetConfig().SubPostStreamingSetting.KyId
+		base64prvtKy = app.GetConfig().SubPostStreamingSetting.PrvtKy
+	)
+
+	decodedPk, err := base64.RawStdEncoding.DecodeString(base64prvtKy)
+	if err != nil {
+		return awssdk.SigningKey{}, errors.Wrap(err, "failed to decode pk for cloudfront")
+	}
+
+	return awssdk.SigningKey{
+		KeyId:      keyId,
+		PrivateKey: string(decodedPk),
+	}, nil
 }
