@@ -3119,7 +3119,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 					cart_nft_ming_jsn_destn, regdt, regr, moddt, modifr`)
 	d = d.Table("cart_nft_ming_info")
 	d = d.Where("cart_nft_ming_st_cd = 'NF02400002'")
-	d = d.Where("cart_nft_ming_reg_id = 'KM20231212110701Lh01'")
+	//d = d.Where("cart_nft_ming_reg_id = 'KM20231212110701Lh01'")
 	rows, err := d.Scan(&cartNftMingInfoList).Rows()
 	defer func(rows *sql.Rows) {
 		err := rows.Close()
@@ -3426,7 +3426,7 @@ func KlaytnNewCartNftImgCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pImg
 	dmtest = dmtest.Joins("inner join cart_nft_item_cmbn_info cnici on cmnics.cart_nft_ming_reg_id = cmnics.cart_nft_ming_reg_id and cmnics.cart_nft_item_cmbn_reg_id = cnici.cart_nft_item_cmbn_reg_id and cnici.cart_nft_item_cmbn_st_cd = 'NF02800002'")
 	dmtest = dmtest.Joins("inner join cart_nft_ming_cmbn_cnnt_info cnmcci on cnici.cart_nft_item_cmbn_reg_id = cnmcci.cart_nft_item_cmbn_reg_id")
 	dmtest = dmtest.Joins("inner join cart_nft_ming_ctgr_info cnmci on cnmcci.cart_nft_ming_ctgr_reg_id = cnmci.cart_nft_ming_ctgr_reg_id and cnmci.ming_ctgr_st_cd  = 'NF03000002'")
-	dmtest = dmtest.Where("cnmi.cart_nft_ming_reg_id = ? and cnici.cart_nft_item_cmbn_reg_id = ?", pImgCreReqInfo.CartNftMingRegId, pImgCreReqInfo.CartNftItemCmbnRegId)
+	dmtest = dmtest.Where("cnmi.cart_nft_ming_reg_id = ? and cnmci.cart_nft_ming_reg_id = ? and cnici.cart_nft_item_cmbn_reg_id = ?", pImgCreReqInfo.CartNftMingRegId, pImgCreReqInfo.CartNftMingRegId, pImgCreReqInfo.CartNftItemCmbnRegId)
 	dmtest = dmtest.Order("cnmci.srt_seq")
 	if err := dmtest.Scan(&tmpCartNftMingCtgrInfoList).Error; err != nil {
 		utility.PrintLog(pAdmnInfo, bcncommon.SystemLogError, "KlaytnNewCartNftImgCre-->tmpCartNftMingCtgrInfoList", err.Error())
