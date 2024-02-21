@@ -1511,10 +1511,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// 태그 가져오기
 			tagsMap, err := s3Client.GetObjectTags(bucketName, objectKey)
 			if err != nil {
-				encNew.SetTag("PostFilesInquiry --> awssdk.NewS3Client()").
-					SetErrCode(bcnmafiacommon.E001201193, bcnmafiacommon.E001201193Caus, bcnmafiacommon.E001201193Msg).
-					SetErr(err).Log()
-				return
+				encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201193, bcnmafiacommon.E001201193Caus, bcnmafiacommon.E001201193Msg, err)
 			}
 
 			{ // 구독게시물의 경우 파일상태코드가 변환완료 상태일 때, 조회한 url에서 파일명부분을 제외한 도메인+경로를 인자로하여 쿠키를 얻어냄
@@ -1532,16 +1529,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolWdth, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
-						encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoWidth\"]").
-							SetErrCode(bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg).
-							SetErr(err).Log()
-						return
+						encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg, err)
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
-					//encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoWidth\"]").
-					//	SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
-					//	SetErr(err).Log()
 					encNew.Loggingf("PostFilesInquiry --> tagsMap[\"VideoWidth\"]", bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg)
 				}
 				// "VideoWidth" 키가 맵에 있는지 확인하고 값이 nil이 아닌지 확인
@@ -1549,16 +1540,10 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					// 역참조하여 실제 string 값을 가져오고, 이를 int64로 변환
 					rPostFile.CttMetaData.CttOrgResolHght, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
-						encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoHeight\"]").
-							SetErrCode(bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg).
-							SetErr(err).Log()
-						return
+						encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg, err)
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
-					//encNew.SetTag("PostFilesInquiry --> tagsMap[\"VideoHeight\"]").
-					//	SetErrCode(bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg).
-					//	SetErr(err).Log()
 					encNew.Loggingf("PostFilesInquiry --> tagsMap[\"VideoHeight\"]", bcnmafiacommon.E001201194, bcnmafiacommon.E001201194Caus, bcnmafiacommon.E001201194Msg)
 				}
 				rPostFile.CttMetaData.CttOrgRllgDrct = 0
