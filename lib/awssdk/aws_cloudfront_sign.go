@@ -50,7 +50,7 @@ func NewCloudFrontCookieSigner(signingKey SigningKey, domain string, path string
 
 	return &CloudFrontCookieSigner{
 		sign.NewCookieSigner(signingKey.KeyId, pk,
-			withDomain(domain), withPath(path), withSecure(true)),
+			withDomain(domain), withPath("/"), withSecure(true)),
 	}, nil
 }
 
