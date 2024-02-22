@@ -9145,7 +9145,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		// c - gin.Context
-		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
+		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
 	}
 
 	return reply, true, "", ""
