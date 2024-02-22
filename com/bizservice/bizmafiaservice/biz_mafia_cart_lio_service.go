@@ -1906,7 +1906,7 @@ func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duratio
 	if lastIndex == -1 || lastIndex == len(u.Path) {
 		return nil, fmt.Errorf("invalid video path, lastIndex of '/': %d, path: %s", lastIndex, u.Path)
 	}
-	strmVideoPath = u.Path[:lastIndex]
+	strmVideoPath = u.Path[:lastIndex] + "/"
 
 	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, u.Host, strmVideoPath)
 	if err != nil {

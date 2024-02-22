@@ -1498,14 +1498,15 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			// path 로 조합
 			objectKey = path.Join(pathSegments[3:]...)
 
+			// 버킷명을 config 에서 가져오기 - 스트리밍 영상 변환이 완료된 파일의 태그를 조회할 것이기에 아웃품버킷으로 설정
 			var bucketName string
 			switch brdDvCd {
 			case bcnmafiacart.CartBrdTypeShortPle:
-				bucketName = app.GetConfig().ShtplPostStreamingSetting.InputBucket
+				bucketName = app.GetConfig().ShtplPostStreamingSetting.OutputBucket
 			case bcnmafiacart.CartBrdTypeSscrp:
-				bucketName = app.GetConfig().SubPostStreamingSetting.InputBucket
+				bucketName = app.GetConfig().SubPostStreamingSetting.OutputBucket
 			default:
-				bucketName = app.GetConfig().GenPostStreamingSetting.InputBucket
+				bucketName = app.GetConfig().GenPostStreamingSetting.OutputBucket
 			}
 
 			// 태그 가져오기
@@ -9146,7 +9147,6 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		// c - gin.Context
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
 	}
-	c.Header("Access-Control-Allow-Headers", "Set-Cookie")
 
 	return reply, true, "", ""
 }
