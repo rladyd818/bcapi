@@ -3210,7 +3210,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 			dSmctrtInfo = dSmctrtInfo.Where("cart_reg_id = ?", cartNftMingInfo.CartRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("smctrt_reg_id = ?", cartNftMingInfo.SmctrtRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", cartNftMingInfo.BlkchnDvCd)
-			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400006'")
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
 			err = dSmctrtInfo.Find(&smctrtInfo).Error
 			if err != nil {
 				utility.PrintLog("", bcncommon.SystemLogError, "KlaytnNewCartNftCre-->smctrtInfo", err.Error())
@@ -3371,7 +3371,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftNewCrdFile]),
-					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
+					Key:    aws.String(nftJsonFileNm),
 					Body:   jsonFile,
 				})
 				if err != nil {
