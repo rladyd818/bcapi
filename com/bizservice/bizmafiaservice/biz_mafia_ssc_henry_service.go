@@ -9147,6 +9147,8 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		// c - gin.Context
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
 	}
+	c.Header("Access-Control-Allow-Headers", "Set-Cookie")
+	c.Header("Access-Control-Allow-Origin", "*")
 
 	return reply, true, "", ""
 }
