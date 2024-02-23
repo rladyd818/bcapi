@@ -9145,8 +9145,9 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	c.SetSameSite(http.SameSiteNoneMode)
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
-		// c - gin.Context
-		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
+		// c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
+		cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
+		c.Writer.Header().Add("Set-Cookie", cookieString)
 	}
 	c.Header("Access-Control-Allow-Headers", "Set-Cookie")
 	c.Header("Access-Control-Allow-Origin", "*")
