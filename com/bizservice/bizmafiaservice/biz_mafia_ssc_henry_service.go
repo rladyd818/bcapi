@@ -9142,6 +9142,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		return
 	}
 
+	c.SetSameSite(http.SameSiteNoneMode)
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		// c - gin.Context
@@ -9149,6 +9150,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 	c.Header("Access-Control-Allow-Headers", "Set-Cookie")
 	c.Header("Access-Control-Allow-Origin", "*")
+	c.SetSameSite(http.SameSiteDefaultMode)
 
 	return reply, true, "", ""
 }

@@ -1908,7 +1908,7 @@ func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duratio
 	}
 	strmVideoPath = u.Path[:lastIndex] + "/"
 
-	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, ".mafinft.com", strmVideoPath)
+	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, "", strmVideoPath)
 	if err != nil {
 		return nil, errors.Wrap(err, "NewCloudFrontCookieSigner error")
 	}
