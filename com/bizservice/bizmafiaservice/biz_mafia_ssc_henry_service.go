@@ -9142,11 +9142,13 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		return
 	}
 
+	c.SetSameSite(http.SameSiteNoneMode)
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		// c - gin.Context
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
 	}
+	c.SetSameSite(http.SameSiteDefaultMode)
 
 	return reply, true, "", ""
 }
