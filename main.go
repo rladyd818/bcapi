@@ -691,8 +691,8 @@ func corsHeader() gin.HandlerFunc {
 				// fmt.Println("OPTIONS multipart/form-data Set")
 				logEvt.Str("Content-Type", "OPTIONS multipart/form-data Set")
 			} else {
-				c.Header("Access-Control-Allow-Methods", "*")
-				c.Header("Access-Control-Allow-Headers", "*")
+				c.Header("Access-Control-Allow-Methods", "POST")
+				c.Header("Access-Control-Allow-Headers", "a,v")
 				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "application/json")
 				// fmt.Println("OPTIONS application/json Set")
