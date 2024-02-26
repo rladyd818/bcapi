@@ -146,13 +146,18 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgIPFSApi.POST("/accountcre", AccountCreReq)
 		rgIPFSApi.POST("/accountreg", AccountRegReq)
-		rgIPFSApi.POST("/fileupld", FileUpldReq)
 		rgIPFSApi.POST("/filednld", FileDnldReq)
 		rgIPFSApi.POST("/accountownstnsf", AccountOwnsTnsfReq)
 		rgIPFSApi.POST("/fileownsudtk", FileOwnsUdtkReq)
 		rgIPFSApi.POST("/grpcrereq", GrpCreReq)
 		rgIPFSApi.POST("/lnkrnw", LnkRnwReq)
 	}
+
+	rgIPFSApi2 := r.Group("/ipfs").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgIPFSApi2.POST("/fileupld", FileUpldReq)
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
@@ -1392,8 +1397,27 @@ func FileValidator() gin.HandlerFunc {
 				return
 			}
 
+			// 회원 정보 조회
+			resultFlag, errCd, errMsg := GetMmbInfo(db, tokenInfo.TokenMmbRegID, c.PostForm("member_number"), &mmbInfo)
+			if !resultFlag {
+				// TODO 보안 오류 - 메일로 받아야할 보안이슈 : 토큰의 회원과 요청정보의 회원이 다름. 이는 의도적으로 해킹시도가 있어야만 발생함.
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->[CRITICAL] This token does not belong to the member.", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
+				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 로그인오류횟수 한도초과시 오류
+			if mmbInfo.LgnErrTcnt.Int64 > 4 {
+				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
+				return
+			}
+
+			// GetMmbInfo 조회 후 없어진 세션토큰 채우기
+			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
 
 			c.Set("tokenInfo", tokenInfo)
 
