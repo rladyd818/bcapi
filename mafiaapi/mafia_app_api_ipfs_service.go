@@ -133,17 +133,10 @@ func FileUpldReq(c *gin.Context) {
 			c.AbortWithStatus(400)
 			return
 		}
-		jsonFile, err := c.FormFile("json_file")
-		if err != nil {
-			c.AbortWithStatus(400)
-			return
-		}
 
 		reqInfo := bmlmafiaipfs.IPFSFileUpld{
 			File:     file,
-			JsonFile: jsonFile,
-			WltAddr:  c.PostForm("wallet_address"),
-			Prvkey:   c.PostForm("private_key"),
+			JsonFile: c.PostForm("json_file"),
 		}
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
@@ -196,19 +189,14 @@ func FileDnldReq(c *gin.Context) {
 
 		mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
-		resultFlag, errCd, errMsg := bizmafiaservice.IPFSFileDnldReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaipfs.IPFSFileDnld), c)
+		resultFlag, errCd, errMsg, ret := bizmafiaservice.IPFSFileDnldReqInfo(db, mmbInfo, reqInfo.D.(*bmlmafiaipfs.IPFSFileDnld), c)
 
 		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
-			})
-			return
-		} else {
+		if !resultFlag {
 			// 오류 회신
 			c.JSON(http.StatusOK, gin.H{
 				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+				bcncommon.CommonResultD:   ret,
 			})
 			return
 		}
