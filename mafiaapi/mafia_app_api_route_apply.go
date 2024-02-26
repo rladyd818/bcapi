@@ -1508,4 +1508,6 @@ func setCookieMiddleware(c *gin.Context) {
 	c.SetSameSite(http.SameSiteNoneMode)
 	c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
 	c.Header("Access-Control-Allow-Credentials", "true") // 해당 응답을 받은 클라이언트가 쿠키에 접근할 수 있도록 true 로 허용
+	c.Header("Access-Control-Allow-Methods", "POST")
+	c.Header("Access-Control-Allow-Headers", "a,v")
 }
