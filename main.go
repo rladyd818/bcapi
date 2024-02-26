@@ -680,7 +680,11 @@ func corsHeader() gin.HandlerFunc {
 		// urlLen := len(allowURL) - 1
 		// fmt.Println("allowURL Final:", allowURL[:urlLen])
 
-		c.Header("Access-Control-Allow-Origin", "*")
+		if app.GetConfig().SystemMode == bcncommon.SystemModeLocal {
+			c.Header("Access-Control-Allow-Origin", "http://"+c.Request.Host)
+		} else {
+			c.Header("Access-Control-Allow-Origin", "https://"+c.Request.Host)
+		}
 
 		if c.Request.Method == "OPTIONS" {
 			if strings.Compare(contentType, "multipart/form-data") == 0 {
