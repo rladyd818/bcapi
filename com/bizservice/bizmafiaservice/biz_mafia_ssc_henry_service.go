@@ -9141,11 +9141,14 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			Logfs("postFile", postFile)
 		return
 	}
+	encNew.Loggingf("PostInquiry --> GetPresignedCookieForSubPost()",
+		"PostApndFileOrgUrl", postFile.PostApndFileOrgUrl,
+		"time", time.Duration(5)*time.Second,
+		"cookies", cookies)
 
 	c.SetSameSite(http.SameSiteNoneMode)
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
-		//c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, false)
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
 		//cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
 		//c.Writer.Header().Add("Set-Cookie", cookieString)
