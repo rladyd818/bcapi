@@ -649,7 +649,7 @@ func corsHeader() gin.HandlerFunc {
 		// allowHeadersList := []string{"Content-Type", "Content-Length", "Content-Range", "Accept-Encoding", "X-CSRF-Token", "Authorization", "accept", "origin", "Cache-Control", "X-Requested-With"}
 		contentType := c.Request.Header.Get("Content-Type")
 		requestMehtod := c.Request.Header.Get("Access-Control-Request-Method")
-		accessOrigin := c.Request.Header.Get("Access-Origin")
+		accessOrigin := c.Request.Header.Get("Origin")
 		referer := c.Request.Referer()
 		domainParts := strings.Split(c.Request.Host, ".")
 		isACRH := c.Request.Header.Get("Access-Control-Request-Headers")
@@ -680,7 +680,7 @@ func corsHeader() gin.HandlerFunc {
 		// urlLen := len(allowURL) - 1
 		// fmt.Println("allowURL Final:", allowURL[:urlLen])
 
-		c.Header("Access-Control-Allow-Origin", "*")
+		c.Header("Access-Control-Allow-Origin", accessOrigin)
 
 		if c.Request.Method == "OPTIONS" {
 			if strings.Compare(contentType, "multipart/form-data") == 0 {
