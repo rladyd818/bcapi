@@ -9146,13 +9146,11 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		"time", time.Duration(5)*time.Second,
 		"cookies", cookies)
 
-	c.SetSameSite(http.SameSiteNoneMode)
-	c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
-		//cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
-		//c.Writer.Header().Add("Set-Cookie", cookieString)
+		// cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
+		// c.Writer.Header().Add("Set-Cookie", cookieString)
 	}
 
 	return reply, true, "", ""

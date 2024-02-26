@@ -497,7 +497,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
-		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
+		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", setCookieMiddleware, sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
 
 		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-001	구독 게시물 댓글 목록 조회
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-002	구독 게시물 댓글 정보 조회
@@ -1478,4 +1478,10 @@ func FileValidator() gin.HandlerFunc {
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}
+}
+
+func setCookieMiddleware(c *gin.Context) {
+	c.SetSameSite(http.SameSiteNoneMode)
+	c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+	c.Header("Access-Control-Allow-Credentials", "true") // 해당 응답을 받은 클라이언트가 쿠키에 접근할 수 있도록 true 로 허용
 }
