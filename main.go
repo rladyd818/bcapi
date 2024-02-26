@@ -693,6 +693,7 @@ func corsHeader() gin.HandlerFunc {
 			} else {
 				c.Header("Access-Control-Allow-Methods", "*")
 				c.Header("Access-Control-Allow-Headers", "*")
+				c.Header("Access-Control-Allow-Credentials", "true")
 				c.Header("Content-Type", "application/json")
 				// fmt.Println("OPTIONS application/json Set")
 				logEvt.Str("Content-Type", "OPTIONS application/json Set")
