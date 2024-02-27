@@ -723,7 +723,7 @@ func corsHeader() gin.HandlerFunc {
 		if c.Request.Method != "OPTIONS" {
 			c.Next()
 		} else {
-			c.AbortWithStatus(http.StatusOK)
+			c.AbortWithStatus(http.StatusNoContent)
 		}
 
 	}
