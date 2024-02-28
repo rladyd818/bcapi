@@ -9147,11 +9147,62 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		"cookies", cookies)
 
 	// 컨텍스트에 쿠키 설정
-	for _, cookie := range cookies {
-		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
-		// cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
-		// c.Writer.Header().Add("Set-Cookie", cookieString)
-	}
+	// for _, cookie := range cookies {
+	// c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
+	// cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
+	// }
+
+	// HttpOnly; Secure; SameSite=None
+	c.Writer.Header().Add("Set-Cookie", "k1=v1; Path=/; Domain=mafinft.com; HttpOnly; Secure; SameSite=None")
+	c.Writer.Header().Add("Set-Cookie", "k2=v2; Path=/; Domain=devstrmsub.mafinft.com; HttpOnly; Secure; SameSite=None")
+
+	c.Writer.Header().Add("Set-Cookie", "k3=v3; Path=/qu9GrQn4GqbALAxSBXwm; Domain=mafinft.com; HttpOnly; Secure; SameSite=None")
+	c.Writer.Header().Add("Set-Cookie", "k4=v4; Path=/qu9GrQn4GqbALAxSBXwm; Domain=devstrmsub.mafinft.com; HttpOnly; Secure; SameSite=None")
+
+	c.Writer.Header().Add("Set-Cookie", "k5=v5; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=mafinft.com; HttpOnly; Secure; SameSite=None")
+	c.Writer.Header().Add("Set-Cookie", "k6=v6; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=devstrmsub.mafinft.com; HttpOnly; Secure; SameSite=None")
+
+	c.Writer.Header().Add("Set-Cookie", "k7=v7; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=mafinft.com; HttpOnly; Secure; SameSite=None")
+	c.Writer.Header().Add("Set-Cookie", "k8=v8; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=devstrmsub.mafinft.com; HttpOnly; Secure; SameSite=None")
+
+	// HttpOnly;
+	c.Writer.Header().Add("Set-Cookie", "k9=v9; Path=/; Domain=mafinft.com; HttpOnly;")
+	c.Writer.Header().Add("Set-Cookie", "k10=v10; Path=/; Domain=devstrmsub.mafinft.com; HttpOnly;")
+
+	c.Writer.Header().Add("Set-Cookie", "k11=v11; Path=/qu9GrQn4GqbALAxSBXwm; Domain=mafinft.com; HttpOnly;")
+	c.Writer.Header().Add("Set-Cookie", "k12=v12; Path=/qu9GrQn4GqbALAxSBXwm; Domain=devstrmsub.mafinft.com; HttpOnly;")
+
+	c.Writer.Header().Add("Set-Cookie", "k13=v13; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=mafinft.com; HttpOnly;")
+	c.Writer.Header().Add("Set-Cookie", "k14=v14; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=devstrmsub.mafinft.com; HttpOnly;")
+
+	c.Writer.Header().Add("Set-Cookie", "k15=v15; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=mafinft.com; HttpOnly;")
+	c.Writer.Header().Add("Set-Cookie", "k16=v16; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=devstrmsub.mafinft.com; HttpOnly;")
+
+	// only path and domain
+	c.Writer.Header().Add("Set-Cookie", "k17=v17; Path=/; Domain=mafinft.com;")
+	c.Writer.Header().Add("Set-Cookie", "k18=v18; Path=/; Domain=devstrmsub.mafinft.com;")
+
+	c.Writer.Header().Add("Set-Cookie", "k19=v19; Path=/qu9GrQn4GqbALAxSBXwm; Domain=mafinft.com;")
+	c.Writer.Header().Add("Set-Cookie", "k20=v20; Path=/qu9GrQn4GqbALAxSBXwm; Domain=devstrmsub.mafinft.com;")
+
+	c.Writer.Header().Add("Set-Cookie", "k21=v21; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=mafinft.com;")
+	c.Writer.Header().Add("Set-Cookie", "k22=v22; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=devstrmsub.mafinft.com;")
+
+	c.Writer.Header().Add("Set-Cookie", "k23=v23; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=mafinft.com;")
+	c.Writer.Header().Add("Set-Cookie", "k24=v24; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=devstrmsub.mafinft.com;")
+
+	// HttpOnly; Secure; SameSite=Lax
+	c.Writer.Header().Add("Set-Cookie", "k25=v25; Path=/; Domain=mafinft.com; HttpOnly; Secure; SameSite=None")
+	c.Writer.Header().Add("Set-Cookie", "k26=v26; Path=/; Domain=devstrmsub.mafinft.com; HttpOnly; Secure; SameSite=None")
+
+	c.Writer.Header().Add("Set-Cookie", "k27=v27; Path=/qu9GrQn4GqbALAxSBXwm; Domain=mafinft.com; HttpOnly; SameSite=Lax")
+	c.Writer.Header().Add("Set-Cookie", "k28=v28; Path=/qu9GrQn4GqbALAxSBXwm; Domain=devstrmsub.mafinft.com; HttpOnly; SameSite=Lax")
+
+	c.Writer.Header().Add("Set-Cookie", "k29=v29; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=mafinft.com; HttpOnly; Secure; SameSite=Lax")
+	c.Writer.Header().Add("Set-Cookie", "k30=v30; Path=/qu9GrQn4GqbALAxSBXwm/; Domain=devstrmsub.mafinft.com; HttpOnly; SameSite=Lax")
+
+	c.Writer.Header().Add("Set-Cookie", "k31=v31; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=mafinft.com; HttpOnly; Secure; SameSite=Lax")
+	c.Writer.Header().Add("Set-Cookie", "k32=v32; Path=/qu9GrQn4GqbALAxSBXwm/*; Domain=devstrmsub.mafinft.com; HttpOnly; SameSite=Lax")
 
 	return reply, true, "", ""
 }
