@@ -344,7 +344,7 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 	fmt.Println(esClient)
 	if err != nil {
 		fmt.Println(esClient, err)
-		return false, bcnmafiacommon.E000700004, "엘라스틱 서치 클라 생성 실패", bmlmafiamem.FrndListReply{}
+		return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
 	}
 
 	// Elasticsearch 클라이언트 생성 성공 후에 요청 수행
