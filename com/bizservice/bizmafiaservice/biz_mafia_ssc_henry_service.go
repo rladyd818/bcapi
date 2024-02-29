@@ -9146,6 +9146,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		"time", time.Duration(5)*time.Second,
 		"cookies", cookies)
 
+	c.Header("Access-Control-Allow-Origin", "https://devm.mafinft.com")
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
