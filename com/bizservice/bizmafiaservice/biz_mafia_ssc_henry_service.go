@@ -9146,9 +9146,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 		"time", time.Duration(5)*time.Second,
 		"cookies", cookies)
 
-	c.Header("Access-Control-Allow-Headers", "CloudFront-Key-Pair-Id")
-	c.Header("Access-Control-Allow-Headers", "CloudFront-Policy")
-	c.Header("Access-Control-Allow-Headers", "CloudFront-Signature")
+	c.Header("Access-Control-Allow-Headers", "CloudFront-Key-Pair-Id, CloudFront-Policy, CloudFront-Signature")
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
