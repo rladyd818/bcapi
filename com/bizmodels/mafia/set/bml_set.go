@@ -152,6 +152,7 @@ type SttlCommBascInfoInqReply struct {
 	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate"` // 포인트출금수수료율
 	VatRt           string `json:"vat_rate"`                     // 부가가치세율
 	WdrwComm        int64  `json:"withdrawal_commis"`            // 출금수수료
+	PintCvsAmt      string `json:"point_conversion_amount"`      // 포인트환산금액
 }
 
 // SposSttlPtclListInqReq SET-03-001 후원 정산 내역 목록 조회 요청

@@ -4,6 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
+	bcnmafiapint "bcapi/com/bizconst/mafia/pint"
 	bcnmafiaset "bcapi/com/bizconst/mafia/set"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiaset "bcapi/com/bizmodels/mafia/set"
@@ -659,6 +660,17 @@ func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttl
 
 	ret.VatRt = decimal.NewFromFloat(bcnmafiaset.VatRt).BigFloat().String()
 	ret.WdrwComm = bcnmafiaset.WdrwComm
+
+	// 포인트 환산 금액 정보
+	dbPintInfo := db.Select("pint_cvs_amt")
+	dbPintInfo = dbPintInfo.Table("pint")
+	dbPintInfo = dbPintInfo.Where("pint_dv_cd = ?", bcnmafiapint.PintDvCdPy)
+	dbPintInfo = dbPintInfo.Take(&ret)
+	if err := dbPintInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlCommBascInfoInqReqInfo-->dbPintInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100013)
+		return false, bcnmafiacommon.E002100013, bcnmafiacommon.E002100013Msg, bmlmafiaset.SttlCommBascInfoInqReply{}
+	}
 
 	return true, "", "", ret
 }
