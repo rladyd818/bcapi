@@ -9139,15 +9139,14 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			SetErrCode(bcnmafiacommon.E001201199, bcnmafiacommon.E001201199Caus, bcnmafiacommon.E001201199Msg).
 			SetErr(err).
 			Logfs("postFile", postFile)
-
-		return reply, false, encNew.Code(), encNew.Msg()
+		return
 	}
 	encNew.Loggingf("PostInquiry --> GetPresignedCookieForSubPost()",
 		"PostApndFileOrgUrl", postFile.PostApndFileOrgUrl,
 		"time", time.Duration(5)*time.Second,
 		"cookies", cookies)
 
-	c.Header("Access-Control-Allow-Origin", "https://devstrmsub.mafinft.com")
+	c.Header("Access-Control-Allow-Origin", "https://devm.mafinft.com")
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
 		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
