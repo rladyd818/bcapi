@@ -11,10 +11,11 @@ import (
 	dbmlmafiaspo "bcapi/database/dbmodels/mafia/spo"
 	"bcapi/lib/utility"
 	"fmt"
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
 	"math"
 	"strings"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
 )
 
 // SposSttlPtclListInq : 후원 정산 내역 목록 조회
@@ -109,6 +110,15 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 func SposSttlApc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaset.SposSttlApcReq) (bool, string, string, bmlmafiaset.SposSttlApcReply) {
 	var reply bmlmafiaset.SposSttlApcReply
+
+	// 핀번호 확인
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SposSttlApc --> db.Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100014)
+		return false, bcnmafiacommon.E002100014, bcnmafiacommon.E002100014Msg, reply
+	}
 
 	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {

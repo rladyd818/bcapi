@@ -63,6 +63,7 @@ type SscrpSttlApc struct {
 	FincoCd       string `json:"finaccom_code" binding:"required"`           // 금융사코드
 	FinInfo       string `json:"finac_info" binding:"required"`              // 금융정보
 	FinOwnrNm     string `json:"finac_owner_name" binding:"required"`        // 금융소유자명
+	Pin_No        string `json:"pinnumber" binding:"required"`               // 핀번호
 }
 
 // 구독정산신청 회신
@@ -223,6 +224,7 @@ type SposSttlApcReq struct {
 	FincoCd       string `json:"finaccom_code" binding:"required"`                   // 금융사코드
 	FinInfo       string `json:"finac_info" binding:"required"`                      // 금융정보
 	FinOwnrNm     string `json:"finac_owner_name" binding:"required"`                // 금융소유자명
+	Pin_No        string `json:"pinnumber" binding:"required"`                       // 핀번호
 }
 
 // SposSttlApcReply SET-02-003 후원 정산 신청 회신

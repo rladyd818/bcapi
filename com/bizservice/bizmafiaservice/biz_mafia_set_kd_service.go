@@ -108,6 +108,15 @@ func SscrpSttlDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlApc *bmlmafiaset.SscrpSttlApc) (bool, string, string, bmlmafiaset.SscrpSttlApcReply) {
 	var ret bmlmafiaset.SscrpSttlApcReply
 
+	// 핀번호 확인
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pSscrpSttlApc.Pin_No)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->db.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100014)
+		return false, bcnmafiacommon.E002100014, bcnmafiacommon.E002100014Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
 	// 카르텔에 설정된 플랜 수수료 쿼리
 	var cartInfo dbmlmafiacart.Cart
 	dbCartInfo := db.Select("cart_reg_id, sscrp_plan_comm_rt, cart_nm")
