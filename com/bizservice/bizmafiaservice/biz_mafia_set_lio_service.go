@@ -89,8 +89,7 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cmsra.pint_cvs_amt,
 		cmsra.spos_comm_rt,
 		cmsra.spos_comm,
-		cmsra.vat_rt,
-		cmsra.vat,
+		cmsra.vat as adtx,
 		cmsra.rcv_comm AS WdrwComm,
 		cmsra.rcv_sche_amt`)
 	dbSposSttlDtls = dbSposSttlDtls.Table("cart_mmb_spos_rcv_apc cmsra")
@@ -101,6 +100,7 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	reply.CartNm = cartNEntyV110.CartNm
+	reply.AdtxRt = "3.3"
 
 	return true, "", "", reply
 }

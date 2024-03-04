@@ -82,6 +82,7 @@ func SscrpSttlDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 		cmsra.rcv_st_cd,
 		cc2.com_cd_nm as rcv_st_nm,
 		cmsra.sttl_apc_pmt_amt as sttl_apc_amt,
+		cmsra.plan_comm_rt as sscrp_plan_comm_rt,
 		cmsra.plan_comm as sscrp_plan_comm,
 		cmsra.vat as adtx,
 		cmsra.rcv_sche_amt
@@ -98,6 +99,8 @@ func SscrpSttlDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSsc
 		return false, bcnmafiacommon.E002100002, bcnmafiacommon.E002100002Msg, bmlmafiaset.SscrpSttlDtlsInfoInqReply{}
 	}
 	ret.WdrwComm = 1000
+
+	ret.AdtxRt = "3.3"
 
 	return true, "", "", ret
 }
@@ -202,8 +205,8 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	if today := srvrTime.Day(); today <= 15 {
 		// 정산 가능한 날짜가 아님
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->srvrTime.Day()")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003, "today: ", today)
-		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100015, "today: ", today)
+		return false, bcnmafiacommon.E002100015, bcnmafiacommon.E002100015Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
 	// 카르텔 회원 정산 현황 데이터 쿼리
