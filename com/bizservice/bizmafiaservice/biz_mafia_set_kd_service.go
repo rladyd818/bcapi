@@ -364,7 +364,7 @@ func SscrpSttlApcCanReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpStt
 		UPDATE cart_mmb_sttl_rcv_apc
 		SET rcv_st_cd = ?, rcv_rejdt = ?, rcv_rej_rsn = '구독 정산 신청 취소 요청', moddt = ?
 		WHERE rcv_st_cd = ? AND cart_sttl_rcv_apc_reg_id = ?
-	`, bcnmafiaset.RcvStCdDepositRejected, srvrTime, srvrTime, bcnmafiaset.RcvStCdDepositRequesting, sttlRcvApcInfo.CartSttlRcvApcRegId)
+	`, bcnmafiaset.RcvStCdDepositCanceled, srvrTime, srvrTime, bcnmafiaset.RcvStCdDepositRequesting, sttlRcvApcInfo.CartSttlRcvApcRegId)
 	if err := dbSttlRcvApcUpdate.Error; err != nil {
 		tx.Rollback()
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcCanReqInfo-->tx.Exec")

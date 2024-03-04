@@ -410,7 +410,7 @@ func SposSttlApcCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 1. cart_mmb_spos_rcv_apc 취소 업데이트
 	dbSttlRcvApcUpdate := tx.Exec(`
 		UPDATE cart_mmb_spos_rcv_apc
-		SET rcv_st_cd = 'SE00600004', rcv_rejdt = ?, rcv_rej_rsn = '후원 정산 신청 취소 요청', moddt = ?
+		SET rcv_st_cd = 'SE00600005', rcv_rejdt = ?, rcv_rej_rsn = '후원 정산 신청 취소 요청', moddt = ?
 		WHERE rcv_st_cd = 'SE00600001' AND cart_spos_rcv_apc_reg_id = ?
 	`, srvrTime, srvrTime, cartMmbSposRcvApc.CartSposRcvApcRegId)
 	if err := dbSttlRcvApcUpdate.Error; err != nil {
