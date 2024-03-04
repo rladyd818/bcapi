@@ -40,10 +40,7 @@ func SposSttlPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cmsra.fin_info,
 		cmsra.fin_ownr_nm,
 		cmsra.rcv_st_cd,
-		CASE
-			WHEN cmsra.rcv_st_cd = 'SE00600004' THEN (SELECT CONCAT(cci.com_cd_nm, '/', cci.refn_value_1))
-	   		ELSE cci.com_cd_nm
-	    END AS RcvStNm`)
+		cci.com_cd_nm AS RcvStNm`)
 	dbSposSttlPtcl = dbSposSttlPtcl.Table("cart_mmb_spos_rcv_apc cmsra")
 	dbSposSttlPtcl = dbSposSttlPtcl.Joins("JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id")
 	dbSposSttlPtcl = dbSposSttlPtcl.Joins("JOIN com_cd_info cci ON cci.com_cd = cmsra.rcv_st_cd")
