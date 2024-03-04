@@ -8659,7 +8659,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryCheckPostAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg,
+	getCartNBrdNEntryCheckPostAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq,
 		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
@@ -9141,11 +9141,16 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			Logfs("postFile", postFile)
 		return
 	}
+	encNew.Loggingf("PostInquiry --> GetPresignedCookieForSubPost()",
+		"PostApndFileOrgUrl", postFile.PostApndFileOrgUrl,
+		"time", time.Duration(5)*time.Second,
+		"cookies", cookies)
 
 	// 컨텍스트에 쿠키 설정
 	for _, cookie := range cookies {
-		// c - gin.Context
-		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, false, cookie.HttpOnly)
+		c.SetCookie(cookie.Name, cookie.Value, cookie.MaxAge, cookie.Path, cookie.Domain, true, cookie.HttpOnly)
+		// cookieString := fmt.Sprintf("%s=%s; Path=%s; Domain=%s; Secure; SameSite=None", cookie.Name, cookie.Value, cookie.Path, cookie.Domain)
+		// c.Writer.Header().Add("Set-Cookie", cookieString)
 	}
 
 	return reply, true, "", ""

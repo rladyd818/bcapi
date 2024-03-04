@@ -3210,7 +3210,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 			dSmctrtInfo = dSmctrtInfo.Where("cart_reg_id = ?", cartNftMingInfo.CartRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("smctrt_reg_id = ?", cartNftMingInfo.SmctrtRegId)
 			dSmctrtInfo = dSmctrtInfo.Where("blkchn_dv_cd = ?", cartNftMingInfo.BlkchnDvCd)
-			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400006'")
+			dSmctrtInfo = dSmctrtInfo.Where("smctrt_st_cd = 'BC00400001'")
 			err = dSmctrtInfo.Find(&smctrtInfo).Error
 			if err != nil {
 				utility.PrintLog("", bcncommon.SystemLogError, "KlaytnNewCartNftCre-->smctrtInfo", err.Error())
@@ -3338,7 +3338,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 
 				nftJson := NftJsonInfo{
 					NftName:     nftJsonName,
-					Description: cartNftMingInfo.CartNftMingDestn,
+					Description: strings.Replace(cartNftMingInfo.CartNftMingDestn, "\n", "", -1),
 					ImageURL:    curImgUrl,
 					Attributes:  attributes,
 				}
@@ -3371,7 +3371,7 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 
 				uploadOutput, err = jsonUploader.Upload(context.TODO(), &s3.PutObjectInput{
 					Bucket: aws.String(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketNftNewCrdFile]),
-					Key:    aws.String(cartNftFileUpUrl + nftJsonFileNm),
+					Key:    aws.String(nftJsonFileNm),
 					Body:   jsonFile,
 				})
 				if err != nil {
@@ -3388,6 +3388,17 @@ func KlaytnNewCartNftCre(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pClient
 					WHERE cart_nft_ming_reg_id = ?`, cartNftMingInfo.CartNftMingRegId).Error
 				if err != nil {
 					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->cart_nft_ming_info update")
+					return false, bcncommon.E000100001, bcncommon.E000100001Msg
+				}
+
+				// 카르텔 NFT 정보 수정
+				err = db.Exec(`
+					UPDATE cart_nft SET
+					cart_nft_nm = ?,
+					cart_nft_destn = ?	
+					WHERE cart_nft_reg_id = ?`, nftJsonName, cartNftMingInfo.CartNftMingDestn, cartNftTmp.CartNftRegId).Error
+				if err != nil {
+					utility.PrintLog(pAdmnInfo, bcncommon.SystemLogDebug, "PolygonMinttMing->cart_nft update")
 					return false, bcncommon.E000100001, bcncommon.E000100001Msg
 				}
 			} else {

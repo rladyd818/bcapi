@@ -146,13 +146,18 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		rgIPFSApi.POST("/accountcre", AccountCreReq)
 		rgIPFSApi.POST("/accountreg", AccountRegReq)
-		rgIPFSApi.POST("/fileupld", FileUpldReq)
 		rgIPFSApi.POST("/filednld", FileDnldReq)
 		rgIPFSApi.POST("/accountownstnsf", AccountOwnsTnsfReq)
 		rgIPFSApi.POST("/fileownsudtk", FileOwnsUdtkReq)
 		rgIPFSApi.POST("/grpcrereq", GrpCreReq)
 		rgIPFSApi.POST("/lnkrnw", LnkRnwReq)
 	}
+
+	rgIPFSApi2 := r.Group("/ipfs").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
+	{
+		rgIPFSApi2.POST("/fileupld", FileUpldReq)
+	}
+
 	// 회원
 	rgAppApiMem := r.Group("/mem").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
@@ -234,7 +239,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/cartlopenrequestccl", CartOpenReqCan)                              // MEM-25-002 카르텔 개설 요청 취소
 		rgAppApiMem.POST("/cartlopenrequestchange", CartOpenReqChg)                           // MEM-25-003 카르텔 개설 요청 수정
 		rgAppApiMem.POST("/cartlopenrequestconfirmationlistinquiry", CartOpenReqCnfmListInq)  // MEM-25-004 카르텔 개설 요청 확인 목록 조회
-		rgAppApiMem.POST("/cartlopenrequestconfirmationdetilinquiry", CartOpenReqCnfmDtlsInq) // MEM-25-004 카르텔 개설 요청 확인 상세 조회
+		rgAppApiMem.POST("/cartlopenrequestconfirmationdetilinquiry", CartOpenReqCnfmDtlsInq) // MEM-25-005 카르텔 개설 요청 확인 상세 조회
 
 		// UI 변경
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
@@ -254,6 +259,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
 		// rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
 		// rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
+
+		// 엘라스틱 서치 테스트 API
+		//rgAppApiMem.POST("/essearch", ESSearchReq) // 엘라스틱서치요청
 	}
 
 	// 지갑
@@ -497,7 +505,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSsc.POST("/subscrppostappendixfiledeleterequest", sscrpPostApndFileDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                         // SSC-02-006 구독 게시물 첨부파일 삭제 요청
 		rgAppApiSsc.POST("/subscrpbulletinarticlesmovingsubscrpboardlistinquiry", sscrpBltnatclMvgSscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-02-007 구독 게시글 이동 구독 게시판 목록 조회
 		rgAppApiSsc.POST("/subscrppostcopysubscrpboardlistinquiry", sscrpPostCpySscrpBrdListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                   // SSC-02-008 구독 게시물 복사 구독 게시판 목록 조회
-		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                                // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
+		rgAppApiSsc.POST("/sscrppostvideostrmheadrreq", setCookieMiddleware, sscrpPostVideoStrmHeadrReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)           // SSC-02-012 구독 게시물 동영상 스트리밍 헤더 요청
 
 		rgAppApiSsc.POST("/subscrppostcommentlistinquiry", sscrpPostComentListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-001	구독 게시물 댓글 목록 조회
 		rgAppApiSsc.POST("/subscrppostcommentinfoinquiry", sscrpPostComentInfoInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SSC-03-002	구독 게시물 댓글 정보 조회
@@ -615,6 +623,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)                                                        // SET-01-004 정산 금융 정보 수정
 		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // SET-01-005 정산 예상 수익 정보 조회
 		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-01-006 정산 수수료 기준 정보 조회
+		rgAppApiSetKD.POST("/sttltgtcartlistinq", SttlTgtCartListInqReq)                                                // SET-01-007 정산 대상 카르텔 목록 조회
 	}
 
 	rgAppApiSetLio := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
@@ -1392,8 +1401,27 @@ func FileValidator() gin.HandlerFunc {
 				return
 			}
 
+			// 회원 정보 조회
+			resultFlag, errCd, errMsg := GetMmbInfo(db, tokenInfo.TokenMmbRegID, c.PostForm("member_number"), &mmbInfo)
+			if !resultFlag {
+				// TODO 보안 오류 - 메일로 받아야할 보안이슈 : 토큰의 회원과 요청정보의 회원이 다름. 이는 의도적으로 해킹시도가 있어야만 발생함.
+				utility.PrintLog(mmbInfo, bcncommon.SystemLogError, "Validator()-->[CRITICAL] This token does not belong to the member.", "resultFlag", resultFlag, "errCd", errCd, "errMsg", errMsg, "mmbInfo", mmbInfo)
+				returnValidatorError(c, errCd, errMsg)
+				return
+			}
+
+			// 로그인오류횟수 한도초과시 오류
+			if mmbInfo.LgnErrTcnt.Int64 > 4 {
+				returnValidatorError(c, bcncommon.E000100027, bcncommon.E000100027Msg)
+				return
+			}
+
+			// GetMmbInfo 조회 후 없어진 세션토큰 채우기
+			mmbInfo.SessionToken = c.Request.Header.Get(bcncommon.HeaderA)
+
 			// 접속구분코드
 			mmbInfo.CntnDvCd = tokenInfo.TokenCntnDvCd
+			mmbInfo.MbleOsCd = tokenInfo.TokenMbleOsCd
 
 			c.Set("tokenInfo", tokenInfo)
 
@@ -1478,4 +1506,12 @@ func FileValidator() gin.HandlerFunc {
 		c.Set("mmbInfo", mmbInfo)
 		c.Next()
 	}
+}
+
+func setCookieMiddleware(c *gin.Context) {
+	c.SetSameSite(http.SameSiteNoneMode)
+	c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+	c.Header("Access-Control-Allow-Credentials", "true") // 해당 응답을 받은 클라이언트가 쿠키에 접근할 수 있도록 true 로 허용
+	c.Header("Access-Control-Allow-Methods", "POST")
+	c.Header("Access-Control-Allow-Headers", "a,v")
 }

@@ -1908,12 +1908,12 @@ func GetPresignedCookieForSubPost(sscrpStrmFileUrl string, duration time.Duratio
 	}
 	strmVideoPath = u.Path[:lastIndex] + "/"
 
-	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, u.Host, strmVideoPath)
+	cfs, err := awssdk.NewCloudFrontCookieSigner(signingKey, ".mafinft.com", strmVideoPath)
 	if err != nil {
 		return nil, errors.Wrap(err, "NewCloudFrontCookieSigner error")
 	}
 
-	allowedResources = strmVideoDomain + strmVideoPath + "/*"              // 하위 모든 파일에 대해 접근 허용(.m3u8, .ts)
+	allowedResources = strmVideoDomain + strmVideoPath + "*"               // 하위 모든 파일에 대해 접근 허용(.m3u8, .ts)
 	signedCookies, err := cfs.GetSignedCookies(allowedResources, duration) // allowedResources 에 대한 접근권한을 가진 쿠키 생성
 	if err != nil {
 		return nil, fmt.Errorf("GetSignedCookies error: %s, url: %s", err.Error(), sscrpStrmFileUrl)

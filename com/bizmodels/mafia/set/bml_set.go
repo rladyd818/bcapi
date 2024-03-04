@@ -35,20 +35,22 @@ type SscrpSttlDtlsInfoInq struct {
 
 // 구독정산상세정보조회 회신
 type SscrpSttlDtlsInfoInqReply struct {
-	CartNm        string `json:"cartl_name"`              // 카르텔명
-	RcvApcdt      string `json:"receive_applctdate"`      // 입금신청일
-	RcvCpldt      string `json:"receive_compdt"`          // 입금완료일
-	FincoCd       string `json:"finaccom_code"`           // 금융사코드
-	FincoNm       string `json:"finaccom_name"`           // 금융사명
-	FinInfo       string `json:"finac_info"`              // 금융정보
-	FinOwnrNm     string `json:"finac_owner_name"`        // 금융소유자명
-	RcvStCd       string `json:"receive_state_code"`      // 입금상태코드
-	RcvStNm       string `json:"receive_state_name"`      // 입금상태명
-	SttlApcAmt    int64  `json:"settle_applct_amount"`    // 정산신청금액
-	SscrpPlanComm int64  `json:"subscrp_plan_commis"`     // 구독플랜수수료
-	Adtx          int64  `json:"additional_tax"`          // 부가세
-	WdrwComm      int64  `json:"withdrawal_commis"`       // 출금수수료
-	RcvScheAmt    int64  `json:"receive_schedule_amount"` // 입금예정금액
+	CartNm          string `json:"cartl_name"`               // 카르텔명
+	RcvApcdt        string `json:"receive_applctdate"`       // 입금신청일
+	RcvCpldt        string `json:"receive_compdt"`           // 입금완료일
+	FincoCd         string `json:"finaccom_code"`            // 금융사코드
+	FincoNm         string `json:"finaccom_name"`            // 금융사명
+	FinInfo         string `json:"finac_info"`               // 금융정보
+	FinOwnrNm       string `json:"finac_owner_name"`         // 금융소유자명
+	RcvStCd         string `json:"receive_state_code"`       // 입금상태코드
+	RcvStNm         string `json:"receive_state_name"`       // 입금상태명
+	SttlApcAmt      int64  `json:"settle_applct_amount"`     // 정산신청금액
+	SscrpPlanCommRt string `json:"subscrp_plan_commis_rate"` // 구독플랜수수료율
+	SscrpPlanComm   int64  `json:"subscrp_plan_commis"`      // 구독플랜수수료
+	AdtxRt          string `json:"additional_tax_rate"`      // 부가세율
+	Adtx            int64  `json:"additional_tax"`           // 부가세
+	WdrwComm        int64  `json:"withdrawal_commis"`        // 출금수수료
+	RcvScheAmt      int64  `json:"receive_schedule_amount"`  // 입금예정금액
 }
 
 // 구독정산신청 요청
@@ -63,6 +65,7 @@ type SscrpSttlApc struct {
 	FincoCd       string `json:"finaccom_code" binding:"required"`           // 금융사코드
 	FinInfo       string `json:"finac_info" binding:"required"`              // 금융정보
 	FinOwnrNm     string `json:"finac_owner_name" binding:"required"`        // 금융소유자명
+	Pin_No        string `json:"pinnumber" binding:"required"`               // 핀번호
 }
 
 // 구독정산신청 회신
@@ -152,6 +155,23 @@ type SttlCommBascInfoInqReply struct {
 	PintWdrwCommRt  string `json:"point_withdrawal_commis_rate"` // 포인트출금수수료율
 	VatRt           string `json:"vat_rate"`                     // 부가가치세율
 	WdrwComm        int64  `json:"withdrawal_commis"`            // 출금수수료
+	PintCvsAmt      string `json:"point_conversion_amount"`      // 포인트환산금액
+}
+
+// SttlTgtCartListReq : 정산대상카르텔목록요청
+type SttlTgtCartListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 정산대상카르텔목록회신 : 정산대상카르텔목록
+type SttlTgtCartList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+}
+
+// SttlTgtCartListReply : 정산대상카르텔목록회신
+type SttlTgtCartListReply struct {
+	SttlTgtCartList []SttlTgtCartList `json:"settle_target_cartl_list"` //정산대상카르텔목록
 }
 
 // SposSttlPtclListInqReq SET-03-001 후원 정산 내역 목록 조회 요청
@@ -203,8 +223,8 @@ type SposSttlDtlsInfoInqReply struct {
 	PintCvsAmt int64  `json:"point_conversion_amount"` // 포인트환산금액
 	SposCommRt string `json:"spnsh_commis_rate"`       // 후원수수료율
 	SposComm   int64  `json:"spnsh_commis"`            // 후원수수료
-	VatRt      string `json:"vat_rate"`                // 부가가치세율
-	Vat        int64  `json:"vat"`                     // 부가가치세
+	AdtxRt     string `json:"additional_tax_rate"`     // 부가세율
+	Adtx       int64  `json:"additional_tax"`          // 부가세
 	WdrwComm   int64  `json:"withdrawal_commis"`       // 출금수수료
 	RcvScheAmt int64  `json:"receive_schedule_amount"` // 입금예정금액
 }
@@ -222,6 +242,7 @@ type SposSttlApcReq struct {
 	FincoCd       string `json:"finaccom_code" binding:"required"`                   // 금융사코드
 	FinInfo       string `json:"finac_info" binding:"required"`                      // 금융정보
 	FinOwnrNm     string `json:"finac_owner_name" binding:"required"`                // 금융소유자명
+	Pin_No        string `json:"pinnumber" binding:"required"`                       // 핀번호
 }
 
 // SposSttlApcReply SET-02-003 후원 정산 신청 회신
