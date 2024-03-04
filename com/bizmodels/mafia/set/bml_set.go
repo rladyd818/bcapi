@@ -158,6 +158,22 @@ type SttlCommBascInfoInqReply struct {
 	PintCvsAmt      string `json:"point_conversion_amount"`      // 포인트환산금액
 }
 
+// SttlTgtCartListReq : 정산대상카르텔목록요청
+type SttlTgtCartListReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+
+// 정산대상카르텔목록회신 : 정산대상카르텔목록
+type SttlTgtCartList struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   //카르텔명
+}
+
+// SttlTgtCartListReply : 정산대상카르텔목록회신
+type SttlTgtCartListReply struct {
+	SttlTgtCartList []SttlTgtCartList `json:"settle_target_cartl_list"` //정산대상카르텔목록
+}
+
 // SposSttlPtclListInqReq SET-03-001 후원 정산 내역 목록 조회 요청
 type SposSttlPtclListInqReq struct {
 	MmbNo      string `json:"member_number" binding:"required"`       // 회원번호

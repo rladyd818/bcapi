@@ -686,3 +686,29 @@ func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttl
 
 	return true, "", "", ret
 }
+
+// SttlTgtCartListInq : 정산 대상 카르텔 목록 조회
+// @Summary : 정산 수수료 기준 정보를 조회한다
+// @Description :
+func SttlTgtCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaset.SttlTgtCartListReq) (bool, string, string, bmlmafiaset.SttlTgtCartListReply) {
+	var resp bmlmafiaset.SttlTgtCartListReply
+
+	// 플랜 & 후원 정산 수수료 정보
+	d1 := db.Select(`
+		c.cart_no, 
+		c.cart_nm
+	 `).
+		Table("(SELECT mmb_reg_id FROM mmb_info WHERE mmb_no = ?) AS mi", pMmbInfo.MmbNo).
+		Joins("INNER JOIN mmb_ntry_cart_info mnci ON mi.mmb_reg_id = mnci.mmb_reg_id").
+		Joins("INNER JOIN cart c ON c.cart_reg_id = mnci.cart_reg_id").
+		Joins("INNER JOIN cart_mmb_grd cmg ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id AND cmg.cart_mmb_dv_cd = ?", bcnmafiacart.CartMmbDvMaster).
+		Order("c.cart_credt DESC")
+
+	if err := d1.Scan(&resp.SttlTgtCartList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlTgtCartListInq-->Scan")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100016)
+		return false, bcnmafiacommon.E002100016, bcnmafiacommon.E002100016Msg, resp
+	}
+
+	return true, "", "", resp
+}

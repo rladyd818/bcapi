@@ -239,7 +239,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiMem.POST("/cartlopenrequestccl", CartOpenReqCan)                              // MEM-25-002 카르텔 개설 요청 취소
 		rgAppApiMem.POST("/cartlopenrequestchange", CartOpenReqChg)                           // MEM-25-003 카르텔 개설 요청 수정
 		rgAppApiMem.POST("/cartlopenrequestconfirmationlistinquiry", CartOpenReqCnfmListInq)  // MEM-25-004 카르텔 개설 요청 확인 목록 조회
-		rgAppApiMem.POST("/cartlopenrequestconfirmationdetilinquiry", CartOpenReqCnfmDtlsInq) // MEM-25-004 카르텔 개설 요청 확인 상세 조회
+		rgAppApiMem.POST("/cartlopenrequestconfirmationdetilinquiry", CartOpenReqCnfmDtlsInq) // MEM-25-005 카르텔 개설 요청 확인 상세 조회
 
 		// UI 변경
 		rgAppApiMem.POST("/uicolorsettup", UIColrSettpReq) // MEM-26-001 UI 색상 설정/변경 요청
@@ -259,6 +259,9 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		// rgAppApiMem.POST("/deleteemailtemplate", DeleteEmailTemplateReq) // 이메일 템플릿 삭제 요청
 		// rgAppApiMem.POST("/emailtemplatelist", EmailTemplateListReq)     // 이메일 템플릿 목록 요청
 		// rgAppApiMem.POST("/emailtemplatecheck", EmailTemplateCheckReq)   // 이메일 템플릿 체크 요청
+
+		// 엘라스틱 서치 테스트 API
+		//rgAppApiMem.POST("/essearch", ESSearchReq) // 엘라스틱서치요청
 	}
 
 	// 지갑
@@ -620,6 +623,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiSetKD.POST("/sttlfininfochg", SttlFinInfoChgReq)                                                        // SET-01-004 정산 금융 정보 수정
 		rgAppApiSetKD.POST("/sttlepctrvninfoinq", SttlEpctRvnInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)   // SET-01-005 정산 예상 수익 정보 조회
 		rgAppApiSetKD.POST("/sttlcommbascinfoinq", SttlCommBascInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // SET-01-006 정산 수수료 기준 정보 조회
+		rgAppApiSetKD.POST("/sttltgtcartlistinq", SttlTgtCartListInqReq)                                                // SET-01-007 정산 대상 카르텔 목록 조회
 	}
 
 	rgAppApiSetLio := r.Group("/set").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
