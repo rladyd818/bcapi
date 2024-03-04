@@ -116,7 +116,7 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
 	if err := dbMmbInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->db.Take")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100014)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100014, err.Error())
 		return false, bcnmafiacommon.E002100014, bcnmafiacommon.E002100014Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
@@ -128,8 +128,31 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	dbCartInfo = dbCartInfo.Take(&cartInfo)
 	if err := dbCartInfo.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbSttlRcvApc.Take")
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003, err.Error())
 		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
+	// 진행 중인 구독 정산 신청 건이 있는지 조회
+	var isExistsSttlRcvApc bool
+	dbIsExistsSttlRcvApcInfo := db.Raw(`
+		SELECT EXISTS(
+			SELECT 1
+			FROM cart_mmb_sttl_rcv_apc
+			WHERE mmb_reg_id = ? AND cart_reg_id = ? AND rcv_st_cd IN (?)
+		)
+	`, pMmbInfo.MmbRegId, cartInfo.CartRegId, []string{bcnmafiaset.RcvStCdDepositRequesting, bcnmafiaset.RcvStCdDepositProcessing})
+	dbIsExistsSttlRcvApcInfo = dbIsExistsSttlRcvApcInfo.Take(&isExistsSttlRcvApc)
+	if err := dbIsExistsSttlRcvApcInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsExistsSttlRcvApcInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003, err.Error())
+		return false, bcnmafiacommon.E002100003, bcnmafiacommon.E002100003Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
+	// 아직 처리되지 않은 정산 신청 내역이 있는 경우
+	if isExistsSttlRcvApc {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbIsExistsSttlRcvApcInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100003)
+		return false, bcnmafiacommon.E002100017, bcnmafiacommon.E002100017Msg, bmlmafiaset.SscrpSttlApcReply{}
 	}
 
 	// 카르텔 회원 정산 현황 데이터가 있는지 확인
