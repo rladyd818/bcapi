@@ -46,16 +46,15 @@ type IPFSAccountRegToIPFS struct {
 
 // 파일 업로드 요청 web -> api서버
 type IPFSFileUpld struct {
-	File     *multipart.FileHeader `json:"file"`           //파일
-	JsonFile *multipart.FileHeader `json:"json_file"`      //json파일
-	WltAddr  string                `json:"wallet_address"` //지갑주소
-	Prvkey   string                `json:"private_key"`    //개인키
+	File     *multipart.FileHeader `json:"file"`      //파일
+	JsonFile string                `json:"json_file"` //json파일
 }
 
 // 파일 업로드 회신 web -> api서버
 type IPFSFileUpldRes struct {
-	FileUrl     string `json:"file_url"`      //파일url
-	JsonFileUrl string `json:"json_file_url"` //json파일url
+	RsltInfo rsltInfo `json:"result_info"`
+	CID      string   `json:"cid"`       //cid
+	LinkName string   `json:"link_name"` //link이름
 }
 
 // 파일 업로드 회신 api -> ipfs서버
@@ -66,22 +65,34 @@ type IPFSFileUpldToIPFSRes struct {
 
 // 파일 다운로드 요청 web -> api서버
 type IPFSFileDnld struct {
+	MmbNo       string `json:"member_number" binding:"required"`        //회원번호
 	FileUrl     string `json:"file_url" binding:"required"`             //파일url
+	FileName    string `json:"file_name" binding:"omitempty"`           //파일이름
+	Decrypt     bool   `json:"decrypt" binding:"omitempty"`             //복호화여부
 	OwnrWltAddr string `json:"owner_wallet_address" binding:"required"` //소유자지갑주소
 	OwnrPrvkey  string `json:"owner_private_key" binding:"required"`    //소유자개인키
-	RecvrWlt    string `json:"receiver_wallet" binding:"required"`      //수령인지갑
+}
+
+type IPFSFileDnldRes struct {
+	RsltInfo rsltInfo `json:"result_info"`
 }
 
 // 파일 다운로드 요청 api -> ipfs서버
 type IPFSFileDnldToIPFS struct {
-	FileUrl     string `json:"file_url"`             //파일url
-	OwnrWltAddr string `json:"owner_wallet_address"` //지갑주소
-	OwnrPrvkey  string `json:"owner_private_key"`    //개인키
-	RecvrWlt    string `json:"receiver_wallet"`      //수령인지갑
+	Url      string `json:"url"`       //파일url
+	FileName string `json:"file_name"` //파일이름
+	Decrypt  bool   `json:"decrypt"`   //복호화여부
+	WltAddr  string `json:"wlt_addr"`  //지갑주소
+	Prvkey   string `json:"prv_key"`   //개인키
+}
+
+type IPFSFileDnldToIPFSRes struct {
+	RsltInfo rsltInfo `json:"result_info"`
 }
 
 // 계정 소유권 양도 요청 web -> api서버
 type FileOwnsTnsf struct {
+	MmbNo        string `json:"member_number" binding:"required"`          //회원번호
 	FileUrl      string `json:"file_url" binding:"required"`               //파일url
 	OwnrWltAddr  string `json:"owner_wallet_address" binding:"required"`   //소유자지갑주소
 	OwnrPrvkey   string `json:"owner_private_key" binding:"required"`      //소유자개인키
@@ -90,20 +101,20 @@ type FileOwnsTnsf struct {
 
 // 계정 소유권 양도 회신 web -> api서버
 type FileOwnsTnsfRes struct {
-	Result bool `json:"result"` //결과
+	RsltInfo rsltInfo `json:"result_info"`
 }
 
 // 계정 소유권 양도 요청 api -> ipfs서버
 type FileOwnsTnsfToIPFS struct {
-	FileUrl      string `json:"file_url"`               //파일url
-	OwnrWltAddr  string `json:"owner_wallet_address"`   //소유자지갑주소
-	OwnrPrvkey   string `json:"owner_private_key"`      //소유자개인키
-	RecvrWltAddr string `json:"receiver_wallt_address"` //수령인지갑주소
+	Url        string `json:"url"`          //파일url
+	WltAddr    string `json:"wlt_addr"`     //소유자지갑주소
+	Prvkey     string `json:"prv_key"`      //소유자개인키
+	RcvWltAddr string `json:"rcv_wlt_addr"` //수령인지갑주소
 }
 
 // 계정 소유권 양도 회신 api -> ipfs서버
 type FileOwnsTnsfToIPFSRes struct {
-	Result bool `json:"result"` //결과
+	RsltInfo rsltInfo `json:"result_info"`
 }
 
 // 계정 소유권 양수 요청 web -> api서버

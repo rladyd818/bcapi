@@ -1197,14 +1197,40 @@ type ShtplBltnAtclListInqReply struct {
 	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
 }
 
-// VideoPostListInqReq CART-03-005 동영상 게시물 목록 조회
-type VideoPostListInqReq struct {
-	MmbNo  string `json:"member_number" binding:"required"` //회원번호
-	CartNo string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+// MainVideoSersInfoListInqReq CART-03-005 메인 동영상 시리즈 정보 목록 조회, CART-03-006 메인 동영상 단편 에피소드 목록 조회
+type MainVideoSersInfoListInqReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	Srchw string `json:"srchtext" binding:"omitempty"`     //검색어
 	bmlcommon.PageInfoReq
 }
-type VideoPostListInqReply struct {
-	PostList []PostList4ShtplBltnAtclListInqReply `json:"post_list"` //게시물목록
+type MainVideoSersInfoListInqReply struct {
+	PostList []PostListForMainVideoSersInfoListInqReply `json:"post_list"` //게시물목록
+}
+
+type PostListForMainVideoSersInfoListInqReply struct {
+	CartNo string `json:"cartl_number"` //카르텔번호
+	CartNm string `json:"cartl_name"`   // 카르텔명
+	PostForCartInfoInqV120
+	PostLvl int64  `json:"post_level"`    //게시물레벨
+	CtgrCd  string `json:"catgy_code"`    //카테고리코드
+	SrtSeq  int64  `json:"sort_seqen"`    //정렬순서
+	InqCnt  int64  `json:"inquiry_count"` //조회수
+}
+
+// MainVideoEpsodShrtListInqReq CART-03-007 메인 동영상 에피소드 단편 목록 조회
+type MainVideoEpsodShrtListInqReq struct {
+	MmbNo   string `json:"member_number" binding:"required"` //회원번호
+	CtgrCd  string `json:"catgy_code" binding:"omitempty"`   //카테고리코드
+	PostLvl int64  `json:"post_level" binding:"omitempty"`   //게시물레벨
+	Srchw   string `json:"srchtext" binding:"omitempty"`     //검색어
+	bmlcommon.PageInfoReq
+}
+type MainVideoEpsodShrtListInqReply struct {
+	PostList []PrtsPostNPost `json:"post_list"` //게시물목록
+}
+type PrtsPostNPost struct {
+	PostListForMainVideoSersInfoListInqReply
+	PostList []PostListForMainVideoSersInfoListInqReply `json:"post_list"` //게시물목록
 }
 
 type PostList4ShtplBltnAtclListInqReply struct {
@@ -1375,6 +1401,16 @@ type MmbCartSscrpPlanInfo struct {
 	MmbSscrpStCd  string    `json:"member_subscrp_state_code"` //회원구독상태코드
 	MmbSscrpStrdt time.Time `json:"member_subscrp_startdt"`    //회원구독시작일
 	MmbSscrpEnddt time.Time `json:"member_subscrp_enddate"`    //회원구독종료일
+}
+
+func (m *MmbCartSscrpPlanInfo) Init() {
+	m.SscrpPlanNo = ""
+	m.SscrpPlanNm = ""
+	m.SscrpPlanLvl = 0
+	m.SscrpPlanStCd = ""
+	m.MmbSscrpStCd = ""
+	m.MmbSscrpStrdt = time.Time{}
+	m.MmbSscrpEnddt = time.Time{}
 }
 
 // MmbPostSscrpPlanInfo 회원게시물구독플랜정보
@@ -1563,6 +1599,33 @@ type PostForCartInfoInqV120 struct {
 	PostFileList     []PostFileForPostInfoInqV120 `json:"post_file_list"`                //게시물파일목록
 	MmbPostSscrpYn   string                       `json:"member_post_subscrp_fg"`        //회원게시물구독여부
 	MySscrpPlanInfo  MmbPostSscrpPlanInfo         `json:"member_post_subscrp_plan_info"` //회원게시물구독플랜정보
+}
+
+func (p *PostForCartInfoInqV120) Init() {
+	p.BrdTypCd = ""
+	p.BrdNo = ""
+	p.BltnNo = ""
+	p.PostMmbNo = ""
+	p.PostMmbStCd = ""
+	p.PostMmbNick = ""
+	p.BlkMmbYn = ""
+	p.ProfNftCrdImgUrl = ""
+	p.Title = ""
+	p.Ctt = ""
+	p.SymptyIconCd = ""
+	p.SymptyCnt = 0
+	p.ComentCnt = 0
+	p.BdyRlseYn = ""
+	p.ComentRlseYn = ""
+	p.Regdt = ""
+	p.VotYn = ""
+	p.MmbVotStCd = ""
+	p.MmbVotStNm = ""
+	p.VotStCd = ""
+	p.VotStNm = ""
+	p.PostFileList = make([]PostFileForPostInfoInqV120, 0)
+	p.MmbPostSscrpYn = ""
+	p.MySscrpPlanInfo.Init()
 }
 
 // PostForCartInfoInqV122 게시물목록

@@ -328,94 +328,130 @@ func FrndListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pFrndListReq *bmlmaf
 		escStr = bcnmafiacart.EscStr
 	)
 
-	// //cert, _ := os.ReadFile("/Users/gajae/http_ca.crt")
+	////cert, _ := os.ReadFile("/Users/gajae/http_ca.crt")
 	//
-	// cfg := elasticsearch.Config{
+	//cfg := elastic.Config{
 	//	Addresses: []string{
-	//		"https://13.124.54.58:9200",
+	//		"http://10.11.20.226:9200",
 	//	},
-	//	Username:               "elastic",
-	//	Password:               "WrsB-c1YMjFo9eTmDqvs",
-	//	CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
-	// }
-	// es, err := elasticsearch.NewClient(cfg)
-	// if err != nil {
+	//	Username: "elastic",
+	//	Password: "skwocjf123",
+	//	//CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
+	//}
+	//esClient, err := elastic.NewClient(cfg)
+	//fmt.Println(esClient)
+	//if err != nil {
+	//	fmt.Println(esClient, err)
+	//	return false, bcnmafiacommon.E000700004, "엘라스틱 서치 클라 생성 실패", bmlmafiamem.FrndListReply{}
+	//}
+	//
+	//// Elasticsearch 클라이언트 생성 성공 후에 요청 수행
+	//res, err := esClient.Info()
+	//if err != nil {
+	//	// 요청 실패
+	//	fmt.Println("Error executing Elasticsearch request:", err)
 	//	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
-	// }
+	//}
 	//
-	// // Elasticsearch에 데이터 색인화 예시
-	// indexName := "게시판_index"
-	// docID := "1"
-	// document := map[string]interface{}{
+	//defer res.Body.Close()
+	//
+	//// Elasticsearch 서버와의 연결 확인
+	//if _, err := esClient.Ping(); err != nil {
+	//	log.Fatalf("Error pinging the server: %s", err)
+	//}
+	//
+	//log.Println(elastic.Version)
+
+	//// Elasticsearch에 데이터 색인화 예시
+	//indexName := "cart_post"
+	//docID := "1"
+	//document := map[string]interface{}{
+	//	"cart_nm": "가재테스트",
 	//	"title":   "게시글 제목",
-	//	"content": "게시글 내용",
-	// }
+	//	"ctt":     "게시글 내용",
+	//}
 	//
-	// ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	// defer cancel()
-	//
-	// jsonDocument, err := json.Marshal(document)
-	// if err != nil {
+
+	//ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	//defer cancel()
+
+	//jsonDocument, err := json.Marshal(document)
+	//if err != nil {
 	//	log.Fatalf("Error marshaling JSON: %s", err)
-	// }
+	//}
 	//
-	// req := esapi.IndexRequest{
+	//req := esapi.IndexRequest{
 	//	Index:      indexName,
 	//	DocumentID: docID,
 	//	Body:       strings.NewReader(string(jsonDocument)),
 	//	Refresh:    "true",
 	// }
 	//
-	// res, err := req.Do(ctx, es)
-	// if err != nil {
+	//res, err := req.Do(ctx, es)
+	//if err != nil {
 	//	log.Fatalf("Error indexing document: %s", err)
-	// }
-	// defer res.Body.Close()
+	//}
+	//defer res.Body.Close()
 	//
-	// if res.IsError() {
+	//if res.IsError() {
 	//	log.Printf("[%s] Error indexing document", res.Status())
-	// } else {
+	//} else {
 	//	log.Printf("[%s] Indexed document %s", res.Status(), docID)
-	// }
-	//
-	// // Elasticsearch에서 데이터 검색 예시
-	// searchIndex := "게시판_index"
-	// searchQuery := `{
+	//}
+
+	//// Elasticsearch에서 데이터 검색 예시
+	//searchIndex := "cart_post"
+	//searchQuery := `{
 	//	"query": {
 	//		"match": {
-	//			"title": "검색어"
+	//			"title": "게시물"
 	//		}
 	//	}
-	// }`
+	//}`
 	//
-	// searchRes, err := es.Search(
-	//	es.Search.WithContext(ctx),
-	//	es.Search.WithIndex(searchIndex),
-	//	es.Search.WithBody(strings.NewReader(searchQuery)),
-	//	es.Search.WithTrackTotalHits(true),
-	//	es.Search.WithPretty(),
-	// )
-	// if err != nil {
-	//	log.Fatalf("Error searching for documents: %s", err)
-	// }
-	// defer searchRes.Body.Close()
+
+	//// 검색할 쿼리
+	//query := map[string]interface{}{
+	//	"query": map[string]interface{}{
+	//		"match": map[string]interface{}{
+	//			"ctt": "게시물",
+	//		},
+	//	},
+	//}
 	//
-	// if searchRes.IsError() {
-	//	log.Printf("[%s] Error searching for documents", searchRes.Status())
-	// } else {
-	//	log.Printf("[%s] Search result:\n%s", searchRes.Status(), searchRes.String())
-	// }
-	// //// Use the Elasticsearch client...
-	// //fmt.Println("Elasticsearch client created successfully.")
+	//// 인덱스 설정
+	//index := "cart_post"
 	//
-	// //res, err := es.Info()
-	// //if err != nil {
-	// //	fmt.Println(err)
-	// //	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
-	// //}
+	//// query를 JSON 문자열로 변환
+	//queryJSON, err := json.Marshal(query)
+	//if err != nil {
+	//	log.Fatalf("Error marshaling JSON: %s", err)
+	//}
 	//
-	// //defer res.Body.Close()
-	// //log.Println(res)
+	//resp, _ := esClient.Search(
+	//	esClient.Search.WithContext(context.Background()),
+	//	esClient.Search.WithIndex(index),
+	//	esClient.Search.WithBody(strings.NewReader(string(queryJSON))),
+	//	esClient.Search.WithTrackTotalHits(true),
+	//)
+	//
+	//defer resp.Body.Close()
+	//
+	//if resp.IsError() {
+	//	log.Fatalf("Error response from Elasticsearch: %s", resp.String())
+	//}
+
+	//// Use the Elasticsearch client...
+	//fmt.Println("Elasticsearch client created successfully.")
+
+	//res, err := es.Info()
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return false, bcnmafiacommon.E000700004, bcnmafiacommon.E000700004Msg, bmlmafiamem.FrndListReply{}
+	//}
+
+	//defer res.Body.Close()
+	//log.Println(res)
 
 	dbFrndList := db.Scopes(utility.MblePaginate(int(pFrndListReq.PageNo), int(pFrndListReq.Pagerecnum), "mf.regdt ASC")).
 		Select("mi.mmb_no, IFNULL(mpi.file_logic_path, '') as img_logic_path, mi.nick, IFNULL(mi.st_msg, '') as st_msg,  mf.notc_yn").
@@ -2738,3 +2774,67 @@ func EmailTemplateCheck(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bml
 
 	return true, "", "", resp
 }
+
+//// ESsearch : 엘라스틱서치 검색
+//// @Summary :
+//// @Description :
+//func ESsearch(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo) (bool, string, string) {
+//
+//	cfg := elastic.Config{
+//		Addresses: []string{
+//			"http://10.11.20.226:9200",
+//		},
+//		Username: "elastic",
+//		Password: "skwocjf123",
+//		//CertificateFingerprint: "d7a9bbbf7c496a740d51775050870622e7d4830b22bca218865c3f0826a26984",
+//	}
+//	esClient, err := elastic.NewClient(cfg)
+//	fmt.Println(esClient)
+//	if err != nil {
+//		fmt.Println(esClient, err)
+//		return false, bcnmafiacommon.E000700004, "엘라스틱 서치 클라 생성 실패"
+//	}
+//
+//	//// Elasticsearch에서 데이터 검색 예시
+//	//searchIndex := "cart_post"
+//	//searchQuery := `{
+//	//	"query": {
+//	//		"match": {
+//	//			"title": "게시물"
+//	//		}
+//	//	}
+//	//}`
+//
+//	// 검색할 쿼리
+//	query := map[string]interface{}{
+//		"query": map[string]interface{}{
+//			"match": map[string]interface{}{
+//				"ctt": "게시물",
+//			},
+//		},
+//	}
+//
+//	// 인덱스 설정
+//	index := "cart_post"
+//
+//	// query를 JSON 문자열로 변환
+//	queryJSON, err := json.Marshal(query)
+//	if err != nil {
+//		log.Fatalf("Error marshaling JSON: %s", err)
+//	}
+//
+//	resp, _ := esClient.Search(
+//		esClient.Search.WithContext(context.Background()),
+//		esClient.Search.WithIndex(index),
+//		esClient.Search.WithBody(strings.NewReader(string(queryJSON))),
+//		esClient.Search.WithTrackTotalHits(true),
+//	)
+//
+//	defer resp.Body.Close()
+//
+//	if resp.IsError() {
+//		log.Fatalf("Error response from Elasticsearch: %s", resp.String())
+//	}
+//
+//	return true, "", ""
+//}

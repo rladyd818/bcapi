@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math/big"
 	"mime/multipart"
@@ -207,19 +208,35 @@ func IPFSAccountRegReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *
 func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.IPFSFileUpld, client web3.Client) (bool, string, string, bmlmafiaipfs.IPFSFileUpldRes) {
 	var ret bmlmafiaipfs.IPFSFileUpldRes
 
-	wltAddr := pRequest.WltAddr
-	privateKey := pRequest.Prvkey
+	type RsipfsAddFileReq struct {
+		WltAddr   string `json:"wlt_addr" binding:"required"`   // 지갑주소
+		PrvKey    string `json:"prv_key" binding:"required"`    // 개인키
+		FileName  string `json:"file_name"`                     // 파일이름(multipart filename을 대체)
+		GroupId   string `json:"group_id"`                      // 그룹ID
+		NftInfo   string `json:"nft_info"`                      // NFT정보
+		RenewLink bool   `json:"renew_link" binding:"required"` // 링크갱신여부
+		Encrypt   bool   `json:"encrypt"`                       // 암호화여부
+	}
+
+	var rsipfsAddFileReq RsipfsAddFileReq
+	if err := json.Unmarshal([]byte(pRequest.JsonFile), &rsipfsAddFileReq); err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->json.Unmarshal")
+		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
+	}
+
+	wltAddr := rsipfsAddFileReq.WltAddr
+	privateKey := rsipfsAddFileReq.PrvKey
 
 	// 0x prefix확인
-	if !strings.HasPrefix(pRequest.WltAddr, "0x") {
+	if !strings.HasPrefix(rsipfsAddFileReq.WltAddr, "0x") {
 		wltAddr = "0x" + wltAddr
 	} else {
-		pRequest.WltAddr = pRequest.WltAddr[2:]
+		rsipfsAddFileReq.WltAddr = rsipfsAddFileReq.WltAddr[2:]
 	}
-	if !strings.HasPrefix(pRequest.Prvkey, "0x") {
+	if !strings.HasPrefix(rsipfsAddFileReq.PrvKey, "0x") {
 		privateKey = "0x" + privateKey
 	} else {
-		pRequest.Prvkey = pRequest.Prvkey[2:]
+		rsipfsAddFileReq.PrvKey = rsipfsAddFileReq.PrvKey[2:]
 	}
 
 	// 키 길이 확인
@@ -233,11 +250,11 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	// 키의 형식이 16진수로 되어 있는지 확인
-	if _, err := hex.DecodeString(wltAddr); err != nil {
+	if _, err := hex.DecodeString(wltAddr[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->hex.DecodeString", err.Error())
 		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
-	if _, err := hex.DecodeString(privateKey); err != nil {
+	if _, err := hex.DecodeString(privateKey[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->hex.DecodeString", err.Error())
 		return false, "", "개인키를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
@@ -250,7 +267,7 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			FROM ipfs_mmb_wlt
 			WHERE wlt_addr = ? AND private_key = ? AND mmb_reg_id = ?
 		)
-	`, pRequest.Prvkey, pRequest.WltAddr, pMmbInfo.MmbRegId)
+	`, rsipfsAddFileReq.WltAddr, rsipfsAddFileReq.PrvKey, pMmbInfo.MmbRegId)
 	if err := dbIsExistsWltInfo.Take(&isExistsWltInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->dbIsExistsWltInfo.Take", err.Error())
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
@@ -263,33 +280,9 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 
 	formData := &bytes.Buffer{}
 	multipartWriter := multipart.NewWriter(formData)
-	wltAddrErr := multipartWriter.WriteField("wlt_addr", wltAddr)
-	if wltAddrErr != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	privateKeyErr := multipartWriter.WriteField("private_key", privateKey)
-	if privateKeyErr != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	filenameErr := multipartWriter.WriteField("filename", "여기에 사용할 파일이름 넣어주세요")
-	if filenameErr != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	pathErr := multipartWriter.WriteField("path", "여기에 사용할 경로를 넣어주세요")
-	if pathErr != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	crypYnErr := multipartWriter.WriteField("crypto_fg", "Y")
-	if crypYnErr != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.WriteField")
+	infoErr := multipartWriter.WriteField("info", pRequest.JsonFile)
+	if infoErr != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->infoErr.WriteField")
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
 
@@ -310,27 +303,9 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->io.Copy")
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
-
-	jsonFileWriter, err := multipartWriter.CreateFormFile("json_file", pRequest.JsonFile.Filename)
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->multipartWriter.CreateFormFile")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	jsonFile, err := pRequest.JsonFile.Open()
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->pRequest.File.Open")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
-
-	_, err = io.Copy(jsonFileWriter, jsonFile)
-	if err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->io.Copy")
-		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
-	}
 	multipartWriter.Close()
 
-	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", formData)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost:8082/rsipfs/add_file", formData)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->http.NewRequest", err.Error())
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
@@ -354,7 +329,7 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if res.StatusCode != 200 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->res.StatusCode", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileUpldReqInfo->res.StatusCode", res.StatusCode)
 		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileUpldRes{}
 	}
 
@@ -369,7 +344,8 @@ func IPFSFileUpldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // IPFSFileDnldReqInfo : IPFS 파일 다운로드
 // @Summary : IPFS에 파일을 다운로드한다
 // @Description :
-func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.IPFSFileDnld, c *gin.Context) (bool, string, string) {
+func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaipfs.IPFSFileDnld, c *gin.Context) (bool, string, string, bmlmafiaipfs.IPFSFileDnldRes) {
+	var ret bmlmafiaipfs.IPFSFileDnldRes
 
 	wltAddr := pRequest.OwnrWltAddr
 	privateKey := pRequest.OwnrPrvkey
@@ -389,21 +365,21 @@ func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	// 키 길이 확인
 	if wltAddrLen := len(wltAddr); wltAddrLen != 42 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->wltAddrLen", wltAddrLen)
-		return false, "", "지갑 주소를 다시 확인해주세요."
+		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 	if privateKeyLen := len(privateKey); privateKeyLen != 66 {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->privateKeyLen", privateKeyLen)
-		return false, "", "개인키를 다시 확인해주세요."
+		return false, "", "개인키를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
 	// 키의 형식이 16진수로 되어 있는지 확인
-	if _, err := hex.DecodeString(wltAddr); err != nil {
+	if _, err := hex.DecodeString(wltAddr[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->hex.DecodeString", err.Error())
-		return false, "", "지갑 주소를 다시 확인해주세요."
+		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
-	if _, err := hex.DecodeString(privateKey); err != nil {
+	if _, err := hex.DecodeString(privateKey[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->hex.DecodeString", err.Error())
-		return false, "", "개인키를 다시 확인해주세요."
+		return false, "", "개인키를 다시 확인해주세요.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
 	// 이미 등록된 정보가 있는지 확인
@@ -414,25 +390,25 @@ func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			FROM ipfs_mmb_wlt
 			WHERE wlt_addr = ? AND private_key = ? AND mmb_reg_id = ?
 		)
-	`, pRequest.OwnrPrvkey, pRequest.OwnrWltAddr, pMmbInfo.MmbRegId)
+	`, pRequest.OwnrWltAddr, pRequest.OwnrPrvkey, pMmbInfo.MmbRegId)
 	if err := dbIsExistsWltInfo.Take(&isExistsWltInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->dbIsExistsWltInfo.Take", err.Error())
-		return false, "", "파일 다운로드에 실패하였습니다."
+		return false, "", "파일 다운로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
 	if !isExistsWltInfo {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->isExistsWltInfo")
-		return false, "", "IPFS에 등록되지 않은 정보입니다."
+		return false, "", "IPFS에 등록되지 않은 정보입니다.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
-	ipfsData := bmlmafiaipfs.IPFSFileDnldToIPFS{FileUrl: pRequest.FileUrl, OwnrWltAddr: wltAddr, OwnrPrvkey: privateKey}
+	ipfsData := bmlmafiaipfs.IPFSFileDnldToIPFS{Url: pRequest.FileUrl, FileName: pRequest.FileName, Decrypt: pRequest.Decrypt, WltAddr: wltAddr, Prvkey: privateKey}
 	pbytes, _ := json.Marshal(ipfsData)
 	buff := bytes.NewBuffer(pbytes)
 
-	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", buff)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost:8082/rsipfs/get_file", buff)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->http.NewRequest", err.Error())
-		return false, "", "파일 다운로드에 실패하였습니다."
+		return false, "", "파일 다운로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
 	// 요청 헤더 정의
@@ -442,32 +418,31 @@ func IPFSFileDnldReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	res, err := httpClient.Do(req)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->httpClient.Do", err.Error())
-		return false, "", "파일 다운로드에 실패하였습니다."
+		return false, "", "파일 다운로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 	defer res.Body.Close()
 
-	multipartReader := multipart.NewReader(res.Body, res.Header.Get("Content-Type"))
-	for {
-		part, err := multipartReader.NextPart()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->multipartReader.NextPart", err.Error())
-			return false, "", "파일 다운로드에 실패하였습니다."
-		}
-
-		var fileBuf bytes.Buffer
-		_, err = io.Copy(&fileBuf, part)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->io.Copy", err.Error())
-			return false, "", "파일 다운로드에 실패하였습니다."
-		}
-
-		c.DataFromReader(http.StatusOK, int64(fileBuf.Len()), part.Header.Get("Content-Type"), &fileBuf, nil)
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->io.ReadAll", err.Error())
+		return false, "", "파일 업로드에 실패하였습니다.", bmlmafiaipfs.IPFSFileDnldRes{}
 	}
 
-	return true, "", ""
+	if res.StatusCode != 200 {
+		if err := json.Unmarshal(body, &ret); err != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "IPFSFileDnldReqInfo->json.Unmarshal", err.Error())
+		}
+
+		return false, "", "파일 업로드에 실패하였습니다.", ret
+	}
+
+	c.Header("Content-Type", "application/octet-stream")
+	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", pRequest.FileName))
+
+	// 바이너리 데이터 전송
+	c.Data(http.StatusOK, "application/octet-stream", body)
+
+	return true, "", "", ret
 }
 
 // ExecNewTx : 트랜잭션을 요청하는 함수(EIP-1559 동적 가스비 적용)
@@ -553,15 +528,15 @@ func FileOwnsTnsfReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	// 키의 형식이 16진수로 되어 있는지 확인
-	if _, err := hex.DecodeString(ownerWltAddr); err != nil {
+	if _, err := hex.DecodeString(ownerWltAddr[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->hex.DecodeString", err.Error())
 		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.FileOwnsTnsfRes{}
 	}
-	if _, err := hex.DecodeString(privateKey); err != nil {
+	if _, err := hex.DecodeString(privateKey[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->hex.DecodeString", err.Error())
 		return false, "", "개인키를 다시 확인해주세요.", bmlmafiaipfs.FileOwnsTnsfRes{}
 	}
-	if _, err := hex.DecodeString(receiverWltAddr); err != nil {
+	if _, err := hex.DecodeString(receiverWltAddr[2:]); err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->hex.DecodeString", err.Error())
 		return false, "", "지갑 주소를 다시 확인해주세요.", bmlmafiaipfs.FileOwnsTnsfRes{}
 	}
@@ -574,7 +549,7 @@ func FileOwnsTnsfReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 			FROM ipfs_mmb_wlt
 			WHERE wlt_addr = ? AND private_key = ? AND mmb_reg_id = ?
 		)
-	`, pRequest.OwnrPrvkey, pRequest.OwnrWltAddr, pMmbInfo.MmbRegId)
+	`, pRequest.OwnrWltAddr, pRequest.OwnrPrvkey, pMmbInfo.MmbRegId)
 	if err := dbIsExistsWltInfo.Take(&isExistsWltInfo).Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->dbIsExistsWltInfo.Take", err.Error())
 		return false, "", "파일 소유권 양도에 실패하였습니다.", bmlmafiaipfs.FileOwnsTnsfRes{}
@@ -585,11 +560,11 @@ func FileOwnsTnsfReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		return false, "", "IPFS에 등록되지 않은 정보입니다.", bmlmafiaipfs.FileOwnsTnsfRes{}
 	}
 
-	ipfsData := bmlmafiaipfs.FileOwnsTnsfToIPFS{FileUrl: pRequest.FileUrl, OwnrWltAddr: ownerWltAddr, OwnrPrvkey: privateKey, RecvrWltAddr: receiverWltAddr}
+	ipfsData := bmlmafiaipfs.FileOwnsTnsfToIPFS{Url: pRequest.FileUrl, WltAddr: ownerWltAddr, Prvkey: privateKey, RcvWltAddr: receiverWltAddr}
 	pbytes, _ := json.Marshal(ipfsData)
 	buff := bytes.NewBuffer(pbytes)
 
-	req, err := http.NewRequest(http.MethodPost, "ipfs server url/account", buff)
+	req, err := http.NewRequest(http.MethodPost, "http://localhost:8082/rsipfs/chg_owner", buff)
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->http.NewRequest", err.Error())
 		return false, "", "파일 소유권 양도에 실패하였습니다.", bmlmafiaipfs.FileOwnsTnsfRes{}
@@ -613,7 +588,7 @@ func FileOwnsTnsfReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	if res.StatusCode != 200 {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->res.StatusCode", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "FileOwnsTnsfReqInfo->res.StatusCode", res.StatusCode)
 		return false, "", "파일 소유권 양도에 실패하였습니다.", bmlmafiaipfs.FileOwnsTnsfRes{}
 	}
 

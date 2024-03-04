@@ -11,10 +11,11 @@ import (
 	dbmlmafiaspo "bcapi/database/dbmodels/mafia/spo"
 	"bcapi/lib/utility"
 	"fmt"
-	"github.com/shopspring/decimal"
-	"gorm.io/gorm"
 	"math"
 	"strings"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
 )
 
 // SposSttlPtclListInq : 후원 정산 내역 목록 조회
@@ -39,10 +40,7 @@ func SposSttlPtclListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cmsra.fin_info,
 		cmsra.fin_ownr_nm,
 		cmsra.rcv_st_cd,
-		CASE
-			WHEN cmsra.rcv_st_cd = 'SE00600004' THEN (SELECT CONCAT(cci.com_cd_nm, '/', cci.refn_value_1))
-	   		ELSE cci.com_cd_nm
-	    END AS RcvStNm`)
+		cci.com_cd_nm AS RcvStNm`)
 	dbSposSttlPtcl = dbSposSttlPtcl.Table("cart_mmb_spos_rcv_apc cmsra")
 	dbSposSttlPtcl = dbSposSttlPtcl.Joins("JOIN cart c ON c.cart_reg_id = cmsra.cart_reg_id")
 	dbSposSttlPtcl = dbSposSttlPtcl.Joins("JOIN com_cd_info cci ON cci.com_cd = cmsra.rcv_st_cd")
@@ -88,8 +86,7 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 		cmsra.pint_cvs_amt,
 		cmsra.spos_comm_rt,
 		cmsra.spos_comm,
-		cmsra.vat_rt,
-		cmsra.vat,
+		cmsra.vat as adtx,
 		cmsra.rcv_comm AS WdrwComm,
 		cmsra.rcv_sche_amt`)
 	dbSposSttlDtls = dbSposSttlDtls.Table("cart_mmb_spos_rcv_apc cmsra")
@@ -100,6 +97,7 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 	}
 
 	reply.CartNm = cartNEntyV110.CartNm
+	reply.AdtxRt = "3.3"
 
 	return true, "", "", reply
 }
@@ -109,6 +107,15 @@ func SposSttlDtlsInfoInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bm
 // @Description :
 func SposSttlApc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaset.SposSttlApcReq) (bool, string, string, bmlmafiaset.SposSttlApcReply) {
 	var reply bmlmafiaset.SposSttlApcReply
+
+	// 핀번호 확인
+	hashPinNo := utility.MakeHashForSignup(pMmbInfo.MmbRegId, pRequest.Pin_No)
+	dbMmbInfo := db.Select("mmb_reg_id").Table("mmb_info").Where("pin_no = ? AND mmb_no = ?", hashPinNo, pMmbInfo.MmbNo).Take(new(string))
+	if err := dbMmbInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SposSttlApc --> db.Take", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100014)
+		return false, bcnmafiacommon.E002100014, bcnmafiacommon.E002100014Msg, reply
+	}
 
 	cartNEntyV110, enc := getCartNEntryWithCheckMemberV110(db, &pMmbInfo, pRequest.CartNo)
 	if enc != nil {
@@ -403,7 +410,7 @@ func SposSttlApcCan(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafi
 	// 1. cart_mmb_spos_rcv_apc 취소 업데이트
 	dbSttlRcvApcUpdate := tx.Exec(`
 		UPDATE cart_mmb_spos_rcv_apc
-		SET rcv_st_cd = 'SE00600004', rcv_rejdt = ?, rcv_rej_rsn = '후원 정산 신청 취소 요청', moddt = ?
+		SET rcv_st_cd = 'SE00600005', rcv_rejdt = ?, rcv_rej_rsn = '후원 정산 신청 취소 요청', moddt = ?
 		WHERE rcv_st_cd = 'SE00600001' AND cart_spos_rcv_apc_reg_id = ?
 	`, srvrTime, srvrTime, cartMmbSposRcvApc.CartSposRcvApcRegId)
 	if err := dbSttlRcvApcUpdate.Error; err != nil {

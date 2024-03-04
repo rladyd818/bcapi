@@ -37,7 +37,8 @@ func NewCloudFrontUrlSigner(signingKey SigningKey) (*CloudFrontUrlSigner, error)
 	}, nil
 }
 
-func NewCloudFrontCookieSigner(signingKey SigningKey, domain string) (*CloudFrontCookieSigner, error) {
+// NewCloudFrontCookieSigner "domain/path" 로 전송될 서명된 쿠키를 생성하는 CookieSigner 반환
+func NewCloudFrontCookieSigner(signingKey SigningKey, domain string, path string) (*CloudFrontCookieSigner, error) {
 	if len(signingKey.KeyId) <= 1 || len(signingKey.PrivateKey) <= 1 {
 		return nil, fmt.Errorf("wrong sigining key: %s", signingKey.KeyId)
 	}
@@ -49,7 +50,9 @@ func NewCloudFrontCookieSigner(signingKey SigningKey, domain string) (*CloudFron
 
 	return &CloudFrontCookieSigner{
 		sign.NewCookieSigner(signingKey.KeyId, pk,
-			withDomain(domain), withPath("/"), withSecure(true)),
+			withDomain(domain),
+			withPath("/"),
+			withSecure(true)),
 	}, nil
 }
 

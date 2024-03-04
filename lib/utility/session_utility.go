@@ -71,7 +71,6 @@ func MakePinTkn(db *gorm.DB, pPinTkn bmlmafiacommon.MakePinTknParam, encNew *Err
 		if err != nil {
 			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
 				SetErrCode(bcncommon.E000100024, bcncommon.E000100024Caus, bcncommon.E000100024Msg).
-				SetErr(err).
 				SetErr(err).Log()
 			return
 		}
@@ -214,7 +213,6 @@ func MakePinCertSessTkn(db *gorm.DB, pPinCertSessTkn bmlmafiacommon.MakePinCertS
 		if err != nil {
 			encNew.SetTag("MakePinTkn --> Find(&mmbInfo, mmbInfo)").
 				SetErrCode(bcncommon.E000100024, bcncommon.E000100024Caus, bcncommon.E000100024Msg).
-				SetErr(err).
 				SetErr(err).Log()
 			return
 		}
@@ -349,27 +347,61 @@ func GetPinTknInfoFromPinCertSessTknAtRedis(pPinCertSessTkn string, rClient *Red
 	return
 }
 
-// MakeToken : pTknType(토큰타입), pCntnDvCd(접속구분코드), pMmbSocCertCd(회원소셜인증코드), pMmbNo(회원번호), pMmbRegID(회원등록ID), pMmbCntnIP(회원접속IP), pUDID(앱UDID), pMbleOsCd(모바일OS코드), pCphoneNo(휴대폰번호)
+// MakeToken : p, b, t 토큰생성
 func MakeToken(
 	db *gorm.DB,
-	pTknType string,
-	pCntnDvCd string,
-	pMmbSocCertCd string,
-	pMmbNo string,
-	pMmbRegID string,
-	pMmbCntnIP string,
-	pUDID string,
-	pMbleOsCd string,
-	pCphoneNo string) (string, string, string, bool, string, string) {
+	pTknType string, //토큰타입
+	pCntnDvCd string, //접속구분코드
+	pMmbSocCertCd string, //회원소셜인증코드
+	pMmbNo string, //회원번호
+	pMmbRegID string, //회원등록ID
+	pMmbCntnIP string, //회원접속IP
+	pUDID string, //앱UDID
+	pMbleOsCd string, //모바일OS코드
+	pCphoneNo string, //휴대폰번호
+) (
+	tokenSource string, //토큰소스
+	encToken string, //암호화토큰
+	tokenExpireDateTimeString string, //토큰만료시간
+	succeed bool, //토큰생성 성공여부
+	errCd string, //에러코드
+	errMsg string, //에러메시지
+) {
 
 	var (
-		tokenSource               string        = ""
-		encToken                  string        = ""
-		nowTimeString             string        = "" // 현재시간
-		tokenExpireDateTimeString string        = "" // 반환할 토큰 만료시간
-		expireDuration            time.Duration      // 계산할 토큰 만료시간
-		err                       error
+		nowTimeString  string        = "" // 현재시간
+		expireDuration time.Duration      // 계산할 토큰 만료시간
+		err            error
 	)
+
+	{ // 토큰타입에 따른 사전검사
+		// 공통
+		if strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvApp) != 0 &&
+			strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 &&
+			strings.Compare(pCntnDvCd, bcnmafiamem.CntnDvWeb) != 0 {
+			PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pCntnDvCd", pCntnDvCd, bcncommon.E000100059Caus)
+		}
+		if strings.Compare(pTknType, TokenTypeP) == 0 || strings.Compare(pTknType, TokenTypeT) == 0 {
+			//회원소셜인증코드
+			if strings.Compare(pMmbSocCertCd, bcnmafiamem.Kko) != 0 &&
+				strings.Compare(pMmbSocCertCd, bcnmafiamem.Ggl) != 0 &&
+				strings.Compare(pMmbSocCertCd, bcnmafiamem.Apl) != 0 {
+				PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pMmbSocCertCd", pMmbSocCertCd, bcncommon.E000100060Caus)
+			}
+			//회원번호
+			if len(pMmbNo) < 1 {
+				PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pMmbNo", pMmbNo, bcncommon.E000100061Caus)
+			}
+			//회원등록ID
+			if len(pMmbRegID) < 1 {
+				PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pMmbRegID", pMmbRegID, bcncommon.E000100062Caus)
+			}
+			//회원등록ID
+			if len(pUDID) < 1 {
+				PrintLog(nil, bcncommon.SystemLogError, "MakeToken-->pUDID", pUDID, bcncommon.E000100063Caus)
+			}
+		}
+	}
 
 	// 현재시간
 	nowTimeString, err = convertTimeToLocationDateTimeString(time.Now(), bcnmafiacart.TmLocation, bcncommon.TimeFormatHHMMSEC)
@@ -416,6 +448,8 @@ func MakeToken(
 // '다른부분!!!!!!' 으로 관리자와 다른부분임을 표시함
 func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo, bool, string, string) {
 	var (
+		dbmlMmbInfo dbmlmafiamem.MmbInfo
+
 		tokenInfo bmlmafiacommon.WebAppTokenInfo
 
 		nowTime                   time.Time     // 현재시간
@@ -429,6 +463,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 		errLogEnc *ErrNCode
 		err       error
+		crdValid  *gorm.DB
 	)
 
 	errLogEnc = NewEnc(nil, bcncommon.SystemLogInfo)
@@ -501,7 +536,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 		// 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
 		if strings.Compare(aesDecVal, redisTokenInfoData.TokenInfo) != 0 {
-			errLogEnc.SetTag("WebAppTokenCheck --> strings.Compare(pTkn, redisTokenInfoData.TokenInfo) != 0").
+			errLogEnc.SetTag("WebAppTokenCheck --> strings.Compare(tkn, redisTokenInfoData.TokenInfo) != 0").
 				SetErrCode(bcncommon.E000100052, bcncommon.E000100052Caus, bcncommon.E000100052Msg).
 				SetErr(err).
 				Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
@@ -518,6 +553,72 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 				SetErr(nil).
 				Logfs("aesDecVal", aesDecVal, "errMsg", errMsg)
 			return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+		}
+	}
+
+	{ // 토큰 유효성 체크
+		// 공통
+		if strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvApp) != 0 &&
+			strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvMblWeb) != 0 &&
+			strings.Compare(tokenInfo.TokenCntnDvCd, bcnmafiamem.CntnDvWeb) != 0 {
+			errLogEnc.SetTag("WebAppTokenCheck --> tokenInfo.TokenCntnDvCd").
+				SetErrCode(bcncommon.E000100059, bcncommon.E000100059Caus, bcncommon.E000100059Msg).
+				ErrorModeLogs(nil, "tokenInfo", tokenInfo)
+		}
+		if strings.Compare(tokenInfo.TokenType, TokenTypeB) != 0 {
+			//회원소셜인증코드
+			if strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Kko) != 0 &&
+				strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Ggl) != 0 &&
+				strings.Compare(tokenInfo.TokenMmbSocCertCd, bcnmafiamem.Apl) != 0 {
+				errLogEnc.SetTag("WebAppTokenCheck --> ").
+					SetErrCode(bcncommon.E000100060, bcncommon.E000100060Caus, bcncommon.E000100060Msg).
+					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
+			}
+			//회원번호
+			if len(tokenInfo.TokenMmbNo) < 1 {
+				errLogEnc.SetTag("WebAppTokenCheck --> ").
+					SetErrCode(bcncommon.E000100061, bcncommon.E000100061Caus, bcncommon.E000100061Msg).
+					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
+			}
+			//회원등록ID
+			if len(tokenInfo.TokenMmbRegID) < 1 {
+				errLogEnc.SetTag("WebAppTokenCheck --> ").
+					SetErrCode(bcncommon.E000100062, bcncommon.E000100062Caus, bcncommon.E000100062Msg).
+					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
+			}
+			//UDID
+			if len(tokenInfo.TokenUDID) < 1 {
+				errLogEnc.SetTag("WebAppTokenCheck --> ").
+					SetErrCode(bcncommon.E000100063, bcncommon.E000100063Caus, bcncommon.E000100063Msg).
+					ErrorModeLogs(nil, "tokenInfo", tokenInfo)
+			}
+
+			// select mmbNo
+			dbmlMmbInfo.MmbNo = tokenInfo.TokenMmbNo
+			crdValid = db.Find(&dbmlMmbInfo, dbmlMmbInfo)
+			err = crdValid.Error
+			if err != nil {
+				errLogEnc.SetTag("WebAppTokenCheck-->db.Find(&dbmlMmbInfo, dbmlMmbInfo)").
+					SetErrCode(bcncommon.E000100064, bcncommon.E000100064Caus, bcncommon.E000100064Msg).
+					SetErr(err).
+					Logfs("dbmlMmbInfo", dbmlMmbInfo)
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+			}
+			// 회원조회 실패
+			if crdValid.RowsAffected < 1 {
+				errLogEnc.SetTag("WebAppTokenCheck-->db.Find(&dbmlMmbInfo, dbmlMmbInfo)").
+					SetErrCode(bcncommon.E000100065, bcncommon.E000100065Caus, bcncommon.E000100065Msg).
+					Logfs("dbmlMmbInfo", dbmlMmbInfo)
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+			}
+
+			// 회원등록아이디가 토큰과 db가 다름. 즉 변조됨
+			if strings.Compare(tokenInfo.TokenMmbRegID, dbmlMmbInfo.MmbRegId) != 0 {
+				errLogEnc.SetTag("WebAppTokenCheck-->strings.Compare(tokenInfo.TokenMmbRegID, dbmlMmbInfo.MmbRegId)").
+					SetErrCode(bcncommon.E000100066, bcncommon.E000100066Caus, bcncommon.E000100066Msg).
+					Logfs("dbmlMmbInfo", dbmlMmbInfo, "tokenInfo", tokenInfo)
+				return tokenInfo, false, errLogEnc.Code(), errLogEnc.Msg()
+			}
 		}
 	}
 
@@ -661,7 +762,7 @@ func WebAppTokenCheck(db *gorm.DB, pTkn string) (bmlmafiacommon.WebAppTokenInfo,
 
 				// 토큰키와 토큰키로 조회한 레디스토큰정보의 토큰정보가 다르면 이건 시스템 오류 - 토큰발급시 문제임
 				if strings.Compare(aesDecVal, redisTokenInfoData.TokenInfo) != 0 {
-					errLogEnc.SetTag("WebAppTokenCheck --> strings.Compare(pTkn, redisTokenInfoData.TokenInfo) != 0").
+					errLogEnc.SetTag("WebAppTokenCheck --> strings.Compare(tkn, redisTokenInfoData.TokenInfo) != 0").
 						SetErrCode(bcncommon.E000100058, bcncommon.E000100058Caus, bcncommon.E000100058Msg).
 						Logfs("pTkn", pTkn, "redisTokenInfoData", redisTokenInfoData)
 

@@ -3925,7 +3925,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 			return utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, encNew.Code(), encNew.Msg())
 		}
 		// 핀인증세션토큰정보의 핀토큰이 요청정보의 핀토큰과 일치하는지 확인
-		if !IsSame(pRequest.PinTkn, pinTknInRedisPinCertSessTkn) {
+		if !IsSameString(pRequest.PinTkn, pinTknInRedisPinCertSessTkn) {
 			// 토큰 체크시 오류
 			// -------------3-6. [DB] 로그인 이력 저장
 			enc := saveMmbLgnHistV110(tx, err, bmlmafiacommon.WebAppTokenInfo{}, srvrTime, &mmbInfo, &msgi, bmlMmbInfo, bcnmafiamem.LgnStPinCertFailed)
@@ -3961,7 +3961,7 @@ func LgnPinNoPinTknCnfm(db *gorm.DB, pRequest *bmlmafiamem.LgnPinNoPinTknCnfmReq
 		return utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError, encNew.Code(), encNew.Msg())
 	}
 	// 핀토큰의 세션토큰을 복호화하여 회원정보가 회원번호와 일치하는지 확인
-	if !IsSame(mmbInfo.MmbRegId, sessTknDecryptInfo.TokenMmbRegID) {
+	if !IsSameString(mmbInfo.MmbRegId, sessTknDecryptInfo.TokenMmbRegID) {
 		// 토큰 체크시 오류
 		// -------------3-6. [DB] 로그인 이력 저장
 		enc := saveMmbLgnHistV110(tx, err, bmlmafiacommon.WebAppTokenInfo{}, srvrTime, &mmbInfo, &msgi, bmlMmbInfo, bcnmafiamem.LgnStPinCertFailed)
@@ -5134,20 +5134,20 @@ func MmbShtplDtlsListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postList {
-		if IsSame(v.FileApndYn, bcnmafiacart.FlagY) {
+		if IsSameString(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			if !(IsSame(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
-				IsSame(v.Ctt, bcnmafiacart.BlkPost)) {
+			if !(IsSameString(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
+				IsSameString(v.Ctt, bcnmafiacart.BlkPost)) {
 				postFiles = PostFilesInquiryForOpenCartPost(db, pMmbInfo, encNew,
 					v.CartPostRegId, // 게시물등록아이디
 					ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostListFile], // 이미지 해상도 코드
-					IsTrue(v.BlkMmbYn), // 차단회원여부
+					IsTrueString(v.BlkMmbYn), // 차단회원여부
 				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 					}
-					if IsSame(v.BltnNo, w.BltnNo) {
+					if IsSameString(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
 						continue
 					}
