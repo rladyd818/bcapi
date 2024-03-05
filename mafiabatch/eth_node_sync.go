@@ -35,7 +35,7 @@ type ethNodeSyncCtx struct {
 	blockNum        uint64
 	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
-	dbErrFlag       bool
+	errs            *nodeSyncError
 }
 
 type ethProcResult struct {
@@ -80,7 +80,7 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 		return nil, err
 	}
 
-	arg := ethNodeSyncCtx{bachExecCd, blkNum, account, 0, false}
+	arg := ethNodeSyncCtx{bachExecCd, blkNum, account, 0, &nodeSyncError{}}
 	w.SetArg(&arg)
 
 	return w, err
@@ -89,13 +89,12 @@ func setWork4EthNodeSync(b *batch.Batch, workName, bachExecCd string, workArg in
 func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, error) {
 	workCtx := w.GetArg().(*ethNodeSyncCtx)
 
-	if workCtx.dbErrFlag {
+	if workCtx.errs.getDb() {
 		dbErr := updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
-		if dbErr == nil {
-			workCtx.dbErrFlag = false
-		} else {
+		if dbErr != nil {
 			return ethSyncPeriodError, dbErr
 		}
+		workCtx.errs.setDb(false)
 	}
 
 	if workCtx.bcNodeCumErrNum >= ethReconThr {
@@ -145,9 +144,14 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return ethSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.blockNum {
+		if !workCtx.errs.getSameBlock() {
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "ethNodeSyncTimerFunc", "No new block to process", "latestBlockNum", latestBlockNum)
+		}
+		workCtx.errs.setSameBlock(true)
 		utility.PrintLog(nil, bcncommon.SystemLogTrace, "ethNodeSyncTimerFunc", "No new block to process")
 		return ethSyncPeriod, nil
 	}
+	workCtx.errs.setSameBlock(false)
 
 	var delay = ethSyncPeriod
 	if latestBlockNum > (workCtx.blockNum + ethBlockNum2Process) {
@@ -189,7 +193,7 @@ func ethNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration, er
 
 	err = updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
 	if err != nil {
-		workCtx.dbErrFlag = true
+		workCtx.errs.setDb(true)
 		delay = ethSyncPeriodError
 	}
 
