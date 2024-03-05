@@ -536,7 +536,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
 			Account:      mmbWltAddr,
 			To:           smctrtAddr,
-			Path:         filepath.Join(blkchnDvCd, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
+			Path:         filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
 			ContractType: smctrtTp,
 			Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
 			Password:     password,
@@ -551,7 +551,7 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 		}
 
 	case blkchnDvCdEth:
-		path := filepath.Join(blkchnDvCd, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json")
+		path := filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json")
 		bucket := bcnmafiacommon.MafiaBucketMmKeyFile
 
 		var input []byte
