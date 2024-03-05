@@ -9133,7 +9133,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 
 	// GetPresignedCookieForSubPost 쿠키 요청
-	cookies, err = GetPresignedCookieForSubPost(postFile.PostApndFileOrgUrl, time.Duration(5)*time.Second)
+	cookies, err = GetPresignedCookieForSubPost(postFile.PostApndFileOrgUrl, time.Duration(15)*time.Minute)
 	if err != nil {
 		encNew.SetTag("PostInquiry --> GetPresignedCookieForSubPost()").
 			SetErrCode(bcnmafiacommon.E001201199, bcnmafiacommon.E001201199Caus, bcnmafiacommon.E001201199Msg).
