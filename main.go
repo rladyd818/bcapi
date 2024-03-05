@@ -3,6 +3,7 @@ package main
 import (
 	"bcapi/app"
 	"bcapi/docs"
+	"bcapi/mafiabatch"
 	"bcapi/mafiamngapi"
 	"bytes"
 	"context"
@@ -33,7 +34,6 @@ import (
 	"bcapi/lib/batch"
 	"bcapi/lib/klaytnsdk/klaytnsdkservice"
 	"bcapi/mafiaapi"
-	"bcapi/mafiabatch"
 	"bcapi/web"
 
 	bcncommon "bcapi/com/bizconst/common"
@@ -504,12 +504,18 @@ func main() {
 
 			if len(app.GetConfig().EthOrign) > 0 {
 				rpc, rErr := ethrpc.Dial(ethUrl)
-				if rErr == nil {
-					rpc.SetHeader("Origin", app.GetConfig().EthOrign)
-					ethsdk = ethclient.NewClient(rpc)
+				if rErr != nil {
+					utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "main -> ethrpc.Dial(ethUrl)", "rErr:", rErr)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "main -> ethrpc.Dial(ethUrl)", "rErr:", rErr)
 				}
+				rpc.SetHeader("Origin", app.GetConfig().EthOrign)
+				ethsdk = ethclient.NewClient(rpc)
 			} else {
 				ethsdk, err = ethclient.Dial(ethUrl)
+				if err != nil {
+					utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "main -> ethclient.Dial(ethUrl)", "err:", err)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "main -> ethclient.Dial(ethUrl)", "err:", err)
+				}
 			}
 
 			b.Use("eth", ethsdk)
@@ -531,12 +537,29 @@ func main() {
 				klaytnUrl    string
 			)
 
+			if len(app.GetConfig().KlaytnServer) < 1 {
+				utility.PrintLog(nil, bcncommon.SystemLogError, "len(app.GetConfig().KlaytnServer) < 1", "app.GetConfig().KlaytnServer:", app.GetConfig().KlaytnServer)
+			}
+
 			switch app.GetConfig().SystemMode {
 			case bcncommon.SystemModeReal:
+				if len(app.GetConfig().KlaytnServer[1]) < 1 {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "len(app.GetConfig().KlaytnServer[1]) < 1")
+				}
 				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[1])
+				if err != nil {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "web3.Dial(KlaytnServer)", "err:", err)
+				}
 				klaytnUrl = app.GetConfig().KlaytnServer[1]
 			default:
+				if len(app.GetConfig().KlaytnServer[0]) < 1 {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "len(app.GetConfig().KlaytnServer[0]) < 1")
+				}
 				klaytnclient, err = web3.Dial(app.GetConfig().KlaytnServer[0])
+				if err != nil {
+					utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "web3.Dial(KlaytnServer)", "err:", err)
+					utility.PrintLog(nil, bcncommon.SystemLogError, "web3.Dial(KlaytnServer)", "err:", err)
+				}
 				klaytnUrl = app.GetConfig().KlaytnServer[0]
 			}
 
@@ -548,13 +571,15 @@ func main() {
 		if strings.Compare(app.GetConfig().PolygonUseYn, "Y") == 0 {
 			var client web3.Client
 			rpc, rErr := web3rpc.Dial(app.GetConfig().PolygonServer[0])
-			if rErr == nil {
-				if len(app.GetConfig().PolygonOrign) > 0 {
-					rpc.SetHeader("Origin", app.GetConfig().PolygonOrign)
-				}
-
-				client = web3.NewClient(rpc)
+			if rErr != nil {
+				utility.PrintLog(nil, bcncommon.SystemLogError, "web3rpc.Dial()", rErr)
+				utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "web3rpc.Dial()", "rErr:", rErr)
 			}
+			if len(app.GetConfig().PolygonOrign) > 0 {
+				rpc.SetHeader("Origin", app.GetConfig().PolygonOrign)
+			}
+
+			client = web3.NewClient(rpc)
 
 			b.Use("polygon", client)
 			b.Use("polygon_url", app.GetConfig().PolygonServer[0])
@@ -563,9 +588,10 @@ func main() {
 
 		printSystemInfo()
 
-		if mafiabatch.SetWorks(b) != nil {
+		err = mafiabatch.SetWorks(b)
+		if err != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "mafiabatch.SetWorks", err)
-			utility.PrintLog(nil, bcncommon.SystemLogError, "mafiabatch.SetWorks", "Failed run batch... Exiting...")
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "mafiabatch.SetWorks", "Failed run batch... Exiting...", err)
 			return
 		}
 

@@ -41,7 +41,7 @@ type klaytnNodeSyncCtx struct {
 	blockNum        uint64
 	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
-	dbErrFlag       bool
+	errs            *nodeSyncError
 }
 
 type klaytnProcResult struct {
@@ -83,7 +83,7 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 		return nil, err
 	}
 
-	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, account, 0, false}
+	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, account, 0, &nodeSyncError{}}
 	w.SetArg(&arg)
 
 	return w, err
@@ -96,13 +96,12 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	}
 	workCtx := arg.(*klaytnNodeSyncCtx)
 
-	if workCtx.dbErrFlag {
+	if workCtx.errs.getDb() {
 		dbErr := updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
-		if dbErr == nil {
-			workCtx.dbErrFlag = false
-		} else {
+		if dbErr != nil {
 			return klaytnSyncPeriodError, dbErr
 		}
+		workCtx.errs.setDb(false)
 	}
 
 	if workCtx.bcNodeCumErrNum >= klaytnReconThr {
@@ -145,9 +144,14 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.blockNum {
+		if !workCtx.errs.getSameBlock() {
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "No new block to process", "latestBlockNum", latestBlockNum)
+		}
+		workCtx.errs.setSameBlock(true)
 		utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "No new block to process")
 		return klaytnSyncPeriod, nil
 	}
+	workCtx.errs.setSameBlock(false)
 
 	var delay = klaytnSyncPeriod
 	if latestBlockNum > (workCtx.blockNum + klaytnBlockNum2Process) {
@@ -189,7 +193,7 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 
 	err = updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
 	if err != nil {
-		workCtx.dbErrFlag = true
+		workCtx.errs.setDb(true)
 		delay = klaytnSyncPeriodError
 	}
 

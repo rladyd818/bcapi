@@ -66,6 +66,33 @@ type trsnProcResult struct {
 	dbErr error
 }
 
+type Errs interface {
+	getDb() bool
+	setDb(b bool)
+	getNextBLock() bool
+	setNextBLock(nb bool)
+}
+
+type nodeSyncError struct {
+	db, nextBlock bool
+}
+
+func (n *nodeSyncError) getDb() bool {
+	return n.db
+}
+
+func (n *nodeSyncError) setDb(b bool) {
+	n.db = b
+}
+
+func (n *nodeSyncError) getSameBlock() bool {
+	return n.nextBlock
+}
+
+func (n *nodeSyncError) setSameBlock(nb bool) {
+	n.nextBlock = nb
+}
+
 var blkchnCoinCd = map[string]string{
 	blkchnDvCdKlaytn:  coinTknCdKlaytn,
 	blkchnDvCdEth:     coinTknCdEth,

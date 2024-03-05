@@ -33,7 +33,7 @@ type polygonNodeSyncCtx struct {
 	blockNum        uint64
 	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
-	dbErrFlag       bool
+	errs            *nodeSyncError
 }
 
 func setWork4PolygonNodeSync(b *batch.Batch, workName, bachExecCd string, workArg interface{}) (w *batch.Work, err error) {
@@ -70,7 +70,7 @@ func setWork4PolygonNodeSync(b *batch.Batch, workName, bachExecCd string, workAr
 		return nil, errors.New("failed to get account info handler")
 	}
 
-	arg := polygonNodeSyncCtx{bachExecCd, blkNum, account, 0, false}
+	arg := polygonNodeSyncCtx{bachExecCd, blkNum, account, 0, &nodeSyncError{}}
 	w.SetArg(&arg)
 
 	return w, err
@@ -83,13 +83,12 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 	}
 	workCtx := arg.(*polygonNodeSyncCtx)
 
-	if workCtx.dbErrFlag {
+	if workCtx.errs.getDb() {
 		dbErr := updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
-		if dbErr == nil {
-			workCtx.dbErrFlag = false
-		} else {
+		if dbErr != nil {
 			return polygonSyncPeriodError, dbErr
 		}
+		workCtx.errs.setDb(false)
 	}
 
 	if workCtx.bcNodeCumErrNum >= polygonReconThr {
@@ -147,9 +146,14 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 			return polygonSyncPeriod, nil
 		}
 	} else if latestBlockNum == workCtx.blockNum {
+		if !workCtx.errs.getSameBlock() {
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "polygonNodeSyncTimerFunc", "No new block to process", "latestBlockNum", latestBlockNum)
+		}
+		workCtx.errs.setSameBlock(true)
 		utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonNodeSyncTimerFunc", "No new block to process")
 		return polygonSyncPeriod, nil
 	}
+	workCtx.errs.setSameBlock(false)
 
 	var delay = polygonSyncPeriod
 	if latestBlockNum > (workCtx.blockNum + polygonBlockNum2Process) {
@@ -201,7 +205,7 @@ func polygonNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration
 
 	err = updateBachValue(w.MustGet("db").(*gorm.DB), workCtx.bachExecCd, strconv.FormatUint(workCtx.blockNum, 10))
 	if err != nil {
-		workCtx.dbErrFlag = true
+		workCtx.errs.setDb(true)
 		delay = polygonSyncPeriodError
 	}
 
