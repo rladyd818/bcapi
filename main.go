@@ -12,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"runtime"
 	"strings"
 	"time"
 
@@ -604,9 +605,16 @@ func main() {
 
 // printSystemInfo :
 func printSystemInfo() {
-	log.Println("---------------------------------------------------------------------------")
-	log.Println("Started System - " + app.GetConfig().SystemRunMode + "(" + app.GetConfig().SystemMode + "), v." + app.GetConfig().SystemVersion + ", system_log_mode : " + app.GetConfig().SystemLogMode + ", Log(Flag:" + app.GetConfig().SystemLogFlag + ", log_system_mode:" + app.GetConfig().LogSystemMode + ")")
-	log.Println("---------------------------------------------------------------------------")
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	conf := app.GetConfig()
+	log.Println("-------Started System-----------------------------------------------------------------------------------------------------------------------------------")
+	log.Println(fmt.Sprintf("%s(%s) v.%s Log[flag:%s, system_log_mode:%s, log_system_mod:%s]",
+		conf.SystemRunMode, conf.SystemMode, conf.SystemVersion,
+		conf.SystemLogMode, conf.SystemLogFlag, conf.LogSystemMode))
+	log.Println(fmt.Sprintf("Usage CPUs[%d/%d] Memory[Alloc: %v MiB, Total: %v MiB, Sys: %v MiB, GC: %v]",
+		runtime.NumCPU(), runtime.GOMAXPROCS(0), m.Alloc/1024/1024, m.TotalAlloc/1024/1024, m.Sys/1024/1024, m.NumGC))
+	log.Println("--------------------------------------------------------------------------------------------------------------------------------------------------------")
 }
 
 // requestBodyLog :
