@@ -767,7 +767,7 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 				return dbSrch.Error
 			}
 
-			path := filepath.Join(job.blkchnDvCd, srchRslt.MmbRegId, "0x"+job.mmbWltAddr+".json")
+			path := filepath.Join(blkchnDvCdKlaytn, srchRslt.MmbRegId, "0x"+job.mmbWltAddr+".json")
 			procTrsnId, err = bachSendCoin(w, job.blkchnDvCd, job.mmbWltAddr, job.bizWltAddr, value, srchRslt.MmbWltPsw, bcnmafiacommon.MWk, path, bcnmafiacommon.MafiaBucketMmKeyFile, job.gasPrice, job.gasUsed)
 			if err != nil {
 				return err
