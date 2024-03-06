@@ -9,9 +9,6 @@ RUN go mod download
 
 COPY . ./
 
-# remove source
-RUN rm -rf ../bcapi
-
 # compile and packing
 RUN apk add tzdata && \
     CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go && \
