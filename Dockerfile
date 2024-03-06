@@ -10,8 +10,8 @@ RUN go mod download
 COPY . ./
 
 # compile and packing
-RUN apk add tzdata \
-    CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go \
+RUN apk add tzdata && \
+    CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go && \
     upx --best --lzma main
 
 FROM alpine as runner
