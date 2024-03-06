@@ -23,7 +23,7 @@ COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 
 # remove source
-RUN rm -rf /root/bcapi
+RUN rm -rf ../bcapi
 
 EXPOSE 8081
 CMD ["/app/main", "-srm=MAFIAAPPAPI", "-sm=DEV", "-lsm=DEV"]
