@@ -1,7 +1,4 @@
-FROM golang:1.19
-
-RUN mkdir /app
-RUN mkdir -p /upload
+FROM golang:1.19-alpine as builder
 
 WORKDIR /app
 
@@ -10,11 +7,18 @@ RUN go mod download
 
 COPY . ./
 
+RUN apk add tzdata
+RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go
+
+FROM alpine as runner
+
+WORKDIR /app
+
 ENV TZ=Asia/Seoul
-RUN rm -rf /etc/localtime
-RUN ln -s /usr/share/zoneinfo/Asia/Seoul /etc/localtime
-RUN CGO_ENABLED=0 GOOS=linux go build -o main main.go
-# 3306 5433 7050 7051 7054 5984
+COPY --from=builder /app/main ./main
+COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+
 EXPOSE 8081
-CMD ["/app/main", "MAFIAAPPAPI", "REL"]
-#ENTRYPOINT [ "main", "IOTAPI", "REL" ]2
+CMD ["/app/main", "-srm=MAFIAAPPAPI", "-sm=DEV", "-lsm=DEV"]
+
