@@ -414,6 +414,8 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		// hook title
 		title = "[" + lvlStr + "] " + pLogKey
 
+		teamsHook.Init()
+
 		// 팀즈 컨텐츠 설정
 		teamsHook.MakeContentData(pLogMode, title, mmbNo, st, reqId, fn, pc, line)
 
@@ -429,6 +431,9 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 
 		// 로그 메일 전송은 운영에서만 사용
 		if strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeReal) == 0 {
+
+			emailHook.Init()
+
 			// 메일 컨텐츠 설정
 			emailHook.MakeContentData("", title, mmbNo, st, reqId, fn, pc, line)
 

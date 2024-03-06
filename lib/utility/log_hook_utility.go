@@ -36,6 +36,12 @@ type EmailHook struct {
 	HookInterface
 }
 
+func (h *EmailHook) Init() {
+	h.title = ""
+	h.contents = []string{}
+	h.message = ""
+}
+
 func (h *EmailHook) SetHookYn(yn bool) {
 	h.hookYn = yn
 }
@@ -103,6 +109,13 @@ type TeamsHook struct {
 	wg        sync.WaitGroup
 	targetUrl string
 	HookInterface
+}
+
+func (h *TeamsHook) Init() {
+	h.title = ""
+	h.contents = []string{}
+	h.message = ""
+	h.targetUrl = ""
 }
 
 func (h *TeamsHook) SetHookYn(yn bool) {
