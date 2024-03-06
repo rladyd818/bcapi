@@ -14,9 +14,8 @@ RUN apk add tzdata && \
     CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go && \
     upx --best --lzma main
 
+# excutable image
 FROM alpine as runner
-
-WORKDIR /app
 
 ENV TZ=Asia/Seoul
 COPY --from=builder /app/main ./main
