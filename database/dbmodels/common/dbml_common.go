@@ -115,10 +115,10 @@ func (SysImgThumn) TableName() string {
 // HndwInfo : 수기정보
 type HndwInfo struct {
 	HndwInfoDvCd  string       `json:"handwt_info_div_code" gorm:"primary_key; column:hndw_info_dv_cd"` //수기정보구분코드
-	RegSeq        int64        `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                      //등록SEQ
+	RegSeq        int          `json:"reg_seq" gorm:"primary_key; column:reg_seq"`                      //등록SEQ
 	HndwInfoValue string       `json:"handwt_info_value" gorm:"column:hndw_info_value"`                 //수기정보값
 	UseYn         string       `json:"use_fg" gorm:"column:use_yn"`                                     //사용여부
-	SrtSeq        int64        `json:"sort_seqen" gorm:"column:srt_seq"`                                //정렬순서
+	SrtSeq        int          `json:"sort_seqen" gorm:"column:srt_seq"`                                //정렬순서
 	Regdt         time.Time    `json:"registdate" gorm:"column:regdt"`                                  // 등록일
 	Regr          string       `json:"regusr" gorm:"column:regr"`                                       // 등록자
 	Moddt         sql.NullTime `json:"moddate" gorm:"column:moddt"`                                     // 수정일
