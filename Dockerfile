@@ -1,7 +1,5 @@
 FROM golang:1.19-alpine as builder
 
-RUN apk add upx
-
 WORKDIR /app
 
 COPY go.* ./
@@ -9,10 +7,10 @@ RUN go mod download
 
 COPY . ./
 
-# compile and packing
-RUN apk add tzdata && \
-    CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go && \
-    upx --best --lzma main
+RUN apk add tzdata
+
+# compile
+RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-w -s" -o main main.go
 
 # excutable image
 FROM alpine as runner
