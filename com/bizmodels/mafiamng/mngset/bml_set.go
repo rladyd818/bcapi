@@ -174,7 +174,7 @@ type SposRcvApcDtlsRepl struct {
 	Vat             int64  `json:"vat"`                           //부가가치세
 	RcvComm         int64  `json:"receive_commis"`                //입금수수료
 	RcvScheAmt      string `json:"receive_schedule_amount"`       //입금예정금액
-	RcvCpldt        int64  `json:"receive_compdt"`                //입금완료일
+	RcvCpldt        string `json:"receive_compdt"`                //입금완료일
 	RcvAmt          int64  `json:"receive_amount"`                //입금금액
 	Finco           string `json:"finaccom"`                      //금융사
 	RcvAcctNo       string `json:"receive_accnt_number"`          //입금계좌번호
