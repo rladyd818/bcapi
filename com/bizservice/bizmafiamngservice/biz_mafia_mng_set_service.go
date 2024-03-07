@@ -602,7 +602,7 @@ func SposRcvApcDtlsInfoInq(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 		resp bmlmafiamngset.SposRcvApcDtlsRepl
 	)
 
-	// 구독 입금 신청 상세 조회
+	// 후원 입금 신청 상세 조회
 	d1 := db.Select(`
 		cmsra.pint_rcv_apc_no AS rcv_apc_no,
 		c.cart_nm AS cart_nm,

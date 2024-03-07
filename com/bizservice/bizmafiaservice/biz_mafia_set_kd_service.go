@@ -711,12 +711,12 @@ func SttlCommBascInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttl
 }
 
 // SttlTgtCartListInq : 정산 대상 카르텔 목록 조회
-// @Summary : 정산 수수료 기준 정보를 조회한다
+// @Summary :
 // @Description :
 func SttlTgtCartListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiaset.SttlTgtCartListReq) (bool, string, string, bmlmafiaset.SttlTgtCartListReply) {
 	var resp bmlmafiaset.SttlTgtCartListReply
 
-	// 플랜 & 후원 정산 수수료 정보
+	// 정산 대상 카르텔 목록 조회(개설자로 되있던 모든 카르텔)
 	d1 := db.Select(`
 		c.cart_no, 
 		c.cart_nm

@@ -178,7 +178,7 @@ type SposRcvApcDtlsRepl struct {
 	RcvAmt          int64  `json:"receive_amount"`                //입금금액
 	Finco           string `json:"finaccom"`                      //금융사
 	RcvAcctNo       string `json:"receive_accnt_number"`          //입금계좌번호
-	RcptrNm         int64  `json:"receipter_name"`                //입금인명
+	RcptrNm         string `json:"receipter_name"`                //입금인명
 	RcvRejdt        string `json:"receive_rjjectdate"`            //입금거부일
 	RcvRejRsn       string `json:"receive_rjt_reason"`            //입금거부사유                       //입금거부사유
 }
