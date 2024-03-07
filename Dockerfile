@@ -17,6 +17,8 @@ RUN apk add tzdata && \
 # excutable image
 FROM alpine as runner
 
+WORKDIR /app
+
 ENV TZ=Asia/Seoul
 COPY --from=builder /app/main ./main
 COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
