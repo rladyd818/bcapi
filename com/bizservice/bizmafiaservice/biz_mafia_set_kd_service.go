@@ -225,12 +225,25 @@ func SscrpSttlApcReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSscrpSttlAp
 	}
 
 	srvrTime, _ := utility.GetSrvrTime(db)
-	// if today := srvrTime.Day(); today <= 15 {
-	// 	// 정산 가능한 날짜가 아님
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->srvrTime.Day()")
-	// 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100015, "today: ", today)
-	// 	return false, bcnmafiacommon.E002100015, bcnmafiacommon.E002100015Msg, bmlmafiaset.SscrpSttlApcReply{}
-	// }
+
+	var hndwInfoValue int
+	dbHndwInfo := db.Select("hndw_info_value")
+	dbHndwInfo = dbHndwInfo.Table("hndw_info")
+	dbHndwInfo = dbHndwInfo.Where("use_yn = 'Y'")
+	dbHndwInfo = dbHndwInfo.Order("srt_seq")
+	dbHndwInfo = dbHndwInfo.Take(&hndwInfoValue)
+	if err := dbHndwInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->dbCartMmbGrdInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100015)
+		return false, bcnmafiacommon.E002100015, bcnmafiacommon.E002100015Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
+
+	if today := srvrTime.Day(); today < hndwInfoValue {
+		// 정산 가능한 날짜가 아님
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SscrpSttlApcReqInfo-->srvrTime.Day()")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100015, "today: ", today)
+		return false, bcnmafiacommon.E002100015, bcnmafiacommon.E002100015Msg, bmlmafiaset.SscrpSttlApcReply{}
+	}
 
 	// 카르텔 회원 정산 현황 데이터 쿼리
 	var cartMmbSttlStat dbmlmafiaset.CartMmbSttlStat
