@@ -76,25 +76,20 @@ const (
 	Nothing               = ""           // Nothing 비회원
 	Socialcertfccompl     = "MB00500001" // socialcertfccompl	소셜인증완료
 	Smscompl              = "MB00500002" // otpcertfccompl	휴대폰인증완료
-	Concernsphereregcompl = "MB00500003" // concernsphereregcompl	관심분야등록완료
-	Nicknameregcompl      = "MB00500004" // nicknameregcompl	닉네임등록완료
+	Nicknameregcompl      = "MB00500003" // nicknameregcompl	닉네임등록완료
+	Concernsphereregcompl = "MB00500004" // concernsphereregcompl	관심분야등록완료
 	Pinnumbersettupcompl  = "MB00500005" // pinnumbersettupcompl	핀번호설정완료
 	Memberstatestop       = "MB00500006" // memberstatestop	회원상태정지
 	Memberstatewithddt    = "MB00500007" // memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" // memberstateinatvt	회원상태휴면
 
-	v2Socialcertfccompl     = "MB00500001" // socialcertfccompl	소셜인증완료
-	v2Smscompl              = "MB00500002" // otpcertfccompl	휴대폰인증완료
-	v2Pinnumbersettupcompl  = "MB00500003" // pinnumbersettupcompl	핀번호설정완료
-	v2Concernsphereregcompl = "MB00500004" // concernsphereregcompl	관심분야등록완료
-	v2Nicknameregcompl      = "MB00500005" // nicknameregcompl	닉네임등록완료
+	JoinStepNmSocialcertfcCompl     JoinStepNm = "Socialcertfc"
+	JoinStepNmSmsCompl              JoinStepNm = "Sms"
+	JoinStepNmNicknameregCompl      JoinStepNm = "Nicknamereg"
+	JoinStepNmConcernsphereregCompl JoinStepNm = "Concernspherereg"
+	JoinStepNmPinnumbersettupCompl  JoinStepNm = "Pinnumbersettup"
 
-	// v2 회원가입절차 중 확인하는 회원상태코드
-	Step1Compl   = v2Socialcertfccompl
-	Step2Compl   = v2Smscompl
-	Step3Compl   = v2Pinnumbersettupcompl
-	Step4Compl   = v2Concernsphereregcompl
-	StepAllCompl = v2Nicknameregcompl
+	MmbStJoined = "MB00500005"
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 
@@ -196,4 +191,7 @@ const (
 	FileUploadCartVotImg      = "CM00700027" // 카르텔투표이미지
 )
 
-type LgnStCd string
+type (
+	LgnStCd    string
+	JoinStepNm string
+)
