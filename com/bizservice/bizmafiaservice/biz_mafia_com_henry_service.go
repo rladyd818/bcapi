@@ -65,7 +65,7 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	)
 
 	// 조회 대상자 확인
-	inqMmbInfo.MmbStCd = bcnmafiamem.StepAllCompl
+	inqMmbInfo.MmbStCd = bcnmafiamem.Nicknameregcompl
 	inqMmbInfo.MmbNo = pRequest.InqMmbNo
 	crdValid = db.Find(&inqMmbInfo, inqMmbInfo)
 	err = crdValid.Error

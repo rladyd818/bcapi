@@ -354,3 +354,19 @@ type MmbShtplDtlsListInqReq struct {
 }
 type MmbShtplDtlsListInqReply = bmlmafiacart.ShtplBltnAtclListInqReply
 type MmbShtplDtlsListInqReplyV110 = bmlmafiacart.ShtplBltnAtclListInqReplyV110
+
+//////////////////////////// V3 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// SocCertReqV200 MEM-02-001 소셜 인증 요청
+type SocCertReqV200 struct {
+	MmbSocCertCd string `json:"member_social_certfc_code" binding:"required"` //회원소셜인증코드
+	SocCertCd    string `json:"social_certfc_code" binding:"required"`        //소셜인증코드
+}
+
+// NickSaveReqV200 MEM-04-002 닉네임 저장 요청
+type NickSaveReqV200 struct {
+	Nick         string    `json:"nickname" binding:"required"`        //닉네임
+	StMsg        string    `json:"state_message" binding:"required"`   //상태메시지
+	Eml          string    `json:"email" binding:"omitempty"`          //이메일
+	AgrmStplList []AgrmStp `json:"agree_stip_list" binding:"required"` //동의약관목록
+}

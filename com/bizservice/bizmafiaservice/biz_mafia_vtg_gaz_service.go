@@ -4102,7 +4102,7 @@ func CartVotEnd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlmafiavtg
 		`, pMmbInfo.MmbRegId).
 		Table(`(SELECT cart_vot_reg_id FROM cart_vot WHERE cart_vot_no = ?) cv`, pRequest.CartVotNo).
 		Joins("INNER JOIN mmb_cart_vot_ptcn_info mcvpi ON mcvpi.cart_vot_reg_id = cv.cart_vot_reg_id").
-		Joins("INNER JOIN (SELECT * FROM mmb_info WHERE mmb_st_cd = ?) receiver_mi ON receiver_mi.mmb_reg_id = mcvpi.mmb_reg_id", bcnmafiamem.StepAllCompl).
+		Joins("INNER JOIN (SELECT * FROM mmb_info WHERE mmb_st_cd = ?) receiver_mi ON receiver_mi.mmb_reg_id = mcvpi.mmb_reg_id", bcnmafiamem.Nicknameregcompl).
 		Joins("LEFT OUTER JOIN (SELECT * FROM mmb_dvic WHERE dvic_st_cd = ?) receiver_md ON receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id", bcnmafiamem.DvicStUsing)
 	err = d3.Scan(&pushMsgTrmsInfos).Error
 	if err != nil {
