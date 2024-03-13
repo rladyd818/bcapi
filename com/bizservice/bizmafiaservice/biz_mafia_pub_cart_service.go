@@ -1,0 +1,4 @@
+package bizmafiaservice
+
+func init() {
+}

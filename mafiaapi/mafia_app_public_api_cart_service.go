@@ -1,4 +1,0 @@
-package mafiaapi
-
-func init() {
-}
