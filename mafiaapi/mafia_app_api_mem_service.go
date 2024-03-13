@@ -447,11 +447,7 @@ func nickSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, mmbInfo, resultFlag, errCd, errMsg := bizmafiaservice.NickSaveV200(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReqV200))
-		if resultFlag {
-			// 가입 후 일괄 처리되어야 하는 서비스 호출
-			bizmafiaservice.ExeAfterJoined(db, mmbInfo)
-		}
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.NickSaveV200(db, mmbInfo, appTokenInfo, reqInfo.D.(*bmlmafiamem.NickSaveReqV200))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -532,8 +528,8 @@ func pin_NoSaveReq(c *gin.Context) {
 		}
 	case bcncommon.V200:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.Pin_NoSaveReqV200)}
+		if err := c.ShouldBindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
 			} else {
@@ -554,7 +550,11 @@ func pin_NoSaveReq(c *gin.Context) {
 			appTokenInfo = c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSaveV200(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.Pin_NoSaveV200(tokenKey, mmbInfo, appTokenInfo, db, reqInfo.D.(*bmlmafiamem.Pin_NoSaveReqV200))
+		if resultFlag {
+			// 가입 후 일괄 처리되어야 하는 서비스 호출
+			bizmafiaservice.ExeAfterJoined(db, mmbInfo)
+		}
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

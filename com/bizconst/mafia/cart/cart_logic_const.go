@@ -17,6 +17,9 @@ const (
 	FlagY = "Y"
 	FlagN = "N"
 
+	// 카르텔 가입시의 기본등급
+	CartNewbieGrdSeq = 3
+
 	// url에 파라미터 구분자
 	QueryStringDelimiter = "?"
 	UrlSegmentSeparator  = "/"

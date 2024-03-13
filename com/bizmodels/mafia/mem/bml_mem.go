@@ -139,6 +139,13 @@ type Pin_NoSaveReplyV120 struct {
 	PinTkn  string `json:"pin_token"`     //핀토큰
 }
 
+// Pin_NoSaveReqV200 MEM-04-003 핀번호 저장 요청
+type Pin_NoSaveReqV200 struct {
+	Pin_No     string   `json:"pinnumber" binding:"required"`              //핀번호
+	CnfmPin_No string   `json:"confirmation_pinnumber" binding:"required"` //확인핀번호
+	NtryCartNo []string `json:"entry_cartl_number" binding:"required"`     //가입카르텔번호
+}
+
 // GoglOtimpKyInqReq MEM-04-004 Google OTP 키 조회
 type GoglOtimpKyInqReq struct {
 }
