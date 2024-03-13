@@ -20,6 +20,9 @@ const (
 	// 카르텔 가입시의 기본등급
 	CartNewbieGrdSeq = 3
 
+	// 초기값
+	InitCnt = 0
+
 	// url에 파라미터 구분자
 	QueryStringDelimiter = "?"
 	UrlSegmentSeparator  = "/"
@@ -34,6 +37,8 @@ const (
 	BlurSigmaSscrpPostFileImage = 10
 
 	// rules : RegId
+	PrefixRegIdCart            = "C"   // 공지사항등록ID
+	PrefixRegIdCartMmbGrd      = "CG"  // 카르텔회원등급등록ID
 	PrefixRegIdNoticemttrs     = "BD"  // 공지사항등록ID
 	PrefixRegIdCarBrd          = "CB"  // 카르텔게시판등록ID
 	PrefixRegIdPost            = "CC"  // 카르텔게시물등록ID
@@ -50,6 +55,7 @@ const (
 	PrefixRegIdCartVotOptoFile = "CVF" // 카르텔투표선택지파일등록ID
 
 	SuffixRegId4               = 4
+	SuffixRegId5               = 5
 	SuffixRegIdNoticemttrs     = 4 // 공지사항등록ID
 	SuffixRegIdCarBrd          = 4 // 카르텔게시판등록ID
 	SuffixRegIdPost            = 4 // 카르텔게시물등록ID
@@ -66,6 +72,7 @@ const (
 
 	// rules : no
 	PrefixString          = ""
+	PrefixNoCartMmbGrd    = "CG"    // 카르텔회원등급번호
 	PrefixNoChatRoom      = "CCR"   // 카르텔채팅방번호
 	PrefixRcgnIdChatRoom  = "CCR"   // 카르텔채팅방식별ID
 	PrefixChatPtcnTkn     = "CCRCT" // 채팅참여토큰

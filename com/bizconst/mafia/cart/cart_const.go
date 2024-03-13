@@ -9,6 +9,13 @@ const (
 	CartSuspend = "CA00100003" // 중단
 	CartLockOut = "CA00100004" // 폐쇄
 
+	// 카르텔 레벨 코드
+	CartLvl1 = "CA00200001"
+	CartLvl2 = "CA00200002"
+	CartLvl3 = "CA00200003"
+	CartLvl4 = "CA00200004"
+	CartLvl5 = "CA00200005"
+
 	// 카르텔 가입상태코드
 	CartNtryStJoinReq    = "CA00300001" // 가입신청
 	CartNtryStJoinReview = "CA00300002" // 가입심사중
@@ -48,6 +55,10 @@ const (
 	CartBrdUsing   = "CA00800002" // 사용
 	CartBrdUnused  = "CA00800003" // 미사용
 	CartBrdDeleted = "CA00800004" // 삭제
+
+	// 게시판관리코드
+	CartBrdMngSys = "CA04200001" // 시스템 관리
+	CartBrdMngUsr = "CA04200002" // 사용자 관리
 
 	// 게시판즐겨찾기상태코드
 	CartBrdBkmkStN CartBrdBkmkSt = "CA03500001" //	해제

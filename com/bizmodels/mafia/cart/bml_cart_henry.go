@@ -4163,6 +4163,18 @@ type OnlneCherDelReplyV110 struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
 }
 
+// MmbCartOpenReq : CART-21-004 회원 카르텔 개설 요청
+type MmbCartOpenReq struct {
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+}
+type MmbCartOpenReply struct {
+	CartNo          string `json:"cartl_number"`                  //카르텔번호
+	ChgYn           string `json:"chg_fg"`                        //변경여부
+	ChgCartMmbDvCd  string `json:"chg_cartl_member_div_code"`     //카르텔회원구분코드
+	ChgCartMmbGrdNo string `json:"chg_cartl_member_grade_number"` //변경카르텔회원등급번호
+	ChgCartMmbGrdNm string `json:"chg_cartl_member_grade_name"`   //변경카르텔회원등급명
+}
+
 // CartMmbGrdInfoInqReq : CART-25-002	카르텔 회원 등급정보 조회
 type CartMmbGrdInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
