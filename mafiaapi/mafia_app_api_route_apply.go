@@ -32,7 +32,7 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart")
 	{
 		// 카르텔  메인  검색
-		rgAppApiCart.GET("/cartlmainunifysearch:cartlnumber", cartMainUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
+		rgAppApiCart.GET("/cartlmainunifysearch/:cartlnumber", cartMainUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
 	}
 
 }
