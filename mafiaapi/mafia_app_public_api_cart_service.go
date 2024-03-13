@@ -1,0 +1,4 @@
+package mafiaapi
+
+func init() {
+}
