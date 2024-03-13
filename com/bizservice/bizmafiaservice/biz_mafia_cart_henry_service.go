@@ -1701,9 +1701,9 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 	)
 
 	// 회원가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Nicknameregcompl, pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkJoined()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkSignUpStepV110()", enc.Error())
 		return cartNBrdNEntyV110, enc
 	}
 
@@ -2247,9 +2247,9 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 	)
 
 	// 회원의 가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Nicknameregcompl, pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkJoined()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkSignUpStepV110()", enc.Error())
 		return cartNEntyV110, enc
 	}
 
@@ -7741,10 +7741,10 @@ func CartIvtnReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkJoined(db, bcnmafiamem.Nicknameregcompl, frndMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
 		// TODO 오류메시지가 대상자가 아닌 조회자 기준의 메시지로 출력되고 있음
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> checkJoined()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> checkSignUpStepV110()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	crdValid = nil

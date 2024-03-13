@@ -89,7 +89,7 @@ const (
 	JoinStepNmConcernsphereregCompl JoinStepNm = "Concernspherereg"
 	JoinStepNmPinnumbersettupCompl  JoinStepNm = "Pinnumbersettup"
 
-	MmbStJoined = "MB00500005"
+	MmbStJoined = "MB00500005" // 회원가입 절차 완료된 상태코드
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

@@ -857,7 +857,7 @@ func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuth(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
 
 	// 회원가입 상태 확인
-	if enc = checkJoined(db, bcnmafiamem.Nicknameregcompl, pMmbInfo); enc != nil {
+	if enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo); enc != nil {
 		utility.EncConverter(enc, encNew)
 		return
 	}
