@@ -25,6 +25,18 @@ func init() {
 
 }
 
+// MafiaAppPublicAPIApplyRoutes : app public api applies router to the gin Engine
+func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
+
+	// 오픈 카르텔
+	rgAppApiCart := r.Group("/cart")
+	{
+		// 카르텔  메인  검색
+		rgAppApiCart.GET("/cartlmainunifysearch:cartlnumber", cartMainUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
+	}
+
+}
+
 // MafiaAppAPIApplyRoutes : app api applies router to the gin Engine
 func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 

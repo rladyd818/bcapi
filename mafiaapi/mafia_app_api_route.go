@@ -28,4 +28,10 @@ func ApplyRoutes(r *gin.Engine) {
 
 	}
 
+	// @Public BasePath /mafiaapub
+	arMafiaAppPublicAPI := r.Group("/mafiaapub")
+	{
+		MafiaAppPublicAPIApplyRoutes(arMafiaAppPublicAPI)
+	}
+
 }
