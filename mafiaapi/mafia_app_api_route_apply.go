@@ -25,7 +25,7 @@ func init() {
 
 }
 
-// MafiaAppPublicAPIApplyRoutes : app public api applies router to the gin Engine
+// MafiaAppPublicAPIApplyRoutes : app public api applies router to the gin Engin정
 func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 
 	// 오픈 카르텔
