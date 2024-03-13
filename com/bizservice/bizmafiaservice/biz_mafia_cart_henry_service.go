@@ -182,7 +182,7 @@ func getCartNBrd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCar
 	)
 
 	// 회원가입상태 확인
-	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.MmbStJoined, pMmbInfo.Wtddt.Time, pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> checkSignUpStep()", enc.Error())
 		return cartNBrd, enc
@@ -220,7 +220,7 @@ func getCartNBrd(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCar
 					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? and mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
-					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Order(`ntry_aprdt desc`).
 		Limit(1).Find(&cartNBrd)
 	err = crdValid.Error
@@ -1527,7 +1527,7 @@ func CartMmbGrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 		Table(`(select * from cart_nft where cart_reg_id = ? and cur_ownr_mmb_reg_id = ? and (cart_nft_st_cd = ? or cart_nft_st_cd = ?)) cn`,
 			cartNEntyV110.CartRegId, pMmbInfo.MmbRegId, bcnmafiamem.NftCrdStHolding, bcnmafiamem.NftCrdStStaking).
 		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi
-				on mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.Nicknameregcompl).
+				on mi.mmb_reg_id = cn.cur_ownr_mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.MmbStJoined).
 		Joins(`inner join (select * from cart where cart_reg_id = ? and cart_st_cd = ?) c
     			on c.cart_reg_id = cn.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.CartUsing).
 		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
@@ -1701,7 +1701,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 	)
 
 	// 회원가입상태 확인
-	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.MmbStJoined, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkSignUpStepV110()", enc.Error())
 		return cartNBrdNEntyV110, enc
@@ -1803,7 +1803,7 @@ func getCartNBrdNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo s
 					and cbai.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id`).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? and mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
-					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+					on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Order(`ntry_aprdt desc`).
 		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
@@ -2247,7 +2247,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
 	)
 
 	// 회원의 가입상태 확인
-	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.MmbStJoined, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryAfterCheckPostAuthV110 --> checkSignUpStepV110()", enc.Error())
 		return cartNEntyV110, enc
@@ -2322,7 +2322,7 @@ func getCartNEntryV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo strin
                     on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
 		Joins(`left join (select * from mmb_info where mmb_reg_id = ? or mmb_no = ? and (mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?)) mi
 					on mi.mmb_reg_id = mnci.mmb_reg_id`,
-			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+			pMmbInfo.MmbRegId, pMmbInfo.MmbNo, bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Joins(`left join (select * from mmb_ntry_cart_admin_info where mmb_reg_id = ? and admin_appott_st_cd = ?) mncai
 					on mncai.cart_reg_id = c.cart_reg_id
 					and mncai.mmb_reg_id = mi.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.AdminAppottStY).
@@ -2504,7 +2504,7 @@ func CartMainUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, mmb_prof_img.file_logic_path	ProfNftCrdImgUrl
 						`).
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mi`,
-			bcnmafiamem.Nicknameregcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
+			bcnmafiamem.MmbStJoined, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
                 	on mmb_prof_img.mmb_reg_id = mi.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
@@ -2628,7 +2628,7 @@ func AllMmbListSrchV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 핀번호설정까지 완료된 정상가입회원 조건
 		// TODO: 정지, 휴면인 회원도 조회되어야 하는지?
 		Table(`(select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mi`,
-			bcnmafiamem.Nicknameregcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
+			bcnmafiamem.MmbStJoined, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) mmb_prof_img
                 	on mmb_prof_img.mmb_reg_id = mi.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
@@ -2813,7 +2813,7 @@ func CartUnfySrchV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 					on mnci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartNtryStJoined).
 		// TODO: 정지, 휴면 회원도 조회되어야 하는지?
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and nick like ? escape ?) mi
-					on mnci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.Nicknameregcompl, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
+					on mnci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiamem.MmbStJoined, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		// 회원 프로필 이미지
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
 					on nci.mmb_reg_id = mi.mmb_reg_id`, string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
@@ -3231,7 +3231,7 @@ func CartMmbSrchV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 					, cmg.cart_mmb_grd_no 				CartMmbGrdNo
 					, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 					`).
-		Table(`(select * from mmb_info where mmb_st_cd in (?, ?, ?)) mi`, bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+		Table(`(select * from mmb_info where mmb_st_cd in (?, ?, ?)) mi`, bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		// 카르텔가입상태 : 활동중
 		Joins(`inner join (select * from mmb_ntry_cart_info where cart_ntry_st_cd = ?) mnci
 					on mnci.mmb_reg_id = mi.mmb_reg_id`, bcnmafiacart.CartNtryStJoined).
@@ -3955,7 +3955,7 @@ func CartMainInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		).
 		// 회원가입 완료 대상자
 		Table(`(select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ?) mi`,
-			pMmbInfo.MmbRegId, bcnmafiamem.Nicknameregcompl).
+			pMmbInfo.MmbRegId, bcnmafiamem.MmbStJoined).
 		// 카르텔 가입 완료 대상자
 		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
 		                     on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
@@ -7261,7 +7261,7 @@ func CartMenuInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cmg.cart_mmb_grd_no 				CartMmbGrdNo
 						, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 						`).
-		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mi`, pRequest.MmbNo, bcnmafiamem.Nicknameregcompl).
+		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mi`, pRequest.MmbNo, bcnmafiamem.MmbStJoined).
 		Joins(`left join (?) mnci
     				on mnci.mmb_reg_id = mi.mmb_reg_id`, subQ).
 		Joins(`left join cart_mmb_grd cmg
@@ -7481,7 +7481,7 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 						, cmg.cart_mmb_grd_no 				CartMmbGrdNo
 						, cmg.cart_mmb_grd_nm 				CartMmbGrdNm
 						`).
-		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mi`, pRequest.MmbNo, bcnmafiamem.Nicknameregcompl).
+		Table(`(select * from mmb_info where mmb_no = ? and mmb_st_cd = ?) mi`, pRequest.MmbNo, bcnmafiamem.MmbStJoined).
 		Joins(`left join (?) mnci
     				on mnci.mmb_reg_id = mi.mmb_reg_id`, subQ).
 		Joins(`left join cart_mmb_grd cmg
@@ -7624,7 +7624,7 @@ func CartIvtnMmbListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		bcnmafiacart.FlagY, bcnmafiacart.FlagN, srvrTime, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 회원상태 정상, 정지, 휴면인 회원
 		Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
-			bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+			bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
                 		on nci.mmb_reg_id = mi.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
@@ -7648,7 +7648,7 @@ func CartIvtnMmbListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest
 		bcnmafiacart.FlagY, bcnmafiacart.FlagN, srvrTime, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
 		// 회원상태 정상, 정지, 휴면인 회원
 		Table(`(select * from mmb_info where mmb_st_cd = ? or mmb_st_cd = ? or mmb_st_cd = ?) mi`,
-			bcnmafiamem.Nicknameregcompl, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
+			bcnmafiamem.MmbStJoined, bcnmafiamem.Memberstatestop, bcnmafiamem.Memberstateinatvt).
 		Joins(`left join (select * from mmb_prof_img where img_resol_cd = ?) nci
                 		on nci.mmb_reg_id = mi.mmb_reg_id`,
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtMmbChk])).
@@ -7741,7 +7741,7 @@ func CartIvtnReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	// 초대 대상 회원의 가입상태 확인
-	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.Nicknameregcompl, pMmbInfo.Wtddt.Time, *pMmbInfo)
+	enc = checkSignUpStepV110(db, pMmbInfo.MmbStCd, bcnmafiamem.MmbStJoined, pMmbInfo.Wtddt.Time, *pMmbInfo)
 	if enc != nil {
 		// TODO 오류메시지가 대상자가 아닌 조회자 기준의 메시지로 출력되고 있음
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartIvtnReq --> checkSignUpStepV110()", enc.Error())
@@ -9806,7 +9806,7 @@ func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		Joins(`inner join (select * from mmb_frnd where mmb_frnd_reg_id = ? and notc_yn = ?) receiver_mf
 					on sender_mi.mmb_reg_id = receiver_mf.mmb_frnd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
-					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.Nicknameregcompl).
+					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.MmbStJoined).
 		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
 		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
@@ -11272,7 +11272,7 @@ func CartNotiMttrRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 					on receiver_mnci.cart_reg_id = c.cart_reg_id`, bcnmafiacart.FlagY).
 		// 게시자를 제외한 정상회원만 조회
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ? and mmb_reg_id != ?) receiver_mi
-					on receiver_mi.mmb_reg_id = receiver_mnci.mmb_reg_id`, bcnmafiamem.Nicknameregcompl, pMmbInfo.MmbRegId).
+					on receiver_mi.mmb_reg_id = receiver_mnci.mmb_reg_id`, bcnmafiamem.MmbStJoined, pMmbInfo.MmbRegId).
 		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
 		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
@@ -12005,7 +12005,7 @@ func OnlneCherRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		Joins(`inner join (select * from mmb_frnd where mmb_frnd_reg_id = ? and notc_yn = ?) receiver_mf
 					on sender_mi.mmb_reg_id = receiver_mf.mmb_frnd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
 		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
-					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.Nicknameregcompl).
+					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.MmbStJoined).
 		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
 		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
 					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
