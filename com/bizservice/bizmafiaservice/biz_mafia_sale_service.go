@@ -197,7 +197,7 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
 	dbSaleInfo = dbSaleInfo.Joins("LEFT OUTER JOIN (SELECT * FROM cart_nft_sale_img WHERE cart_nft_xps_psn_cd = ? AND img_resol_cd = ?) cnsimg ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id", cartNftXpsPsnCd, imgResolCd)
 	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, srt_seq FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
-	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = ? AND cnsi.sale_st_cd NOT IN (?, ?) AND cnspi.pmt_mny_cd = ?", bcnmafianft.PmtMetdCdCreditCard, bcnmafiasale.SaleStCdReg, bcnmafiasale.SaleStCdDel, bcnmafiapmt.PmtMnyCdKrw)
+	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = ? AND cnspi.price_apcl_st_cd NOT IN (?, ?) AND cnsi.sale_st_cd NOT IN (?, ?) AND cnspi.pmt_mny_cd = ?", bcnmafianft.PmtMetdCdCreditCard, bcnmafiasale.PriceApclStCdNonApcl, bcnmafiasale.PriceApclStCdDel, bcnmafiasale.SaleStCdReg, bcnmafiasale.SaleStCdDel, bcnmafiapmt.PmtMnyCdKrw)
 	dbSaleInfo = dbSaleInfo.Order("cc1.srt_seq ASC, cnsi.sale_enddt ASC")
 	dbSaleInfo = dbSaleInfo.Scan(&ret.CartNftSaleList)
 	if err := dbSaleInfo.Error; err != nil {
