@@ -44,7 +44,7 @@ var (
 		bcnmafiamngmem.Smscompl:              "휴대폰인증완료",
 		bcnmafiamngmem.Concernsphereregcompl: "관심분야등록완료",
 		bcnmafiamngmem.Pinnumbersettupcompl:  "핀번호설정완료",
-		bcnmafiamngmem.Nicknameregcompl:      "회원등록완료",
+		bcnmafiamngmem.Nicknameregcompl:      "닉네임설정완료",
 		bcnmafiamngmem.Memberstatestop:       "회원상태정지",
 		bcnmafiamngmem.Memberstatewithddt:    "회원상태탈퇴",
 		bcnmafiamngmem.Memberstateinatvt:     "회원상태휴면",
@@ -52,16 +52,16 @@ var (
 
 	// 상태변경규칙
 	stChgRul = map[string][]string{
-		// 가입전 진행 단계1 : 변경불가능
-		bcnmafiamngmem.Socialcertfccompl: {},
-		// 가입전 진행 단계0 : 변경불가능
-		bcnmafiamngmem.Smscompl: {},
-		// 가입전 진행 단계2 : 변경불가능
-		bcnmafiamngmem.Nicknameregcompl: {},
-		// 가입전 진행 단계3 : 변경불가능
-		bcnmafiamngmem.Concernsphereregcompl: {},
+		// 가입전 진행 단계 : 변경불가능
+		bcnmafiamngmem.JoinStep1: {},
+		// 가입전 진행 단계 : 변경불가능
+		bcnmafiamngmem.JoinStep2: {},
+		// 가입전 진행 단계 : 변경불가능
+		bcnmafiamngmem.JoinStep3: {},
+		// 가입전 진행 단계 : 변경불가능
+		bcnmafiamngmem.JoinStep4: {},
 		// 가입완료 : 정지, 탈퇴, 휴면
-		bcnmafiamngmem.Pinnumbersettupcompl: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
+		bcnmafiamngmem.MmbStJoined: {bcnmafiamngmem.Memberstatestop, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
 		// 정지 : 핀번호 설정 완료, 탈퇴, 휴면
 		bcnmafiamngmem.Memberstatestop: {bcnmafiamngmem.MmbStJoined, bcnmafiamngmem.Memberstatewithddt, bcnmafiamngmem.Memberstateinatvt},
 		// 탈퇴 : 핀번호 설정 완료, 정지, 휴면

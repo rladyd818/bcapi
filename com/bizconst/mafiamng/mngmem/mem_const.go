@@ -70,7 +70,11 @@ const (
 	Memberstatewithddt    = "MB00500007" // memberstatewithddt	회원상태탈퇴
 	Memberstateinatvt     = "MB00500008" // memberstateinatvt	회원상태휴면
 
-	MmbStJoined = "MB00500005" // 회원가입 절차 완료된 상태코드
+	JoinStep1   = Socialcertfccompl
+	JoinStep2   = Smscompl
+	JoinStep3   = Nicknameregcompl
+	JoinStep4   = Concernsphereregcompl
+	MmbStJoined = "MB00500005" // 회원가입 절차 완료된 상태코드 - 항상 고정
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 
