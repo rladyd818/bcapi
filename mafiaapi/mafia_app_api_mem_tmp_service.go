@@ -118,47 +118,6 @@ func lgnSocCertFakeReq(c *gin.Context) {
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V100:
-
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertFakeReq)}
-		if err := c.BindJSON(&reqInfo); err != nil {
-			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
-				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
-			} else {
-				c.AbortWithStatus(400)
-			}
-			return
-		}
-
-		// 앱토큰정보
-		appTokenInfo := c.MustGet("tokenInfo").(bmlmafiacommon.WebAppTokenInfo)
-		if len(strings.TrimSpace(appTokenInfo.TokenUDID)) == 0 {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, "", ""),
-			})
-			return
-		}
-
-		tokenKey := c.Request.Header.Get(bcncommon.HeaderA)
-
-		loginSocialCertfcReply, resultFlag, errCd, errMsg := bizmafiaservice.LgnSocCertFk(appTokenInfo, tokenKey, db, reqInfo.D.(*bmlmafiamem.LgnSocCertFakeReq))
-
-		// 정상 처리 및 오류 정보 회신
-		if resultFlag {
-			// 정상 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, errCd, errMsg),
-				bcncommon.CommonResultD:   loginSocialCertfcReply,
-			})
-			return
-		} else {
-			// 오류 회신
-			c.JSON(http.StatusOK, gin.H{
-				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
-			})
-			return
-		}
 	case bcncommon.V110:
 
 		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiamem.LgnSocCertFakeReq)}

@@ -31,8 +31,8 @@ type NonStopLoginReq struct {
 
 // LgnSocCertFakeReq MEM-05-001 로그인 소셜 인증 요청
 type LgnSocCertFakeReq struct {
-	MmbRegID        string `json:"mmb_reg_id"`    // 회원등록아이디
-	MmbNo           string `json:"member_number"` //회원번호
+	LgnMmbRegID     string `json:"login_mmb_reg_id"`    // 회원등록아이디
+	LgnMmbNo        string `json:"login_member_number"` //회원번호
 	SocialUserEmail string `json:"social_user_eml"`
 	SocialPrvd      string `json:"social_prvd"`
 }
