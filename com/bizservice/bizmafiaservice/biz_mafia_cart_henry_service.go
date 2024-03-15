@@ -6059,6 +6059,123 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 	return reply, true, "", ""
 }
 
+// MmbCartListInq
+// @Summary : CART-03-008 회원 카르텔 목록 조회
+// @Description :
+func MmbCartListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.MmbCartListInqReq) (bmlmafiacart.MmbCartListInqReply, bool, string, string) {
+
+	var (
+		reply            bmlmafiacart.MmbCartListInqReply
+		mmbCartPlanLists []bmlmafiacart.MmbCartNPlanForCartMainInfoInqV120
+		mmbCartLists     []bmlmafiacart.MmbCartForCartMainInfoInqV120
+
+		err error
+		enc *utility.ErrNCode
+
+		crdValid, subQ, sscrpQ *gorm.DB
+	)
+
+	sscrpQ = db.Select(`msp.sscrp_plan_reg_id
+							, msp.mmb_reg_id
+							, sp.cart_reg_id
+							, sp.sscrp_plan_no
+							, sp.sscrp_plan_nm
+							, sp.sscrp_plan_lvl
+							, sp.sscrp_plan_st_cd
+							, msp.mmb_sscrp_st_cd
+							, msp.strdt
+							, msp.enddt`).
+		Table(`(select * from sscrp_plan where sscrp_plan_st_cd = ?) sp`, bcnmafiacart.SscrpPlanStSale).
+		Joins(`inner join (select *
+                                         from mmb_sscrp_plan
+                                         where mmb_reg_id = ?
+                                           and mmb_sscrp_st_cd = ?
+                                           and (date_format(strdt, ?) <
+                                                date_format(now(), ?) and
+                                                date_format(enddt, ?) >
+                                                date_format(now(), ?))) msp
+                                        on msp.sscrp_plan_reg_id = sp.sscrp_plan_reg_id
+						`, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
+			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat)
+
+	// 나의 카르텔의 점수를 위한 서브쿼리
+	subQ = db.Select(`c.cart_reg_id
+                          , c.cart_no
+                          , c.cart_nm
+                          , ci.img_logic_path
+                          , sah.mmb_reg_id
+                          , sum(sah.acqs_scor) scor`).
+		// 중단, 폐쇄가 아닌 카르텔
+		Table(`(SELECT * FROM cart WHERE cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
+		// 카르텔 이미지
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
+					on ci.cart_reg_id = c.cart_reg_id`,
+			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList])).
+		// 각 카르텔의 회원점수
+		Joins(`left join (select *, sum(acqs_scor) scor from mmb_cart_scor_acqs_hist where mmb_reg_id = ?) sah
+					on sah.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId).
+		Group(`c.cart_reg_id`)
+
+	// 카르텔 목록 및 나의 카르텔과 점수
+	// 정렬 우선순위 : '마피아 카르텔'(카르텔번호 하드코딩) > 개설한 카르텔 > 가입한 카르텔의 회원점수가 가장 높은 카르텔 > 카르텔 방문수 > 카르텔 가입순 > 카르텔명
+	crdValid = db.Select(`c.cart_no 																		CartNo
+							, c.img_logic_path 																CartImgUrl
+							, c.cart_nm 																		CartNm
+							, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, '', mnci.cart_ntry_st_cd)	CartNtryStCd
+							, if(mnci.cart_ntry_st_cd = ? || mnci.cart_ntry_st_cd = ?, '', (SELECT com_cd_nm FROM com_cd_info WHERE com_cd =  mnci.cart_ntry_st_cd)) 			CartNtryStNm
+						, if(isnull(a.sscrp_plan_reg_id), ?, ?) MmbCartSscrpYn
+						, a.sscrp_plan_no                           SscrpPlanNo
+						, a.sscrp_plan_nm                           SscrpPlanNm
+						, a.sscrp_plan_lvl                          SscrpPlanLvl
+						, a.sscrp_plan_st_cd                        SscrpPlanStCd
+						, a.mmb_sscrp_st_cd                         MmbSscrpStCd
+						, a.strdt                                   MmbSscrpStrdt
+						, a.enddt                                   MmbSscrpEnddt
+							`, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned, bcnmafiacart.CartNtryStWithdrawal, bcnmafiacart.CartNtryStBanned,
+		// 플랜유무
+		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+		// 가입카르텔 : 활동중, 정지
+		Table(`(select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd in (?, ?)) mnci`,
+			pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined, bcnmafiacart.CartNtryStSuspended).
+		// 나의 카르텔의 점수를 위한 서브쿼리
+		Joins(`inner join (?) c on mnci.cart_reg_id = c.cart_reg_id`, subQ).
+		// 카르텔 회원 등급 조회 - 개설한 카르텔 우선순위로 정렬을 위함
+		Joins(`inner join (select * from cart_mmb_grd where use_yn = ?) cmg
+                    on cmg.cart_reg_id = c.cart_reg_id
+                        and cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
+		Joins(`left join (?) a
+					on a.mmb_reg_id = mnci.mmb_reg_id
+                       and a.cart_reg_id = mnci.cart_reg_id`, sscrpQ).
+		// 운영의 마피아 카르텔 하드코딩
+		Order(`field(cart_no, '6438789573547059417e') desc, cmg.cart_mmb_dv_cd asc, c.scor desc, mnci.vist_tcnt desc,
+         mnci.ntry_reqdt desc, c.cart_nm asc`)
+	err = crdValid.Scan(&mmbCartPlanLists).Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMainInfoInq --> Scan(&mmbCartLists)", bcnmafiacommon.E001201030, bcnmafiacommon.E001201030Caus, bcnmafiacommon.E001201030Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartMainInfoInq --> Scan(&mmbCartLists)", mmbCartLists)
+	crdValid = nil
+	subQ = nil
+
+	_ = utility.RecastStruct(mmbCartPlanLists, &reply.MmbCartList)
+	for i, v := range mmbCartPlanLists {
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanNo = v.SscrpPlanNo
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanNm = v.SscrpPlanNm
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanLvl = v.SscrpPlanLvl
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.SscrpPlanStCd = v.SscrpPlanStCd
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.MmbSscrpStCd = v.MmbSscrpStCd
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.MmbSscrpStrdt = v.MmbSscrpStrdt
+		reply.MmbCartList[i].MmbCartSscrpPlanInfo.MmbSscrpEnddt = v.MmbSscrpEnddt
+	}
+
+	if len(reply.MmbCartList) < 1 || reply.MmbCartList == nil {
+		reply.MmbCartList = make([]bmlmafiacart.MmbCartForCartMainInfoInqV120, 0)
+	}
+
+	return reply, true, "", ""
+}
+
 // CartInfoInqV122 : CART-04-001	카르텔  정보  조회
 // @Summary : 응답에 신규등록 공지사항/게시물 여부와 갯수 추가
 // @Description : 가입되지 않은 마피아 회원(시민)도 조회 가능해야 함.

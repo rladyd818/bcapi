@@ -355,27 +355,25 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 	// 카르텔
 	rgAppApiCart := r.Group("/cart").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(Validator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())
 	{
-		// 카르텔 개설
-		rgAppApiCart.POST("/cartlregrequest", CartRegReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-21-003 카르텔 등록 요청
-
 		// 카르텔  메인  검색
-		rgAppApiCart.POST("/cartlmainunifysearch", cartMainUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
-		rgAppApiCart.POST("/allmemberlistsearch", allMmbListSrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)    // CART-01-002	전체  회원  목록  검색
-		rgAppApiCart.POST("/allcartllistinquiry", allCartListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)    // CART-01-003	전체  카르텔  목록  조회
+		rgAppApiCart.POST("/cartlmainunifysearch", cartMainUnfySrchReq, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
+		rgAppApiCart.POST("/allmemberlistsearch", allMmbListSrchReq, MakeResponse)    // CART-01-002	전체  회원  목록  검색
+		rgAppApiCart.POST("/allcartllistinquiry", allCartListInqReq, MakeResponse)    // CART-01-003	전체  카르텔  목록  조회
 
 		// 카르텔  검색
-		rgAppApiCart.POST("/cartlunifysearch", cartUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-02-001	카르텔  통합  검색
-		rgAppApiCart.POST("/cartlmembersearch", cartMmbSrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-02-002	카르텔  회원  검색
-		rgAppApiCart.POST("/cartlpostsearch", cartPostSrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)  // CART-02-003	카르텔  게시물  검색
+		rgAppApiCart.POST("/cartlunifysearch", cartUnfySrchReq, MakeResponse) // CART-02-001	카르텔  통합  검색
+		rgAppApiCart.POST("/cartlmembersearch", cartMmbSrchReq, MakeResponse) // CART-02-002	카르텔  회원  검색
+		rgAppApiCart.POST("/cartlpostsearch", cartPostSrchReq, MakeResponse)  // CART-02-003	카르텔  게시물  검색
 
 		// 카르텔 메인
-		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                 // CART-03-001	카르텔  메인  정보  조회
-		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                // CART-03-002	추천  카르텔  목록  조회
-		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                        // CART-03-003	카르텔  가입  요청
-		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-03-004 숏플 게시물 목록 조회
-		rgAppApiCart.POST("/mainvideosersinfolistinq", mainVideoSersInfoListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)       // CART-03-005 메인 동영상 시리즈 정보 목록 조회
-		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", mainVideoShrtEpsodListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-006 메인 동영상 단편 에피소드 목록 조회
-		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", mainVideoEpsodShrtListInq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)     // CART-03-007 메인 동영상 에피소드 단편 목록 조회
+		rgAppApiCart.POST("/cartlmaininfoinquiry", cartMainInfoInqReq, MakeResponse)                 // CART-03-001	카르텔  메인  정보  조회
+		rgAppApiCart.POST("/recomcartllistinquiry", rcmdCartListInqReq, MakeResponse)                // CART-03-002	추천  카르텔  목록  조회
+		rgAppApiCart.POST("/cartlentryrequest", cartNtryReqReq, MakeResponse)                        // CART-03-003	카르텔  가입  요청
+		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", shtplBltnAtclListInq, MakeResponse) // CART-03-004 숏플 게시물 목록 조회
+		rgAppApiCart.POST("/mainvideosersinfolistinq", mainVideoSersInfoListInq, MakeResponse)       // CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", mainVideoShrtEpsodListInq, MakeResponse)     // CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", mainVideoEpsodShrtListInq, MakeResponse)     // CART-03-007 메인 동영상 에피소드 단편 목록 조회
+		rgAppApiCart.POST("/mmbcartlistinq", mmbCartListInq, MakeResponse)                           // CART-03-007 메인 동영상 에피소드 단편 목록 조회
 
 		// 카르텔 정보
 		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-04-001	카르텔  정보  조회
@@ -478,6 +476,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/onelincheerdelete", onlneCherDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-20-005	한줄응원  삭제  요청
 
 		// 카르텔 개설
+		rgAppApiCart.POST("/cartlregrequest", CartRegReq, MakeResponse)                             // CART-21-003 카르텔 등록 요청
 		rgAppApiCart.POST("/mmbcartopen", mmbCartOpen, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-21-004 회원 카르텔 개설 요청
 
 		// 카르텔 수정

@@ -1342,6 +1342,17 @@ type PostNFile4ShtplBltnAtclListInqReplyV110 struct {
 	FileApndYn       string `json:"file_appendix_fg"`        // 파일첨부여부
 }
 
+// CART-03-008 회원 카르텔 목록 조회
+type MmbCartListInqReq struct {
+	MmbNo      string `json:"member_number" binding:"required"` //회원번호
+	PageNo     int64  `json:"page_number" binding:"required"`   //페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    //페이지당출력레코드수
+}
+
+type MmbCartListInqReply struct {
+	MmbCartList []MmbCartForCartMainInfoInqV120 `json:"member_cartl_list"` //회원카르텔목록
+}
+
 // CartInfoInqReq "CART-04-001	카르텔 정보 조회"
 type CartInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
