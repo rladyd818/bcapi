@@ -197,7 +197,7 @@ func CartNftSaleListInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartN
 	dbSaleInfo = dbSaleInfo.Joins("JOIN cart_nft_sale_price_info cnspi ON cnspi.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id")
 	dbSaleInfo = dbSaleInfo.Joins("LEFT OUTER JOIN (SELECT * FROM cart_nft_sale_img WHERE cart_nft_xps_psn_cd = ? AND img_resol_cd = ?) cnsimg ON cnsimg.cart_nft_sale_reg_id = cnsi.cart_nft_sale_reg_id", cartNftXpsPsnCd, imgResolCd)
 	dbSaleInfo = dbSaleInfo.Joins("JOIN (SELECT com_cd, com_cd_nm, srt_seq FROM com_cd_info WHERE com_cd_grp_id = 'SA002' AND use_yn = 'Y') cc1 ON cc1.com_cd = cnsi.sale_st_cd")
-	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = ? AND cnsi.sale_st_cd NOT IN (?, ?) AND cnspi.pmt_mny_cd = ?", bcnmafianft.PmtMetdCdCreditCard, bcnmafiasale.SaleStCdReg, bcnmafiasale.SaleStCdDel, bcnmafiapmt.PmtMnyCdKrw)
+	dbSaleInfo = dbSaleInfo.Where("cnspi.pmt_metd_cd = ? AND cnspi.price_apcl_st_cd NOT IN (?, ?) AND cnsi.sale_st_cd NOT IN (?, ?) AND cnspi.pmt_mny_cd = ?", bcnmafianft.PmtMetdCdCreditCard, bcnmafiasale.PriceApclStCdNonApcl, bcnmafiasale.PriceApclStCdDel, bcnmafiasale.SaleStCdReg, bcnmafiasale.SaleStCdDel, bcnmafiapmt.PmtMnyCdKrw)
 	dbSaleInfo = dbSaleInfo.Order("cc1.srt_seq ASC, cnsi.sale_enddt ASC")
 	dbSaleInfo = dbSaleInfo.Scan(&ret.CartNftSaleList)
 	if err := dbSaleInfo.Error; err != nil {
@@ -490,6 +490,20 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 			ret.PmtMetdList = append(ret.PmtMetdList, pmtMetd)
 		}
 	}
+
+	/* pg와의 문제때문에 신용카드를 결제수단 사용하지 않고 등록상태여도 기준가격 정보는 가져올 수 있도록 해당 코드를 임시로 삽입함 */
+	var saleBascPrice decimal.Decimal
+	dbBasicPriceInfo := db.Select("sale_price as sale_price_qnt")
+	dbBasicPriceInfo = dbBasicPriceInfo.Table("cart_nft_sale_price_info")
+	dbBasicPriceInfo = dbBasicPriceInfo.Where("price_apcl_st_cd NOT IN (?, ?) AND pmt_metd_cd = ?  AND cart_nft_sale_reg_id = (SELECT cart_nft_sale_reg_id FROM cart_nft_sale_info WHERE cart_nft_sale_no = ?)", bcnmafiasale.PriceApclStCdNonApcl, bcnmafiasale.PriceApclStCdDel, bcnmafianft.PmtMetdCdCreditCard, pCartNftPchDtlsInfoInq.CartNftSaleNo)
+	dbBasicPriceInfo = dbBasicPriceInfo.Where("NOW() BETWEEN apcl_strdt AND apcl_enddt")
+	dbBasicPriceInfo = dbBasicPriceInfo.Take(&saleBascPrice)
+	if err := dbBasicPriceInfo.Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartNftPchDtlsInfoInqReqInfo->dbBasicPriceInfo.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002300004, err.Error())
+		return false, bcnmafiacommon.E002300004, bcnmafiacommon.E002300004Msg, bmlmafiasale.CartNftPchDtlsInfoInqReply{}
+	}
+	ret.SaleBascPrice = saleBascPrice.BigInt().Int64()
 
 	return true, "", "", ret
 }
