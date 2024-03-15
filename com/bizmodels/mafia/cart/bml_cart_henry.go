@@ -475,6 +475,12 @@ type AllCartListInqReq struct {
 	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
 	bmlcommon.PageInfoReq
 }
+type AllCartListInqReqV200 struct {
+	MmbNo       string `json:"member_number" binding:"required"`        // 회원번호
+	CncrnSphrCd string `json:"concern_sphere_code" binding:"omitempty"` //관심분야코드
+	Srchw       string `json:"srchtext" binding:"omitempty"`            // 검색어
+	bmlcommon.PageInfoReq
+}
 type AllCartListInqReply struct {
 	CartList []CartForAllCartListInq `json:"cartl_list"` // 카르텔목록
 }
