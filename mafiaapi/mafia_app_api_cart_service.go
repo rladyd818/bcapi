@@ -125,20 +125,13 @@ func MakeResponse(c *gin.Context) {
 	}()
 
 	var result gin.H
-	// 결과
-	if cartCommonResponse.ResultFlag {
-		// D 유뮤 확인
-		result = utility.MakeHResultInfo("", "")
-		if cartCommonResponse.ResponseData != nil {
-			// 정상처리
-			c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.ResponseData))
-			return
-		}
+	result = utility.MakeHResultInfo(cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage)
+	if cartCommonResponse.ResponseData != nil {
+		// 정상처리
+		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.ResponseData))
+	} else {
+		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.Reply))
 	}
-	// 오류처리
-	result = utility.MakeHResultCustomInfo(bcncommon.CommonResultTypeError,
-		cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage)
-	c.JSON(cartCommonResponse.ResponseHttpCode, result)
 }
 
 // CartRegReq : CART-21-003 카르텔 등록 요청

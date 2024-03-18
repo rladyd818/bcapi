@@ -1513,6 +1513,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 			tagsMap, err := s3Client.GetObjectTags(bucketName, objectKey)
 			if err != nil {
 				encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201193, bcnmafiacommon.E001201193Caus, bcnmafiacommon.E001201193Msg, err)
+				return
 			}
 
 			{ // 구독게시물의 경우 파일상태코드가 변환완료 상태일 때, 조회한 url에서 파일명부분을 제외한 도메인+경로를 인자로하여 쿠키를 얻어냄
@@ -1531,6 +1532,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					rPostFile.CttMetaData.CttOrgResolWdth, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
 						encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg, err)
+						return
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
@@ -1542,6 +1544,7 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 					rPostFile.CttMetaData.CttOrgResolHght, err = strconv.ParseInt(*videoWidthPtr, 10, 64)
 					if err != nil {
 						encNew.Loggingf("PostFilesInquiry --> awssdk.NewS3Client()", bcnmafiacommon.E001201195, bcnmafiacommon.E001201195Caus, bcnmafiacommon.E001201195Msg, err)
+						return
 					}
 				} else {
 					// "VideoWidth" 키가 맵에 없거나 값이 nil인 경우의 처리
