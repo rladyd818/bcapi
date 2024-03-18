@@ -1768,20 +1768,17 @@ type CartChatRoom struct {
 }
 
 // BltnAtclListInqReq "CART-04-002	게시물 목록 조회"
-type BltnAtclListInqReq struct {
+type BltnAtclListInqReqV200 struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
 	bmlcommon.PageInfoReq
 }
 type BltnAtclListInqReply struct {
 	PostList []PostForBltnAtclListInq `json:"post_list"` // 게시물목록
 }
 
-// BltnAtclListInqReplyV110 "CART-04-002	게시물 목록 조회"
-type BltnAtclListInqReplyV110 struct {
-	PostList          []PostForBltnAtclListInqV110 `json:"post_list"`                   //게시물목록
-	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
-}
+// BltnAtclListInqReplyV120 "CART-04-002	게시물 목록 조회"
 type BltnAtclListInqReplyV120 struct {
 	PostList          []PostForBltnAtclListInqV120 `json:"post_list"`                   //게시물목록
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply       `json:"cartl_member_grade_chg_info"` //카르텔회원등급변경정보
