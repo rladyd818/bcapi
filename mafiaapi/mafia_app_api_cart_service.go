@@ -124,14 +124,26 @@ func MakeResponse(c *gin.Context) {
 		cartCommonResponse = nil
 	}()
 
-	var result gin.H
-	result = utility.MakeHResultInfo(cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage)
+	var (
+		result     gin.H
+		resultFlag bcncommon.CommonResultType
+	)
+	// resultInfo
+	if cartCommonResponse.ResultFlag {
+		resultFlag = bcncommon.CommonResultTypeSuccess
+	} else {
+		resultFlag = bcncommon.CommonResultTypeError
+	}
+	result = utility.MakeHResultCustomInfo(resultFlag, cartCommonResponse.ErrorCode, cartCommonResponse.ErrorMessage)
+
+	// resultInfo + D
 	if cartCommonResponse.ResponseData != nil {
 		// 정상처리
 		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.ResponseData))
-	} else {
-		c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.Reply))
+		return
 	}
+
+	c.JSON(cartCommonResponse.ResponseHttpCode, utility.AppendD(result, cartCommonResponse.Reply))
 }
 
 // CartRegReq : CART-21-003 카르텔 등록 요청
@@ -869,9 +881,9 @@ func bltnAtclListInqReq(c *gin.Context) {
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V120:
+	case bcncommon.V200:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BltnAtclListInqReq)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BltnAtclListInqReqV200)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -881,10 +893,10 @@ func bltnAtclListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInqV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInqV200(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReqV200))
 
 		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq).CartNo,
+			CartNo:       reqInfo.D.(*bmlmafiacart.BltnAtclListInqReqV200).CartNo,
 			Reply:        reply,
 			ResultFlag:   resultFlag,
 			ErrorCode:    errCd,
