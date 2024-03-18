@@ -370,10 +370,7 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 						return false, bcnmafiacommon.E002300004, bcnmafiacommon.E002300004Msg, bmlmafiasale.CartNftPchDtlsInfoInqReply{}
 					}
 
-					salePriceQnt = coinBasePrice.Mul(_pmtMetdInfo.BascPmtMnyPrice)
-					if _pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-						salePriceQnt = salePriceQnt.RoundCeil(8)
-					}
+					salePriceQnt = coinBasePrice.Mul(_pmtMetdInfo.BascPmtMnyPrice).Round(5)
 				}
 
 			} else {
@@ -396,8 +393,8 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 				// 정률
 				pmtMetd.DcAmtQnt = _pmtMetdInfo.Dcrt.String()
 				dcAmt = salePriceQnt.Mul(_pmtMetdInfo.Dcrt).Div(decimal.NewFromInt(100))
-				if _pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-					dcAmt = dcAmt.RoundCeil(8)
+				if strings.Compare(_pmtMetdInfo.PmtMetdCd, bcnmafianft.PmtMetdCdCoinTkn) == 0 {
+					dcAmt = dcAmt.Round(5)
 				}
 			}
 
@@ -454,10 +451,7 @@ func CartNftPchDtlsInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCa
 						return false, bcnmafiacommon.E002300004, bcnmafiacommon.E002300004Msg, bmlmafiasale.CartNftPchDtlsInfoInqReply{}
 					}
 
-					salePriceQnt = coinBasePrice.Mul(_pmtMetdInfo.BascPmtMnyPrice)
-					if _pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-						salePriceQnt = salePriceQnt.RoundCeil(8)
-					}
+					salePriceQnt = coinBasePrice.Mul(_pmtMetdInfo.BascPmtMnyPrice).Round(5)
 				}
 
 			} else {
@@ -628,10 +622,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 					return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
 				}
 
-				srvrSalePriceQnt = coinBasePrice.Mul(pmtMetdInfo.BascPmtMnyPrice)
-				if pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-					srvrSalePriceQnt = srvrSalePriceQnt.RoundCeil(8)
-				}
+				srvrSalePriceQnt = coinBasePrice.Mul(pmtMetdInfo.BascPmtMnyPrice).Round(5)
 			}
 
 		} else {
@@ -660,8 +651,8 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 		} else if strings.Compare(pmtMetdInfo.DcMthdCd, bcnmafiassc.DcMthdCdFlatRateDc) == 0 {
 			// 정률
 			dcAmt = salePriceQnt.Mul(pmtMetdInfo.Dcrt).Div(decimal.NewFromInt(100))
-			if pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-				dcAmt = dcAmt.RoundCeil(8)
+			if strings.Compare(pmtMetdInfo.PmtMetdCd, bcnmafianft.PmtMetdCdCoinTkn) == 0 {
+				dcAmt = dcAmt.Round(5)
 			}
 		}
 
@@ -718,10 +709,7 @@ func CartNftPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNftPch *b
 					return false, bcnmafiacommon.E002300005, bcnmafiacommon.E002300005Msg, bmlmafiasale.CartNftPchReply{}
 				}
 
-				srvrSalePriceQnt = coinBasePrice.Mul(pmtMetdInfo.BascPmtMnyPrice)
-				if pmtMetdInfo.CoinTknCd == bcnmafiacommon.CoinTknKlayMafi {
-					srvrSalePriceQnt = srvrSalePriceQnt.RoundCeil(8)
-				}
+				srvrSalePriceQnt = coinBasePrice.Mul(pmtMetdInfo.BascPmtMnyPrice).Round(5)
 			}
 
 		} else {
