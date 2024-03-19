@@ -881,9 +881,9 @@ func bltnAtclListInqReq(c *gin.Context) {
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
-	case bcncommon.V200:
+	case bcncommon.V120:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BltnAtclListInqReqV200)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.BltnAtclListInqReq)}
 		if err := c.BindJSON(&reqInfo); err != nil {
 			if strings.ContainsAny(app.GetConfig().SystemLogMode, string(bcncommon.SystemLogDebug)) {
 				c.JSON(http.StatusOK, utility.MakeHResultInfo("", err.Error()))
@@ -893,10 +893,10 @@ func bltnAtclListInqReq(c *gin.Context) {
 			return
 		}
 
-		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInqV200(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReqV200))
+		reply, resultFlag, errCd, errMsg := bizmafiaservice.BltnAtclListInqV120(db, &mmbInfo, reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq))
 
 		c.Set(bcnmafiacommon.CtxKyCartCommonResponse, &bmlmafiacart.CartCommonResponse{
-			CartNo:       reqInfo.D.(*bmlmafiacart.BltnAtclListInqReqV200).CartNo,
+			CartNo:       reqInfo.D.(*bmlmafiacart.BltnAtclListInqReq).CartNo,
 			Reply:        reply,
 			ResultFlag:   resultFlag,
 			ErrorCode:    errCd,

@@ -1786,10 +1786,9 @@ type CartChatRoom struct {
 }
 
 // BltnAtclListInqReq "CART-04-002	게시물 목록 조회"
-type BltnAtclListInqReqV200 struct {
+type BltnAtclListInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
 	CartNo string `json:"cartl_number" binding:"required"`  // 카르텔번호
-	Srchw  string `json:"srchtext" binding:"omitempty"`     // 검색어
 	bmlcommon.PageInfoReq
 }
 type BltnAtclListInqReply struct {

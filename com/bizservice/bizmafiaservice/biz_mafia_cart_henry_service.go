@@ -6974,10 +6974,10 @@ func CartInfoInqV122(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	return reply, true, "", ""
 }
 
-// BltnAtclListInqV200 : CART-04-002	게시물  목록  조회
+// BltnAtclListInqV120 : CART-04-002	게시물  목록  조회
 // @Summary :
 // @Description :
-func BltnAtclListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BltnAtclListInqReqV200) (bmlmafiacart.BltnAtclListInqReplyV120, bool, string, string) {
+func BltnAtclListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.BltnAtclListInqReq) (bmlmafiacart.BltnAtclListInqReplyV120, bool, string, string) {
 	var (
 		reply         bmlmafiacart.BltnAtclListInqReplyV120
 		cartNEntyV110 bmlmafiacart.CartNEntyV110
@@ -6992,12 +6992,7 @@ func BltnAtclListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		mspQ, mmspQ, pspQ      *gorm.DB
 
 		rlseYn = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
-		escStr = bcnmafiacart.EscStr
 	)
-	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
-	if len(pRequest.Srchw) < 1 {
-		escStr = ""
-	}
 
 	// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
 	cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
@@ -7191,14 +7186,7 @@ func BltnAtclListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeProfileAtPostList])).
 		// 게시물의 게시자가 요청자의 차단된 사용자인지 조회
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
-         			on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId).
-		Where(`cp.title like ? escape ? or cp.ctt like ? escape ? or mi.nick like ? escape ?`,
-			// 제목 검색
-			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
-			// 내용 검색
-			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
-			// 닉네임 검색
-			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr)
+         			on mb.blk_mmb_reg_id = cp.mmb_reg_id`, pMmbInfo.MmbRegId)
 	if isJoinedCart(cartNEntyV110.CartNtryStCd) {
 		// 요청자의 카르텔 가입상태 참여중
 		subQ = subQ.Select(`cp.cart_post_reg_id
