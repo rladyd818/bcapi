@@ -8,6 +8,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"bcapi/lib/utility"
+	mafiapubapi "bcapi/mafiapubapi"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -38,9 +39,9 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.GET("/allcartlistinq", AllCartListInqReq)   // CART-01-003 전체 카르텔 검색 목록 조회
 
 		//// 카르텔 메인
-		//rgAppApiCart.GET("/pubcartmain", pubCartMainReq, MakeResponse)           // CART-02-001 오픈 카르텔 메인
+		rgAppApiCart.POST("/cartlinfoinquiry", mafiapubapi.CartInfoInqReq) // CART-04-001 카르텔 정보 조회
 		//rgAppApiCart.GET("/cartsscrpplan", CartSscrpPlanReq) // CART-02-002 카르텔 구독 플랜
-		//rgAppApiCart.GET("/pubpostdtls", pubPostDtlsReq, MakeResponse)           // CART-02-003 오픈 게시물 상세
+		rgAppApiCart.POST("/postinfoinquiry", mafiapubapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
 		//
 		//// 마피아 포스트
 		//rgAppApiCart.GET("/unfypostsrch/:cartlnumber", unfyPostSrchReq, MakeResponse)           // CART-03-001 통합 게시물 검색
