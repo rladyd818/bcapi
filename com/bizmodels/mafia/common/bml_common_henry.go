@@ -133,5 +133,5 @@ func (a *AppVerInfoForSession) InitAppVerInfoForSession() {
 }
 
 type QueryBindMmb struct {
-	MmbNo string `form:"member_number" binding:"required"` // 회원번호
+	MmbNo string `form:"member_number" binding:"omitempty"` // 회원번호
 }

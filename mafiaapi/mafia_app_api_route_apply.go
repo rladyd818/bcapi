@@ -28,11 +28,23 @@ func init() {
 // MafiaAppPublicAPIApplyRoutes : app public api applies router to the gin Engin정
 func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 
+	var mafiaMiddleware utility.RequestInfo
+
 	// 오픈 카르텔
-	rgAppApiCart := r.Group("/cart")
+	rgAppApiCart := r.Group("/cart").Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
-		// 카르텔  메인  검색
-		rgAppApiCart.GET("/cartlmainunifysearch/:cartlnumber", cartMainUnfySrchReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
+		// 마피아 홈
+		rgAppApiCart.GET("/pubrcmdcartlist", pubRcmdCartListReq, MakeResponse) // CART-01-001 오픈 추천 카르텔 목록
+		rgAppApiCart.GET("/pubunfycartsrch", pubUnfyCartSrchReq, MakeResponse) // CART-01-003 통합 카르텔 검색
+
+		//// 카르텔 메인
+		//rgAppApiCart.GET("/pubcartmain", pubCartMainReq, MakeResponse)           // CART-02-001 오픈 카르텔 메인
+		//rgAppApiCart.GET("/pubcartsscrpplan", pubCartSscrpPlanReq, MakeResponse) // CART-02-002 오픈 카르텔 구독 플랜
+		//rgAppApiCart.GET("/pubpostdtls", pubPostDtlsReq, MakeResponse)           // CART-02-003 오픈 게시물 상세
+		//
+		//// 마피아 포스트
+		//rgAppApiCart.GET("/unfypostsrch/:cartlnumber", unfyPostSrchReq, MakeResponse)           // CART-03-001 통합 게시물 검색
+		//rgAppApiCart.GET("/unfyshtplpostlist/:cartlnumber", unfyShtplPostListReq, MakeResponse) // CART-03-002 통합 숏플 게시물 록록
 	}
 
 }

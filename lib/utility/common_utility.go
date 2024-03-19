@@ -101,6 +101,17 @@ func GetTail(str string, div string) string {
 	return funcStrs[len(funcStrs)-1]
 }
 
+func GetPathWithOutQueryParam(fullPath string) string {
+	if fullPath == "" {
+		return ""
+	}
+	funcStrs := strings.Split(fullPath, "?")
+
+	path := funcStrs[0]
+
+	return path
+}
+
 // SprintfLog example:
 // SprintfLog(bcncommon.SystemLogDebug, "회원등록아이디 = %s, 회원등록번호 = %s", mmbInfo.MmbRegId, mmbInfo.MmbNo)
 func SprintfLog(pLogMode bcncommon.SystemLogMode, format string, a ...any) {
