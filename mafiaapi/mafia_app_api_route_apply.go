@@ -371,6 +371,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmainunifysearch", cartMainUnfySrchReq, MakeResponse) // CART-01-001	카르텔  메인  통합  검색
 		rgAppApiCart.POST("/allmemberlistsearch", allMmbListSrchReq, MakeResponse)    // CART-01-002	전체  회원  목록  검색
 		rgAppApiCart.POST("/allcartllistinquiry", allCartListInqReq, MakeResponse)    // CART-01-003	전체  카르텔  목록  조회
+		rgAppApiCart.POST("/allcartpostlistinq", allCartPostListInq, MakeResponse)    // CART-01-004 전체 카르텔 게시물 목록 조회
 
 		// 카르텔  검색
 		rgAppApiCart.POST("/cartlunifysearch", cartUnfySrchReq, MakeResponse) // CART-02-001	카르텔  통합  검색

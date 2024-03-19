@@ -519,9 +519,8 @@ type CartForAllCartListInqV120 struct {
 
 // AllCartPostListInqReq CART-01-004 전체 카르텔 게시물 목록 조회
 type AllCartPostListInqReq struct {
-	MmbNo            string  `json:"member_number" binding:"required"` //회원번호
-	CartListPage     PageReq `json:"cartl_list_page"`                  //카르텔목록페이지
-	NrstPostListPage PageReq `json:"nrt_post_list_page"`               //최근게시물목록페이지
+	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	bmlcommon.PageInfoReq
 }
 type AllCartPostListInqReqReply struct {
 	NtryCartNrstPostList []NtryCartNrstPostForCartMainInfoInqV120 `json:"entry_cartl_nrt_post_list"` //가입카르텔최근게시물목록

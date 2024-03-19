@@ -3108,7 +3108,7 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		                     on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting)
 
 	// 북마크 게시물 + 스토리 게시물
-	subQ = db.Scopes(utility.MblePaginate(int(pRequest.NrstPostListPage.PageNo), int(pRequest.NrstPostListPage.Pagerecnum), `x.regdt desc`)).
+	subQ = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `x.regdt desc`)).
 		Select(`x.cart_reg_id
 			, x.cart_no
 			, x.cart_nm
