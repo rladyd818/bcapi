@@ -34,8 +34,8 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
 		// 마피아 홈
-		rgAppApiCart.GET("/rcmdcartlist", RcmdCartListReq) // CART-01-001 추천 카르텔 목록
-		rgAppApiCart.GET("/unfycartsrch", UnfyCartSrchReq) // CART-01-003 전체 카르텔 검색
+		rgAppApiCart.GET("/rcmdcartlistinq", RcmdCartListInqReq) // CART-01-001 추천 카르텔 목록 조회
+		rgAppApiCart.GET("/allcartlistinq", AllCartListInqReq)   // CART-01-003 전체 카르텔 검색 목록 조회
 
 		//// 카르텔 메인
 		//rgAppApiCart.GET("/pubcartmain", pubCartMainReq, MakeResponse)           // CART-02-001 오픈 카르텔 메인

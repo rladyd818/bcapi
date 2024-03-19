@@ -403,12 +403,6 @@ type CartMainUnfySrchReq struct {
 	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
 }
 
-// UnfyCartSrchReqInfo : 오픈통합카르텔검색요청정보
-type UnfyCartSrchReqInfo struct {
-	Srchw           string `json:"srchtext" binding:"omitempty"`               // 검색어
-	CartCncrnSphrCd string `json:"cartlconcernspherecode" binding:"omitempty"` // 카르텔관심분야코드
-}
-
 // UnfyCartSrchReply : 통합카르텔검색회신
 type UnfyCartSrchReply struct {
 	CartSrchRslt []CartSrchRsltForCartMainUnfySrch `json:"cartl_search_result"` // 카르텔검색결과
@@ -1194,12 +1188,6 @@ type RcmdCartForRcmdCartListInq struct {
 	AllAtclCnt   int64  `json:"all_articles_count"`     // 전체글수
 	NpotCnt      int64  `json:"nwpost_count"`           // 새글수
 	NtryApvYn    string `json:"entry_approval_fg"`      // 가입승인여부
-}
-
-// RcmdCartListReqInfo 추천카르텔목록요청정보
-type RcmdCartListReqInfo struct {
-	PageNo     int64 `json:"page_number" binding:"required"` // 페이지번호
-	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  // 페이지당출력레코드수
 }
 
 // CartNtryReqReq "CART-03-003	카르텔 가입 요청"
