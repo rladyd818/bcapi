@@ -2,8 +2,8 @@ package mafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
+	bmlcommon "bcapi/com/bizmodels/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
@@ -14,7 +14,7 @@ import (
 func init() {
 }
 
-// pubRcmdCartListReq : CART-01-001	오픈 카르텔  메인  통합  검색
+// RcmdCartListReq : CART-01-001	오픈 카르텔  메인  통합  검색
 // @Summary :
 // @Description
 // @Accept  json
@@ -22,28 +22,24 @@ func init() {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func pubRcmdCartListReq(c *gin.Context) {
+func RcmdCartListReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		var (
-			// fileKey string
-			req   *bmlmafiacart.RcmdCartListReqInfo
-			reply bmlmafiacart.RcmdCartListInqReplyV110
-		)
 
-		// 요청 파라미터를 구조체에 매핑
-		if err := c.ShouldBindQuery(&req); err != nil {
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RcmdCartListReqInfo)}
+
+		// 요청 파라미터를 구조체에 매핑 bindjson
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.JSON(400, gin.H{
 				"error": err.Error(),
 			})
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.PubRcmdCartList(db, &mmbInfo, req)
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.RcmdCartList(db, reqInfo.D.(*bmlmafiacart.RcmdCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -67,7 +63,7 @@ func pubRcmdCartListReq(c *gin.Context) {
 	}
 }
 
-// pubUnfyCartSrchReq : CART-01-002 오픈 통합 카르텔 검색
+// UnfyCartSrchReq : CART-01-002 통합 카르텔 검색
 // @Summary :
 // @Description
 // @Accept  json
@@ -75,28 +71,23 @@ func pubRcmdCartListReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func pubUnfyCartSrchReq(c *gin.Context) {
+func UnfyCartSrchReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		var (
-			// fileKey string
-			req   bmlmafiacart.PubUnfyCartSrchReqInfo
-			reply bmlmafiacart.PubUnfyCartSrchReply
-		)
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.UnfyCartSrchReqInfo)}
 
 		// 요청 파라미터를 구조체에 매핑
-		if err := c.ShouldBindQuery(&req); err != nil {
+		if err := c.BindJSON(&reqInfo); err != nil {
 			c.JSON(400, gin.H{
 				"error": err.Error(),
 			})
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.PubUnfyCartSrch(db, &mmbInfo, req)
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.UnfyCartSrch(db, reqInfo.D.(*bmlmafiacart.UnfyCartSrchReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -120,7 +111,7 @@ func pubUnfyCartSrchReq(c *gin.Context) {
 	}
 }
 
-//// pubCartSscrpPlanReq : CART-02-001 오픈
+//// CartSscrpPlanReq : CART-02-001 오픈
 //// @Summary :
 //// @Description
 //// @Accept  json
@@ -128,9 +119,8 @@ func pubUnfyCartSrchReq(c *gin.Context) {
 //// @Param mmb_no body string true "회원번호"
 //// @Success 200 {object} object "응답"
 //// @Failure 400 {string} string "http status 400"
-//func pubCartSscrpPlanReq(c *gin.Context) {
+//func CartSscrpPlanReq(c *gin.Context) {
 //	db := c.MustGet("db").(*gorm.DB)
-//	mmbInfo := c.MustGet("mmbInfo").(bmlmafiamem.MmbInfo)
 //
 //	// API 버전 1.0.0 처리
 //	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -172,6 +162,7 @@ func pubUnfyCartSrchReq(c *gin.Context) {
 //		return
 //	}
 //}
+
 //
 //// pubPostDtlsReq : CART-01-002 오픈 통합 카르텔 검색
 //// @Summary :

@@ -403,14 +403,14 @@ type CartMainUnfySrchReq struct {
 	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
 }
 
-// PubUnfyCartSrchReqInfo : 오픈통합카르텔검색요청정보
-type PubUnfyCartSrchReqInfo struct {
-	Srchw           string `form:"srchtext" binding:"omitempty"`               // 검색어
-	CartCncrnSphrCd string `form:"cartlconcernspherecode" binding:"omitempty"` // 카르텔관심분야코드
+// UnfyCartSrchReqInfo : 오픈통합카르텔검색요청정보
+type UnfyCartSrchReqInfo struct {
+	Srchw           string `json:"srchtext" binding:"omitempty"`               // 검색어
+	CartCncrnSphrCd string `json:"cartlconcernspherecode" binding:"omitempty"` // 카르텔관심분야코드
 }
 
-// PubUnfyCartSrchReply : 오픈통합카르텔검색회신
-type PubUnfyCartSrchReply struct {
+// UnfyCartSrchReply : 통합카르텔검색회신
+type UnfyCartSrchReply struct {
 	CartSrchRslt []CartSrchRsltForCartMainUnfySrch `json:"cartl_search_result"` // 카르텔검색결과
 }
 
@@ -1198,8 +1198,8 @@ type RcmdCartForRcmdCartListInq struct {
 
 // RcmdCartListReqInfo 추천카르텔목록요청정보
 type RcmdCartListReqInfo struct {
-	PageNo     int64 `form:"page_number" binding:"required"` // 페이지번호
-	Pagerecnum int64 `form:"pagerecnum" binding:"required"`  // 페이지당출력레코드수
+	PageNo     int64 `json:"page_number" binding:"required"` // 페이지번호
+	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  // 페이지당출력레코드수
 }
 
 // CartNtryReqReq "CART-03-003	카르텔 가입 요청"
@@ -4229,4 +4229,9 @@ type MmbCartNftQntNScor struct {
 type CartMmbGrdInfo struct {
 	dbmlmafiacart.CartMmbGrd
 	CartNo string `json:"cartl_number"` //카르텔번호
+}
+
+// PubCartSscrpPlanReqInfo : 오픈카르텔구독플랜요청정보
+type PubCartSscrpPlanReqInfo struct {
+	CartNo string `form:"cartl_number" binding:"required"` //카르텔번호
 }
