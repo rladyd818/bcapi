@@ -5,6 +5,7 @@ import (
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	bmlpubmafiacart "bcapi/com/bizmodels/pubmafia/cart"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -12,10 +13,10 @@ import (
 func init() {
 }
 
-// RcmdCartList
+// RcmdCartListInq
 // @Summary : CART-01-001 오픈 추천 카르텔 목록
 // @Description :
-func RcmdCartList(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListReqInfo) (bool, string, string, bmlmafiacart.RcmdCartListInqReplyV110) {
+func RcmdCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.RcmdCartListReqInfo) (bool, string, string, bmlmafiacart.RcmdCartListInqReplyV110) {
 
 	var (
 		resp bmlmafiacart.RcmdCartListInqReplyV110
@@ -59,10 +60,10 @@ func RcmdCartList(db *gorm.DB, pRequest *bmlmafiacart.RcmdCartListReqInfo) (bool
 	return true, "", "", resp
 }
 
-// UnfyCartSrch
+// AllCartSrch
 // @Summary : CART-02-001 오픈 통합 카르텔 검색
 // @Description :
-func UnfyCartSrch(db *gorm.DB, pRequest *bmlmafiacart.UnfyCartSrchReqInfo) (bool, string, string, bmlmafiacart.UnfyCartSrchReply) {
+func AllCartSrch(db *gorm.DB, pRequest *bmlpubmafiacart.AllCartListReqInfo) (bool, string, string, bmlmafiacart.UnfyCartSrchReply) {
 
 	var (
 		resp   bmlmafiacart.UnfyCartSrchReply

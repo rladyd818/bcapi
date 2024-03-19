@@ -3,7 +3,7 @@ package mafiaapi
 import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
+	bmlpubmafiacart "bcapi/com/bizmodels/pubmafia/cart"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
@@ -14,7 +14,7 @@ import (
 func init() {
 }
 
-// RcmdCartListReq : CART-01-001	오픈 카르텔  메인  통합  검색
+// RcmdCartListInqReq : CART-01-001 추천 카르텔 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -22,14 +22,14 @@ func init() {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func RcmdCartListReq(c *gin.Context) {
+func RcmdCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
 
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.RcmdCartListReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlpubmafiacart.RcmdCartListReqInfo)}
 
 		// 요청 파라미터를 구조체에 매핑 bindjson
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -39,7 +39,7 @@ func RcmdCartListReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.RcmdCartList(db, reqInfo.D.(*bmlmafiacart.RcmdCartListReqInfo))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.RcmdCartListInq(db, reqInfo.D.(*bmlpubmafiacart.RcmdCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -63,7 +63,7 @@ func RcmdCartListReq(c *gin.Context) {
 	}
 }
 
-// UnfyCartSrchReq : CART-01-002 통합 카르텔 검색
+// AllCartListInqReq : CART-01-003 전체 카르텔 목록 조회
 // @Summary :
 // @Description
 // @Accept  json
@@ -71,13 +71,13 @@ func RcmdCartListReq(c *gin.Context) {
 // @Param mmb_no body string true "회원번호"
 // @Success 200 {object} object "응답"
 // @Failure 400 {string} string "http status 400"
-func UnfyCartSrchReq(c *gin.Context) {
+func AllCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
 	case bcncommon.V100:
-		reqInfo := bmlcommon.WrapRequestD{D: new(bmlmafiacart.UnfyCartSrchReqInfo)}
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlpubmafiacart.AllCartListReqInfo)}
 
 		// 요청 파라미터를 구조체에 매핑
 		if err := c.BindJSON(&reqInfo); err != nil {
@@ -87,7 +87,7 @@ func UnfyCartSrchReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.UnfyCartSrch(db, reqInfo.D.(*bmlmafiacart.UnfyCartSrchReqInfo))
+		resultFlag, errCd, errMsg, reply := bizmafiaservice.AllCartSrch(db, reqInfo.D.(*bmlpubmafiacart.AllCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
