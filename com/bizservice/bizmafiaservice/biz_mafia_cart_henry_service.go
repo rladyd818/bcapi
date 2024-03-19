@@ -2884,8 +2884,9 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		postNPlans []bmlmafiacart.NtryCartNrstPostV120
 		postFiles  []bmlmafiacart.PostFileForPostInfoInqV120
 
-		err error
-		enc *utility.ErrNCode
+		err    error
+		enc    *utility.ErrNCode
+		escStr = bcnmafiacart.EscStr
 
 		crdValid, subQ, sscrpQ    *gorm.DB
 		bkmkBrdQ, sscrpBrdQ, brdQ *gorm.DB // 즐겨찾기 된 게시판
@@ -3051,7 +3052,10 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		                     on cb.cart_reg_id = c.cart_reg_id`, brdQ).
 		// 게시물 : 정상 게시
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
-		                     on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
+		                     on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
+			bcnmafiacart.CartPosting,
+			pRequest.Srchw, pRequest.Srchw, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr, // 검색어
+		).
 		// 권한등급
 		Joins(`inner join (select * from cart_mmb_grd where use_yn = ?) cmg
 		                     on cmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
@@ -3266,6 +3270,11 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 차단회원확인
 		Joins(`left join (select * from mmb_blk where mmb_reg_id = ?) mb
 		                    on mb.blk_mmb_reg_id = micp.mmb_reg_id`, pMmbInfo.MmbRegId).
+		Where(`a.ctt like ? escape ? or micp.nick like ? escape ?`,
+			// 내용 검색
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr,
+			// 닉네임 검색
+			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Order(`a.regdt desc`)
 
 	err = crdValid.Find(&postNPlans).Limit(10).Error

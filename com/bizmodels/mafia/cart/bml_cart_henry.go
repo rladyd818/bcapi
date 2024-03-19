@@ -520,6 +520,7 @@ type CartForAllCartListInqV120 struct {
 // AllCartPostListInqReq CART-01-004 전체 카르텔 게시물 목록 조회
 type AllCartPostListInqReq struct {
 	MmbNo string `json:"member_number" binding:"required"` //회원번호
+	Srchw string `json:"srchtext" binding:"omitempty"`     // 검색어
 	bmlcommon.PageInfoReq
 }
 type AllCartPostListInqReqReply struct {
