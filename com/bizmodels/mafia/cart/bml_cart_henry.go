@@ -523,6 +523,16 @@ type CartForAllCartListInqV120 struct {
 	MySscrpPlanInfo MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
 }
 
+// AllCartPostListInqReq CART-01-004 전체 카르텔 게시물 목록 조회
+type AllCartPostListInqReq struct {
+	MmbNo            string  `json:"member_number" binding:"required"` //회원번호
+	CartListPage     PageReq `json:"cartl_list_page"`                  //카르텔목록페이지
+	NrstPostListPage PageReq `json:"nrt_post_list_page"`               //최근게시물목록페이지
+}
+type AllCartPostListInqReqReply struct {
+	NtryCartNrstPostList []NtryCartNrstPostForCartMainInfoInqV120 `json:"entry_cartl_nrt_post_list"` //가입카르텔최근게시물목록
+}
+
 // CartUnfySrchReq "CART-02-001	카르텔 통합 검색"
 type CartUnfySrchReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` // 회원번호
