@@ -697,6 +697,13 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			// 가입 카르텔 목록 이미지
 			bcnmafiacart.ImgTypeCartSearchList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
 		},
+		// CART-01-004 전체 카르텔 게시물 목록 조회
+		bcnmafiacart.PathtailAllcartpostlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 첨부파일의 해상도
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForPc,
+		},
 		// CART-02-001	카르텔  통합  검색
 		bcnmafiacart.PathtailCartlunifysearch: {
 			// 사용자 확인 프로필 이미지
@@ -1079,6 +1086,13 @@ var ImgSizeMapV120 = map[string]map[bcnmafiacart.PathTail]map[bcnmafiacart.ImgTy
 			bcnmafiacart.ImgTypeCartNtryList: bcnmafiacart.ImgApplyCartNtryListForMobile,
 			// 가입 카르텔 목록 이미지
 			bcnmafiacart.ImgTypeCartSearchList: bcnmafiacart.ImgApplyProfileAtCartSearchListForBoth,
+		},
+		// CART-01-004 전체 카르텔 게시물 목록 조회
+		bcnmafiacart.PathtailAllcartpostlistinq: {
+			// 게시물 목록 프로필 이미지
+			bcnmafiacart.ImgTypeProfileAtPostList: bcnmafiacart.ImgApplyProfileAtPostListForBoth,
+			// 게시물 첨부파일의 해상도
+			bcnmafiacart.ImgTypeApndAtPostListFile: bcnmafiacart.ImgApplyApndAtPostListFileForMobile,
 		},
 		// CART-02-001	카르텔  통합  검색
 		bcnmafiacart.PathtailCartlunifysearch: {
@@ -3391,7 +3405,7 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 			utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr).
 		Order(`a.regdt desc`)
 
-	err = crdValid.Find(&postNPlans).Limit(10).Error
+	err = crdValid.Find(&postNPlans).Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "CartInfoInq --> Scan(&postNFiles)", bcnmafiacommon.E001201148, bcnmafiacommon.E001201148Caus, bcnmafiacommon.E001201148Msg, err)
 		return reply, false, enc.Code(), enc.Msg()

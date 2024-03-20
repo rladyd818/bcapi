@@ -2713,14 +2713,10 @@ func PostInquiry4Pub(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility
 	// 구독이미지는 조합에 의해 'SSC-02-006	구독 게시글 첨부파일 다운로드' API 를 통해 이미지를 조회함.
 	// 이미지는 이미지 크기에 따라 분할 될 수 있음
 	if IsTrueString(post.FileApndYn) {
-		postFiles = PostFilesInquiry(db, pMmbInfo, encNew,
-			post.CartPostRegId,             // 게시물등록아이디
-			imgSizeMap,                     // 이미지 해상도 코드
-			IsTrueString(post.BlkMmbYn),    // 차단회원여부
-			post.BrdTypCd,                  // 게시판구분코드
-			IsTrueString(post.BdyRlseYn),   // 게시물 내용 공개 여부 - 미구현
-			IsTrueString(post.AdminAuthYn), // 운영자 여부
-			post.MmbPostSscrpYn,            // 구독 여부. 비어 있는 경우 카르텔 미가입자 또는 일반 게시물
+		postFiles = PostFilesInquiryForOpenCartPost(db, pMmbInfo, encNew,
+			post.CartPostRegId,          // 게시물등록아이디
+			imgSizeMap,                  // 이미지 해상도 코드
+			IsTrueString(post.BlkMmbYn), // 차단회원여부
 		)
 	}
 

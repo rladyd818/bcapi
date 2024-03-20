@@ -199,6 +199,7 @@ const (
 	PathtailVideopostinfoinq                                    PathTail = "videopostinfoinq"                                    // MTV-01-006 동영상 게시물 정보 조회
 	PathtailVideopostapndfiledel                                PathTail = "videopostapndfiledel"                                // MTV-01-011 동영상 게시물 첨부파일 삭제
 	PathtailMgntvideolistinq                                    PathTail = "mgntvideolistinq"                                    // MTV-01-012 관리 동영상 목록 조회
+	PathtailAllcartpostlistinq                                  PathTail = "allcartpostlistinq"                                  // MTV-01-012 관리 동영상 목록 조회
 
 	// 화면별 이미지 적용
 	ImgApplyProfileAtMemberForBoth            ImgApply = ImgSize1    // 공통	회원 프로필 이미지 - Mobile, PC 공통

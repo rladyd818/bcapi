@@ -42,8 +42,9 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlinfoinquiry", mafiapubapi.CartInfoInqReq) // CART-04-001 카르텔 정보 조회
 		//rgAppApiCart.GET("/cartsscrpplan", CartSscrpPlanReq) // CART-02-002 카르텔 구독 플랜
 		rgAppApiCart.POST("/postinfoinquiry", mafiapubapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
-		//
+
 		//// 마피아 포스트
+		rgAppApiCart.POST("/allcartpostlistinq", mafiapubapi.AllCartPostListInq) // CART-01-004 전체 카르텔 게시물 목록 조회
 		//rgAppApiCart.GET("/unfypostsrch/:cartlnumber", unfyPostSrchReq, MakeResponse)           // CART-03-001 통합 게시물 검색
 		//rgAppApiCart.GET("/unfyshtplpostlist/:cartlnumber", unfyShtplPostListReq, MakeResponse) // CART-03-002 통합 숏플 게시물 록록
 	}
