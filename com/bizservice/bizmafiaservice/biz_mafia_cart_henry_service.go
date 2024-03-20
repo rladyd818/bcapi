@@ -168,6 +168,120 @@ func isJoinedCart(pCartNtryStCd string) bool {
 	return strings.Compare(pCartNtryStCd, bcnmafiacart.CartNtryStJoined) == 0
 }
 
+// getCartNBrd4Pub
+// @Summary : 카르텔, 게시판 조회.
+// @Description : 회원가입상태, 카르텔 상태, 카르텔 가입상태, 게시판 상태를 체크함.
+func getCartNBrd4Pub(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string) (
+	cart dbmlmafiacart.Cart, brd dbmlmafiacart.CartBrd, enc *utility.ErrNCode) {
+	var (
+		err error
+
+		cartNBrd bmlmafiacart.CartNBrd
+		crdValid *gorm.DB
+	)
+
+	crdValid = db.Select(`c.cart_reg_id
+							, c.cart_no
+							, c.cart_nm
+							, c.cart_st_cd
+							, c.cart_credt
+							, c.cur_mmb_cnt
+							, c.cart_destn
+							, c.cncrn_sphr_cd
+							, c.cart_lvl_cd
+							, c.ntry_apv_yn
+							, cb.cart_brd_reg_id
+							, cb.brd_typ_cd
+							, cb.brd_no
+							, cb.brd_nm
+							, cb.brd_st_cd
+							, cb.apnd_img_file_cnt
+							, cb.apnd_video_file_cnt
+							, cb.srt_seq
+							, cb.rlse_yn
+							`).
+		// 카르텔 상태 운영중
+		Table(`(select * from cart where cart_no = ?) c`, pCartNo).
+		Joins(`left join (select * from cart_brd where brd_no = ?) cb
+					on cb.cart_reg_id = c.cart_reg_id`, pCartBrdNo).
+		Find(&cartNBrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd --> Find(&cartNBrd)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
+		return cart, brd, enc
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> Find(&cartNBrd)", cartNBrd)
+	if len(cartNBrd.CartRegId) < 1 {
+		// 카르텔 정보조회
+		cart.CartNo = pCartNo
+		crdValid = db.Limit(1).Find(&cart, &cart)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd --> Find(&cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+			return cart, brd, enc
+		}
+		if crdValid.RowsAffected < 1 {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> Find(&cart) pCartNo", pCartNo)
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd --> Find(&cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, nil)
+			return cart, brd, enc
+		}
+	}
+
+	// 게시판 정보 조회
+	if len(cartNBrd.CartBrdRegId) < 1 {
+		crdValid = db.Select(`cb.cart_brd_reg_id
+							, cb.cart_reg_id
+							, cb.brd_typ_cd
+							, cb.brd_no
+							, cb.brd_nm
+							, cb.brd_st_cd
+							, cb.apnd_img_file_cnt
+							, cb.apnd_video_file_cnt
+							, cb.srt_seq
+							, cb.rlse_yn
+							`).
+			Table(`(select * from cart where cart_no = ?) c`, pCartNo).
+			Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+						on cb.cart_reg_id = c.cart_reg_id`, pCartBrdNo).
+			Limit(1).Find(&brd)
+		err = crdValid.Error
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd --> Find(&cartBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+			return cart, brd, enc
+		}
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> Find(&cartBrd)", brd)
+		if crdValid.RowsAffected < 1 {
+			enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, nil)
+			return cart, brd, enc
+		}
+	}
+
+	_ = utility.RecastStruct(cartNBrd, &cart)
+	_ = utility.RecastStruct(cartNBrd, &brd)
+
+	// 카르텔 상태에 따른 오류 확인
+	enc = getErrorMsgForCartSt(pMmbInfo, cartNBrd.CartStCd)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> getErrorMsgForCartSt()", enc.Error())
+		return cart, brd, enc
+	}
+
+	// 게시판 상태에 따른 오류 확인
+	enc = getErrorMsgForCartBrdSt(pMmbInfo, cartNBrd.CartBrdRegId, cartNBrd.BrdStCd)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrd --> getErrorMsgForCartBrdSt()", enc.Error())
+		return cart, brd, enc
+	}
+
+	// 게시판 공개여부 확인
+	if !IsTrueString(cartNBrd.RlseYn) {
+		enc = enc.NewTxSuccess(pMmbInfo, "getCartNBrd", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
+		return cart, brd, enc
+	}
+
+	return cart, brd, enc
+}
+
 // getCartNBrd
 // @Summary : 카르텔, 게시판 조회.
 // @Description : 회원가입상태, 카르텔 상태, 카르텔 가입상태, 게시판 상태를 체크함.

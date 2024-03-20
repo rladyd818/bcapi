@@ -377,7 +377,7 @@ func PostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 
 	_ = utility.RecastStruct(pRequest, &req)
 
-	post, postFiles, sympties, coments, _, votInfo, vots = bizmafiaservice.PostPubInquiry(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, bizmafiaservice.ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
+	post, postFiles, sympties, coments, _, votInfo, vots = bizmafiaservice.PostInquiry4Pub(db, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, req, bizmafiaservice.ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostDetailFile])
 	// encNew.Logging("InqPostInfo()", postFiles, sympties, coments, postSscrpPlans, vots)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
