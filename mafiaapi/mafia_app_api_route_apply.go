@@ -34,19 +34,25 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	// 오픈 카르텔
 	rgAppApiCart := r.Group("/cart") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
-		// 마피아 홈
-		rgAppApiCart.GET("/rcmdcartlistinq", RcmdCartListInqReq) // CART-01-001 추천 카르텔 목록 조회
-		rgAppApiCart.GET("/allcartlistinq", AllCartListInqReq)   // CART-01-003 전체 카르텔 검색 목록 조회
+		// 오픈 마피아 홈
+		rgAppApiCart.POST("/rcmdcartlistinq", mafiapubapi.RcmdCartListInqReq) // CART-03-002 추천 카르텔 목록 조회
+		rgAppApiCart.POST("/allcartlistinq", mafiapubapi.AllCartListInqReq)   // CART-01-003 전체 카르텔 목록 조회
 
 		//// 카르텔 메인
 		rgAppApiCart.POST("/cartlinfoinquiry", mafiapubapi.CartInfoInqReq) // CART-04-001 카르텔 정보 조회
 		//rgAppApiCart.GET("/cartsscrpplan", CartSscrpPlanReq) // CART-02-002 카르텔 구독 플랜
 		rgAppApiCart.POST("/postinfoinquiry", mafiapubapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
+		//
+		// 마피아 포스트
+		rgAppApiCart.POST("/allcartpostlistinq", mafiapubapi.AllCartPostListInq)                  // CART-01-004 전체 카르텔 게시물 목록 조회
+		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", mafiapubapi.ShtplPostListInqReq) // CART-03-004 숏플 게시물 목록 조회
+	}
 
-		//// 마피아 포스트
-		rgAppApiCart.POST("/allcartpostlistinq", mafiapubapi.AllCartPostListInq) // CART-01-004 전체 카르텔 게시물 목록 조회
-		//rgAppApiCart.GET("/unfypostsrch/:cartlnumber", unfyPostSrchReq, MakeResponse)           // CART-03-001 통합 게시물 검색
-		//rgAppApiCart.GET("/unfyshtplpostlist/:cartlnumber", unfyShtplPostListReq, MakeResponse) // CART-03-002 통합 숏플 게시물 록록
+	// 구독
+	rgAppApiSsc := r.Group("/ssc") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
+	{
+		// 오픈 구독
+		rgAppApiSsc.GET("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // CART-06-003 카르텔 구독 가능 플랜 목록 조회
 	}
 
 }
