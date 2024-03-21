@@ -4,7 +4,7 @@ import (
 	bcncommon "bcapi/com/bizconst/common"
 	bmlcommon "bcapi/com/bizmodels/common"
 	bmlpubmafiacart "bcapi/com/bizmodels/pubmafia/cart"
-	"bcapi/com/bizservice/bizmafiaservice"
+	"bcapi/com/bizservice/bizpubmafiaservice"
 	"bcapi/lib/utility"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -39,7 +39,7 @@ func RcmdCartListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.RcmdCartListInq(db, reqInfo.D.(*bmlpubmafiacart.RcmdCartListReqInfo))
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.RcmdCartListInq(db, reqInfo.D.(*bmlpubmafiacart.RcmdCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -87,7 +87,7 @@ func AllCartListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.AllCartListInq(db, reqInfo.D.(*bmlpubmafiacart.AllCartListReqInfo))
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.AllCartListInq(db, reqInfo.D.(*bmlpubmafiacart.AllCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -135,7 +135,7 @@ func CartSscrpPosbPlanListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.CartSscrpPosbPlanListInq(db, reqInfo.D.(*bmlpubmafiacart.CartSscrpPosbPlanListInq))
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.CartSscrpPosbPlanListInq(db, reqInfo.D.(*bmlpubmafiacart.CartSscrpPosbPlanListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {
@@ -185,7 +185,7 @@ func ShtplPostListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizmafiaservice.ShtplPostListInq(db, &mmbInfo, reqInfo.D.(*bmlpubmafiacart.ShtplPostListInq))
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.ShtplPostListInq(db, &mmbInfo, reqInfo.D.(*bmlpubmafiacart.ShtplPostListInq))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

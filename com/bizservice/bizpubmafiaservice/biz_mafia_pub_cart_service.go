@@ -1,4 +1,4 @@
-package bizmafiaservice
+package bizpubmafiaservice
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
@@ -9,6 +9,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	bmlpubmafiacart "bcapi/com/bizmodels/pubmafia/cart"
+	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
 	"gorm.io/gorm"
 )
@@ -64,7 +65,7 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.RcmdCartListReqInfo)
 }
 
 // AllCartListInq
-// @Summary : CART-01-003 전체 카르텔 검색
+// @Summary : CART-01-003 전체 카르텔 목록 조회
 // @Description :
 func AllCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.AllCartListReqInfo) (bool, string, string, bmlmafiacart.UnfyCartSrchReply) {
 
@@ -270,20 +271,20 @@ func ShtplPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlp
 	// 게시물 첨부파일
 	encNew := utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 	for _, v := range postList {
-		if IsSameString(v.FileApndYn, bcnmafiacart.FlagY) {
+		if bizmafiaservice.IsSameString(v.FileApndYn, bcnmafiacart.FlagY) {
 			// 게시물 내용이 비공개 안내 멘트(비공개 게시물)이거나, 내용이 없으면(차단회원의 글) 첨부파일 처리하지 않음
-			if !(IsSameString(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
-				IsSameString(v.Ctt, bcnmafiacart.BlkPost)) {
-				postFiles = PostFilesInquiryForOpenCartPost(db, pMmbInfo, encNew,
-					v.CartPostRegId,          // 게시물등록아이디
-					"CM00300375",             // 이미지 해상도 코드
-					IsTrueString(v.BlkMmbYn), // 차단회원여부
+			if !(bizmafiaservice.IsSameString(v.Ctt, bcnmafiacart.SscrpPostNeedJoinPlan) ||
+				bizmafiaservice.IsSameString(v.Ctt, bcnmafiacart.BlkPost)) {
+				postFiles = bizmafiaservice.PostFilesInquiryForOpenCartPost(db, pMmbInfo, encNew,
+					v.CartPostRegId,                          // 게시물등록아이디
+					"CM00300375",                             // 이미지 해상도 코드
+					bizmafiaservice.IsTrueString(v.BlkMmbYn), // 차단회원여부
 				)
 				for i, w := range reply.PostList {
 					if reply.PostList[i].PostFileList == nil {
 						reply.PostList[i].PostFileList = make([]bmlmafiacart.PostFileForPostInfoInqV120, 0)
 					}
-					if IsSameString(v.BltnNo, w.BltnNo) {
+					if bizmafiaservice.IsSameString(v.BltnNo, w.BltnNo) {
 						reply.PostList[i].PostFileList = postFiles
 						continue
 					}

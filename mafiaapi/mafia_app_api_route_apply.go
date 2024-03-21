@@ -44,8 +44,8 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiCart := r.Group("/cart")
 	{
 		// 오픈 마피아 홈
-		rgAppApiCart.POST("/rcmdcartlistinq", mafiapubapi.RcmdCartListInqReq) // CART-03-002 추천 카르텔 목록 조회
-		rgAppApiCart.POST("/allcartlistinq", mafiapubapi.AllCartListInqReq)   // CART-01-003 전체 카르텔 목록 조회
+		rgAppApiCart.POST("/recomcartllistinquiry", mafiapubapi.RcmdCartListInqReq) // CART-03-002 추천 카르텔 목록 조회
+		rgAppApiCart.POST("/allcartllistinquiry", mafiapubapi.AllCartListInqReq)    // CART-01-003 전체 카르텔 목록 조회
 
 		//// 카르텔 메인
 		rgAppApiCart.POST("/cartlinfoinquiry", mafiapubapi.CartInfoInqReq) // CART-04-001 카르텔 정보 조회
@@ -61,7 +61,7 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiSsc := r.Group("/ssc") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
 		// 오픈 구독
-		rgAppApiSsc.GET("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // CART-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
 	}
 
 }
