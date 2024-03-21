@@ -81,13 +81,7 @@ func AllCartPostListInq(c *gin.Context) {
 // @Failure 400 {string} string "http status 400"
 func CartInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := bmlmafiamem.MmbInfo{
-		ReqPathTail:  utility.GetTail(c.FullPath(), "/"),
-		ReqId:        "",
-		SessionToken: "",
-		CntnDvCd:     bcnmafiamem.CntnDvMblWeb,
-		MbleOsCd:     bcnmafiamem.MblOsAnd,
-	}
+	mmbInfo := makePubMmbInfo(c)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -137,13 +131,7 @@ func CartInfoInqReq(c *gin.Context) {
 // @Failure 400 {string} string "http status 400"
 func PostInfoInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := bmlmafiamem.MmbInfo{
-		ReqPathTail:  utility.GetTail(c.FullPath(), "/"),
-		ReqId:        "",
-		SessionToken: "",
-		CntnDvCd:     bcnmafiamem.CntnDvMblWeb,
-		MbleOsCd:     bcnmafiamem.MblOsAnd,
-	}
+	mmbInfo := makePubMmbInfo(c)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {

@@ -42,6 +42,8 @@ const (
 	AppExecRunAfterNoti = "AP00500002" //	공지후 실행
 	AppExecEndAfterNoti = "AP00500003" //	공지후 종료
 
+	AppUdtCdGrpId = "AP003"
+
 	// 업데이트코드
 	AppUdtNone      = "AP00300001" //	없음
 	AppUdtRecommend = "AP00300002" //	선택업데이트

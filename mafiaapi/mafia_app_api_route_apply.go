@@ -8,7 +8,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"bcapi/lib/utility"
-	mafiapubapi "bcapi/mafiapubapi"
+	"bcapi/mafiapubapi"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -29,10 +29,19 @@ func init() {
 // MafiaAppPublicAPIApplyRoutes : app public api applies router to the gin Engin정
 func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 
-	//var mafiaMiddleware utility.RequestInfo
+	// 공통
+	rgAppApiCom := r.Group("/com")
+	{
+		rgAppApiCom.POST("/commoncodeinquiry", mafiapubapi.ComCdInqReq)                   // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/appversioninfoinquiry", mafiapubapi.AppVerInfoInqReq)          // COM-05-006 앱버전 정보조회 요청
+		rgAppApiCom.POST("/eventinfoinquiry", mafiapubapi.EvntInfoInqReq)                 // COM-05-007 이벤트 정보 조회
+		rgAppApiCom.POST("/loginmainpopupinfoinquiry", mafiapubapi.LgnMainPoupInfoInqReq) // COM-05-009 로그인 메인 팝업 정보 조회
+		rgAppApiCom.POST("/externaleventinfoinquiry", mafiapubapi.ExtnEvntInfoInqReq)     // COM-05-010 외부 이벤트 정보 조회 onus용
+		rgAppApiCom.POST("/systemimglistinquiry", mafiapubapi.SysImgListInq)              // COM-05-012 시스템 이미지 목록 조회
+	}
 
 	// 오픈 카르텔
-	rgAppApiCart := r.Group("/cart") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
+	rgAppApiCart := r.Group("/cart")
 	{
 		// 오픈 마피아 홈
 		rgAppApiCart.POST("/rcmdcartlistinq", mafiapubapi.RcmdCartListInqReq) // CART-03-002 추천 카르텔 목록 조회
@@ -139,7 +148,6 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCom.POST("/externaleventvoteprocessrequest", ExtnEvntVotProcReq)                                                     // COM-05-011 외부 이벤트 투표 처리 요청 onus용
 		rgAppApiCom.POST("/systemimglistinquiry", sysImgListInq)                                                                     // COM-05-012 시스템 이미지 목록 조회
 		// rgAppApiCom.POST("/elasticindexing", EsIdxing)                                  // COM-06-001 엘라스틱 서치 인덱싱
-
 	}
 
 	rgAppApiComFile := r.Group("/com").Use(mafiaMiddleware.GinPostRequestLogMiddleware()).Use(FileValidator()).Use(mafiaMiddleware.GinPostResponseBodyLogMiddleware())

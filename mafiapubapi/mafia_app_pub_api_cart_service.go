@@ -2,9 +2,7 @@ package mafiapubapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"
-	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	bmlpubmafiacart "bcapi/com/bizmodels/pubmafia/cart"
 	"bcapi/com/bizservice/bizmafiaservice"
 	"bcapi/lib/utility"
@@ -171,13 +169,7 @@ func CartSscrpPosbPlanListInqReq(c *gin.Context) {
 // @Failure 400 {string} string "http status 400"
 func ShtplPostListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
-	mmbInfo := bmlmafiamem.MmbInfo{
-		ReqPathTail:  utility.GetTail(c.FullPath(), "/"),
-		ReqId:        "",
-		SessionToken: "",
-		CntnDvCd:     bcnmafiamem.CntnDvMblWeb,
-		MbleOsCd:     bcnmafiamem.MblOsAnd,
-	}
+	mmbInfo := makePubMmbInfo(c)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
