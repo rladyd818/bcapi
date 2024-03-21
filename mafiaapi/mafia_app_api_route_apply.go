@@ -52,7 +52,7 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	rgAppApiSsc := r.Group("/ssc") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
 		// 오픈 구독
-		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // CART-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
 	}
 
 }

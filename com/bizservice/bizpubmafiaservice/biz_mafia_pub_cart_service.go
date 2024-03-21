@@ -65,7 +65,7 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.RcmdCartListReqInfo)
 }
 
 // AllCartListInq
-// @Summary : CART-01-003 전체 카르텔 검색
+// @Summary : CART-01-003 전체 카르텔 목록 조회
 // @Description :
 func AllCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.AllCartListReqInfo) (bool, string, string, bmlmafiacart.UnfyCartSrchReply) {
 
