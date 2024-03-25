@@ -1,4 +1,4 @@
-package mafiapubapi
+package pubmafiaapi
 
 import (
 	bcncommon "bcapi/com/bizconst/common"

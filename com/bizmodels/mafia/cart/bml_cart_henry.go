@@ -57,6 +57,27 @@ type CartNBrd struct {
 	RlseYn           string    `json:"release_fg" gorm:"column:rlse_yn"`                              // 공개여부
 }
 
+// CartNBrd 게시판 및 회원의 카르텔가입정보
+type CartNVotBrd struct {
+	CartRegId       string    `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                    // 카르텔등록ID
+	CartNo          string    `json:"cartl_number" gorm:"column:cart_no"`                                     // 카르텔번호
+	CartNm          string    `json:"cartl_name" gorm:"column:cart_nm"`                                       // 카르텔명
+	CartStCd        string    `json:"cartl_state_code" gorm:"column:cart_st_cd"`                              // 카르텔상태코드
+	CartCredt       time.Time `json:"cartl_creatdate" gorm:"column:cart_credt"`                               // 카르텔생성일
+	CurMmbCnt       int64     `json:"current_member_count" gorm:"column:cur_mmb_cnt"`                         // 현재회원수
+	CartDestn       string    `json:"cartl_desctn" gorm:"column:cart_destn"`                                  // 카르텔설명
+	CncrnSphrCd     string    `json:"concern_sphere_code" gorm:"column:cncrn_sphr_cd"`                        // 관심분야코드
+	CartLvlCd       string    `json:"cartl_level_code" gorm:"column:cart_lvl_cd"`                             // 카르텔레벨코드
+	NtryApvYn       string    `json:"entry_approval_fg" gorm:"column:ntry_apv_yn"`                            // 가입승인여부
+	CartVotBrdRegId string    `json:"cartl_vote_board_reg_id" gorm:"primary_key; column:cart_vot_brd_reg_id"` //카르텔투표게시판등록ID
+	//CartRegId       string         `json:"cartl_reg_id" gorm:"column:cart_reg_id"`                                 //카르텔등록ID
+	CartVotBrdNo   string `json:"cartl_vote_board_number" gorm:"column:cart_vot_brd_no"`        //카르텔투표게시판번호
+	BrdNm          string `json:"board_name" gorm:"column:brd_nm"`                              //게시판명
+	CartVotBrdStCd string `json:"cartl_vote_board_state_code" gorm:"column:cart_vot_brd_st_cd"` //카르텔투표게시판상태코드
+	RlseYn         string `json:"release_fg" gorm:"column:rlse_yn"`                             //공개여부
+	SrtSeq         int64  `json:"sort_seqen" gorm:"column:srt_seq"`                             //정렬순서
+}
+
 // CartNBrdNEnty 게시판 및 회원의 카르텔가입정보
 type CartNBrdNEnty struct {
 	CartNBrd

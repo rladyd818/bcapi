@@ -1035,7 +1035,7 @@ func cartMenuBkmkRegReq(c *gin.Context) {
 	}
 }
 
-// cartMenuBkmkRegReq : CART-04-005 게시판 유형별 카르텔 메뉴 조회
+// brdTypCbyCartMenuInq : CART-04-005 게시판 유형별 카르텔 메뉴 조회
 // @Summary :
 // @Description
 // @Accept  json

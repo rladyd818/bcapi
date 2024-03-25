@@ -8,7 +8,7 @@ import (
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
 	"bcapi/database"
 	"bcapi/lib/utility"
-	"bcapi/mafiapubapi"
+	"bcapi/pubmafiaapi"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -32,36 +32,64 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	// 공통
 	rgAppApiCom := r.Group("/com")
 	{
-		rgAppApiCom.POST("/commoncodeinquiry", mafiapubapi.ComCdInqReq)                   // COM-05-001 공통코드조회 요청
-		rgAppApiCom.POST("/appversioninfoinquiry", mafiapubapi.AppVerInfoInqReq)          // COM-05-006 앱버전 정보조회 요청
-		rgAppApiCom.POST("/eventinfoinquiry", mafiapubapi.EvntInfoInqReq)                 // COM-05-007 이벤트 정보 조회
-		rgAppApiCom.POST("/loginmainpopupinfoinquiry", mafiapubapi.LgnMainPoupInfoInqReq) // COM-05-009 로그인 메인 팝업 정보 조회
-		rgAppApiCom.POST("/externaleventinfoinquiry", mafiapubapi.ExtnEvntInfoInqReq)     // COM-05-010 외부 이벤트 정보 조회 onus용
-		rgAppApiCom.POST("/systemimglistinquiry", mafiapubapi.SysImgListInq)              // COM-05-012 시스템 이미지 목록 조회
+		rgAppApiCom.POST("/commoncodeinquiry", pubmafiaapi.ComCdInqReq)                   // COM-05-001 공통코드조회 요청
+		rgAppApiCom.POST("/appversioninfoinquiry", pubmafiaapi.AppVerInfoInqReq)          // COM-05-006 앱버전 정보조회 요청
+		rgAppApiCom.POST("/eventinfoinquiry", pubmafiaapi.EvntInfoInqReq)                 // COM-05-007 이벤트 정보 조회
+		rgAppApiCom.POST("/loginmainpopupinfoinquiry", pubmafiaapi.LgnMainPoupInfoInqReq) // COM-05-009 로그인 메인 팝업 정보 조회
+		rgAppApiCom.POST("/externaleventinfoinquiry", pubmafiaapi.ExtnEvntInfoInqReq)     // COM-05-010 외부 이벤트 정보 조회 onus용
+		rgAppApiCom.POST("/systemimglistinquiry", pubmafiaapi.SysImgListInq)              // COM-05-012 시스템 이미지 목록 조회
 	}
 
 	// 오픈 카르텔
 	rgAppApiCart := r.Group("/cart")
 	{
-		// 오픈 마피아 홈
-		rgAppApiCart.POST("/recomcartllistinquiry", mafiapubapi.RcmdCartListInqReq) // CART-03-002 추천 카르텔 목록 조회
-		rgAppApiCart.POST("/allcartllistinquiry", mafiapubapi.AllCartListInqReq)    // CART-01-003 전체 카르텔 목록 조회
+		// 카르텔  메인  검색
+		rgAppApiCart.POST("/allcartpostlistinq", pubmafiaapi.AllCartPostListInq) // CART-01-004 전체 카르텔 게시물 목록 조회
+		rgAppApiCart.POST("/allcartllistinquiry", pubmafiaapi.AllCartListInqReq) // CART-01-003 전체 카르텔 목록 조회
 
-		//// 카르텔 메인
-		rgAppApiCart.POST("/cartlinfoinquiry", mafiapubapi.CartInfoInqReq) // CART-04-001 카르텔 정보 조회
-		//rgAppApiCart.GET("/cartsscrpplan", CartSscrpPlanReq) // CART-02-002 카르텔 구독 플랜
-		rgAppApiCart.POST("/postinfoinquiry", mafiapubapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
-		//
-		// 마피아 포스트
-		rgAppApiCart.POST("/allcartpostlistinq", mafiapubapi.AllCartPostListInq)                  // CART-01-004 전체 카르텔 게시물 목록 조회
-		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", mafiapubapi.ShtplPostListInqReq) // CART-03-004 숏플 게시물 목록 조회
+		// 카르텔 메인
+		rgAppApiCart.POST("/recomcartllistinquiry", pubmafiaapi.RcmdCartListInqReq)               // CART-03-002 추천 카르텔 목록 조회
+		rgAppApiCart.POST("/shrtplebulletinarticleslistinquiry", pubmafiaapi.ShtplPostListInqReq) // CART-03-004 숏플 게시물 목록 조회
+		rgAppApiCart.POST("/mainvideosersinfolistinq", pubmafiaapi.MainVideoSersInfoListInq)      // CART-03-005 메인 동영상 시리즈 정보 목록 조회
+		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", pubmafiaapi.MainVideoShrtEpsodListInq)    // CART-03-006 메인 동영상 단편 에피소드 목록 조회
+		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", pubmafiaapi.MainVideoEpsodShrtListInq)    // CART-03-007 메인 동영상 에피소드 단편 목록 조회
+
+		// 카르텔 정보
+		rgAppApiCart.POST("/cartlinfoinquiry", pubmafiaapi.CartInfoInqReq)                            // CART-04-001 카르텔 정보 조회
+		rgAppApiCart.POST("/bulletinarticleslistinquiry", pubmafiaapi.BltnAtclListInqReq)             // CART-04-002	게시물  목록  조회
+		rgAppApiCart.POST("/cartlmenuinquiry", pubmafiaapi.CartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
+		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", pubmafiaapi.BrdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
+
+		// 게시판
+		rgAppApiCart.POST("/postinfoinquiry", pubmafiaapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
 	}
 
 	// 구독
 	rgAppApiSsc := r.Group("/ssc") //.Use(mafiaMiddleware.GinGetRequestLogMiddleware()).Use(GetValidator())
 	{
 		// 오픈 구독
-		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", mafiapubapi.CartSscrpPosbPlanListInqReq) // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+		rgAppApiSsc.POST("/cartsscrpposbplanlistinq", pubmafiaapi.CartSscrpPosbPlanListInqReq) // SSC-06-003 카르텔 구독 가능 플랜 목록 조회
+	}
+
+	// 마피아TV
+	rgAppApiMafiaTV := r.Group("/mtv")
+	{
+		rgAppApiMafiaTV.POST("/videosersinfolistinq", pubmafiaapi.VideoSersInfoListInq)           // MTV-01-001 동영상 시리즈 정보 목록 조회
+		rgAppApiMafiaTV.POST("/videoshrtepsodlistinq", pubmafiaapi.VideoShrtEpsodListInq)         // MTV-01-002 동영상 단편 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videosersinfoepsodlistinq", pubmafiaapi.VideoSersInfoEpsodListInq) // MTV-01-003 동영상 시리즈 정보 에피소드 목록 조회
+		rgAppApiMafiaTV.POST("/videosersepsodshrtlistinq", pubmafiaapi.VideoSersEpsodShrtListInq) // MTV-01-005 동영상 시리즈 에피소드 단편 목록 조회
+		rgAppApiMafiaTV.POST("/videopostinfoinq", pubmafiaapi.VideoPostInfoInq)                   // MTV-01-006 동영상 게시물 정보 조회
+	}
+
+	rgAppApiCartVot := r.Group("/vtg")
+	{
+		// 카르텔 투표 게시판 관리
+		rgAppApiCartVot.POST("/cartlvoteboardlistinquiry", pubmafiaapi.CartVotBrdListInqReq) // VTG-01-001 카르텔 투표 게시판 목록 조회
+
+		// 카르텔 투표 조회 및 진행
+		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", pubmafiaapi.CartVotBrdPrgrListInq) // VTG-03-001 카르텔 투표 게시판 진행 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteboardendlistinquiry", pubmafiaapi.CartVotBrdEndListInq)       // VTG-03-002 카르텔 투표 게시판 종료 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteinfoinquiry", pubmafiaapi.CartVotInfoInq)                     // VTG-03-003 카르텔 투표 정보 조회
 	}
 
 }
@@ -402,7 +430,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/mainvideosersinfolistinq", mainVideoSersInfoListInq, MakeResponse)       // CART-03-005 메인 동영상 시리즈 정보 목록 조회
 		rgAppApiCart.POST("/mainvideoshrtepsodlistinq", mainVideoShrtEpsodListInq, MakeResponse)     // CART-03-006 메인 동영상 단편 에피소드 목록 조회
 		rgAppApiCart.POST("/mainvideoepsodshrtlistinq", mainVideoEpsodShrtListInq, MakeResponse)     // CART-03-007 메인 동영상 에피소드 단편 목록 조회
-		rgAppApiCart.POST("/mmbcartlistinq", mmbCartListInq, MakeResponse)                           // CART-03-007 메인 동영상 에피소드 단편 목록 조회
+		rgAppApiCart.POST("/mmbcartlistinq", mmbCartListInq, MakeResponse)                           // CART-03-008 회원 카르텔 목록 조회
 
 		// 카르텔 정보
 		rgAppApiCart.POST("/cartlinfoinquiry", cartInfoInqReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-04-001	카르텔  정보  조회
