@@ -2,7 +2,6 @@ package mtv
 
 import (
 	bmlcommon "bcapi/com/bizmodels/common"
-	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 )
 
 // VideoSersInfoListInqReq MTV-01-001 동영상 게시판 시리즈 단편 목록 조회
@@ -41,4 +40,8 @@ type VideoSersEpsodShrtListInqReq struct {
 }
 
 // VideoPostInfoInqReq MTV-01-006 동영상 게시물 정보 조회
-type VideoPostInfoInqReq = bmlmafiacart.PostInfoInqReq
+type VideoPostInfoInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"`    // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"`    // 게시판번호
+	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
+}
