@@ -1434,7 +1434,8 @@ func PostFilesInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utilit
 		bcnmafiacart.PostApndFileImg, imgSizeMap).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
-					on pft.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId,
+					on pft.cart_post_reg_id = pf.cart_post_reg_id
+						 and pf.reg_seq = pft.reg_seq`, pCartPostRegId,
 			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지 : ImgSize100
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]))
 	err = crdValid.Find(&postFileInfos).Error
@@ -1699,7 +1700,8 @@ func PostFilesInquiryForOpenCartPost(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		bcnmafiacart.PostApndFileImg, imgSizeMap).
 		Table(`(select * from post_file where cart_post_reg_id = ?) pf`, pCartPostRegId).
 		Joins(`left join (select * from post_file_thumn where cart_post_reg_id = ? and img_resol_cd = ?) pft
-					on pft.cart_post_reg_id = pf.cart_post_reg_id`, pCartPostRegId,
+					on pft.cart_post_reg_id = pf.cart_post_reg_id
+						 and pf.reg_seq = pft.reg_seq`, pCartPostRegId,
 			// 카르텔	게시물 수정시 정보조회의 첨부파일 썸네일 이미지 : ImgSize100
 			string(ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeApndAtPostEditThumnbFile]))
 	err = crdValid.Find(&postFileInfos).Error
