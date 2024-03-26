@@ -74,6 +74,7 @@ const (
 	GoogleEndpointProfile               string = "https://www.googleapis.com/oauth2/v2/userinfo"
 	KakaoEndpointUser                   string = "https://kapi.kakao.com/v2/user/me"
 
+	CdGrpMmbSt = "MB005" // 회원상태코드
 	// 회원상태코드
 	Nothing               = ""           // Nothing 비회원
 	Socialcertfccompl     = "MB00500001" // socialcertfccompl	소셜인증완료
@@ -91,11 +92,11 @@ const (
 	JoinStep4   = Concernsphereregcompl
 	MmbStJoined = "MB00500005" // 회원가입 절차 완료된 상태코드 - 항상 고정
 
-	JoinStepNmSocialcertfcCompl     JoinStepNm = "Socialcertfc"
-	JoinStepNmSmsCompl              JoinStepNm = "Sms"
-	JoinStepNmNicknameregCompl      JoinStepNm = "Nicknamereg"
-	JoinStepNmConcernsphereregCompl JoinStepNm = "Concernspherereg"
-	JoinStepNmPinnumbersettupCompl  JoinStepNm = "Pinnumbersettup"
+	JoinStepNmSocialcertfcCompl     JoinStepNm = "Socialcertfccompl"
+	JoinStepNmSmsCompl              JoinStepNm = "Smscompl"
+	JoinStepNmNicknameregCompl      JoinStepNm = "Nicknameregcompl"
+	JoinStepNmConcernsphereregCompl JoinStepNm = "Concernsphereregcompl"
+	JoinStepNmPinnumbersettupCompl  JoinStepNm = "Pinnumbersettupcompl"
 
 	CdGrpIdConcernsphere = "CM004" // 관심분야공통코드그룹아이디
 

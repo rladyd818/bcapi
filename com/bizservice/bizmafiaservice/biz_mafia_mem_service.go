@@ -1318,7 +1318,7 @@ func ChkNAutoWltCre(db *gorm.DB, blkchnDvCd string, pMmbInfo bmlmafiamem.MmbInfo
 // @Description :
 func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTokenInfo, pLgnReq *bmlmafiamem.LgnReq) (bmlmafiamem.LgnReply, bool, string, string) {
 	var (
-		lgnID         string = ""
+		lgnID         = ""
 		mmbInfo       bmlmafiamem.MmbInfo
 		lgnReplyReply bmlmafiamem.LgnReply // ID/PWD 로그인 회신 정보
 	)
@@ -1483,16 +1483,6 @@ func IdPwdLogn(db *gorm.DB, pTokenKey string, pTokenInfo bmlmafiacommon.WebAppTo
 //
 
 var (
-	// 회원가입 절차에서 각 단계별 허용되는 단계
-	acceptableStep = map[string][]string{
-		// 소셜 인증 단계는 가입정보 유무만 확인함. 그러므로 허용 단계라는 것이 없음.
-		bcnmafiamem.JoinStep1:   {bcnmafiamem.JoinStep1},
-		bcnmafiamem.JoinStep2:   {bcnmafiamem.JoinStep2},
-		bcnmafiamem.JoinStep3:   {bcnmafiamem.JoinStep3, bcnmafiamem.JoinStep2},
-		bcnmafiamem.JoinStep4:   {bcnmafiamem.JoinStep4, bcnmafiamem.JoinStep3, bcnmafiamem.JoinStep2},
-		bcnmafiamem.MmbStJoined: {bcnmafiamem.MmbStJoined},
-	}
-
 	// 닉네임 허용 정규식 유일한허용특수문자(_)
 	allowNickRegexExp = `[[:alnum:]]|[가-힣_]+`
 )
@@ -4623,9 +4613,9 @@ func MmbShtplDtlsListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 
 	// 각 게시물당 첨부파일의 개수만큼 조회되었기 때문에 조회된 목록의 전체 개수는 곧 첨부파일의 개수임
 	var (
-		postNum int    = 0  // 게시물의 번호
-		fileNum int         // 각 게시물의 첨부파일 번호 - 게시물 append 시 총개수로 초기화되며, 첨부파일이 append 될 때마다 감소하여 0이 되면 게시물의 번호가 증가됨.
-		bltnNo  string = "" // 게시물이 변경되는 기준이 되는 게시물 번호
+		postNum = 0  // 게시물의 번호
+		fileNum int  // 각 게시물의 첨부파일 번호 - 게시물 append 시 총개수로 초기화되며, 첨부파일이 append 될 때마다 감소하여 0이 되면 게시물의 번호가 증가됨.
+		bltnNo  = "" // 게시물이 변경되는 기준이 되는 게시물 번호
 	)
 
 	for _, v := range postList {
@@ -4828,39 +4818,80 @@ func MmbShtplDtlsListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReques
 
 //////////////////////////// V3 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// 회원상태코드 마이그레이션 쿼리
+// 회원 가입 단계를 소스 수정 없이 데이터베이스의 데이터 수정만으로 가능하도록 로직 구성함
+// com_cd_info.srt_seq : 가입 단계 순서
+// com_cd_info.refn_value_3 : 회원가입단계 영문명 (맵에서의 키가 됨) - 키를 기준으로 회원상태코드, 이전단계코드 목록이 설정되는 구조임
+// com_cd_info.refn_value_4 : 이전단계코드
+// com_cd_info.refn_value_5 : 현재 단계를 수행하기 위해 허용되는 이전단계코드들
 
-// 회원가입 절차 변경에 따른 추가 변수
+// verifyStepCd 단계 처리를 위한 정보
+type verifyStepCd struct {
+	beforeStepCd string // 이전 허용 단계코드
+	stepComplCd  string // 단계 처리 후 코드
+}
+
 var (
-	// joinStepInfo API 명에 따른 이전 단계 코드값 및 처리완료시의 코드값 - 가입절차 변경시 db 코드값 마이그레이션 및 이부분 수정하면 됨
-	joinStepInfo = map[bcnmafiamem.JoinStepNm]verifyStepCdNWarnMsg{
-		bcnmafiamem.JoinStepNmSocialcertfcCompl: {
-			beforeStepCd: "", // 첫 단계이므로 이전단계 체크 없음
-			stepComplCd:  bcnmafiamem.Socialcertfccompl,
-		},
-		bcnmafiamem.JoinStepNmSmsCompl: { // 사용하지 않는 단계
-			beforeStepCd: "",
-			stepComplCd:  bcnmafiamem.Smscompl,
-		},
-		bcnmafiamem.JoinStepNmNicknameregCompl: {
-			beforeStepCd: bcnmafiamem.Socialcertfccompl,
-			stepComplCd:  bcnmafiamem.Nicknameregcompl,
-		},
-		bcnmafiamem.JoinStepNmConcernsphereregCompl: {
-			beforeStepCd: bcnmafiamem.Nicknameregcompl,
-			stepComplCd:  bcnmafiamem.Concernsphereregcompl,
-		},
-		bcnmafiamem.JoinStepNmPinnumbersettupCompl: {
-			beforeStepCd: bcnmafiamem.Concernsphereregcompl,
-			stepComplCd:  bcnmafiamem.Pinnumbersettupcompl,
-		},
-	}
+	okJoinStep   bool
+	joinStepInfo map[bcnmafiamem.JoinStepNm]verifyStepCd // 가입단계 정보
+
+	// 회원가입 절차에서 각 단계별 허용되는 단계 - key(회원상태코드) : 허용코드목록(회원상태코드 목록 - 자신의 단계 포함해야 함)
+	acceptableStep map[string][]string
 )
 
-// 단계코드와 그 단계의 수행조건에 해당하는 단계의 경고메시지 - 즉, 회원가입은 해당 단계 이후 단계를 거쳐야 가능하므로 이에 대한 경고메시지를 설정
-type verifyStepCdNWarnMsg struct {
-	beforeStepCd string // 이전 단계코드
-	stepComplCd  string // 단계 처리 후 코드
+// setJoinSteps joinSteps를 설정
+func setJoinSteps(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (enc *utility.ErrNCode) {
+	if okJoinStep {
+		return
+	}
+
+	var (
+		comCdInfo  dbmlcommon.ComCdInfo
+		comCdInfos []dbmlcommon.ComCdInfo
+
+		crdValid *gorm.DB
+		err      error
+	)
+
+	// 회원가입절차 코드 조회
+	comCdInfo.ComCdGrpCd = bcnmafiamem.CdGrpMmbSt               // 회원상태코드 그룹
+	comCdInfo.UseYn = bcnmafiacart.FlagY                        // 사용중인 코드만 조회
+	crdValid = db.Find(&comCdInfos, comCdInfo).Order(`srt_seq`) // 회원가입순서
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getJoinStepInfo --> Find(&comCdInfos, comCdInfo) comCdInfo", comCdInfo)
+		enc = enc.NewTxSuccess(pMmbInfo, "getJoinStepInfo --> Find(&comCdInfos, comCdInfo)", bcnmafiacommon.E001201992, bcnmafiacommon.E001201992Caus, bcnmafiacommon.E001201992Msg, err)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "getJoinStepInfo --> Find(&comCdInfos, comCdInfo)", bcnmafiacommon.E001201993, bcnmafiacommon.E001201993Caus, bcnmafiacommon.E001201993Msg, nil)
+		return
+	}
+	crdValid = nil
+
+	acceptableStep = make(map[string][]string, len(comCdInfos))                   // 허용 단계목록
+	joinStepInfo = make(map[bcnmafiamem.JoinStepNm]verifyStepCd, len(comCdInfos)) // 단계코드 정보
+
+	// 회원가입단계정보 joinStepInfo에 데이터 설정
+	for _, v := range comCdInfos {
+		if len(v.RefnValue3) < 1 {
+			// 키 값이 없으면 오류
+			enc = enc.NewTxSuccess(pMmbInfo, "getJoinStepInfo --> key, ok = v.RefnValue4", bcnmafiacommon.E000400083, bcnmafiacommon.E000400083Caus, bcnmafiacommon.E000400083Msg, nil)
+			return
+		}
+
+		// 허용 단계목록 생성
+		acceptableStep[v.ComCd] = strings.Split(v.RefnValue5, ",")
+
+		// 단계코드 정보 생성
+		joinStepInfo[bcnmafiamem.JoinStepNm(v.RefnValue3)] = verifyStepCd{
+			beforeStepCd: v.RefnValue4, // 이전단계코드
+			stepComplCd:  v.ComCd,      // 완료코드
+		}
+	}
+
+	okJoinStep = true
+
+	return
 }
 
 // SocCertV200 MEM-02-001 소셜 인증 요청
@@ -4891,6 +4922,11 @@ func SocCertV200(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 
 		user User
 	)
+
+	enc = setJoinSteps(db, pMmbInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
 	tokenType = utility.TokenTypeT
@@ -5135,7 +5171,7 @@ func SocCertV200(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 
 	reply.SessTkn = sessTkn
 	reply.MmbStCd = mmbInfo.MmbStCd
-	reply.MmbNtryStMsg = comCdInfo.RefnValue3
+	reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
 	return reply, true, "", ""
 }
@@ -5163,6 +5199,11 @@ func CncrnSphrSaveV200(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiaco
 
 		comCds []string
 	)
+
+	enc = setJoinSteps(db, &pMmbInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, joinStepInfo[bcnmafiamem.JoinStepNmConcernsphereregCompl].beforeStepCd, pMmbInfo)
@@ -5296,6 +5337,11 @@ func NickSaveV200(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 
 		rClient utility.RedisClient
 	)
+
+	enc = setJoinSteps(db, &pMmbInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, joinStepInfo[bcnmafiamem.JoinStepNmNicknameregCompl].beforeStepCd, pMmbInfo)
@@ -5564,6 +5610,11 @@ func Pin_NoSaveV200(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 
 		rClient utility.RedisClient
 	)
+
+	enc = setJoinSteps(db, &pMmbInfo)
+	if enc != nil {
+		return reply, false, enc.Code(), enc.Msg()
+	}
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
