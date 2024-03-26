@@ -73,6 +73,7 @@ func RcmdCartListInqReq(c *gin.Context) {
 // @Failure 400 {string} string "http status 400"
 func AllCartListInqReq(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := makePubMmbInfo(c)
 
 	// API 버전 1.0.0 처리
 	switch c.Request.Header.Get(bcncommon.HeaderV) {
@@ -87,7 +88,7 @@ func AllCartListInqReq(c *gin.Context) {
 			return
 		}
 
-		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.AllCartListInq(db, reqInfo.D.(*bmlpubmafiacart.AllCartListReqInfo))
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.AllCartListInq(db, &mmbInfo, reqInfo.D.(*bmlpubmafiacart.AllCartListReqInfo))
 
 		// 정상 처리 및 오류 정보 회신
 		if resultFlag {

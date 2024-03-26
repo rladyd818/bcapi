@@ -1,6 +1,9 @@
 package cart
 
-import bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
+import (
+	bmlcommon "bcapi/com/bizmodels/common"
+	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
+)
 
 // RcmdCartListReqInfo 추천카르텔목록요청정보
 type RcmdCartListReqInfo struct {
@@ -10,8 +13,9 @@ type RcmdCartListReqInfo struct {
 
 // AllCartListReqInfo : 전체카르텔목록요청정보
 type AllCartListReqInfo struct {
-	Srchw           string `json:"srchtext" binding:"omitempty"`               // 검색어
-	CartCncrnSphrCd string `json:"cartlconcernspherecode" binding:"omitempty"` // 카르텔관심분야코드
+	Srchw       string `json:"srchtext" binding:"omitempty"`          // 검색어
+	CncrnSphrCd string `json:"concernspherecode" binding:"omitempty"` // 카르텔관심분야코드
+	bmlcommon.PageInfoReq
 }
 
 // 카르텔구독가능플랜목록조회 요청
