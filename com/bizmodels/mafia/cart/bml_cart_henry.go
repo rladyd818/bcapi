@@ -479,6 +479,21 @@ type CartsForCartMainUnfySrchV120 struct {
 	MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
 }
 
+// CartSrchRslt 카르텔검색결과
+type CartsForCartMainUnfySrchV200 struct {
+	CartNo               string                                  `json:"cartl_number"`              // 카르텔번호
+	CartNm               string                                  `json:"cartl_name"`                // 카르텔명
+	CartCncrnSphrCd      string                                  `json:"cartl_concern_sphere_code"` //카르텔관심분야코드
+	CartCncrnSphrNm      string                                  `json:"cartl_concern_sphere_name"` //카르텔관심분야명
+	CartDestn            string                                  `json:"cartl_desctn"`              //카르텔설명
+	CartImgUrl           string                                  `json:"cartl_img_url"`             // 카르텔이미지URL
+	AllAtclCnt           int64                                   `json:"all_articles_count"`        // 전체글수
+	NpotCnt              int64                                   `json:"nwpost_count"`              // 새글수
+	CartNtryStCd         string                                  `json:"cartl_entry_state_code"`    // 카르텔가입상태코드
+	MmbCartSscrpYn       string                                  `json:"member_cartl_subscrp_fg"`   //회원카르텔구독여부
+	MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
+}
+
 // AllMmbListSrchReq "CART-01-002	전체 회원 목록 검색"
 type AllMmbListSrchReq struct {
 	MmbNo string `json:"member_number" binding:"required"` // 회원번호
@@ -516,6 +531,10 @@ type AllCartListInqReplyV120 struct {
 	CartList []CartForAllCartListInqV120 `json:"cartl_list"` // 카르텔목록
 }
 
+type AllCartListInqReplyV200 struct {
+	CartList []CartForAllCartListInqV200 `json:"cartl_list"` // 카르텔목록
+}
+
 // CartForAllCartListInq 카르텔목록
 type CartForAllCartListInq struct {
 	CartNo       string `json:"cartl_number"`           // 카르텔번호
@@ -530,6 +549,21 @@ type CartForAllCartListInq struct {
 type CartForAllCartListInqV120 struct {
 	CartNo          string               `json:"cartl_number"`                   // 카르텔번호
 	CartNm          string               `json:"cartl_name"`                     // 카르텔명
+	CartImgUrl      string               `json:"cartl_img_url"`                  // 카르텔이미지URL
+	AllAtclCnt      int64                `json:"all_articles_count"`             // 전체글수
+	NpotCnt         int64                `json:"nwpost_count"`                   // 새글수
+	CartNtryStCd    string               `json:"cartl_entry_state_code"`         // 카르텔가입상태코드
+	MmbCartSscrpYn  string               `json:"member_cartl_subscrp_fg"`        //회원카르텔구독여부
+	MySscrpPlanInfo MmbCartSscrpPlanInfo `json:"member_cartl_subscrp_plan_info"` //회원카르텔구독플랜정보
+}
+
+// CartForAllCartListInqV200 카르텔목록
+type CartForAllCartListInqV200 struct {
+	CartNo          string               `json:"cartl_number"`                   // 카르텔번호
+	CartNm          string               `json:"cartl_name"`                     // 카르텔명
+	CartCncrnSphrCd string               `json:"cartl_concern_sphere_code"`      //카르텔관심분야코드
+	CartCncrnSphrNm string               `json:"cartl_concern_sphere_name"`      //카르텔관심분야명
+	CartDestn       string               `json:"cartl_desctn"`                   //카르텔설명
 	CartImgUrl      string               `json:"cartl_img_url"`                  // 카르텔이미지URL
 	AllAtclCnt      int64                `json:"all_articles_count"`             // 전체글수
 	NpotCnt         int64                `json:"nwpost_count"`                   // 새글수
