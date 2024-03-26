@@ -3054,11 +3054,7 @@ func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToke
 
 			reply.SessTkn = sessTkn
 			reply.MmbStCd = mmbInfo.MmbStCd
-			if strings.Compare(mmbInfo.MmbStCd, bcnmafiamem.Pinnumbersettupcompl) == 0 {
-				reply.MmbNtryStMsg = "관심 분야를 등록하세요"
-			} else {
-				reply.MmbNtryStMsg = comCdInfo.RefnValue2
-			}
+			reply.MmbNtryStMsg = comCdInfo.RefnValue1
 			return reply, true, "", ""
 		case bcnmafiamem.MmbStJoined:
 			// 정상회원이면 로그인 진행
@@ -3152,7 +3148,7 @@ func LgnSocCertV110(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppToke
 
 	reply.SessTkn = sessTkn
 	reply.MmbStCd = mmbInfo.MmbStCd
-	reply.MmbNtryStMsg = comCdInfo.RefnValue3
+	reply.MmbNtryStMsg = comCdInfo.RefnValue2
 
 	return reply, true, "", ""
 }
@@ -4868,8 +4864,8 @@ func setJoinSteps(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (enc *utility.ErrN
 	}
 	crdValid = nil
 
-	acceptableStep = make(map[string][]string, len(comCdInfos))                   // 허용 단계목록
 	joinStepInfo = make(map[bcnmafiamem.JoinStepNm]verifyStepCd, len(comCdInfos)) // 단계코드 정보
+	acceptableStep = make(map[string][]string, len(comCdInfos))                   // 허용 단계목록
 
 	// 회원가입단계정보 joinStepInfo에 데이터 설정
 	for _, v := range comCdInfos {
@@ -4879,14 +4875,14 @@ func setJoinSteps(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo) (enc *utility.ErrN
 			return
 		}
 
-		// 허용 단계목록 생성
-		acceptableStep[v.ComCd] = strings.Split(v.RefnValue5, ",")
-
 		// 단계코드 정보 생성
 		joinStepInfo[bcnmafiamem.JoinStepNm(v.RefnValue3)] = verifyStepCd{
 			beforeStepCd: v.RefnValue4, // 이전단계코드
 			stepComplCd:  v.ComCd,      // 완료코드
 		}
+
+		// 허용 단계목록 생성
+		acceptableStep[v.ComCd] = strings.Split(v.RefnValue5, ",")
 	}
 
 	okJoinStep = true
@@ -5030,7 +5026,7 @@ func SocCertV200(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 
 				reply.SessTkn = sessTkn
 				reply.MmbStCd = mmbInfo.MmbStCd
-				reply.MmbNtryStMsg = comCdInfo.RefnValue3
+				reply.MmbNtryStMsg = comCdInfo.RefnValue1
 
 				return reply, true, "", ""
 			case bcnmafiamem.MmbStJoined:
