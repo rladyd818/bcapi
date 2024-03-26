@@ -97,7 +97,7 @@ func AllCartListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpub
                          on ci.cart_reg_id = c.cart_reg_id`, string(bizmafiaservice.ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList]))
 
 	// 카르텔만 조회.
-	err := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + NpotCnt desc, cart_reg_id desc`)).
+	err := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + a.cur_mmb_cnt desc, AllAtclCnt desc, a.regdt asc`)).
 		Select(`a.cart_reg_id
 				, a.cart_no                                                                 CartNo
 				, a.cart_nm                                                                 CartNm
@@ -105,6 +105,8 @@ func AllCartListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpub
 				, cci.com_cd_nm                                                             CartCncrnSphrNm
 				, a.cart_destn                                                              CartDestn
 				, a.img_logic_path                                                          CartImgUrl
+				, a.cur_mmb_cnt                                                          	CurMmbCnt
+				, a.regdt                                                          			Regdt
 				, count(cp.cart_post_reg_id)                                                AllAtclCnt
 				, count(cpn.cart_post_reg_id)                                               NpotCnt
 				`).

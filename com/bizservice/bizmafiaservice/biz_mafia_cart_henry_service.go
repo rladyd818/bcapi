@@ -3074,7 +3074,7 @@ func AllCartListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
                          on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId)
 
 	// 카르텔만 조회.
-	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + NpotCnt desc, cart_reg_id desc`)).
+	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + a.cur_mmb_cnt desc, AllAtclCnt desc, a.regdt asc`)).
 		Select(`a.cart_reg_id
 				, a.cart_no                                                                 CartNo
 				, a.cart_nm                                                                 CartNm
@@ -3082,6 +3082,8 @@ func AllCartListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 				, cci.com_cd_nm                                                             CartCncrnSphrNm
 				, a.cart_destn                                                              CartDestn
 				, a.img_logic_path                                                          CartImgUrl
+				, a.cur_mmb_cnt                                                          	CurMmbCnt
+				, a.regdt                                                          			Regdt
 				, count(cp.cart_post_reg_id)                                                AllAtclCnt
 				, count(cpn.cart_post_reg_id)                                               NpotCnt
 				, if(a.cart_ntry_st_cd = ? || a.cart_ntry_st_cd = ?, '', a.cart_ntry_st_cd) CartNtryStCd

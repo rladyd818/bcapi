@@ -487,6 +487,8 @@ type CartsForCartMainUnfySrchV200 struct {
 	CartCncrnSphrNm      string                                  `json:"cartl_concern_sphere_name"` //카르텔관심분야명
 	CartDestn            string                                  `json:"cartl_desctn"`              //카르텔설명
 	CartImgUrl           string                                  `json:"cartl_img_url"`             // 카르텔이미지URL
+	CurMmbCnt            int64                                   `json:"current_member_count"`      //현재회원수
+	Regdt                string                                  `json:"registdate"`                //등록일
 	AllAtclCnt           int64                                   `json:"all_articles_count"`        // 전체글수
 	NpotCnt              int64                                   `json:"nwpost_count"`              // 새글수
 	CartNtryStCd         string                                  `json:"cartl_entry_state_code"`    // 카르텔가입상태코드
@@ -565,6 +567,8 @@ type CartForAllCartListInqV200 struct {
 	CartCncrnSphrNm string               `json:"cartl_concern_sphere_name"`      //카르텔관심분야명
 	CartDestn       string               `json:"cartl_desctn"`                   //카르텔설명
 	CartImgUrl      string               `json:"cartl_img_url"`                  // 카르텔이미지URL
+	CurMmbCnt       int64                `json:"current_member_count"`           //현재회원수
+	Regdt           string               `json:"registdate"`                     //등록일
 	AllAtclCnt      int64                `json:"all_articles_count"`             // 전체글수
 	NpotCnt         int64                `json:"nwpost_count"`                   // 새글수
 	CartNtryStCd    string               `json:"cartl_entry_state_code"`         // 카르텔가입상태코드
