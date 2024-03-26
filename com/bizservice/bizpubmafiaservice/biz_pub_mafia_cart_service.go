@@ -67,11 +67,11 @@ func RcmdCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.RcmdCartListReqInfo)
 // AllCartListInq
 // @Summary : CART-01-003 전체 카르텔 목록 조회
 // @Description :
-func AllCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.AllCartListReqInfo) (bool, string, string, bmlmafiacart.UnfyCartSrchReply) {
+func AllCartListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.AllCartListReqInfo) (bool, string, string, bmlmafiacart.AllCartListInqReplyV200) {
 
 	var (
-		resp   bmlmafiacart.UnfyCartSrchReply
-		err    error
+		resp   bmlmafiacart.AllCartListInqReplyV200
+		carts  []bmlmafiacart.CartsForCartMainUnfySrchV200
 		escStr = bcnmafiacart.EscStr
 	)
 	// 검색어가 없는 경우 escape 되지 않도록 escape 문자열 제거
@@ -79,38 +79,62 @@ func AllCartListInq(db *gorm.DB, pRequest *bmlpubmafiacart.AllCartListReqInfo) (
 		escStr = ""
 	}
 
-	// 운영중인 카르텔만 조회
-	err = db.Select(`cart.cart_reg_id
-						, cart.cart_no                            CartNo
-						, cart.cart_nm                            CartNm
-						, cart_img.img_logic_path                 CartImgUrl
-						, count(cp.cart_post_reg_id)       AllAtclCnt
-						, count(cp_new.cart_post_reg_id)   NpotCnt
-						`).
-		Table(`(select * from cart where cart_st_cd = ? and cart_nm like ? escape ? and cncrn_sphr_cd like ? escape ?) cart`,
-			bcnmafiacart.CartUsing, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr, utility.GetLikeSearchSrchw(pRequest.CartCncrnSphrCd, escStr), escStr).
-		Joins(`left join (select * from cart_img where img_resol_cd = ?) cart_img
-					on cart_img.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.ImgResolSize60).
-		// 사용중인 게시판
+	crdValid := db.Select(`distinct c.cart_reg_id
+                    , c.cart_no
+                    , c.cart_nm
+                    , c.cncrn_sphr_cd
+                    , c.cart_destn
+                    , c.cur_mmb_cnt
+                    , c.regdt
+                    , ci.img_logic_path
+					`).
+		// 카르텔상태 : 운영중
+		Table(`(select * from cart where cart_st_cd = ? and if(? <> '' and ? is not null, cart_nm like ? escape ?, 1=1) and if(? <> '' and ? is not null, cncrn_sphr_cd = ?, 1=1)) c`,
+			bcnmafiacart.CartUsing,
+			pRequest.Srchw, pRequest.Srchw, utility.GetLikeSearchSrchw(pRequest.Srchw, escStr), escStr, // 검색어
+			pRequest.CncrnSphrCd, pRequest.CncrnSphrCd, pRequest.CncrnSphrCd). // 관심분야
+		Joins(`left join (select * from cart_img where img_resol_cd = ?) ci
+                         on ci.cart_reg_id = c.cart_reg_id`, string(bizmafiaservice.ImgSizeMapV120[pMmbInfo.CntnDvCd][bcnmafiacart.PathTail(pMmbInfo.ReqPathTail)][bcnmafiacart.ImgTypeCartNtryList]))
+
+	// 카르텔만 조회.
+	err := db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + NpotCnt desc, cart_reg_id desc`)).
+		Select(`a.cart_reg_id
+				, a.cart_no                                                                 CartNo
+				, a.cart_nm                                                                 CartNm
+				, a.cncrn_sphr_cd                                                           CartCncrnSphrCd
+				, cci.com_cd_nm                                                             CartCncrnSphrNm
+				, a.cart_destn                                                              CartDestn
+				, a.img_logic_path                                                          CartImgUrl
+				, count(cp.cart_post_reg_id)                                                AllAtclCnt
+				, count(cpn.cart_post_reg_id)                                               NpotCnt
+				`).
+		// 카르텔상태 : 운영중
+		Table(`(?) a`, crdValid).
+		// 카르텔 관심분야코드
+		Joins(`inner join com_cd_info cci
+					on cci.com_cd = a.cncrn_sphr_cd`).
+		// 게시판 : 사용중
 		Joins(`left join (select * from cart_brd where brd_st_cd = ?) cb
-					on cb.cart_reg_id = cart.cart_reg_id`, bcnmafiacart.CartBrdUsing).
-		// 카르텔 게시물 수를 위한 게시중인 게시물
+					on cb.cart_reg_id = a.cart_reg_id`, bcnmafiacart.CartBrdUsing).
+		// 게시물 : 게시중
 		Joins(`left join (select * from cart_post where post_st_cd = ?) cp
 					on cp.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
-		//카르텔 신규 게시물 수를 위한 오늘 게시된 게시물
-		Joins(`left join (select * from cart_post where post_st_cd = ? and date_format(regdt, '%Y-%m-%d') = curdate()) cp_new
-					on cp_new.cart_brd_reg_id = cb.cart_brd_reg_id`, bcnmafiacart.CartPosting).
-		Group(`cart.cart_reg_id, cart.cart_no, cart.cart_nm, cart_img.img_logic_path`).
-		Order(`NpotCnt desc, AllAtclCnt desc, cart.cur_mmb_cnt desc, cart.regdt desc`).
-		Scan(&resp.CartSrchRslt).Error
+		// 게시중인 새글수
+		Joins(`left join (select * from cart_post where post_st_cd = ? and date_format(regdt, '%Y-%m-%d') = curdate()) cpn
+					on cpn.cart_brd_reg_id = cb.cart_brd_reg_id
+					and cpn.cart_post_reg_id = cp.cart_post_reg_id`, bcnmafiacart.CartPosting).
+		Group(`a.cart_reg_id, a.cart_no, a.cart_nm`).
+		Scan(&carts).Error
 	if err != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "CartVotBaseInfoReg-->votBrdAuthCheck", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "AllCartListInq-->Scan", err.Error())
 		utility.PrintLog(nil, bcncommon.SystemLogError, bcnmafiacommon.E001201027, err.Error())
 		return false, bcnmafiacommon.E001201027, bcnmafiacommon.E001201027Msg, resp
 	}
 
-	if len(resp.CartSrchRslt) < 1 || resp.CartSrchRslt == nil {
-		resp.CartSrchRslt = make([]bmlmafiacart.CartSrchRsltForCartMainUnfySrch, 0)
+	_ = utility.RecastStruct(carts, &resp.CartList)
+
+	if len(resp.CartList) < 1 || resp.CartList == nil {
+		resp.CartList = make([]bmlmafiacart.CartForAllCartListInqV200, 0)
 	}
 
 	return true, "", "", resp
