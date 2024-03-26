@@ -1800,6 +1800,12 @@ func checkSignUpStepV110(db *gorm.DB, pMmbStCd string, pTargetStep string, pWith
 	case bcnmafiamem.Memberstateinatvt: // 회원상태휴면
 		return enc.NewTxSuccess(pMmbInfo, "checkSignUpStep", bcnmafiacommon.E000400014, bcnmafiacommon.E000400014Caus, bcnmafiacommon.E000400014Msg, nil)
 	default:
+
+		enc = setJoinSteps(db, &pMmbInfo)
+		if enc != nil {
+			return enc
+		}
+
 		// 완료했는지 확인
 		if !utility.ContainsStringInSlice(acceptableStep[pMmbStCd], pTargetStep) {
 			switch pMmbStCd {
@@ -4919,11 +4925,6 @@ func SocCertV200(pTokenKey string, pMmbInfo *bmlmafiamem.MmbInfo, pWebAppTokenIn
 		user User
 	)
 
-	enc = setJoinSteps(db, pMmbInfo)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	// 가입단계에서의 토큰은 t토큰 - 회원가입이 완전히 끝나는 핀번호 저장이 완료되어야만 p토큰으로 발행함.
 	tokenType = utility.TokenTypeT
 
@@ -5196,11 +5197,6 @@ func CncrnSphrSaveV200(pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bmlmafiaco
 		comCds []string
 	)
 
-	enc = setJoinSteps(db, &pMmbInfo)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
-
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, joinStepInfo[bcnmafiamem.JoinStepNmConcernsphereregCompl].beforeStepCd, pMmbInfo)
 	if enc != nil {
@@ -5333,11 +5329,6 @@ func NickSaveV200(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pWebAppTokenInfo bm
 
 		rClient utility.RedisClient
 	)
-
-	enc = setJoinSteps(db, &pMmbInfo)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
 
 	// 회원 정보 및 소셜연동정보 조회 후 회원가입 단계 확인
 	enc = checkStepAndGetMmbInfoAndGetSocialGearInfoV110(db, err, pWebAppTokenInfo.TokenMmbRegID, &mmbInfo, &msgi, joinStepInfo[bcnmafiamem.JoinStepNmNicknameregCompl].beforeStepCd, pMmbInfo)
@@ -5606,11 +5597,6 @@ func Pin_NoSaveV200(pTokenKey string, pMmbInfo bmlmafiamem.MmbInfo, pWebAppToken
 
 		rClient utility.RedisClient
 	)
-
-	enc = setJoinSteps(db, &pMmbInfo)
-	if enc != nil {
-		return reply, false, enc.Code(), enc.Msg()
-	}
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
