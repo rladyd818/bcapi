@@ -1599,26 +1599,27 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 				return false, bcnmafiacommon.E000700068, bcnmafiacommon.E000700063Msg
 			}
 		}
+	}
 
-		// 탈퇴한 회원상태 업데이트
-		dbMmbInfo := tx.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
-		err := dbMmbInfo.Updates(map[string]interface{}{
-			"mmb_st_cd": "MB00500007",      // 회원상태코드
-			"korn_nm":   "*****",           // 한글 성명
-			"eml":       "*****",           // 이메일
-			"cphone_no": "*****",           // 휴대폰번호
-			"wtddt":     srvrTime,          // 탈퇴일
-			"moddt":     srvrTime,          // 수정일
-			"modifr":    pMmbInfo.MmbRegId, // 수정자
-		}).Error
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
-			tx.Rollback()
-			return false, bcnmafiacommon.E000700069, bcnmafiacommon.E000700063Msg
-		}
+	// 탈퇴한 회원상태 업데이트
+	dbMmbInfo := tx.Table("mmb_info").Where("mmb_reg_id = ?", pMmbInfo.MmbRegId)
+	err := dbMmbInfo.Updates(map[string]interface{}{
+		"mmb_st_cd": "MB00500007",      // 회원상태코드
+		"korn_nm":   "*****",           // 한글 성명
+		"eml":       "*****",           // 이메일
+		"cphone_no": "*****",           // 휴대폰번호
+		"wtddt":     srvrTime,          // 탈퇴일
+		"moddt":     srvrTime,          // 수정일
+		"modifr":    pMmbInfo.MmbRegId, // 수정자
+	}).Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt-->MmbInfo-->Updates", err.Error())
+		tx.Rollback()
+		return false, bcnmafiacommon.E000700069, bcnmafiacommon.E000700063Msg
+	}
 
-		// 지갑 상태 변경
-		err = tx.Exec(`
+	// 지갑 상태 변경
+	err = tx.Exec(`
 						UPDATE mmb_wlt mw
 						SET
 						mw.wlt_st_cd = ?,
@@ -1626,20 +1627,19 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 						mw.modifr = ?
 						WHERE mw.mmb_reg_id = ?
 					`, bcnmafiacommon.WltStatusNotUse, srvrTime, pMmbInfo.MmbRegId, pMmbInfo.MmbRegId).Error
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "mmbWlt-->Update", err.Error())
-			tx.Rollback()
-			return false, bcnmafiacommon.E000700070, bcnmafiacommon.E000700063Msg
-		}
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "mmbWlt-->Update", err.Error())
+		tx.Rollback()
+		return false, bcnmafiacommon.E000700070, bcnmafiacommon.E000700063Msg
+	}
 
-		// 로그아웃 및 세션토큰 삭제
-		err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
-		if err != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
-			tx.Rollback()
-			return false, bcncommon.E000100001, bcncommon.E000100001Msg
-		}
+	// 로그아웃 및 세션토큰 삭제
+	err = SocLgoutWithDelAppSessTkn(pTokenKey, pHttp)
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbWtddt->SocLgoutWithDelAppSessTkn-->lgout", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcncommon.E000100001, err.Error())
+		tx.Rollback()
+		return false, bcncommon.E000100001, bcncommon.E000100001Msg
 	}
 
 	// 트랜잭션 COMMIT or 오류시 Rollback
