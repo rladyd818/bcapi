@@ -3072,6 +3072,14 @@ func AllCartListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 요청자의 카르텔 가입상태
 		Joins(`left join (select * from mmb_ntry_cart_info where mmb_reg_id = ?) mnci
                          on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId)
+	err = crdValid.Count(&reply.CartCnt).Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "AllCartListInq --> Count(&reply.CartCnt)", bcnmafiacommon.E001201227, bcnmafiacommon.E001201227Caus, bcnmafiacommon.E001201227Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+
+	// db 인스언스 재사용을 위한 신규 세션 생성
+	crdValid = crdValid.Session(&gorm.Session{})
 
 	// 카르텔만 조회.
 	err = db.Scopes(utility.MblePaginate(int(pRequest.PageNo), int(pRequest.Pagerecnum), `AllAtclCnt + a.cur_mmb_cnt desc, AllAtclCnt desc, a.regdt asc`)).

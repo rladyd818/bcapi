@@ -534,7 +534,8 @@ type AllCartListInqReplyV120 struct {
 }
 
 type AllCartListInqReplyV200 struct {
-	CartList []CartForAllCartListInqV200 `json:"cartl_list"` // 카르텔목록
+	CartCnt  int64                       `json:"cartl_count"` //카르텔수
+	CartList []CartForAllCartListInqV200 `json:"cartl_list"`  // 카르텔목록
 }
 
 // CartForAllCartListInq 카르텔목록
