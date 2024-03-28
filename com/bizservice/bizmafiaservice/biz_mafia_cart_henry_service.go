@@ -6319,10 +6319,12 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
-		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?)) cp
+		Joins(`inner join (select * from cart_post where post_st_cd = ?
+														and if(? = ? or ? = '' or ? is null, 1=1, post_rps_ctgr_cd = ?)
+														and if(? = '' or ? is null, 1=1, post_lvl = ?)) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
 			bcnmafiacart.CartPosting,
-			pRequest.CtgrCd,
+			pRequest.CtgrCd, bcnmafiacart.PostCatgyMTV, pRequest.CtgrCd, pRequest.CtgrCd, pRequest.CtgrCd,
 			pRequest.PostLvl, pRequest.PostLvl, pRequest.PostLvl).
 		// 자식게시물
 		Joins(`left join cart_post prtscp

@@ -731,10 +731,12 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 			bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
 		// 게시물 부모게시물 번호, 상태 게시중, 시리즈, 레빌1, 작성자 본인
-		Joins(`inner join (select * from cart_post where post_st_cd = ? and post_rps_ctgr_cd = ? and if(? = '' or ? is null, 1=1, post_lvl = ?)) cp
+		Joins(`inner join (select * from cart_post where post_st_cd = ?
+														and if(? = ? or ? = '' or ? is null, 1=1, post_rps_ctgr_cd = ?)
+														and if(? = '' or ? is null, 1=1, post_lvl = ?)) cp
 						on cp.cart_brd_reg_id = cb.cart_brd_reg_id`,
 			bcnmafiacart.CartPosting,
-			pRequest.CtgrCd,
+			pRequest.CtgrCd, bcnmafiacart.PostCatgyMTV, pRequest.CtgrCd, pRequest.CtgrCd, pRequest.CtgrCd,
 			pRequest.PostLvl, pRequest.PostLvl, pRequest.PostLvl).
 		// 자식게시물
 		Joins(`left join cart_post prtscp
@@ -926,7 +928,10 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 						on pv.cart_post_reg_id = a.cart_post_reg_id`).
 				// 게시물의 공감수
 				Joins(`left join (select distinct count(*) over (partition by cart_post_reg_id) cnt, cart_post_reg_id from mmb_post_sympty) mps_post
-		       		on mps_post.cart_post_reg_id = a.cart_post_reg_id`)
+		       		on mps_post.cart_post_reg_id = a.cart_post_reg_id`).
+				// 투표 상태
+				Joins(`left join com_cd_info ccivsc
+		     			on pv.vot_st_cd = ccivsc.com_cd`)
 
 			crdValid = crdValid.Select(`a.brd_typ_cd                                                                    BrdTypCd
 						, a.cart_reg_id 																CartRegId
@@ -970,27 +975,8 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 						, '' SscrpPlanStCd
 						, '' MmbSscrpStCd
 						, ? MmbSscrpStrdt
-						, ? MmbSscrpEnddt
-			`, bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-				// 구독게시판
-				bcnmafiacart.CartBrdTypeSscrp,
-				// 구독 게시물 공개인지 확인
-				bcnmafiacart.FlagY,
-				// 카르텔 가입 후 구독 멘트
-				bcnmafiacart.SscrpPostNeedJoinPlanNCart,
-				// 차단회원의 게시물 안내
-				bcnmafiacart.BlkPost,
-				// 구독게시판
-				bcnmafiacart.CartBrdTypeSscrp,
-				// 구독 게시물 공개인지 확인
-				bcnmafiacart.FlagY,
-				// 카르텔 가입 후 구독 멘트
-				bcnmafiacart.SscrpPostNeedJoinPlanNCart,
-				// 차단회원의 게시물 안내
-				bcnmafiacart.BlkPost,
-				// 회원투표상태코드 : 투표전
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYet,
-				bcnmafiacart.FlagN, "", bcnmafiacart.MmbVotStNotYetNm,
+						, ? MmbSscrpEnddt`,
+				nil,
 				// 투표상태 : 종료
 				bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEnded,
 				bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.VotEndedNm,
@@ -1409,6 +1395,9 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpu
 		// 게시물의 공감수
 		Joins(`left join (select distinct count(*) over (partition by cart_post_reg_id) cnt, cart_post_reg_id from mmb_post_sympty) mps_post
 		       		on mps_post.cart_post_reg_id = a.cart_post_reg_id`).
+		// 투표 상태
+		Joins(`left join com_cd_info ccivsc
+		     			on pv.vot_st_cd = ccivsc.com_cd`).
 		Order(`a.regdt desc`)
 	err = crdValid.Scan(&postList).Error
 	if err != nil {
