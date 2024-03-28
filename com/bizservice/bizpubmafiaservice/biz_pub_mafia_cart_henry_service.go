@@ -1459,9 +1459,8 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpu
 // @Description : 회원 맞춤형 메뉴 조회. 응답에 게시판 공개여부가 추가됨. 숏플 게시판 제거함
 func CartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.CartMenuInqReq) (bmlmafiacart.CartMenuInqReplyV120, bool, string, string) {
 	var (
-		reply         bmlmafiacart.CartMenuInqReplyV120
-		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		brdInfos      []bmlmafiacart.BrdInfoForCartMenuInqV120
+		reply    bmlmafiacart.CartMenuInqReplyV120
+		brdInfos []bmlmafiacart.BrdInfoForCartMenuInqV120
 		// brdNAuths     []bmlmafiacart.BrdNAuthForCartMenuInqV120
 		err error
 		enc *utility.ErrNCode
@@ -1485,10 +1484,9 @@ func CartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 						, 'N'	 				DelYn
 						, 'N'	 				MvgYn
 						, 'N'	 		AdmnAuthYn
-						`,
-		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd != ?) cb`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
+						`).
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ?) cb`,
+			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
 		Joins(`inner join com_cd_info
