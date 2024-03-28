@@ -1037,8 +1037,7 @@ func MainVideoEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 // @Description : 가입되지 않은 마피아 회원(시민)도 조회 가능해야 함.
 func CartInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.CartInfoInqReq) (bmlmafiacart.CartInfoInqReplyV122, bool, string, string) {
 	var (
-		reply bmlmafiacart.CartInfoInqReplyV122
-		//cartNEntyV110          bmlmafiacart.CartNEntyV110
+		reply                  bmlmafiacart.CartInfoInqReplyV122
 		cartInfo               bmlmafiacart.CartInfoForCartInfoInqV110
 		cartChatRoom           bmlmafiacart.CartChatRoom
 		cartInfoPlanNChatRooms []bmlmafiacart.CartInfoForCartInfoNPlanNChatRoomInqV120
@@ -1051,12 +1050,6 @@ func CartInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 
 		crdValid, postQ *gorm.DB
 	)
-
-	//// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-	//cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
-	//if enc != nil {
-	//	return reply, false, enc.Code(), enc.Msg()
-	//}
 
 	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
 	rlseYn = bcnmafiacart.FlagY
@@ -1272,12 +1265,11 @@ func CartInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 // @Description :
 func BltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.BltnAtclListInqReq) (bmlmafiacart.BltnAtclListInqReplyV120, bool, string, string) {
 	var (
-		reply         bmlmafiacart.BltnAtclListInqReplyV120
-		cartNEntyV110 bmlmafiacart.CartNEntyV110
-		postList      []bmlmafiacart.PostNFileForBltnAtclListInqV120
-		postFiles     []bmlmafiacart.PostFileForPostInfoInqV120
-		err           error
-		enc           *utility.ErrNCode
+		reply     bmlmafiacart.BltnAtclListInqReplyV120
+		postList  []bmlmafiacart.PostNFileForBltnAtclListInqV120
+		postFiles []bmlmafiacart.PostFileForPostInfoInqV120
+		err       error
+		enc       *utility.ErrNCode
 
 		crdValid, subQ *gorm.DB
 
@@ -1330,11 +1322,10 @@ func BltnAtclListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpu
 			// 멤버구독시작일, 멤버구독종료일 : 카르텔 비가입자의 구독정보가 없으므로 nil
 			nil, nil).
 		// 카르텔 상태 운영중
-		Table(`(select * from cart where cart_reg_id = ? and cart_no = ? and cart_st_cd = ?) c`, cartNEntyV110.CartRegId, pRequest.CartNo, bcnmafiacart.CartUsing).
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`, pRequest.CartNo, bcnmafiacart.CartUsing).
 		// 게시판 종류 공지사항이 아닌 게시판
-		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
+		Joins(`inner join (select * from cart_brd where (brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ? or brd_typ_cd = ?) and brd_st_cd = ? and rlse_yn like ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
-			cartNEntyV110.CartRegId,
 			// 한줄응원, 일반, 스토리, 구독
 			bcnmafiacart.CartBrdTypesSingleLine, bcnmafiacart.CartBrdTypesNormal, bcnmafiacart.CartBrdTypesStory, bcnmafiacart.CartBrdTypesSscrp, bcnmafiacart.CartBrdTypesVideo,
 			bcnmafiacart.CartBrdUsing, utility.GetLikeSearchSrchw(rlseYn, "")).
