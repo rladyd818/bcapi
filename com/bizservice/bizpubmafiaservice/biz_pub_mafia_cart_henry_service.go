@@ -70,7 +70,7 @@ func AllCartPostListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 		// 카르텔 : 운영중
 		Table(`(select * from cart where cart_st_cd = ?) c`, bcnmafiacart.CartUsing).
 		// 게시판 상태 : 사용중, 스토리 게시판 유형
-		Joins(`left join (select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb
+		Joins(`left join (select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ? and rlse_yn = 'Y') cb
 					on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeStory).
 		// 게시물 : 정상 게시
 		Joins(`inner join (select * from cart_post where post_st_cd = ?) cp
@@ -1465,7 +1465,7 @@ func CartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 						, 'N'	 				MvgYn
 						, 'N'	 		AdmnAuthYn
 						`).
-		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ?) cb`,
+		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ? and rlse_yn = 'Y') cb`,
 			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
 		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
 					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
