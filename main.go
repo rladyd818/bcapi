@@ -263,7 +263,9 @@ func main() {
 		}()
 
 		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
-		utility.RunUpdaterForCoinPriceFromDb(db)
+		if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeLocal) != 0 {
+			utility.RunUpdaterForCoinPriceFromDb(db)
+		}
 
 		// ethereum sdk list 생성
 		if strings.Compare(app.GetConfig().EthUseYn, "Y") == 0 {
@@ -377,7 +379,9 @@ func main() {
 		}()
 
 		// 코인 시세 업데이트가 필요한 "run mode"인 경우 1회 실행
-		utility.RunUpdaterForCoinPriceFromDb(db)
+		if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeLocal) != 0 {
+			utility.RunUpdaterForCoinPriceFromDb(db)
+		}
 
 		// ethereum sdk list 생성
 		if strings.Compare(app.GetConfig().EthUseYn, "Y") == 0 {
