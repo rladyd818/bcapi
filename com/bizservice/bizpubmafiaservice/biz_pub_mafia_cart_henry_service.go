@@ -1465,10 +1465,10 @@ func CartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 						, 'N'	 				MvgYn
 						, 'N'	 		AdmnAuthYn
 						`).
-		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ? and rlse_yn = 'Y') cb`,
-			bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
-		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) c`,
+			pRequest.CartNo, bcnmafiacart.CartUsing).
+		Joins(`inner join (select * from cart_brd where brd_st_cd = ? and brd_typ_cd != ? and rlse_yn = 'Y') cb
+					on cb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle). // 카르텔 번호
 		Joins(`inner join com_cd_info
 					on com_cd_info.com_cd = cb.brd_typ_cd`).
 		Order(`cb.srt_seq`).

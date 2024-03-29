@@ -8252,10 +8252,10 @@ func CartMenuInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 						, cbai.admn_auth_yn	 		AdmnAuthYn
 						`,
 		bcnmafiacart.CartBrdBkmkStY, bcnmafiacart.FlagY, bcnmafiacart.FlagN).
-		Table(`(select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd != ?) cb`,
-			cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle).
-		Joins(`inner join (select * from cart where cart_no = ? and cart_st_cd = ?) cart
-					on cart.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo, bcnmafiacart.CartUsing). // 카르텔 번호
+		Table(`(select * from cart where cart_no = ? and cart_st_cd = ?) cart`,
+			pRequest.CartNo, bcnmafiacart.CartUsing).
+		Joins(`inner join (select * from cart_brd where cart_reg_id = ? and brd_st_cd = ? and brd_typ_cd != ?) cb
+					on cart.cart_reg_id = cb.cart_reg_id`, cartNEntyV110.CartRegId, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeShortPle). // 카르텔 번호
 		Joins(`left join (select * from mmb_cart_brd_bkmk where mmb_reg_id = ?) mmb_cart_brd_bkmk
     				on mmb_cart_brd_bkmk.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId).
 		Joins(`inner join com_cd_info
