@@ -79,7 +79,7 @@ func AllCartListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpub
 		escStr = ""
 	}
 
-	crdValid := db.Select(`distinct c.cart_reg_id
+	crdValid := db.Select(`c.cart_reg_id
                     , c.cart_no
                     , c.cart_nm
                     , c.cncrn_sphr_cd

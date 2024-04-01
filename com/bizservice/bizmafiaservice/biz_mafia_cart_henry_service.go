@@ -3052,7 +3052,7 @@ func AllCartListInqV200(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bm
 						`, pMmbInfo.MmbRegId, bcnmafiacart.SscrpStSubscribing,
 			bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat, bcnmafiacart.DBDateTimeFormat)
 
-	crdValid = db.Select(`distinct c.cart_reg_id
+	crdValid = db.Select(`c.cart_reg_id
                     , c.cart_no
                     , c.cart_nm
                     , c.cncrn_sphr_cd
@@ -13191,6 +13191,7 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		cartBaseBrdAuthSettpInfo  dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		cartBaseBrdAuthSettpInfos []dbmlmafiacart.CartBaseBrdAuthSettpInfo
 		mmbNtryCartInfo           dbmlmafiacart.MmbNtryCartInfo
+		mmbCncrnSphr              dbmlmafiamem.MmbCncrnSphr
 		cartBaseMmbDvInfos        []dbmlmafiacart.CartBaseMmbDvInfo
 		cartMmbGrds               []dbmlmafiacart.CartMmbGrd
 		sscrpPlans                []dbmlmafiassc.SscrpPlan
@@ -13220,6 +13221,43 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 
 	srvrTime, _ = utility.GetSrvrTime(db)
 
+	// 회원관심분야 조회
+	mmbCncrnSphr.MmbRegId = pMmbInfo.MmbRegId
+	crdValid = db.Limit(1).Find(&mmbCncrnSphr)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("DirectMakeCart --> Find(&mmbCncrnSphr)").
+			SetErrCode(bcnmafiacommon.E001201228, bcnmafiacommon.E001201228Caus, bcnmafiacommon.E001201228Msg).
+			SetErr(err).
+			Logfs("mmbCncrnSphr", mmbCncrnSphr)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("DirectMakeCart --> Find(&mmbCncrnSphr)").
+			SetErrCode(bcnmafiacommon.E001201229, bcnmafiacommon.E001201229Caus, bcnmafiacommon.E001201229Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
+	// 회원닉네임과 동일한 카르텔명 존재 유무 확인
+	cart.CartNm = pMmbInfo.Nick
+	// 등록대기 또는 사용중인 카르텔
+	crdValid = db.Where(`cart_st_cd = ? or cart_st_cd = ?`, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).Find(&cart)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("DirectMakeCart --> Find(&cart)").
+			SetErrCode(bcnmafiacommon.E001201230, bcnmafiacommon.E001201230Caus, bcnmafiacommon.E001201230Msg).
+			SetErr(err).
+			Logfs("cart", cart)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	if crdValid.RowsAffected > 0 {
+		encNew.SetTag("DirectMakeCart --> Find(&cart)").
+			SetErrCode(bcnmafiacommon.E001201231, bcnmafiacommon.E001201231Caus, bcnmafiacommon.E001201231Msg)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	crdValid = nil
+
 	// 생성할 카르텔
 	cart.CartRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCart, bcnmafiacart.SuffixRegId5) // 카르텔등록ID
 	cart.CartNo = utility.MakeBizNumber("", bcnmafiacart.SuffixNo18)                            // 카르텔번호
@@ -13228,24 +13266,25 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	cart.CartCredt = srvrTime                                                                   // 카르텔생성일
 	cart.CurMmbCnt = 1                                                                          // 현재회원수
 	cart.CartDestn = pMmbInfo.StMsg                                                             // 카르텔설명
+	cart.CncrnSphrCd = mmbCncrnSphr.CncrnSphrCd                                                 // 관심분야코드
 	cart.CartLvlCd = bcnmafiacart.CartLvl1                                                      // 카르텔레벨코드
 	cart.NtryApvYn = bcnmafiacart.FlagN                                                         // 가입승인여부 - 승인 없이 자동가입
 	cart.Regdt = srvrTime                                                                       // 등록일
 	cart.Regr = pMmbInfo.MmbRegId                                                               // 등록자
 
 	// 카르텔 기본 회원구분 정보조회
-	crdValid = db.Select(`cnft.fn_get_biz_reg_id('CG',6)					cart_mmb_grd_reg_id,
-							?						cart_reg_id,
-							cart_mmb_dv_cd,
-							cnft.fn_get_biz_no(99999)						cart_mmb_grd_no,
-							cart_mmb_grd_nm,
-							?						use_yn,
-							?						base_auth_yn,
-							auth_seq,
-							?						nft_hold_qnt,
-							?						scor,
-							now()					regdt,
-							?						regr
+	crdValid = db.Select(`cnft.fn_get_biz_reg_id('CG',6)	cart_mmb_grd_reg_id
+							, ?									cart_reg_id
+							, cart_mmb_dv_cd
+							, cnft.fn_get_biz_no(99999)			cart_mmb_grd_no
+							, cart_mmb_grd_nm
+							, ?									use_yn,
+							, ?									base_auth_yn
+							, auth_seq
+							, ?									nft_hold_qnt
+							, ?									scor
+							, now()								regdt
+							, ?									regr
 							`,
 		cart.CartRegId,
 		// 사용
