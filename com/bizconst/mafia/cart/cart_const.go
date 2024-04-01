@@ -10,11 +10,12 @@ const (
 	CartLockOut = "CA00100004" // 폐쇄
 
 	// 카르텔 레벨 코드
-	CartLvl1 = "CA00200001"
-	CartLvl2 = "CA00200002"
-	CartLvl3 = "CA00200003"
-	CartLvl4 = "CA00200004"
-	CartLvl5 = "CA00200005"
+	CartLvlGrp = "CA002"
+	CartLvl1   = "CA00200001"
+	CartLvl2   = "CA00200002"
+	CartLvl3   = "CA00200003"
+	CartLvl4   = "CA00200004"
+	CartLvl5   = "CA00200005"
 
 	// 카르텔 가입상태코드
 	CartNtryStJoinReq    = "CA00300001" // 가입신청

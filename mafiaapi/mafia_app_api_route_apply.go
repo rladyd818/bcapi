@@ -533,8 +533,8 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/onelincheerdelete", onlneCherDelReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)          // CART-20-005	한줄응원  삭제  요청
 
 		// 카르텔 개설
-		rgAppApiCart.POST("/cartlregrequest", CartRegReq, MakeResponse)                             // CART-21-003 카르텔 등록 요청
-		rgAppApiCart.POST("/mmbcartopen", mmbCartOpen, MakeDMapWithRefreshCartMmbGrd, MakeResponse) // CART-21-004 회원 카르텔 개설 요청
+		rgAppApiCart.POST("/cartlregrequest", CartRegReq, MakeResponse) // CART-21-003 카르텔 등록 요청
+		rgAppApiCart.POST("/mmbcartopen", mmbCartOpen, MakeResponse)    // CART-21-004 회원 카르텔 개설 요청
 
 		// 카르텔 수정
 		rgAppApiCart.POST("/cartlchange", CartChgReq, MakeDMapWithRefreshCartMmbGrd, MakeResponse)                            // CART-23-001	카르텔 수정 요청

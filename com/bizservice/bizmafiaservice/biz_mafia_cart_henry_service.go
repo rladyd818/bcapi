@@ -5125,11 +5125,14 @@ func RcmdCartListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 // @Description : 카르텔 메인정보 조회시 즐겨찾기 등록된 게시판의 최근글 노출시 조회 조건에 즐겨찾기가 포함되어 있기에 가입하면서 '일반게시판'은 기본 즐겨찾기 되도록 함.
 func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.CartNtryReqReq) (bmlmafiacart.CartNtryReqReply, bool, string, string) {
 	var (
-		reply           bmlmafiacart.CartNtryReqReply
-		cartNEntyV110   bmlmafiacart.CartNEntyV110
-		mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
-		cart            dbmlmafiacart.Cart
-		cartMmbGrd      dbmlmafiacart.CartMmbGrd
+		reply         bmlmafiacart.CartNtryReqReply
+		cartNEntyV110 bmlmafiacart.CartNEntyV110
+
+		mmbNtryCartInfo   dbmlmafiacart.MmbNtryCartInfo
+		cart              dbmlmafiacart.Cart
+		cartMmbGrd        dbmlmafiacart.CartMmbGrd
+		comCdInfoCartGrd  dbmlcommon.ComCdInfo
+		comCdInfoCartGrds []dbmlcommon.ComCdInfo
 
 		tx       *gorm.DB
 		crdValid *gorm.DB
@@ -5141,6 +5144,20 @@ func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 카르텔 가입정보 확인
 	cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+
+	// 카르텔 등급 기준 조회
+	comCdInfoCartGrd.ComCdGrpCd = bcnmafiacart.CartLvlGrp
+	crdValid = db.Find(&comCdInfoCartGrds, comCdInfoCartGrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&comCdInfoCartGrd, comCdInfoCartGrd)", bcnmafiacommon.E001201232, bcnmafiacommon.E001201232Caus, bcnmafiacommon.E001201232Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&comCdInfoCartGrd, comCdInfoCartGrd)", bcnmafiacommon.E001201233, bcnmafiacommon.E001201233Caus, bcnmafiacommon.E001201233Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	// 카르텔 정보
 	cart.CartRegId = cartNEntyV110.CartRegId
@@ -5174,6 +5191,7 @@ func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		enc = enc.NewTxSuccess(pMmbInfo, "BrdReg --> Find(&cartMmbGrds)", bcnmafiacommon.E001201136, bcnmafiacommon.E001201136Caus, bcnmafiacommon.E001201136Msg, errors.New(cartNEntyV110.CartNm+" 카르텔의 맴버 등급 설정 오류 - 맴버등급 조회 안됨"))
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	crdValid = nil
 
 	// DB 시간 조회
 	srvrTime, _ = utility.GetSrvrTime(db)
@@ -5211,7 +5229,7 @@ func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	if len(cartNEntyV110.CartNtryStCd) > 0 {
 		// 카르텔 가입정보가 있을 때
 		// 카르텔 회원가입 정보의 상태에 따른 오류 확인
-		enc = getErrorMsgForCartNtryStV110(db, pMmbInfo, cartNEntyV110.Wtddt, cartNEntyV110.CartNtryStCd)
+		enc = getErrorMsgForCartNtryStV110(tx, pMmbInfo, cartNEntyV110.Wtddt, cartNEntyV110.CartNtryStCd)
 		if enc == nil {
 			// 오류가 없다면 회원이므로 이미 회원임을 안내
 			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> getErrorMsgForCartNtryStV110()", bcnmafiacommon.E001201035, bcnmafiacommon.E001201035Caus, bcnmafiacommon.E001201035Msg, nil)
@@ -5308,24 +5326,55 @@ func CartNtryReqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNtryReq --> cartNEntyV110.NtryApvYn", cartNEntyV110.NtryApvYn, bcnmafiacart.CartNtryStJoined, strings.Compare(cartNEntyV110.NtryApvYn, bcnmafiacart.FlagY))
 	// cart.NtryApvYn N이면, 가입승인이 필요 없다는 의미
 	if strings.Compare(cartNEntyV110.NtryApvYn, bcnmafiacart.FlagN) == 0 {
-		// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
-		crdValid = tx.Model(&cart).Where(`cart_reg_id = ?`, cartNEntyV110.CartRegId).
-			Updates(dbmlmafiacart.Cart{
-				CurMmbCnt: cartNEntyV110.CurMmbCnt + 1,
-				Moddt:     sql.NullTime{Time: srvrTime, Valid: true},
-				Modifr:    sql.NullString{String: pMmbInfo.MmbRegId, Valid: true},
-			})
-		err = crdValid.Error
-		if err != nil {
-			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201033, bcnmafiacommon.E001201033Caus, bcnmafiacommon.E001201033Msg, err)
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		if crdValid.RowsAffected < 1 {
-			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201034, bcnmafiacommon.E001201034Caus, bcnmafiacommon.E001201034Msg, errors.New("회원의 카르텔가입에 따른 회원수 업데이트 실패"))
-			return reply, false, enc.Code(), enc.Msg()
-		}
-		crdValid = nil
+		cart.CurMmbCnt = cart.CurMmbCnt + 1
 	}
+
+	// 카르텔 등급 계산
+	var cartMmbUnderCnt, cartMmbUpperCnt int
+	for i, v := range comCdInfoCartGrds {
+		// i+1 의 값이 없는 경우는 무시
+		if i >= len(comCdInfoCartGrds) {
+			continue
+		}
+		// 참조값(회원수기준)1 정수형 변환
+		cartMmbUnderCnt, err = strconv.Atoi(v.RefnValue1)
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> strconv.Atoi(v.RefnValue1)", bcnmafiacommon.E001201991, bcnmafiacommon.E001201991Caus, bcnmafiacommon.E001201991Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+		// 참조값(회원수기준)2 정수형 변환
+		cartMmbUpperCnt, err = strconv.Atoi(v.RefnValue2)
+		if err != nil {
+			enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> strconv.Atoi(v.RefnValue1)", bcnmafiacommon.E001201991, bcnmafiacommon.E001201991Caus, bcnmafiacommon.E001201991Msg, err)
+			return reply, false, enc.Code(), enc.Msg()
+		}
+
+		// 회원수에 따른 카르텔 레벨
+		if cart.CurMmbCnt >= int64(cartMmbUnderCnt) && cart.CurMmbCnt <= int64(cartMmbUpperCnt) {
+			cart.CartLvlCd = comCdInfoCartGrds[i].ComCd
+			break
+		}
+	}
+	// 카르텔 레벨이 없으면 초기값으로 설정
+	if len(cart.CartLvlCd) < 1 {
+		cart.CartLvlCd = bcnmafiacart.CartLvl1
+	}
+	cart.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
+	cart.Modifr = sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	// 자동 승인됨에 따라 카르텔에 회원수를 증가시킴
+	crdValid = tx.Clauses(clause.OnConflict{
+		UpdateAll: true,
+	}).Create(&cart)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201234, bcnmafiacommon.E001201234Caus, bcnmafiacommon.E001201234Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "CartNtryReq --> upsert(&cart)", bcnmafiacommon.E001201235, bcnmafiacommon.E001201235Caus, bcnmafiacommon.E001201235Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 
 	return reply, true, "", ""
 }
@@ -13223,7 +13272,7 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 
 	// 회원관심분야 조회
 	mmbCncrnSphr.MmbRegId = pMmbInfo.MmbRegId
-	crdValid = db.Limit(1).Find(&mmbCncrnSphr)
+	crdValid = db.Limit(1).Find(&mmbCncrnSphr, mmbCncrnSphr)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("DirectMakeCart --> Find(&mmbCncrnSphr)").
