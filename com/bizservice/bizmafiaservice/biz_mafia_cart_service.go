@@ -69,6 +69,7 @@ func cartAdminAuthInfo(db *gorm.DB, CartNo string, pMmbInfo bmlmafiamem.MmbInfo)
 	// 권한 체크
 	d1 := db.Select(`
 		c.cart_reg_id,
+		c.cur_mmb_cnt,
 		cmg.cart_mmb_dv_cd,
 		mncai.admin_appott_st_cd,
 		mncai.cart_all_auth_yn,
@@ -1745,6 +1746,9 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 		res               bmlmafiacart.MmbApvInfoReply // 회신정보
 		CartMmbBasicRegId string                       // 최초가입시 등급 등록 id
 		ApvTgtMmbRegId    string                       // 승인 대상 회원 등록 id
+		CartLvlCd         string                       // 카르텔 레벨 코드
+
+		cartLvlInfos []bmlmafiacart.CartLevelInfo // 카르텔레벨정보
 	)
 
 	// 로그인한 회원의 권한체크
@@ -1769,6 +1773,20 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbGrdRegId-->Find", err.Error())
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbGrdRegId-->Find", bcnmafiacommon.E001205004+":"+bcnmafiacommon.E001205004Msg)
 		return false, bcnmafiacommon.E001205005, bcnmafiacommon.E001205005Msg, res
+	}
+
+	// 카르텔 레벨 정보 조회
+	d2 := db.Select("cci.com_cd CartLvlCode, cci.refn_value_1 MinVal, cci.refn_value_2 MaxVal").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CA002'")
+	if err := d2.Scan(&cartLvlInfos).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbGrdRegId-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "MmbGrdRegId-->Find", bcnmafiacommon.E001205004+":"+bcnmafiacommon.E001205004Msg)
+		return false, bcnmafiacommon.E001205005, bcnmafiacommon.E001205005Msg, res
+	}
+
+	for _, cartLvlInfo := range cartLvlInfos {
+		if resp.CurMmbCnt+1 >= cartLvlInfo.MinVal && resp.CurMmbCnt+1 <= cartLvlInfo.MaxVal {
+			CartLvlCd = cartLvlInfo.CartLvlCode
+		}
 	}
 
 	// 서버시간
@@ -1805,15 +1823,17 @@ func CartMmbApvV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbApvInfoReq *b
 		tx.Rollback()
 		return false, bcnmafiacommon.E001205005, bcnmafiacommon.E001205005Msg, res
 	}
+
 	// 해당 카르텔 인원 +1
 	err = tx.Exec(`
 		UPDATE cart c
 		SET
 		c.cur_mmb_cnt = c.cur_mmb_cnt + 1,
+		c.cart_lvl_cd = ?,
 		c.moddt = ?,
 		c.modifr = ?
 		WHERE c.cart_no = ?
-		`, srvrTime, pMmbInfo.MmbRegId, pMmbApvInfoReq.CartNo).Error
+		`, CartLvlCd, srvrTime, pMmbInfo.MmbRegId, pMmbApvInfoReq.CartNo).Error
 
 	if err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbApv-->CartMmbCnt-->Update", err.Error())

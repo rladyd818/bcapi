@@ -96,6 +96,13 @@ type MmbApvInfoReply struct {
 	CartMmbGrdChgInfo CartMmbGrdInfoInqReply `json:"cartl_member_grade_chg_info"` // 카르텔회원등급변경정보
 }
 
+// CartLevelInfo : 카르텔레벨정보
+type CartLevelInfo struct {
+	CartLvlCode string // 카르텔레벨코드
+	MinVal      int64  // 최소값
+	MaxVal      int64  // 최대값
+}
+
 // MmbApvDelInfoReq : 카르텔회원승인삭제정보요청
 type MmbApvDelInfoReq struct {
 	MmbNo    string `json:"member_number" binding:"required"`          // 회원번호
