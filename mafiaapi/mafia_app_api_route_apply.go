@@ -85,6 +85,7 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 	{
 		// 카르텔 투표 게시판 관리
 		rgAppApiCartVot.POST("/cartlvoteboardlistinquiry", pubmafiaapi.CartVotBrdListInqReq) // VTG-01-001 카르텔 투표 게시판 목록 조회
+		rgAppApiCartVot.POST("/cartlvoteboarddetilinquiry", pubmafiaapi.CartVotBrdDtlsInq)   // VTG-01-006 카르텔 투표 게시판 상세 조회
 
 		// 카르텔 투표 조회 및 진행
 		rgAppApiCartVot.POST("/cartlvoteboardprogresslistinquiry", pubmafiaapi.CartVotBrdPrgrListInq) // VTG-03-001 카르텔 투표 게시판 진행 목록 조회

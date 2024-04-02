@@ -11,6 +11,12 @@ type CartVotBrdListInqReq struct {
 	VotRlseSettpYn string `json:"vote_release_settup_fg" binding:"omitempty"` //투표공개설정여부
 }
 
+// CartVotBrdDtlsInqReq : VTG-01-006 카르텔 투표 게시판 상세 조회
+type CartVotBrdDtlsInqReq struct {
+	CartNo       string `json:"cartl_number" binding:"required"`            //카르텔번호
+	CartVotBrdNo string `json:"cartl_vote_board_number" binding:"required"` //카르텔투표게시판번호
+}
+
 // CartVotBrdPrgrListInqReq : VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 type CartVotBrdPrgrListInqReq struct {
 	//MmbNo        string `json:"member_number" binding:"required"`           //회원번호

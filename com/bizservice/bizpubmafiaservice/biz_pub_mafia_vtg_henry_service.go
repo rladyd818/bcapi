@@ -73,6 +73,66 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	return reply, true, "", ""
 }
 
+// CartVotBrdDtlsInq : VTG-01-006 카르텔 투표 게시판 상세 조회
+// @Summary :
+// @Description :
+func CartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
+	pRequest *bmlpubmafiavtg.CartVotBrdDtlsInqReq) (
+	reply bmlmafiavtg.CartVotBrdDtlsInqReply, yn bool, errCd string, errMsg string) {
+
+	var (
+		//myDbmlCart            dbmlmafiacart.Cart
+		myDbmlCartVotBrd dbmlmafiacart.CartVotBrd
+		//myDbmlMmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo
+		//mmbInfo               dbmlmafiamem.MmbInfo
+		myDbmlCartMmbGrd dbmlmafiacart.CartMmbGrd
+
+		cartVotBrdAuth dbmlmafiacart.CartVotBrdAuth
+
+		crdValid *gorm.DB
+		encNew   *utility.ErrNCode
+		err      error
+
+		isAuthAdmin string // 운영자 관리 권한 여부
+	)
+
+	isAuthAdmin = bcnmafiacart.FlagN
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	_, myDbmlCartVotBrd = bizmafiaservice.GetCartNVotBrd4Pub(db, *pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	//encNew.Loggingf("CartVotBrdDtlsInq --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()", "myDbmlCart", myDbmlCart, "myDbmlCartVotBrd", myDbmlCartVotBrd, "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
+
+	// 카르텔 투표 게시판 권한 목록 조회
+	cartVotBrdAuth.CartVotBrdRegId = myDbmlCartVotBrd.CartVotBrdRegId
+	cartVotBrdAuth.CartMmbDvCd = bcnmafiacart.CartMmbDvAdmin
+	crdValid = db.Find(&cartVotBrdAuth)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("CartVotBrdDtlsInq --> Find(&cartVotBrdAuths, cartVotBrdAuth)").
+			SetErrCode(bcnmafiacommon.E002210014, bcnmafiacommon.E002210014Caus, bcnmafiacommon.E002210014Msg).
+			SetErr(err).
+			Logfs("cartVotBrdAuth", cartVotBrdAuth)
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	// 조회된 것이 있다라면 관리 운영자 권한이 있음
+	if crdValid.RowsAffected > 0 {
+		isAuthAdmin = bcnmafiacart.FlagY
+	}
+	crdValid = nil
+
+	reply.RqsrCartMmbGrdCd = myDbmlCartMmbGrd.CartMmbDvCd
+	reply.CartVotBrdNm = myDbmlCartVotBrd.BrdNm
+	reply.VotRlseSettpYn = myDbmlCartVotBrd.RlseYn
+	reply.AdminAuthSettpYn = isAuthAdmin
+
+	return reply, true, "", ""
+}
+
 // CartVotBrdPrgrListInq : VTG-03-001 카르텔 투표 게시판 진행 목록 조회
 // @Summary :
 // @Description :
