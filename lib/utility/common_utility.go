@@ -326,6 +326,48 @@ func MakeNumRandom(length int) string {
 	return NumberSet(length, numberset)
 }
 
+// RemoveLastNRunes 문자열의 마지막 n 글자를 제거하는 함수
+func RemoveLastNRunes(s string, n int) string {
+	// 제거할 글자 수 계산
+	removedCount := 0
+	for i := len(s); i > 0 && removedCount < n; {
+		_, size := utf8.DecodeLastRuneInString(s[:i])
+		i -= size
+		removedCount++
+	}
+	return s[:len(s)-removedCount]
+}
+
+// TrimStringByBytes 바이트에 맞춰 뒤를 자르는 함수
+func TrimStringByBytes(s string, limit int) string {
+	// 문자열을 바이트 슬라이스로 변환
+	bytes := []byte(s)
+
+	// 문자열이 주어진 바이트 제한을 초과하는 경우 처리
+	if len(bytes) > limit {
+		// 주어진 바이트 제한까지 슬라이스하여 반환
+		return string(bytes[:limit])
+	}
+
+	// 바이트 제한 이내인 경우에는 원래 문자열 그대로 반환
+	return s
+}
+
+// TrimStringByCharacters 글자에 맞춰 뒤를 자르는 함수
+func TrimStringByCharacters(s string, limit int) string {
+	// 주어진 문자열의 길이를 문자 단위로 계산
+	runeCount := utf8.RuneCountInString(s)
+
+	// 문자 개수가 주어진 글자 제한을 초과하는 경우 처리
+	if runeCount > limit {
+		// 주어진 글자 제한까지 슬라이스하여 반환
+		return string([]rune(s)[:limit])
+	}
+
+	// 글자 제한 이내인 경우에는 원래 문자열 그대로 반환
+	return s
+}
+
 func stripSpaces(str string) string {
 	return strings.Map(func(r rune) rune {
 		if unicode.IsSpace(r) {

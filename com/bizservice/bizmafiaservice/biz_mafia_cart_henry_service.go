@@ -2,16 +2,6 @@ package bizmafiaservice
 
 import (
 	"bcapi/app"
-	bmlmafiamtv "bcapi/com/bizmodels/mafia/mtv"
-	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
-	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
-	"database/sql"
-	"errors"
-	"fmt"
-	"strconv"
-	"strings"
-	"time"
-
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -19,13 +9,21 @@ import (
 	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	bmlmafiamem "bcapi/com/bizmodels/mafia/mem"
+	bmlmafiamtv "bcapi/com/bizmodels/mafia/mtv"
+	bmlmafiassc "bcapi/com/bizmodels/mafia/ssc"
 	dbmlcommon "bcapi/database/dbmodels/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiamem "bcapi/database/dbmodels/mafia/mem"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
-
+	"database/sql"
+	"errors"
+	"fmt"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"strconv"
+	"strings"
+	"time"
 )
 
 var (
@@ -13256,6 +13254,7 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 		txErr        error
 		srvrTime     time.Time
 		err          error
+		cartNm       string
 	)
 
 	// 회원의 가입상태 확인
@@ -13288,10 +13287,12 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	}
 	crdValid = nil
 
+	// 카르텔명
+	cartNm = pMmbInfo.Nick
+
 	// 회원닉네임과 동일한 카르텔명 존재 유무 확인
-	cart.CartNm = pMmbInfo.Nick
 	// 등록대기 또는 사용중인 카르텔
-	crdValid = db.Where(`cart_st_cd = ? or cart_st_cd = ?`, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).Find(&cart)
+	crdValid = db.Where(`cart_nm = ?`, pMmbInfo.Nick).Where(`cart_st_cd = ? or cart_st_cd = ?`, bcnmafiacart.CartReg, bcnmafiacart.CartUsing).Find(&cart)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("DirectMakeCart --> Find(&cart)").
@@ -13300,17 +13301,17 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 			Logfs("cart", cart)
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
+	// 카르텔명 : 닉네임과 동일한 카르텔명이 존재하는 경우 랜덤문자 추가
 	if crdValid.RowsAffected > 0 {
-		encNew.SetTag("DirectMakeCart --> Find(&cart)").
-			SetErrCode(bcnmafiacommon.E001201231, bcnmafiacommon.E001201231Caus, bcnmafiacommon.E001201231Msg)
-		return reply, false, encNew.Code(), encNew.Msg()
+		// 카르텔명 50글자까지 허용되므로 랜덤문자 조합 문자열을 합치기 전 44글자 제한을 둠
+		cartNm = utility.TrimStringByCharacters(cartNm, 44) + utility.RandomString(2, 5)
 	}
 	crdValid = nil
 
 	// 생성할 카르텔
 	cart.CartRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdCart, bcnmafiacart.SuffixRegId5) // 카르텔등록ID
 	cart.CartNo = utility.MakeBizNumber("", bcnmafiacart.SuffixNo18)                            // 카르텔번호
-	cart.CartNm = pMmbInfo.Nick                                                                 // 카르텔명
+	cart.CartNm = cartNm                                                                        // 카르텔명
 	cart.CartStCd = bcnmafiacart.CartUsing                                                      // 카르텔상태코드
 	cart.CartCredt = srvrTime                                                                   // 카르텔생성일
 	cart.CurMmbCnt = 1                                                                          // 현재회원수
@@ -13327,7 +13328,7 @@ func MmbCartOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 							, cart_mmb_dv_cd
 							, cnft.fn_get_biz_no(99999)			cart_mmb_grd_no
 							, cart_mmb_grd_nm
-							, ?									use_yn,
+							, ?									use_yn
 							, ?									base_auth_yn
 							, auth_seq
 							, ?									nft_hold_qnt
