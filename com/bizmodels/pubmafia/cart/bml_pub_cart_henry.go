@@ -48,9 +48,37 @@ type BrdTypCbyCartMenuInqReq struct {
 	BrdTypCdList []bmlmafiacart.BrdTypList `json:"board_type_code_list" binding:"omitempty"` //게시판유형코드목록
 }
 
+// BrdAuthPlcyInqReq "CART-10-005	게시판 권한 정책 조회"
+type BrdAuthPlcyInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"` // 게시판번호
+}
+
 // PostInfoInqReq "CART-17-002	게시물 정보 조회"
 type PostInfoInqReq struct {
 	CartNo string `json:"cartl_number" binding:"required"`    // 카르텔번호
 	BrdNo  string `json:"board_number" binding:"required"`    // 게시판번호
 	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
+}
+
+// BrdPostListInqReq CART-17-008 게시판 게시물 목록 조회
+type BrdPostListInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"` // 게시판번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`    // 검색어
+	bmlcommon.PageInfoReq
+}
+
+// CartNotiMttrListInqReq "CART-19-001	공지사항 목록 조회"
+type CartNotiMttrListInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`    // 검색어
+	bmlcommon.PageInfoReq
+}
+
+// OnlneCherListInqReq "CART-20-001	한줄응원 목록 조회"
+type OnlneCherListInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+	Srchw  string `json:"srchtext" binding:"omitempty"`    // 검색어
+	bmlcommon.PageInfoReq
 }

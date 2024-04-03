@@ -60,8 +60,18 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmenuinquiry", pubmafiaapi.CartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
 		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", pubmafiaapi.BrdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
 
+		// 게시판 관리
+		rgAppApiCart.POST("/boardauthoritypolicyinquiry", pubmafiaapi.BrdAuthPlcyInqReq) // CART-10-005	게시판  권한  정책  조회
+
 		// 게시판
-		rgAppApiCart.POST("/postinfoinquiry", pubmafiaapi.PostInfoInqReq) // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/postinfoinquiry", pubmafiaapi.PostInfoInqReq)         // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/boardpostlistinquiry", pubmafiaapi.BrdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
+
+		// 공지사항
+		rgAppApiCart.POST("/noticemttrslistinquiry", pubmafiaapi.CartNotiMttrListInqReq) // CART-19-001	공지사항  목록  조회
+
+		// 한줄응원
+		rgAppApiCart.POST("/onelincheerlistinquiry", pubmafiaapi.OnlneCherListInqReq) // CART-20-001	한줄응원  목록  조회
 	}
 
 	// 구독
