@@ -373,6 +373,7 @@ type WtddtMmbNtryCartInfos struct {
 type WtddtMmbNtryCartInfosV110 struct {
 	CartRegId       string `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`       //카르텔등록ID
 	CartNo          string `json:"cartl_number" gorm:"column:cart_no"`                        //카르텔번호
+	CurMmbCnt       int64  `json:"current_member_count" gorm:"column:cur_mmb_cnt"`            // 현재회원수
 	CartMmbDvCd     string `json:"cartl_member_div_code" gorm:"column:cart_mmb_dv_cd"`        //카르텔회원구분코드
 	AdminAppottStCd string `json:"admin_appoitm_state_code" gorm:"column:admin_appott_st_cd"` //언더보스임명상태코드
 }

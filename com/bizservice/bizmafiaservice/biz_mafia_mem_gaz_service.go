@@ -4,6 +4,7 @@ import (
 	"bcapi/app"
 	bcnmafiacart "bcapi/com/bizconst/mafia/cart"
 	bcnmafiamem "bcapi/com/bizconst/mafia/mem"
+	bmlmafiacart "bcapi/com/bizmodels/mafia/cart"
 	bmlmafiacommon "bcapi/com/bizmodels/mafia/common"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	"bcapi/lib/awssdk"
@@ -1474,6 +1475,9 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 		wtddtMmbNtryCartInfosV110 []bmlmafiamem.WtddtMmbNtryCartInfosV110     // 탈퇴회원가입카르텔정보
 		openCartRegId             string                                      // 개설카르텔등록ID
 		cntNtryCart               int64                                   = 0 // 가입한카르텔수
+		CartLvlCd                 string                                      //카르텔레벨코드
+
+		cartLvlInfos []bmlmafiacart.CartLevelInfo // 카르텔레벨정보
 	)
 
 	srvrTime, _ := utility.GetSrvrTime(db)
@@ -1508,6 +1512,14 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 	d1 = d1.Where("mmb_reg_id = ? AND cart_ntry_st_cd IN ('CA00300004', 'CA00300005')", pMmbInfo.MmbRegId)
 	d1 = d1.Count(&cntNtryCart)
 
+	// 카르텔 레벨 정보 조회
+	d2 := db.Select("cci.com_cd CartLvlCode, cci.refn_value_1 MinVal, cci.refn_value_2 MaxVal").Table("com_cd_info cci").Where("cci.com_cd_grp_id = 'CA002'")
+	if err := d2.Scan(&cartLvlInfos).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->cartLvlInfos-->Find", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartWtddt-->cartLvlInfos-->Find", bcnmafiacommon.E001205004+":"+bcnmafiacommon.E001205004Msg)
+		return false, bcnmafiacommon.E001205062, bcnmafiacommon.E001205022Msg
+	}
+
 	enc := SendSocAplRevoke(db, c, pWebAppTokenInfo, pMmbInfo.MmbNo, pMmbInfo.MmbRegId, pWtddtReqInfo.MmbSocCertCd, pWtddtReqInfo.SocCertCd)
 	if enc != nil {
 		return false, enc.Code(), enc.Msg()
@@ -1528,6 +1540,7 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 		dbSelCartMmbGrdCd := db.Select(`
 				mnci.cart_reg_id,
 				c.cart_no,
+				c.cur_mmb_cnt AS cur_mmb_cnt,
 				cmg.cart_mmb_dv_cd,
 				mncai.admin_appott_st_cd
 			`)
@@ -1583,15 +1596,23 @@ func MmbWtddtV110(db *gorm.DB, c *gin.Context, pWebAppTokenInfo bmlmafiacommon.W
 				tx.Rollback()
 				return false, bcnmafiacommon.E000700067, bcnmafiacommon.E000700063Msg
 			}
+
+			for _, cartLvlInfo := range cartLvlInfos {
+				if wtddtMmbNtryCartInfo.CurMmbCnt-1 >= cartLvlInfo.MinVal && wtddtMmbNtryCartInfo.CurMmbCnt-1 <= cartLvlInfo.MaxVal {
+					CartLvlCd = cartLvlInfo.CartLvlCode
+				}
+			}
+
 			// 탈퇴한 카르텔 멤버 수 -1
 			err = tx.Exec(`
 						UPDATE cart c
 						SET
 						c.cur_mmb_cnt = cur_mmb_cnt - 1,
+						c.cart_lvl_cd = ?,
 						c.moddt = ?,
 						c.modifr = ?
 						WHERE c.cart_no = ?
-					`, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
+					`, CartLvlCd, srvrTime, pMmbInfo.MmbRegId, wtddtMmbNtryCartInfo.CartNo).Error
 
 			if err != nil {
 				utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbCnt-->Update", err.Error())
