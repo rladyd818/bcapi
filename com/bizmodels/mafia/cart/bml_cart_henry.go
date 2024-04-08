@@ -4270,6 +4270,18 @@ type MmbCartOpenReply struct {
 	ChgCartMmbGrdNm string `json:"chg_cartl_member_grade_name"`   //변경카르텔회원등급명
 }
 
+// CartOpenReqInfo : CART-21-005 카르텔 개설
+type CartOpenReq struct {
+	MmbNo             string `json:"member_number" binding:"required"`               //회원번호
+	CartNm            string `json:"cartl_name" binding:"required"`                  //카르텔명
+	CartDestn         string `json:"cartl_desctn" binding:"omitempty"`               //카르텔설명
+	CartProfImgUrl    string `json:"cartl_profle_img_url" binding:"omitempty"`       //카르텔프로필이미지URL
+	CartCvrImgUrl     string `json:"cartl_cover_img_url" binding:"omitempty"`        //카르텔커버이미지URL
+	CartMbleCvrImgUrl string `json:"cartl_mobile_cover_img_url" binding:"omitempty"` //카르텔모바일커버이미지URL
+	NtryApvYn         string `json:"entry_approval_fg" binding:"required"`           //가입승인여부
+	CncrnSphrCd       string `json:"concern_sphere_code" binding:"required"`         //관심분야코드
+}
+
 // CartMmbGrdInfoInqReq : CART-25-002	카르텔 회원 등급정보 조회
 type CartMmbGrdInfoInqReq struct {
 	MmbNo  string `json:"member_number" binding:"required"` //회원번호
