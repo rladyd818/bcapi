@@ -523,17 +523,9 @@ func KlytWltCreReqInfo(db *gorm.DB, pKlytWltCre *bmlmafiawlt.KlytWltCre, pMmbInf
 		// api 성공 실패여부와 관계없이 로컬에 생성된 키파일 삭제
 		defer klaytnsdkutility.DeleteLocalKeyFile(LocalRemoveTarget)
 
-		// Presigned업로드 URL가져옴
-		keyPath := filepath.Join(pKlytWltCre.BlkchnDvCd, pMmbInfo.MmbRegId, address+".json")
-		isOkURL, err, uploadURL := klaytnsdkutility.GetKeyUploadURL(keyPath, bcnmafiacommon.MafiaBucketMmKeyFile)
-		if !isOkURL {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->GetKeyUploadURL", "keyPath", keyPath, "bucket", bcnmafiacommon.MafiaBucketMmKeyFile)
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, err.Error())
-			return false, bcnmafiacommon.E000900001, bcnmafiacommon.E000900001Msg
-		}
-
 		// 키파일 업로드
-		ok, errMsg := klaytnsdkutility.UploadKeyFile(LocalkeyPath, uploadURL)
+		keyPath := filepath.Join(pKlytWltCre.BlkchnDvCd, pMmbInfo.MmbRegId, address+".json")
+		ok, errMsg := klaytnsdkutility.UploadKeyFile(LocalkeyPath, keyPath)
 		if !ok {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlytWltCreReqInfo-->UploadKeyFile", "LocalkeyPath", LocalkeyPath)
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900001, errMsg)
