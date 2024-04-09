@@ -31,6 +31,7 @@ type CartSscrpPosbPlanListInqReply struct {
 
 // ShtplPostListInq : 숏플게시물목록요청정보
 type ShtplPostListInq struct {
-	PageNo     int64 `json:"page_number" binding:"required"` // 페이지번호
-	Pagerecnum int64 `json:"pagerecnum" binding:"required"`  // 페이지당출력레코드수
+	CartNo     string `json:"cartl_number" binding:"omitempty"` // 카르텔번호
+	PageNo     int64  `json:"page_number" binding:"required"`   // 페이지번호
+	Pagerecnum int64  `json:"pagerecnum" binding:"required"`    // 페이지당출력레코드수
 }

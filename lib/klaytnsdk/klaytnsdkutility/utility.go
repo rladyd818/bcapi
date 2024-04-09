@@ -26,6 +26,9 @@ import (
 	"os"
 	"strings"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	ethcommon "github.com/ethereum/go-ethereum/common"
@@ -592,18 +595,20 @@ func UploadKeyFile(keyFilePath string, uploadURL string) (bool, string) {
 	}
 	defer keyFile.Close()
 
-	stat, _ := keyFile.Stat()
-	req, err := http.NewRequest("PUT", uploadURL, keyFile)
-	req.Header.Add("Content-Type", "binary/octet-stream")
-	req.ContentLength = stat.Size()
+	s3Client, err := awssdk.NewS3Client()
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "UploadKeyFile->awssdk.NewS3Client", err.Error())
+		return false, "지갑생성 오류"
+	}
 
-	body, res := DoClient(req)
-	defer res.Body.Close()
-
-	// 성공시 body에 데이터 없음
-	if len(body) > 0 {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "UploadKeyFile->DoClient body", string(body))
-		utility.PrintLog(nil, bcncommon.SystemLogError, "UploadKeyFile->DoClient", "키 파일 업로드 실패")
+	uploader := manager.NewUploader(s3Client.Client)
+	_, err = uploader.Upload(context.Background(), &s3.PutObjectInput{
+		Bucket: aws.String(app.GetConfig().AwsBlockBucketInfoBucketName[bcnmafiacommon.MafiaBucketMmKeyFile]),
+		Key:    aws.String(uploadURL),
+		Body:   keyFile,
+	})
+	if err != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "UploadKeyFile->uploader.Upload", err.Error())
 		return false, "지갑생성 오류"
 	}
 
