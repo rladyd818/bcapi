@@ -2660,6 +2660,11 @@ func getErrorMsgForCartStV110(pMmbInfo *bmlmafiamem.MmbInfo, pCartStCd string) (
 // @Summary : 카르텔 가입정보의 가입상태 및 승인여부에 따른 오류 메시지
 // @Description : 카르텔 가입상태코드가 존재할 때에만 호출되어야 함.
 func getErrorMsgForCartNtryStV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, wtddt *sql.NullTime, pCartNtryStCd string) (enc *utility.ErrNCode) {
+	// 카르텔가입상태코드가 없으면 멤버가 아님
+	if len(pCartNtryStCd) < 1 {
+		return enc.NewTxSuccess(pMmbInfo, "getErrorMsgForCartNtryStV110", bcnmafiacommon.E001201248, bcnmafiacommon.E001201248Caus, bcnmafiacommon.E001201248Msg, nil)
+	}
+
 	// 카르텔 가입상태코드
 	switch pCartNtryStCd {
 	case bcnmafiacart.CartNtryStJoinReq:
