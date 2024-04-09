@@ -1007,9 +1007,10 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 투표 게시판 조회 권한을 확인
 	myDbmlCart, myDbmlMmbNtryCartInfo, _, _ = getCartNNtryNMmbGrdWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	// 맴버가 아니어도 공개게시판 조회 가능함
+	//if encNew.ErrCode() != nil {
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
 
 	//encNew.Loggingf("CartVotBrdReg --> getCartNNtryNMmbGrdWithCheckMaster()", "myDbmlMmbNtryCartInfo", myDbmlMmbNtryCartInfo, "mmbInfo", mmbInfo, "myDbmlCartMmbGrd", myDbmlCartMmbGrd)
 
@@ -1872,9 +1873,10 @@ func CartVotBrdPrgrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 기본정보 조회
 	myDbmlCart, myDbmlCartVotBrd, myDbmlMmbNtryCartInfo, _, myDbmlCartMmbGrd = getCartNVotBrdNNtryNBrdAuthWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	// 맴버가 아니어도 공개게시판 조회 가능함
+	//if encNew.ErrCode() != nil {
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
 
 	//encNew.Loggingf("CartVotBrdPrgrListInq --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()",
 	//	"myDbmlCart", myDbmlCart,
@@ -2097,9 +2099,9 @@ func CartVotBrdEndListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 기본정보 조회
 	myDbmlCart, myDbmlCartVotBrd, myDbmlMmbNtryCartInfo, _, myDbmlCartMmbGrd = getCartNVotBrdNNtryNBrdAuthWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
+	//if encNew.ErrCode() != nil {
+	//	return reply, false, encNew.Code(), encNew.Msg()
+	//}
 
 	//encNew.Loggingf("CartVotBrdPrgrListInq --> getCartNVotBrdNNtryNBrdAuthWithCheckMaster()",
 	//	"myDbmlCart", myDbmlCart,
