@@ -4509,10 +4509,11 @@ func CartMainInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		err error
 		enc *utility.ErrNCode
 
-		crdValid, subQ, sscrpQ    *gorm.DB
-		bkmkBrdQ, sscrpBrdQ, brdQ *gorm.DB // 즐겨찾기 된 게시판
-		mspQ, mmspQ, pspQ         *gorm.DB
-		myPostQ, stryPostQ        *gorm.DB
+		crdValid, subQ, sscrpQ *gorm.DB
+		bkmkBrdQ, brdQ         *gorm.DB // 즐겨찾기 된 게시판
+		//sscrpBrdQ *gorm.DB // 구독 게시판 - 리뉴얼에서 구독게시판은 제외됨
+		mspQ, mmspQ, pspQ  *gorm.DB
+		myPostQ, stryPostQ *gorm.DB
 
 		mmbSscrpPlan dbmlmafiassc.MmbSscrpPlan
 	)
@@ -4663,17 +4664,29 @@ func CartMainInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		Joins(`inner join (select * from mmb_cart_brd_bkmk where mmb_reg_id = ? and brd_bkmk_st_cd = ?) mcbb
 					on mcbb.cart_brd_reg_id = cb.cart_brd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartBrdBkmkStY)
 
-	sscrpBrdQ = db.Select(`cb.cart_brd_reg_id
-								,cart_reg_id
-								,brd_typ_cd
-								,brd_no
-								,brd_nm
-								,brd_st_cd
-								,apnd_img_file_cnt
-								,apnd_video_file_cnt
-								,srt_seq
-								,rlse_yn`).
-		Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeSscrp)
+	//sscrpBrdQ = db.Select(`cb.cart_brd_reg_id
+	//							,cart_reg_id
+	//							,brd_typ_cd
+	//							,brd_no
+	//							,brd_nm
+	//							,brd_st_cd
+	//							,apnd_img_file_cnt
+	//							,apnd_video_file_cnt
+	//							,srt_seq
+	//							,rlse_yn`).
+	//	Table(`(select * from cart_brd where brd_st_cd = ? and brd_typ_cd = ?) cb`, bcnmafiacart.CartBrdUsing, bcnmafiacart.CartBrdTypeSscrp)
+	//
+	//brdQ = db.Select(`cart_brd_reg_id
+	//							,cart_reg_id
+	//							,brd_typ_cd
+	//							,brd_no
+	//							,brd_nm
+	//							,brd_st_cd
+	//							,apnd_img_file_cnt
+	//							,apnd_video_file_cnt
+	//							,srt_seq
+	//							,rlse_yn`).
+	//	Table(`((?) union (?)) cb`, bkmkBrdQ, sscrpBrdQ)
 
 	brdQ = db.Select(`cart_brd_reg_id
 								,cart_reg_id
@@ -4685,7 +4698,7 @@ func CartMainInfoInqV121(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 								,apnd_video_file_cnt
 								,srt_seq
 								,rlse_yn`).
-		Table(`((?) union (?)) cb`, bkmkBrdQ, sscrpBrdQ)
+		Table(`(?) cb`, bkmkBrdQ)
 
 	// 회원구독플랜목록
 	mmspQ = db.Where(`mmb_reg_id = ?`, pMmbInfo.MmbRegId).
@@ -5415,6 +5428,8 @@ func ShtplBltnAtclListInqV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pReque
 		// 카르텔 상태 운영중
 		Table(`(select * from cart where cart_st_cd = ? and if(isnull(nullif(?, '')), 1=1, cart_no = ?)) c`,
 			bcnmafiacart.CartUsing, pRequest.CartNo, pRequest.CartNo).
+		Joins(`inner join (select * from mmb_ntry_cart_info where mmb_reg_id = ? and cart_ntry_st_cd = ?) mnci
+          				on mnci.cart_reg_id = c.cart_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.CartNtryStJoined).
 		// 게시판 종류 : 숏플
 		Joins(`inner join (select * from cart_brd where brd_typ_cd = ? and brd_st_cd = ? and rlse_yn like ?) cb
 						on cb.cart_reg_id = c.cart_reg_id`,
