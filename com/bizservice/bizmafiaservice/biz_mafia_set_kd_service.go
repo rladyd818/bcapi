@@ -10,6 +10,7 @@ import (
 	bmlmafiaset "bcapi/com/bizmodels/mafia/set"
 	dbmlmafiacart "bcapi/database/dbmodels/mafia/cart"
 	dbmlmafiaset "bcapi/database/dbmodels/mafia/set"
+	dbmlmafiassc "bcapi/database/dbmodels/mafia/ssc"
 	"bcapi/lib/utility"
 	"database/sql"
 	"strconv"
@@ -655,20 +656,26 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
 	}
 
+	srvrTime, _ := utility.GetSrvrTime(db)
+
 	// 구독 정산 금액(미정산결제금액)
-	var sscrpEpctRvn int64
-	dbMmbSttlStat := db.Select("cmss.usttl_pmt_amt")
-	dbMmbSttlStat = dbMmbSttlStat.Table("cart_mmb_sttl_stat cmss")
-	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN cart_mmb_grd cmg ON cmg.cart_reg_id = cmss.cart_reg_id")
-	dbMmbSttlStat = dbMmbSttlStat.Joins("JOIN mmb_ntry_cart_info mnci ON mnci.cart_mmb_grd_reg_id = cmg.cart_mmb_grd_reg_id")
-	dbMmbSttlStat = dbMmbSttlStat.Where("cmss.cart_reg_id = ? AND cmss.mmb_reg_id = ?", cartInfo.CartRegId, pMmbInfo.MmbRegId)
-	dbMmbSttlStat = dbMmbSttlStat.Take(&sscrpEpctRvn)
+	var mmbSttlStat dbmlmafiassc.CartMmbSttlStat
+	dbMmbSttlStat := db.Where(dbmlmafiassc.CartMmbSttlStat{
+		CartRegId: cartInfo.CartRegId,
+		MmbRegId:  cartOwnerMmbRegID,
+	}).Attrs(dbmlmafiassc.CartMmbSttlStat{
+		TotPmtAmt:      0,
+		TotSttlPmtAmt:  0,
+		SttlSchePmtAmt: 0,
+		UsttlPmtAmt:    0,
+		Regdt:          srvrTime,
+	}).FirstOrCreate(&mmbSttlStat)
 	if err := dbMmbSttlStat.Error; err != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->dbMmbSttlStat.Take")
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "SttlEpctRvnInfoInqReqInfo-->db.FirstOrCreate")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E002100012)
 		return false, bcnmafiacommon.E002100012, bcnmafiacommon.E002100012Msg, bmlmafiaset.SttlEpctRvnInfoInqReply{}
 	}
-	ret.SscrpEpctRvn = strconv.FormatInt(sscrpEpctRvn, 10)
+	ret.SscrpEpctRvn = strconv.FormatInt(mmbSttlStat.UsttlPmtAmt, 10)
 
 	// 후원 정산 금액
 	ok, _, _, cartMmbHoldSposPint := GetCartMmbHoldSposPintInfo(db, pMmbInfo, pMmbInfo.MmbRegId, cartInfo.CartRegId)
@@ -680,10 +687,9 @@ func SttlEpctRvnInfoInqReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pSttlE
 	ret.SposEpctRvn = strconv.FormatInt(cartMmbHoldSposPint.SposHoldPint, 10)
 
 	// 총 예상 수익 = 구독 정산 금액 + 후원 정산 금액
-	ret.TotEpctRvn = strconv.FormatInt(sscrpEpctRvn+cartMmbHoldSposPint.SposHoldPint, 10)
+	ret.TotEpctRvn = strconv.FormatInt(mmbSttlStat.UsttlPmtAmt+cartMmbHoldSposPint.SposHoldPint, 10)
 
 	// 계산 일시
-	srvrTime, _ := utility.GetSrvrTime(db)
 	ret.CalcDtm = srvrTime.Format("2006.01.02 15:04:05")
 
 	return true, "", "", ret
