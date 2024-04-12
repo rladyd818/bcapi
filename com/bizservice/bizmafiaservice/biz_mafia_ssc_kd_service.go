@@ -2410,7 +2410,7 @@ func CartSscrpPlanPintPchReqInfo(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCar
 		dbIsExistsPrevSscrpInfo := db.Raw(`
 			SELECT EXISTS(
 				SELECT 1
-				FROM mmb_sscrp_plan
+				FROM mmb_sscrp_plan msp
 				JOIN sscrp_plan sp ON sp.sscrp_plan_reg_id = msp.sscrp_plan_reg_id
 				JOIN cart c ON c.cart_reg_id = sp.cart_reg_id
 				WHERE msp.mmb_reg_id = ? AND msp.mmb_sscrp_st_cd = ? AND DATE(msp.enddt) >= CURDATE() AND c.cart_reg_id = ?
