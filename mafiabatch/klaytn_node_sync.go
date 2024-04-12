@@ -39,6 +39,7 @@ const klaytnReconThr = uint8(30)
 type klaytnNodeSyncCtx struct {
 	bachExecCd      string
 	blockNum        uint64
+	sameBlockCnt    uint64
 	account         *blkchnAccountInfo
 	bcNodeCumErrNum uint8
 	errs            *nodeSyncError
@@ -83,7 +84,7 @@ func setWork4KlaytnNodeSync(b *batch.Batch, workName, bachExecCd string, workArg
 		return nil, err
 	}
 
-	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, account, 0, &nodeSyncError{}}
+	arg := klaytnNodeSyncCtx{bachExecCd, blkNum, 0, account, 0, &nodeSyncError{}}
 	w.SetArg(&arg)
 
 	return w, err
@@ -141,7 +142,12 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	latestBlockNum -= klaytnBufferBlockNum
 
 	if latestBlockNum < workCtx.blockNum {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+		// 간격이 버퍼의 두배수보다도 더 크면 에러 메일발송
+		if workCtx.blockNum-latestBlockNum > klaytnBufferBlockNum*2 {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+		} else {
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+		}
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.blockNum {
 		if !workCtx.errs.getSameBlock() {
@@ -149,9 +155,15 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 		}
 		workCtx.errs.setSameBlock(true)
 		utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnNodeSyncTimerFunc", "No new block to process")
+		workCtx.sameBlockCnt++
+		// 블럭이 버퍼블럭 수보다 크게 정체되어 있을 경우 에러 메일발송
+		if workCtx.sameBlockCnt > klaytnBufferBlockNum {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "No new block to process", "latestBlockNum", latestBlockNum)
+		}
 		return klaytnSyncPeriod, nil
 	}
 	workCtx.errs.setSameBlock(false)
+	workCtx.sameBlockCnt = 0
 
 	var delay = klaytnSyncPeriod
 	if latestBlockNum > (workCtx.blockNum + klaytnBlockNum2Process) {
