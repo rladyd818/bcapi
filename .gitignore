@@ -40,3 +40,14 @@ org3/
 /Godeps/
 
 .env
+.bin/webp/anim_diff
+.bin/webp/anim_dump
+.bin/webp/cwebp
+.bin/webp/dwebp
+.bin/webp/get_disto
+.bin/webp/gif2webp
+.bin/webp/img2webp
+.bin/webp/vwebp
+.bin/webp/webp_quality
+.bin/webp/webpinfo
+.bin/webp/webpmux
