@@ -35,10 +35,22 @@ const (
 	smctrtCdMafiKIP7     = "BC00300006"
 	smctrtCdReapERC20    = "BC00300007"
 
-	cartSmctrtCdERC20  = "BC01000001"
-	cartSmctrtCdERC721 = "BC01000002"
-	// cartSmctrtCdERC1155 = "BC01000003"
-	cartSmctrtCdKIP7 = "BC01000004"
+	// 스마트컨트랙트상태코드
+	smctrtStReg         = "BC00400001" //등록
+	smctrtStUnused      = "BC00400002" //미사용
+	smctrtStDel         = "BC00400003" //삭제
+	smctrtStDeployReady = "BC00400004" //배포준비중
+	smctrtStDeploying   = "BC00400005" //배포중
+	smctrtStDeployed    = "BC00400006" //배포완료
+
+	cartSmctrtCdERC20   = "BC01000001"
+	cartSmctrtCdERC721  = "BC01000002"
+	cartSmctrtCdERC1155 = "BC01000003"
+	cartSmctrtCdKIP7    = "BC01000004"
+
+	// 배치실행상태코드
+	bachExecStIng  = "BT00400001" //실행중
+	bachExecStIdle = "BT00400002" //대기중
 
 	trmsDvCdCoin  = "WL00200001"
 	trmsDvCdERC20 = "WL00200002"
@@ -66,6 +78,15 @@ const (
 	bachProcStCdProcessing = "BT00500001"
 	bachProcStCdSuc        = "BT00500002"
 	bachProcStCdFail       = "BT00500003"
+
+	// NFT카드스테이킹상태코드
+	nftCrdStkgStReg   = "NF00400001" //스테이킹등록
+	nftCrdStkgStCancl = "NF00400002" //스테이킹등록해제
+
+	// 지갑상태코드
+	wltStUsing  = "WL00100001" //사용
+	wltStUnUsed = "WL00100002" //미사용
+	wltStStop   = "WL00100003" //정지
 
 	// internal use
 	bachTrackingRedisKeyPrefix    = "Trk_"
@@ -207,7 +228,7 @@ func SetWorks(b *batch.Batch) (err error) {
 
 	dbUpdate := db.Table("bach_job")
 	dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
-	dbUpdate = dbUpdate.Update("bach_exec_st_cd", "BT00400002")
+	dbUpdate = dbUpdate.Update("bach_exec_st_cd", bachExecStIdle)
 	if dbUpdate.Error != nil {
 		utility.PrintLog(nil, bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
 		return dbUpdate.Error

@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// 배치의 상태
 const (
 	StateInited = (int)(0 + iota)
 	StateRunning
@@ -40,15 +41,16 @@ type Batch struct {
 	stop  chan bool
 }
 
+// NewBatch: 배치 생성 - 최초 1회 생성됨
 func NewBatch(parentCtx context.Context) *Batch {
 	b := Batch{
 		state: StateInited,
 	}
 
+	// 컨텍스트의 설정 - 파라미터의 컨텍스트를 이용할 경우에 대한 옵션
+	b.parent = parentCtx
 	if parentCtx == nil {
 		b.parent = context.Background()
-	} else {
-		b.parent = parentCtx
 	}
 
 	b.keys = make(map[string]interface{})
