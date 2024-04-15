@@ -144,9 +144,9 @@ func klaytnNodeSyncTimerFunc(w *batch.Work, ctx context.Context) (time.Duration,
 	if latestBlockNum < workCtx.blockNum {
 		// 간격이 버퍼의 두배수보다도 더 크면 에러 메일발송
 		if workCtx.blockNum-latestBlockNum > klaytnBufferBlockNum*2 {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< workCtx.blockNum:", workCtx.blockNum)
 		} else {
-			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< lastBlockNum:", workCtx.blockNum)
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "klaytnNodeSyncTimerFunc", "[FATAL] latestBlockNum:", latestBlockNum, "< workCtx.blockNum:", workCtx.blockNum)
 		}
 		return klaytnSyncPeriodError, errors.New("[FATAL] latest block number is smaller than last block number")
 	} else if latestBlockNum == workCtx.blockNum {
