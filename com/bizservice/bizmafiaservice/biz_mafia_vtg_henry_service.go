@@ -1724,7 +1724,7 @@ func CartVotBrdDtlsInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 개설자 여부 확인
-	_, myDbmlCartVotBrd, _, _, myDbmlCartMmbGrd = getCartNVotBrdNNtryNBrdAuthWithCheckMaster(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo)
+	_, myDbmlCartVotBrd, _, _, myDbmlCartMmbGrd = getCartNVotBrdNNtryNBrdAuthWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.CartVotBrdNo)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
