@@ -10858,6 +10858,135 @@ func PostRegV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	return reply, true, "", ""
 }
 
+// PostRegV131 : CART-17-003	게시물  등록  요청
+// @Summary :
+// @Description :
+func PostRegV131(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostRegReqV131) (bmlmafiacart.PostRegReplyV130, bool, string, string) {
+
+	var (
+		reply         bmlmafiacart.PostRegReplyV130
+		commonReq     bmlmafiassc.PostRegistrationReqV130
+		commonReqV100 bmlmafiassc.PostRegistrationReq
+		commonReply   bmlmafiassc.PostRegistrationForStreamingReply
+		encNew        *utility.ErrNCode
+
+		pushMsgData      bmlmafiacommon.PushMsgAL00100002
+		pushMsgTrmsInfos []bmlmafiacommon.MsgTrmsInfo
+		pushMsgReqInfo   map[string]string
+		resultFlag       bool
+		errCd, errMsg    string
+
+		err   error
+		tx    *gorm.DB
+		txErr error
+
+		s3Info *utility.S3Info
+	)
+
+	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
+
+	// 게시물의 첨부파일 및 투표의 첨부파일로 사용될 s3
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+
+	// DB 트랜잭션 시작
+	tx = db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "Error : tx.recover", r)
+		}
+
+		if encNew.ErrCode() != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "tx.Rollback() --> enc", encNew.TxSucess(), encNew.Name(), encNew.Error())
+			if !encNew.TxSucess() {
+				tx.Rollback()
+				return
+			}
+		}
+
+		txErr = tx.Commit().Error
+		if txErr != nil {
+			tx.Rollback()
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).SetTag("Commit").
+				SetErrCode(bcnmafiacommon.E000499999, bcnmafiacommon.E000499999Caus, bcnmafiacommon.E000499999Msg).
+				Logs(txErr)
+			return
+		}
+	}()
+
+	if err = tx.Error; err != nil {
+		encNew.SetTag("tx.Error").
+			SetErrCode(bcnmafiacommon.E000499998, bcnmafiacommon.E000499998Caus, bcnmafiacommon.E000499998Msg).
+			SetErr(err).Log()
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+
+	_ = utility.RecastStruct(pRequest, &commonReq)
+	commonReply = PostRegistrationForStreamingV131(tx, pMmbInfo, encNew, bcnmafiacart.CartBrdTypeNormal, s3Info, commonReq)
+	if encNew.ErrCode() != nil {
+		return reply, false, encNew.Code(), encNew.Msg()
+	}
+	// 게시물 첨부파일의 임시파일 삭제
+	defer func() {
+		_ = utility.RecastStruct(commonReq, &commonReqV100)
+		err = DeletePostTempFile(s3Info, commonReqV100.PostFileList)
+		if err != nil {
+			encNew.Logging("DeletePostTempFile()", err)
+		}
+	}()
+
+	// 트랜잭션에 영향 없이 수행됨. 누락된 알림 무시
+	pushMsgData.FrndNick = pMmbInfo.Nick
+	pushMsgData.CartNm = commonReply.DbmlCart.CartNm
+	pushMsgData.BrdNm = commonReply.DbmlCartBrd.BrdNm
+	pushMsgData.BltnatclTitle = getPushTitle(commonReply.DbmlCartPost.Title.String, commonReply.DbmlCartPost.Ctt)
+	pushMsgData.CartNo = commonReply.DbmlCart.CartNo
+	pushMsgData.BrdNo = commonReply.BrdNo
+	pushMsgData.BrdTypCd = commonReply.BrdTypCd
+	pushMsgData.BltnNo = commonReply.BltnNo
+
+	// 새글 등록자의 친구목록 조회
+	err = db.Select(`receiver_mi.mmb_reg_id 	MmbRegId
+							, sender_mi.mmb_reg_id 	SndgMmbRegId
+     						, receiver_md.push_id   PushId
+							`).
+		Table(`(select * from mmb_info where mmb_reg_id = ?) sender_mi`, pMmbInfo.MmbRegId).
+		// 나를 친구로 등록하고 알림 받기를 설정한 회원조회
+		Joins(`inner join (select * from mmb_frnd where mmb_frnd_reg_id = ? and notc_yn = ?) receiver_mf
+					on sender_mi.mmb_reg_id = receiver_mf.mmb_frnd_reg_id`, pMmbInfo.MmbRegId, bcnmafiacart.FlagY).
+		Joins(`inner join (select * from mmb_info where mmb_st_cd = ?) receiver_mi
+					on receiver_mi.mmb_reg_id = receiver_mf.mmb_reg_id`, bcnmafiamem.MmbStJoined).
+		// 웹으로만 사용하는 사용자는 디바이스가 없기 때문에 대량 메시지 전송함수 내에서 알림내역을 저장하고 있으므로 여기서 디바이스 없는 사용자도 함께 조회되어야 함.
+		Joins(`left join (select * from mmb_dvic where dvic_st_cd = ?) receiver_md
+					on receiver_md.mmb_reg_id = receiver_mi.mmb_reg_id`, bcnmafiamem.DvicStUsing).
+		Scan(&pushMsgTrmsInfos).Error
+	if err != nil {
+		encNew.SetTag("SscrpPostReg --> Scan(&pushMsgTrmsInfos)").
+			SetErrCode(bcnmafiacommon.E001300003, "", bcnmafiacommon.E001300003Msg).
+			SetTxCommitYn(true).
+			SetErr(err).Log()
+	}
+	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg -> Scan(&pushMsgTrmsInfos)", pushMsgTrmsInfos)
+
+	resultFlag, errMsg, pushMsgReqInfo = utility.ConvertStructToMap(pushMsgData)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> ConvertStructToMap(pushMsgData)", errMsg)
+	}
+
+	// Push 대량 발송
+	resultFlag, errCd, errMsg = utility.MsgMassTrms(db, bcnmafiacart.NotcTyCdFrnd, pushMsgTrmsInfos, pushMsgReqInfo)
+	if !resultFlag {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostReg --> MsgMassTrms", errCd, errMsg)
+	}
+
+	reply.BrdNo = commonReply.BrdNo
+	reply.BrdTypCd = commonReply.BrdTypCd
+	reply.BltnNo = commonReply.BltnNo
+	reply.StrmVideoFileList = commonReply.StrmVideoFileList
+
+	return reply, true, "", ""
+}
+
 // PostChgV130 : CART-17-004	게시물  수정  요청
 // @Summary :
 // @Description :

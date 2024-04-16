@@ -4653,6 +4653,1434 @@ func PostRegistrationForStreaming(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	return
 }
 
+// PostRegistration 게시물 등록 통합
+// Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터에 게시판 유형에 따라 처리됨.
+//
+//	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
+func PostRegistrationV131(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info,
+	pRequest bmlmafiassc.PostRegistrationReq) (reply bmlmafiassc.PostRegistrationReply) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		cartPost           dbmlmafiacart.CartPost
+		ntryCart           dbmlmafiacart.MmbNtryCartInfo
+		sscrpPlan          dbmlmafiassc.SscrpPlan
+		postSscrpPlans     []dbmlmafiassc.SscrpPlan
+		dbmlPostSscrpPlan  dbmlmafiassc.PostSscrpPlan
+		dbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan
+
+		// 게시물 처리 완료 후 가장 최후에 aws 에서 삭제할 파일 경로 목록
+		deleteAWSTmpFiles []UrlElement
+
+		existsPlan, existsVot, existsFile bool
+
+		srvrTime time.Time
+		err      error
+		crdValid *gorm.DB
+	)
+
+	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
+	pRequest.BdyRlseYn = strings.ToUpper(pRequest.BdyRlseYn)
+	pRequest.ComentRlseYn = strings.ToUpper(pRequest.ComentRlseYn)
+	pRequest.VotYn = strings.ToUpper(pRequest.VotYn)
+	pRequest.ComentWrtgYn = strings.ToUpper(pRequest.ComentWrtgYn)
+
+	// 요청정보 검사
+	if !IsValidYNWithEmpty(pRequest.FileApndYn) ||
+		!IsValidYNWithEmpty(pRequest.BdyRlseYn) ||
+		!IsValidYNWithEmpty(pRequest.ComentRlseYn) ||
+		!IsValidYNWithEmpty(pRequest.VotYn) ||
+		!IsValidYNWithEmpty(pRequest.ComentWrtgYn) {
+		encNew.SetTag("SscrpPostReg --> pRequest.FileApndYn").
+			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
+			Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+			Logs("pRequest.BdyRlseYn", pRequest.BdyRlseYn).
+			Logs("pRequest.ComentRlseYn", pRequest.ComentRlseYn).
+			Logs("pRequest.ComentRlseYn", pRequest.VotYn).
+			Logs("pRequest.ComentRlseYn", pRequest.ComentWrtgYn)
+		return
+	}
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	getCartNBrdNEntryCheckPostAuth(tx, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시판 종류와 다를 때 오류 처리
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalseString(myDbmlCartBrd.RlseYn) {
+		encNew.SetTag("PostRegistration --> !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalseString(myDbmlCartBrd.RlseYn)").
+			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
+			SetErr(err).
+			Logs(myDbmlMmbNtryCartInfo, myDbmlCartBrd)
+		return
+	}
+
+	// 첨부파일 유무
+	existsFile = IsTrueString(pRequest.FileApndYn)
+	// 플랜 유무
+	existsPlan = IsSameString(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
+	// 투표 유무
+	existsVot = IsTrueString(pRequest.VotYn) && !IsSameString(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
+
+	// 첨부파일 누락
+	if existsFile {
+		if len(pRequest.PostFileList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.PostFileList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+				Logs("pRequest.PostFileList", pRequest.PostFileList)
+			return
+		}
+	}
+
+	// 투표 누락
+	if existsVot {
+		if len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+				Logs("pRequest.PostFileList", pRequest.PostFileList)
+			return
+		}
+	}
+
+	// 플랜 누락
+	if existsPlan {
+
+		// 플랜이 있는 경우 게시물의 플랜목록이 없다면 오류
+		if len(pRequest.PostSscrpPlanList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.PostSscrpPlanList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList)
+			return
+		}
+
+		// 플랜 조회
+		for _, v := range pRequest.PostSscrpPlanList {
+			sscrpPlan.SscrpPlanNo = v.SscrpPlanNo
+			postSscrpPlans = append(postSscrpPlans, sscrpPlan)
+		}
+		// 요청에 해당하는 카르텔 플랜조회
+		crdValid = tx.Find(&postSscrpPlans, postSscrpPlans)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)").
+				SetErrCode(bcnmafiacommon.E001701101, bcnmafiacommon.E001701101Caus, bcnmafiacommon.E001701101Msg).
+				SetErr(err).
+				Logs("sscrpPlan", sscrpPlan).
+				Logs("postSscrpPlans", postSscrpPlans)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans) crdValid.RowsAffected < 1").
+				SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).
+				SetErr(err).
+				Logs("sscrpPlan", sscrpPlan).
+				Logs("postSscrpPlans", postSscrpPlans)
+			return
+		}
+		crdValid = nil
+		// encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(tx)
+
+	// -- 게시물 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
+	cartPost.CartBrdRegId = myDbmlCartBrd.CartBrdRegId
+	cartPost.PrtsCartPostRegId = ""
+	cartPost.PostLvl = 0
+	cartPost.MmbRegId = pMmbInfo.MmbRegId
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+	// 공지사항인 경우만 제목이 있음
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeNoticemttrs) == 0 {
+		cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
+	} else {
+		cartPost.Title = sql.NullString{}
+	}
+	cartPost.Ctt = pRequest.PostCtt
+	cartPost.PostStCd = bcnmafiacart.CartPosting
+	cartPost.FileApndYn = pRequest.FileApndYn
+	// 구독 게시물은 투표가 없음
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
+		cartPost.VotYn = pRequest.VotYn
+	}
+	cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(pRequest.PostFileList)), Valid: true}
+	cartPost.ComentTotCnt = 0
+	cartPost.Regdt = srvrTime
+	cartPost.Regr = pMmbInfo.MmbRegId
+	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
+	cartPost.SscrpPostInqYn = pRequest.BdyRlseYn
+	cartPost.SscrpComentInqYn = pRequest.ComentRlseYn
+	crdValid = tx.Create(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostRegistration --> Create(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+			SetErr(err).
+			Logs(cartPost)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostRegistration --> Create(&cartPost) crdValid.RowsAffected < 1").
+			SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+			Logs(cartPost)
+		return
+	}
+	crdValid = nil
+
+	// -- 첨부파일 처리
+	if existsFile {
+		// postFile 테이블에는 이미지를 포함한 첨부파일의 원본이 저장됨
+		// PostFileThumn 테이블에는 이미지의 썸네일만 저장됨
+		var (
+			postFile          dbmlmafiacart.PostFile
+			postFiles         []dbmlmafiacart.PostFile
+			postFileThumn     dbmlmafiacart.PostFileThumn
+			postFileBaseThumn dbmlmafiacart.PostFileThumn
+			postFileThumns    []dbmlmafiacart.PostFileThumn
+
+			reqPostFile bmlmafiacart.PostFileForPostChgV120
+			param       postFileProcessParam
+
+			// filename    string
+			// ext         string
+			filenameExt  string
+			destUriNPath string // 데이터베이스를 위한 최종 저장될 경로 - 원본
+			destFullUrl  string // 데이터베이스를 위한 최종 저장될 경로 - 원본
+			existComCd   bool
+		)
+
+		// 요청 파일목록 기준으로 파일 및 데이터베이스 처리
+		for _, v := range pRequest.PostFileList {
+			reqPostFile.Init()
+			reqPostFile.PostApndFileDvCd = v.PostApndFileDvCd
+			reqPostFile.PostApndFileIdx = v.PostApndFileIdx
+			reqPostFile.PostFileUrl = v.PostFileUrl
+
+			// 첨부파일구분코드 검사
+			existComCd, err = ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !existComCd {
+				encNew.SetTag("PostRegistration --> !existComCd").
+					SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+err.Error(), bcnmafiacommon.E001201996Msg).
+					SetErr(err)
+				return
+			}
+
+			param.Init()
+			param.S3Info = s3Info
+			param.SrvrTime = srvrTime
+			param.CartNo = myDbmlCart.CartNo
+			param.BrdNo = myDbmlCartBrd.BrdNo
+			param.BrdTypCd = myDbmlCartBrd.BrdTypCd
+			param.BltnNo = cartPost.BltnNo
+			param.CartPostRegId = cartPost.CartPostRegId
+			param.MmbRegId = pMmbInfo.MmbRegId
+			param.ReqPostFile = reqPostFile
+			param.TargetUrlElement = GetSplitFileUrl(v.PostFileUrl)
+
+			// 썸네일 디비모델 공통
+			postFileBaseThumn.InitPostFileThumn()
+			postFileBaseThumn.CartPostRegId = param.CartPostRegId
+			postFileBaseThumn.RegSeq = param.ReqPostFile.PostApndFileIdx
+			// 이미지를 슬라이스 하지 않기 때문에 항상 0임
+			postFileBaseThumn.ApndFileDvCd = param.ReqPostFile.PostApndFileDvCd
+			postFileBaseThumn.FileNm = param.TargetUrlElement.FilenameExt
+			postFileBaseThumn.Regdt = param.SrvrTime
+			postFileBaseThumn.Regr = param.MmbRegId
+
+			// 구독게시물 여부에 따른 분기
+			// 데이터베이스에 저장할 데이터도 함께 생성해 냄
+			if existsPlan {
+				// 구독게시물의 버킷
+				param.DestBucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, app.GetConfig().AwsBucketInfoAwsRegion)
+
+				// 원본 파일처리 - 파일을 가공
+				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
+				if encNew.ErrCode() != nil {
+					return
+				}
+
+				// 썸네일 처리
+				if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+					// 구독썸네일
+					param.CreateThumbnailsSscrpPostFile(encNew, &postFileThumns)
+					if encNew.ErrCode() != nil {
+						return
+					}
+				}
+			} else {
+				// 일반게시물의 버킷
+				param.DestBucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, app.GetConfig().AwsBucketInfoAwsRegion)
+
+				// 비구독 일반 게시물의 첨부파일 처리
+				// 원본 파일처리
+				destUriNPath, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
+				if encNew.ErrCode() != nil {
+					return
+				}
+
+				// 썸네일 처리
+				if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+					param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+					if encNew.ErrCode() != nil {
+						return
+					}
+				}
+			}
+
+			encNew.Loggingf("PostRegistration", "destUriNPath", destUriNPath, "destFullUrl", destFullUrl, "filenameExt", filenameExt)
+
+			// 이미지 썸네일에도 원본 저장
+			if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				postFileThumn = postFileBaseThumn
+				// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
+				// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
+				postFileThumn.FileLogicPath = destFullUrl
+				// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
+				// postFileThumn.FileLogicPath = destUriNPath
+				postFileThumn.FileNm = filenameExt
+				postFileThumn.ImgThumnSeq = 1
+				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
+				postFileThumns = append(postFileThumns, postFileThumn)
+			}
+
+			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
+			// pParam.S3Info.DeleteObject(pParam.TargetUrlElement.PathNFile)
+
+			// 게시물 첨부파일 정보
+			postFile.InitPostFile()
+			postFile.CartPostRegId = cartPost.CartPostRegId
+			postFile.RegSeq = v.PostApndFileIdx
+			postFile.ApndFileDvCd = v.PostApndFileDvCd
+			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
+			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
+			postFile.FileLogicPath = destFullUrl
+			// 동영상 스트리밍 변환을 위해 상태값 초기화
+			if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+			}
+			postFile.FileNm = filenameExt
+			postFile.Regdt = srvrTime
+			postFile.Regr = pMmbInfo.MmbRegId
+			postFiles = append(postFiles, postFile)
+
+			// 임시디렉토리의 파일 삭제
+			// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
+			deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
+		}
+
+		// 게시물 첨부파일 등록
+		crdValid = tx.Create(&postFiles)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&postFile)").
+				SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+				SetErr(err).
+				Logs(postFile)
+			return
+		}
+		if crdValid.RowsAffected < int64(len(postFiles)) {
+			encNew.SetTag("PostRegistration --> Create(&postFile) crdValid.RowsAffected < int64(len(postFiles))").
+				SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+				Logs(postFile).
+				Logs("게시물 등록시 첨부파일 등록 실패")
+			return
+		}
+		crdValid = nil
+
+		// 썸네일 데이터 처리
+		if len(postFileThumns) > 0 {
+			// 썸네일 테이블에 저장
+			crdValid = tx.Create(&postFileThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("PostRegistration --> Create(&postFileThumns)").
+					SetErrCode(bcnmafiacommon.E001701111, bcnmafiacommon.E001701111Caus, bcnmafiacommon.E001701111Msg).
+					SetErr(err).
+					Logs(postFile)
+				return
+			}
+			if crdValid.RowsAffected < int64(len(postFileThumns)) {
+				encNew.SetTag("PostRegistration --> Create(&postFileThumns) crdValid.RowsAffected < int64(len(postFileThumns))").
+					SetErrCode(bcnmafiacommon.E001701112, bcnmafiacommon.E001701112Caus, bcnmafiacommon.E001701112Msg).
+					Logs(postFile).
+					Logs("게시물 등록시 첨부파일 등록 실패")
+				return
+			}
+			crdValid = nil
+		}
+	}
+
+	// -- 투표여부에 따른 투표정보 등록
+	if existsVot {
+		var (
+			endDt, kstNow   time.Time
+			postVot         dbmlmafiacart.PostVot
+			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItemFile dbmlmafiacart.PostVotItemFile
+		)
+
+		// 투표종료시간
+		endDt, err = time.Parse(time.RFC3339, pRequest.VotInfo.VotEnddt)
+		if err != nil {
+			encNew.SetTag("PostRegistration --> time.Parse(time.RFC3339, pRequest.VotInfo.VotEnddt)").
+				SetErrCode(bcnmafiacommon.E001201145, bcnmafiacommon.E001201145Caus, bcnmafiacommon.E001201145Msg).
+				SetErr(err).
+				Logs(pRequest.VotInfo.VotEnddt)
+			return
+		}
+		kstNow, err = utility.GetUTCNowToKSTNow()
+		if err != nil {
+			encNew.SetTag("PostRegistration --> GetUTCNowToKSTNow()").
+				SetErrCode(bcnmafiacommon.E001201134, bcnmafiacommon.E001201134Caus, bcnmafiacommon.E001201134Msg).
+				SetErr(err)
+			return
+		}
+		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
+		if kstNow.After(endDt) {
+			encNew.SetTag("PostRegistration --> kstNow.After(endDt)").
+				SetErrCode(bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg).Log()
+			return
+		}
+
+		// 투표정보
+		postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
+		postVot.CartPostRegId = cartPost.CartPostRegId
+		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+		postVot.VotTitle = pRequest.VotInfo.VotTitle
+		postVot.VotEnddt = endDt
+		// 투표유형코드 검사
+		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
+		if !b || e != nil {
+			encNew.SetTag("PostRegistration --> ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)").
+				SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg).
+				SetErr(e)
+			return
+		}
+		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
+		postVot.VotStCd = bcnmafiacart.VotInProgress
+		postVot.Regdt = srvrTime
+		postVot.Regr = pMmbInfo.MmbRegId
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVot)", postVot)
+		// 투표정보 등록
+		crdValid = tx.Create(&postVot)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&postVot)").
+				SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+				SetErr(err)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostRegistration --> Create(&postVot) crdValid.RowsAffected < 1").
+				SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+				Logs(postVot)
+			return
+		}
+		crdValid = nil
+
+		// -- 투표항목
+		for i, v := range pRequest.VotList {
+			// 투표정보 검사
+			if len(v.VotItemNm) < 1 {
+				encNew.SetTag("PostRegistration --> len(v.VotItemNm) < 1").
+					SetErrCode(bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg).
+					Logs(v.VotItemNm)
+				return
+			}
+			// 투표항목 정보
+			postVotItem.InitPostVotItem()
+			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
+			postVotItem.PostVotRegId = postVot.PostVotRegId
+			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+			postVotItem.ItemNm = v.VotItemNm
+			postVotItem.SrtSeq = int64(i)
+			postVotItem.Regdt = srvrTime
+			// 투표항목 등록
+			crdValid = tx.Create(&postVotItem)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("PostRegistration --> Create(&postVotItem)").
+					SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+					SetErr(err).
+					Logs(postVotItem)
+				return
+			}
+			if crdValid.RowsAffected < 1 {
+				encNew.SetTag("PostRegistration --> Create(&postVotItem) crdValid.RowsAffected < 1").
+					SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+					Logs(postVotItem)
+				return
+			}
+			crdValid = nil
+
+			if len(v.VotImgUrl) > 0 {
+				// 투표항목의 첨부파일
+				postVotItemFile.InitPostVotItemFile()
+				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
+				postVotItemFile.RegSeq = int64(i)
+
+				// upload file
+				postVotItemFile.FileLogicPath, err = s3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+				if err != nil {
+					encNew.SetTag("PostRegistration --> s3Info.MoveObjectName()").
+						SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+						SetErr(err).
+						Logs(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+					return
+				}
+
+				// url 로부터 파일명 가져오기 - 파일명 길이 제한은 필요 없으므로 가공 없이 가져옴
+				postVotItemFile.FileNm, err = ExtractFilenameFromURL(postVotItemFile.FileLogicPath)
+				postVotItemFile.Regdt = srvrTime
+				postVotItemFile.Regr = pMmbInfo.MmbRegId
+				// 투표항목의 첨부파일 등록
+				crdValid = tx.Create(&postVotItemFile)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Create(&postVotItemFile)").
+						SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+						SetErr(err).
+						Logs(postVotItemFile)
+					return
+				}
+				if crdValid.RowsAffected < 1 {
+					encNew.SetTag("PostRegistration --> Create(&postVotItemFile)").
+						SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+						Logs(postVotItemFile)
+					return
+				}
+				crdValid = nil
+
+				// 삭제할 투표 임시 첨부파일
+				deleteAWSTmpFiles = append(deleteAWSTmpFiles, GetSplitFileUrl(v.VotImgUrl))
+			}
+		}
+	}
+
+	var (
+		scoreInt int64 // 카르텔 점수
+		enc      *utility.ErrNCode
+	)
+	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, myDbmlCart.CartRegId, srvrTime)
+	utility.EncConverter(enc, encNew)
+	if encNew.ErrCode() != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> GetScorAndAddHistoryV110", encNew.TxSucess(), encNew.Name(), encNew.Error())
+		// return reply, false, enc.Code(), enc.Msg()
+	}
+
+	ntryCart.CartRegId = myDbmlMmbNtryCartInfo.CartRegId
+	ntryCart.MmbRegId = pMmbInfo.MmbRegId
+	// 점수
+	ntryCart.CartAcqsScor = myDbmlMmbNtryCartInfo.CartAcqsScor + scoreInt
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	crdValid = tx.Updates(&ntryCart)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostRegistration --> Updates(&ntryCart)").
+			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+			SetErr(err).
+			Logs(ntryCart)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostRegistration --> Updates(&ntryCart) crdValid.RowsAffected < 1").
+			SetErrCode(bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg).
+			Logs(ntryCart)
+		return
+	}
+	crdValid = nil
+
+	if existsPlan {
+		// 플랜 게시물 연결
+		for _, w := range postSscrpPlans {
+			dbmlPostSscrpPlan.SscrpPlanRegId = w.SscrpPlanRegId
+			dbmlPostSscrpPlan.CartPostRegId = cartPost.CartPostRegId
+			dbmlPostSscrpPlan.Regdt = srvrTime
+			dbmlPostSscrpPlan.Regr = pMmbInfo.MmbRegId
+			dbmlPostSscrpPlans = append(dbmlPostSscrpPlans, dbmlPostSscrpPlan)
+		}
+		crdValid = tx.Create(&dbmlPostSscrpPlans)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&dbmlPostSscrpPlans)").
+				SetErrCode(bcnmafiacommon.E001701103, bcnmafiacommon.E001701103Caus, bcnmafiacommon.E001701103Msg).
+				SetErr(err).
+				Logs(dbmlPostSscrpPlans)
+			return
+		}
+		if crdValid.RowsAffected != int64(len(dbmlPostSscrpPlans)) {
+			encNew.SetTag("PostRegistration --> Create(&dbmlPostSscrpPlans) crdValid.RowsAffected != int64(len(dbmlPostSscrpPlans))").
+				SetErrCode(bcnmafiacommon.E001701104, bcnmafiacommon.E001701104Caus, bcnmafiacommon.E001701104Msg).
+				Logs(dbmlPostSscrpPlans)
+			return
+		}
+		crdValid = nil
+	}
+
+	// 임시파일의 버킷으로 설정
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	var out *s3.DeleteObjectOutput
+	// 임시파일 삭제
+	for _, tpf := range deleteAWSTmpFiles {
+		out, err = s3Info.DeleteObject(tpf.PathNFile)
+		if err != nil {
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).Loggingf("SscrpPostReg --> s3.S3Info.DeleteObject(tpf.PathNFile)", "out", out, "err", err)
+		}
+	}
+
+	reply.BrdNo = myDbmlCartBrd.BrdNo
+	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
+	reply.BltnNo = cartPost.BltnNo
+
+	reply.DbmlCart = &myDbmlCart
+	reply.DbmlCartBrd = &myDbmlCartBrd
+	reply.DbmlCartPost = &cartPost
+	reply.DbmlMmbNtryCartInfo = &myDbmlMmbNtryCartInfo
+	reply.DbmlCartBrd = &myDbmlCartBrd
+	reply.DbmlMmbNtryCartAdminInfo = &myDbmlMmbNtryCartAdminInfo
+	reply.DbmlCartMmbGrd = &myDbmlCartMmbGrd
+	reply.DbmlCartBrdAuthInfo = &myDbmlCartBrdAuthInfo
+	reply.DbmlSscrpPlan = &myDbmlSscrpPlan
+	reply.DbmlMmbSscrpPlan = &myDbmlMmbSscrpPlan
+
+	return
+}
+
+// PostRegistrationForStreaming 게시물 등록 통합
+// Description : encNew가 nil 이면 오류 발생함에 유의. 함수파라미터에 게시판 유형에 따라 처리됨.
+//
+//	pBrdTypCd는 호출한 API 가 어떤 종류의 게시판인지임.
+func PostRegistrationForStreamingV131(tx *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pBrdTypCd string, s3Info *utility.S3Info,
+	pRequest bmlmafiassc.PostRegistrationReqV130) (reply bmlmafiassc.PostRegistrationForStreamingReply) {
+
+	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
+	var (
+		myDbmlCart                 dbmlmafiacart.Cart
+		myDbmlCartBrd              dbmlmafiacart.CartBrd
+		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
+		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
+		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
+		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
+		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
+		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
+
+		cartPost           dbmlmafiacart.CartPost
+		cartPosts          []dbmlmafiacart.CartPost
+		ntryCart           dbmlmafiacart.MmbNtryCartInfo
+		sscrpPlan          dbmlmafiassc.SscrpPlan
+		postSscrpPlans     []dbmlmafiassc.SscrpPlan
+		dbmlPostSscrpPlan  dbmlmafiassc.PostSscrpPlan
+		dbmlPostSscrpPlans []dbmlmafiassc.PostSscrpPlan
+
+		strmVideoFileList []bmlmafiacart.StrmVideoFileList4ShtplPostRegReply // 반환할 스트리밍 파일 목록
+
+		// 게시물 처리 완료 후 가장 최후에 aws 에서 삭제할 파일 경로 목록
+		deleteAWSTmpFiles []UrlElement
+
+		existsPlan, existsVot, existsFile bool
+		postStCdForReg                    string
+		prtsPostRegID, ctgrCd             string
+		postLvl, postSeq                  int64
+
+		srvrTime time.Time
+		err      error
+		crdValid *gorm.DB
+	)
+
+	pRequest.FileApndYn = strings.ToUpper(pRequest.FileApndYn)
+	pRequest.BdyRlseYn = strings.ToUpper(pRequest.BdyRlseYn)
+	pRequest.ComentRlseYn = strings.ToUpper(pRequest.ComentRlseYn)
+	pRequest.VotYn = strings.ToUpper(pRequest.VotYn)
+	pRequest.ComentWrtgYn = strings.ToUpper(pRequest.ComentWrtgYn)
+
+	// 요청정보 검사
+	if !IsValidYNWithEmpty(pRequest.FileApndYn) ||
+		!IsValidYNWithEmpty(pRequest.BdyRlseYn) ||
+		!IsValidYNWithEmpty(pRequest.ComentRlseYn) ||
+		!IsValidYNWithEmpty(pRequest.VotYn) ||
+		!IsValidYNWithEmpty(pRequest.ComentWrtgYn) {
+		encNew.SetTag("SscrpPostReg --> pRequest.FileApndYn").
+			SetErrCode(bcnmafiacommon.E000499996, bcnmafiacommon.E000499996Caus, bcnmafiacommon.E000499996Msg).
+			Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+			Logs("pRequest.BdyRlseYn", pRequest.BdyRlseYn).
+			Logs("pRequest.ComentRlseYn", pRequest.ComentRlseYn).
+			Logs("pRequest.ComentRlseYn", pRequest.VotYn).
+			Logs("pRequest.ComentRlseYn", pRequest.ComentWrtgYn)
+		return
+	}
+
+	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
+	getCartNBrdNEntryCheckPostAuth(tx, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyReg,
+		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 호출된 API의 게시판 종류(pBrdTypCd)가 요청의 게시판 종류와 다를 때 오류 처리
+	IsThisBoard(bcnmafiacart.BrdTypes(pBrdTypCd), myDbmlCartBrd.BrdTypCd, encNew)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 비회원이고 공개되지 않은 게시판이라면 오류메시지 반환
+	if !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalseString(myDbmlCartBrd.RlseYn) {
+		encNew.SetTag("PostRegistration --> !isJoinedCart(myDbmlMmbNtryCartInfo.CartNtryStCd) && IsFalseString(myDbmlCartBrd.RlseYn)").
+			SetErrCode(bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg).
+			SetErr(err).
+			Logs(myDbmlMmbNtryCartInfo, myDbmlCartBrd)
+		return
+	}
+
+	// 첨부파일 유무
+	existsFile = IsTrueString(pRequest.FileApndYn)
+	// 플랜 유무
+	existsPlan = IsSameString(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
+	// 투표 유무
+	existsVot = IsTrueString(pRequest.VotYn) && !IsSameString(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp)
+	// 게시물 등록시 기본적인 상태는 게시중
+	postStCdForReg = bcnmafiacart.CartPosting
+
+	// 첨부파일 누락
+	if existsFile {
+		if len(pRequest.PostFileList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.PostFileList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+				Logs("pRequest.PostFileList", pRequest.PostFileList)
+			return
+			// 동영상이 변환중이더라도 '게시중'인 상태로 두어서 조회할 수 있게 해야 함.
+			// } else {
+			//	// 요청정보에 동영상이 하나라도 존재한다면 동영상 처리 필요
+			//	for _, f := range pRequest.PostFileList {
+			//		if IsSameString(f.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+			//			// 게시물 첨부파일에 동영상이 있다면 상태는 변환중으로 변경
+			//			postStCdForReg = bcnmafiacart.CartPostConvertingMedia
+			//			continue
+			//		}
+			//	}
+		}
+	}
+
+	// 투표 누락
+	if existsVot {
+		if len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.VotInfo.VotEnddt) < 1 || len(pRequest.VotInfo.VotTypCd) < 1 || len(pRequest.VotList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.FileApndYn", pRequest.FileApndYn).
+				Logs("pRequest.PostFileList", pRequest.PostFileList)
+			return
+		}
+	}
+
+	// 플랜 누락
+	if existsPlan {
+
+		// 플랜이 있는 경우 게시물의 플랜목록이 없다면 오류
+		if len(pRequest.PostSscrpPlanList) < 1 {
+			encNew.SetTag("PostRegistration --> len(pRequest.PostSscrpPlanList) < 1").
+				SetErrCode(bcnmafiacommon.E000499997, bcnmafiacommon.E000499997Caus, bcnmafiacommon.E000499997Msg).
+				Logs("pRequest.PostSscrpPlanList", pRequest.PostSscrpPlanList)
+			return
+		}
+
+		// 플랜 조회
+		for _, v := range pRequest.PostSscrpPlanList {
+			sscrpPlan.SscrpPlanNo = v.SscrpPlanNo
+			postSscrpPlans = append(postSscrpPlans, sscrpPlan)
+		}
+		// 요청에 해당하는 카르텔 플랜조회
+		crdValid = tx.Find(&postSscrpPlans, postSscrpPlans)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)").
+				SetErrCode(bcnmafiacommon.E001701101, bcnmafiacommon.E001701101Caus, bcnmafiacommon.E001701101Msg).
+				SetErr(err).
+				Logs("sscrpPlan", sscrpPlan).
+				Logs("postSscrpPlans", postSscrpPlans)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans) crdValid.RowsAffected < 1").
+				SetErrCode(bcnmafiacommon.E001701102, bcnmafiacommon.E001701102Caus, bcnmafiacommon.E001701102Msg).
+				SetErr(err).
+				Logs("sscrpPlan", sscrpPlan).
+				Logs("postSscrpPlans", postSscrpPlans)
+			return
+		}
+		crdValid = nil
+		// encNew.Logging("PostRegistration --> Find(&postSscrpPlans, postSscrpPlans)", pRequest.PostSscrpPlanList, postSscrpPlans)
+	}
+
+	// 동영상 관련 등록할 정보들 초기화
+	prtsPostRegID = ""
+	postLvl = 0
+	ctgrCd = ""
+	postSeq = 0
+
+	// 동영상 게시물의 요청정보 검증
+	if len(pRequest.PrtsPostNo) > 0 || len(pRequest.CtgrCd) > 0 || pRequest.PostLvl > 0 {
+
+		// 부모 게시물이 있을 때
+		if len(pRequest.PrtsPostNo) > 0 {
+			// 시리즈가 아니면 오류
+			if !IsSameString(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("PostRegistration --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500006, bcnmafiacommon.E002500006Caus, bcnmafiacommon.E002500006Msg).Log()
+					return
+				}
+			}
+
+			// 게시물 레벨이 없다면 오류
+			if pRequest.PostLvl < 1 {
+				if len(pRequest.PrtsPostNo) < 1 {
+					encNew.SetTag("PostRegistration --> len(pRequest.PrtsPostNo) > 0").
+						SetErrCode(bcnmafiacommon.E002500007, bcnmafiacommon.E002500007Caus, bcnmafiacommon.E002500007Msg).Log()
+					return
+				}
+			}
+		}
+
+		// 게시물 레벨은 게시물 대표 카테고리 코드가 시리즈인 경우만 값이 있으므로 검사
+		if pRequest.PostLvl > 1 {
+			// 부모게시물이 없다면 오류
+			if len(pRequest.PrtsPostNo) < 1 {
+				encNew.SetTag("PostRegistration --> pRequest.PostLvl > 1").
+					SetErrCode(bcnmafiacommon.E002500004, bcnmafiacommon.E002500004Caus, bcnmafiacommon.E002500004Msg).Log()
+				return
+			}
+		} else {
+			// 게시물 레벨이 0 또는 1인 경우는 상위 게시물이 존재할 수 없음
+			if len(pRequest.PrtsPostNo) > 0 {
+				encNew.SetTag("PostRegistration --> pRequest.PostLvl < 2").
+					SetErrCode(bcnmafiacommon.E002500005, bcnmafiacommon.E002500005Caus, bcnmafiacommon.E002500005Msg).Log()
+				return
+			}
+		}
+
+		// 시리즈인 경우에만 검증
+		if IsSameString(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVSers) {
+
+			// 부모 게시물의 등록아이디 구하기
+			if len(pRequest.PrtsPostNo) > 0 {
+				cartPost.BltnNo = pRequest.PrtsPostNo
+				crdValid = tx.Find(&cartPost, cartPost)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500001, bcnmafiacommon.E002500001Caus, bcnmafiacommon.E002500001Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+				if crdValid.RowsAffected < 1 {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500002, bcnmafiacommon.E002500002Caus, bcnmafiacommon.E002500002Msg).
+						Logs("cartPost", cartPost)
+					return
+				}
+				// 부모게시물등록아이디
+				prtsPostRegID = cartPost.CartPostRegId
+				cartPost.InitCartPost()
+				crdValid = nil
+
+				// 삭제된 게시물에 하위 게시물 추가 시도
+				if IsSameString(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500008, bcnmafiacommon.E002500008Caus, bcnmafiacommon.E002500008Msg).
+						Logs("cartPost", cartPost)
+					return
+				}
+
+				// 부모게시물 하위의 게시물 수 구하기
+				crdValid = tx.Model(cartPost).
+					Where(`prts_cart_post_reg_id = ?`, prtsPostRegID).
+					Where(`post_st_cd != ?`, bcnmafiacart.CartPostDeleted).
+					Find(&cartPosts)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Find pRequest.PrtsPostNo").
+						SetErrCode(bcnmafiacommon.E002500003, bcnmafiacommon.E002500003Caus, bcnmafiacommon.E002500003Msg).
+						SetErr(err).
+						Logs("cartPost", cartPost)
+					return
+				}
+				// 하위 게시물 수 + 1 = 추가할 하위 게시물의 정렬번호
+				postSeq = crdValid.RowsAffected + 1
+				cartPost.InitCartPost()
+				crdValid = nil
+			}
+			postLvl = pRequest.PostLvl
+			ctgrCd = pRequest.CtgrCd
+		} else if IsSameString(pRequest.CtgrCd, bcnmafiacart.PostCatgyMTVShrt) {
+			prtsPostRegID = ""
+			postLvl = 0
+			ctgrCd = pRequest.CtgrCd
+			postSeq = 0
+		} else {
+			prtsPostRegID = ""
+			postLvl = 0
+			ctgrCd = ""
+			postSeq = 0
+		}
+	}
+
+	// DB 시간 조회
+	srvrTime, _ = utility.GetSrvrTime(tx)
+
+	// -- 게시물 등록
+	cartPost.CartPostRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdPost, bcnmafiacart.SuffixRegIdPost)
+	cartPost.CartBrdRegId = myDbmlCartBrd.CartBrdRegId
+	cartPost.PrtsCartPostRegId = ""
+	cartPost.PostLvl = 0
+	cartPost.MmbRegId = pMmbInfo.MmbRegId
+	cartPost.PrtsCartPostRegId = prtsPostRegID
+	cartPost.PostLvl = postLvl
+	cartPost.PostRpsCtgrCd = ctgrCd
+	cartPost.SrtSeq = postSeq
+	cartPost.BltnNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+	cartPost.Title = sql.NullString{String: pRequest.PostTitle, Valid: true}
+	cartPost.Ctt = pRequest.PostCtt
+	cartPost.PostStCd = postStCdForReg
+	cartPost.FileApndYn = pRequest.FileApndYn
+	// 구독 게시물은 투표가 없음
+	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
+		cartPost.VotYn = pRequest.VotYn
+	}
+	cartPost.FileTotCnt = sql.NullInt64{Int64: int64(len(pRequest.PostFileList)), Valid: true}
+	cartPost.ComentTotCnt = 0
+	cartPost.Regdt = srvrTime
+	cartPost.Regr = pMmbInfo.MmbRegId
+	cartPost.ComentWrtgYn = bcnmafiacart.FlagY // UI상 댓글작성여부를 받는 순단이 없으므로 기본적으로 Y로 할당. 단 공지사항은 댓글작성여부를 받으므로 공지사항 등록 API에서 댓글여부를 저장해야 함.
+	cartPost.SscrpPostInqYn = pRequest.BdyRlseYn
+	cartPost.SscrpComentInqYn = pRequest.ComentRlseYn
+	crdValid = tx.Create(&cartPost)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostRegistration --> Create(&cartPost)").
+			SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+			SetErr(err).
+			Logs(cartPost)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostRegistration --> Create(&cartPost) crdValid.RowsAffected < 1").
+			SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+			Logs(cartPost)
+		return
+	}
+	crdValid = nil
+
+	// -- 첨부파일 처리
+	if existsFile {
+		// postFile 테이블에는 이미지를 포함한 첨부파일의 원본이 저장됨
+		// PostFileThumn 테이블에는 이미지의 썸네일만 저장됨
+		var (
+			postFile          dbmlmafiacart.PostFile
+			postFiles         []dbmlmafiacart.PostFile
+			postFileThumn     dbmlmafiacart.PostFileThumn
+			postFileBaseThumn dbmlmafiacart.PostFileThumn
+			postFileThumns    []dbmlmafiacart.PostFileThumn
+
+			reqPostFile bmlmafiacart.PostFileForPostChgV120
+			param       postFileProcessParam
+
+			presignedRequestInfo bmlmafiacart.PresignedRequestInfo
+			strmVideoObjectTag   bmlmafiacart.StrmVideoObjectTag
+			strmVideoFile        bmlmafiacart.StrmVideoFileList4ShtplPostRegReply
+
+			// filename    string
+			// ext         string
+			filenameExt  string
+			destUriNPath string // 데이터베이스를 위한 최종 저장될 경로 - 원본
+			destFullUrl  string // 데이터베이스를 위한 최종 저장될 경로 - 원본
+			existComCd   bool
+		)
+
+		// 요청 파일목록 기준으로 파일 및 데이터베이스 처리
+		for _, v := range pRequest.PostFileList {
+			reqPostFile.Init()
+			reqPostFile.PostApndFileDvCd = v.PostApndFileDvCd
+			reqPostFile.PostApndFileIdx = v.PostApndFileIdx
+			reqPostFile.PostFileUrl = v.PostFileUrl
+
+			// 첨부파일구분코드 검사
+			existComCd, err = ExistComCd(tx, bcnmafiacart.CdGrpIdPostApndFileDv, v.PostApndFileDvCd)
+			if !existComCd {
+				encNew.SetTag("PostRegistration --> !existComCd").
+					SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus+err.Error(), bcnmafiacommon.E001201996Msg).
+					SetErr(err)
+				return
+			}
+
+			param.Init()
+			param.S3Info = s3Info
+			param.SrvrTime = srvrTime
+			param.CartNo = myDbmlCart.CartNo
+			param.BrdNo = myDbmlCartBrd.BrdNo
+			param.BrdTypCd = myDbmlCartBrd.BrdTypCd
+			param.BltnNo = cartPost.BltnNo
+			param.CartPostRegId = cartPost.CartPostRegId
+			param.MmbRegId = pMmbInfo.MmbRegId
+			param.ReqPostFile = reqPostFile
+			param.TargetUrlElement = GetSplitFileUrl(v.PostFileUrl)
+
+			// 썸네일 디비모델 공통
+			postFileBaseThumn.InitPostFileThumn()
+			postFileBaseThumn.CartPostRegId = param.CartPostRegId
+			postFileBaseThumn.RegSeq = param.ReqPostFile.PostApndFileIdx
+			// 이미지를 슬라이스 하지 않기 때문에 항상 0임
+			postFileBaseThumn.ApndFileDvCd = param.ReqPostFile.PostApndFileDvCd
+			postFileBaseThumn.FileNm = param.TargetUrlElement.FilenameExt
+			postFileBaseThumn.Regdt = param.SrvrTime
+			postFileBaseThumn.Regr = param.MmbRegId
+
+			// 구독게시물 여부에 따른 분기
+			// 데이터베이스에 저장할 데이터도 함께 생성해 냄
+			if existsPlan {
+				// 구독게시물의 버킷
+				param.DestBucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketSscrpFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, app.GetConfig().AwsBucketInfoAwsRegion)
+
+				// TODO 동영상인 경우만 별도로 처리
+				if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+
+					{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+						// 스트리밍 비디오 객체 태그
+						strmVideoObjectTag.Init()
+						strmVideoObjectTag.CartNo = pRequest.CartNo
+						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
+						strmVideoObjectTag.BltnNo = cartPost.BltnNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
+						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
+						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
+						// 첨부파일 경로가 파일명임
+						presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, v.PostFileUrl, strmVideoObjectTag)
+						if err != nil {
+							encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpldV2()").
+								SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+								SetErr(err).
+								Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", v.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+						}
+					}
+
+					destFullUrl = presignedRequestInfo.UpldUrl
+					filenameExt = v.PostFileUrl
+				} else {
+					// 원본 파일처리 - 파일을 가공
+					destUriNPath, destFullUrl, filenameExt = param.CopyOriginalSscrpPostFile(encNew)
+					if encNew.ErrCode() != nil {
+						return
+					}
+
+					// 썸네일 처리
+					if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+						// 구독썸네일
+						param.CreateThumbnailsSscrpPostFile(encNew, &postFileThumns)
+						if encNew.ErrCode() != nil {
+							return
+						}
+					}
+				}
+			} else {
+				// 일반게시물의 버킷
+				param.DestBucketName = app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile]
+				param.DestDomainUri = utility.MakeBucketDomainUri(param.DestBucketName, app.GetConfig().AwsBucketInfoAwsRegion)
+
+				// TODO 동영상인 경우만 별도로 처리
+				if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+
+					{ // 미디어 컨버터로부터 업로드할 s3 저장소의 경로(Presigned URL) 받아오기
+						// 스트리밍 비디오 객체 태그
+						strmVideoObjectTag.Init()
+						strmVideoObjectTag.CartNo = pRequest.CartNo
+						strmVideoObjectTag.BrdNo = pRequest.BrdNo
+						strmVideoObjectTag.BrdTypCd = pBrdTypCd
+						strmVideoObjectTag.BltnNo = cartPost.BltnNo
+						strmVideoObjectTag.PostFileNo = utility.MakeBizNumber(bcnmafiacart.PrefixPostFile, bcnmafiacart.SuffixNo17)
+						strmVideoObjectTag.SetVideoWidth(v.CttMetaData.CttOrgResolWdth)
+						strmVideoObjectTag.SetVideoHeight(v.CttMetaData.CttOrgResolHght)
+						// 첨부파일 경로가 파일명임
+						presignedRequestInfo, err = getPresignedUrlForCartVideoUpldV2(pBrdTypCd, v.PostFileUrl, strmVideoObjectTag)
+						if err != nil {
+							encNew.SetTag("SscrpPostReg --> getPresignedUrlForCartVideoUpldV2()").
+								SetErrCode(bcnmafiacommon.E002400002, bcnmafiacommon.E002400002Caus, bcnmafiacommon.E002400002Msg).
+								SetErr(err).
+								Logfs("pBrdTypCd", pBrdTypCd, "v.PostFileUrl", v.PostFileUrl, "strmVideoObjectTag", strmVideoObjectTag)
+						}
+					}
+
+					destFullUrl = presignedRequestInfo.UpldUrl
+					filenameExt = v.PostFileUrl
+				} else {
+					// 비구독 일반 게시물의 첨부파일 처리
+					// 원본 파일처리
+					destUriNPath, destFullUrl, filenameExt = param.CopyOriginalPostFile(encNew)
+					if encNew.ErrCode() != nil {
+						return
+					}
+
+					// 썸네일 처리
+					if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+						param.CreateThumbnailsPostFile(encNew, &postFileThumns)
+						if encNew.ErrCode() != nil {
+							return
+						}
+					}
+				}
+			}
+
+			encNew.Loggingf("PostRegistration", "destUriNPath", destUriNPath, "destFullUrl", destFullUrl, "filenameExt", filenameExt)
+
+			// 이미지 썸네일에도 원본 저장
+			if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileImg) {
+				postFileThumn = postFileBaseThumn
+				// 파일을 제외한 경로가 저장됨. 그래서 파일명과 조합하여 사용해야 함
+				// 구독게시물의 경우는 이미지유료구분코드가 뒤에 더 추가되어야 함. 그래서 파일명과 분리된 것임
+				postFileThumn.FileLogicPath = destFullUrl
+				// 데이터베이스에 logic 경로가 full 경로라고 하여 프론트에서 조합해서 다운로드 요청하였을 때 파일명우 두번 들어가지 않도록 파일명을 제거함
+				// postFileThumn.FileLogicPath = destUriNPath
+				postFileThumn.FileNm = filenameExt
+				postFileThumn.ImgThumnSeq = 1
+				postFileThumn.ImgResolCd = string(bcnmafiacart.ImgResolSize1)
+				postFileThumns = append(postFileThumns, postFileThumn)
+			}
+
+			// 임시디렉토리의 대상 파일을 삭제는 게시물 등록 가장 마지막에 실행
+			// pParam.S3Info.DeleteObject(pParam.TargetUrlElement.PathNFile)
+
+			// 게시물 첨부파일 정보
+			postFile.InitPostFile()
+			postFile.CartPostRegId = cartPost.CartPostRegId
+			postFile.RegSeq = v.PostApndFileIdx
+			postFile.ApndFileDvCd = v.PostApndFileDvCd
+			// 기존 게시물의 호환성 문제로 전체경로를 그대로 저장
+			// 구독의 경우는 이미지유료구분코드가 원본인 구독 으로 이미 경로에 포함되어 있음
+			postFile.FileLogicPath = destFullUrl
+			// 동영상 스트리밍 변환을 위해 상태값 초기화
+			if IsSameString(v.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				postFile.PostFileStCd = string(bcnmafiacart.PostFileStReq)
+			}
+			postFile.PostFileNo = strmVideoObjectTag.PostFileNo
+			postFile.FileNm = filenameExt
+			postFile.Regdt = srvrTime
+			postFile.Regr = pMmbInfo.MmbRegId
+			postFiles = append(postFiles, postFile)
+
+			// 임시디렉토리의 파일 삭제
+			// 대상 파일을 삭제 - 삭제 오류는 별도의 처리 하지 않음
+			deleteAWSTmpFiles = append(deleteAWSTmpFiles, param.TargetUrlElement)
+
+			// 동영상인 경우 메타데이터 생성
+			if IsSameString(reqPostFile.PostApndFileDvCd, bcnmafiacart.PostApndFileVideo) {
+				strmVideoFile.StrmVideoFileIdx = postFile.RegSeq
+				strmVideoFile.StrmVideoFileUrl = postFile.FileLogicPath
+				strmVideoFile.StrmVideoUpldHeadr = presignedRequestInfo.Header
+				strmVideoFileList = append(strmVideoFileList, strmVideoFile)
+			}
+		}
+
+		// 게시물 첨부파일 등록
+		crdValid = tx.Create(&postFiles)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&postFile)").
+				SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+				SetErr(err).
+				Logs(postFile)
+			return
+		}
+		if crdValid.RowsAffected < int64(len(postFiles)) {
+			encNew.SetTag("PostRegistration --> Create(&postFile) crdValid.RowsAffected < int64(len(postFiles))").
+				SetErrCode(bcnmafiacommon.E001201083, bcnmafiacommon.E001201083Caus, bcnmafiacommon.E001201083Msg).
+				Logs(postFile).
+				Logs("게시물 등록시 첨부파일 등록 실패")
+			return
+		}
+		crdValid = nil
+
+		// 썸네일 데이터 처리
+		if len(postFileThumns) > 0 {
+			// 썸네일 테이블에 저장
+			crdValid = tx.Create(&postFileThumns)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("PostRegistration --> Create(&postFileThumns)").
+					SetErrCode(bcnmafiacommon.E001701111, bcnmafiacommon.E001701111Caus, bcnmafiacommon.E001701111Msg).
+					SetErr(err).
+					Logs(postFile)
+				return
+			}
+			if crdValid.RowsAffected < int64(len(postFileThumns)) {
+				encNew.SetTag("PostRegistration --> Create(&postFileThumns) crdValid.RowsAffected < int64(len(postFileThumns))").
+					SetErrCode(bcnmafiacommon.E001701112, bcnmafiacommon.E001701112Caus, bcnmafiacommon.E001701112Msg).
+					Logs(postFile).
+					Logs("게시물 등록시 첨부파일 등록 실패")
+				return
+			}
+			crdValid = nil
+		}
+	}
+
+	// -- 투표여부에 따른 투표정보 등록
+	if existsVot {
+		var (
+			endDt, kstNow   time.Time
+			postVot         dbmlmafiacart.PostVot
+			postVotItem     dbmlmafiacart.PostVotItem
+			postVotItemFile dbmlmafiacart.PostVotItemFile
+		)
+
+		// 투표종료시간
+		endDt, err = time.Parse(time.RFC3339, pRequest.VotInfo.VotEnddt)
+		if err != nil {
+			encNew.SetTag("PostRegistration --> time.Parse(time.RFC3339, pRequest.VotInfo.VotEnddt)").
+				SetErrCode(bcnmafiacommon.E001201145, bcnmafiacommon.E001201145Caus, bcnmafiacommon.E001201145Msg).
+				SetErr(err).
+				Logs(pRequest.VotInfo.VotEnddt)
+			return
+		}
+		// 투표종료시간이 현재시간보다 이후가 아닌 경우 오류
+		if kstNow.After(endDt) {
+			encNew.SetTag("PostRegistration --> kstNow.After(endDt)").
+				SetErrCode(bcnmafiacommon.E001201133, bcnmafiacommon.E001201133Caus, bcnmafiacommon.E001201133Msg).Log()
+			return
+		}
+
+		// 투표정보
+		postVot.PostVotRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVot, bcnmafiacart.SuffixRegIdVot)
+		postVot.CartPostRegId = cartPost.CartPostRegId
+		postVot.PostVotNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+		postVot.VotTitle = pRequest.VotInfo.VotTitle
+		postVot.VotEnddt = endDt
+		// 투표유형코드 검사
+		b, e := ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)
+		if !b || e != nil {
+			encNew.SetTag("PostRegistration --> ExistComCd(tx, bcnmafiacart.CdGrpIdVotTyp, pRequest.VotInfo.VotTypCd)").
+				SetErrCode(bcnmafiacommon.E001201996, bcnmafiacommon.E001201996Caus, bcnmafiacommon.E001201996Msg).
+				SetErr(e)
+			return
+		}
+		postVot.VotTypCd = pRequest.VotInfo.VotTypCd
+		postVot.VotStCd = bcnmafiacart.VotInProgress
+		postVot.Regdt = srvrTime
+		postVot.Regr = pMmbInfo.MmbRegId
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartNotiMttrReg --> Create(&postVot)", postVot)
+		// 투표정보 등록
+		crdValid = tx.Create(&postVot)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&postVot)").
+				SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+				SetErr(err)
+			return
+		}
+		if crdValid.RowsAffected < 1 {
+			encNew.SetTag("PostRegistration --> Create(&postVot) crdValid.RowsAffected < 1").
+				SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+				Logs(postVot)
+			return
+		}
+		crdValid = nil
+
+		// -- 투표항목
+		for i, v := range pRequest.VotList {
+			// 투표정보 검사
+			if len(v.VotItemNm) < 1 {
+				encNew.SetTag("PostRegistration --> len(v.VotItemNm) < 1").
+					SetErrCode(bcnmafiacommon.E001201995, bcnmafiacommon.E001201995Caus, bcnmafiacommon.E001201995Msg).
+					Logs(v.VotItemNm)
+				return
+			}
+			// 투표항목 정보
+			postVotItem.InitPostVotItem()
+			postVotItem.VotItemRegId = utility.MakeBizID(bcnmafiacart.PrefixRegIdVotItem, bcnmafiacart.SuffixRegIdVotItem)
+			postVotItem.PostVotRegId = postVot.PostVotRegId
+			postVotItem.VotItemNo = utility.MakeBizNumber(bcnmafiacart.PrefixString, bcnmafiacart.SuffixNumber)
+			postVotItem.ItemNm = v.VotItemNm
+			postVotItem.SrtSeq = int64(i)
+			postVotItem.Regdt = srvrTime
+			// 투표항목 등록
+			crdValid = tx.Create(&postVotItem)
+			err = crdValid.Error
+			if err != nil {
+				encNew.SetTag("PostRegistration --> Create(&postVotItem)").
+					SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+					SetErr(err).
+					Logs(postVotItem)
+				return
+			}
+			if crdValid.RowsAffected < 1 {
+				encNew.SetTag("PostRegistration --> Create(&postVotItem) crdValid.RowsAffected < 1").
+					SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+					Logs(postVotItem)
+				return
+			}
+			crdValid = nil
+
+			if len(v.VotImgUrl) > 0 {
+				// 투표항목의 첨부파일
+				postVotItemFile.InitPostVotItemFile()
+				postVotItemFile.VotItemRegId = postVotItem.VotItemRegId
+				postVotItemFile.RegSeq = int64(i)
+
+				// upload file
+				postVotItemFile.FileLogicPath, err = s3Info.MoveObjectName(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+				if err != nil {
+					encNew.SetTag("PostRegistration --> s3Info.MoveObjectName()").
+						SetErrCode(bcnmafiacommon.E001201082, bcnmafiacommon.E001201082Caus, bcnmafiacommon.E001201082Msg).
+						SetErr(err).
+						Logs(v.VotImgUrl, "", bcnmafiamem.FileUploadVotImg, myDbmlCart.CartNo, cartPost.BltnNo, strconv.FormatInt(postVotItemFile.RegSeq, 10))
+					return
+				}
+
+				// url 로부터 파일명 가져오기 - 파일명 길이 제한은 필요 없으므로 가공 없이 가져옴
+				postVotItemFile.FileNm, err = ExtractFilenameFromURL(postVotItemFile.FileLogicPath)
+				postVotItemFile.Regdt = srvrTime
+				postVotItemFile.Regr = pMmbInfo.MmbRegId
+				// 투표항목의 첨부파일 등록
+				crdValid = tx.Create(&postVotItemFile)
+				err = crdValid.Error
+				if err != nil {
+					encNew.SetTag("PostRegistration --> Create(&postVotItemFile)").
+						SetErrCode(bcnmafiacommon.E001201096, bcnmafiacommon.E001201096Caus, bcnmafiacommon.E001201096Msg).
+						SetErr(err).
+						Logs(postVotItemFile)
+					return
+				}
+				if crdValid.RowsAffected < 1 {
+					encNew.SetTag("PostRegistration --> Create(&postVotItemFile)").
+						SetErrCode(bcnmafiacommon.E001201097, bcnmafiacommon.E001201097Caus, bcnmafiacommon.E001201097Msg).
+						Logs(postVotItemFile)
+					return
+				}
+				crdValid = nil
+
+				// 삭제할 투표 임시 첨부파일
+				deleteAWSTmpFiles = append(deleteAWSTmpFiles, GetSplitFileUrl(v.VotImgUrl))
+			}
+		}
+	}
+
+	var (
+		scoreInt int64 // 카르텔 점수
+		enc      *utility.ErrNCode
+	)
+	scoreInt, enc = GetScorAndAddHistoryV110(tx, bcnmafiacart.PostRegScor, pMmbInfo, myDbmlCart.CartRegId, srvrTime)
+	utility.EncConverter(enc, encNew)
+	if encNew.ErrCode() != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "SscrpPostReg --> GetScorAndAddHistoryV110", encNew.TxSucess(), encNew.Name(), encNew.Error())
+		// return reply, false, enc.Code(), enc.Msg()
+	}
+
+	ntryCart.CartRegId = myDbmlMmbNtryCartInfo.CartRegId
+	ntryCart.MmbRegId = pMmbInfo.MmbRegId
+	// 점수
+	ntryCart.CartAcqsScor = myDbmlMmbNtryCartInfo.CartAcqsScor + scoreInt
+	ntryCart.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	ntryCart.Modifr = &sql.NullString{String: pMmbInfo.MmbRegId, Valid: true}
+	crdValid = tx.Updates(&ntryCart)
+	err = crdValid.Error
+	if err != nil {
+		encNew.SetTag("PostRegistration --> Updates(&ntryCart)").
+			SetErrCode(bcnmafiacommon.E001201998, bcnmafiacommon.E001201998Caus, bcnmafiacommon.E001201998Msg).
+			SetErr(err).
+			Logs(ntryCart)
+		return
+	}
+	if crdValid.RowsAffected < 1 {
+		encNew.SetTag("PostRegistration --> Updates(&ntryCart) crdValid.RowsAffected < 1").
+			SetErrCode(bcnmafiacommon.E001201999, bcnmafiacommon.E001201999Caus, bcnmafiacommon.E001201999Msg).
+			Logs(ntryCart)
+		return
+	}
+	crdValid = nil
+
+	if existsPlan {
+		// 플랜 게시물 연결
+		for _, w := range postSscrpPlans {
+			dbmlPostSscrpPlan.SscrpPlanRegId = w.SscrpPlanRegId
+			dbmlPostSscrpPlan.CartPostRegId = cartPost.CartPostRegId
+			dbmlPostSscrpPlan.Regdt = srvrTime
+			dbmlPostSscrpPlan.Regr = pMmbInfo.MmbRegId
+			dbmlPostSscrpPlans = append(dbmlPostSscrpPlans, dbmlPostSscrpPlan)
+		}
+		crdValid = tx.Create(&dbmlPostSscrpPlans)
+		err = crdValid.Error
+		if err != nil {
+			encNew.SetTag("PostRegistration --> Create(&dbmlPostSscrpPlans)").
+				SetErrCode(bcnmafiacommon.E001701103, bcnmafiacommon.E001701103Caus, bcnmafiacommon.E001701103Msg).
+				SetErr(err).
+				Logs(dbmlPostSscrpPlans)
+			return
+		}
+		if crdValid.RowsAffected != int64(len(dbmlPostSscrpPlans)) {
+			encNew.SetTag("PostRegistration --> Create(&dbmlPostSscrpPlans) crdValid.RowsAffected != int64(len(dbmlPostSscrpPlans))").
+				SetErrCode(bcnmafiacommon.E001701104, bcnmafiacommon.E001701104Caus, bcnmafiacommon.E001701104Msg).
+				Logs(dbmlPostSscrpPlans)
+			return
+		}
+		crdValid = nil
+	}
+
+	// 임시파일의 버킷으로 설정
+	s3Info = utility.NewS3InfoByKey(app.GetConfig().AwsBucketInfoBucketName[bcnmafiacommon.MafiaBucketFile])
+	var out *s3.DeleteObjectOutput
+	// 임시파일 삭제
+	for _, tpf := range deleteAWSTmpFiles {
+		out, err = s3Info.DeleteObject(tpf.PathNFile)
+		if err != nil {
+			utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug).Loggingf("SscrpPostReg --> s3.S3Info.DeleteObject(tpf.PathNFile)", "out", out, "err", err)
+		}
+	}
+
+	reply.BrdNo = myDbmlCartBrd.BrdNo
+	reply.BrdTypCd = myDbmlCartBrd.BrdTypCd
+	reply.BltnNo = cartPost.BltnNo
+	reply.PrtsPostNo = pRequest.PrtsPostNo
+	reply.PostLvl = pRequest.PostLvl
+	reply.CtgrCd = pRequest.CtgrCd
+	reply.SrtSeq = postSeq
+	reply.StrmVideoFileList = strmVideoFileList
+
+	reply.DbmlCart = &myDbmlCart
+	reply.DbmlCartBrd = &myDbmlCartBrd
+	reply.DbmlCartPost = &cartPost
+	reply.DbmlMmbNtryCartInfo = &myDbmlMmbNtryCartInfo
+	reply.DbmlCartBrd = &myDbmlCartBrd
+	reply.DbmlMmbNtryCartAdminInfo = &myDbmlMmbNtryCartAdminInfo
+	reply.DbmlCartMmbGrd = &myDbmlCartMmbGrd
+	reply.DbmlCartBrdAuthInfo = &myDbmlCartBrdAuthInfo
+	reply.DbmlSscrpPlan = &myDbmlSscrpPlan
+	reply.DbmlMmbSscrpPlan = &myDbmlMmbSscrpPlan
+
+	return
+}
+
 // SscrpPostReg : "SSC-02-002	구독 게시물 등록 요청"
 // @Summary :
 // @Description :

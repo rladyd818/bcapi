@@ -3123,6 +3123,20 @@ type PostRegReqV130 struct {
 	VotInfo      VotInfoForPostReg        `json:"vote_info" binding:"omitempty"`       // 투표정보
 	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`       // 투표목록
 }
+
+// PostRegReqV131 "CART-17-003	게시물 등록 요청"
+type PostRegReqV131 struct {
+	MmbNo        string                   `json:"member_number" binding:"required"`    // 회원번호
+	CartNo       string                   `json:"cartl_number" binding:"required"`     // 카르텔번호
+	BrdNo        string                   `json:"board_number" binding:"required"`     // 게시판번호
+	PostTitle    string                   `json:"post_title" binding:"omitempty"`      //게시물제목
+	PostCtt      string                   `json:"post_contents" binding:"required"`    // 게시물내용
+	FileApndYn   string                   `json:"file_appendix_fg" binding:"required"` // 파일첨부여부
+	VotYn        string                   `json:"vote_fg" binding:"required"`          // 투표여부
+	PostFileList []PostFileForPostRegV130 `json:"post_file_list" binding:"omitempty"`  // 게시물파일목록
+	VotInfo      VotInfoForPostRegV131    `json:"vote_info" binding:"omitempty"`       // 투표정보
+	VotList      []VotForPostReg          `json:"vote_list" binding:"omitempty"`       // 투표목록
+}
 type PostRegReply struct {
 	BrdNo    string `json:"board_number"`    // 게시판번호
 	BrdTypCd string `json:"board_type_code"` // 게시판유형코드
@@ -3217,6 +3231,13 @@ type VotInfoForPostReg struct {
 	VotTitle string `json:"vote_title" binding:"omitempty"`     // 투표제목
 	VotEnddt string `json:"vote_enddate" binding:"omitempty"`   // 투표종료일
 	VotTypCd string `json:"vote_type_code" binding:"omitempty"` // 투표유형코드
+}
+
+// VotInfoForPostRegV131 투표정보
+type VotInfoForPostRegV131 struct {
+	VotTitle string    `json:"vote_title" binding:"omitempty"`     // 투표제목
+	VotEnddt time.Time `json:"vote_enddate" binding:"omitempty"`   // 투표종료일
+	VotTypCd string    `json:"vote_type_code" binding:"omitempty"` // 투표유형코드
 }
 
 // VotForPostReg 투표목록
