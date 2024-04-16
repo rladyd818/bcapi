@@ -505,6 +505,11 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem
 		return
 	}
 
+	// 공개게시판이면 카르텔 가입 상태 체크하지 않음
+	if !IsFalseString(cartVotBrd.RlseYn) {
+		return
+	}
+
 	// 카르텔 가입 상태에 따른 오류 확인
 	if mmbNtryCartInfo.Wtddt == nil {
 		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
