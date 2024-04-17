@@ -259,6 +259,26 @@ func getCartNNtryNMmbGrd(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *uti
 }
 
 // 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회 및 각 항목 체크 - 미가입도 오류 없이 조회됨
+func getCartNNtryNMmbGrdWithOpen(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo string) (
+	cart dbmlmafiacart.Cart, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
+	var enc *utility.ErrNCode
+
+	cart, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getCartNNtryNMmbGrd(db, pMmbInfo, encNew, pCartNo)
+	if encNew.ErrCode() != nil {
+		return
+	}
+
+	// 카르텔 상태에 따른 오류 확인
+	if enc = getErrorMsgForCartSt(*pMmbInfo, cart.CartStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNNtryNMmbGrdWithCheckRead --> getErrorMsgForCartSt()", enc.Error())
+		utility.EncConverter(enc, encNew)
+		return
+	}
+
+	return
+}
+
+// 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회 및 각 항목 체크 - 미가입도 오류 없이 조회됨
 func getCartNNtryNMmbGrdWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo string) (
 	cart dbmlmafiacart.Cart, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
 	var enc *utility.ErrNCode
@@ -924,7 +944,7 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
 	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 투표 게시판 조회 권한을 확인
-	myDbmlCart, myDbmlMmbNtryCartInfo, _, _ = getCartNNtryNMmbGrdWithCheckRead(db, pMmbInfo, encNew, pRequest.CartNo)
+	myDbmlCart, myDbmlMmbNtryCartInfo, _, _ = getCartNNtryNMmbGrdWithOpen(db, pMmbInfo, encNew, pRequest.CartNo)
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
