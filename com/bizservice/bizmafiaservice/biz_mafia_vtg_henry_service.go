@@ -768,8 +768,8 @@ func getVotNAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 	return
 }
 
-// getVotNAuthWithCheckDefault 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회
-func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string) (
+// getVotNAuthWithCheckOpenVot 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회. 비공개 게시판인 경우 비회원은 오류
+func getVotNAuthWithCheckOpenVot(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string) (
 	cart dbmlmafiacart.Cart, cartVotBrd dbmlmafiacart.CartVotBrd, cartVot dbmlmafiacart.CartVot, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
 
 	var enc *utility.ErrNCode
@@ -785,17 +785,6 @@ func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	// 카르텔 상태에 따른 오류 확인
 	if enc = getErrorMsgForCartSt(*pMmbInfo, cart.CartStCd); enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getVotNAuthWithCheckDefault --> getErrorMsgForCartSt()", enc.Error())
-		utility.EncConverter(enc, encNew)
-		return
-	}
-
-	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getVotNAuthWithCheckDefault --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
 		return
 	}
@@ -826,23 +815,7 @@ func getVotNAuthWithCheckDefault(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 		return
 	}
 
-	return
-}
-
-// getVotNAuthWithCheckOpenVot 카르텔, 카르텔 투표 게시판, 카르텔 가입여부, 회원정보, 카르텔 등급, 게시판 관리 권한 등급 조회. 비공개 게시판인 경우 비회원은 오류
-func getVotNAuthWithCheckOpenVot(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.ErrNCode, pCartNo, pCartVotBrdNo, pCartVotNo string) (
-	cart dbmlmafiacart.Cart, cartVotBrd dbmlmafiacart.CartVotBrd, cartVot dbmlmafiacart.CartVot, mmbNtryCartInfo dbmlmafiacart.MmbNtryCartInfo, mmbInfo dbmlmafiamem.MmbInfo, cartMmbGrd dbmlmafiacart.CartMmbGrd) {
-
-	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuthWithCheckDefault(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
-
-	if IsEmptyString(cartVot.CartVotRegId) {
-		encNew.SetTag("getVotNAuthWithCheckOpenVot --> IsEmptyString(cartVot.CartVotRegId)").
-			SetErrCode(bcnmafiacommon.E002230002, bcnmafiacommon.E002230002Caus, bcnmafiacommon.E002230002Msg).
-			Logfs("cartVot", cartVot)
-		return
-	}
-
-	// 비공개 게시판인 경우 비회원은 오류
+	// 비공개 게시판인 경우
 	if IsSameString(cartVotBrd.RlseYn, bcnmafiacart.FlagN) {
 		var enc *utility.ErrNCode
 		// 카르텔 가입 상태에 따른 오류 확인
@@ -957,7 +930,7 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 비회원은 비공개인 투표는 볼 수 없음
-	if len(myDbmlMmbNtryCartInfo.MmbRegId) < 1 {
+	if !(IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
 		brdRlseYn = bcnmafiacart.FlagY
 	} else {
 		brdRlseYn = "%%"
@@ -2245,73 +2218,96 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
                     on cvb.cart_reg_id = c.cart_reg_id`, bcnmafiacart.CartVotBrdStUse, pRequest.CartVotBrdNo, myDbmlMmbNtryCartInfo.MmbRegId, bcnmafiacart.FlagY).
 		// 카르텔 투표 - 투표 상태코드가 어떻든 조회하면 됨
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ?) cv
-                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo)
+                    on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo).
+		// 카르텔 투표 이미지 - 원본
+		Joins(`inner join (select * from cart_vot_thumn_img where img_resol_cd = ?) cvti
+                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`, bcnmafiacart.ImgSize1)
 
 	// 카르텔 투표 기본 정보 조회
 	crdValid = votInfo.Session(&gorm.Session{})
-	votBaseInfo = crdValid.Select(`cv.cart_vot_reg_id									CartVotRegId
-						 , cv.cart_vot_no												CartVotNo
-						 , cv.cart_vot_st_cd                                           CartVotStCd
-						 , cv.vot_title                                                VotTitle
-						 , cv.vot_ctt                                                  VotCtt
-						 , cv.vot_strdt                                                VotStrdt
-						 , cv.vot_enddt                                                VotEnddt
-						 , cv.plrty_cho_yn                                             PlrtyChoYn
-						 , cv.coment_wrtg_yn                                           ComentWrtgYn
-						 , cv.annym_vot_yn                                             AnnymVotYn
-						 , cv.vot_prtprt_mark_cd                                       VotPrtprtMarkCd
-						 , ifnull(cv.vot_ptcn_cnt, 0)                                  VotPtcnCnt
-						, micmg.cart_mmb_grd_no                                       RqsrAuthGrdNo
-						, micmg.cart_mmb_dv_cd                                        RqsrAuthGrdCd
-						-- 투표가 진행중이고 기간내일 때만 불가여부 확인 가능함
-						, if(cv.cart_vot_st_cd = ? and now() >= cv.vot_strdt and now() <= cv.vot_enddt
-							, if(isnull(nullif(micmg.cart_mmb_grd_reg_id, '')), ?, ?)
-							, ?
-							)														RqsrVotPtcnGrdUablYn
-						, if(isnull(nullif(mcvpi.mmb_reg_id, '')), ?, ?)          	RqsrVotPtcnCpltYn
-						, if(cn.nftcnt < 1, ?, ?)									RqsrNftHoldYn
-						, cvti.img_resol_cd											ImgResolCd
-						, cvti.file_logic_path										VotOrgImgUrl
-						`,
-		// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
-		bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
-		// 카르텔투표게시판관리가능여부
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY,
-		// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
-		bcnmafiacart.FlagN, bcnmafiacart.FlagY).
-		// 요청자의 카르텔 가입 정보
-		Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
+	// 카르텔 미가입자일 때
+	if !(IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
+		votBaseInfo = crdValid.Select(`cv.cart_vot_reg_id		CartVotRegId
+										, cv.cart_vot_no				CartVotNo
+										, cv.cart_vot_st_cd             CartVotStCd
+										, cv.vot_title                  VotTitle
+										, cv.vot_ctt                    VotCtt
+										, cv.vot_strdt                  VotStrdt
+										, cv.vot_enddt                  VotEnddt
+										, cv.plrty_cho_yn               PlrtyChoYn
+										, cv.coment_wrtg_yn             ComentWrtgYn
+										, cv.annym_vot_yn               AnnymVotYn
+										, cv.vot_prtprt_mark_cd         VotPrtprtMarkCd
+										, ifnull(cv.vot_ptcn_cnt, 0)    VotPtcnCnt
+										, ''                            RqsrAuthGrdNo
+										, ''                            RqsrAuthGrdCd
+										, ''							RqsrVotPtcnGrdUablYn
+										, ''          					RqsrVotPtcnCpltYn
+										, ''							RqsrNftHoldYn
+										, cvti.img_resol_cd				ImgResolCd
+										, cvti.file_logic_path			VotOrgImgUrl`)
+	} else {
+		votBaseInfo = crdValid.Select(`cv.cart_vot_reg_id									CartVotRegId
+										, cv.cart_vot_no												CartVotNo
+										, cv.cart_vot_st_cd                                           CartVotStCd
+										, cv.vot_title                                                VotTitle
+										, cv.vot_ctt                                                  VotCtt
+										, cv.vot_strdt                                                VotStrdt
+										, cv.vot_enddt                                                VotEnddt
+										, cv.plrty_cho_yn                                             PlrtyChoYn
+										, cv.coment_wrtg_yn                                           ComentWrtgYn
+										, cv.annym_vot_yn                                             AnnymVotYn
+										, cv.vot_prtprt_mark_cd                                       VotPrtprtMarkCd
+										, ifnull(cv.vot_ptcn_cnt, 0)                                  VotPtcnCnt
+										, micmg.cart_mmb_grd_no                                       RqsrAuthGrdNo
+										, micmg.cart_mmb_dv_cd                                        RqsrAuthGrdCd
+										-- 투표가 진행중이고 기간내일 때만 불가여부 확인 가능함
+										, if(cv.cart_vot_st_cd = ? and now() >= cv.vot_strdt and now() <= cv.vot_enddt
+											, if(isnull(nullif(micmg.cart_mmb_grd_reg_id, '')), ?, ?)
+											, ?
+											)														RqsrVotPtcnGrdUablYn
+										, if(isnull(nullif(mcvpi.mmb_reg_id, '')), ?, ?)          	RqsrVotPtcnCpltYn
+										, if(cn.nftcnt < 1, ?, ?)									RqsrNftHoldYn
+										, cvti.img_resol_cd											ImgResolCd
+										, cvti.file_logic_path										VotOrgImgUrl
+										`,
+			// 요청자투표참여등급불가여부 투표상태진행중이고, 기간내이면 투표 가능 등급인 경우를 확인
+			bcnmafiacart.CartVotStIng, bcnmafiacart.FlagY, bcnmafiacart.FlagN, bcnmafiacart.FlagN,
+			// 카르텔투표게시판관리가능여부
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY,
+			// 카르텔 nft 보유여부 - 1이하이면 N, 1이상이면 Y
+			bcnmafiacart.FlagN, bcnmafiacart.FlagY).
+			// 요청자의 카르텔 가입 정보
+			Joins(`inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
                     on mnci.cart_reg_id = cvb.cart_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId).
-		// 카르텔 투표 권한
-		Joins(`left join cart_vot_auth cva
+			// 카르텔 투표 권한
+			Joins(`left join cart_vot_auth cva
                     on cva.cart_vot_reg_id = cv.cart_vot_reg_id
 						and mnci.cart_mmb_grd_reg_id = cva.cart_mmb_grd_reg_id`).
-		// 요청자 회원 정보
-		Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ? and mmb_no = ?) mi
+			// 요청자 회원 정보
+			Joins(`inner join (select * from mmb_info where mmb_reg_id = ? and mmb_st_cd = ? and mmb_no = ?) mi
                     on mi.mmb_reg_id = mnci.mmb_reg_id`, pMmbInfo.MmbRegId, bcnmafiamem.MmbStJoined, pRequest.MmbNo).
-		// 요청자의 카르텔 등급
-		Joins(`left join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) micmg
+			// 요청자의 카르텔 등급
+			Joins(`left join (select * from cart_mmb_grd where cart_reg_id = ? and use_yn = ?) micmg
                    on micmg.cart_reg_id = cvb.cart_reg_id
                        and micmg.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id
                        and cva.cart_mmb_grd_reg_id = micmg.cart_mmb_grd_reg_id`, myDbmlCart.CartRegId, bcnmafiacart.FlagY).
-		// 요청자의 카르텔 투표 참여 정보
-		Joins(`left join (select * from mmb_cart_vot_ptcn_info where mmb_reg_id = ?) mcvpi
+			// 요청자의 카르텔 투표 참여 정보
+			Joins(`left join (select * from mmb_cart_vot_ptcn_info where mmb_reg_id = ?) mcvpi
                    on mcvpi.mmb_reg_id = mnci.mmb_reg_id
                        and mcvpi.cart_vot_reg_id = cv.cart_vot_reg_id`, pMmbInfo.MmbRegId).
-		// 요청자의 카르텔 nft 보유 여부
-		Joins(`left join (select cn.cart_reg_id, cn.cur_ownr_mmb_reg_id, count(*) nftcnt from (select * from cart_nft where cur_ownr_mmb_reg_id = ? and cart_reg_id = ? and cart_nft_st_cd = ?) cn
+			// 요청자의 카르텔 nft 보유 여부
+			Joins(`left join (select cn.cart_reg_id, cn.cur_ownr_mmb_reg_id, count(*) nftcnt from (select * from cart_nft where cur_ownr_mmb_reg_id = ? and cart_reg_id = ? and cart_nft_st_cd = ?) cn
 								 inner join (select * from mmb_ntry_cart_info where cart_reg_id = ? and cart_ntry_st_cd = ? and mmb_reg_id = ?) mnci
 								on mnci.cart_reg_id = cn.cart_reg_id
 										and cn.cur_ownr_mmb_reg_id = mnci.mmb_reg_id) cn
 					on cn.cart_reg_id = c.cart_reg_id
 						and cn.cur_ownr_mmb_reg_id = mi.mmb_reg_id`,
-			// 카르텔 nft - 카르텔 nft 소유자(요청자) 등록아이디, 카르텔 등록아이디, 카르텔 nft 상태 보유중
-			pMmbInfo.MmbRegId, myDbmlCart.CartRegId, bcnmafiamem.NftCrdStHolding,
-			myDbmlCart.CartRegId, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId,
-		).
-		// 카르텔 투표 이미지 - 원본
-		Joins(`inner join (select * from cart_vot_thumn_img where img_resol_cd = ?) cvti
-                   on cvti.cart_vot_reg_id = cv.cart_vot_reg_id`, bcnmafiacart.ImgSize1)
+				// 카르텔 nft - 카르텔 nft 소유자(요청자) 등록아이디, 카르텔 등록아이디, 카르텔 nft 상태 보유중
+				pMmbInfo.MmbRegId, myDbmlCart.CartRegId, bcnmafiamem.NftCrdStHolding,
+				myDbmlCart.CartRegId, bcnmafiacart.CartNtryStJoined, pMmbInfo.MmbRegId,
+			)
+	}
 	crdValid = votBaseInfo.Find(&cartVotBaseInfoVo)
 	err = crdValid.Error
 	if err != nil {
