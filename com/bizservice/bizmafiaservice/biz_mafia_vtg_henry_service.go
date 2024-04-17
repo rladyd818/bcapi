@@ -840,6 +840,18 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 
 	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuthWithCheckOpenVot(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
 
+	var enc *utility.ErrNCode
+	// 카르텔 가입 상태에 따른 오류 확인
+	if mmbNtryCartInfo.Wtddt == nil {
+		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
+	}
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	if enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getVotNAuthWithCheckOpenVot --> getErrorMsgForCartNtrySt()", enc.Error())
+		utility.EncConverter(enc, encNew)
+		return
+	}
+
 	if !utility.StringInSlice(pRequiredCartVotStCds, cartVot.CartVotStCd) {
 		// 투표 상태에 따른 오류
 		switch cartVot.CartVotStCd {
