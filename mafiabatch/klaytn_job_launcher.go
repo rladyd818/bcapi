@@ -326,7 +326,6 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		switch job.bachJobNm {
 		case jobBachBlkGathTrsn:
 			err = handleBachGathTrsnJob(w, ctx, job)
-
 		default:
 			// need admin alarm
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
@@ -341,7 +340,7 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 	redis 의 값을 읽어들여서 새로 job 을 생성시켜 수행하게 됨 */
 	if job.state == jobStateTrack && job.trialCnt >= klaytnTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err)
 		if err == web3.NotFoundErr || err == ethereum.NotFound {
 			job.state = jobStateRun
 			job.trialCnt = 0

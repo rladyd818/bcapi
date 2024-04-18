@@ -269,7 +269,7 @@ func polygonJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inte
 
 	if job.state == jobStateTrack && job.trialCnt >= polygonTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonTrialMax4NotFound", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err.Error())
+		utility.PrintLog(nil, bcncommon.SystemLogError, "polygonTrialMax4NotFound", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err)
 		if err == web3.NotFoundErr || err == ethereum.NotFound {
 			job.state = jobStateRun
 			job.trialCnt = 0
