@@ -240,44 +240,42 @@ func klaytnJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface
 							continue
 						}
 
-						if testMode == testModeFull {
-							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-								newJob := jobItem{
-									key:        key,
-									trsnId:     key[klaytnBachRedisKeyPrefixLen:],
-									blkchnDvCd: blkchnDvCdKlaytn,
-									bachJobNm:  jobCtx.BachJobNm,
-									gathday:    jobCtx.Gathday,
-									mmbWltAddr: jobCtx.MmbWltAddr,
-									bizWltAddr: jobCtx.BizWltAddr,
-									smctrtAddr: jobCtx.SmctrtAddr,
-									smctrtNo:   jobCtx.SmctrtNo,
-									smctrtCd:   jobCtx.SmctrtCd,
-									coinTknCd:  jobCtx.CoinTknCd,
-									trsnKindCd: jobCtx.TrsnKindCd,
-									coinTknQnt: jobCtx.CoinTknQnt,
-									nftTknId:   jobCtx.NftTknId,
-									execJobCd:  jobCtx.ExecJobCd,
-									procTrsnId: jobCtx.ProcTrsnId,
-									gasPrice:   jobCtx.GasPrice,
-									gasUsed:    jobCtx.GasUsed,
-									state:      jobCtx.State,
-									nextTm:     now,
-									isWorking:  true,
-								}
+						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+							newJob := jobItem{
+								key:        key,
+								trsnId:     key[klaytnBachRedisKeyPrefixLen:],
+								blkchnDvCd: blkchnDvCdKlaytn,
+								bachJobNm:  jobCtx.BachJobNm,
+								gathday:    jobCtx.Gathday,
+								mmbWltAddr: jobCtx.MmbWltAddr,
+								bizWltAddr: jobCtx.BizWltAddr,
+								smctrtAddr: jobCtx.SmctrtAddr,
+								smctrtNo:   jobCtx.SmctrtNo,
+								smctrtCd:   jobCtx.SmctrtCd,
+								coinTknCd:  jobCtx.CoinTknCd,
+								trsnKindCd: jobCtx.TrsnKindCd,
+								coinTknQnt: jobCtx.CoinTknQnt,
+								nftTknId:   jobCtx.NftTknId,
+								execJobCd:  jobCtx.ExecJobCd,
+								procTrsnId: jobCtx.ProcTrsnId,
+								gasPrice:   jobCtx.GasPrice,
+								gasUsed:    jobCtx.GasUsed,
+								state:      jobCtx.State,
+								nextTm:     now,
+								isWorking:  true,
+							}
 
-								if newJob.state != jobStateTrack {
-									newJob.state = jobStateRun
-								}
+							if newJob.state != jobStateTrack {
+								newJob.state = jobStateRun
+							}
 
-								workCtx.mu.Lock()
-								workCtx.jobList = append(workCtx.jobList, &newJob)
-								workCtx.mu.Unlock()
+							workCtx.mu.Lock()
+							workCtx.jobList = append(workCtx.jobList, &newJob)
+							workCtx.mu.Unlock()
 
-								argList = append(argList, &newJob)
-								if len(argList) >= availNum {
-									break
-								}
+							argList = append(argList, &newJob)
+							if len(argList) >= availNum {
+								break
 							}
 						}
 					}
@@ -532,12 +530,10 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 	if job.state == jobStateUpdate {
 		trsnProc := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
-		if testMode == testModeFull {
-			dbTrsnProc := db.Model(trsnProc).Omit("proc_enddt, comm_coin_qnt").Create(trsnProc)
-			if dbTrsnProc.Error != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->dbTrsnProc", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-				return dbTrsnProc.Error
-			}
+		dbTrsnProc := db.Model(trsnProc).Omit("proc_enddt, comm_coin_qnt").Create(trsnProc)
+		if dbTrsnProc.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobFeeCharging->dbTrsnProc", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			return dbTrsnProc.Error
 		}
 
 		job.state = jobStateUpdateRedis
@@ -650,12 +646,10 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 	if job.state == jobStateUpdate {
 		aprvTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
-		if testMode == testModeFull {
-			txAprvTrsn := db.Model(&aprvTrsn).Omit("proc_enddt, coin_tkn_cd, trms_dv_cd, coin_tkn_qnt, comm_coin_qnt").Create(&aprvTrsn)
-			if txAprvTrsn.Error != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txAprvTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-				return txAprvTrsn.Error
-			}
+		txAprvTrsn := db.Model(&aprvTrsn).Omit("proc_enddt, coin_tkn_cd, trms_dv_cd, coin_tkn_qnt, comm_coin_qnt").Create(&aprvTrsn)
+		if txAprvTrsn.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txAprvTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			return txAprvTrsn.Error
 		}
 
 		job.state = jobStateUpdateRedis
@@ -696,21 +690,19 @@ func bachGathTrsnJobApprove(w *batch.Work, ctx context.Context, job *jobItem) (e
 				return err
 			}
 
-			if testMode == testModeFull {
-				if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 && strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
-					txCntz := tx.Exec(`
+			if strings.Compare(job.trsnKindCd, trsnKindCdERC20) == 0 && strings.Compare(result.trmsStCd, trmsStCdSuc) == 0 {
+				txCntz := tx.Exec(`
 					INSERT INTO mmb_wlt_cntz_info (mmb_reg_id, wlt_reg_seq, smctrt_reg_id, cntz_apv_yn)
 					SELECT wlt.mmb_reg_id, wlt.wlt_reg_seq, smctrt.smctrt_reg_id, 'Y'
 					FROM mmb_wlt wlt, smctrt_info smctrt
 					WHERE wlt.wlt_addr = ? AND wlt.coin_tkn_cd = ? AND smctrt.smctrt_addr = ?
 					ON DUPLICATE KEY UPDATE cntz_apv_yn = 'Y'
 				`, job.mmbWltAddr, job.coinTknCd, "0x"+job.smctrtAddr)
-					if txCntz.Error != nil {
-						tx.Rollback()
-						return txCntz.Error
-					} else if txCntz.RowsAffected == 0 {
-						utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txCntz", "failed to insert/update mmb_wlt_cntz_info with mmbWltAddr:"+job.mmbWltAddr, " coinTknCd:"+job.coinTknCd)
-					}
+				if txCntz.Error != nil {
+					tx.Rollback()
+					return txCntz.Error
+				} else if txCntz.RowsAffected == 0 {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobApprove->txCntz", "failed to insert/update mmb_wlt_cntz_info with mmbWltAddr:"+job.mmbWltAddr, " coinTknCd:"+job.coinTknCd)
 				}
 			}
 
@@ -818,12 +810,10 @@ func bachGathTrsnJobCoinTknTransfer(w *batch.Work, ctx context.Context, job *job
 	if job.state == jobStateUpdate {
 		sendTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathWltTrsnProc)
 
-		if testMode == testModeFull {
-			dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
-			if dbSendTrsn.Error != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-				return dbSendTrsn.Error
-			}
+		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
+		if dbSendTrsn.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobCoinTknTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			return dbSendTrsn.Error
 		}
 
 		job.state = jobStateUpdateRedis
@@ -959,12 +949,10 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 	if job.state == jobStateUpdate {
 		sendTrsn := job.updateCtx.(*dbmlmafiablk.BlkGathNftTrsnProc)
 
-		if testMode == testModeFull {
-			dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
-			if dbSendTrsn.Error != nil {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
-				return dbSendTrsn.Error
-			}
+		dbSendTrsn := db.Model(&sendTrsn).Omit("proc_enddt, comm_coin_qnt").Create(&sendTrsn)
+		if dbSendTrsn.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "bachGathTrsnJobNftTransfer->dbSendTrsn", "failed to insert new 'blk_gath_wlt_trsn_proc'")
+			return dbSendTrsn.Error
 		}
 
 		job.state = jobStateUpdateRedis
@@ -1049,11 +1037,6 @@ func bachGathTrsnJobNftTransfer(w *batch.Work, ctx context.Context, job *jobItem
 }
 
 func bachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decimal.Decimal, trsnId string, bTrsnDone bool) error {
-
-	if testMode != testModeFull {
-		return nil
-	}
-
 	updStr := map[string]interface{}{
 		"proc.proc_enddt":    gorm.Expr("now()"),
 		"proc.comm_coin_qnt": fee,
@@ -1093,16 +1076,9 @@ func bachUpdateWltTrsnProcTx(tx *gorm.DB, procTrsnId, trmsStCd string, fee decim
 		}
 		return nil
 	}
-
-	return nil
 }
 
 func bachUpdateNftTrsnProcTx(db *gorm.DB, procTrsnId, trmsStCd string, fee, bizCoinBal decimal.Decimal, trsnId, nftCrdRegId, mmbRegId, bizWltAddr, smctrtCd string, bTrsnDone bool) (err error) {
-
-	if testMode != testModeFull {
-		return nil
-	}
-
 	var txUpd *gorm.DB
 	var rows2Update int64
 	var trscTable, nftTable, nftRegIdColumn, nftStCdColumn string
@@ -1198,11 +1174,6 @@ func bachUpdateNftTrsnProcTx(db *gorm.DB, procTrsnId, trmsStCd string, fee, bizC
 }
 
 func bachUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr, coinTknCd string, coinTknQnt decimal.Decimal, coinBal *big.Int, bTkn bool, tknBalDec decimal.Decimal) error {
-
-	if testMode != testModeFull {
-		return nil
-	}
-
 	updStr := map[string]interface{}{
 		"mmb.hold_coin_qnt": gorm.Expr("mmb.hold_coin_qnt + ?", coinTknQnt),
 		"mmb.modifr":        "",
@@ -1238,16 +1209,9 @@ func bachUpdateMmbBizWltBal(tx *gorm.DB, mmbWltAddr, bizWltAddr, coinTknCd strin
 	} else {
 		return nil
 	}
-
-	return nil
 }
 
 func updateJobRedisInfo(job *jobItem) (err error) {
-
-	if testMode != testModeFull {
-		return err
-	}
-
 	defer func() {
 		if r := recover(); r != nil {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "updateJobRedisInfo", "PANIC...", r)
@@ -1285,11 +1249,6 @@ func updateJobRedisInfo(job *jobItem) (err error) {
 }
 
 func klaytnBachSendCoin(client web3.Client, sendCoinInfo *klaytnsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
-
-	if testMode != testModeFull {
-		return "", nil
-	}
-
 	var trsn *web3.Transaction
 	var errMsg string
 
@@ -1308,11 +1267,6 @@ func klaytnBachSendCoin(client web3.Client, sendCoinInfo *klaytnsdkbmlcommon.Sen
 }
 
 func klaytnSendApproveReq(client web3.Client, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, bizWltAddr, smctrtCd string, gasPrice, gasLimit int64) (trsnId string, err error) {
-
-	if testMode != testModeFull {
-		return "", nil
-	}
-
 	var errMsg string
 	var trsn *web3.Transaction
 	if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 {
@@ -1332,11 +1286,6 @@ func klaytnSendApproveReq(client web3.Client, execTxInfo *klaytnsdkbmlcommon.Exe
 }
 
 func klaytnBachTransferFrom(client web3.Client, execTxInfo *klaytnsdkbmlcommon.ExecTxInfo, mmbWltAddr, bizWltAddr, smctrtCd string, coinTknQnt *big.Int, nftTknId int64) (trsnId string, err error) {
-
-	if testMode != testModeFull {
-		return "", nil
-	}
-
 	var trsn *web3.Transaction
 	var errMsg string
 	if strings.Compare(smctrtCd, smctrtCdMafiKIP7) == 0 {

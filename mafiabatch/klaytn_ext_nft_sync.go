@@ -693,11 +693,9 @@ func insertNftInfoIntoDb(w *batch.Work, blkchnDvCd string, nftInfo *nftInfoType)
 		extNftInfo[idx].WdrwWltAddr = nftInfo.from
 	}
 
-	if testMode == testModeFull {
-		dbCreate := db.Table("extn_nft").Create(extNftInfo)
-		if dbCreate.Error != nil {
-			return dbCreate.Error
-		}
+	dbCreate := db.Table("extn_nft").Create(extNftInfo)
+	if dbCreate.Error != nil {
+		return dbCreate.Error
 	}
 
 	return nil

@@ -76,26 +76,23 @@ func stoppedMmbStatTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dur
 		"modifr":          "",
 	}
 
-	if testMode == testModeFull {
-		dbUpd := db.Table("mmb_ntry_cart_info")
-		dbUpd = dbUpd.Where("cart_ntry_st_cd = 'CA00300005' AND stop_enddt < ?", workCtx.refTm)
-		dbUpd = dbUpd.Limit(limit).Updates(updStr)
-		if dbUpd.Error != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "stoppedMmbStatTimerFunc->dbList", "failed to update... err:", dbUpd.Error)
-			workCtx.cumErrNum++
-			if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
-				return 0, batch.ErrStateError
-			} else {
-				return delay, dbUpd.Error
-			}
-		}
-
-		workCtx.done += int(dbUpd.RowsAffected)
-		if dbUpd.RowsAffected < int64(limit) {
-			return 0, io.EOF
+	dbUpd := db.Table("mmb_ntry_cart_info")
+	dbUpd = dbUpd.Where("cart_ntry_st_cd = 'CA00300005' AND stop_enddt < ?", workCtx.refTm)
+	dbUpd = dbUpd.Limit(limit).Updates(updStr)
+	if dbUpd.Error != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "stoppedMmbStatTimerFunc->dbList", "failed to update... err:", dbUpd.Error)
+		workCtx.cumErrNum++
+		if workCtx.cumErrNum >= stoppedMmbStatMaxCumErrNum {
+			return 0, batch.ErrStateError
 		} else {
-			return stoppedMmbStatDelay, nil
+			return delay, dbUpd.Error
 		}
 	}
-	return 0, io.EOF
+
+	workCtx.done += int(dbUpd.RowsAffected)
+	if dbUpd.RowsAffected < int64(limit) {
+		return 0, io.EOF
+	} else {
+		return stoppedMmbStatDelay, nil
+	}
 }

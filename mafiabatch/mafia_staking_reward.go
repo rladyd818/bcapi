@@ -427,29 +427,27 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				}
 			}()
 
-			if testMode == testModeFull {
-				// union nft
-				if len(rwrdList) > 0 {
-					txRwrd := tx.Table("mmb_nft_crd_stk_rwrd").Omit("paym_reqdt, paym_cpldt, paym_chgdt").Create(rwrdList)
-					if txRwrd.Error != nil {
-						tx.Rollback()
-						return txRwrd.Error
-					} else if txRwrd.RowsAffected != int64(len(rwrdList)) {
-						tx.Rollback()
-						return errors.New("failed to insert (union) staking reward list properly (not all columns were inserted")
-					}
+			// union nft
+			if len(rwrdList) > 0 {
+				txRwrd := tx.Table("mmb_nft_crd_stk_rwrd").Omit("paym_reqdt, paym_cpldt, paym_chgdt").Create(rwrdList)
+				if txRwrd.Error != nil {
+					tx.Rollback()
+					return txRwrd.Error
+				} else if txRwrd.RowsAffected != int64(len(rwrdList)) {
+					tx.Rollback()
+					return errors.New("failed to insert (union) staking reward list properly (not all columns were inserted")
 				}
+			}
 
-				// cartel nft
-				if len(cartRwrdList) > 0 {
-					txRwrd := tx.Table("mmb_cart_nft_stk_rwrd").Omit("paym_reqdt, paym_cpldt, paym_chgdt").Create(cartRwrdList)
-					if txRwrd.Error != nil {
-						tx.Rollback()
-						return txRwrd.Error
-					} else if txRwrd.RowsAffected != int64(len(cartRwrdList)) {
-						tx.Rollback()
-						return errors.New("failed to insert (cartel) staking reward list properly (not all columns were inserted")
-					}
+			// cartel nft
+			if len(cartRwrdList) > 0 {
+				txRwrd := tx.Table("mmb_cart_nft_stk_rwrd").Omit("paym_reqdt, paym_cpldt, paym_chgdt").Create(cartRwrdList)
+				if txRwrd.Error != nil {
+					tx.Rollback()
+					return txRwrd.Error
+				} else if txRwrd.RowsAffected != int64(len(cartRwrdList)) {
+					tx.Rollback()
+					return errors.New("failed to insert (cartel) staking reward list properly (not all columns were inserted")
 				}
 			}
 
@@ -462,72 +460,70 @@ func stakingRewardPeriodicFunc(w *batch.Work, ctx context.Context, arg interface
 				"modifr":       "",
 			}
 
-			if testMode == testModeFull {
-				txHoldStat := tx.Table("mmb_stk_rwrd_hold_stat")
-				txHoldStat = txHoldStat.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbInfo.MmbRegId, workCtx.uninStkPlcy.BlkchnDvCd, workCtx.uninStkPlcy.CoinTknCd)
-				txHoldStat = txHoldStat.Updates(updStr)
-				if txHoldStat.Error != nil {
-					tx.Rollback()
-					return txHoldStat.Error
-				} else if txHoldStat.RowsAffected > 1 {
-					tx.Rollback()
-					return errors.New("rows affected num should be 1. (not " + strconv.FormatInt(txHoldStat.RowsAffected, 10) + ")")
-				} else if txHoldStat.RowsAffected == 0 { // no rows to update... insert new one
-					holdStat := dbmlmafiastk.MmbStkRwrdHoldStat{
-						MmbRegId:    mmbInfo.MmbRegId,
-						BlkchnDvCd:  workCtx.uninStkPlcy.BlkchnDvCd,
-						CoinTknCd:   workCtx.uninStkPlcy.CoinTknCd,
-						TotRwrdQnt:  decimal.NewFromFloat(rwrdTotal),
-						TotWitdrQnt: decimal.Zero,
-						Regdt:       workCtx.endTm,
-					}
-
-					txNewHoldStat := tx.Model(holdStat)
-					txNewHoldStat = txNewHoldStat.Create(holdStat)
-					if txNewHoldStat.Error != nil {
-						tx.Rollback()
-						return txNewHoldStat.Error
-					} else if txNewHoldStat.RowsAffected != 1 {
-						tx.Rollback()
-						return errors.New("failed to insert new mmbStkRwrdHoldStat row")
-					}
+			txHoldStat := tx.Table("mmb_stk_rwrd_hold_stat")
+			txHoldStat = txHoldStat.Where("mmb_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ?", mmbInfo.MmbRegId, workCtx.uninStkPlcy.BlkchnDvCd, workCtx.uninStkPlcy.CoinTknCd)
+			txHoldStat = txHoldStat.Updates(updStr)
+			if txHoldStat.Error != nil {
+				tx.Rollback()
+				return txHoldStat.Error
+			} else if txHoldStat.RowsAffected > 1 {
+				tx.Rollback()
+				return errors.New("rows affected num should be 1. (not " + strconv.FormatInt(txHoldStat.RowsAffected, 10) + ")")
+			} else if txHoldStat.RowsAffected == 0 { // no rows to update... insert new one
+				holdStat := dbmlmafiastk.MmbStkRwrdHoldStat{
+					MmbRegId:    mmbInfo.MmbRegId,
+					BlkchnDvCd:  workCtx.uninStkPlcy.BlkchnDvCd,
+					CoinTknCd:   workCtx.uninStkPlcy.CoinTknCd,
+					TotRwrdQnt:  decimal.NewFromFloat(rwrdTotal),
+					TotWitdrQnt: decimal.Zero,
+					Regdt:       workCtx.endTm,
 				}
 
-				// 유니온 스테이킹 보상 수량 업데이트
-				updRwrdQnt := map[string]interface{}{
-					"cur_rwrd_coin_qnt": gorm.Expr("cur_rwrd_coin_qnt + ?", uninRwrdQnt),
-					"moddt":             gorm.Expr("now()"),
-					"modifr":            "",
+				txNewHoldStat := tx.Model(holdStat)
+				txNewHoldStat = txNewHoldStat.Create(holdStat)
+				if txNewHoldStat.Error != nil {
+					tx.Rollback()
+					return txNewHoldStat.Error
+				} else if txNewHoldStat.RowsAffected != 1 {
+					tx.Rollback()
+					return errors.New("failed to insert new mmbStkRwrdHoldStat row")
+				}
+			}
+
+			// 유니온 스테이킹 보상 수량 업데이트
+			updRwrdQnt := map[string]interface{}{
+				"cur_rwrd_coin_qnt": gorm.Expr("cur_rwrd_coin_qnt + ?", uninRwrdQnt),
+				"moddt":             gorm.Expr("now()"),
+				"modifr":            "",
+			}
+
+			txUninPlcy := tx.Table("stk_plcy")
+			txUninPlcy = txUninPlcy.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ? AND smctrt_reg_id = ?", workCtx.uninStkPlcy.BlkchnDvCd, workCtx.uninStkPlcy.CoinTknCd, workCtx.uninStkPlcy.SmctrtRegId)
+			txUninPlcy = txUninPlcy.Updates(updRwrdQnt)
+			if txUninPlcy.Error != nil {
+				tx.Rollback()
+				return txUninPlcy.Error
+			} else if txUninPlcy.RowsAffected != 1 {
+				tx.Rollback()
+				return errors.New("rows affected num should be 1 for union staking policy")
+			}
+
+			for cartRegId, rwrd := range rwrdQntPerCart {
+				if _, exist := workCtx.cartStkPlcy[cartRegId]; !exist {
+					continue
 				}
 
-				txUninPlcy := tx.Table("stk_plcy")
-				txUninPlcy = txUninPlcy.Where("blkchn_dv_cd = ? AND coin_tkn_cd = ? AND smctrt_reg_id = ?", workCtx.uninStkPlcy.BlkchnDvCd, workCtx.uninStkPlcy.CoinTknCd, workCtx.uninStkPlcy.SmctrtRegId)
-				txUninPlcy = txUninPlcy.Updates(updRwrdQnt)
-				if txUninPlcy.Error != nil {
+				updRwrdQnt["cur_rwrd_coin_qnt"] = gorm.Expr("cur_rwrd_coin_qnt + ?", rwrd)
+
+				txCartPlcy := tx.Table("cart_stk_plcy")
+				txCartPlcy = txCartPlcy.Where("cart_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND smctrt_reg_id = ?", cartRegId, workCtx.cartStkPlcy[cartRegId].BlkchnDvCd, workCtx.cartStkPlcy[cartRegId].CoinTknCd, workCtx.cartStkPlcy[cartRegId].SmctrtRegId)
+				txCartPlcy = txCartPlcy.Updates(updRwrdQnt)
+				if txCartPlcy.Error != nil {
 					tx.Rollback()
-					return txUninPlcy.Error
-				} else if txUninPlcy.RowsAffected != 1 {
+					return txCartPlcy.Error
+				} else if txCartPlcy.RowsAffected != 1 {
 					tx.Rollback()
-					return errors.New("rows affected num should be 1 for union staking policy")
-				}
-
-				for cartRegId, rwrd := range rwrdQntPerCart {
-					if _, exist := workCtx.cartStkPlcy[cartRegId]; !exist {
-						continue
-					}
-
-					updRwrdQnt["cur_rwrd_coin_qnt"] = gorm.Expr("cur_rwrd_coin_qnt + ?", rwrd)
-
-					txCartPlcy := tx.Table("cart_stk_plcy")
-					txCartPlcy = txCartPlcy.Where("cart_reg_id = ? AND blkchn_dv_cd = ? AND coin_tkn_cd = ? AND smctrt_reg_id = ?", cartRegId, workCtx.cartStkPlcy[cartRegId].BlkchnDvCd, workCtx.cartStkPlcy[cartRegId].CoinTknCd, workCtx.cartStkPlcy[cartRegId].SmctrtRegId)
-					txCartPlcy = txCartPlcy.Updates(updRwrdQnt)
-					if txCartPlcy.Error != nil {
-						tx.Rollback()
-						return txCartPlcy.Error
-					} else if txCartPlcy.RowsAffected != 1 {
-						tx.Rollback()
-						return errors.New("rows affected num should be 1 for cartel staking policy")
-					}
+					return errors.New("rows affected num should be 1 for cartel staking policy")
 				}
 			}
 

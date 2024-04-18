@@ -104,18 +104,16 @@ func coinPriceSyncTimerFunc(w *batch.Work, ctx context.Context) (delay time.Dura
 			}
 		}
 
-		if testMode == testModeFull {
-			dbCoinPrice := db.Table("coin_mrkp_info")
-			dbCoinPrice = dbCoinPrice.Clauses(clause.OnConflict{UpdateAll: true})
-			dbCoinPrice = dbCoinPrice.Create(coinPriceList)
-			if dbCoinPrice.Error != nil {
-				delay = coinPriceSyncPeriodError
-			}
+		dbCoinPrice := db.Table("coin_mrkp_info")
+		dbCoinPrice = dbCoinPrice.Clauses(clause.OnConflict{UpdateAll: true})
+		dbCoinPrice = dbCoinPrice.Create(coinPriceList)
+		if dbCoinPrice.Error != nil {
+			delay = coinPriceSyncPeriodError
+		}
 
-			if coinPriceSyncUseExtTimer && dbCoinPrice.Error == nil {
-				delay = 0
-				err = io.EOF
-			}
+		if coinPriceSyncUseExtTimer && dbCoinPrice.Error == nil {
+			delay = 0
+			err = io.EOF
 		}
 	} else {
 		delay = coinPriceSyncPeriodError

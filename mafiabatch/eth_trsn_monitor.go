@@ -174,15 +174,13 @@ func ethTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}, er
 				for _, key := range keys {
 					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: firstTm}
 					if rErr = rClient.GetKey(key, &newTrsn.value); rErr == nil {
-						if testMode == testModeFull {
-							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-								newTrsn.key = key
-								newTrsn.trsnId = key[ethMoniRedisKeyPrefixLen:]
+						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+							newTrsn.key = key
+							newTrsn.trsnId = key[ethMoniRedisKeyPrefixLen:]
 
-								workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
-								if len(workCtx.trsnList) >= ethMoniMaxRoutineNum {
-									break
-								}
+							workCtx.trsnList = append(workCtx.trsnList, &newTrsn)
+							if len(workCtx.trsnList) >= ethMoniMaxRoutineNum {
+								break
 							}
 						}
 					} else if rErr == redis.Nil {

@@ -142,46 +142,44 @@ func polygonJobLauncherListFunc(w *batch.Work, availNum int) (argList []interfac
 								continue
 							}
 
-							if testMode == testModeFull {
-								if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-									newJob := jobItem{
-										key:        key,
-										trsnId:     key[polygonBachRedisKeyPrefixLen:],
-										blkchnDvCd: blkchnDvCdPolygon,
-										bachJobNm:  jobCtx.BachJobNm,
-										gathday:    jobCtx.Gathday,
-										mmbWltAddr: jobCtx.MmbWltAddr,
-										bizWltAddr: jobCtx.BizWltAddr,
-										smctrtAddr: jobCtx.SmctrtAddr,
-										smctrtNo:   jobCtx.SmctrtNo,
-										smctrtCd:   jobCtx.SmctrtCd,
-										coinTknCd:  jobCtx.CoinTknCd,
-										trsnKindCd: jobCtx.TrsnKindCd,
-										coinTknQnt: jobCtx.CoinTknQnt,
-										nftTknId:   jobCtx.NftTknId,
-										execJobCd:  jobCtx.ExecJobCd,
-										procTrsnId: jobCtx.ProcTrsnId,
-										gasPrice:   jobCtx.GasPrice,
-										gasUsed:    jobCtx.GasUsed,
-										state:      jobCtx.State,
-										nextTm:     now,
-										isWorking:  false,
-									}
-
-									if newJob.state != jobStateTrack {
-										newJob.state = jobStateRun
-									}
-
-									workCtx.mu.Lock()
-									workCtx.jobList = append(workCtx.jobList, &newJob)
-									workCtx.mu.Unlock()
-
-									if len(workCtx.jobList) >= polygonJobLauncherMaxQueueNum {
-										break
-									}
-								} else {
-									utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call rename function", rErr)
+							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+								newJob := jobItem{
+									key:        key,
+									trsnId:     key[polygonBachRedisKeyPrefixLen:],
+									blkchnDvCd: blkchnDvCdPolygon,
+									bachJobNm:  jobCtx.BachJobNm,
+									gathday:    jobCtx.Gathday,
+									mmbWltAddr: jobCtx.MmbWltAddr,
+									bizWltAddr: jobCtx.BizWltAddr,
+									smctrtAddr: jobCtx.SmctrtAddr,
+									smctrtNo:   jobCtx.SmctrtNo,
+									smctrtCd:   jobCtx.SmctrtCd,
+									coinTknCd:  jobCtx.CoinTknCd,
+									trsnKindCd: jobCtx.TrsnKindCd,
+									coinTknQnt: jobCtx.CoinTknQnt,
+									nftTknId:   jobCtx.NftTknId,
+									execJobCd:  jobCtx.ExecJobCd,
+									procTrsnId: jobCtx.ProcTrsnId,
+									gasPrice:   jobCtx.GasPrice,
+									gasUsed:    jobCtx.GasUsed,
+									state:      jobCtx.State,
+									nextTm:     now,
+									isWorking:  false,
 								}
+
+								if newJob.state != jobStateTrack {
+									newJob.state = jobStateRun
+								}
+
+								workCtx.mu.Lock()
+								workCtx.jobList = append(workCtx.jobList, &newJob)
+								workCtx.mu.Unlock()
+
+								if len(workCtx.jobList) >= polygonJobLauncherMaxQueueNum {
+									break
+								}
+							} else {
+								utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call rename function", rErr)
 							}
 						} else {
 							utility.PrintLog(nil, bcncommon.SystemLogError, "polygonJobLauncherListFunc", "failed to call getKey function", rErr)

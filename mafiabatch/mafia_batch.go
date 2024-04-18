@@ -137,29 +137,10 @@ type workMgrCtx struct {
 	dbWhereStr string
 }
 
-type testModeType string
-
-const (
-	testModeFull     testModeType = "FULL"
-	testModeReadOnly testModeType = "READONLY"
-)
-
-var (
-	mgrWork  *batch.Work
-	timeZone *time.Location
-
-	testMode testModeType
-)
+var mgrWork *batch.Work
+var timeZone *time.Location
 
 func SetWorks(b *batch.Batch) (err error) {
-	// 테스트모드 설정 - testModeFull = 모두 정상실행됨
-	testMode = testModeFull
-	// -lsm=LOC 로컬모드이면 testModeReadOnly 블록체인 트랜잭션 및 DB 사용하지 않음
-	if strings.Compare(app.GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 &&
-		strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
-		testMode = testModeReadOnly
-	}
-
 	var workList []workContext
 
 	switch app.GetConfig().SystemRunMode {
@@ -167,19 +148,19 @@ func SetWorks(b *batch.Batch) (err error) {
 		workList = []workContext{
 			{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
 			{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
-			//{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
-			//{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
-			//{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
+			{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
+			{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+			{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
 			{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
-			//{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
-			//{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
-			//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
-			//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
-			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
-			//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
-			//{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
-			//{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
-			//{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
+			{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
+			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
+			{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+			{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
+			{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
+			{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
+			{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
+			{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
+			{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
 		}
 
 	// case bcncommon.SystemRunModeMafiaBatchKlaytn:
@@ -245,14 +226,12 @@ func SetWorks(b *batch.Batch) (err error) {
 
 	db := b.MustGet("db").(*gorm.DB)
 
-	if testMode == testModeFull {
-		dbUpdate := db.Table("bach_job")
-		dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
-		dbUpdate = dbUpdate.Update("bach_exec_st_cd", bachExecStIdle)
-		if dbUpdate.Error != nil {
-			utility.PrintLog(nil, bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
-			return dbUpdate.Error
-		}
+	dbUpdate := db.Table("bach_job")
+	dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
+	dbUpdate = dbUpdate.Update("bach_exec_st_cd", bachExecStIdle)
+	if dbUpdate.Error != nil {
+		utility.PrintLog(nil, bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
+		return dbUpdate.Error
 	}
 
 	mgrWork.SetArg(&workCtx)
@@ -297,35 +276,33 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
 				}
 
-				if testMode == testModeFull {
-					if len(updStr) > 0 {
-						dbUpdate := db.Table("bach_job")
-						dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
-						dbUpdate = dbUpdate.Updates(updStr)
-						if dbUpdate.Error == nil {
-							if curState == batch.StateDone {
-								if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
-									work.refTm = work.refTm.Add(1 * time.Hour)
-									work.tm2Exec = work.refTm
-									work.w = nil
-								} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
-									work.refTm = work.refTm.AddDate(0, 0, 1)
-									work.tm2Exec = work.refTm
-									work.w = nil
-								}
-							} else if curState == batch.StateStopped {
+				if len(updStr) > 0 {
+					dbUpdate := db.Table("bach_job")
+					dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
+					dbUpdate = dbUpdate.Updates(updStr)
+					if dbUpdate.Error == nil {
+						if curState == batch.StateDone {
+							if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+								work.refTm = work.refTm.Add(1 * time.Hour)
+								work.tm2Exec = work.refTm
 								work.w = nil
-							} else if curState == batch.StateError {
-								if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
-									work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
-									work.w = nil
-								}
+							} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+								work.refTm = work.refTm.AddDate(0, 0, 1)
+								work.tm2Exec = work.refTm
+								work.w = nil
 							}
-
-							work.lastState = curState
-						} else {
-							utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+						} else if curState == batch.StateStopped {
+							work.w = nil
+						} else if curState == batch.StateError {
+							if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
+								work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
+								work.w = nil
+							}
 						}
+
+						work.lastState = curState
+					} else {
+						utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 					}
 				}
 			}
@@ -460,24 +437,22 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			continue
 		}
 
-		if testMode == testModeFull {
-			if len(updStr) > 0 {
-				dbUpdate := db.Table("bach_job")
-				dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
-				dbUpdate = dbUpdate.Updates(updStr)
-				if dbUpdate.Error == nil {
-					if err == io.EOF {
-						if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
-							work.refTm = work.refTm.Add(1 * time.Hour)
-							work.tm2Exec = work.refTm
-						} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
-							work.refTm = work.refTm.AddDate(0, 0, 1)
-							work.tm2Exec = work.refTm
-						}
+		if len(updStr) > 0 {
+			dbUpdate := db.Table("bach_job")
+			dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
+			dbUpdate = dbUpdate.Updates(updStr)
+			if dbUpdate.Error == nil {
+				if err == io.EOF {
+					if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+						work.refTm = work.refTm.Add(1 * time.Hour)
+						work.tm2Exec = work.refTm
+					} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+						work.refTm = work.refTm.AddDate(0, 0, 1)
+						work.tm2Exec = work.refTm
 					}
-				} else {
-					utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 				}
+			} else {
+				utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 			}
 		}
 	}
@@ -532,11 +507,8 @@ func calcNextBachTm(bachExecCycCd, strHr string, lastTm time.Time) (at time.Time
 
 // utility functions
 func updateBachValue(db *gorm.DB, bachExecCd, bachValue string) error {
-	if testMode == testModeFull {
-		dbUpdate := db.Table("bach_job")
-		dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
-		dbUpdate = dbUpdate.Update("bach_value", bachValue)
-		return dbUpdate.Error
-	}
-	return nil
+	dbUpdate := db.Table("bach_job")
+	dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
+	dbUpdate = dbUpdate.Update("bach_value", bachValue)
+	return dbUpdate.Error
 }
