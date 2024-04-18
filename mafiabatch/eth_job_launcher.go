@@ -8,6 +8,7 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
+	"github.com/gochain/web3"
 	"math/big"
 	"strings"
 	"sync"
@@ -274,9 +275,14 @@ func ethJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg interfac
 
 	if job.state == jobStateTrack && job.trialCnt >= ethTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
-		job.execJobCd = bachExecJobCdClearOnError
-		job.state = jobStateClear
+		utility.PrintLog(nil, bcncommon.SystemLogError, "ethTrialMax4NotFound", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err.Error())
+		if err == web3.NotFoundErr || err == ethereum.NotFound {
+			job.state = jobStateRun
+			job.trialCnt = 0
+		} else {
+			job.execJobCd = bachExecJobCdClearOnError
+			job.state = jobStateClear
+		}
 	} else if job.trialCnt >= ethTrialMax {
 		// need admin alarm
 		utility.PrintLog(nil, bcncommon.SystemLogError, "ethJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
