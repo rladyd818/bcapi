@@ -173,13 +173,15 @@ func polygonTrsnMoniListFunc(w *batch.Work, availNum int) (argList []interface{}
 				for _, key := range keys {
 					newTrsn := trsnMoniItem{step: moniStateTrack, nextTm: firstTm}
 					if rErr = rClient.GetKey(key, &newTrsn.value); rErr == nil {
-						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newTrsn.key = key
-							newTrsn.trsnId = key[polygonMoniRedisKeyPrefixLen:]
+						if testMode == testModeFull {
+							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+								newTrsn.key = key
+								newTrsn.trsnId = key[polygonMoniRedisKeyPrefixLen:]
 
-							argList = append(argList, &newTrsn)
-							if len(argList) >= availNum {
-								break
+								argList = append(argList, &newTrsn)
+								if len(argList) >= availNum {
+									break
+								}
 							}
 						}
 					} else if rErr == redis.Nil {
