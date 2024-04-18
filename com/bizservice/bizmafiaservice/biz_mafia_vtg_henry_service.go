@@ -942,7 +942,7 @@ func CartVotBrdListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 비회원은 비공개인 투표는 볼 수 없음
-	if !(IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
+	if !(!IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
 		brdRlseYn = bcnmafiacart.FlagY
 	} else {
 		brdRlseYn = "%%"
@@ -2238,7 +2238,7 @@ func CartVotInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	// 카르텔 투표 기본 정보 조회
 	crdValid = votInfo.Session(&gorm.Session{})
 	// 카르텔 미가입자일 때
-	if !(IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
+	if !(!IsEmptyString(myDbmlMmbNtryCartInfo.MmbRegId) && IsSameString(myDbmlMmbNtryCartInfo.CartNtryStCd, bcnmafiacart.CartNtryStJoined)) {
 		votBaseInfo = crdValid.Select(`cv.cart_vot_reg_id		CartVotRegId
 										, cv.cart_vot_no				CartVotNo
 										, cv.cart_vot_st_cd             CartVotStCd
