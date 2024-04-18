@@ -140,6 +140,7 @@ type workMgrCtx struct {
 type testModeType string
 
 const (
+	debugModeFlag                 = false
 	testModeFull     testModeType = "FULL"
 	testModeReadOnly testModeType = "READONLY"
 )
@@ -153,10 +154,9 @@ var (
 
 func SetWorks(b *batch.Batch) (err error) {
 	// 테스트모드 설정 - testModeFull = 모두 정상실행됨
-	testMode = testModeFull
-	// -lsm=LOC 로컬모드이면 testModeReadOnly 블록체인 트랜잭션 및 DB 사용하지 않음
-	if strings.Compare(app.GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 &&
-		strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
+	if debugModeFlag {
+		testMode = testModeFull
+	} else {
 		testMode = testModeReadOnly
 	}
 
@@ -166,20 +166,20 @@ func SetWorks(b *batch.Batch) (err error) {
 	case bcncommon.SystemRunModeMafiaBatch:
 		workList = []workContext{
 			{name: "AccountSync", setFunc: setWork4AccountSync, bachExecCd: "BT00100001"},
-			{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
-			{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
-			{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
-			{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
+			//{name: "KlaytnNodeSync", setFunc: setWork4KlaytnNodeSync, bachExecCd: "BT00100002"},
+			//{name: "KlaytnTrsnMonitor", setFunc: setWork4KlaytnTrsnMoni, bachExecCd: "BT00100003"},
+			//{name: "StakingRewardCalc", setFunc: setWork4StakingReward, bachExecCd: "BT00100004"},
+			//{name: "KlaytnExtNftSync", setFunc: setWork4KlaytnExtNftSync, bachExecCd: "BT00100005"},
 			{name: "KlaytnJobLauncher", setFunc: setWork4KlaytnJobLauncher, bachExecCd: "BT00100006"},
-			{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
-			{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
-			{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
-			{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
-			{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
-			{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
-			{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
-			{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
-			{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
+			//{name: "StoppedMemberStatus", setFunc: setWork4StoppedMmbStat, bachExecCd: "BT00100007"},
+			//{name: "CoinPriceSync", setFunc: setWork4CoinPriceSync, bachExecCd: "BT00100008"},
+			//{name: "EthNodeSync", setFunc: setWork4EthNodeSync, bachExecCd: "BT00100009"},
+			//{name: "EthTrsnMonitor", setFunc: setWork4EthTrsnMoni, bachExecCd: "BT00100010"},
+			//{name: "EthExtNftSync", setFunc: setWork4EthExtNftSync, bachExecCd: "BT00100011"},
+			//{name: "EthJobLauncher", setFunc: setWork4EthJobLauncher, bachExecCd: "BT00100012"},
+			//{name: "PolygonNodeSync", setFunc: setWork4PolygonNodeSync, bachExecCd: "BT00100013"},
+			//{name: "PolygonTrsnMonitor", setFunc: setWork4PolygonTrsnMoni, bachExecCd: "BT00100014"},
+			//{name: "PolygonJobLauncher", setFunc: setWork4PolygonJobLauncher, bachExecCd: "BT00100015"},
 		}
 
 	// case bcncommon.SystemRunModeMafiaBatchKlaytn:
@@ -352,7 +352,10 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 	}
 
 	// for test only
-	// bachJobs[1].BachExecInsttCd = "BT00200001"
+	if testMode != testModeFull {
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "workMgrTimerFunc", "mafia_batch test mode", "jobs", bachJobs)
+		bachJobs[1].BachExecInsttCd = "BT00200001"
+	}
 
 	now, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {

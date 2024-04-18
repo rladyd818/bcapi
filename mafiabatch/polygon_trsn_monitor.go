@@ -34,7 +34,7 @@ const polygonTrialMax2 = polygonTrialMax1 + 10 // 10min + (2min x 10) = 10min + 
 const polygonTrialMax3 = polygonTrialMax2 + 6  // 30min + (5min x 6) = 30min + 30min = 1hour
 const polygonTrialMax4 = polygonTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
 
-const polygonTrialMax4NotFound = polygonTrialMax3
+const polygonTrialMax4NotFound = polygonTrialMax4
 const polygonTrialMax = polygonTrialMax4
 
 type trsnMoniCtx struct {
@@ -366,7 +366,7 @@ func polygonTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId stri
 	} else {
 		if err == web3.NotFoundErr {
 			utility.PrintLog(nil, bcncommon.SystemLogTrace, "polygonTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Not Found")
-			return statusNotFound, nil, nil
+			return statusNotFound, nil, err
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "polygonTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+err.Error())
 			return statusError, nil, err
