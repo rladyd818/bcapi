@@ -447,62 +447,64 @@ func insertCoinTknTrscInfo(w *batch.Work, blkchnDvCd, coinTknCd, trmsDvCd, rcvMm
 		}
 	}()
 
-	txWltHist := tx.Exec(`
+	if testMode == testModeFull {
+		txWltHist := tx.Exec(`
 					INSERT INTO mmb_wlt_hist (log_credt, mmb_reg_id, wlt_reg_seq, wlt_hist_dv_cd, blkchn_dv_cd, coin_tkn_cd, wlt_nm, wlt_st_cd, prvkey_file_path, wlt_addr, wlt_psw, hold_coin_qnt, biz_wlt_reg_id, regdt, regr)
 					SELECT now(6), wlt.mmb_reg_id, wlt.wlt_reg_seq, 'WL00800002', wlt.blkchn_dv_cd, wlt.coin_tkn_cd, wlt.wlt_nm, wlt.wlt_st_cd, wlt.prvkey_file_path, wlt.wlt_addr, wlt.wlt_psw, wlt.hold_coin_qnt, wlt.biz_wlt_reg_id, now(), ''
 					FROM mmb_wlt wlt
 					WHERE wlt.mmb_reg_id = ? AND wlt.coin_tkn_cd = ?
 				`, rcvMmbRegId, coinTknCd)
-	if txWltHist.Error != nil {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist. err:"+txWltHist.Error.Error())
-		return txWltHist.Error
-	} else if txWltHist.RowsAffected != 1 {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist (duplicate?)")
-		return errors.New("failed to insert into mmb_wlt_hist")
-	}
+		if txWltHist.Error != nil {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist. err:"+txWltHist.Error.Error())
+			return txWltHist.Error
+		} else if txWltHist.RowsAffected != 1 {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "insertCoinTknTrscInfo", "failed to insert into mmb_wlt_hist (duplicate?)")
+			return errors.New("failed to insert into mmb_wlt_hist")
+		}
 
-	dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
-	if dbMmbWltTrscInfo.Error != nil {
-		tx.Rollback()
-		return dbMmbWltTrscInfo.Error
-	}
+		dbMmbWltTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&wltTrsc).Omit("wdrw_mmb_reg_id, mmb_reg_id, wlt_reg_seq").Create(&wltTrsc)
+		if dbMmbWltTrscInfo.Error != nil {
+			tx.Rollback()
+			return dbMmbWltTrscInfo.Error
+		}
 
-	dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("nft_tkn_id, comm_coin_qnt").Create(&blkTrsn)
-	if dbBlkGathTrsn.Error != nil {
-		tx.Rollback()
-		return dbBlkGathTrsn.Error
-	} else if dbBlkGathTrsn.RowsAffected == 0 {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
-		return nil // nothing to do since it's duplicate
-	}
+		dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("nft_tkn_id, comm_coin_qnt").Create(&blkTrsn)
+		if dbBlkGathTrsn.Error != nil {
+			tx.Rollback()
+			return dbBlkGathTrsn.Error
+		} else if dbBlkGathTrsn.RowsAffected == 0 {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertCoinTknTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+rcvMmbWltAddr)
+			return nil // nothing to do since it's duplicate
+		}
 
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		tx.Rollback()
-		return errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
+		rClient := utility.RedisInit()
+		if rClient == nil {
+			tx.Rollback()
+			return errors.New("failed to initialize redis")
+		}
+		defer rClient.Close()
 
-	jobCtx := jobItemCtx{
-		BachJobNm:  jobBachBlkGathTrsn,
-		Gathday:    srchRslt.SrvrTime,
-		MmbWltAddr: rcvMmbWltAddr,
-		BizWltAddr: srchRslt.BizWltAddr,
-		SmctrtAddr: smctrtAddr,
-		SmctrtNo:   smctrtNo,
-		SmctrtCd:   smctrtCd,
-		CoinTknCd:  coinTknCd,
-		TrsnKindCd: trsnKindCd,
-		CoinTknQnt: trmsVal,
-	}
+		jobCtx := jobItemCtx{
+			BachJobNm:  jobBachBlkGathTrsn,
+			Gathday:    srchRslt.SrvrTime,
+			MmbWltAddr: rcvMmbWltAddr,
+			BizWltAddr: srchRslt.BizWltAddr,
+			SmctrtAddr: smctrtAddr,
+			SmctrtNo:   smctrtNo,
+			SmctrtCd:   smctrtCd,
+			CoinTknCd:  coinTknCd,
+			TrsnKindCd: trsnKindCd,
+			CoinTknQnt: trmsVal,
+		}
 
-	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
-	if err != nil {
-		tx.Rollback()
-		return err
+		err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
 	}
 
 	tx = tx.Commit()
@@ -587,49 +589,51 @@ func insertUnionNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId
 		}
 	}()
 
-	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&nftTrsc)
-	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
-	dbNftTrscInfo = dbNftTrscInfo.Create(&nftTrsc)
-	if dbNftTrscInfo.Error != nil {
-		tx.Rollback()
-		return dbNftTrscInfo.Error
-	}
+	if testMode == testModeFull {
+		dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&nftTrsc)
+		dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
+		dbNftTrscInfo = dbNftTrscInfo.Create(&nftTrsc)
+		if dbNftTrscInfo.Error != nil {
+			tx.Rollback()
+			return dbNftTrscInfo.Error
+		}
 
-	dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("comm_coin_qnt").Create(&blkTrsn)
-	if dbBlkGathTrsn.Error != nil {
-		tx.Rollback()
-		return dbBlkGathTrsn.Error
-	} else if dbBlkGathTrsn.RowsAffected == 0 {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertUnionNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
-		return nil // nothing to do since it's duplicate
-	}
+		dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("comm_coin_qnt").Create(&blkTrsn)
+		if dbBlkGathTrsn.Error != nil {
+			tx.Rollback()
+			return dbBlkGathTrsn.Error
+		} else if dbBlkGathTrsn.RowsAffected == 0 {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertUnionNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+			return nil // nothing to do since it's duplicate
+		}
 
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		tx.Rollback()
-		return errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
+		rClient := utility.RedisInit()
+		if rClient == nil {
+			tx.Rollback()
+			return errors.New("failed to initialize redis")
+		}
+		defer rClient.Close()
 
-	jobCtx := jobItemCtx{
-		BachJobNm:  jobBachBlkGathTrsn,
-		Gathday:    srchRslt.SrvrTime,
-		MmbWltAddr: udtkWltAddr,
-		BizWltAddr: srchRslt.BizWltAddr,
-		SmctrtAddr: smctrtAddr,
-		SmctrtNo:   smctrtNo,
-		SmctrtCd:   smctrtCd,
-		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
-		TrsnKindCd: trsnKindCdNft,
-		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
-		NftTknId:   nftTknId,
-	}
+		jobCtx := jobItemCtx{
+			BachJobNm:  jobBachBlkGathTrsn,
+			Gathday:    srchRslt.SrvrTime,
+			MmbWltAddr: udtkWltAddr,
+			BizWltAddr: srchRslt.BizWltAddr,
+			SmctrtAddr: smctrtAddr,
+			SmctrtNo:   smctrtNo,
+			SmctrtCd:   smctrtCd,
+			CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
+			TrsnKindCd: trsnKindCdNft,
+			CoinTknQnt: decimal.NewFromBigInt(amount, 0),
+			NftTknId:   nftTknId,
+		}
 
-	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
-	if err != nil {
-		tx.Rollback()
-		return err
+		err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
 	}
 
 	tx = tx.Commit()
@@ -716,49 +720,51 @@ func insertCartNftTrscInfo(w *batch.Work, blkchnDvCd, tnsfWltAddr, udtkMmbRegId,
 		}
 	}()
 
-	dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&cartNftTrsc)
-	dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
-	dbNftTrscInfo = dbNftTrscInfo.Create(&cartNftTrsc)
-	if dbNftTrscInfo.Error != nil {
-		tx.Rollback()
-		return dbNftTrscInfo.Error
-	}
+	if testMode == testModeFull {
+		dbNftTrscInfo := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "pch_trsn_id"}}}).Model(&cartNftTrsc)
+		dbNftTrscInfo = dbNftTrscInfo.Omit("tnsf_mmb_reg_id, trsc_coin_tkn_cd, trsc_coin_qnt, trsc_comm_coin_qnt, trsc_amt")
+		dbNftTrscInfo = dbNftTrscInfo.Create(&cartNftTrsc)
+		if dbNftTrscInfo.Error != nil {
+			tx.Rollback()
+			return dbNftTrscInfo.Error
+		}
 
-	dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("comm_coin_qnt").Create(&blkTrsn)
-	if dbBlkGathTrsn.Error != nil {
-		tx.Rollback()
-		return dbBlkGathTrsn.Error
-	} else if dbBlkGathTrsn.RowsAffected == 0 {
-		tx.Rollback()
-		utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertCartNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
-		return nil // nothing to do since it's duplicate
-	}
+		dbBlkGathTrsn := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "trsn_id"}}}).Model(&blkTrsn).Omit("comm_coin_qnt").Create(&blkTrsn)
+		if dbBlkGathTrsn.Error != nil {
+			tx.Rollback()
+			return dbBlkGathTrsn.Error
+		} else if dbBlkGathTrsn.RowsAffected == 0 {
+			tx.Rollback()
+			utility.PrintLog(nil, bcncommon.SystemLogWarn, "insertCartNftTrscInfo->dbBlkGathTrsn", "DUPLICATE!... ignoring - trsnID:"+trsnId+" mmbWltAddr:"+udtkWltAddr)
+			return nil // nothing to do since it's duplicate
+		}
 
-	rClient := utility.RedisInit()
-	if rClient == nil {
-		tx.Rollback()
-		return errors.New("failed to initialize redis")
-	}
-	defer rClient.Close()
+		rClient := utility.RedisInit()
+		if rClient == nil {
+			tx.Rollback()
+			return errors.New("failed to initialize redis")
+		}
+		defer rClient.Close()
 
-	jobCtx := jobItemCtx{
-		BachJobNm:  jobBachBlkGathTrsn,
-		Gathday:    srchRslt.SrvrTime,
-		MmbWltAddr: udtkWltAddr,
-		BizWltAddr: srchRslt.BizWltAddr,
-		SmctrtAddr: smctrtAddr,
-		SmctrtNo:   smctrtNo,
-		SmctrtCd:   smctrtCd,
-		CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
-		TrsnKindCd: trsnKindCdNft,
-		CoinTknQnt: decimal.NewFromBigInt(amount, 0),
-		NftTknId:   nftTknId,
-	}
+		jobCtx := jobItemCtx{
+			BachJobNm:  jobBachBlkGathTrsn,
+			Gathday:    srchRslt.SrvrTime,
+			MmbWltAddr: udtkWltAddr,
+			BizWltAddr: srchRslt.BizWltAddr,
+			SmctrtAddr: smctrtAddr,
+			SmctrtNo:   smctrtNo,
+			SmctrtCd:   smctrtCd,
+			CoinTknCd:  blkchnCoinCd[blkchnDvCd], // wallet's coinTknCd
+			TrsnKindCd: trsnKindCdNft,
+			CoinTknQnt: decimal.NewFromBigInt(amount, 0),
+			NftTknId:   nftTknId,
+		}
 
-	err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
-	if err != nil {
-		tx.Rollback()
-		return err
+		err = rClient.SetKey(redisPrefix+trsnId, &jobCtx, 0)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
 	}
 
 	tx = tx.Commit()

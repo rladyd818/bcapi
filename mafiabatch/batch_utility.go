@@ -280,50 +280,53 @@ func bachIsApproved(w *batch.Work, ctx context.Context, blkchnDvCd, ownerAddr, o
 		return false, errors.New(errMsg)
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
-		msg := web3.CallMsg{
-			From:  &owner,
-			To:    &smctrt,
-			Value: big.NewInt(0),
-			Data:  input,
-		}
+	if testMode == testModeFull {
+		switch blkchnDvCd {
+		case blkchnDvCdKlaytn, blkchnDvCdPolygon:
+			msg := web3.CallMsg{
+				From:  &owner,
+				To:    &smctrt,
+				Value: big.NewInt(0),
+				Data:  input,
+			}
 
-		client := getBcClient(w, blkchnDvCd).(web3.Client)
-		ret, err := client.Call(ctx, msg)
-		if err != nil {
-			return false, err
-		}
+			client := getBcClient(w, blkchnDvCd).(web3.Client)
+			ret, err := client.Call(ctx, msg)
+			if err != nil {
+				return false, err
+			}
 
-		if ret[32-1] > 0 {
-			return true, nil
-		} else {
-			return false, nil
-		}
+			if ret[32-1] > 0 {
+				return true, nil
+			} else {
+				return false, nil
+			}
 
-	case blkchnDvCdEth:
-		msg := ethereum.CallMsg{
-			From:  ethcommon.Address(owner),
-			To:    (*ethcommon.Address)(&smctrt),
-			Value: big.NewInt(0),
-			Data:  input,
-		}
+		case blkchnDvCdEth:
+			msg := ethereum.CallMsg{
+				From:  ethcommon.Address(owner),
+				To:    (*ethcommon.Address)(&smctrt),
+				Value: big.NewInt(0),
+				Data:  input,
+			}
 
-		client := w.MustGet("eth").(*ethclient.Client)
-		ret, err := client.CallContract(ctx, msg, nil)
-		if err != nil {
-			return false, err
-		}
+			client := w.MustGet("eth").(*ethclient.Client)
+			ret, err := client.CallContract(ctx, msg, nil)
+			if err != nil {
+				return false, err
+			}
 
-		if ret[32-1] > 0 {
-			return true, nil
-		} else {
-			return false, nil
-		}
+			if ret[32-1] > 0 {
+				return true, nil
+			} else {
+				return false, nil
+			}
 
-	default:
-		return false, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+		default:
+			return false, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+		}
 	}
+	return false, nil
 }
 
 func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fromAddr, toAddr string, value *big.Int) (*big.Int, decimal.Decimal, int64, int64, error) {
@@ -382,6 +385,11 @@ func bachCalcTrsnFee2SendCoin(w *batch.Work, ctx context.Context, blkchnDvCd, fr
 }
 
 func bachSendCoin(w *batch.Work, blkchnDvCd, fromAddr, toAddr string, value *big.Int, passwd, key, path string, bucket int, gasPrice, gasLimit int64) (trsnId string, err error) {
+
+	if testMode != testModeFull {
+		return "", nil
+	}
+
 	switch blkchnDvCd {
 	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
 		password, errMsg := klaytnsdkutility.GetPassword(passwd, key)
@@ -558,50 +566,54 @@ func bachSendApproveReq(w *batch.Work, blkchnDvCd, mmbWltAddr, bizWltAddr, smctr
 		return "", strdt, errors.New(errMsg)
 	}
 
-	switch blkchnDvCd {
-	case blkchnDvCdKlaytn, blkchnDvCdPolygon:
-		execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
-			Account:      mmbWltAddr,
-			To:           smctrtAddr,
-			Path:         filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
-			ContractType: smctrtTp,
-			Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
-			Password:     password,
-			//RegID:,
+	if testMode == testModeFull {
+		switch blkchnDvCd {
+		case blkchnDvCdKlaytn, blkchnDvCdPolygon:
+			execTxInfo := klaytnsdkbmlcommon.ExecTxInfo{
+				Account:      mmbWltAddr,
+				To:           smctrtAddr,
+				Path:         filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json"),
+				ContractType: smctrtTp,
+				Bucket:       bcnmafiacommon.MafiaBucketMmKeyFile,
+				Password:     password,
+				//RegID:,
+			}
+
+			trsnId, err = klaytnSendApproveReq(getBcClient(w, blkchnDvCd).(web3.Client), &execTxInfo, bizWltAddr, smctrtCd, gasPrice, gasLimit)
+			if err == nil {
+				return trsnId, wltInfo.SrvrTime, err
+			} else {
+				return "", strdt, err
+			}
+
+		case blkchnDvCdEth:
+			path := filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json")
+			bucket := bcnmafiacommon.MafiaBucketMmKeyFile
+
+			var input []byte
+			abiMap := klaytnsdkservice.GetAbiMap()
+			if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
+				// temp: need to replace "smctrtCdMafiKIP7" with "wltInfo.SmctrtCd" when reap smctrt abi is uploaded
+				input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
+			} else { // erc721, erc1155(nft, staking, union, ...)
+				input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "setApprovalForAll", common.HexToAddress(bizWltAddr), true)
+			}
+			if strings.Compare(errMsg, "") != 0 {
+				return "", strdt, errors.New(errMsg)
+			}
+
+			trsnId, err = ethSendTxReq(w, mmbWltAddr, smctrtAddr, input, path, bucket, password, gasPrice, gasLimit)
+			if err != nil {
+				return "", strdt, err
+			}
+
+			return trsnId, wltInfo.SrvrTime, nil
+
+		default:
+			return "", strdt, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
 		}
-
-		trsnId, err = klaytnSendApproveReq(getBcClient(w, blkchnDvCd).(web3.Client), &execTxInfo, bizWltAddr, smctrtCd, gasPrice, gasLimit)
-		if err == nil {
-			return trsnId, wltInfo.SrvrTime, err
-		} else {
-			return "", strdt, err
-		}
-
-	case blkchnDvCdEth:
-		path := filepath.Join(blkchnDvCdKlaytn, wltInfo.MmbRegId, "0x"+mmbWltAddr+".json")
-		bucket := bcnmafiacommon.MafiaBucketMmKeyFile
-
-		var input []byte
-		abiMap := klaytnsdkservice.GetAbiMap()
-		if strings.Compare(smctrtTp, smctrtCdReapERC20) == 0 {
-			// temp: need to replace "smctrtCdMafiKIP7" with "wltInfo.SmctrtCd" when reap smctrt abi is uploaded
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtCdMafiKIP7], "approve", common.HexToAddress(bizWltAddr), new(big.Int).SetBytes(maxUint256Buf))
-		} else { // erc721, erc1155(nft, staking, union, ...)
-			input, errMsg = klaytnsdkutility.GetInputData(abiMap[smctrtTp], "setApprovalForAll", common.HexToAddress(bizWltAddr), true)
-		}
-		if strings.Compare(errMsg, "") != 0 {
-			return "", strdt, errors.New(errMsg)
-		}
-
-		trsnId, err = ethSendTxReq(w, mmbWltAddr, smctrtAddr, input, path, bucket, password, gasPrice, gasLimit)
-		if err != nil {
-			return "", strdt, err
-		}
-
-		return trsnId, wltInfo.SrvrTime, nil
-
-	default:
-		return "", strdt, errors.New("unsupported blkchnDvCd:" + blkchnDvCd)
+	} else {
+		return "", strdt, nil
 	}
 }
 
@@ -919,6 +931,11 @@ func parsePlfrmSmctrtLog(logs []*types.Log) (err error, trsnKindCd string, from 
 }
 
 func renameRedisKey(key, newKey string) error {
+
+	if testMode != testModeFull {
+		return nil
+	}
+
 	rClient := utility.RedisInit()
 	if rClient == nil {
 		return errors.New("failed to initialize redis")
