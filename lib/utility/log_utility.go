@@ -359,7 +359,7 @@ Retry:
 		frame, more := frames.Next()
 		funcName := frame.Function
 
-		if strings.Contains(funcName, "PrintLog") || strings.Contains(funcName, "NewTxSuccess") {
+		if strings.Contains(funcName, "PrintLog") || strings.Contains(funcName, "NewTxSuccess") || strings.Contains(funcName, "func1") {
 			if skip < 10 {
 				skip++
 				// 함수명에 "PrintLog"가 포함되어 있다면 skip 값을 더 높여서 다시 호출
@@ -437,7 +437,7 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		st = ri.SessionToken
 	}
 
-	pLogKey = "[ " + GetCallerFunctionName(3) + "() ], " + pLogKey
+	pLogKey = GetCallerFunctionName(3) + "()/" + pLogKey
 
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("Key", pLogKey).
