@@ -39,7 +39,7 @@ const klaytnTrialMax2 = klaytnTrialMax1 + 9  // 30sec + (30sec x 9) = 30sec + 27
 const klaytnTrialMax3 = klaytnTrialMax2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
 const klaytnTrialMax4 = klaytnTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
 
-const klaytnTrialMax4NotFound = klaytnTrialMax3
+const klaytnTrialMax4NotFound = klaytnTrialMax4 // 1일 유에기간 이후 추적을 중지하고 에러처리
 const klaytnTrialMax = klaytnTrialMax4
 
 const (
@@ -394,8 +394,8 @@ func klaytnTrackTrsnStatus(ctx context.Context, client web3.Client, trsnId strin
 		}
 	} else {
 		if err == web3.NotFoundErr {
-			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Not Found")
-			return statusNotFound, nil, nil
+			utility.PrintLog(nil, bcncommon.SystemLogTrace, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Not Found", err.Error())
+			return statusNotFound, nil, err
 		} else {
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnTrackTrsnStatus->GetTransactionByHash", "TX:0x"+trsnId, "- Failed to get transaction. ERR:"+err.Error())
 			return statusError, nil, err

@@ -352,7 +352,10 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 	}
 
 	// for test only
-	// bachJobs[1].BachExecInsttCd = "BT00200001"
+	if testMode != testModeFull {
+		utility.PrintLog(nil, bcncommon.SystemLogHookMSTeams, "workMgrTimerFunc", "mafia_batch test mode", "jobs", bachJobs)
+		bachJobs[1].BachExecInsttCd = "BT00200001"
+	}
 
 	now, errMsg := utility.GetSrvrTime(db)
 	if strings.Compare(errMsg, "") != 0 {

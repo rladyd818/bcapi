@@ -10,6 +10,7 @@ import (
 	"bcapi/lib/utility"
 	"context"
 	"errors"
+	"github.com/ethereum/go-ethereum"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
@@ -325,7 +326,6 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		switch job.bachJobNm {
 		case jobBachBlkGathTrsn:
 			err = handleBachGathTrsnJob(w, ctx, job)
-
 		default:
 			// need admin alarm
 			utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "[FATAL] Unknown batch job name:"+job.bachJobNm+"... deleting redis key")
@@ -335,11 +335,19 @@ func klaytnJobLauncherPeriodicFunc(w *batch.Work, ctx context.Context, arg inter
 		}
 	}
 
+	/* TODO 이 조건문으로 인해job 이 ERR_ 로 변경된 경우 다시 활성화 시키기 위해서는
+	레디스키를 prefix 를 뺀 Bach_ 로 변경하여 준 후 레디스에 값 중 state 를 0으로 변경하면
+	redis 의 값을 읽어들여서 새로 job 을 생성시켜 수행하게 됨 */
 	if job.state == jobStateTrack && job.trialCnt >= klaytnTrialMax4NotFound {
 		// need admin alarm
-		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key)
-		job.execJobCd = bachExecJobCdClearOnError
-		job.state = jobStateClear
+		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "Have failed to find this trsnId for about an hour. Deleting redis key:"+job.key, "err", err)
+		if err == web3.NotFoundErr || err == ethereum.NotFound {
+			job.state = jobStateRun
+			job.trialCnt = 0
+		} else {
+			job.execJobCd = bachExecJobCdClearOnError
+			job.state = jobStateClear
+		}
 	} else if job.trialCnt >= klaytnTrialMax {
 		// need admin alarm
 		utility.PrintLog(nil, bcncommon.SystemLogError, "klaytnJobLauncherPeriodicFunc", "This transaction have been in pending status for about a day. Deleting redis key:"+job.key)
@@ -605,8 +613,9 @@ func bachGathTrsnJobFeeCharging(w *batch.Work, ctx context.Context, job *jobItem
 			job.trialCnt = 0
 
 			time.Sleep(10 * time.Millisecond)
-		} else if status == statusNotFound || status == statusPending {
-			return nil
+			// 에러를 반환해야만 해당 잡의 시간을 체크해서 처리를 중지시킬 수 있음
+			//} else if status == statusNotFound || status == statusPending {
+			//	return nil
 		} else { // statusError {
 			return trkErr
 		}

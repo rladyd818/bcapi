@@ -36,7 +36,7 @@ const ethTrialMax2 = ethTrialMax1 + 9  // 30sec + (30sec x 9) = 30sec + 270sec =
 const ethTrialMax3 = ethTrialMax2 + 11 // 5min + (5min x 11) = 5min + 55min = 1hour
 const ethTrialMax4 = ethTrialMax3 + 46 // 1hour + (30min x 46) = 1hour + 23hour = 1day
 
-const ethTrialMax4NotFound = ethTrialMax3
+const ethTrialMax4NotFound = ethTrialMax4
 const ethTrialMax = ethTrialMax4
 
 type ethTrsnMoniCtx struct {
