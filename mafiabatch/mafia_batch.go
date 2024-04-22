@@ -140,6 +140,7 @@ type workMgrCtx struct {
 type testModeType string
 
 const (
+	debugModeFlag                 = false
 	testModeFull     testModeType = "FULL"
 	testModeReadOnly testModeType = "READONLY"
 )
@@ -155,8 +156,7 @@ func SetWorks(b *batch.Batch) (err error) {
 	// 테스트모드 설정 - testModeFull = 모두 정상실행됨
 	testMode = testModeFull
 	// -lsm=LOC 로컬모드이면 testModeReadOnly 블록체인 트랜잭션 및 DB 사용하지 않음
-	if strings.Compare(app.GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 &&
-		strings.Compare(app.GetConfig().LogSystemMode, bcncommon.SystemModeLocal) == 0 {
+	if debugModeFlag {
 		testMode = testModeReadOnly
 	}
 
