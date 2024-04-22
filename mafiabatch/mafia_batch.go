@@ -137,10 +137,29 @@ type workMgrCtx struct {
 	dbWhereStr string
 }
 
-var mgrWork *batch.Work
-var timeZone *time.Location
+type testModeType string
+
+const (
+	debugModeFlag                 = false
+	testModeFull     testModeType = "FULL"
+	testModeReadOnly testModeType = "READONLY"
+)
+
+var (
+	mgrWork  *batch.Work
+	timeZone *time.Location
+
+	testMode testModeType
+)
 
 func SetWorks(b *batch.Batch) (err error) {
+	// 테스트모드 설정 - testModeFull = 모두 정상실행됨
+	testMode = testModeFull
+	// -lsm=LOC 로컬모드이면 testModeReadOnly 블록체인 트랜잭션 및 DB 사용하지 않음
+	if debugModeFlag {
+		testMode = testModeReadOnly
+	}
+
 	var workList []workContext
 
 	switch app.GetConfig().SystemRunMode {
@@ -226,12 +245,14 @@ func SetWorks(b *batch.Batch) (err error) {
 
 	db := b.MustGet("db").(*gorm.DB)
 
-	dbUpdate := db.Table("bach_job")
-	dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
-	dbUpdate = dbUpdate.Update("bach_exec_st_cd", bachExecStIdle)
-	if dbUpdate.Error != nil {
-		utility.PrintLog(nil, bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
-		return dbUpdate.Error
+	if testMode == testModeFull {
+		dbUpdate := db.Table("bach_job")
+		dbUpdate = dbUpdate.Where(workCtx.dbWhereStr)
+		dbUpdate = dbUpdate.Update("bach_exec_st_cd", bachExecStIdle)
+		if dbUpdate.Error != nil {
+			utility.PrintLog(nil, bcncommon.SystemLogError, "SetWorks->dbUpdate", "Failed to update bach_job tables. Probably, something wrong in batch job list.")
+			return dbUpdate.Error
+		}
 	}
 
 	mgrWork.SetArg(&workCtx)
@@ -276,33 +297,35 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 					utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc->stateCheck", "unexpected-stop happened in "+work.name)
 				}
 
-				if len(updStr) > 0 {
-					dbUpdate := db.Table("bach_job")
-					dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
-					dbUpdate = dbUpdate.Updates(updStr)
-					if dbUpdate.Error == nil {
-						if curState == batch.StateDone {
-							if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
-								work.refTm = work.refTm.Add(1 * time.Hour)
-								work.tm2Exec = work.refTm
+				if testMode == testModeFull {
+					if len(updStr) > 0 {
+						dbUpdate := db.Table("bach_job")
+						dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
+						dbUpdate = dbUpdate.Updates(updStr)
+						if dbUpdate.Error == nil {
+							if curState == batch.StateDone {
+								if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+									work.refTm = work.refTm.Add(1 * time.Hour)
+									work.tm2Exec = work.refTm
+									work.w = nil
+								} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+									work.refTm = work.refTm.AddDate(0, 0, 1)
+									work.tm2Exec = work.refTm
+									work.w = nil
+								}
+							} else if curState == batch.StateStopped {
 								work.w = nil
-							} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
-								work.refTm = work.refTm.AddDate(0, 0, 1)
-								work.tm2Exec = work.refTm
-								work.w = nil
+							} else if curState == batch.StateError {
+								if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
+									work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
+									work.w = nil
+								}
 							}
-						} else if curState == batch.StateStopped {
-							work.w = nil
-						} else if curState == batch.StateError {
-							if work.lastState == batch.StateRunning && strings.Compare(work.bachExecCycCd, bachExecCycCdMin) != 0 {
-								work.tm2Exec = work.tm2Exec.Add(mgrWorkRetryPeriod)
-								work.w = nil
-							}
-						}
 
-						work.lastState = curState
-					} else {
-						utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+							work.lastState = curState
+						} else {
+							utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
+						}
 					}
 				}
 			}
@@ -437,22 +460,24 @@ func workMgrTimerFunc(w *batch.Work, ctx context.Context) (delay time.Duration, 
 			continue
 		}
 
-		if len(updStr) > 0 {
-			dbUpdate := db.Table("bach_job")
-			dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
-			dbUpdate = dbUpdate.Updates(updStr)
-			if dbUpdate.Error == nil {
-				if err == io.EOF {
-					if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
-						work.refTm = work.refTm.Add(1 * time.Hour)
-						work.tm2Exec = work.refTm
-					} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
-						work.refTm = work.refTm.AddDate(0, 0, 1)
-						work.tm2Exec = work.refTm
+		if testMode == testModeFull {
+			if len(updStr) > 0 {
+				dbUpdate := db.Table("bach_job")
+				dbUpdate = dbUpdate.Where("bach_exec_cd = ?", work.bachExecCd)
+				dbUpdate = dbUpdate.Updates(updStr)
+				if dbUpdate.Error == nil {
+					if err == io.EOF {
+						if strings.Compare(work.bachExecCycCd, bachExecCycCdHour) == 0 {
+							work.refTm = work.refTm.Add(1 * time.Hour)
+							work.tm2Exec = work.refTm
+						} else if strings.Compare(work.bachExecCycCd, bachExecCycCdDay) == 0 {
+							work.refTm = work.refTm.AddDate(0, 0, 1)
+							work.tm2Exec = work.refTm
+						}
 					}
+				} else {
+					utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 				}
-			} else {
-				utility.PrintLog(nil, bcncommon.SystemLogError, "workMgrTimerFunc", "failed to update 'bach_job' table. err:", dbUpdate.Error)
 			}
 		}
 	}
@@ -507,8 +532,11 @@ func calcNextBachTm(bachExecCycCd, strHr string, lastTm time.Time) (at time.Time
 
 // utility functions
 func updateBachValue(db *gorm.DB, bachExecCd, bachValue string) error {
-	dbUpdate := db.Table("bach_job")
-	dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
-	dbUpdate = dbUpdate.Update("bach_value", bachValue)
-	return dbUpdate.Error
+	if testMode == testModeFull {
+		dbUpdate := db.Table("bach_job")
+		dbUpdate = dbUpdate.Where("bach_exec_cd = ?", bachExecCd)
+		dbUpdate = dbUpdate.Update("bach_value", bachValue)
+		return dbUpdate.Error
+	}
+	return nil
 }

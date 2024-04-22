@@ -116,7 +116,11 @@ func InitLogger() {
 	)
 
 	// 각 모듈에 로그레벨 설정 - SystemLogMode 기준으로 설정됨
-	setLogLvls(logsLvl[bcncommon.SystemLogMode(app.GetConfig().SystemLogMode)])
+	if strings.Compare(app.GetConfig().SystemRunMode, bcncommon.SystemRunModeMafiaBatch) == 0 {
+		setLogLvls(logsLvl[bcncommon.SystemLogTrace])
+	} else {
+		setLogLvls(logsLvl[bcncommon.SystemLogMode(app.GetConfig().SystemLogMode)])
+	}
 
 	// file or console
 	if strings.Compare(app.GetConfig().SystemLogPrintMode, "F") == 0 {
@@ -345,6 +349,43 @@ func SendEmailUsingSMTP(smtpServer string, smtpPort int, username, password stri
 	return nil
 }
 
+func GetCallerFunctionName(skip int) string {
+Retry:
+	var pc = make([]uintptr, skip) // skip 값에 맞게 배열의 크기를 설정
+	n := runtime.Callers(skip, pc[:])
+	frames := runtime.CallersFrames(pc[:n])
+
+	for {
+		frame, more := frames.Next()
+		funcName := frame.Function
+
+		if strings.Contains(funcName, "PrintLog") || strings.Contains(funcName, "NewTxSuccess") {
+			if skip < 10 {
+				skip++
+				// 함수명에 "PrintLog"가 포함되어 있다면 skip 값을 더 높여서 다시 호출
+				goto Retry
+			}
+		}
+
+		if strings.HasPrefix(funcName, "runtime.") {
+			if !more {
+				break
+			}
+			continue
+		}
+
+		return GetFuncName(funcName)
+	}
+
+	return "Unknown"
+}
+
+// GetFuncName 함수 이름에서 패키지 경로를 제거하고 마지막 함수명을 반환합니다.
+func GetFuncName(fullFuncName string) string {
+	parts := strings.Split(fullFuncName, ".")
+	return parts[len(parts)-1]
+}
+
 // PrintLog :
 func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey string, args ...any) {
 
@@ -396,13 +437,15 @@ func PrintLog(pInfo interface{}, pLogMode bcncommon.SystemLogMode, pLogKey strin
 		st = ri.SessionToken
 	}
 
+	pLogKey = "[ " + GetCallerFunctionName(3) + "() ], " + pLogKey
+
 	// SystemLogHookMSTeams 에서 중복이지만, aws athena 에서 다음항목들의 키로 쿼리하기 위함.
 	logEvt.Str("Key", pLogKey).
 		Str("MmbNo", mmbNo)
 	// Str("T", st).
 	// Str("ReqID", reqId)
 
-	pc, fn, line, _ := runtime.Caller(1)
+	pc, fn, line, _ := runtime.Caller(2)
 
 	{ // 팀즈 및 메일 로그 생성
 		lvlStr = strings.ToUpper(logModeToZeroLog[pLogMode].String())

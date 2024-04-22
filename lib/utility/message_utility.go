@@ -179,9 +179,11 @@ func MsgMassTrms(db *gorm.DB, pNotcTypCd string, pMsgTrmsList []bmlmafiacommon.M
 		}
 	}
 
-	if err := db.Create(&mmbNotcs).Error; err != nil {
-		PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->mmbNotc", err.Error())
-		return false, "MsgMassTrms error", err.Error()
+	if len(mmbNotcs) > 0 {
+		if err := db.Create(&mmbNotcs).Error; err != nil {
+			PrintLog(nil, bcncommon.SystemLogDebug, "MsgMassTrms->mmbNotc", err.Error())
+			return false, "MsgMassTrms error", err.Error()
+		}
 	}
 
 	// Push 발송

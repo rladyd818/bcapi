@@ -177,42 +177,44 @@ func ethJobLauncherListFunc(w *batch.Work, availNum int) (argList []interface{},
 							continue
 						}
 
-						if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
-							newJob := jobItem{
-								key:        key,
-								trsnId:     key[ethBachRedisKeyPrefixLen:],
-								blkchnDvCd: blkchnDvCdEth,
-								bachJobNm:  jobCtx.BachJobNm,
-								gathday:    jobCtx.Gathday,
-								mmbWltAddr: jobCtx.MmbWltAddr,
-								bizWltAddr: jobCtx.BizWltAddr,
-								smctrtAddr: jobCtx.SmctrtAddr,
-								smctrtNo:   jobCtx.SmctrtNo,
-								smctrtCd:   jobCtx.SmctrtCd,
-								coinTknCd:  jobCtx.CoinTknCd,
-								trsnKindCd: jobCtx.TrsnKindCd,
-								coinTknQnt: jobCtx.CoinTknQnt,
-								nftTknId:   jobCtx.NftTknId,
-								execJobCd:  jobCtx.ExecJobCd,
-								procTrsnId: jobCtx.ProcTrsnId,
-								gasPrice:   jobCtx.GasPrice,
-								gasUsed:    jobCtx.GasUsed,
-								state:      jobCtx.State,
-								nextTm:     now,
-								isWorking:  true,
-							}
+						if testMode == testModeFull {
+							if rErr = rClient.Rename(key, bachTrackingRedisKeyPrefix+key); rErr == nil {
+								newJob := jobItem{
+									key:        key,
+									trsnId:     key[ethBachRedisKeyPrefixLen:],
+									blkchnDvCd: blkchnDvCdEth,
+									bachJobNm:  jobCtx.BachJobNm,
+									gathday:    jobCtx.Gathday,
+									mmbWltAddr: jobCtx.MmbWltAddr,
+									bizWltAddr: jobCtx.BizWltAddr,
+									smctrtAddr: jobCtx.SmctrtAddr,
+									smctrtNo:   jobCtx.SmctrtNo,
+									smctrtCd:   jobCtx.SmctrtCd,
+									coinTknCd:  jobCtx.CoinTknCd,
+									trsnKindCd: jobCtx.TrsnKindCd,
+									coinTknQnt: jobCtx.CoinTknQnt,
+									nftTknId:   jobCtx.NftTknId,
+									execJobCd:  jobCtx.ExecJobCd,
+									procTrsnId: jobCtx.ProcTrsnId,
+									gasPrice:   jobCtx.GasPrice,
+									gasUsed:    jobCtx.GasUsed,
+									state:      jobCtx.State,
+									nextTm:     now,
+									isWorking:  true,
+								}
 
-							if newJob.state != jobStateTrack {
-								newJob.state = jobStateRun
-							}
+								if newJob.state != jobStateTrack {
+									newJob.state = jobStateRun
+								}
 
-							workCtx.mu.Lock()
-							workCtx.jobList = append(workCtx.jobList, &newJob)
-							workCtx.mu.Unlock()
+								workCtx.mu.Lock()
+								workCtx.jobList = append(workCtx.jobList, &newJob)
+								workCtx.mu.Unlock()
 
-							argList = append(argList, &newJob)
-							if len(argList) >= availNum {
-								break
+								argList = append(argList, &newJob)
+								if len(argList) >= availNum {
+									break
+								}
 							}
 						}
 					}
@@ -360,6 +362,11 @@ func ethSendCallMsg(client *ethclient.Client, ctx context.Context, smctrtAddrStr
 }
 
 func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, value *big.Int, gasPrice, gasLimit int64) (trsnId string, err error) {
+
+	if testMode != testModeFull {
+		return "", nil
+	}
+
 	client := w.MustGet("eth").(*ethclient.Client)
 
 	commonTxData, errMsg := ethsdkutility.GetCommonTxData(sendCoinInfo.Path, sendCoinInfo.Bucket, sendCoinInfo.Password, client)
@@ -387,6 +394,11 @@ func ethBachSendCoin(w *batch.Work, sendCoinInfo *ethsdkbmlcommon.SendCoinInfo, 
 }
 
 func ethSendTxReq(w *batch.Work, fromAddr, smctrtAddr string, input []byte, path string, bucket int, password string, gasPrice, gasLimit int64) (trsnId string, err error) {
+
+	if testMode != testModeFull {
+		return "", nil
+	}
+
 	client := w.MustGet("eth").(*ethclient.Client)
 
 	commonTxData, errMsg := ethsdkutility.GetCommonTxData(path, bucket, password, client)
