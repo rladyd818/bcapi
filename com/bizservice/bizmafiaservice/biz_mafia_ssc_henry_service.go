@@ -723,7 +723,7 @@ func getCartNBrdNEntryForOpenPost(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	)
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pCartNo, pCartBrdNo, pAction)
+	cartNBrdNEntyV110, enc = getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pCartNo, pCartBrdNo, pAction)
 	utility.EncConverter(enc, encNew)
 	if encNew.ErrCode() != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNBrdNEntryCheckPostAuth --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())

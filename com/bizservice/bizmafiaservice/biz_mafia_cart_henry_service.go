@@ -2932,15 +2932,24 @@ func getCartNBrdNEntryAfterCheckPostAuthV110(db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
-	checkPostAuth(pAction, pMmbInfo, nil, enc)
+	checkPostAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
+		CartBrdRegId:    cartNBrdNEntyV110.CartBrdRegId,
+		CartMmbGrdRegId: cartNBrdNEntyV110.CartMmbGrdRegId,
+		Reg:             cartNBrdNEntyV110.Reg,
+		Inq:             cartNBrdNEntyV110.Inq,
+		Chg:             cartNBrdNEntyV110.Chg,
+		Del:             cartNBrdNEntyV110.Del,
+		Mvg:             cartNBrdNEntyV110.Mvg,
+		AdmnAuthYn:      cartNBrdNEntyV110.AdmnAuthYn,
+	}, enc)
 
 	return cartNBrdNEntyV110, enc
 }
 
-// getCartNBrdOrEntryForOpenPostComment
+// getCartNBrdNEntryForOpenPostComment
 // @Summary : 댓글/공감을 위한 개방된 게시물용 카르텔, 게시판, 가입정보 조회
 // @Description : 가입정보는 개방된 게시물이 아닌 경우(즉, 숏플, 마피아티비)에 조회됨
-func getCartNBrdOrEntryForOpenPostComment(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string, pAction string) (
+func getCartNBrdNEntryForOpenPostComment(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pCartNo string, pCartBrdNo string, pAction string) (
 	cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110, enc *utility.ErrNCode) {
 
 	//var cartNBrd bmlmafiacart.CartNBrd
@@ -2964,7 +2973,16 @@ func getCartNBrdOrEntryForOpenPostComment(db *gorm.DB, pMmbInfo *bmlmafiamem.Mmb
 	}
 
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
-	checkPostAuth(pAction, pMmbInfo, nil, enc)
+	checkPostAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
+		CartBrdRegId:    cartNBrdNEntyV110.CartBrdRegId,
+		CartMmbGrdRegId: cartNBrdNEntyV110.CartMmbGrdRegId,
+		Reg:             cartNBrdNEntyV110.Reg,
+		Inq:             cartNBrdNEntyV110.Inq,
+		Chg:             cartNBrdNEntyV110.Chg,
+		Del:             cartNBrdNEntyV110.Del,
+		Mvg:             cartNBrdNEntyV110.Mvg,
+		AdmnAuthYn:      cartNBrdNEntyV110.AdmnAuthYn,
+	}, enc)
 
 	return cartNBrdNEntyV110, enc
 }
@@ -10224,9 +10242,9 @@ func PostComentRegV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	commentLvl = bcnmafiacart.TopCommentLevel
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = /*CART-15-002	댓글  등록  요청*/ getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEntyV110, enc = /*CART-15-002	댓글  등록  요청*/ getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> getCartNBrdOrEntryForOpenPostComment()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> getCartNBrdNEntryForOpenPostComment()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentReg --> cartNBrdNEntyV110", cartNBrdNEntyV110)
@@ -10456,9 +10474,9 @@ func PostComentChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	)
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = /*CART-15-003	댓글  수정  요청*/ getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEntyV110, enc = /*CART-15-003	댓글  수정  요청*/ getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> getCartNBrdOrEntryForOpenPostComment()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> getCartNBrdNEntryForOpenPostComment()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentChg --> cartNBrdNEntyV110", cartNBrdNEntyV110)
@@ -10547,9 +10565,9 @@ func PostComentDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	)
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = /*CART-15-004	댓글  삭제  요청*/ getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEntyV110, enc = /*CART-15-004	댓글  삭제  요청*/ getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> getCartNBrdOrEntryForOpenPostComment()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> getCartNBrdNEntryForOpenPostComment()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentDel --> cartNBrdNEntyV110", cartNBrdNEntyV110)
@@ -10834,9 +10852,9 @@ func PostSymptyRegChgV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	)
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = /*CART-16-001	공감  등록/수정  요청*/ getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEntyV110, enc = /*CART-16-001	공감  등록/수정  요청*/ getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> getCartNBrdOrEntryForOpenPostComment()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> getCartNBrdNEntryForOpenPostComment()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostSymptyRegChg --> cartNBrdNEntyV110", cartNBrdNEntyV110)
@@ -12377,7 +12395,7 @@ func PostDclV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 	)
 
 	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = getCartNBrdOrEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
+	cartNBrdNEntyV110, enc = getCartNBrdNEntryForOpenPostComment(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyInq)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostComentListInq --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
