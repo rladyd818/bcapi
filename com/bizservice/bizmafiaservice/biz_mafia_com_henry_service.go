@@ -75,9 +75,9 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	}
 
 	// 대상자의 카르텔 가입정보 조회
-	inqMmbCartNEntyV110, enc = getCartNEntryV110(db, &inqMmbInfo, pRequest.CartNo)
+	inqMmbCartNEntyV110, enc = getCartOrEntry(db, &inqMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartOrEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -89,9 +89,9 @@ func MmbNtryCartPostListInqV120(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdChg --> inqMmbCartNEntyV110", inqMmbCartNEntyV110)
 
 	// 요청자의 카르텔 가입정보 조회
-	cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+	cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartNEntry()", enc.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "CartUnfySrch --> getCartOrEntry()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 

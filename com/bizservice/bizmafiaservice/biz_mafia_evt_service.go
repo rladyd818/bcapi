@@ -321,7 +321,7 @@ func EvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pEvntProcReqInfo bmlmaf
 						mmbNtryCartInfo.MmbRegId = mmbInfo.MmbRegId               // 회원 등록 ID
 						mmbNtryCartInfo.CartRegId = cartMmbNtryEvntInfo.CartRegId // 카르텔 등록 ID
 						mmbNtryCartInfo.CartNtryStCd = "CA00300004"               // 카르텔 가입 상태 코드 - 참여중
-						mmbNtryCartInfo.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
+						mmbNtryCartInfo.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 						mmbNtryCartInfo.NtryReqdt = srvrTime                         // 가입 요청일
 						mmbNtryCartInfo.CartAcqsScor = 0                             // 카르텔 취득점수
 						mmbNtryCartInfo.NotiNotcYn = bcnmafiacart.FlagY              // 공지글 알림 여부
@@ -896,15 +896,15 @@ func ExtnVotEvntProc(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pVotEvntProcReqI
 
 				// 카르텔 자동가입으로 인한 가입정보 등록
 				mmbNtryCarts := dbmlmafiacart.MmbNtryCartInfo{
-					MmbRegId:        pMmbInfo.MmbRegId,                          //회원등록ID
-					CartRegId:       cartRegIdTmp,                               //카르텔 등록 ID
-					CartNtryStCd:    "CA00300004",                               //카르텔 가입 상태 코드 - 참여중
-					NtryAprdt:       &sql.NullTime{Time: srvrTime, Valid: true}, //가입 승인일
-					NtryReqdt:       srvrTime,                                   //가입 요청일
-					CartAcqsScor:    0,                                          //카르텔 취득점수
-					NotiNotcYn:      bcnmafiacart.FlagY,                         //공지글 알림 여부
-					ComentNotcYn:    bcnmafiacart.FlagY,                         //댓글 알림 여부
-					CartMmbGrdRegId: cartMmbGrd.CartMmbGrdRegId,                 //카르텔 회원 등급 코드
+					MmbRegId:        pMmbInfo.MmbRegId,                         //회원등록ID
+					CartRegId:       cartRegIdTmp,                              //카르텔 등록 ID
+					CartNtryStCd:    "CA00300004",                              //카르텔 가입 상태 코드 - 참여중
+					NtryAprdt:       sql.NullTime{Time: srvrTime, Valid: true}, //가입 승인일
+					NtryReqdt:       srvrTime,                                  //가입 요청일
+					CartAcqsScor:    0,                                         //카르텔 취득점수
+					NotiNotcYn:      bcnmafiacart.FlagY,                        //공지글 알림 여부
+					ComentNotcYn:    bcnmafiacart.FlagY,                        //댓글 알림 여부
+					CartMmbGrdRegId: cartMmbGrd.CartMmbGrdRegId,                //카르텔 회원 등급 코드
 				}
 				if err := tx.Create(&mmbNtryCarts).Error; err != nil {
 					utility.PrintLog("", bcncommon.SystemLogError, "VotEvntProc-->mmbNtryCarts", err.Error())

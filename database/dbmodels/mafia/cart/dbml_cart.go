@@ -9,27 +9,27 @@ import (
 
 // MmbNtryCart : 회원가입카르텔
 type MmbNtryCart struct {
-	MmbRegId          string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             // 회원등록ID
-	CartRegId         string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             // 카르텔등록ID
-	CartNtryStCd      string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            // 카르텔가입상태코드
-	NtryReqdt         time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                      // 가입요청일
-	NtryAprdt         *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                         // 가입승인일
-	StopStrdt         *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                           // 정지시작일
-	StopEnddt         *sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                           // 정지종료일
-	StopReledt        *sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`                        // 정지해제일
-	Wtddt             *sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                     // 탈퇴일
-	CartAcqsScor      int64           `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`            // 카르텔취득점수
-	NotiNotcYn        string          `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                       // 공지글알림여부
-	ComentNotcYn      string          `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                    // 댓글알림여부
-	CartMmbGrdCd      string          `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`           // 카르텔회원등급코드
-	UndbosAppottStCd  *sql.NullString `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"`    // 언더보스임명상태코드
-	UndbosAuthRegdt   *sql.NullTime   `json:"undrbos_authority_registdate" gorm:"column:undbos_auth_regdt"`    // 언더보스권한등록일
-	UndbosAuthDtdissl *sql.NullTime   `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` // 언더보스권한해임일
-	UndbosNftCrdRegId *sql.NullString `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     // 언더보스NFT카드등록ID
-	VistTcnt          int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`                       // 방문횟수
-	NrstVistdt        *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         // 최근방문일
-	Moddt             *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     // 수정일
-	Modifr            *sql.NullString `json:"modusr" gorm:"column:modifr"`                                     // 수정자
+	MmbRegId          string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`             // 회원등록ID
+	CartRegId         string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`             // 카르텔등록ID
+	CartNtryStCd      string         `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`            // 카르텔가입상태코드
+	NtryReqdt         time.Time      `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                      // 가입요청일
+	NtryAprdt         sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                         // 가입승인일
+	StopStrdt         sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                           // 정지시작일
+	StopEnddt         sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                           // 정지종료일
+	StopReledt        sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`                        // 정지해제일
+	Wtddt             sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                     // 탈퇴일
+	CartAcqsScor      int64          `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`            // 카르텔취득점수
+	NotiNotcYn        string         `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                       // 공지글알림여부
+	ComentNotcYn      string         `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                    // 댓글알림여부
+	CartMmbGrdCd      string         `json:"cartl_member_grade_code" gorm:"column:cart_mmb_grd_cd"`           // 카르텔회원등급코드
+	UndbosAppottStCd  sql.NullString `json:"undrbos_appoitm_state_code" gorm:"column:undbos_appott_st_cd"`    // 언더보스임명상태코드
+	UndbosAuthRegdt   sql.NullTime   `json:"undrbos_authority_registdate" gorm:"column:undbos_auth_regdt"`    // 언더보스권한등록일
+	UndbosAuthDtdissl sql.NullTime   `json:"undrbos_authority_datedismsal" gorm:"column:undbos_auth_dtdissl"` // 언더보스권한해임일
+	UndbosNftCrdRegId sql.NullString `json:"undrbos_nft_card_reg_id" gorm:"column:undbos_nft_crd_reg_id"`     // 언더보스NFT카드등록ID
+	VistTcnt          int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                       // 방문횟수
+	NrstVistdt        sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                         // 최근방문일
+	Moddt             sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                     // 수정일
+	Modifr            sql.NullString `json:"modusr" gorm:"column:modifr"`                                     // 수정자
 }
 
 // TableName : mmb_ntry_cart
@@ -42,46 +42,46 @@ func (mnc *MmbNtryCart) InitMmbNtryCart() {
 	mnc.CartRegId = ""
 	mnc.CartNtryStCd = ""
 	mnc.NtryReqdt = time.Time{}
-	mnc.NtryAprdt = &sql.NullTime{}
-	mnc.StopStrdt = &sql.NullTime{}
-	mnc.StopEnddt = &sql.NullTime{}
-	mnc.StopReledt = &sql.NullTime{}
-	mnc.Wtddt = &sql.NullTime{}
+	mnc.NtryAprdt = sql.NullTime{}
+	mnc.StopStrdt = sql.NullTime{}
+	mnc.StopEnddt = sql.NullTime{}
+	mnc.StopReledt = sql.NullTime{}
+	mnc.Wtddt = sql.NullTime{}
 	mnc.CartAcqsScor = int64(0)
 	mnc.NotiNotcYn = ""
 	mnc.NotiNotcYn = ""
 	mnc.ComentNotcYn = ""
 	mnc.CartMmbGrdCd = ""
-	mnc.UndbosAppottStCd = &sql.NullString{}
-	mnc.UndbosAuthRegdt = &sql.NullTime{}
-	mnc.UndbosAuthDtdissl = &sql.NullTime{}
-	mnc.UndbosNftCrdRegId = &sql.NullString{}
+	mnc.UndbosAppottStCd = sql.NullString{}
+	mnc.UndbosAuthRegdt = sql.NullTime{}
+	mnc.UndbosAuthDtdissl = sql.NullTime{}
+	mnc.UndbosNftCrdRegId = sql.NullString{}
 	mnc.VistTcnt = int64(0)
-	mnc.NrstVistdt = &sql.NullTime{}
-	mnc.Moddt = &sql.NullTime{}
-	mnc.Modifr = &sql.NullString{}
+	mnc.NrstVistdt = sql.NullTime{}
+	mnc.Moddt = sql.NullTime{}
+	mnc.Modifr = sql.NullString{}
 }
 
 // MmbNtryCartInfo : 회원가입카르텔정보
 type MmbNtryCartInfo struct {
-	CartRegId       string          `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                // 카르텔등록ID
-	MmbRegId        string          `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                // 회원등록ID
-	CartMmbGrdRegId string          `json:"cartl_member_grade_reg_id" gorm:"column:cart_mmb_grd_reg_id"`        //카르텔회원등급등록ID
-	CartNtryStCd    string          `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`               //카르텔가입상태코드
-	NtryReqdt       time.Time       `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                         // 가입요청일
-	NtryAprdt       *sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                            // 가입승인일
-	StopStrdt       *sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                              // 정지시작일
-	StopEnddt       *sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                              // 정지종료일
-	StopReledt      *sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`                           // 정지해제일
-	Wtddt           *sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                        // 탈퇴일
-	CartAcqsScor    int64           `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`               // 카르텔취득점수
-	NotiNotcYn      string          `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                          // 공지글알림여부
-	ComentNotcYn    string          `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                       // 댓글알림여부
-	VistTcnt        int64           `json:"visit_times_count" gorm:"column:vist_tcnt"`                          // 방문횟수
-	NrstVistdt      *sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                            // 최근방문일
-	MmbGrdAgCalcYn  string          `json:"member_grade_again_calculation_fg" gorm:"column:mmb_grd_ag_calc_yn"` // 회원등급재계산여부
-	Moddt           *sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                        // 수정일
-	Modifr          *sql.NullString `json:"modusr" gorm:"column:modifr"`                                        // 수정자
+	CartRegId       string         `json:"cartl_reg_id" gorm:"primary_key; column:cart_reg_id"`                // 카르텔등록ID
+	MmbRegId        string         `json:"member_reg_id" gorm:"primary_key; column:mmb_reg_id"`                // 회원등록ID
+	CartMmbGrdRegId string         `json:"cartl_member_grade_reg_id" gorm:"column:cart_mmb_grd_reg_id"`        //카르텔회원등급등록ID
+	CartNtryStCd    string         `json:"cartl_entry_state_code" gorm:"column:cart_ntry_st_cd"`               //카르텔가입상태코드
+	NtryReqdt       time.Time      `json:"entry_requestdate" gorm:"column:ntry_reqdt"`                         // 가입요청일
+	NtryAprdt       sql.NullTime   `json:"entry_aprvdate" gorm:"column:ntry_aprdt"`                            // 가입승인일
+	StopStrdt       sql.NullTime   `json:"stop_startdt" gorm:"column:stop_strdt"`                              // 정지시작일
+	StopEnddt       sql.NullTime   `json:"stop_enddate" gorm:"column:stop_enddt"`                              // 정지종료일
+	StopReledt      sql.NullTime   `json:"stop_relesdate" gorm:"column:stop_reledt"`                           // 정지해제일
+	Wtddt           sql.NullTime   `json:"withddt" gorm:"column:wtddt"`                                        // 탈퇴일
+	CartAcqsScor    int64          `json:"cartl_acquisition_score" gorm:"column:cart_acqs_scor"`               // 카르텔취득점수
+	NotiNotcYn      string         `json:"notice_note_fg" gorm:"column:noti_notc_yn"`                          // 공지글알림여부
+	ComentNotcYn    string         `json:"comment_note_fg" gorm:"column:coment_notc_yn"`                       // 댓글알림여부
+	VistTcnt        int64          `json:"visit_times_count" gorm:"column:vist_tcnt"`                          // 방문횟수
+	NrstVistdt      sql.NullTime   `json:"nrt_visitdate" gorm:"column:nrst_vistdt"`                            // 최근방문일
+	MmbGrdAgCalcYn  string         `json:"member_grade_again_calculation_fg" gorm:"column:mmb_grd_ag_calc_yn"` // 회원등급재계산여부
+	Moddt           sql.NullTime   `json:"moddate" gorm:"column:moddt"`                                        // 수정일
+	Modifr          sql.NullString `json:"modusr" gorm:"column:modifr"`                                        // 수정자
 }
 
 // TableName : mmb_ntry_cart_info
@@ -95,18 +95,18 @@ func (mnci *MmbNtryCartInfo) InitMmbNtryCartInfo() {
 	mnci.CartMmbGrdRegId = ""
 	mnci.CartNtryStCd = ""
 	mnci.NtryReqdt = time.Time{}
-	mnci.NtryAprdt = &sql.NullTime{}
-	mnci.StopStrdt = &sql.NullTime{}
-	mnci.StopEnddt = &sql.NullTime{}
-	mnci.StopReledt = &sql.NullTime{}
-	mnci.Wtddt = &sql.NullTime{}
+	mnci.NtryAprdt = sql.NullTime{}
+	mnci.StopStrdt = sql.NullTime{}
+	mnci.StopEnddt = sql.NullTime{}
+	mnci.StopReledt = sql.NullTime{}
+	mnci.Wtddt = sql.NullTime{}
 	mnci.CartAcqsScor = int64(0)
 	mnci.NotiNotcYn = ""
 	mnci.ComentNotcYn = ""
 	mnci.VistTcnt = int64(0)
-	mnci.NrstVistdt = &sql.NullTime{}
-	mnci.Moddt = &sql.NullTime{}
-	mnci.Modifr = &sql.NullString{}
+	mnci.NrstVistdt = sql.NullTime{}
+	mnci.Moddt = sql.NullTime{}
+	mnci.Modifr = sql.NullString{}
 }
 
 // MmbCartScorAcqsHist : 회원카르텔점수취득이력

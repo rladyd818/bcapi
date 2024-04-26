@@ -1309,7 +1309,7 @@ func JoinForceToTheMafiaOfficialReq(db *gorm.DB, pTokenKey string, pHttp bmlmafi
 		// 참여중
 		mmbNtryCartInfo.CartNtryStCd = bcnmafiacart.CartNtryStJoined
 		mmbNtryCartInfo.NtryReqdt = srvrTime
-		mmbNtryCartInfo.NtryAprdt = &sql.NullTime{Time: srvrTime, Valid: true}
+		mmbNtryCartInfo.NtryAprdt = sql.NullTime{Time: srvrTime, Valid: true}
 
 		mmbNtryCartInfos = append(mmbNtryCartInfos, mmbNtryCartInfo)
 	}

@@ -873,8 +873,8 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 
 	// 게시물 상태에 따른 오류 처리 - 삭제된 게시물인 경우 삭제 불가능
 	if IsSameString(cartPost.PostStCd, bcnmafiacart.CartPostDeleted) {
-		if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+		if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
@@ -1137,10 +1137,10 @@ func ShtplPostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 
 	// 게시물 상태에 따른 오류 처리
 	if IsSameString(post.CartPostStCd, bcnmafiacart.CartPostDeleted) {
-		enc = getErrorMsgForCartPostStV110(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
+		enc = getErrorMsgForCartPostSt(pMmbInfo, post.CartPostRegId, post.CartPostStCd)
 		utility.EncConverter(enc, encNew)
 		if encNew.ErrCode() != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostStV110()", encNew.Msg())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "InqPostInfo --> getErrorMsgForCartPostSt()", encNew.Msg())
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}
@@ -1425,12 +1425,12 @@ func ShtplPostDclReq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 		crdValid *gorm.DB
 	)
 
-	cartNBrd, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrd(db, *pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> cartNBrd", cartNBrd)
+	//cartNBrd, enc = /*CART-17-006	게시물  이동  요청*/ getCartNBrd(db, *pMmbInfo, pRequest.CartNo, pRequest.BrdNo)
+	//if enc != nil {
+	//	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
+	//	return reply, false, enc.Code(), enc.Msg()
+	//}
+	//utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> cartNBrd", cartNBrd)
 
 	// 게시물 조회
 	cartPost.CartBrdRegId = cartNBrd.CartBrdRegId
@@ -1452,9 +1452,9 @@ func ShtplPostDclReq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlma
 
 	// 게시물 상태에 따른 오류 처리
 	if !IsSameString(cartPost.PostStCd, bcnmafiacart.CartPosting) {
-		enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
+		enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd)
 		if enc != nil {
-			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostStV110()", enc.Error())
+			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDcl --> getErrorMsgForCartPostSt()", enc.Error())
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}

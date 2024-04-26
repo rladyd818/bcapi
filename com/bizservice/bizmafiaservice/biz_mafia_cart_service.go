@@ -2092,16 +2092,16 @@ func CartMmbCmplsWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pMmbCmplsW
 		"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
 		"cart_ntry_st_cd":     "CA00300007",      // 카르텔가입상태코드
 		"ntry_reqdt":          &time.Time{},      // 가입요청일
-		"ntry_aprdt":          &sql.NullTime{},   // 가입승인일
-		"stop_strdt":          &sql.NullTime{},   // 정지시작일
-		"stop_enddt":          &sql.NullTime{},   // 정지종료일
-		"stop_reledt":         &sql.NullTime{},   // 정지해제일
+		"ntry_aprdt":          sql.NullTime{},    // 가입승인일
+		"stop_strdt":          sql.NullTime{},    // 정지시작일
+		"stop_enddt":          sql.NullTime{},    // 정지종료일
+		"stop_reledt":         sql.NullTime{},    // 정지해제일
 		"wtddt":               srvrTime,          // 탈퇴일
 		"cart_acqs_scor":      int64(0),          // 카르텔취득점수
 		"noti_notc_yn":        "",                // 공지글알림여부
 		"coment_notc_yn":      "",                // 댓글알림여부
 		"vist_tcnt":           int64(0),          // 방문횟수
-		"nrst_vistdt":         &sql.NullTime{},   // 최근방문일
+		"nrst_vistdt":         sql.NullTime{},    // 최근방문일
 		"mmb_grd_ag_calc_yn":  "",                // 회원등급재계산여부
 		"moddt":               srvrTime,          // 수정일
 		"modifr":              pMmbInfo.MmbRegId, // 수정자
@@ -2354,16 +2354,16 @@ func CartWtddtV110(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pCartWtddtInfoReq 
 		"cart_mmb_grd_reg_id": "",                // 카르텔회원등급등록ID
 		"cart_ntry_st_cd":     "CA00300006",      // 카르텔가입상태코드
 		"ntry_reqdt":          &time.Time{},      // 가입요청일
-		"ntry_aprdt":          &sql.NullTime{},   // 가입승인일
-		"stop_strdt":          &sql.NullTime{},   // 정지시작일
-		"stop_enddt":          &sql.NullTime{},   // 정지종료일
-		"stop_reledt":         &sql.NullTime{},   // 정지해제일
+		"ntry_aprdt":          sql.NullTime{},    // 가입승인일
+		"stop_strdt":          sql.NullTime{},    // 정지시작일
+		"stop_enddt":          sql.NullTime{},    // 정지종료일
+		"stop_reledt":         sql.NullTime{},    // 정지해제일
 		"wtddt":               srvrTime,          // 탈퇴일
 		"cart_acqs_scor":      int64(0),          // 카르텔취득점수
 		"noti_notc_yn":        "",                // 공지글알림여부
 		"coment_notc_yn":      "",                // 댓글알림여부
 		"vist_tcnt":           int64(0),          // 방문횟수
-		"nrst_vistdt":         &sql.NullTime{},   // 최근방문일
+		"nrst_vistdt":         sql.NullTime{},    // 최근방문일
 		"mmb_grd_ag_calc_yn":  "",                // 회원등급재계산여부
 		"moddt":               srvrTime,          // 수정일
 		"modifr":              pMmbInfo.MmbRegId, // 수정자

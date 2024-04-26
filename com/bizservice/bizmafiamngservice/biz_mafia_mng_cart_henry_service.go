@@ -934,9 +934,9 @@ func CartAdminDtlsInfoSave(db *gorm.DB, pAdmnInfo bmlmafiamnglgn.AdmnInfo, pRequ
 	mmbNtryCartInfo.CartMmbGrdRegId = cartMmbGrd.CartMmbGrdRegId
 	mmbNtryCartInfo.CartNtryStCd = pRequest.CartNtryStCd
 	mmbNtryCartInfo.MmbGrdAgCalcYn = pRequest.MmbGrdAgCalcYn
-	mmbNtryCartInfo.Modifr = &sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
+	mmbNtryCartInfo.Modifr = sql.NullString{String: pAdmnInfo.AdmnRegId, Valid: true}
 	srvrTime, _ := utility.GetSrvrTime(db)
-	mmbNtryCartInfo.Moddt = &sql.NullTime{Time: srvrTime, Valid: true}
+	mmbNtryCartInfo.Moddt = sql.NullTime{Time: srvrTime, Valid: true}
 
 	// 회원 가입 카르텔 정보 업데이트
 	crdValid = db.Updates(&mmbNtryCartInfo)

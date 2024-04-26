@@ -55,7 +55,7 @@ func VideoSersInfoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 		}
 
 		// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-		cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+		cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -599,7 +599,7 @@ func VideoShrtEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest 
 		}
 
 		// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-		cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+		cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -1111,7 +1111,7 @@ func VideoSersInfoEpsodListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		}
 
 		// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-		cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+		cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -2002,7 +2002,7 @@ func VideoSersEpsodShrtListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequ
 		}
 
 		// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-		cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+		cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
@@ -3320,8 +3320,8 @@ func VideoEpsodSersMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3346,8 +3346,8 @@ func VideoEpsodSersMvg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bml
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&prtsCartPost)", prtsCartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostStV110(pMmbInfo, prtsCartPost.CartPostRegId, prtsCartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, prtsCartPost.CartPostRegId, prtsCartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3443,8 +3443,8 @@ func VideoPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	}
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
 	// 게시물 상태에 따른 오류 처리
-	if enc = getErrorMsgForCartPostStV110(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostStV110()", enc.Error())
+	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
 		return reply, false, enc.Code(), enc.Msg()
 	}
 
@@ -3609,7 +3609,7 @@ func MgntVideoListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlm
 		}
 
 		// 카르텔 및 회원의 카르텔가입정보를 조회 - 비회원은 가입정보가 없을 수 있음
-		cartNEntyV110, enc = getCartNEntryV110(db, pMmbInfo, pRequest.CartNo)
+		cartNEntyV110, enc = getCartOrEntry(db, pMmbInfo, pRequest.CartNo)
 		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}

@@ -296,11 +296,7 @@ func getCartNNtryNMmbGrdWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	// 카르텔 가입 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNNtryNMmbGrdWithCheckRead --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
@@ -328,11 +324,7 @@ func getCartNNtryNMmbGrdWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbIn
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	// 카르텔 가입 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNNtryNMmbGrdWithCheckMaster --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
@@ -531,11 +523,7 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckRead(db *gorm.DB, pMmbInfo *bmlmafiamem
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	// 카르텔 가입 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNVotBrdNNtryNBrdAuthWithCheckRead --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
@@ -563,11 +551,7 @@ func getCartNVotBrdNNtryNBrdAuthWithCheckMaster(db *gorm.DB, pMmbInfo *bmlmafiam
 	}
 
 	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	// 카르텔 가입 상태에 따른 오류 확인
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getCartNVotBrdNNtryNBrdAuthWithCheckMaster --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
@@ -818,11 +802,7 @@ func getVotNAuthWithCheckOpenVot(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, enc
 	// 비공개 게시판인 경우
 	if IsSameString(cartVotBrd.RlseYn, bcnmafiacart.FlagN) {
 		var enc *utility.ErrNCode
-		// 카르텔 가입 상태에 따른 오류 확인
-		if mmbNtryCartInfo.Wtddt == nil {
-			mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-		}
-		enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+		enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 		if enc != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getVotNAuthWithCheckOpenVot --> getErrorMsgForCartNtrySt()", enc.Error())
 			utility.EncConverter(enc, encNew)
@@ -841,11 +821,7 @@ func getVotNAuthWithCheckVotSt(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNe
 	cart, cartVotBrd, cartVot, mmbNtryCartInfo, mmbInfo, cartMmbGrd = getVotNAuthWithCheckOpenVot(db, pMmbInfo, encNew, pCartNo, pCartVotBrdNo, pCartVotNo)
 
 	var enc *utility.ErrNCode
-	// 카르텔 가입 상태에 따른 오류 확인
-	if mmbNtryCartInfo.Wtddt == nil {
-		mmbNtryCartInfo.Wtddt = &sql.NullTime{Time: time.Time{}, Valid: true}
-	}
-	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, *mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
+	enc = getErrorMsgForCartNtrySt(db, *pMmbInfo, mmbNtryCartInfo.Wtddt, mmbNtryCartInfo.CartNtryStCd)
 	if enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "getVotNAuthWithCheckOpenVot --> getErrorMsgForCartNtrySt()", enc.Error())
 		utility.EncConverter(enc, encNew)
