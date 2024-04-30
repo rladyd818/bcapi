@@ -33,6 +33,7 @@ type EmailHook struct {
 	contents []string
 	message  string
 	wg       sync.WaitGroup
+	mu       sync.Mutex // Mutex 추가
 	HookInterface
 }
 
@@ -50,6 +51,10 @@ func (h *EmailHook) SetContents(contents []string) {
 
 // Run zerolog 이벤트를 통한 후킹 실행
 func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
+	// Mutex로 동기화
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
 	// 고루틴내에서 사용할 제목
 	var title = h.title
 	h.contents = append(h.contents, message)
@@ -58,6 +63,10 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 		h.wg.Add(1)
 		go func() {
 			defer h.wg.Done()
+
+			// 성공 여부 표시
+			success := false
+
 			// SMTP 전송
 			// err := SendEmailUsingSMTP("smtp.gmail.com", 587, "minhenry747@gmail.com", "epgrtwyuxjriuegk", emails, title, message)
 
@@ -65,21 +74,26 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 			sesClient, err := awssdk.NewSesClient()
 			if err != nil {
 				log.Println("Failed to send email:", err)
+			} else {
+				_, err = sesClient.SendEmails("reappay@gmail.com", title, "", message, emails)
+				// AWS SES 단일
+				// _, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
 			}
-			_, err = sesClient.SendEmails("reappay@gmail.com", title, "", message, emails)
 
-			// AWS SES 단일
-			// _, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
+			// 에러가 없을 경우 성공으로 표시
+			if err == nil {
+				success = true
+			}
 
-			// 오류시 로그
-			if err != nil {
+			if success {
+				log.Println("Email sent successfully.")
+			} else {
 				log.Println("Failed to send email:", err)
-				// } else {
-				// 성공시 로그
-				//	log.Println("Email sent successfully.")
 			}
 		}()
 		h.wg.Wait()
+		// 메일 전송 후 contents 초기화
+		h.contents = nil
 	}
 }
 
