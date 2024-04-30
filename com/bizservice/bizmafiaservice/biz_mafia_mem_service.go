@@ -264,6 +264,82 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 		// https://developers.google.com/identity/protocols/oauth2/scopes?hl=ko
 		// REFRESH TOKEN - https://hyeonic.github.io/woowacourse/dallog/google-refresh-token.html#%E1%84%8B%E1%85%A5%E1%86%B7%E1%84%80%E1%85%A7%E1%86%A8%E1%84%92%E1%85%A1%E1%86%AB-google
 
+		// OpenID Connect(OIDC) 적용시 참고사항
+		// https://darutk.medium.com/diagrams-of-all-the-openid-connect-flows-6968e3990660
+		//
+		// https://accounts.google.com/o/oauth2/v2/auth/oauthchooseaccount?
+		//client_id=352968920889-3dbhoduq0027cus482o9uijunu6p8lpa.apps.googleusercontent.com&
+		//redirect_uri=https%3A%2F%2Flocalhost%3A8080%2Fauth%2Fconfirm&
+		//response_type=code&
+		//scope=email%20profile&
+		//service=lso&
+		//o2v=2&
+		//ddm=0&
+		//flowName=GeneralOAuthFlow
+		//// parse jwt id_token
+		//if false {
+		//	// id-token parsing
+		//	type jwtClaims struct {
+		//		Iss string `json:"iss"`
+		//		// userId
+		//		Sub string `json:"sub"`
+		//		Azp string `json:"azp"`
+		//		// clientId
+		//		Aud string `json:"aud"`
+		//		Iat int64  `json:"iat"`
+		//		// expired time
+		//		Exp int64 `json:"exp"`
+		//
+		//		Email         string `json:"email"`
+		//		EmailVerified bool   `json:"email_verified"`
+		//		AtHash        string `json:"at_hash"`
+		//		Name          string `json:"name"`
+		//		GivenName     string `json:"given_name"`
+		//		FamilyName    string `json:"family_name"`
+		//		Picture       string `json:"picture"`
+		//		Local         string `json:"locale"`
+		//		jwt.Claims
+		//	}
+		//
+		//	tokenStruct := &jwtClaims{}
+		//	jwtParts := strings.Split(pSocCertCd, ".")
+		//	out, _ := base64.RawURLEncoding.DecodeString(jwtParts[1])
+		//	err := json.Unmarshal(out, &tokenStruct)
+		//	if err != nil {
+		//		return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> json.Unmarshal(out, &tokenStruct)", bcnmafiacommon.E001400013, bcnmafiacommon.E001400013Caus, bcnmafiacommon.E001400013Msg, err)
+		//	}
+		//}
+		//
+		//// authorization code
+		//if false {
+		//	var oAuthConfig *oauth2.Config
+		//	oAuthConfig = &oauth2.Config{
+		//		ClientID:     app.GetConfig().AuthConfig.AuthPrvds.Google.Ky,
+		//		ClientSecret: app.GetConfig().AuthConfig.AuthPrvds.Google.Secrt,
+		//		RedirectURL:  app.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath,
+		//		Scopes:       []string{"email", "profile", "openid"},
+		//		Endpoint:     google.Endpoint,
+		//	}
+		//
+		//	token, err := oAuthConfig.Exchange(context.Background(), pSocCertCd)
+		//	if err != nil {
+		//		return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
+		//	}
+		//	client := oAuthConfig.Client(context.Background(), token)
+		//	userInfoResp, err := client.Get("https://www.googleapis.com/oauth2/v3/userinfo")
+		//	if err != nil {
+		//		return
+		//	}
+		//	defer userInfoResp.Body.Close()
+		//	userInfo, err := io.ReadAll(userInfoResp.Body)
+		//	if err != nil {
+		//		return enc.NewTxSuccess(pMmbInfo, "GetSocFetchUsr() --> GetProvider()", bcnmafiacommon.E001400001, bcnmafiacommon.E001400001Caus, bcnmafiacommon.E001400001Msg, err)
+		//	}
+		//	var authUser User
+		//	json.Unmarshal(userInfo, &authUser)
+		//}
+
+		// get user info from access token
 		type googleUser struct {
 			ID        string `json:"id"`
 			Email     string `json:"email"`
