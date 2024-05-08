@@ -48,6 +48,11 @@ type BrdTypCbyCartMenuInqReq struct {
 	BrdTypCdList []bmlmafiacart.BrdTypList `json:"board_type_code_list" binding:"omitempty"` //게시판유형코드목록
 }
 
+// CartMmbGrdListReq : CART-09-006	카르텔 회원 등급 목록 조회 요청
+type CartMmbGrdListReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+}
+
 // BrdAuthPlcyInqReq "CART-10-005	게시판 권한 정책 조회"
 type BrdAuthPlcyInqReq struct {
 	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호

@@ -1584,6 +1584,40 @@ func BrdTypCbyCartMenuInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *
 	return reply, true, "", ""
 }
 
+// CartMmbGrdListInq : CART-09-006	카르텔 회원 등급 목록 조회 요청
+// @Summary : MAF_076
+// @Description : 개별카르텔에서의 알림(댓글, 공지) 확인
+func CartMmbGrdListInq(db *gorm.DB, pMmbInfo bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.CartMmbGrdListReq) (bool, string, string, bmlmafiacart.CartMmbGrdListReply) {
+
+	var (
+		resp bmlmafiacart.CartMmbGrdListReply
+	)
+
+	d1 := db.Select(`
+				cart_mmb_dv_cd,
+				cart_mmb_grd_no,
+				cart_mmb_grd_nm,
+				use_yn,
+				base_auth_yn,
+				nft_hold_qnt,
+				scor
+			`)
+	d1 = d1.Table(`cart_mmb_grd`)
+	d1 = d1.Where(`cart_reg_id = (SELECT c.cart_reg_id FROM cart c WHERE c.cart_no = ?) AND use_yn = 'Y' ORDER BY cart_mmb_dv_cd ASC, auth_seq DESC, nft_hold_qnt DESC, scor DESC`, pRequest.CartNo)
+	if err := d1.Scan(&resp.CartMmbGrdList).Error; err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "CartMmbGrdListInq-->CartMmbGrdList-->Scan", err.Error())
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E001205024, err.Error())
+		return false, bcnmafiacommon.E001205024, bcnmafiacommon.E001205024Msg, bmlmafiacart.CartMmbGrdListReply{}
+	}
+
+	// 데이터가 없을 때 null이 반환되는 것을 방지하기 위한 코드
+	if resp.CartMmbGrdList == nil {
+		resp.CartMmbGrdList = make([]bmlmafiacart.CartMmbGrdList, 0)
+	}
+
+	return true, "", "", resp
+}
+
 // BrdAuthPlcyInq : CART-10-005	게시판  권한  정책  조회
 // @Summary :
 // @Description :

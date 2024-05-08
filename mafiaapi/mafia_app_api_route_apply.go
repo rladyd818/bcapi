@@ -60,6 +60,9 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiCart.POST("/cartlmenuinquiry", pubmafiaapi.CartMenuInqReq)                            // CART-04-003	카르텔  메뉴  조회
 		rgAppApiCart.POST("/boardtypeclassfied bycartlmenuinquiry", pubmafiaapi.BrdTypCbyCartMenuInq) // CART-04-005 게시판 유형별 카르텔 메뉴 조회
 
+		// 카르텔 회원 등급 관리
+		rgAppApiCart.POST("/cartlmembergradelistinquiry", pubmafiaapi.CartMmbGrdListInqReq) // CART-09-006	카르텔 회원 등급 목록 조회 요청
+
 		// 게시판 관리
 		rgAppApiCart.POST("/boardauthoritypolicyinquiry", pubmafiaapi.BrdAuthPlcyInqReq) // CART-10-005	게시판  권한  정책  조회
 

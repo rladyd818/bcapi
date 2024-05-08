@@ -418,6 +418,57 @@ func BrdTypCbyCartMenuInq(c *gin.Context) {
 	}
 }
 
+// CartMmbGrdListInqReq : CART-09-006	카르텔 회원 등급 목록 조회 요청
+// @Summary :
+// @Description
+// @Accept  json
+// @Produce  json
+// @Param mmb_no body string  true "mafia member number"
+// @Success 200 {object} object "응답"
+// @Failure 400 {string} string "http status 400"
+func CartMmbGrdListInqReq(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	mmbInfo := makePubMmbInfo(c)
+
+	// API 버전 1.0.0 처리
+	switch c.Request.Header.Get(bcncommon.HeaderV) {
+	case bcncommon.V100:
+
+		// 요쳥정보
+		reqInfo := bmlcommon.WrapRequestD{D: new(bmlpubmafiacart.CartMmbGrdListReq)}
+
+		// json 요청정보 바인딩
+		if err := c.BindJSON(&reqInfo); err != nil {
+			// 회신
+			c.AbortWithStatus(400)
+			return
+		}
+
+		// 카르텔전체회원검색
+		resultFlag, errCd, errMsg, reply := bizpubmafiaservice.CartMmbGrdListInq(db, mmbInfo, reqInfo.D.(*bmlpubmafiacart.CartMmbGrdListReq))
+
+		// 정상 처리 및 오류 정보 회신
+		if resultFlag {
+			// 정상 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultSuccess, "", ""),
+				bcncommon.CommonResultD:   reply,
+			})
+			return
+		} else {
+			// 오류 회신
+			c.JSON(http.StatusOK, gin.H{
+				bcncommon.CommonResulInfo: utility.MakeResultDetailInfo(bcncommon.CommonResultError, errCd, errMsg),
+			})
+			return
+		}
+	default:
+		// 오류 회신 : 400 오류
+		c.AbortWithStatus(400)
+		return
+	}
+}
+
 // BrdAuthPlcyInqReq : CART-10-005 게시판 권한 정책 조회
 // @Summary :
 // @Description
