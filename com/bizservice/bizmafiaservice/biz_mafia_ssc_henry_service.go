@@ -704,8 +704,6 @@ func getCartNBrdNEntryCheckPostAuth(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, 
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
 
-	checkPostAuth(pAction, pMmbInfo, pCartBrdAuthInfo, enc)
-
 	return
 }
 
@@ -741,12 +739,10 @@ func getCartNBrdNEntryForOpenPost(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, en
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pSscrpPlan)
 	_ = utility.RecastStruct(cartNBrdNEntyV110, &pMmbSscrpPlan)
 
-	checkPostAuth(pAction, pMmbInfo, pCartBrdAuthInfo, enc)
-
 	return
 }
 
-func checkPostAuth(pAction string, pMmbInfo *bmlmafiamem.MmbInfo, pCartBrdAuthInfo *dbmlmafiacart.CartBrdAuthInfo, enc *utility.ErrNCode) {
+func checkBrdAuth(pAction string, pMmbInfo *bmlmafiamem.MmbInfo, pCartBrdAuthInfo *dbmlmafiacart.CartBrdAuthInfo, enc *utility.ErrNCode) {
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
 	switch pAction {
 	case bcnmafiacart.AuthTyAdm:
@@ -1817,7 +1813,7 @@ func PostInquiry(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, encNew *utility.Err
 			// TODO 구독여부 체크는 InqPostInfo() 함수에서 함
 
 			// 게시물에 대한 회원의 권한 체크
-			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
+			checkBrdAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
 			utility.EncConverter(enc, encNew)
 			if encNew.ErrCode() != nil {
 				return
@@ -9359,15 +9355,6 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	// 개설자, 운영자 확인 및 각종 처리에 필요한 정보 조회
 	var (
-		myDbmlCart                 dbmlmafiacart.Cart
-		myDbmlCartBrd              dbmlmafiacart.CartBrd
-		myDbmlCartBrdAuthInfo      dbmlmafiacart.CartBrdAuthInfo
-		myDbmlMmbNtryCartInfo      dbmlmafiacart.MmbNtryCartInfo
-		myDbmlMmbNtryCartAdminInfo dbmlmafiacart.MmbNtryCartAdminInfo
-		myDbmlCartMmbGrd           dbmlmafiacart.CartMmbGrd
-		myDbmlSscrpPlan            dbmlmafiassc.SscrpPlan
-		myDbmlMmbSscrpPlan         dbmlmafiassc.MmbSscrpPlan
-
 		cartPost dbmlmafiacart.CartPost
 
 		srvrTime    time.Time
@@ -9378,24 +9365,42 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 
 	encNew = utility.NewEnc(pMmbInfo, bcncommon.SystemLogDebug)
 
-	// 회원여부 및 카르텔 가입여부를 확인하고 카르텔, 카르텔 가입정보, 카르텔 운영자정보, 권한 그룹을 조회한 후 구독 게시물 조회 권한을 확인
-	getCartNBrdNEntryCheckPostAuth(db, pMmbInfo, encNew, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel,
-		&myDbmlCart, &myDbmlMmbNtryCartInfo, &myDbmlCartBrd, &myDbmlMmbNtryCartAdminInfo, &myDbmlCartMmbGrd, &myDbmlCartBrdAuthInfo, &myDbmlSscrpPlan, &myDbmlMmbSscrpPlan)
-	if encNew.ErrCode() != nil {
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	// 구독 게시판 확인
-	if strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0 {
-		encNew.SetTag("SscrpPostDel --> strings.Compare(myDbmlCartBrd.BrdTypCd, bcnmafiacart.CartBrdTypeSscrp) != 0").
-			SetErrCode(bcnmafiacommon.E001701107, bcnmafiacommon.E001701107Caus, bcnmafiacommon.E001701107Msg).
-			Logs(myDbmlCartBrd.BrdTypCd)
-		return reply, false, encNew.Code(), encNew.Msg()
-	}
-
-	cartPost.CartBrdRegId = myDbmlCartBrd.CartBrdRegId
-	cartPost.BltnNo = pRequest.BltnNo
-	crdValid = db.Find(&cartPost, cartPost)
+	// 게시물 조회
+	crdValid = db.Select(`cp.cart_post_reg_id,
+						   cp.cart_brd_reg_id,
+						   cp.prts_cart_post_reg_id,
+						   cp.post_lvl,
+						   cp.mmb_reg_id,
+						   cp.bltn_no,
+						   cp.title,
+						   cp.ctt,
+						   cp.post_st_cd,
+						   cp.file_apnd_yn,
+						   cp.vot_yn,
+						   cp.file_tot_cnt,
+						   cp.coment_tot_cnt,
+						   cp.coment_wrtg_yn,
+						   cp.sscrp_post_inq_yn,
+						   cp.sscrp_coment_inq_yn,
+						   cp.post_rps_ctgr_cd,
+						   cp.srt_seq,
+						   cp.inq_cnt,
+						   cp.regdt,
+						   cp.regr,
+						   cp.moddt,
+						   cp.modifr`).
+		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = (select cart_reg_id from cart where cart_no = ?) and mmb_reg_id = ?) mnci
+					on mnci.cart_reg_id = c.cart_reg_id`, pRequest.CartNo, pMmbInfo.MmbRegId).
+		// 카르텔 회원의 그룹에 따른 게시판 권한
+		Joins(`inner join (select * from cart_brd_auth_info where del = ?) cbai
+					on cbai.cart_brd_reg_id = cp.cart_brd_reg_id
+					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
+		Find(&cartPost)
 	err = crdValid.Error
 	if err != nil {
 		encNew.SetTag("SscrpPostDel --> Find(&cartPost, cartPost)").
@@ -10609,7 +10614,7 @@ func SscrpPostVideoStrmHeadr(c *gin.Context, db *gorm.DB, pMmbInfo *bmlmafiamem.
 			// TODO 구독여부 체크는 InqPostInfo() 함수에서 함
 
 			// 게시물에 대한 회원의 권한 체크
-			checkPostAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
+			checkBrdAuth(bcnmafiacart.AuthTyInq, pMmbInfo, &myDbmlCartBrdAuthInfo, enc)
 			utility.EncConverter(enc, encNew)
 			if encNew.ErrCode() != nil {
 				return reply, false, encNew.Code(), encNew.Msg()

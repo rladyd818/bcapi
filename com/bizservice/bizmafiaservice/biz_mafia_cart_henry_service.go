@@ -2939,7 +2939,7 @@ func getCartNBrdNEntryAfterCheckPostAuthV110(db *gorm.DB, pMmbInfo *bmlmafiamem.
 	}
 
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
-	checkPostAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
+	checkBrdAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
 		CartBrdRegId:    cartNBrdNEntyV110.CartBrdRegId,
 		CartMmbGrdRegId: cartNBrdNEntyV110.CartMmbGrdRegId,
 		Reg:             cartNBrdNEntyV110.Reg,
@@ -2980,7 +2980,7 @@ func getCartNBrdNEntryForOpenPostComment(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbI
 	}
 
 	// 게시판 권한 확인 - 카르텔 회원등급이 관리자인 경우 관리자 권한으로 체크하고, 나머지는 게시판 권한으로 체크
-	checkPostAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
+	checkBrdAuth(pAction, pMmbInfo, &dbmlmafiacart.CartBrdAuthInfo{
 		CartBrdRegId:    cartNBrdNEntyV110.CartBrdRegId,
 		CartMmbGrdRegId: cartNBrdNEntyV110.CartMmbGrdRegId,
 		Reg:             cartNBrdNEntyV110.Reg,
@@ -11511,40 +11511,63 @@ func PostChgV130(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiac
 // @Description :
 func PostDelV110(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafiacart.PostDelReq) (bmlmafiacart.PostDelReplyV110, bool, string, string) {
 	var (
-		reply             bmlmafiacart.PostDelReplyV110
-		cartNBrdNEntyV110 bmlmafiacart.CartNBrdNEntyV110
-		cartPost          dbmlmafiacart.CartPost
-		srvrTime          time.Time
-		err               error
-		enc               *utility.ErrNCode
+		reply    bmlmafiacart.PostDelReplyV110
+		cartPost dbmlmafiacart.CartPost
+		srvrTime time.Time
+		err      error
+		enc      *utility.ErrNCode
 
 		crdValid *gorm.DB
 	)
 
-	// -- 카르텔 가입여부와 참여중 여부를 확인 및 게시판 권한 확인
-	cartNBrdNEntyV110, enc = /*CART-17-005	게시물  삭제  요청*/ getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.AuthTyDel)
-	if enc != nil {
-		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getCartNBrdNEntryAfterCheckPostAuthV110()", enc.Error())
-		return reply, false, enc.Code(), enc.Msg()
-	}
-	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> cartNBrdNEntyV110", cartNBrdNEntyV110)
-
 	// 게시물 조회
-	cartPost.CartBrdRegId = cartNBrdNEntyV110.CartBrdRegId
-	cartPost.BltnNo = pRequest.BltnNo
-	err = db.Limit(1).Find(&cartPost, &cartPost).
-		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = ? and mmb_reg_id = ?) mnci
-					on mnci.cart_reg_id = c.cart_reg_id`, cartNBrdNEntyV110.CartRegId, pMmbInfo.MmbRegId).
+	crdValid = db.Select(`cp.cart_post_reg_id,
+						   cp.cart_brd_reg_id,
+						   cp.prts_cart_post_reg_id,
+						   cp.post_lvl,
+						   cp.mmb_reg_id,
+						   cp.bltn_no,
+						   cp.title,
+						   cp.ctt,
+						   cp.post_st_cd,
+						   cp.file_apnd_yn,
+						   cp.vot_yn,
+						   cp.file_tot_cnt,
+						   cp.coment_tot_cnt,
+						   cp.coment_wrtg_yn,
+						   cp.sscrp_post_inq_yn,
+						   cp.sscrp_coment_inq_yn,
+						   cp.post_rps_ctgr_cd,
+						   cp.srt_seq,
+						   cp.inq_cnt,
+						   cp.regdt,
+						   cp.regr,
+						   cp.moddt,
+						   cp.modifr`).
+		Table(`(select * from cart_post where bltn_no = ?) cp`, pRequest.BltnNo).
+		Joins(`inner join (select * from cart_brd where brd_no = ?) cb
+					on cb.cart_brd_reg_id = cp.cart_brd_reg_id`, pRequest.BrdNo).
+		Joins(`inner join (select * from cart where cart_no = ?) c
+					on c.cart_reg_id = cb.cart_reg_id`, pRequest.CartNo).
+		Joins(`left join (select * from mmb_ntry_cart_info where cart_reg_id = (select cart_reg_id from cart where cart_no = ?) and mmb_reg_id = ?) mnci
+					on mnci.cart_reg_id = c.cart_reg_id`, pRequest.CartNo, pMmbInfo.MmbRegId).
 		// 카르텔 회원의 그룹에 따른 게시판 권한
 		Joins(`inner join (select * from cart_brd_auth_info where del = ?) cbai
 					on cbai.cart_brd_reg_id = cp.cart_brd_reg_id
 					and cbai.cart_mmb_grd_reg_id = mnci.cart_mmb_grd_reg_id`, bcnmafiacart.FlagY).
-		Error
+		Find(&cartPost)
+	err = crdValid.Error
 	if err != nil {
 		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Find(&cartPost)", bcnmafiacommon.E001201041, bcnmafiacommon.E001201041Caus, bcnmafiacommon.E001201041Msg, err)
 		return reply, false, enc.Code(), enc.Msg()
 	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Find(&cartPost)", bcnmafiacommon.E001201066, bcnmafiacommon.E001201066Caus, bcnmafiacommon.E001201066Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
 	utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> Find(&cartPost)", cartPost)
+
 	// 게시물 상태에 따른 오류 처리
 	if enc = getErrorMsgForCartPostSt(pMmbInfo, cartPost.CartPostRegId, cartPost.PostStCd); enc != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "PostDel --> getErrorMsgForCartPostSt()", enc.Error())
