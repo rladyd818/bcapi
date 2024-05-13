@@ -9419,15 +9419,13 @@ func SscrpPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlmafia
 	if encNew.ErrCode() != nil {
 		return reply, false, encNew.Code(), encNew.Msg()
 	}
-	// 게시판 권한 확인
-	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
-	utility.EncConverter(enc, encNew)
-	if encNew.ErrCode() != nil {
-		// 자신의 글인지 확인
-		if strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) != 0 {
-			encNew.SetTag("SscrpPostDel --> getCartNBrdNEntryNAdmnInfo()").
-				SetErrCode(bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg).
-				Logs("cartPost", cartPost)
+
+	// 자신의 글이 아닌 경우
+	if !IsSameString(cartPost.MmbRegId, pMmbInfo.MmbRegId) {
+		// 게시판 권한 확인
+		_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+		utility.EncConverter(enc, encNew)
+		if encNew.ErrCode() != nil {
 			return reply, false, encNew.Code(), encNew.Msg()
 		}
 	}

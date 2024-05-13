@@ -879,12 +879,11 @@ func ShtplPostDel(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		}
 	}
 
-	// 게시판 권한 확인
-	_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
-	if enc != nil {
-		// 자신의 글인지 확인
-		if !(strings.Compare(cartPost.Regr, pMmbInfo.MmbRegId) == 0) {
-			enc = enc.NewTxSuccess(pMmbInfo, "PostDel --> Compare()", bcnmafiacommon.E001201089, bcnmafiacommon.E001201089Caus, bcnmafiacommon.E001201089Msg, nil)
+	// 자신의 글이 아닌 경우
+	if !IsSameString(cartPost.MmbRegId, pMmbInfo.MmbRegId) {
+		// 게시판 권한 확인
+		_, enc = getCartNBrdNEntryNAdmnInfo(db, pMmbInfo, pRequest.CartNo, pRequest.BrdNo, bcnmafiacart.CartMngAuthTyBrdCre)
+		if enc != nil {
 			return reply, false, enc.Code(), enc.Msg()
 		}
 	}
