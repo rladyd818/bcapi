@@ -96,10 +96,12 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 			} else {
 				log.Println("Failed to send email:", err)
 			}
+
+			// 메일 전송 후 contents 초기화
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			h.contents = nil
 		}()
-		h.wg.Wait()
-		// 메일 전송 후 contents 초기화
-		h.contents = nil
 	}
 }
 
