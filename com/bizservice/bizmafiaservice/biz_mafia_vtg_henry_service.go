@@ -2993,15 +2993,16 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		//mmbInfo               dbmlmafiamem.MmbInfo
 		//myDbmlCartMmbGrd      dbmlmafiacart.CartMmbGrd
 		cartVotOptos []dbmlmafiacart.CartVotOpto
+		//cartVotOpto  dbmlmafiacart.CartVotOpto
 
 		mmbCartVotPtcnInfo dbmlmafiacart.MmbCartVotPtcnInfo
 		mmbCartVotInfo     dbmlmafiacart.MmbCartVotInfo
 		mmbCartVotInfos    []dbmlmafiacart.MmbCartVotInfo
 
-		votInfo, crdValid, tx *gorm.DB
-		encNew                *utility.ErrNCode
-		err, txErr            error
-		srvrTime              time.Time
+		subQ, votInfo, crdValid, tx *gorm.DB
+		encNew                      *utility.ErrNCode
+		err, txErr                  error
+		srvrTime                    time.Time
 
 		cartVotOptoNos []string
 	)
@@ -3022,6 +3023,8 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		cartVotOptoNos = append(cartVotOptoNos, v.OptoNo)
 	}
 
+	subQ = db.Where(`cart_vot_opto_no in ?`, cartVotOptoNos).Find(&cartVotOptos)
+
 	// 요청자가 선택한 카르텔 투표 선택지 번호 목록 조회
 	votInfo = db.
 		// 카르텔 : 운영중
@@ -3033,8 +3036,8 @@ func MmbCartVotOptoChoReg(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo,
 		Joins(`inner join (select * from cart_vot where cart_vot_no = ? and cart_vot_st_cd != ?) cv
                     on cv.cart_vot_brd_reg_id = cvb.cart_vot_brd_reg_id`, pRequest.CartVotNo, bcnmafiacart.CartVotStDelete).
 		// 카르텔 투표 선택지
-		Joins(`inner join (select * from cart_vot_opto where cart_vot_opto_no in (?)) cvo
-                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, strings.Join(cartVotOptoNos, ","))
+		Joins(`inner join (?) cvo
+                    on cvo.cart_vot_reg_id = cv.cart_vot_reg_id`, subQ)
 	crdValid = votInfo.Select(`cvo.cart_vot_opto_reg_id,
 								cvo.cart_vot_reg_id,
 								cvo.cart_vot_opto_no,
