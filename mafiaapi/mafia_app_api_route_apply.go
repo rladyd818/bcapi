@@ -68,6 +68,7 @@ func MafiaAppPublicAPIApplyRoutes(r *gin.RouterGroup) {
 
 		// 게시판
 		rgAppApiCart.POST("/postinfoinquiry", pubmafiaapi.PostInfoInqReq)         // CART-17-002	게시물  정보  조회
+		rgAppApiCart.POST("/boardinfoinquiry", pubmafiaapi.BrdInfoInqReq)         // CART-17-007 게시판 정보 조회
 		rgAppApiCart.POST("/boardpostlistinquiry", pubmafiaapi.BrdPostListInqReq) // CART-17-008 게시판 게시물 목록 조회
 
 		// 공지사항

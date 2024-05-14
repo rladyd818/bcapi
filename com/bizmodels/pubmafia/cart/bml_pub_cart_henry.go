@@ -66,6 +66,12 @@ type PostInfoInqReq struct {
 	BltnNo string `json:"bulletin_number" binding:"required"` // 게시번호
 }
 
+// BrdInfoInqReq CART-17-007 게시판 정보 조회
+type BrdInfoInqReq struct {
+	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호
+	BrdNo  string `json:"board_number" binding:"required"` // 게시판번호
+}
+
 // BrdPostListInqReq CART-17-008 게시판 게시물 목록 조회
 type BrdPostListInqReq struct {
 	CartNo string `json:"cartl_number" binding:"required"` // 카르텔번호

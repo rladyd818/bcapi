@@ -1740,6 +1740,126 @@ func PostInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmaf
 	return reply, true, "", ""
 }
 
+// BrdInfoInq : CART-17-007 게시판 정보 조회
+// @Summary : 해당 맴버의 등급의 권한정보만을 반환. 권한정보는 배열이 아닌 해당 등급의 단건만 반환
+// @Description : 비회원 조회 가능
+func BrdInfoInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *bmlpubmafiacart.BrdInfoInqReq) (bmlmafiacart.BrdInfoInqReplyV110, bool, string, string) {
+	var (
+		reply   bmlmafiacart.BrdInfoInqReplyV110
+		brdInfo bmlmafiacart.BrdForBrdInfoInq
+
+		cart                     dbmlmafiacart.Cart
+		cardBrd                  dbmlmafiacart.CartBrd
+		cartBaseBrdAuthSettpInfo dbmlmafiacart.CartBaseBrdAuthSettpInfo
+
+		crdValid *gorm.DB
+		enc      *utility.ErrNCode
+		err      error
+		rlseYn   = "" // 기본값은 빈값(가입회원)으로 모든 게시물이 조회됨. Y이면 게시판이 공개인 게시물만 조회됨 - 회원이 아닌 경우 공개게시판만 조회 가능
+	)
+
+	// 카르텔 가입회원이 아닌 경우 공개인 게시판의 게시물만 조회할 수 있음 - Y이면 게시판이 공개인 게시물만 조회됨
+	rlseYn = bcnmafiacart.FlagY
+
+	cart.CartNo = pRequest.CartNo
+	crdValid = db.Find(&cart, cart)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdPostListInq --> Find(&cart, cart)", bcnmafiacommon.E001201031, bcnmafiacommon.E001201031Caus, bcnmafiacommon.E001201031Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdPostListInq --> Find(&cart, cart)", bcnmafiacommon.E001201032, bcnmafiacommon.E001201032Caus, bcnmafiacommon.E001201032Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	// 게시물이 조회되지 않은 경우 게시판 공개여부 확인 확인
+	cardBrd.CartRegId = cart.CartRegId
+	cardBrd.BrdNo = pRequest.BrdNo
+	crdValid = db.Find(&cardBrd, &cardBrd)
+	err = crdValid.Error
+	if err != nil {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201043, bcnmafiacommon.E001201043Caus, bcnmafiacommon.E001201043Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Find(&cardBrd)", bcnmafiacommon.E001201013, bcnmafiacommon.E001201013Caus, bcnmafiacommon.E001201013Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	// 공개되지 않은 게시판이라면 오류메시지 반환
+	if strings.Compare(cardBrd.RlseYn, bcnmafiacart.FlagN) == 0 {
+		enc = enc.NewTxSuccess(pMmbInfo, "PostInfoInq --> Compare(cardBrd.RlseYn, bcnmafiacart.FlagN)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	crdValid = db.Select(`cb.brd_typ_cd 	BrdTypCd
+						, ccityp.com_cd_nm 	BrdTypNm
+						, cb.brd_nm 		BrdNm
+						, cb.brd_st_cd 		BrdStCd
+						, ccist.com_cd_nm 	BrdStNm
+						, cb.rlse_yn 		RlseYn
+						`).
+		Table(`(select * from cart_brd where cart_brd_reg_id = ? and rlse_yn like ?) cb`,
+			cardBrd.CartBrdRegId, utility.GetLikeSearchSrchw(rlseYn, "")).
+		Joins(`left join com_cd_info ccityp
+					on ccityp.com_cd = cb.brd_typ_cd`).
+		Joins(`left join com_cd_info ccist
+					on ccist.com_cd = cb.brd_st_cd`).
+		Find(&brdInfo)
+	err = crdValid.Error
+	if err != nil {
+		utility.PrintLog(pMmbInfo, bcncommon.SystemLogDebug, "BrdInfoInq --> Find(&brdInfo) cartNBrdNEntyV110.CartBrdRegId", cardBrd.CartBrdRegId)
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&brdInfo)", bcnmafiacommon.E001201001, bcnmafiacommon.E001201001Caus, bcnmafiacommon.E001201001Msg, err)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	if crdValid.RowsAffected < 1 {
+		enc = enc.NewTxSuccess(pMmbInfo, "BrdInfoInq --> Find(&brdInfo)", bcnmafiacommon.E001201119, bcnmafiacommon.E001201119Caus, bcnmafiacommon.E001201119Msg, nil)
+		return reply, false, enc.Code(), enc.Msg()
+	}
+	crdValid = nil
+
+	reply.BrdTypCd = brdInfo.BrdTypCd
+	reply.BrdTypNm = brdInfo.BrdTypNm
+	reply.BrdNm = brdInfo.BrdNm
+	reply.BrdStCd = brdInfo.BrdStCd
+	reply.BrdStNm = brdInfo.BrdStNm
+	reply.RlseYn = brdInfo.RlseYn
+
+	// 카르텔 미가입자이면 공개일 때 시민권한 반환하고, 비공개일 때는 접근 불가
+	if strings.Compare(reply.RlseYn, bcnmafiacart.FlagY) == 0 {
+		// 일반 회원등급의 기본권한정보를 조회
+		err = db.Select(`CartMmbGrdNo
+							, RegYn
+							, InqYn
+							, ChgYn
+							, DelYn
+							, MvgYn
+							, AdmnAuthYn
+							`).
+			Model(&cartBaseBrdAuthSettpInfo).
+			Where(`brd_typ_cd = ? and cart_mmb_dv_cd = ?`, brdInfo.BrdTypCd, bcnmafiacart.CartMmbDvCommon).Error
+		// Table(`(select * from cart_base_brd_auth_settp_info where brd_typ_cd = ? and cart_mmb_dv_cd = ?) cbbasi`,
+		//	brdInfo.BrdTypCd, bcnmafiacart.CartMmbDvCommon).Error
+	} else {
+		// 모두 권한 없음으로 설정
+		reply.BrdAuth.CartMmbGrdNo = ""
+		reply.BrdAuth.RegYn = bcnmafiacart.FlagN
+		reply.BrdAuth.InqYn = bcnmafiacart.FlagN
+		reply.BrdAuth.ChgYn = bcnmafiacart.FlagN
+		reply.BrdAuth.DelYn = bcnmafiacart.FlagN
+		reply.BrdAuth.MvgYn = bcnmafiacart.FlagN
+		reply.BrdAuth.AdmnAuthYn = bcnmafiacart.FlagN
+
+		enc = enc.NewTxSuccess(pMmbInfo, "CartMenuInq -> RlseYn=N", bcnmafiacommon.E001201153, bcnmafiacommon.E001201153Caus, bcnmafiacommon.E001201153Msg, nil)
+		// TODO 에러로 처리하고 싶은데 프론트의 확인이 필요함.
+		// return reply, false, enc.Code(), enc.Msg()
+	}
+
+	return reply, true, "", ""
+}
+
 // BrdPostListInq : CART-17-008 게시판 게시물 목록 조회
 // @Summary :
 // @Description :
