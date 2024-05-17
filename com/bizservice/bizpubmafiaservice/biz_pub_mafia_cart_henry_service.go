@@ -2224,6 +2224,10 @@ func CartNotiMttrListInq(db *gorm.DB, pMmbInfo *bmlmafiamem.MmbInfo, pRequest *b
 		})
 	}
 
+	if len(reply.PostList) < 1 || reply.PostList == nil {
+		reply.PostList = make([]bmlmafiacart.PostForCartNotiMttrListInqV120, 0)
+	}
+
 	return reply, true, "", ""
 }
 
