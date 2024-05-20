@@ -64,8 +64,9 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 	// 고루틴내에서 사용할 제목
 	var title = h.title
 	h.contents = append(h.contents, message)
-	message = strings.Join(h.contents, "\r\n")
-	if h.hookYn && len(message) > 0 {
+	completeMessage := strings.Join(h.contents, "\r\n")
+
+	if h.hookYn && len(completeMessage) > 0 {
 		h.wg.Add(1)
 		go func() {
 			defer h.wg.Done()
@@ -81,9 +82,9 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 			if err != nil {
 				log.Println("Failed to send email:", err)
 			} else {
-				_, err = sesClient.SendEmails("reappay@gmail.com", title, "", message, emails)
+				_, err = sesClient.SendEmails("reappay@gmail.com", title, "", completeMessage, emails)
 				// AWS SES 단일
-				// _, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", message)
+				// _, err := SendingEmail("reappay@gmail.com", "minhenry747@gmail.com", title, "", completeMessage)
 			}
 
 			// 에러가 없을 경우 성공으로 표시
@@ -96,13 +97,11 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 			} else {
 				log.Println("Failed to send email:", err)
 			}
-
-			// 메일 전송 후 contents 초기화
-			h.mu.Lock()
-			defer h.mu.Unlock()
-			h.contents = nil
 		}()
 	}
+	h.wg.Wait()
+	// 메일 전송 후 contents 초기화
+	h.contents = nil
 }
 
 func (h *EmailHook) MakeContentData(_ bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
