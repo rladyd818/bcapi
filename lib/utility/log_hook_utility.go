@@ -98,10 +98,10 @@ func (h *EmailHook) Run(e *zerolog.Event, level zerolog.Level, message string) {
 				log.Println("Failed to send email:", err)
 			}
 		}()
+		h.wg.Wait()
+		// 메일 전송 후 contents 초기화
+		h.contents = nil
 	}
-	h.wg.Wait()
-	// 메일 전송 후 contents 초기화
-	h.contents = nil
 }
 
 func (h *EmailHook) MakeContentData(_ bcncommon.SystemLogMode, title, mmbNo, st, reqId, fn string, pc uintptr, line int) {
