@@ -241,27 +241,29 @@ type Polygon struct {
 	PolygonOrign  string   `yaml:"polygon_orign"`
 }
 
-// 인증 구성
+// AuthConfig 인증 구성
 type AuthConfig struct {
 	SvcURL    string    `yaml:"svc_url"`
 	AuthPrvds AuthPrvds `yaml:"prvds"`
 }
 
-// SNS인증 공급자
+// AuthPrvds SNS인증 공급자
 type AuthPrvds struct {
 	Apple  Prvd `yaml:"apple"`
 	Google Prvd `yaml:"google"`
 	Kakao  Prvd `yaml:"kakao"`
 }
 
-// 각 공급자별 연동정보
+// Prvd 각 공급자별 연동정보
 type Prvd struct {
-	Ky       string `yaml:"ky"`
-	Secrt    string `yaml:"secrt"`
-	RdrtPath string `yaml:"rdrt_path"`
-	Tid      string `yaml:"tid"`     // apple team id (=apple id prefix, appId)
-	BidApp   string `yaml:"bid_app"` // apple app bundle id (=client_id)
-	BidWeb   string `yaml:"bid_web"` // apple web bundle id (=client_id)
+	Ky          string `yaml:"ky"`
+	Secrt       string `yaml:"secrt"`
+	RdrtLgnPath string `yaml:"rdrt_lgn_path"` // social callback for login
+	RdrtJnPath  string `yaml:"rdrt_jn_path"`  // social callback for join
+	RdrtPath    string `yaml:"rdrt_path"`     // callback for tmp
+	Tid         string `yaml:"tid"`           // apple team id (=apple id prefix, appId)
+	BidApp      string `yaml:"bid_app"`       // apple app bundle id (=client_id)
+	BidWeb      string `yaml:"bid_web"`       // apple web bundle id (=client_id)
 }
 type AutoNtryCart struct {
 	CartRegIds []string `yaml:"cart_reg_ids"`

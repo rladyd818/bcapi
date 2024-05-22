@@ -5,6 +5,7 @@ import (
 	"bcapi/docs"
 	"bcapi/mafiabatch"
 	"bcapi/mafiamngapi"
+	"bcapi/openapi"
 	"bytes"
 	"context"
 	"fmt"
@@ -321,6 +322,7 @@ func main() {
 		ginEngine.Use(gin.Recovery())
 		ginEngine.Use(database.Inject(&gormManager))
 		mafiaapi.ApplyRoutes(ginEngine)
+		openapi.ApplyRoutes(ginEngine)
 		printSystemInfo()
 
 		ginEngine.Run(":" + app.GetConfig().ServiceNetworkPort)

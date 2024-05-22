@@ -331,12 +331,14 @@ type AuthPrvds struct {
 
 // 각 공급자별 연동정보
 type Prvd struct {
-	Ky       string `yaml:"ky"`
-	Secrt    string `yaml:"secrt"`
-	RdrtPath string `yaml:"rdrt_path"`
-	Tid      string `yaml:"tid"`     // apple team id (=apple id prefix, appId)
-	BidApp   string `yaml:"bid_app"` // apple app bundle id (=client_id)
-	BidWeb   string `yaml:"bid_web"` // apple web bundle id (=client_id)
+	Ky          string `yaml:"ky"`
+	Secrt       string `yaml:"secrt"`
+	RdrtLgnPath string `yaml:"rdrt_lgn_path"` // social callback for login
+	RdrtJnPath  string `yaml:"rdrt_jn_path"`  // social callback for join
+	RdrtPath    string `yaml:"rdrt_path"`     // callback for tmp
+	Tid         string `yaml:"tid"`           // apple team id (=apple id prefix, appId)
+	BidApp      string `yaml:"bid_app"`       // apple app bundle id (=client_id)
+	BidWeb      string `yaml:"bid_web"`       // apple web bundle id (=client_id)
 }
 type AutoNtryCart struct {
 	CartRegIds []string `yaml:"cart_reg_ids"`
@@ -459,12 +461,18 @@ func (c *SysUseConfig) ConvertService(service Service) {
 	c.AuthConfig.SvcURL = service.AuthConfig.SvcURL
 	c.AuthConfig.AuthPrvds.Kakao.Ky = service.AuthConfig.AuthPrvds.Kakao.Ky
 	c.AuthConfig.AuthPrvds.Kakao.Secrt = service.AuthConfig.AuthPrvds.Kakao.Secrt
+	c.AuthConfig.AuthPrvds.Kakao.RdrtLgnPath = service.AuthConfig.AuthPrvds.Kakao.RdrtLgnPath
+	c.AuthConfig.AuthPrvds.Kakao.RdrtJnPath = service.AuthConfig.AuthPrvds.Kakao.RdrtJnPath
 	c.AuthConfig.AuthPrvds.Kakao.RdrtPath = service.AuthConfig.AuthPrvds.Kakao.RdrtPath
 	c.AuthConfig.AuthPrvds.Google.Ky = service.AuthConfig.AuthPrvds.Google.Ky
 	c.AuthConfig.AuthPrvds.Google.Secrt = service.AuthConfig.AuthPrvds.Google.Secrt
+	c.AuthConfig.AuthPrvds.Google.RdrtLgnPath = service.AuthConfig.AuthPrvds.Google.RdrtLgnPath
+	c.AuthConfig.AuthPrvds.Google.RdrtJnPath = service.AuthConfig.AuthPrvds.Google.RdrtJnPath
 	c.AuthConfig.AuthPrvds.Google.RdrtPath = service.AuthConfig.AuthPrvds.Google.RdrtPath
 	c.AuthConfig.AuthPrvds.Apple.Ky = service.AuthConfig.AuthPrvds.Apple.Ky
 	c.AuthConfig.AuthPrvds.Apple.Secrt = service.AuthConfig.AuthPrvds.Apple.Secrt
+	c.AuthConfig.AuthPrvds.Apple.RdrtLgnPath = service.AuthConfig.AuthPrvds.Apple.RdrtLgnPath
+	c.AuthConfig.AuthPrvds.Apple.RdrtJnPath = service.AuthConfig.AuthPrvds.Apple.RdrtJnPath
 	c.AuthConfig.AuthPrvds.Apple.RdrtPath = service.AuthConfig.AuthPrvds.Apple.RdrtPath
 	c.AuthConfig.AuthPrvds.Apple.Tid = service.AuthConfig.AuthPrvds.Apple.Tid
 	c.AuthConfig.AuthPrvds.Apple.BidApp = service.AuthConfig.AuthPrvds.Apple.BidApp
