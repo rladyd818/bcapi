@@ -25,6 +25,7 @@ import (
 	"strconv"
 
 	"github.com/ethereum/go-ethereum/accounts"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/gochain/gochain/v3/common"
 	"github.com/gochain/gochain/v3/common/hexutil"
@@ -495,6 +496,37 @@ func ExecNewTx(execTxInfo klaytnmodel.ExecTxInfo, client web3.Client, args ...in
 		ToAddr:       execTxInfo.To,
 		FromAddr:     execTxInfo.Account,
 		Input:        input,
+		Value:        big.NewInt(0),
+	}
+
+	return klaytnsdkutility.SendNewTx(txData, 0, 0)
+}
+
+// DeployContract : 컨트랙트를 배포하는 함수
+// @Summary :
+// @Description :
+func DeployContract(execTxInfo klaytnmodel.ExecTxInfo, abiStr string, bytecode []byte, client web3.Client, args ...interface{}) (*web3.Transaction, string) {
+	commonTxData, errMsg := klaytnsdkutility.GetCommonTxDataNew(execTxInfo.Path, execTxInfo.Bucket, execTxInfo.Password, client)
+	if strings.Compare(errMsg, "") != 0 {
+		return nil, errMsg
+	}
+
+	parsed, err := abi.JSON(strings.NewReader(abiStr))
+	if err != nil {
+		return nil, err.Error()
+	}
+
+	argsInput, err := parsed.Pack("", args...)
+	if err != nil {
+		return nil, err.Error()
+	}
+
+	txData := klaytnmodel.TxData{
+		CommonTxData: commonTxData,
+		Client:       client,
+		ToAddr:       execTxInfo.To,
+		FromAddr:     execTxInfo.Account,
+		Input:        append(bytecode, argsInput...),
 		Value:        big.NewInt(0),
 	}
 

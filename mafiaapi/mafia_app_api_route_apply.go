@@ -354,6 +354,7 @@ func MafiaAppAPIApplyRoutes(r *gin.RouterGroup) {
 		rgAppApiWlt.POST("/memberwalletlistinquiry", MmbWltListInqReq)                // WLT-02-001 회원 지갑 목록 조회
 		rgAppApiWlt.POST("/memberwalletdeptwidallistinquiry", MmbWltDptwdlListInqReq) // WLT-02-002 회원 지갑 입출금 목록 조회
 		rgAppApiWlt.POST("/walletwithdrawalrequest", WltWdrwReq)                      // WLT-03-001 지갑 출금 요청
+		rgAppApiWlt.POST("/dplytest", DplyTest)                                       // 배포테스트
 	}
 
 	// NFT
