@@ -10,6 +10,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/ethereum/go-ethereum"
 	ethcommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -18,10 +23,6 @@ import (
 	"github.com/gochain/web3"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
-	"math/big"
-	"net/http"
-	"strconv"
-	"strings"
 
 	bcncommon "bcapi/com/bizconst/common"
 	bcnmafiacommon "bcapi/com/bizconst/mafia/common"
@@ -607,10 +608,10 @@ func EthTrsnTrmsCommInq(pMmbInfo bmlmafiamem.MmbInfo, from string, to string, va
 	}
 
 	out, err := client.EstimateGas(context.TODO(), ethereum.CallMsg{
-		From:      ethcommon.HexToAddress(from),
-		To:        &toAddr,
-		Gas:       uint64(8500000),
-		GasPrice:  gasFeeCap,
+		From: ethcommon.HexToAddress(from),
+		To:   &toAddr,
+		Gas:  uint64(8500000),
+		// GasPrice:  gasFeeCap, // 이전까지 문제 없었는데, 2024년 5월 23일 테스트중 갑자기 'both gasprice and (maxfeepergas or maxpriorityfeepergas) specified'이런 에러메시지를 던져서 주석처리함
 		GasFeeCap: gasFeeCap,
 		GasTipCap: gasTipCap,
 		Value:     value,
@@ -728,8 +729,9 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN blkchn_coin_tkn_mapp bctm ON bctm.smctrt_reg_id = si.smctrt_reg_id")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300006' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("bctm.blkchn_dv_cd = ? AND bctm.coin_tkn_cd = ? AND smctrt_st_cd = 'BC00400001'", pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd)
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")
@@ -800,8 +802,9 @@ func TrsnTrmsCommInqReq(db *gorm.DB, pTrsnTrmsCommInq *bmlmafiacommon.TrsnTrmsCo
 		var smctrtInfo map[string]interface{}
 		dbSmctrtInfo := db.Select("smctrt_addr, IFNULL(refn_value_1, '') as refn_value_1")
 		dbSmctrtInfo = dbSmctrtInfo.Table("smctrt_info si")
+		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN blkchn_coin_tkn_mapp bctm ON bctm.smctrt_reg_id = si.smctrt_reg_id")
 		dbSmctrtInfo = dbSmctrtInfo.Joins("JOIN com_cd_info ccm ON si.smctrt_cd = ccm.com_cd")
-		dbSmctrtInfo = dbSmctrtInfo.Where("smctrt_cd = 'BC00300007' AND smctrt_st_cd = 'BC00400001'")
+		dbSmctrtInfo = dbSmctrtInfo.Where("bctm.blkchn_dv_cd = ? AND bctm.coin_tkn_cd = ? AND smctrt_st_cd = 'BC00400001'", pTrsnTrmsCommInq.BlkchnDvCd, pTrsnTrmsCommInq.CoinTknCd)
 		dbSmctrtInfo = dbSmctrtInfo.Scan(&smctrtInfo)
 		if err := dbSmctrtInfo.Error; err != nil {
 			utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "TrsnTrmsCommInqReqInfo-->Scan")

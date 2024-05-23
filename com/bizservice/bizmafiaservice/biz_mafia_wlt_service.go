@@ -1762,7 +1762,11 @@ func KlayMafiWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bml
 	}
 
 	var smctrtAddr string
-	dbSmctrtAddr := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = ? AND smctrt_st_cd = ? AND blkchn_dv_cd = ?", bcnmafiasmctrt.SmctrtCdMetaMafiaKip7, bcnmafiasmctrt.SmctrtStCdRegistered, bcnmafiacommon.ChainKlaytn).Take(&smctrtAddr)
+	dbSmctrtAddr := db.Select("si.smctrt_addr")
+	dbSmctrtAddr = dbSmctrtAddr.Table("smctrt_info si")
+	dbSmctrtAddr = dbSmctrtAddr.Joins("JOIN blkchn_coin_tkn_mapp bctm ON bctm.smctrt_reg_id = si.smctrt_reg_id")
+	dbSmctrtAddr = dbSmctrtAddr.Where("bctm.blkchn_dv_cd = ? AND bctm.coin_tkn_cd = ? AND smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainKlaytn, pWltWdrwReq.CoinTknCd)
+	dbSmctrtAddr = dbSmctrtAddr.Take(&smctrtAddr)
 	if err := dbSmctrtAddr.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "KlayMafiWdrw-->dbSmctrtAddr.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
@@ -2257,7 +2261,11 @@ func EthReapWdrw(db *gorm.DB, pWltWdrwReq *bmlmafiawlt.WltWdrwReq, pMmbInfo bmlm
 	}
 
 	var smctrtAddr string
-	dbSmctrtAddr := db.Select("smctrt_addr").Table("smctrt_info").Where("smctrt_cd = ? AND smctrt_st_cd = ? AND blkchn_dv_cd = ?", bcnmafiasmctrt.SmctrtCdReapChainErc20, bcnmafiasmctrt.SmctrtStCdRegistered, bcnmafiacommon.ChainEthereum).Take(&smctrtAddr)
+	dbSmctrtAddr := db.Select("si.smctrt_addr")
+	dbSmctrtAddr = dbSmctrtAddr.Table("smctrt_info si")
+	dbSmctrtAddr = dbSmctrtAddr.Joins("JOIN blkchn_coin_tkn_mapp bctm ON bctm.smctrt_reg_id = si.smctrt_reg_id")
+	dbSmctrtAddr = dbSmctrtAddr.Where("bctm.blkchn_dv_cd = ? AND bctm.coin_tkn_cd = ? AND si.smctrt_st_cd = 'BC00400001'", bcnmafiacommon.ChainEthereum, pWltWdrwReq.CoinTknCd)
+	dbSmctrtAddr = dbSmctrtAddr.Take(&smctrtAddr)
 	if err := dbSmctrtAddr.Error; err != nil {
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, "EthReapWdrw-->dbSmctrtAddr.Take")
 		utility.PrintLog(pMmbInfo, bcncommon.SystemLogError, bcnmafiacommon.E000900006, err.Error())
