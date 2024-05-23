@@ -22,7 +22,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gochain/gochain/v3/common/hexutil"
-	"github.com/markbates/goth/providers/openidConnect"
 	"google.golang.org/appengine"
 	"gorm.io/gorm/clause"
 	"io"
@@ -49,7 +48,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
-	gothapple "github.com/markbates/goth/providers/apple"
 	"github.com/markbates/goth/providers/google"
 	"github.com/markbates/goth/providers/kakao"
 	"github.com/pquerna/otp"
@@ -66,20 +64,20 @@ var (
 		bcnmafiamem.CntnDvMblWeb: bcnmafiamem.MmbNtryTpPcWb,  // Mobile Web(CM00500003) : 웹회원가입(MB00800003)
 	}
 
-	// cntnToLgnDvCd 토큰의 접속구분코드를 로그인구분코드로 변환
+	// 토큰의 접속구분코드를 로그인구분코드로 변환
 	cntnToLgnDvCd = map[string]string{
 		bcnmafiamem.CntnDvApp:    bcnmafiamem.LgnDvApp,   // APP(CM00500001) : APP 로그인(MB00200001)
 		bcnmafiamem.CntnDvWeb:    bcnmafiamem.LgnDvPcWb,  // Web(CM00500002) : 웹 로그인(MB00200003)
 		bcnmafiamem.CntnDvMblWeb: bcnmafiamem.LgnDvMblWb, // Mobile Web(CM00500003) : 모바일웹 로그인(MB00200002)
 	}
 
-	// ProvidersName 소셜 인증 공급자의 공통코드와 공급자명
-	ProvidersName = map[string]string{
+	// 소셜 인증 공급자의 공통코드와 공급자명
+	providersName = map[string]string{
 		bcnmafiamem.Kko: "kakao",
 		bcnmafiamem.Apl: "apple",
 		bcnmafiamem.Ggl: "google",
 	}
-	// providerLoginDvCd 소셜 인증 공급자별 로그인 구분 코드
+	// 소셜 인증 공급자별 로그인 구분 코드
 	providerLoginDvCd = map[string]string{
 		"kakao":  bcnmafiamem.Kko,
 		"apple":  bcnmafiamem.Apl,
@@ -93,38 +91,23 @@ var (
 
 func init() {
 	var (
-		appleRedirectPath  string
+		// appleRedirectPath  string
 		googleRedirectPath string
 		kakaoRedirectPath  string
-		serviceUrl         string
 	)
 
-	// service host
-	serviceUrl = app.GetConfig().AuthConfig.SvcURL
-	if strings.Compare(app.GetConfig().SystemMode, bcncommon.SystemModeLocal) == 0 {
-		serviceUrl = "http://localhost:8081"
-	}
-
 	// redirect_uri
-	appleRedirectPath = serviceUrl + app.GetConfig().AuthConfig.AuthPrvds.Apple.RdrtPath
-	googleRedirectPath = serviceUrl + app.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath
-	kakaoRedirectPath = serviceUrl + app.GetConfig().AuthConfig.AuthPrvds.Kakao.RdrtPath
-	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", serviceUrl)
-	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> REDIRECT PATH" /*"APPLE", appleRedirectPath,*/, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
+	// appleRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Apple.RdrtPath
+	googleRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Google.RdrtPath
+	kakaoRedirectPath = app.GetConfig().AuthConfig.SvcURL + app.GetConfig().AuthConfig.AuthPrvds.Kakao.RdrtPath
+	utility.PrintLog(nil, bcncommon.SystemLogTrace, "--> AUTH SERVICE URL", app.GetConfig().AuthConfig.SvcURL)
+	// utility.PrintLog(pMmbInfo, bcncommon.SystemLogTrace, "--> REDIRECT PATH", "APPLE", appleRedirectPath, "GOOGLE", googleRedirectPath, "KAKAO", kakaoRedirectPath)
 
 	goth.UseProviders(
-		gothapple.New(app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky, app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, gothapple.ScopeName, gothapple.ScopeEmail),
+		// apple.New(app.GetConfig().AuthConfig.AuthPrvds.Apple.Ky, app.GetConfig().AuthConfig.AuthPrvds.Apple.Secrt, appleRedirectPath, nil, apple.ScopeName, apple.ScopeEmail),
 		google.New(app.GetConfig().AuthConfig.AuthPrvds.Google.Ky, app.GetConfig().AuthConfig.AuthPrvds.Google.Secrt, googleRedirectPath, "email", "profile"),
 		kakao.New(app.GetConfig().AuthConfig.AuthPrvds.Kakao.Ky, app.GetConfig().AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath),
 	)
-
-	//OpenID Connect is based on OpenID Connect Auto Discovery URL (https://openid.net/specs/openid-connect-discovery-1_0-17.html)
-	//because the OpenID Connect provider initialize it self in the New(), it can return an error which should be handled or ignored
-	//ignore the error for now
-	connect, _ := openidConnect.New(app.GetConfig().AuthConfig.AuthPrvds.Kakao.Ky, app.GetConfig().AuthConfig.AuthPrvds.Kakao.Secrt, kakaoRedirectPath, "")
-	if connect != nil {
-		goth.UseProviders(connect)
-	}
 }
 
 // User 소셜 회원정보
@@ -189,7 +172,7 @@ func (usr *User) GetSocFetchUsr(pPrvdrCd, pSocCertCd string, pWebAppTokenInfo bm
 	errReqInfo = errors.New("pPrvdrCd [" + pPrvdrCd + "] pSocCertCd [" + pSocCertCd + "]")
 
 	// 공급자 코드로부터 공급자명 얻기
-	usr.Provider = ProvidersName[pPrvdrCd]
+	usr.Provider = providersName[pPrvdrCd]
 
 	// -- 소셜 사용자 정보 조회
 	switch {

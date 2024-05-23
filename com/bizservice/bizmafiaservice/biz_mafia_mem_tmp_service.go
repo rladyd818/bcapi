@@ -22,7 +22,6 @@ import (
 	"log"
 	"net/http"
 	"reflect"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -47,17 +46,6 @@ var ProvidersKeyArray []string
 type ProviderIndex struct {
 	Providers    []string
 	ProvidersMap map[string]string
-}
-
-func init() {
-	ProvidersStringMap["apple"] = "Apple"
-	ProvidersStringMap["google"] = "Google"
-	ProvidersStringMap["kakao"] = "Kakao"
-
-	for k := range ProvidersStringMap {
-		ProvidersKeyArray = append(ProvidersKeyArray, k)
-	}
-	sort.Strings(ProvidersKeyArray)
 }
 
 // 인덱스 페이지
@@ -115,19 +103,11 @@ var (
 
 // ReqAuth 인증 첫페이지
 func ReqAuth(res http.ResponseWriter, providerIndex *ProviderIndex) {
-	//gothic.StoreInSession(gothic.SessionName, "", nil, res)
-	res.Header().Set("Content-Type", "text/html; charset=utf-8")
-	t, err := template.New("index").Parse(indexTemplate)
+	// gothic.StoreInSession(gothic.SessionName, "", nil, res)
+	t, _ := template.New("foo").Parse(indexTemplate)
+	err := t.Execute(res, providerIndex)
 	if err != nil {
-		log.Printf("Template parse error: %v", err)
-		http.Error(res, "Internal Server Error", http.StatusInternalServerError)
 		return
-	}
-
-	err = t.Execute(res, nil)
-	if err != nil {
-		log.Printf("Template execute error: %v", err)
-		http.Error(res, "Internal Server Error", http.StatusInternalServerError)
 	}
 }
 
